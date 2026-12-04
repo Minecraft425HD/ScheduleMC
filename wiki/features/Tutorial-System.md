@@ -1,6 +1,6 @@
 # Tutorial System
 
-> **STATUS: NOT IMPLEMENTED** - The Tutorial System described on this page was planned but has not been implemented in the current codebase. No tutorial-related code, commands, or manager classes exist in ScheduleMC v3.9.0-beta. This page is retained for reference as a design document for potential future implementation.
+> **STATUS: NOT ACTIVE (code checked 2026-12-04)** - Only a skeleton exists: `managers/TutorialManager` defines 8 phases (WELCOME ... COMPLETED), 14 steps (e.g. `CHECK_BALANCE`, `BUY_PLOT`, `TALK_TO_NPC`, `JOIN_OR_CREATE_GANG`, `EXPLORE_MARKET`) and per-player persistence in `config/schedulemc_tutorials.json`, but nothing initializes or calls it, and there are no tutorial commands, rewards or GUI. The step list, rewards (e.g. 5,000 EUR total) and commands on the rest of this page are a design proposal, not the game's behaviour.
 
 <div align="center">
 
