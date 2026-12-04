@@ -163,16 +163,16 @@ All sounds are registered under the `schedulemc` namespace and declared in `asse
 
 ## Configuration
 
-Weapon ranges are configurable in `schedulemc-weapons.toml` (placed in the server's `config/` directory).
+Weapon ranges (in blocks, defaults shown) are configurable in `config/schedulemc-weapons.toml` (`WeaponConfig`).
 
 ```toml
 [weapon_ranges]
-  ak47_range = 64
-  pistol_range = 32
-  revolver_range = 48
-  shotgun_range = 16
-  sniper_range = 128
-  mp5_range = 40
+  pistol_range = 60
+  revolver_range = 80
+  ak47_range = 120
+  mp5_range = 80
+  sniper_range = 400
+  shotgun_range = 30
 ```
 
 Bullets are discarded (`entity.discard()`) when they exceed the configured range.
@@ -191,7 +191,7 @@ weapon/
 ├── gun/                 GunProperties builder, GunItem base, 6 concrete gun classes
 ├── handler/             WeaponServerEventHandler (auto-fire, left-click cancel)
 │                        WeaponClientEventHandler (HUD, scope, input handling)
-├── item/                WeaponItems — DeferredRegister with all 29 items
+├── item/                WeaponItems — DeferredRegister with all 28 items
 ├── melee/               MeleeWeaponItem base, Baseball Bat, Machete, Combat Knife
 ├── network/             WeaponPackets channel, 5 packet classes
 ├── particle/            WeaponParticles — muzzle flash + blood particle types
@@ -204,7 +204,7 @@ weapon/
 
 ## Creative Tab
 
-All 29 weapon items appear in the **Weapons** creative tab (`schedulemc.weapon_tab`), ordered as:
+All 28 weapon items appear in the **Weapons** creative tab (`schedulemc.weapon_tab`), ordered as:
 magazines → guns → melee weapons → grenades → attachments → upgrades → legacy ammo items.
 
 ---
