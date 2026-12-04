@@ -216,7 +216,7 @@ Priority System:
 | **SUSPICIOUS** | 1.10x (10% markup) | 0% | 95% |
 | **GREEDY** | 1.30x (30% markup) | 0% | 90% |
 
-> **Implementation status (code checked 2026-12-04):** The trait enum (`npc/personality/NPCPersonalityTrait`) is defined with these values, but nothing else in the code base references it yet, so the multipliers are not applied to shop prices or police calls at the moment. Witness reactions use the separate honesty/greed traits of the NPC life system.
+> **Implementation status (code checked 2026-12-04):** The trait of an NPC is derived from its UUID (`NPCPersonalityTrait.forNpc`); its price multiplier is applied to NPC shop purchases. The free-item and police-call chances are defined but not used. Witness reactions use the separate honesty/greed traits of the NPC life system.
 
 ### Buying Personality (Residents)
 
