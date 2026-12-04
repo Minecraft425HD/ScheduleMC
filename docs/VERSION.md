@@ -16,7 +16,7 @@ From `gradle.properties`:
 | Plot types | **8** including INDUSTRIAL |
 | WeaponItems | **28** |
 | Achievements | **~35** / 4 categories |
-| Java / LOC | **1569 main + 41 test files / ~258.5k** |
+| Java / LOC | **1568 main + 41 test files / ~258.2k** |
 
 ## Updated on this branch
 

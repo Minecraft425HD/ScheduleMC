@@ -94,9 +94,9 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib fo
 
 | Metric | Current value |
 |---|---|
-| Main Java files | 1,569 |
+| Main Java files | 1,568 |
 | Test Java files | 41 |
-| LOC (main + test Java) | 258,544 |
+| LOC (main + test Java) | 258,235 |
 | Largest Java file | `MapViewRenderer.java` (~1696 LOC) |
 | Auto-generated timestamp | siehe Kopfzeile in `docs/REPO_METRICS.md` |
 
@@ -1337,7 +1337,7 @@ cd ScheduleMC
 
 ### Project Structure
 
-> Package overview of **1,569 main Java files**, **41 test files** and **1,855 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+> Package overview of **1,568 main Java files**, **41 test files** and **1,855 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
 
 ```
 ScheduleMC/

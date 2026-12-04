@@ -3,7 +3,7 @@
 > Aktualisiert am 2026-12-04 | Version 3.9.0-beta | automatisch erzeugt mit `python3 scripts/generate_project_tree.py full`
 >
 > **Gesamtstatistik (Stand Quellcode):**
-> - Java-Quelldateien (main): 1.569
+> - Java-Quelldateien (main): 1.568
 > - Java-Testdateien: 41
 > - Ressourcen-Dateien (`src/main/resources`): 1.855
 > - Verzeichnisse unter `assets/` und `data/` sind zu Dateizahlen zusammengefasst.
