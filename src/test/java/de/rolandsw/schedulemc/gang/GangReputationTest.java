@@ -17,17 +17,17 @@ public class GangReputationTest {
 
     @Test
     void testGetForLevel_5_ReturnsBekannt() {
-        assertThat(GangReputation.getForLevel(5)).isEqualTo(GangReputation.BEKANNT);
+        assertThat(GangReputation.getForLevel(5)).isEqualTo(GangReputation.KNOWN);
     }
 
     @Test
     void testGetForLevel_12_ReturnsRespektiert() {
-        assertThat(GangReputation.getForLevel(12)).isEqualTo(GangReputation.RESPEKTIERT);
+        assertThat(GangReputation.getForLevel(12)).isEqualTo(GangReputation.RESPECTED);
     }
 
     @Test
     void testGetForLevel_20_ReturnsGefuerchtet() {
-        assertThat(GangReputation.getForLevel(20)).isEqualTo(GangReputation.GEFUERCHTET);
+        assertThat(GangReputation.getForLevel(20)).isEqualTo(GangReputation.FEARED);
     }
 
     @Test

@@ -197,11 +197,11 @@ public class NPCRelationship {
      * Relationship Tiers
      */
     public enum RelationshipTier {
-        HOSTILE("Feindlich", "§c", -100, -50),
-        UNFRIENDLY("Unfreundlich", "§6", -49, -10),
+        HOSTILE("Hostile", "§c", -100, -50),
+        UNFRIENDLY("Unfriendly", "§6", -49, -10),
         NEUTRAL("Neutral", "§7", -9, 9),
-        FRIENDLY("Freundlich", "§a", 10, 49),
-        VERY_FRIENDLY("Sehr Freundlich", "§2", 50, 100);
+        FRIENDLY("Friendly", "§a", 10, 49),
+        VERY_FRIENDLY("Very Friendly", "§2", 50, 100);
 
         private final String displayName;
         private final String colorCode;

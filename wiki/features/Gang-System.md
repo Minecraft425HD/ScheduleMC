@@ -145,11 +145,11 @@ BASE_XP = 200
 
 | Level-Bereich | Reputation | Farbe |
 |---------------|-----------|-------|
-| 0-4 | UNBEKANNT | Grau |
-| 5-11 | BEKANNT | Gelb |
-| 12-19 | RESPEKTIERT | Gold |
-| 20-26 | GEFUERCHTET | Rot |
-| 27-30 | LEGENDAER | Dunkelblau |
+| 0-4 | UNKNOWN | Grau |
+| 5-11 | KNOWN | Gelb |
+| 12-19 | RESPECTED | Gold |
+| 20-26 | FEARED | Rot |
+| 27-30 | LEGENDARY | Dunkelblau |
 
 Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 

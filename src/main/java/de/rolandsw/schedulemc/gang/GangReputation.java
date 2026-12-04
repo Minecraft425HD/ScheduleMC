@@ -6,11 +6,11 @@ package de.rolandsw.schedulemc.gang;
  */
 public enum GangReputation {
 
-    UNKNOWN("Unbekannt", "\u00A77", 0, 0),
-    BEKANNT("Bekannt", "\u00A7e", 5, 1),
-    RESPEKTIERT("Respektiert", "\u00A76", 12, 2),
-    GEFUERCHTET("Gefuerchtet", "\u00A7c", 20, 3),
-    LEGENDARY("Legendaer", "\u00A74", 27, 4);
+    UNKNOWN("Unknown", "\u00A77", 0, 0),
+    KNOWN("Known", "\u00A7e", 5, 1),
+    RESPECTED("Respected", "\u00A76", 12, 2),
+    FEARED("Feared", "\u00A7c", 20, 3),
+    LEGENDARY("Legendary", "\u00A74", 27, 4);
 
     private static final int LEVELS_PER_STAR = 6;
 

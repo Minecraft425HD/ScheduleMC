@@ -206,7 +206,7 @@ Priority System:
 
 ### Personality Traits
 
-`NPCPersonalityTrait` defines **5 traits** (display names are German in the enum):
+`NPCPersonalityTrait` defines **5 traits** :
 
 | Trait | Price Modifier | Free Item Chance | Police Call Chance |
 |-------|---------------|------------------|--------------------|
