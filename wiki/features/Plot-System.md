@@ -829,7 +829,7 @@ External mods can access the plot system through `IPlotAPI`. All methods are thr
 
 **Obtaining the API:**
 ```java
-IPlotAPI plotAPI = ScheduleMCAPI.getPlotAPI();
+IPlotAPI plotAPI = ScheduleMCAPI.getInstance().getPlotAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -864,7 +864,7 @@ IPlotAPI plotAPI = ScheduleMCAPI.getPlotAPI();
 ### Usage Example
 
 ```java
-IPlotAPI plotAPI = ScheduleMCAPI.getPlotAPI();
+IPlotAPI plotAPI = ScheduleMCAPI.getInstance().getPlotAPI();
 
 // Find plot at a position
 PlotRegion plot = plotAPI.getPlotAt(new BlockPos(100, 64, 200));

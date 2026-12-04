@@ -744,7 +744,7 @@ External mods can access the NPC system through the `INPCAPI` interface.
 
 **Access:**
 ```java
-INPCAPI npcAPI = ScheduleMCAPI.getNPCAPI();
+INPCAPI npcAPI = ScheduleMCAPI.getInstance().getNPCAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -778,7 +778,7 @@ INPCAPI npcAPI = ScheduleMCAPI.getNPCAPI();
 ### Example Usage
 
 ```java
-INPCAPI npcAPI = ScheduleMCAPI.getNPCAPI();
+INPCAPI npcAPI = ScheduleMCAPI.getInstance().getNPCAPI();
 
 // Find an NPC
 CustomNPCEntity npc = npcAPI.getNPCByUUID(uuid, level);

@@ -366,7 +366,7 @@ The smartphone system supports **custom app registration** through the API, allo
 ### Custom App Registration
 
 ```java
-ISmartphoneAPI api = ScheduleMCAPI.getSmartphoneAPI();
+ISmartphoneAPI api = ScheduleMCAPI.getInstance().getSmartphoneAPI();
 
 // Register a custom app
 boolean success = api.registerApp("my_custom_app", "My App", "a"); // green color
@@ -391,7 +391,7 @@ External mods can access the smartphone system through the `ISmartphoneAPI` inte
 
 **Access:**
 ```java
-ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getSmartphoneAPI();
+ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getInstance().getSmartphoneAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -418,7 +418,7 @@ ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getSmartphoneAPI();
 ### Example Usage
 
 ```java
-ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getSmartphoneAPI();
+ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getInstance().getSmartphoneAPI();
 
 // Open smartphone and activate protection
 smartphoneAPI.setSmartphoneOpen(playerUUID, true);

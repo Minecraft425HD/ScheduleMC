@@ -445,7 +445,7 @@ External mods can access the warehouse system through the `IWarehouseAPI` interf
 
 **Access:**
 ```java
-IWarehouseAPI warehouseAPI = ScheduleMCAPI.getWarehouseAPI();
+IWarehouseAPI warehouseAPI = ScheduleMCAPI.getInstance().getWarehouseAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -477,7 +477,7 @@ IWarehouseAPI warehouseAPI = ScheduleMCAPI.getWarehouseAPI();
 ### Example Usage
 
 ```java
-IWarehouseAPI warehouseAPI = ScheduleMCAPI.getWarehouseAPI();
+IWarehouseAPI warehouseAPI = ScheduleMCAPI.getInstance().getWarehouseAPI();
 
 // Check if warehouse exists
 BlockPos pos = new BlockPos(100, 64, 200);

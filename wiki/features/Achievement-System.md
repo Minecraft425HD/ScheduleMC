@@ -35,15 +35,15 @@
 
 ## Overview
 
-The Achievement System provides ~35 achievements across 4 used categories with 5 difficulty tiers. Players unlock achievements through various in-game activities and receive monetary rewards. Progress is tracked automatically every 60 seconds and synchronized between server and client in real-time.
+The Achievement System provides 35 achievements across 4 used categories (an unused fifth category, Exploration, is defined) with 5 difficulty tiers. Players unlock achievements through various in-game activities and receive monetary rewards. Progress is tracked automatically every 60 seconds and synchronized between server and client in real-time.
 
 ### Key Features
 
-- **24 Achievements** in 5 categories (Economy, Crime, Production, Social, Exploration)
+- **35 Achievements** in 4 used categories (Economy, Crime, Production, Social; `EXPLORATION` is defined but has no achievements)
 - **5 Difficulty Tiers** with rewards from 100 EUR to 50,000 EUR
-- **Automatic Tracking** - checked every 60 seconds for balance/crime/plot conditions
-- **Manual Trigger Points** - event-driven tracking for actions like sales, loan repayments
-- **Hidden Achievements** - some achievements hide their requirements until you are close to unlocking
+- **Automatic Tracking** - checked on join and every 60 seconds for balance, wanted-level and plot-count conditions
+- **Manual Trigger Points** - event-driven tracking methods in `AchievementTracker` (currently only stock-trading is connected, see *Implementation status*)
+- **Hidden Achievements** - `BIG_LOSER` is flagged hidden
 - **Smartphone Integration** - dedicated Achievements app with progress visualization
 - **Thread-Safe** - ConcurrentHashMap-based data store
 - **Developer API** - full `IAchievementAPI` for external mod integration
@@ -52,14 +52,14 @@ The Achievement System provides ~35 achievements across 4 used categories with 5
 
 | Metric | Value |
 |--------|-------|
-| Total Achievements | 24 |
-| Economy Achievements | 11 |
+| Total Achievements | 35 |
+| Economy Achievements | 20 |
 | Crime Achievements | 6 |
 | Production Achievements | 5 |
 | Social Achievements | 4 |
 | Difficulty Tiers | 5 (Bronze to Platinum) |
 | Maximum Single Reward | 50,000 EUR (Platinum) |
-| Maximum Total Rewards | ~200,000+ EUR (all unlocked) |
+| Maximum Total Rewards | 184,900 EUR (all unlocked) |
 
 ---
 
@@ -136,23 +136,34 @@ Rewards are automatically deposited into the player's bank account when an achie
 
 ## Complete Achievement List
 
-### Economy Achievements (11)
+### Economy Achievements (20)
+
+Names are the English `en_us` display names.
 
 | Achievement ID | Name | Requirement | Tier | Reward |
 |---------------|------|-------------|------|--------|
-| `FIRST_EURO` | Erstes Geld | 1 EUR account balance | Bronze | 100 EUR |
-| `RICH` | Reich | 10,000 EUR account balance | Bronze | 100 EUR |
-| `WEALTHY` | Wohlhabend | 100,000 EUR account balance | Silver | 500 EUR |
-| `MILLIONAIRE` | Millionär | 1,000,000 EUR account balance | Gold | 2,000 EUR |
-| `LOAN_MASTER` | Kredit-Meister | Repay 10 loans | Silver | 500 EUR |
-| `SAVINGS_KING` | Sparkönig | 100,000 EUR savings balance | Gold | 2,000 EUR |
-| `BIG_SPENDER` | Großzügig | Spend 1,000,000 EUR total | Diamond | 10,000 EUR |
-| `FIRST_TRADE` | Erster Handel | Complete first stock trade | Bronze | 100 EUR |
-| `FIRST_PROFIT` | Erster Gewinn | First profitable trade | Bronze | 100 EUR |
-| `FIRST_LOSS` | Erster Verlust | First loss-making trade | Bronze | 100 EUR |
-| `PROFIT_MASTER` | Handels-Meister | Cumulative profit milestones | Bronze–Diamond | 100–10,000 EUR |
+| `FIRST_EURO` | First Euro | 1 EUR account balance | Bronze | 100 EUR |
+| `RICH` | Wealthy | 10,000 EUR account balance | Bronze | 100 EUR |
+| `WEALTHY` | Rich | 100,000 EUR account balance | Silver | 500 EUR |
+| `MILLIONAIRE` | Millionaire | 1,000,000 EUR account balance | Gold | 2,000 EUR |
+| `LOAN_MASTER` | Loan Master | Pay off 10 loans completely | Silver | 500 EUR |
+| `SAVINGS_KING` | Savings King | Save 100,000 EUR in savings accounts | Gold | 2,000 EUR |
+| `BIG_SPENDER` | Big Earner | Earn 1,000,000 EUR total | Diamond | 10,000 EUR |
+| `FIRST_TRADE` | First Trade | First stock market trade | Bronze | 100 EUR |
+| `FIRST_PROFIT` | First Profit | First profitable trade | Bronze | 100 EUR |
+| `FIRST_LOSS` | First Loss | First loss-making trade | Bronze | 100 EUR |
+| `PROFIT_100` | Profitable Trades | 100 EUR total trading profit | Bronze | 100 EUR |
+| `PROFIT_1K` | Profit Trader | 1,000 EUR total trading profit | Silver | 500 EUR |
+| `PROFIT_10K` | Trading Pro | 10,000 EUR total trading profit | Gold | 2,000 EUR |
+| `PROFIT_MASTER` | Profit Master | 100,000 EUR total trading profit | Diamond | 10,000 EUR |
+| `ACTIVE_TRADER` | Active Trader | 50 stock trades | Silver | 500 EUR |
+| `DAY_TRADER` | Day Trader | 500 stock trades | Gold | 2,000 EUR |
+| `WOLF_OF_MINECRAFT` | Wolf of Minecraft | 5,000 stock trades | Platinum | 50,000 EUR |
+| `TRADING_GENIUS` | Trading Genius | 80% success rate with at least 10 trades | Diamond | 10,000 EUR |
+| `BIG_LOSER` | Big Loser | Lose 5,000 EUR from trading (hidden) | Silver | 500 EUR |
+| `PATIENT_INVESTOR` | Patient Investor | 100 tax-free trades (7+ day holding time) | Gold | 2,000 EUR |
 
-**Tracking:** Balance-based achievements are checked every 60 seconds. Loan repayments, trading milestones, and spending amounts are tracked at the point of action.
+**Tracking:** Balance-based achievements are checked every 60 seconds; trading achievements are updated by `StockTradingTracker`.
 
 ---
 
@@ -160,12 +171,12 @@ Rewards are automatically deposited into the player's bank account when an achie
 
 | Achievement ID | Name | Requirement | Tier | Reward |
 |---------------|------|-------------|------|--------|
-| `FIRST_CRIME` | Erster Regelverstoß | Obtain any wanted level | Bronze | 100 EUR |
-| `WANTED` | Gesucht | Reach wanted level 3 or higher | Silver | 500 EUR |
-| `MOST_WANTED` | Meistgesucht | Reach wanted level 5 (maximum) | Gold | 2,000 EUR |
-| `ESCAPE_ARTIST` | Flucht-Künstler | Escape from police 10 times | Silver | 500 EUR |
-| `PRISON_VETERAN` | Gefängnisprofi | Accumulate 100 days in prison | Gold | 2,000 EUR |
-| `CLEAN_RECORD` | Weißeste Weste | Go 30 consecutive days without any crime | Diamond | 10,000 EUR |
+| `FIRST_CRIME` | First Crime | Obtain any wanted level | Bronze | 100 EUR |
+| `WANTED` | Wanted | Reach wanted level 3 or higher | Silver | 500 EUR |
+| `MOST_WANTED` | Most Wanted | Reach wanted level 5 (maximum) | Gold | 2,000 EUR |
+| `ESCAPE_ARTIST` | Escape Artist | Escape from police 10 times | Silver | 500 EUR |
+| `PRISON_VETERAN` | Prison Veteran | Accumulate 100 days in prison | Gold | 2,000 EUR |
+| `CLEAN_RECORD` | Clean Record | Go 30 consecutive days without any crime | Diamond | 10,000 EUR |
 
 **Note:** `CLEAN_RECORD` and `MOST_WANTED` are mutually exclusive gameplay paths. Pursuing both requires careful timing.
 
@@ -175,11 +186,11 @@ Rewards are automatically deposited into the player's bank account when an achie
 
 | Achievement ID | Name | Requirement | Tier | Reward |
 |---------------|------|-------------|------|--------|
-| `HOBBYIST` | Hobbygärtner | Harvest 100 plants | Bronze | 100 EUR |
-| `FARMER` | Bauer | Produce 100 kg of items total | Silver | 500 EUR |
-| `PRODUCER` | Produzent | Produce 1,000 kg of items total | Gold | 2,000 EUR |
-| `DRUG_LORD` | Drogenbaron | Produce 10,000 kg of items total | Diamond | 10,000 EUR |
-| `EMPIRE_BUILDER` | Imperium-Erbauer | Own 10 active production sites simultaneously | Platinum | 50,000 EUR |
+| `HOBBYIST` | Hobby Gardener | Plant 100 plants | Bronze | 100 EUR |
+| `FARMER` | Farmer | Produce 100 kg of drugs total | Silver | 500 EUR |
+| `PRODUCER` | Producer | Produce 1,000 kg of drugs total | Gold | 2,000 EUR |
+| `DRUG_LORD` | Drug Lord | Produce 10,000 kg of drugs total | Diamond | 10,000 EUR |
+| `EMPIRE_BUILDER` | Empire Builder | Own 10 active production sites simultaneously | Platinum | 50,000 EUR |
 
 **Note:** `EMPIRE_BUILDER` is the most prestigious achievement in the game, requiring ownership of 10 simultaneous production operations.
 
@@ -189,10 +200,10 @@ Rewards are automatically deposited into the player's bank account when an achie
 
 | Achievement ID | Name | Requirement | Tier | Reward |
 |---------------|------|-------------|------|--------|
-| `FIRST_PLOT` | Erster Besitz | Purchase your first plot | Bronze | 100 EUR |
-| `PROPERTY_MOGUL` | Immobilien-Mogul | Own 5 or more plots simultaneously | Gold | 2,000 EUR |
-| `LANDLORD` | Vermieter | Earn 100,000 EUR total from rent | Diamond | 10,000 EUR |
-| `POPULAR` | Beliebt | Receive 50 positive plot ratings | Gold | 2,000 EUR |
+| `FIRST_PLOT` | First Property | Purchase your first plot | Bronze | 100 EUR |
+| `PROPERTY_MOGUL` | Property Mogul | Own 5 or more plots simultaneously | Gold | 2,000 EUR |
+| `LANDLORD` | Landlord | Earn 100,000 EUR total from rent | Diamond | 10,000 EUR |
+| `POPULAR` | Popular | Receive 50 positive plot ratings | Gold | 2,000 EUR |
 
 ---
 
@@ -210,17 +221,19 @@ The `AchievementTracker` runs every **60 seconds** and checks conditions for:
 
 ### Event-Driven Triggers
 
+> **Implementation status (code checked 2026-12-04):** The tracker methods exist (`trackLoanRepayment`, `trackSavingsDeposit`, `trackPoliceEscape`, `trackPrisonTime`, `trackCleanDays`, `trackPlantPlanted`, `trackProduction`, `trackProductionSites`, `trackRentIncome`, `trackPositiveRating`), but none of them is called from game code yet, so the matching achievements (`LOAN_MASTER`, `SAVINGS_KING`, `ESCAPE_ARTIST`, `PRISON_VETERAN`, `CLEAN_RECORD`, `HOBBYIST`, `FARMER`, `PRODUCER`, `DRUG_LORD`, `EMPIRE_BUILDER`, `LANDLORD`, `POPULAR`) cannot be unlocked at present. Only the balance, wanted-level, plot-count and stock-trading achievements progress. `BIG_SPENDER` is fed solely by stock-trading profit (`trackMoneyEarned`).
+
 These are tracked at the moment the action occurs:
 
 | Trigger | Achievements |
 |---------|-------------|
 | Loan repaid | `LOAN_MASTER` progress |
 | Savings deposit/balance update | `SAVINGS_KING` |
-| Money spent (any transaction) | `BIG_SPENDER` progress |
+| Stock-trading profit | `BIG_SPENDER` progress (money earned) |
 | Police escape | `ESCAPE_ARTIST` progress |
 | Day in prison | `PRISON_VETERAN` progress |
 | Day without crime | `CLEAN_RECORD` progress |
-| Plant harvested | `HOBBYIST` progress |
+| Plant planted | `HOBBYIST` progress |
 | Items produced (kg) | `FARMER`, `PRODUCER`, `DRUG_LORD` progress |
 | Production site added | `EMPIRE_BUILDER` check |
 | Plot rental income received | `LANDLORD` progress |
@@ -358,7 +371,7 @@ Look up an achievement's metadata by ID.
 Achievement a = achievementAPI.getAchievement("MILLIONAIRE");
 if (a != null) {
     AchievementTier tier = a.getTier();
-    double reward = tier.getReward();
+    double reward = tier.getRewardMoney();
 }
 ```
 
@@ -366,7 +379,7 @@ if (a != null) {
 
 #### `getAllAchievements()` → `Collection<Achievement>`
 
-Get all 24 registered achievements.
+Get all 35 registered achievements.
 
 ```java
 for (Achievement a : achievementAPI.getAllAchievements()) {
@@ -394,7 +407,7 @@ Returns a formatted statistics string for display.
 
 ```java
 String stats = achievementAPI.getStatistics(playerUUID);
-// Output: "Achievements: 14/24 (58%) - €87,600 verdient"
+// Output: "Achievements: 14/35 (40.0%) - 87600.00€ verdient"
 ```
 
 ---
@@ -498,7 +511,7 @@ Data saved per player:
 | `unlockedAchievements` | Set of unlocked achievement IDs |
 | `progress` | Map of achievement ID → current progress value |
 | `unlockTimestamps` | Map of achievement ID → unlock time (epoch ms) |
-| `totalPointsEarned` | Cumulative achievement points |
+| `totalPointsEarned` | Cumulative EUR earned from achievement rewards |
 
 ### Save/Load
 

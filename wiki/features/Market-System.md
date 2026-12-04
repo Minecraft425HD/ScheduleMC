@@ -349,7 +349,7 @@ External mods can access the market system through the `IMarketAPI` interface.
 
 **Access:**
 ```java
-IMarketAPI marketAPI = ScheduleMCAPI.getMarketAPI();
+IMarketAPI marketAPI = ScheduleMCAPI.getInstance().getMarketAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -380,7 +380,7 @@ IMarketAPI marketAPI = ScheduleMCAPI.getMarketAPI();
 ### Example Usage
 
 ```java
-IMarketAPI marketAPI = ScheduleMCAPI.getMarketAPI();
+IMarketAPI marketAPI = ScheduleMCAPI.getInstance().getMarketAPI();
 
 // Get current price
 double price = marketAPI.getCurrentPrice(Items.DIAMOND);

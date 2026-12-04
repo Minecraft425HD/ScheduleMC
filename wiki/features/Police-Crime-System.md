@@ -488,7 +488,7 @@ External mods can access the police and crime system through the `IPoliceAPI` in
 
 **Access:**
 ```java
-IPoliceAPI policeAPI = ScheduleMCAPI.getPoliceAPI();
+IPoliceAPI policeAPI = ScheduleMCAPI.getInstance().getPoliceAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -521,7 +521,7 @@ IPoliceAPI policeAPI = ScheduleMCAPI.getPoliceAPI();
 ### Example Usage
 
 ```java
-IPoliceAPI policeAPI = ScheduleMCAPI.getPoliceAPI();
+IPoliceAPI policeAPI = ScheduleMCAPI.getInstance().getPoliceAPI();
 
 // Check a player's wanted level
 int wantedLevel = policeAPI.getWantedLevel(playerUUID);
