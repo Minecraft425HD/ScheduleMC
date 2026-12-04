@@ -56,6 +56,8 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 | Kosten | 25.000 EUR |
 | Darf keiner anderen Gang angehoeren | Ja |
 
+> Level- und Kostenpruefung (Level 15, 25.000 EUR) erfolgen beim Gruenden ueber die Gang-GUI (`GangActionPacket`). Der Befehl `/gang create` prueft nur Name, Tag und Gang-Mitgliedschaft und bucht keine Kosten ab.
+
 ### Erstellung
 
 ```
@@ -83,10 +85,10 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 
 | Rang | Stufe | Einladen | Kicken | Territorium | Perks | Aufloesen | Gebuehr-Anteil |
 |------|-------|----------|--------|-------------|-------|-----------|----------------|
-| BOSS | 4 | Ja | Ja | Ja | Ja | Ja | 0% |
-| UNDERBOSS | 3 | Ja | Ja (niedrigere) | Ja | Nein | Nein | 10% |
-| MEMBER | 2 | Nein | Nein | Nein | Nein | Nein | 50% |
-| RECRUIT | 1 | Nein | Nein | Nein | Nein | Nein | 100% |
+| BOSS | 4 | Ja | Ja | Ja | Ja | Ja | 100% |
+| UNDERBOSS | 3 | Ja | Ja (niedrigere) | Ja | Nein | Nein | 75% |
+| MEMBER | 2 | Nein | Nein | Ja | Nein | Nein | 50% |
+| RECRUIT | 1 | Nein | Nein | Nein | Nein | Nein | 25% |
 
 ### Befoerderung
 
@@ -100,6 +102,8 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 ## XP und Level-System
 
 ### XP-Quellen
+
+> **Implementierungsstand (Code geprueft 2026-12-04):** Aktuell wird Gang-XP nur beim Abschluss von Gang-Missionen (`MISSION_COMPLETED`, ueber `GangActionPacket`) und per `/gang admin addxp` vergeben. Die uebrigen Quellen der Tabelle sind in `GangXPSource` definiert, werden aber noch nirgends im Spiel ausgeloest.
 
 | Quelle | XP |
 |---|---|
@@ -127,13 +131,15 @@ BASE_XP = 200
 | Level | Max Mitglieder | Basis-Territorien | Perk-Punkte |
 |-------|----------------|-------------------|-------------|
 | 1 | 5 | 1 | 0 |
-| 5 | 5 | 1 | 3 |
-| 8 | 8 | 4 | 6 |
-| 10 | 8 | 4 | 8 |
-| 15 | 11 | 9 | 13 |
-| 20 | 14 | 16 | 18 |
-| 25 | 17 | 16 | 23 |
+| 5 | 8 | 4 | 3 |
+| 8 | 8 | 9 | 6 |
+| 10 | 11 | 9 | 8 |
+| 15 | 14 | 16 | 13 |
+| 20 | 17 | 16 | 18 |
+| 25 | 20 | 25 | 23 |
 | 30 | 20 | 25 | 28 |
+
+(Max. Mitglieder = 5 + 3 pro 5 Level, max. 20; Basis-Territorien: <3 → 1, <8 → 4, <15 → 9, <22 → 16, danach 25.)
 
 ### Reputations-Stufen
 
@@ -150,6 +156,8 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 ## Perk-System
 
 ### Mechanik
+
+> **Implementierungsstand (Code geprueft 2026-12-04):** Spielmechanisch wirksam sind derzeit nur die vier Territory-Limit-Perks (`TERRITORY_EXPAND`, `TERRITORY_DOMINANCE`, `TERRITORY_STRONGHOLD`, `TERRITORY_EMPIRE`, siehe `Gang.getMaxTerritory()`). Die uebrigen Perks lassen sich freischalten, ihre beschriebenen Effekte (Boni, Rabatte, Benachrichtigungen) sind im Code noch nicht angebunden.
 
 - **Freischaltkosten**: 1 Perk-Punkt pro Perk
 - **Punkte pro Level**: 1 Punkt (ab Level 3)
@@ -204,8 +212,8 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 - **Bereich**: 0-10.000 EUR pro Woche (vom Boss festgelegt)
 - **Erhebung**: Automatisch woechentlich bei Online-Mitgliedern
-- **Gebuehr nach Rang**: Boss 0%, Underboss 10%, Member 50%, Recruit 100%
-- **Auto-Kick**: Nach 3 verpassten Zahlungen in Folge
+- **Gebuehr nach Rang** (Anteil der Basisgebuehr): Boss 100%, Underboss 75%, Member 50%, Recruit 25%
+- **Auto-Kick**: Nach 6 verpassten Zahlungen
 
 ## Missions-System
 
@@ -284,8 +292,8 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 ### Fuer Gang-Bosse
 
 1. **Frueh in Territory investieren** — Territorien generieren 2 XP/Tag pro Chunk. Ab Level 8 mit `TERRITORY_EXPAND` koennen bis zu 9 Chunks gehalten werden — das ergibt 18 XP/Tag passiv.
-2. **Missionen aktiv nutzen** — Stuendliche Missionen (50 XP + 500 EUR Bonus) werden oft ignoriert. Teile aktiven Mitgliedern spezifische Missionen zu.
-3. **Wochenbeitrag moderat setzen** — Ein zu hoher Beitrag fuehrt zu Auto-Kicks nach 3 verpassten Zahlungen. Starte mit 500–1.000 EUR/Woche.
+2. **Missionen aktiv nutzen** — Stuendliche Missionen (10 Bonus-XP + 500 EUR Bonus) werden oft ignoriert. Teile aktiven Mitgliedern spezifische Missionen zu.
+3. **Wochenbeitrag moderat setzen** — Ein zu hoher Beitrag fuehrt zu Auto-Kicks nach 6 verpassten Zahlungen. Starte mit 500–1.000 EUR/Woche.
 4. **Perk-Prioritaeten**:
    - Level 3: `PRODUCTION_XP_BOOST` oder `TERRITORY_EXPAND`
    - Level 5: `CRIME_PROTECTION` (wichtig fuer illegale Produktion)

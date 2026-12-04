@@ -56,8 +56,8 @@ The Territory System allows gangs to claim, control, and defend chunks of the ga
 | Minimum territories (Level 1) | 1 |
 | Maximum territories without perks (Level 30) | 25 |
 | Maximum territories (Level 28+ with TERRITORY_EMPIRE) | Unlimited |
-| Gang XP per territory held per day | 2 XP |
-| Gang XP for capturing new territory | 15 XP |
+| Gang XP per territory held per day | 2 XP (defined, not yet awarded) |
+| Gang XP for capturing new territory | 15 XP (defined, not yet awarded) |
 
 ---
 
@@ -99,7 +99,7 @@ A territory is a single Minecraft chunk (16×16 blocks in the X and Z axes, full
 | Property | Description |
 |----------|-------------|
 | **Position** | Chunk X/Z coordinates (not block coordinates) |
-| **Gang Owner** | UUID of the owning gang |
+| **Owner** | UUID of the owning gang (or player) |
 | **Name** | Custom user-defined name (e.g., "HQ", "Harbor", "Downtown") |
 | **Type/Color** | One of 10 color-coded zone types |
 | **Created At** | Timestamp of when territory was claimed |
@@ -135,20 +135,23 @@ The maximum number of chunks a gang can control increases with gang level. Perks
 
 | Gang Level | Base Chunks | With TERRITORY_EXPAND | With TERRITORY_DOMINANCE | With TERRITORY_STRONGHOLD | With TERRITORY_EMPIRE |
 |-----------|-------------|----------------------|--------------------------|--------------------------|----------------------|
-| 1–7 | 1 | — | — | — | — |
-| 8–14 | 4 | 9 | — | — | — |
-| 15–21 | 9 | — | 16 | — | — |
-| 22–27 | 16 | — | — | 25 | — |
-| 28–30 | 25 | — | — | — | Unlimited |
+| 1–2 | 1 | 9 (from Lv 3) | — | — | — |
+| 3–7 | 4 | 9 | — | — | — |
+| 8–14 | 9 | 9 | 16 (from Lv 15) | — | — |
+| 15–21 | 16 | 16 | 16 | 25 (from Lv 22) | — |
+| 22–30 | 25 | 25 | 25 | 25 | Unlimited (from Lv 28) |
 
 **Notes:**
+- The limit is `max(base chunks for the gang level, highest territory perk cap)` (`Gang.getMaxTerritory()`): base is 1 below level 3, 4 below level 8, 9 below level 15, 16 below level 22, otherwise 25. Perk caps are 9 / 16 / 25 / unlimited.
 - Perk prerequisites require minimum gang levels (e.g., TERRITORY_EXPAND requires Level 3)
-- Each perk replaces the previous tier's limit (they do not stack additively)
+- Perks do not stack additively; the highest applicable limit wins
 - TERRITORY_EMPIRE (Level 28) removes all limits
 
 ---
 
 ## Territory Advantages
+
+> **Implementation status (code checked 2026-12-04):** Only the territory limit perks change game behaviour today. The XP, economy, crime and notification effects listed below are defined as perk descriptions but are not yet wired into the game logic; territory-hold/capture XP is not awarded either.
 
 ### Economic Advantages
 
@@ -212,19 +215,11 @@ The Map Editor is a visual tool available to server operators (OP Level 2+) for 
 
 ### Claiming Territory
 
-Gang bosses and underbosses can claim unclaimed chunks within their territory limit:
-
-```
-/gang territory claim [name]      Claim the chunk you are standing in
-/gang territory claim <x> <z> [name]   Claim a specific chunk by coordinates
-/gang territory unclaim           Release your gang's territory at current location
-```
+> **Implementation status (code checked 2026-12-04):** There are **no** `/gang territory ...` commands. Territories are currently assigned by operators (OP level 2) with the map editor (`/map edit`, `SetTerritoryPacket`). `Gang.addTerritory()` (which enforces the limit) exists but is not called from any command or GUI, so gangs cannot claim chunks themselves yet.
 
 ### Defending Territory
 
-- The `TERRITORY_FORTIFY` perk alerts officers when enemies enter
-- `CRIME_INTIMIDATION` makes NPCs ignore crimes, reducing police interference
-- `CRIME_UNTOUCHABLE` caps wanted levels, making criminal operations safer
+Territory perks (`TERRITORY_FORTIFY`, `CRIME_INTIMIDATION`, `CRIME_UNTOUCHABLE`) are described in the Gang System but their effects are not yet wired into game logic.
 
 ### Territory Conquest
 
@@ -254,7 +249,7 @@ Territory data is synchronized to all clients to enable the MapView overlay.
 
 Territories are deeply integrated with the Gang System:
 
-### XP from Territory
+### XP from Territory (defined in `GangXPSource`, not yet awarded)
 
 | Activity | XP Earned |
 |----------|-----------|
@@ -353,8 +348,8 @@ Territory changes are saved immediately on claim/release/modify and also during 
 
 ### For Server Administrators
 
-1. **Don't pre-assign gang territories** - Let gangs earn territory through gameplay. Pre-assignment undermines the progression system.
-2. **Use the map editor for world features only** - Pre-define territory types for real-world areas (harbor, industrial zone) but leave gang ownership to the game.
+1. **Assign territories via the map editor** - Currently the map editor is the only way to hand out chunks (gangs cannot claim chunks themselves yet).
+2. **Use colors and names consistently** - Pre-define territory types for areas (harbor, industrial zone) so members can read the map.
 3. **Watch for territory stagnation** - If one gang holds all available territory early, other gangs can't progress. Consider adjusting level limits or XP requirements.
 4. **Regular `/map info` checks** - Monitor the territory distribution weekly to spot imbalances.
 
@@ -370,21 +365,16 @@ Territory changes are saved immediately on claim/release/modify and also during 
 
 ### Cannot claim territory
 
-1. **Gang level** - Check gang level with `/gang info`. Level 1 allows only 1 territory.
-2. **Already at limit** - Count current territories with `/gang info`. At the limit until a perk is unlocked.
-3. **Chunk already owned** - Another gang (or your gang) already owns this chunk. Use `/map info` to see owner.
-4. **Permission** - Only BOSS and UNDERBOSS ranks can claim territory.
+Gangs cannot claim territory themselves in the current version (see *Claiming Territory*). Operators assign chunks with `/map edit`; `/map info` shows territory statistics.
 
 ### Territory bonus not applying
 
-1. **Perk check** - Economic bonuses require `ECONOMY_TAX` or `ECONOMY_MONOPOLY` perks. Use `/gang info` to verify perks.
-2. **Location check** - You must be standing in your gang's territory for the bonus to apply.
-3. **NPC shop link** - For the `ECONOMY_TAX` bonus, the shop must be within the territory chunk, not just near it.
+The economic, crime and production perk bonuses are not yet implemented in game logic (only the territory-limit perks have an effect), so no bonus is expected to apply.
 
 ### Data lost after restart
 
 1. **Check file** - Open `config/plotmod_territories.json` to verify it's valid JSON.
-2. **Backup recovery** - Restore from `config/backups/plotmod_territories_<timestamp>.json`.
+2. **Backup recovery** - Restore from the newest `plotmod_territories.json.backup_<timestamp>.gz` next to the data file.
 3. **Re-sync** - After restoring, use `/map info` to verify data loaded correctly.
 
 ---

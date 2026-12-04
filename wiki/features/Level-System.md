@@ -4,7 +4,7 @@
 
 **Stufenbasierte Progression mit Freischaltungen von Level 0 bis 30**
 
-53 freischaltbare Features, XP aus Produktion und Verkauf, Progression fuer Anfaenger bis Endgame
+64 freischaltbare Features, XP aus Produktion und Verkauf, Progression fuer Anfaenger bis Endgame
 
 [Back to Wiki Home](../Home.md) | [Commands Reference](../Commands.md)
 
@@ -48,12 +48,12 @@ MAX_LEVEL = 30
 | Level | Benoetigt (kumulativ) |
 |-------|----------------------|
 | 1 | 100 XP |
-| 5 | 3.373 XP |
-| 10 | 23.101 XP |
-| 15 | 77.625 XP |
-| 20 | 193.071 XP |
-| 25 | 388.235 XP |
-| 30 | 656.059 XP |
+| 5 | 1.811 XP |
+| 10 | 6.309 XP |
+| 15 | 13.090 XP |
+| 20 | 21.971 XP |
+| 25 | 32.831 XP |
+| 30 | 45.584 XP |
 
 ## XP-Quellen
 
@@ -149,7 +149,7 @@ Ergebnis = Basis-XP x Menge x Qualitaets-Multiplikator
 | Cannabis Hybrid | 13 | Produktionskette |
 | Pilze Cubensis | 13 | Produktionskette |
 | LSD-Produktion | 13 | Produktionskette |
-| Wein Spaetburgunder | 13 | Produktionskette |
+| Wein Pinot Noir | 13 | Produktionskette |
 | Kaffee Liberica | 13 | Produktionskette |
 | **Gang gruenden (25.000 EUR)** | 15 | Gang |
 | Mohn Indisch (Heroin) | 15 | Produktionskette |
