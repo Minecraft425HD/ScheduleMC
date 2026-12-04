@@ -212,19 +212,6 @@ public class PlotCommand {
         );
     }
 
-    private static int giveWand(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.wand.error",
-            player -> {
-                ItemStack wand = new ItemStack(ModItems.PLOT_SELECTION_TOOL.get());
-
-                if (player.getInventory().add(wand)) {
-                    ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.wand.success"), false);
-                } else {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.inventory_full").getString());
-                }
-            });
-    }
-
     /**
      * Erstellt einen Plot mit spezifischem Typ
      */

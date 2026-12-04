@@ -33,7 +33,6 @@ public class ModConfigHandler {
         // ECONOMY
         // ═══════════════════════════════════════════════════════════
         public final ForgeConfigSpec.DoubleValue START_BALANCE;
-        public final ForgeConfigSpec.IntValue SAVE_INTERVAL_MINUTES;
 
         // Savings Accounts (Sparkonten)
         public final ForgeConfigSpec.DoubleValue SAVINGS_MAX_PER_PLAYER;
@@ -282,10 +281,6 @@ public class ModConfigHandler {
             START_BALANCE = builder
                     .comment("Starting balance for new players")
                     .defineInRange("start_balance", 1000.0, 0.0, 1000000.0);
-
-            SAVE_INTERVAL_MINUTES = builder
-                    .comment("Auto-Save Intervall in Minuten")
-                    .defineInRange("save_interval_minutes", 5, 1, 60);
 
             builder.pop();
 

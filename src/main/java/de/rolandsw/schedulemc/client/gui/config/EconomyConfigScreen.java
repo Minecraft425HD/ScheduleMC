@@ -43,8 +43,7 @@ public class EconomyConfigScreen extends Screen {
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Start Balance: %.0f€",
                 ModConfigHandler.COMMON.START_BALANCE, 0, 10000),
-            new IntSlider(0, 0, 180, "Save Interval: %d min",
-                ModConfigHandler.COMMON.SAVE_INTERVAL_MINUTES, 1, 60)
+            null
         );
 
         // === DAILY REWARDS ===

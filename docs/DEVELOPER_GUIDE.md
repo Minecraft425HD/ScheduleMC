@@ -2008,7 +2008,6 @@ Configuration values are accessed through the `ModConfigHandler.COMMON` instance
 ```java
 // Economy settings
 double startBalance = ModConfigHandler.COMMON.START_BALANCE.get();
-int saveInterval = ModConfigHandler.COMMON.SAVE_INTERVAL_MINUTES.get();
 
 // Plot settings
 long minPlotSize = ModConfigHandler.COMMON.MIN_PLOT_SIZE.get();
@@ -2025,7 +2024,7 @@ The COMMON config is organized into sections:
 
 | Section | Key Config Values |
 |---|---|
-| Economy | `START_BALANCE`, `SAVE_INTERVAL_MINUTES`, `SAVINGS_INTEREST_RATE`, `OVERDRAFT_INTEREST_RATE`, `TAX_SALES_RATE` |
+| Economy | `START_BALANCE`, `SAVINGS_INTEREST_RATE`, `OVERDRAFT_INTEREST_RATE`, `TAX_SALES_RATE` |
 | Plots | `MIN_PLOT_SIZE`, `MAX_PLOT_SIZE`, `MIN_PLOT_PRICE`, `MAX_PLOT_PRICE`, `MAX_TRUSTED_PLAYERS` |
 | Daily Rewards | `DAILY_REWARD`, `DAILY_REWARD_STREAK_BONUS`, `MAX_STREAK_DAYS` |
 | Rent | `RENT_ENABLED`, `MIN_RENT_PRICE`, `MIN_RENT_DAYS`, `MAX_RENT_DAYS` |

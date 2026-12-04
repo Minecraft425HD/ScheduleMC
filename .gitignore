@@ -32,3 +32,7 @@ Thumbs.db
 # Repository hygiene
 *.FULL_BACKUP
 *.tmp
+
+# Runtime data
+config/plotmod_*.json
+config/*.backup_*

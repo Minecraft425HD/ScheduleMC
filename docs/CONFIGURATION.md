@@ -61,7 +61,6 @@ All economy values live under the `[economy]`, `[savings]`, `[overdraft]`, `[rec
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
 | `economy.start_balance` | `1000.0` | 0 - 1,000,000 | Starting money for new player accounts (in currency units) |
-| `economy.save_interval_minutes` | `5` | 1 - 60 | Auto-save interval in minutes (currently not read by the save manager) |
 
 ### 2.2 Daily Rewards
 
@@ -1069,7 +1068,7 @@ The persistence layer (`AbstractPersistenceManager`) uses `BackupManager` to cre
 
 ### 12.4 Auto-Save
 
-`IncrementalSaveManager` (started in `ScheduleMC.java`) flushes dirty components in small batches every 1200 ticks (60 s); a full `saveAll()` runs on server shutdown. The `economy.save_interval_minutes` config key exists but is currently not read by the save manager.
+`IncrementalSaveManager` (started in `ScheduleMC.java`) flushes dirty components in small batches every 1200 ticks (60 s); a full `saveAll()` runs on server shutdown.
 
 ---
 
