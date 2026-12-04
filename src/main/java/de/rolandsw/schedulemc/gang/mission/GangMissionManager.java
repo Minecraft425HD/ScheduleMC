@@ -242,6 +242,14 @@ public class GangMissionManager {
         for (GangMission mission : missions) {
             if (mission.getMissionId().equals(missionId) && mission.isClaimable()) {
                 mission.claim();
+                // Bonus when all missions of this type are claimed (100 gang XP)
+                if (isBonusClaimed(gangId, mission.getType())) {
+                    de.rolandsw.schedulemc.gang.GangManager gangManager = de.rolandsw.schedulemc.gang.GangManager.getInstance();
+                    de.rolandsw.schedulemc.gang.Gang gang = gangManager != null ? gangManager.getGang(gangId) : null;
+                    if (gang != null && gang.getBoss() != null) {
+                        gangManager.awardGangXP(gang.getBoss(), de.rolandsw.schedulemc.gang.GangXPSource.MISSION_BONUS, 1);
+                    }
+                }
                 return new int[]{mission.getXpReward(), mission.getMoneyReward()};
             }
         }

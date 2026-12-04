@@ -151,7 +151,7 @@ The maximum number of chunks a gang can control increases with gang level. Perks
 
 ## Territory Advantages
 
-> **Implementation status (code checked 2026-12-04):** The territory-limit, fortress, economy (monopoly), crime and production-XP perks are active (see the Gang System page); `ECONOMY_BANK`, `ECONOMY_TAX` and `ECONOMY_TRADE` are not implemented yet. Territory held (2 XP/chunk/day) and claimed (15 XP) award gang XP.
+> **Implementation status (code checked 2026-12-04):** All gang perks are active (see the Gang System page), including `ECONOMY_TAX` (5% of shop revenue in territory to the gang bank) and `ECONOMY_TRADE` (-10% delivery cost for warehouses in territory). Territory held (2 XP/chunk/day) and claimed (15 XP) award gang XP.
 
 ### Economic Advantages
 

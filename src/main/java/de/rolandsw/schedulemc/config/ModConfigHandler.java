@@ -262,6 +262,7 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.BooleanValue UTILITY_ALERT_ENABLED;
         public final ForgeConfigSpec.DoubleValue UTILITY_ALERT_ELECTRICITY_THRESHOLD;
         public final ForgeConfigSpec.DoubleValue UTILITY_ALERT_WATER_THRESHOLD;
+        public final ForgeConfigSpec.IntValue UTILITY_ALERT_WANTED_STARS;
 
         // ═══════════════════════════════════════════════════════════
         // WORKSHOP SYSTEM
@@ -879,6 +880,10 @@ public class ModConfigHandler {
             UTILITY_ALERT_WATER_THRESHOLD = builder
                     .comment("7-day average water per day (L) above which a plot is reported as suspicious")
                     .defineInRange("alert_water_threshold", 1500.0, 1.0, 10_000_000.0);
+
+            UTILITY_ALERT_WANTED_STARS = builder
+                    .comment("Wanted stars added to the plot owner when the daily audit flags their plot (0 = only report to operators)")
+                    .defineInRange("alert_wanted_stars", 0, 0, 5);
 
             builder.pop();
 

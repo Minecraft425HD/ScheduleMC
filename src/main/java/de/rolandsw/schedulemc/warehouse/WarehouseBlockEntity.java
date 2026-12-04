@@ -244,7 +244,7 @@ public class WarehouseBlockEntity extends BlockEntity {
             }
         }
 
-        int totalCost = (int) Math.ceil(totalCostDynamic);
+        int totalCost = (int) Math.ceil(totalCostDynamic * de.rolandsw.schedulemc.gang.GangEffects.deliveryCostMultiplierAt(worldPosition));
 
         LOGGER.info("Warehouse @ {}: Analysis - slots={}, empty={}, full={}, toDeliver={}, dynamicCost={}€",
             worldPosition.toShortString(), slotsWithItems, emptySlots, fullSlots, toDeliver.size(), totalCost);

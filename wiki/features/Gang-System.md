@@ -103,7 +103,7 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 
 ### XP-Quellen
 
-> **Gang-XP wird vergeben fuer:** Verkaeufe von Mitgliedern (legal 3 / illegal 6 XP pro Verkauf), Gang-Missionen, neue Mitglieder (10 XP), Mitglieder-Level-Ups (20 XP), taeglich gehaltene Territorium-Chunks (2 XP pro Chunk), neu beanspruchtes Territorium (15 XP), erfolgreiche Bestechung (8 XP), taegliche Belohnung abgeholt (5 XP) und Polizei-Razzia ohne Fund (30 XP). Nicht vergeben wird `MISSION_BONUS`.
+> **Gang-XP wird vergeben fuer:** Verkaeufe von Mitgliedern (legal 3 / illegal 6 XP pro Verkauf), Gang-Missionen, neue Mitglieder (10 XP), Mitglieder-Level-Ups (20 XP), taeglich gehaltene Territorium-Chunks (2 XP pro Chunk), neu beanspruchtes Territorium (15 XP), erfolgreiche Bestechung (8 XP), taegliche Belohnung abgeholt (5 XP) und Polizei-Razzia ohne Fund (30 XP). `MISSION_BONUS` (100 XP) wird vergeben, sobald alle Missionen eines Typs eingeloest sind.
 
 | Quelle | XP |
 |---|---|
@@ -157,7 +157,7 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 ### Mechanik
 
-> **Wirksame Perks:** `TERRITORY_EXPAND/DOMINANCE/STRONGHOLD/EMPIRE` (Territorium-Limit), `TERRITORY_FORTIFY` (Alarm an Boss/Underboss, wenn Fremde ins Gebiet kommen), `ECONOMY_MONOPOLY` (+15% Verkaufserloes im eigenen Gebiet), `ECONOMY_LAUNDERING` (-20% Einkommensteuer), `CRIME_PROTECTION` (+20% schnellerer Wanted-Abbau im eigenen Gebiet), `CRIME_BRIBERY` (-30% Bestechungskosten), `CRIME_ESCAPE` (-25% Fluchtzeit), `CRIME_INTIMIDATION` (keine Zeugen-Meldungen im eigenen Gebiet), `CRIME_UNTOUCHABLE` (max. 3 Wanted-Sterne im eigenen Gebiet), `PRODUCTION_XP_BOOST` (+15% Produzenten-XP) und `PRODUCTION_MASTERY` (+25% Produzenten-XP). **Noch ohne Wirkung:** `ECONOMY_BANK`, `ECONOMY_TAX`, `ECONOMY_TRADE`, `PRODUCTION_QUALITY`, `PRODUCTION_SHARED_STORAGE`, `PRODUCTION_EFFICIENCY` sowie der Qualitaetsanteil von `PRODUCTION_MASTERY`.
+> **Wirksame Perks:** Alle 20 Perks haben eine Wirkung. Territorium: `TERRITORY_EXPAND/DOMINANCE/STRONGHOLD/EMPIRE` (Limit), `TERRITORY_FORTIFY` (Alarm an Boss/Underboss). Wirtschaft: `ECONOMY_BANK` (Gang-Konto, `/gang bank balance|deposit|withdraw`; Abheben nur Boss/Underboss), `ECONOMY_TAX` (5% des Netto-Umsatzes von Shops im eigenen Gebiet gehen ans Gang-Konto), `ECONOMY_TRADE` (-10% Warehouse-Lieferkosten im eigenen Gebiet), `ECONOMY_LAUNDERING` (-20% Einkommensteuer), `ECONOMY_MONOPOLY` (+15% Verkaufserloes im eigenen Gebiet). Kriminalitaet: `CRIME_PROTECTION` (+20% schnellerer Wanted-Abbau im eigenen Gebiet), `CRIME_BRIBERY` (-30%), `CRIME_ESCAPE` (-25% Fluchtzeit), `CRIME_INTIMIDATION` (keine Zeugen-Meldungen im Gebiet), `CRIME_UNTOUCHABLE` (max. 3 Sterne im Gebiet). Produktion: `PRODUCTION_XP_BOOST` (+15% Produzenten-XP), `PRODUCTION_QUALITY` (10% Chance auf eine Qualitaetsstufe mehr bei der Ernte von Tabak, Cannabis, Koka und Mohn), `PRODUCTION_SHARED_STORAGE` (Mitglieder duerfen Menue-Bloecke wie Truhen, Lager und Maschinen auf Plots von Gang-Mitgliedern nutzen), `PRODUCTION_EFFICIENCY` (-15% Verarbeitungszeit bei Maschinen auf Plots von Mitgliedern, nur Maschinen auf Basis der generischen Verarbeitungs-Klasse), `PRODUCTION_MASTERY` (+25% XP und +15% Qualitaets-Chance). Einschraenkung: Qualitaets-Perks wirken nicht bei Kaffee, Wein und Pilzen; Effizienz nicht bei modulspezifischen Maschinen (Wein, Bier, Kaese usw.).
 
 - **Freischaltkosten**: 1 Perk-Punkt pro Perk
 - **Punkte pro Level**: 1 Punkt (ab Level 3)
@@ -270,6 +270,7 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 | `/gang perk <perkname>` | Perk freischalten (nur Boss) |
 | `/gang territory claim [name]` | Aktuellen Chunk fuer die Gang beanspruchen (Boss/Underboss/Member, Territorium-Limit) |
 | `/gang territory unclaim` | Aktuellen Chunk der Gang freigeben |
+| `/gang bank balance\|deposit <betrag>\|withdraw <betrag>` | Gang-Konto (Perk `ECONOMY_BANK`) |
 
 ### Admin-Befehle
 

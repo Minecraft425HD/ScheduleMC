@@ -259,6 +259,11 @@ public class PlotUtilityManager {
             String owner = plot != null && plot.getOwnerName() != null ? plot.getOwnerName() : "?";
             LOGGER.warn("Suspicious utility consumption on plot {} (owner {}): {} kWh/day, {} L/day",
                     data.getPlotId(), owner, data.get7DayAverageElectricity(), data.get7DayAverageWater());
+            int stars = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_WANTED_STARS.get();
+            if (stars > 0 && plot != null && plot.getOwnerUUIDAsUUID() != null) {
+                de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(plot.getOwnerUUIDAsUUID(), stars,
+                        level.getDayTime() / 24000L);
+            }
             for (net.minecraft.server.level.ServerPlayer operator : level.getServer().getPlayerList().getPlayers()) {
                 if (operator.hasPermissions(2)) {
                     operator.sendSystemMessage(net.minecraft.network.chat.Component.translatable(

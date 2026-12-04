@@ -216,7 +216,7 @@ Priority System:
 | **SUSPICIOUS** | 1.10x (10% markup) | 0% | 95% |
 | **GREEDY** | 1.30x (30% markup) | 0% | 90% |
 
-> **Implementation status (code checked 2026-12-04):** The trait of an NPC is derived from its UUID (`NPCPersonalityTrait.forNpc`); its price multiplier is applied to NPC shop purchases. The free-item and police-call chances are defined but not used. Witness reactions use the separate honesty/greed traits of the NPC life system.
+> **Implementation status (code checked 2026-12-04):** The trait of an NPC is derived from its UUID (`NPCPersonalityTrait.forNpc`). Its price multiplier applies to shop purchases, its free-item chance can refund a purchase ("on the house") and its police-call chance scales how often witnesses report crimes (70% = baseline).
 
 ### Buying Personality (Residents)
 
@@ -395,7 +395,7 @@ Player buys Diamond from NPC:
 - negative levels: `1.0 + |level|/100 x 0.5` (level -50 = +25%, level -100 = +50%)
 - positive levels: `1.0 - level/100 x 0.2` (level +50 = -10%, level +100 = -20%)
 
-> **Implementation status (code checked 2026-12-04):** The relationship modifier is applied to prices in NPC shops (`PurchaseItemPacket`). Points are awarded for purchases (+2/+4/+7), caught/attempted theft (-20/-30, `StealingAttemptPacket`) and attacks (-50, `NPCKnockoutHandler`). Selling to NPCs and helping NPCs do not award points yet. The personality trait of an NPC is derived deterministically from its UUID; the free-item and police-call chances of the traits are not used (witness reactions use the honesty/greed traits of the NPC life system).
+> **Implementation status (code checked 2026-12-04):** The relationship modifier is applied to prices in NPC shops (`PurchaseItemPacket`). Points are awarded for purchases (+2/+4/+7), selling to NPCs in the drug negotiation (`NegotiationPacket`), completing NPC quests (+10), caught/attempted theft (-20/-30) and attacks (-50). The personality trait of an NPC is derived deterministically from its UUID.
 
 ### Gaining Relationship
 

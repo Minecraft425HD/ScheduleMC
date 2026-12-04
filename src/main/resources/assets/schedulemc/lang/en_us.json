@@ -4235,6 +4235,7 @@
   "message.bank.recipient_label": "Recipient: ",
   "message.bank.transfer_insufficient_with_fee": "§cNot enough money: amount %s plus transfer fee %s required.",
   "message.bank.transfer_fee_label": "Fee: ",
+  "message.npc.free_item": "§aThe merchant is feeling generous: your purchase is on the house!",
   "message.utility.suspicious": "§c[Utility] §7Suspicious consumption on plot §f%s §7(owner %s): §e%s kWh/day§7, §e%s L/day§7.",
   "message.gang.fortify_alert": "§c[Gang] §7Alert: §f%s §7entered your territory §f%s§7!",
   "gui.achievement_config.title": "Achievement Requirements",

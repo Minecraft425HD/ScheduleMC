@@ -420,6 +420,10 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
                     // Meldungs-Chance: 90% wenn Polizei in der Nähe, sonst 10%
                     double reportChance = policeNearby ? 0.9 : 0.1;
+                    // Personality: suspicious/greedy NPCs report more often, friendly ones less (70% = baseline)
+                    reportChance = Math.min(1.0, reportChance
+                            * de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait
+                                    .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance() / 0.70);
 
                     if (ThreadLocalRandom.current().nextDouble() < reportChance) {
                         report.markAsReported();

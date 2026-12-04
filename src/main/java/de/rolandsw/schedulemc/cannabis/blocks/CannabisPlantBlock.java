@@ -240,6 +240,9 @@ public class CannabisPlantBlock extends Block {
                             if (potType.hasQualityBoost()) {
                                 quality = quality.upgrade();
                             }
+                            if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
+                                quality = quality.upgrade();
+                            }
 
                             ItemStack items = FreshBudItem.create(
                                 harvested.getStrain(),

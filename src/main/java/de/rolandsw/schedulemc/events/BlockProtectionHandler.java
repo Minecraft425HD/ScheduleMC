@@ -709,6 +709,13 @@ public class BlockProtectionHandler {
                 return;
             }
 
+            // Gang perk 'Shared Storage': gang members may open menu blocks on plots of fellow members
+            if (!plot.hasAccess(player.getUUID())
+                    && event.getLevel().getBlockEntity(pos) instanceof net.minecraft.world.MenuProvider
+                    && de.rolandsw.schedulemc.gang.GangEffects.hasSharedStorageAccess(player.getUUID(), plot.getOwnerUUIDAsUUID())) {
+                return;
+            }
+
             // Privater Plot: Nur Besitzer + Trusted
             if (!plot.hasAccess(player.getUUID())) {
                 event.setCanceled(true);

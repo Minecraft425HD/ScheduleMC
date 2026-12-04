@@ -78,6 +78,12 @@ public class ShopAccount {
         int salesTax = (int) Math.round(amount * salesTaxRate);
         int netRevenue = amount - salesTax;
 
+        // Gang perk 'Protection Money': a share of shop revenue in gang territory goes to the gang bank
+        de.rolandsw.schedulemc.region.PlotRegion shopPlot = de.rolandsw.schedulemc.region.PlotManager.getPlot(shopId);
+        if (shopPlot != null) {
+            netRevenue -= de.rolandsw.schedulemc.gang.GangEffects.shopProtectionCut(shopPlot.getCenter(), netRevenue);
+        }
+
         // Registriere Netto-Umsatz im Tracking
         todayRecord.addRevenue(netRevenue);
 

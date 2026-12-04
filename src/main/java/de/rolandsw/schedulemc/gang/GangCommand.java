@@ -74,6 +74,17 @@ public class GangCommand {
                         .executes(ctx -> listGangs(ctx.getSource())))
                 .then(Commands.literal("disband")
                         .executes(ctx -> disbandGang(ctx.getSource())))
+                .then(Commands.literal("bank")
+                        .then(Commands.literal("balance")
+                                .executes(ctx -> gangBank(ctx.getSource(), 0, 0)))
+                        .then(Commands.literal("deposit")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
+                                        .executes(ctx -> gangBank(ctx.getSource(), 1,
+                                                IntegerArgumentType.getInteger(ctx, "amount")))))
+                        .then(Commands.literal("withdraw")
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
+                                        .executes(ctx -> gangBank(ctx.getSource(), 2,
+                                                IntegerArgumentType.getInteger(ctx, "amount"))))))
                 .then(Commands.literal("territory")
                         .then(Commands.literal("claim")
                                 .executes(ctx -> claimTerritory(ctx.getSource(), ""))
@@ -285,6 +296,40 @@ public class GangCommand {
         }
         sendError(player, "Only the boss can disband the gang.");
         return 0;
+    }
+
+    /** Gang bank (perk 'Gang Account'): mode 0 = balance, 1 = deposit, 2 = withdraw (boss/underboss). */
+    private static int gangBank(CommandSourceStack source, int mode, int amount) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
+        GangManager manager = GangManager.getInstance();
+        if (manager == null) { sendError(player, "Gang system not available."); return 0; }
+        Gang gang = manager.getPlayerGang(player.getUUID());
+        if (gang == null) { sendError(player, "You are not in a gang."); return 0; }
+        if (!gang.hasPerk(GangPerk.ECONOMY_BANK)) { sendError(player, "Your gang has not unlocked the Gang Account perk."); return 0; }
+
+        if (mode == 0) {
+            sendSuccess(player, "Gang bank balance: " + gang.getGangBalance() + "\u20AC");
+            return 1;
+        }
+        if (mode == 1) {
+            if (!de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(), amount)) {
+                sendError(player, "Not enough money.");
+                return 0;
+            }
+            gang.deposit(amount);
+            manager.markDirty();
+            de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
+            if (mm != null) mm.onGangDeposit(gang.getGangId(), amount);
+            sendSuccess(player, "Deposited " + amount + "\u20AC. Gang bank: " + gang.getGangBalance() + "\u20AC");
+            return 1;
+        }
+        GangRank rank = gang.getRank(player.getUUID());
+        if (rank == null || !rank.canInvite()) { sendError(player, "Only the boss or underbosses can withdraw."); return 0; }
+        if (!gang.withdraw(amount)) { sendError(player, "Not enough money in the gang bank."); return 0; }
+        de.rolandsw.schedulemc.economy.EconomyManager.deposit(player.getUUID(), amount);
+        manager.markDirty();
+        sendSuccess(player, "Withdrew " + amount + "\u20AC. Gang bank: " + gang.getGangBalance() + "\u20AC");
+        return 1;
     }
 
     private static int claimTerritory(CommandSourceStack source, String name) {

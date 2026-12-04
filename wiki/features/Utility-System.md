@@ -460,7 +460,7 @@ Categories with zero consumption are hidden from the breakdown.
 
 ## Police Integration
 
-> Once per Minecraft day `PlotUtilityManager` checks the 7-day average of every plot against `utility.alert_electricity_threshold` (default 2,000 kWh/day) and `utility.alert_water_threshold` (default 1,500 L/day; `utility.alert_enabled` turns the audit off). Plots above a threshold are written to the server log and reported to all online operators (permission level 2). There is no automatic wanted level or police NPC reaction.
+> Once per Minecraft day `PlotUtilityManager` checks the 7-day average of every plot against `utility.alert_electricity_threshold` (default 2,000 kWh/day) and `utility.alert_water_threshold` (default 1,500 L/day; `utility.alert_enabled` turns the audit off). Plots above a threshold are written to the server log and reported to all online operators (permission level 2). With `utility.alert_wanted_stars` > 0 (default 0) the plot owner additionally receives that many wanted stars.
 
 ---
 

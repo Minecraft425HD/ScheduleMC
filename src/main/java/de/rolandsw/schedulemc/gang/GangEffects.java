@@ -108,6 +108,65 @@ public final class GangEffects {
         }
     }
 
+    /** Gang perk 'Quality Boost' (+10%) and 'Mastery' (+15%): chance to upgrade the quality of a harvest by one tier. */
+    public static boolean rollQualityUpgrade(UUID playerUUID) {
+        double chance = 0.0;
+        if (hasPerk(playerUUID, GangPerk.PRODUCTION_QUALITY)) chance += 0.10;
+        if (hasPerk(playerUUID, GangPerk.PRODUCTION_MASTERY)) chance += 0.15;
+        return chance > 0.0 && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /**
+     * Gang perk Efficiency: processing speed factor (1/0.85, i.e. 15% less processing time, applied as progress
+     * boost of 1 / 0.85) for machines on plots owned by a member of a gang with this perk.
+     */
+    public static double productionSpeedAt(BlockPos machinePos) {
+        de.rolandsw.schedulemc.region.PlotRegion plot = de.rolandsw.schedulemc.region.PlotManager.getPlotAt(machinePos);
+        if (plot == null || !plot.hasOwner()) return 1.0;
+        UUID owner = plot.getOwnerUUIDAsUUID();
+        return owner != null && hasPerk(owner, GangPerk.PRODUCTION_EFFICIENCY) ? 1.0 / 0.85 : 1.0;
+    }
+
+    /** Gang perk 'Shared Storage': members may use menu blocks (chests, warehouses, machines) on plots of fellow members. */
+    public static boolean hasSharedStorageAccess(UUID playerUUID, UUID plotOwnerUUID) {
+        GangManager manager = GangManager.getInstance();
+        if (manager == null || playerUUID == null || plotOwnerUUID == null) return false;
+        Gang gang = manager.getPlayerGang(playerUUID);
+        if (gang == null || !gang.hasPerk(GangPerk.PRODUCTION_SHARED_STORAGE)) return false;
+        Gang ownerGang = manager.getPlayerGang(plotOwnerUUID);
+        return ownerGang != null && ownerGang.getGangId().equals(gang.getGangId());
+    }
+
+    /** Gang owning the territory chunk at the position, or null. */
+    private static Gang territoryGangAt(BlockPos pos) {
+        GangManager manager = GangManager.getInstance();
+        TerritoryManager territories = TerritoryManager.getInstance();
+        if (manager == null || territories == null || pos == null) return null;
+        Territory territory = territories.getTerritoryAt(pos);
+        return territory == null || territory.getOwnerUUID() == null ? null : manager.getGang(territory.getOwnerUUID());
+    }
+
+    /**
+     * Gang perk 'Protection Money': 5% of the net revenue of a shop standing in a territory of a gang with this
+     * perk goes to the gang bank. Returns the amount taken from the shop's revenue.
+     */
+    public static int shopProtectionCut(BlockPos shopPos, int netRevenue) {
+        Gang gang = territoryGangAt(shopPos);
+        if (gang == null || !gang.hasPerk(GangPerk.ECONOMY_TAX) || netRevenue <= 0) return 0;
+        int cut = (int) Math.round(netRevenue * 0.05);
+        if (cut > 0 && gang.deposit(cut)) {
+            GangManager.getInstance().markDirty();
+            return cut;
+        }
+        return 0;
+    }
+
+    /** Gang perk 'Trade Routes': -10% warehouse delivery cost for warehouses inside the gang's territory. */
+    public static double deliveryCostMultiplierAt(BlockPos warehousePos) {
+        Gang gang = territoryGangAt(warehousePos);
+        return gang != null && gang.hasPerk(GangPerk.ECONOMY_TRADE) ? 0.90 : 1.0;
+    }
+
     /** Awards gang XP for a sale by a gang member (legal 3 XP, illegal 6 XP per sale). */
     public static void onMemberSale(UUID playerUUID, boolean illegal) {
         GangManager manager = GangManager.getInstance();

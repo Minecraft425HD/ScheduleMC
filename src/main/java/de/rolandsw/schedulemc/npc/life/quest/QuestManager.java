@@ -476,6 +476,11 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         // NPC-Reaktion
         CustomNPCEntity questGiver = findNPC(level, quest.getQuestGiverNPC());
         if (questGiver != null) {
+            if (questGiver.getNpcData() != null) {
+                de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
+                        questGiver.getNpcData().getNpcUUID(), player.getUUID(),
+                        de.rolandsw.schedulemc.npc.personality.NPCRelationship::onHelp);
+            }
             NPCLifeData lifeData = questGiver.getLifeData();
             if (lifeData != null) {
                 lifeData.getEmotions().trigger(EmotionState.HAPPY, 30.0f, 1200);

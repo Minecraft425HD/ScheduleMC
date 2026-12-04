@@ -268,6 +268,13 @@ public class PurchaseItemPacket {
                     rel -> rel.onPurchase(totalPrice));
             de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TRADE_WITH_NPC);
 
+            // Personality: generous/friendly NPCs sometimes give the purchase away for free (refund)
+            if (java.util.concurrent.ThreadLocalRandom.current().nextDouble()
+                    < de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getFreeItemChance()) {
+                EconomyManager.deposit(player.getUUID(), totalPrice);
+                player.sendSystemMessage(Component.translatable("message.npc.free_item"));
+            }
+
             player.sendSystemMessage(Component.translatable("network.purchase.success",
                 String.valueOf(quantity),
                 entry.getItem().getHoverName().getString(),

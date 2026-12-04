@@ -223,6 +223,9 @@ public class NegotiationPacket {
 
                 // NPC bezahlt: Ziehe Geld vom NPC-Wallet ab
                 npc.getNpcData().removeMoney((int)price);
+                final double soldPrice = price;
+                de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
+                        npc.getNpcData().getNpcUUID(), player.getUUID(), rel -> rel.onSale(soldPrice));
 
                 // Performance-Optimierung: Sync nur Wallet statt Full NPC Data
                 npc.syncWalletToClient();

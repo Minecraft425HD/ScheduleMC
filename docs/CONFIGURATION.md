@@ -145,6 +145,7 @@ Located under `[bank]`:
 | `bank.transfer_fee_percent` | `0.01` | 0.0 - 0.5 | Fee for Bank-app transfers as a fraction of the amount (0 = no fee); paid by the sender on top, goes to the state treasury |
 | `utility.alert_enabled` | `true` | - | Daily audit: report plots with suspicious 7-day average consumption to online operators |
 | `utility.alert_electricity_threshold` | `2000.0` | 1 - 10,000,000 | kWh/day (7-day average) above which a plot is reported |
+| `utility.alert_wanted_stars` | `0` | 0 - 5 | Wanted stars added to the owner of a flagged plot (0 = report only) |
 | `utility.alert_water_threshold` | `1500.0` | 1 - 10,000,000 | L/day (7-day average) above which a plot is reported |
 | `bank.transfer_fee_min` | `10.0` | 0 - 10,000 | Minimum fee per transfer (only if the percentage is above 0) |
 
