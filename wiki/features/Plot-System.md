@@ -638,6 +638,12 @@ The Plot Info Block is a physical block that can be placed inside a plot to disp
 
 | Feature | Description |
 |---------|-------------|
+| GUI | Right-click opens the **plot info/management screen** (`PlotInfoScreen`) for the plot the block stands in |
+| Placement | Must be placed inside a plot boundary (otherwise a "no plot" message is shown) |
+| Owner actions | Buy, sell, abandon, trust, rename, description, rent, apartments (via packets: `PlotPurchasePacket`, `PlotSalePacket`, `PlotAbandonPacket`, `PlotTrustPacket`, `PlotRenamePacket`, `PlotDescriptionPacket`) |
+| Visitor actions | View plot information and rate the plot (`PlotRatingPacket`) |
+
+---------|-------------|
 | Display | Shows plot name, owner, type, price, and rating |
 | Placement | Must be placed inside a plot boundary |
 | Interaction | Right-click to view plot details |
@@ -662,6 +668,8 @@ This is especially useful for plots listed for sale or apartment buildings adver
 ## Protection and Permissions
 
 ### Block Protection
+
+Protection is enforced by `BlockProtectionHandler` (block break/place, left- and right-click on blocks, entity attacks).
 
 **Protected Actions (non-trusted players cannot):**
 - Place blocks
@@ -721,52 +729,14 @@ Only owner, trusted players, or apartment tenants (within their area) can open.
 
 ## Spatial Indexing (Technical)
 
-ScheduleMC uses a **QuadTree spatial index** combined with an **LRU cache** for high-performance plot lookups.
-
-### Architecture
-
-```java
-public class SpatialIndex {
-    private QuadTree<Plot> root;
-    private LRUCache<BlockPos, Plot> cache;
-
-    // O(1) with cache hit, O(1) chunk-based with cache miss
-    public Plot getPlotAt(BlockPos pos) {
-        Plot cached = cache.get(pos);
-        if (cached != null) return cached;
-
-        Plot found = root.query(pos.getX(), pos.getZ());
-        if (found != null) cache.put(pos, found);
-        return found;
-    }
-}
-```
-
-### Performance Characteristics
-
-| Operation | Cache Hit | Cache Miss |
-|-----------|-----------|------------|
-| Plot Lookup | O(1) | O(1) chunk-based |
-| Typical latency | < 0.1ms | 0.3ms |
-| Cache hit rate | 85-95% (typical) | -- |
-
-### QuadTree Structure
+Plot lookups use a **chunk-based spatial index** (`PlotSpatialIndex`) together with an **LRU cache** (`PlotCache`, size `ModConstants.PLOT_CACHE_MAX_SIZE`). There is no QuadTree.
 
 ```
-Root Node (World bounds)
-|-- NW Quadrant
-|   |-- Plot A (100,200 -> 150,250)
-|   +-- Plot B (160,200 -> 200,240)
-|-- NE Quadrant
-|   +-- Plot C (300,100 -> 350,150)
-|-- SW Quadrant
-|   |-- Plot D (50,400 -> 100,450)
-|   +-- Plot E (120,420 -> 170,480)
-+-- SE Quadrant
-    +-- Plot F (400,500 -> 450,550)
-```
+chunkToPlots: Map<ChunkKey, Set<plotId>>   -- plots touching each 16x16 chunk
+plotToChunks: Map<plotId, Set<ChunkKey>>   -- chunks occupied by each plot
 
-**Depth:** Auto-balancing, typically 4-6 levels for 10,000 plots.
+getPlotAt(pos): cache lookup -> chunk key (pos >> 4) -> candidates in that chunk -> contains(pos)
+```
 
 ### Index Rebuilding
 
@@ -782,8 +752,7 @@ Root Node (World bounds)
 **Process:**
 1. Clears existing index and cache
 2. Iterates all plots
-3. Rebuilds QuadTree
-4. Validates structure
+3. Rebuilds the chunk index
 
 **Time:** Approximately 50ms per 1,000 plots.
 
