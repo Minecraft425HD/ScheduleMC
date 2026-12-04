@@ -148,7 +148,7 @@ All interactions and camouflage behavior are identical to the Secret Door.
 **Registry ID:** `schedulemc:hidden_switch_stone` (the block item uses the same ID)
 **Class:** `HiddenSwitchBlock extends BaseEntityBlock`
 
-Appears visually identical to a full stone block. Functions as a secret toggle switch for linked doors.
+Appears visually identical to a full stone block. Functions as a secret toggle switch for linked doors. A switch can be linked to up to 8 doors (`HiddenSwitchBlockEntity.MAX_LINKED_DOORS`).
 
 **Block States:**
 
