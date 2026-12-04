@@ -142,6 +142,8 @@ Located under `[bank]`:
 |-----|---------|-------|-------------|
 | `bank.deposit_limit` | `9,999.0` | 100 - 1,000,000 | Maximum deposit amount per transaction |
 | `bank.transfer_daily_limit` | `999.0` | 10 - 100,000 | Maximum transfer amount per day |
+| `bank.transfer_fee_percent` | `0.01` | 0.0 - 0.5 | Fee for Bank-app transfers as a fraction of the amount (0 = no fee); paid by the sender on top, goes to the state treasury |
+| `bank.transfer_fee_min` | `10.0` | 0 - 10,000 | Minimum fee per transfer (only if the percentage is above 0) |
 
 ### 2.9 Stock Market
 

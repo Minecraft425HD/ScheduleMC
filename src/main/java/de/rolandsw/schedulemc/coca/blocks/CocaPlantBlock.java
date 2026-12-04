@@ -247,6 +247,7 @@ public class CocaPlantBlock extends Block {
                             );
 
                             // Droppe Item an Spieler-Position
+                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield());
                             player.getInventory().add(items);
 
                             // Falls Inventar voll, droppe auf Boden

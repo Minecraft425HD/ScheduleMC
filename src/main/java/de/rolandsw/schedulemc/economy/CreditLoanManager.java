@@ -130,6 +130,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                 // Prüfe ob abbezahlt
                 if (loan.isRepaid()) {
                     toRemove.add(playerUUID);
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
                     // Kredit erfolgreich abgeschlossen
                     scoreManager.recordLoanCompleted(playerUUID,
@@ -181,6 +182,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                 "Kredit-Vollauszahlung: " + loan.getType().getDisplayName().getString())) {
             loan.payOff();
             activeLoans.remove(playerUUID);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
             // Kredit erfolgreich abgeschlossen - verbessert Score
             CreditScoreManager scoreManager = CreditScoreManager.getInstance(server);

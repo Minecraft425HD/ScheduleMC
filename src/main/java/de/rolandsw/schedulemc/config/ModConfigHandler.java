@@ -195,6 +195,11 @@ public class ModConfigHandler {
         // ═══════════════════════════════════════════════════════════
         public final ForgeConfigSpec.DoubleValue BANK_DEPOSIT_LIMIT;
         public final ForgeConfigSpec.DoubleValue BANK_TRANSFER_DAILY_LIMIT;
+        public final ForgeConfigSpec.DoubleValue BANK_TRANSFER_FEE_PERCENT;
+        public final ForgeConfigSpec.DoubleValue BANK_TRANSFER_FEE_MIN;
+
+        // Achievements: unlock requirement per achievement ID (config section 'achievements')
+        public final java.util.Map<String, ForgeConfigSpec.DoubleValue> ACHIEVEMENT_REQUIREMENTS = new java.util.LinkedHashMap<>();
 
         // Stock Market (Börse)
         public final ForgeConfigSpec.DoubleValue STOCK_GOLD_BASE_PRICE;
@@ -926,6 +931,14 @@ public class ModConfigHandler {
                     .comment("Maximum transfer amount per day")
                     .defineInRange("transfer_daily_limit", 999.0, 10.0, 100000.0);
 
+            BANK_TRANSFER_FEE_PERCENT = builder
+                    .comment("Fee for player-to-player bank transfers as a fraction of the amount (0.01 = 1%, 0 = no fee)")
+                    .defineInRange("transfer_fee_percent", 0.01, 0.0, 0.5);
+
+            BANK_TRANSFER_FEE_MIN = builder
+                    .comment("Minimum fee per bank transfer in euros (only applied when the fee percentage is above 0)")
+                    .defineInRange("transfer_fee_min", 10.0, 0.0, 10000.0);
+
             builder.pop();
 
             builder.comment("Stock market settings")
@@ -1294,6 +1307,20 @@ public class ModConfigHandler {
                     "schedulemc:fan_tier2=500:8",
                     "schedulemc:fan_tier3=1500:16"
                 ), obj -> obj instanceof String s && s.contains("=") && s.contains(":"));
+            builder.pop();
+
+            builder.comment("Achievement unlock requirements (target value per achievement ID).",
+                    "Money achievements: euros; count achievements: number of events/items/plots;",
+                    "TRADING_GENIUS: success rate in percent (with at least 10 trades); WANTED/MOST_WANTED: stars;",
+                    "PRISON_VETERAN: Minecraft days spent in prison; CLEAN_RECORD: Minecraft days without crime.")
+                    .push("achievements");
+            for (java.util.Map.Entry<String, Double> e
+                    : de.rolandsw.schedulemc.achievement.AchievementDefaults.all().entrySet()) {
+                ACHIEVEMENT_REQUIREMENTS.put(e.getKey(), builder
+                        .comment("Requirement for achievement " + e.getKey())
+                        .defineInRange(e.getKey().toLowerCase(java.util.Locale.ROOT), e.getValue(), 1.0D,
+                                de.rolandsw.schedulemc.achievement.AchievementDefaults.getMax(e.getKey())));
+            }
             builder.pop();
         }
     }

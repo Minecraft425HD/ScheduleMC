@@ -129,6 +129,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 // Prüfe ob abbezahlt
                 if (loan.isRepaid()) {
                     toRemove.add(playerUUID);
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
                     ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                     if (player != null) {
@@ -172,6 +173,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 "Kredit-Vollauszahlung: " + loan.getType().name())) {
             loan.payOff();
             activeLoans.remove(playerUUID);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
             if (player != null) {

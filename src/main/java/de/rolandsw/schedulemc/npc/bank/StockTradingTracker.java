@@ -185,9 +185,8 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
             // Erfolgsrate Achievements
             if (data.totalTrades >= 10) {
                 double successRate = (double) data.profitableTrades / data.totalTrades * 100.0;
-                if (successRate >= 80.0) {
-                    achievementManager.addProgress(playerUUID, "TRADING_GENIUS", 1.0);
-                }
+                // Progress = success rate in percent; the required rate is configurable (achievements.trading_genius)
+                achievementManager.setProgress(playerUUID, "TRADING_GENIUS", successRate);
             }
         }
 

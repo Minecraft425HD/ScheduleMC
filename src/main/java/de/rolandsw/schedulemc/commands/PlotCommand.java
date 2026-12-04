@@ -1185,6 +1185,7 @@ public class PlotCommand {
                 UUID landlordUUID = plot.getOwnerUUIDAsUUID();
                 if (landlordUUID != null) {
                     EconomyManager.deposit(landlordUUID, rentCost);
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(landlordUUID, rentCost);
                 }
 
                 // Starte Miete

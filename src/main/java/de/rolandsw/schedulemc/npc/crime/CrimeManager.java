@@ -268,6 +268,7 @@ public class CrimeManager {
             lastCrimeDay.remove(playerUUID);
             markDirty();
             stopEscapeTimer(playerUUID);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackPoliceEscape(playerUUID);
             return true;
         }
         return false;

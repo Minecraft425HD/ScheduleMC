@@ -66,7 +66,7 @@ public class ConfigCategoryScreen extends Screen {
         );
         categoryList.addCategoryRow(
             "§a⚙ Produktionsblock-Katalog", () -> new ProductionBlockCatalogScreen(this),
-            null, null
+            "§e★ Achievements", () -> new AchievementConfigScreen(this)
         );
 
         // Done Button (fixed at bottom)

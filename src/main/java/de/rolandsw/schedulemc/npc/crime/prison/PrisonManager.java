@@ -333,6 +333,10 @@ public class PrisonManager {
         player.getPersistentData().remove("JailReleaseTime");
         player.getPersistentData().remove("JailCellNumber");
 
+        // Achievement: time served in prison (Minecraft days; 24000 ticks per day)
+        long servedTicks = Math.min(data.totalSentenceTicks, Math.max(0L, (System.currentTimeMillis() - data.arrestTime) / 50L));
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackPrisonTime(playerId, servedTicks / 24000.0D);
+
         switch (reason) {
             case TIME_SERVED, ADMIN_RELEASE -> CrimeManager.clearWantedLevel(playerId);
             case BAIL_PAID -> CrimeManager.setWantedLevel(playerId,

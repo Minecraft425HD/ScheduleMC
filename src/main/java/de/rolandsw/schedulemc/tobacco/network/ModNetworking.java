@@ -76,6 +76,12 @@ public class ModNetworking {
             .consumerMainThread(ReloadEconomyPricesPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.achievement.network.ReloadAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(de.rolandsw.schedulemc.achievement.network.ReloadAchievementConfigPacket::decode)
+            .encoder(de.rolandsw.schedulemc.achievement.network.ReloadAchievementConfigPacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.achievement.network.ReloadAchievementConfigPacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(ReloadBlockCatalogPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(ReloadBlockCatalogPacket::decode)
             .encoder(ReloadBlockCatalogPacket::encode)

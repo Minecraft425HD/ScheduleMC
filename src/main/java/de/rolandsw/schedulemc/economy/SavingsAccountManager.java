@@ -78,6 +78,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
         SavingsAccount account = new SavingsAccount(playerUUID, initialDeposit, currentDay);
         accounts.computeIfAbsent(playerUUID, k -> new ArrayList<>()).add(account);
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackSavingsBalance(playerUUID, getTotalSavings(playerUUID));
 
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
@@ -116,6 +117,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
         account.deposit(amount);
         save();
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackSavingsBalance(playerUUID, getTotalSavings(playerUUID));
 
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
@@ -262,6 +264,10 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
                     LOGGER.info("Savings interest paid: {} to {}", interest, playerUUID);
                 }
             }
+        }
+
+        for (UUID uuid : accounts.keySet()) {
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackSavingsBalance(uuid, getTotalSavings(uuid));
         }
 
         if (!accounts.isEmpty()) {

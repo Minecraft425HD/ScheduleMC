@@ -42,7 +42,7 @@ The Achievement System provides 35 achievements across 4 used categories (an unu
 - **35 Achievements** in 4 used categories (Economy, Crime, Production, Social; `EXPLORATION` is defined but has no achievements)
 - **5 Difficulty Tiers** with rewards from 100 EUR to 50,000 EUR
 - **Automatic Tracking** - checked on join and every 60 seconds for balance, wanted-level and plot-count conditions
-- **Manual Trigger Points** - event-driven tracking methods in `AchievementTracker` (currently only stock-trading is connected, see *Implementation status*)
+- **Event Triggers** - event-driven tracking hooks in `AchievementTracker` (loans, savings, escape, prison, planting, harvest, rent, stock trading)
 - **Hidden Achievements** - `BIG_LOSER` is flagged hidden
 - **Smartphone Integration** - dedicated Achievements app with progress visualization
 - **Thread-Safe** - ConcurrentHashMap-based data store
@@ -147,7 +147,7 @@ Names are the English `en_us` display names.
 | `WEALTHY` | Rich | 100,000 EUR account balance | Silver | 500 EUR |
 | `MILLIONAIRE` | Millionaire | 1,000,000 EUR account balance | Gold | 2,000 EUR |
 | `LOAN_MASTER` | Loan Master | Pay off 10 loans completely | Silver | 500 EUR |
-| `SAVINGS_KING` | Savings King | Save 100,000 EUR in savings accounts | Gold | 2,000 EUR |
+| `SAVINGS_KING` | Savings King | Save 50,000 EUR in savings accounts (configurable) | Gold | 2,000 EUR |
 | `BIG_SPENDER` | Big Earner | Earn 1,000,000 EUR total | Diamond | 10,000 EUR |
 | `FIRST_TRADE` | First Trade | First stock market trade | Bronze | 100 EUR |
 | `FIRST_PROFIT` | First Profit | First profitable trade | Bronze | 100 EUR |
@@ -163,6 +163,8 @@ Names are the English `en_us` display names.
 | `BIG_LOSER` | Big Loser | Lose 5,000 EUR from trading (hidden) | Silver | 500 EUR |
 | `PATIENT_INVESTOR` | Patient Investor | 100 tax-free trades (7+ day holding time) | Gold | 2,000 EUR |
 
+**Configurable requirements:** Every achievement's unlock requirement is a config value (`config/schedulemc-common.toml`, section `[achievements]`, one key per achievement ID in lower case) and can be edited in-game in the config menu under **Achievements** (operators / single-player host; the server reloads the values on save, progress is kept). Units: euros, counts, percent (`TRADING_GENIUS`, with at least 10 trades), stars (`WANTED`, `MOST_WANTED`), Minecraft days (`PRISON_VETERAN`, `CLEAN_RECORD`). Defaults: `SAVINGS_KING` 50,000 (matches the default savings cap), `PRISON_VETERAN` 10 days.
+
 **Tracking:** Balance-based achievements are checked every 60 seconds; trading achievements are updated by `StockTradingTracker`.
 
 ---
@@ -175,7 +177,7 @@ Names are the English `en_us` display names.
 | `WANTED` | Wanted | Reach wanted level 3 or higher | Silver | 500 EUR |
 | `MOST_WANTED` | Most Wanted | Reach wanted level 5 (maximum) | Gold | 2,000 EUR |
 | `ESCAPE_ARTIST` | Escape Artist | Escape from police 10 times | Silver | 500 EUR |
-| `PRISON_VETERAN` | Prison Veteran | Accumulate 100 days in prison | Gold | 2,000 EUR |
+| `PRISON_VETERAN` | Prison Veteran | Spend 10 days in prison (configurable, Minecraft days) | Gold | 2,000 EUR |
 | `CLEAN_RECORD` | Clean Record | Go 30 consecutive days without any crime | Diamond | 10,000 EUR |
 
 **Note:** `CLEAN_RECORD` and `MOST_WANTED` are mutually exclusive gameplay paths. Pursuing both requires careful timing.
@@ -187,9 +189,9 @@ Names are the English `en_us` display names.
 | Achievement ID | Name | Requirement | Tier | Reward |
 |---------------|------|-------------|------|--------|
 | `HOBBYIST` | Hobby Gardener | Plant 100 plants | Bronze | 100 EUR |
-| `FARMER` | Farmer | Produce 100 kg of drugs total | Silver | 500 EUR |
-| `PRODUCER` | Producer | Produce 1,000 kg of drugs total | Gold | 2,000 EUR |
-| `DRUG_LORD` | Drug Lord | Produce 10,000 kg of drugs total | Diamond | 10,000 EUR |
+| `FARMER` | Farmer | Harvest 100 crop items (configurable) | Silver | 500 EUR |
+| `PRODUCER` | Producer | Harvest 1,000 crop items (configurable) | Gold | 2,000 EUR |
+| `DRUG_LORD` | Drug Lord | Harvest 10,000 crop items (configurable) | Diamond | 10,000 EUR |
 | `EMPIRE_BUILDER` | Empire Builder | Own 10 active production sites simultaneously | Platinum | 50,000 EUR |
 
 **Note:** `EMPIRE_BUILDER` is the most prestigious achievement in the game, requiring ownership of 10 simultaneous production operations.
@@ -221,7 +223,7 @@ The `AchievementTracker` runs every **60 seconds** and checks conditions for:
 
 ### Event-Driven Triggers
 
-> **Implementation status (code checked 2026-12-04):** The tracker methods exist (`trackLoanRepayment`, `trackSavingsDeposit`, `trackPoliceEscape`, `trackPrisonTime`, `trackCleanDays`, `trackPlantPlanted`, `trackProduction`, `trackProductionSites`, `trackRentIncome`, `trackPositiveRating`), but none of them is called from game code yet, so the matching achievements (`LOAN_MASTER`, `SAVINGS_KING`, `ESCAPE_ARTIST`, `PRISON_VETERAN`, `CLEAN_RECORD`, `HOBBYIST`, `FARMER`, `PRODUCER`, `DRUG_LORD`, `EMPIRE_BUILDER`, `LANDLORD`, `POPULAR`) cannot be unlocked at present. Only the balance, wanted-level, plot-count and stock-trading achievements progress. `BIG_SPENDER` is fed solely by stock-trading profit (`trackMoneyEarned`).
+> **Triggers:** Loan repayment (`LOAN_MASTER`, basic and credit loans), savings balance (`SAVINGS_KING`, total over all savings accounts), police escape (`ESCAPE_ARTIST`), time served in prison (`PRISON_VETERAN`, in Minecraft days), planting a plant in a pot (`HOBBYIST`), harvested items (`FARMER`, `PRODUCER`, `DRUG_LORD` - counted in **pieces**, not kg), rent income from plots/apartments (`LANDLORD`) and stock trading (trading achievements, `BIG_SPENDER`) are event-driven. Checked every 60 s: balance, wanted level, plot count, positive ratings (4-5 stars on your plots, `POPULAR`), production machines on your plots in loaded chunks (`EMPIRE_BUILDER`) and days without crime (`CLEAN_RECORD`, reset whenever you have wanted stars).
 
 These are tracked at the moment the action occurs:
 
@@ -231,13 +233,13 @@ These are tracked at the moment the action occurs:
 | Savings deposit/balance update | `SAVINGS_KING` |
 | Stock-trading profit | `BIG_SPENDER` progress (money earned) |
 | Police escape | `ESCAPE_ARTIST` progress |
-| Day in prison | `PRISON_VETERAN` progress |
-| Day without crime | `CLEAN_RECORD` progress |
+| Prison sentence served | `PRISON_VETERAN` progress (days) |
+| Days without crime (periodic check) | `CLEAN_RECORD` |
 | Plant planted | `HOBBYIST` progress |
-| Items produced (kg) | `FARMER`, `PRODUCER`, `DRUG_LORD` progress |
-| Production site added | `EMPIRE_BUILDER` check |
+| Items harvested (pieces) | `FARMER`, `PRODUCER`, `DRUG_LORD` progress |
+| Production machines on your plots (periodic check) | `EMPIRE_BUILDER` |
 | Plot rental income received | `LANDLORD` progress |
-| Positive plot rating received | `POPULAR` progress |
+| Positive ratings on your plots (periodic check) | `POPULAR` |
 | First stock trade | `FIRST_TRADE` |
 | First profitable trade | `FIRST_PROFIT` |
 | First loss trade | `FIRST_LOSS` |
@@ -312,7 +314,7 @@ int unlockedCount = pa.getUnlockedCount();
 Adds incremental progress towards an achievement. Auto-unlocks and pays reward if requirement is met.
 
 ```java
-// Record 10 kg of production
+// Record 10 harvested items
 achievementAPI.addProgress(playerUUID, "FARMER", 10.0);
 ```
 
@@ -357,7 +359,7 @@ Get current progress towards an achievement.
 
 ```java
 double progress = achievementAPI.getProgress(playerUUID, "DRUG_LORD");
-double required = 10000.0; // 10,000 kg
+double required = 10000.0; // default: 10,000 items (configurable)
 double pct = (progress / required) * 100;
 ```
 

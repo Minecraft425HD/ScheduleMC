@@ -158,9 +158,9 @@ Balance: 12,450 EUR
 /pay Alex 1000
 ```
 
-> **Implementation status (code checked 2026-12-04):** `FeeManager` defines the transfer fee (1%, minimum 10 EUR), but `FeeManager.chargeTransferFee` is not called anywhere and `EconomyManager.transfer` charges no fee, so player-to-player transfers are currently free. The ATM fee (5 EUR) is applied.
+> **Transfer fee:** Transfers made in the Smartphone Bank app (`BankTransferPacket`) cost a fee of `bank.transfer_fee_percent` (default 1%, minimum `bank.transfer_fee_min` = 10 EUR) on top of the amount; the sender pays it and it goes to the State Treasury. Standing orders (autopay) and batch transfers via the API are **not** charged. Setting the percentage to 0 disables the fee.
 
-**Fee Structure (as defined in `FeeManager`):**
+**Fee Structure (`FeeManager`):**
 - Transfer Fee: 1% of amount (minimum 10 EUR)
 - Recipient receives full amount
 - Sender pays amount + fee
@@ -846,7 +846,7 @@ The State Account is the centralized government fund that collects fees, taxes, 
 | Source | Amount | Frequency |
 |--------|--------|-----------|
 | ATM Fees | 5 EUR | Per transaction |
-| Transfer Fees | 1% (min 10 EUR) - defined but not charged yet | Per transfer |
+| Transfer Fees | 1% (min 10 EUR), configurable | Per Bank-app transfer |
 | Sales Tax (MwSt) | 19% | Per shop sale |
 | Income Tax | Progressive (0-20%) | Every 7 MC days |
 | Property Tax | Per owned plot | Every 7 MC days |

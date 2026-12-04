@@ -99,6 +99,15 @@ public class BankTransferPacket {
                 return;
             }
 
+            // Transfer fee (config bank.transfer_fee_percent / bank.transfer_fee_min): paid by the sender on top of the amount
+            double transferFee = de.rolandsw.schedulemc.economy.FeeManager.getTransferFee(amount);
+            if (!de.rolandsw.schedulemc.economy.FeeManager.canAffordTransfer(player.getUUID(), amount)) {
+                player.sendSystemMessage(Component.translatable("message.bank.transfer_insufficient_with_fee",
+                        String.format("%.2f€", amount), String.format("%.2f€", transferFee))
+                    .withStyle(ChatFormatting.RED));
+                return;
+            }
+
             // Erstelle Ziel-Konto falls nicht vorhanden
             if (!EconomyManager.hasAccount(targetUUID)) {
                 EconomyManager.createAccount(targetUUID);
@@ -112,6 +121,9 @@ public class BankTransferPacket {
             if (EconomyManager.transfer(player.getUUID(), targetUUID, amount, description)) {
                 // Update Transfer-Tracker
                 tracker.checkAndUpdateLimit(player.getUUID(), amount);
+
+                // Charge the fee (goes to the state treasury)
+                de.rolandsw.schedulemc.economy.FeeManager.chargeTransferFee(player.getUUID(), amount, player.server);
 
                 // Aktualisiere Client-Daten für Sender
                 de.rolandsw.schedulemc.economy.network.RequestBankDataPacket requestPacket =
@@ -133,6 +145,12 @@ public class BankTransferPacket {
                     .withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(String.format("-%.2f€", amount))
                         .withStyle(ChatFormatting.RED)));
+                if (transferFee > 0.0) {
+                    player.sendSystemMessage(Component.translatable("message.bank.transfer_fee_label")
+                        .withStyle(ChatFormatting.GRAY)
+                        .append(Component.literal(String.format("-%.2f€", transferFee))
+                            .withStyle(ChatFormatting.RED)));
+                }
                 player.sendSystemMessage(Component.translatable("message.bank.new_balance_label")
                     .withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID())))

@@ -108,112 +108,148 @@ public class AchievementTracker {
             achievementManager.setProgress(uuid, "FIRST_PLOT", 1.0);
         }
         achievementManager.setProgress(uuid, "PROPERTY_MOGUL", plotCount);
+        achievementManager.setProgress(uuid, "POPULAR", countPositiveRatings(uuid));
+        achievementManager.setProgress(uuid, "EMPIRE_BUILDER", countProductionSites(player));
+
+        // ========== CRIME: days without crime ==========
+        updateCleanDays(player, wantedLevel);
+    }
+
+    private static AchievementManager manager() {
+        AchievementManager m = achievementManager;
+        return m != null ? m : AchievementManager.getInstance();
     }
 
     /**
-     * Manuelles Tracking für spezifische Events
+     * Counts the production facilities (machines) on the plots of a player.
+     * Pots, lights, fans, water tanks and climate lamps are not counted; only machines of loaded chunks.
      */
-
-    /**
-     * Trackt Kredit-Rückzahlung
-     */
-    public static void trackLoanRepayment(UUID playerUUID) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "LOAN_MASTER", 1.0);
-        }
-    }
-
-    /**
-     * Trackt Sparkonten-Einzahlung
-     */
-    public static void trackSavingsDeposit(UUID playerUUID, double amount) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "SAVINGS_KING", amount);
-        }
-    }
-
-    /**
-     * Trackt Geld verdient (Total)
-     */
-    public static void trackMoneyEarned(UUID playerUUID, double amount) {
-        if (achievementManager != null) {
-            if (amount > 0) {
-                achievementManager.addProgress(playerUUID, "BIG_SPENDER", amount);
+    private static int countProductionSites(ServerPlayer player) {
+        int count = 0;
+        var level = player.serverLevel();
+        for (var plot : PlotManager.getPlotsByOwner(player.getUUID())) {
+            var data = de.rolandsw.schedulemc.utility.PlotUtilityManager.getPlotData(plot.getPlotId());
+            if (data.isEmpty()) continue;
+            for (var pos : data.get().getConsumerPositions()) {
+                if (!level.hasChunkAt(pos)) continue;
+                var consumption = de.rolandsw.schedulemc.utility.UtilityRegistry
+                        .getConsumption(level.getBlockState(pos).getBlock());
+                if (consumption.isEmpty()) continue;
+                switch (consumption.get().category()) {
+                    case CHEMICAL, FERMENTATION, DRYING, PACKAGING, OTHER -> count++;
+                    default -> { }
+                }
             }
         }
+        return count;
+    }
+
+    /** Counts positive (4-5 star) ratings received on the plots of a player. */
+    private static int countPositiveRatings(UUID playerUUID) {
+        int count = 0;
+        for (var plot : PlotManager.getPlotsByOwner(playerUUID)) {
+            for (int stars : plot.getRatings().values()) {
+                if (stars >= 4) count++;
+            }
+        }
+        return count;
+    }
+
+    /** Updates the days without crime (CLEAN_RECORD) from the wanted level. */
+    private static void updateCleanDays(ServerPlayer player, int wantedLevel) {
+        AchievementManager m = manager();
+        if (m == null) return;
+        long day = player.level().getDayTime() / 24000L;
+        PlayerAchievements pa = m.getPlayerAchievements(player.getUUID());
+        if (wantedLevel > 0 || pa.getCleanSinceDay() == 0) {
+            pa.setCleanSinceDay(day + 1);
+        }
+        m.setProgress(player.getUUID(), "CLEAN_RECORD", day + 1 - pa.getCleanSinceDay());
     }
 
     /**
-     * Trackt Polizei-Flucht
+     * Event-driven tracking hooks (called from the respective game systems).
+     */
+
+    /**
+     * Loan fully repaid (basic loan or credit loan)
+     */
+    public static void trackLoanRepayment(UUID playerUUID) {
+        AchievementManager m = manager();
+        if (m != null) {
+            m.addProgress(playerUUID, "LOAN_MASTER", 1.0);
+        }
+    }
+
+    /**
+     * Total balance on all savings accounts of the player changed
+     */
+    public static void trackSavingsBalance(UUID playerUUID, double totalSavings) {
+        AchievementManager m = manager();
+        if (m != null) {
+            m.setProgress(playerUUID, "SAVINGS_KING", totalSavings);
+        }
+    }
+
+    /**
+     * Total money earned (stock-trading profit)
+     */
+    public static void trackMoneyEarned(UUID playerUUID, double amount) {
+        AchievementManager m = manager();
+        if (m != null && amount > 0) {
+            m.addProgress(playerUUID, "BIG_SPENDER", amount);
+        }
+    }
+
+    /**
+     * Successful escape from the police
      */
     public static void trackPoliceEscape(UUID playerUUID) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "ESCAPE_ARTIST", 1.0);
+        AchievementManager m = manager();
+        if (m != null) {
+            m.addProgress(playerUUID, "ESCAPE_ARTIST", 1.0);
         }
     }
 
     /**
-     * Trackt Gefängnis-Zeit
+     * Time served in prison (in Minecraft days, may be fractional)
      */
-    public static void trackPrisonTime(UUID playerUUID, int days) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "PRISON_VETERAN", days);
+    public static void trackPrisonTime(UUID playerUUID, double days) {
+        AchievementManager m = manager();
+        if (m != null && days > 0) {
+            m.addProgress(playerUUID, "PRISON_VETERAN", days);
         }
     }
 
     /**
-     * Trackt Crime-freie Tage
-     */
-    public static void trackCleanDays(UUID playerUUID, int days) {
-        if (achievementManager != null) {
-            achievementManager.setProgress(playerUUID, "CLEAN_RECORD", days);
-        }
-    }
-
-    /**
-     * Trackt Pflanzen-Anbau
+     * A plant was planted
      */
     public static void trackPlantPlanted(UUID playerUUID) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "HOBBYIST", 1.0);
+        AchievementManager m = manager();
+        if (m != null) {
+            m.addProgress(playerUUID, "HOBBYIST", 1.0);
         }
     }
 
     /**
-     * Trackt Produktion (in kg)
+     * Items harvested from plants (pieces)
      */
-    public static void trackProduction(UUID playerUUID, double kg) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "FARMER", kg);
-            achievementManager.addProgress(playerUUID, "PRODUCER", kg);
-            achievementManager.addProgress(playerUUID, "DRUG_LORD", kg);
+    public static void trackProduction(UUID playerUUID, int items) {
+        AchievementManager m = manager();
+        if (m != null && items > 0) {
+            m.addProgress(playerUUID, "FARMER", items);
+            m.addProgress(playerUUID, "PRODUCER", items);
+            m.addProgress(playerUUID, "DRUG_LORD", items);
         }
     }
 
     /**
-     * Trackt Produktionsstätten
-     */
-    public static void trackProductionSites(UUID playerUUID, int count) {
-        if (achievementManager != null) {
-            achievementManager.setProgress(playerUUID, "EMPIRE_BUILDER", count);
-        }
-    }
-
-    /**
-     * Trackt Mieteinnahmen
+     * Rent income received by a landlord
      */
     public static void trackRentIncome(UUID playerUUID, double amount) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "LANDLORD", amount);
-        }
-    }
-
-    /**
-     * Trackt positive Ratings
-     */
-    public static void trackPositiveRating(UUID playerUUID) {
-        if (achievementManager != null) {
-            achievementManager.addProgress(playerUUID, "POPULAR", 1.0);
+        AchievementManager m = manager();
+        if (m != null && amount > 0) {
+            m.addProgress(playerUUID, "LANDLORD", amount);
         }
     }
 }
