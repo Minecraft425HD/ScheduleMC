@@ -432,8 +432,8 @@ public class EconomyController {
                             referencePrices.put(productId, price);
                             applied++;
                         }
-                    } catch (NumberFormatException ignored) {
-                        // Ungültiger Wert – überspringen
+                    } catch (NumberFormatException e) {
+                        LOGGER.warn("Invalid price for {} in config: '{}'", productId, parts[1].trim());
                     }
                 }
             }

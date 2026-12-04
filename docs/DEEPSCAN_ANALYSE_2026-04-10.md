@@ -157,7 +157,7 @@ Die obigen Abschnitte sind ein historischer Snapshot vom 10.04.2026. Gegen den h
 - Größte Module nach Dateianzahl: `npc` (202), `mapview` (125), `vehicle` (114), `tobacco` (90). (Die Zahl für `tobacco` war oben 82.)
 - `Thread.sleep`/`new Thread` in Main-Code: **0**.
 - Repo-Hygiene: keine `*.tmp`/`*.FULL_BACKUP`-Dateien und kein Root-Snippet mehr vorhanden.
-- `scripts/quality_guard.sh` schlägt aktuell gegen die Baseline fehl (Empty-Catches 6, `ignored`-Bindings 9, Kommentar-only-Catches 12) - die stillen Catches (Abschnitt 2.2) sind also nicht vollständig beseitigt.
+- `scripts/quality_guard.sh` meldete am 2026-12-04 noch 6 leere Catches, 9 `ignored`-Bindings und 12 Kommentar-only-Catches (5 Dateien); diese wurden am selben Tag durch Logging behoben, der Guard besteht wieder (Baseline 0).
 - Hygiene-, Quality-Guard- und Metrics-Schritte laufen in `.github/workflows/ci.yml`.
 
 ---

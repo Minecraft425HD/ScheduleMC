@@ -576,7 +576,7 @@ public class BlockProtectionHandler {
             if (raw == null) continue;
             try {
                 result.add(PlotType.valueOf(raw.trim().toUpperCase(Locale.ROOT)));
-            } catch (IllegalArgumentException ignored) {
+            } catch (IllegalArgumentException e) {
                 LOGGER.warn("Unknown plot type in secret_door_allowed_plot_types config: {}", raw);
             }
         }

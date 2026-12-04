@@ -173,7 +173,7 @@ Additionally, the hygiene script now fails fast if `AbstractSecretDoorBlock.java
 This audit is a historical log; the sections above describe the state at that time. Re-check against the current code:
 
 - `Thread.sleep` / `new Thread` in main: **0 / 0** (still holds).
-- `quality_guard.sh` now **fails** against the strict baseline (0): empty catches **6**, `catch (... ignored)` bindings **9**, comment-only catches **12** (e.g. `ProductionBlockCatalogScreen`). The earlier "0 empty catches" result no longer holds; the baseline in `scripts/quality_baseline.env` is not met.
+- `quality_guard.sh`: on 2026-12-04 it reported empty catches 6, `ignored` bindings 9 and comment-only catches 12 (in 5 files); these were fixed the same day by logging the exceptions. The guard passes again at baseline 0.
 - Metrics: main Java files **1568**, test files **41**, LOC **258235** (see `docs/REPO_METRICS.md`).
 - The root-level `AbstractSecretDoorBlock.java` is gone; the CI workflow uses `scripts/toolchain_check.sh` and `scripts/run_gradle_tests.sh`.
 

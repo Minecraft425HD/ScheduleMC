@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.tobacco.network.ModNetworking;
 import de.rolandsw.schedulemc.tobacco.network.ReloadBlockCatalogPacket;
@@ -22,6 +24,8 @@ import java.util.Map;
  */
 @OnlyIn(Dist.CLIENT)
 public class ProductionBlockCatalogScreen extends Screen {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
 
     // ── Layout ────────────────────────────────────────────────────────────────
     private static final int START_Y        = 58;
@@ -379,7 +383,9 @@ public class ProductionBlockCatalogScreen extends Screen {
                 double price = Double.parseDouble(rawPrice);
                 int level = rawLevel.isEmpty() ? 0 : Integer.parseInt(rawLevel);
                 if (price > 0) prices.add(e.getKey() + "=" + price + ":" + level);
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException ex) {
+                LOGGER.debug("Skipping invalid price/level input for {}: '{}' / '{}'", e.getKey(), rawPrice, rawLevel);
+            }
         }
         ModConfigHandler.COMMON.BLOCK_PRICES.set(prices);
         ModConfigHandler.SPEC.save();
@@ -411,9 +417,13 @@ public class ProductionBlockCatalogScreen extends Screen {
                     double price = Double.parseDouble(vals[0].trim());
                     int level = Integer.parseInt(vals[1].trim());
                     map.put(eq[0].trim(), new double[]{price, level});
-                } catch (NumberFormatException ignored) {}
+                } catch (NumberFormatException ex) {
+                    LOGGER.warn("Invalid block price entry in config: '{}'", entry);
+                }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            LOGGER.warn("Could not read block prices from config", ex);
+        }
         return map;
     }
 
