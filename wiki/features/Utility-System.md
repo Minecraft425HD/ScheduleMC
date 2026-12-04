@@ -1,6 +1,6 @@
 # Utility System
 
-**Navigation:** [Home](../Home.md) | [Features Overview](../Home.md#feature-systems) | [Player Settings](Player-Settings-System.md) | [Police System](Police-System.md)
+**Navigation:** [Home](../Home.md) | [Features Overview](../Home.md#feature-systems) | [Player Settings](Player-Settings-System.md) | [Police & Crime System](Police-Crime-System.md)
 
 ---
 
@@ -38,7 +38,7 @@ The **Utility System** tracks electricity (kWh) and water (liters) consumption f
 - Active vs. idle consumption states (active = 100%, idle = 50%)
 - 7-day rolling average via optimized circular buffer (O(1) operations)
 - 9 consumption categories for detailed breakdown reporting
-- Police integration for anomaly detection
+- Anomaly check helper for police integration (`PlotUtilityManager.isSuspiciousConsumption`, not yet called automatically)
 - Player-configurable warning thresholds via [Player Settings](Player-Settings-System.md)
 
 ---
@@ -460,13 +460,7 @@ Categories with zero consumption are hidden from the breakdown.
 
 ## Police Integration
 
-The Utility System integrates with the [Police System](Police-System.md) to detect suspicious consumption patterns. When a plot's consumption exceeds certain thresholds (e.g., a plot with extreme electricity usage typical of an illegal lab), the system can automatically:
-
-1. Flag the plot as suspicious
-2. Send an alert to online police officers
-3. Log the event for investigation
-
-Threshold configuration is handled in `PlotUtilityManager` and is configurable per server.
+> **Implementation status (code checked 2026-12-04):** `PlotUtilityManager.isSuspiciousConsumption(plotId, electricityThreshold, waterThreshold)` returns true when the 7-day average exceeds the given thresholds, but nothing in the game calls it yet. There is currently no automatic flagging of plots, no alert to police officers and no configurable threshold.
 
 ---
 
