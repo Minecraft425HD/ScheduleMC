@@ -1,5 +1,8 @@
 # Auftrag an Claude #2 — unnötige Code-Dopplungen abbauen
 
+> **Status (geprüft 2026-12-04): NICHT umgesetzt.** Die Zahlen aus Abschnitt 1 stimmen weiterhin (195 `Small*/Medium*/Large*/Big*`-Dateien, 5 `ProcessingMethodPacket`-Kopien, 19 `Abstract*BlockEntity`-Klassen).
+> **Achtung Konflikt mit `CLAUDE.md`:** Die Konsolidierung der Beer-/Wine-S/M/L-Varianten (Supplier-Pattern) wurde dort bewusst **abgelehnt** und darf nicht erneut vorgeschlagen werden. Abschnitt 2b darf daher Beer und Wine nicht umfassen; für die übrigen Familien (tobacco ist bereits umgesetzt) ist vorher eine Entscheidung nötig.
+
 **Repo:** `Minecraft425HD/ScheduleMC`  
 **Vorbedingung:** Brief #1 (`docs/CLAUDE_IMPLEMENTATION_BRIEF.md`) ist unabhängig. Nicht in denselben PR mischen.  
 **Autor der Analyse:** Grok, Quellscan `main` 2026-09-24  

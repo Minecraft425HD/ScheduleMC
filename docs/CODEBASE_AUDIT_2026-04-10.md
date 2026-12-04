@@ -168,6 +168,15 @@ Additionally, the hygiene script now fails fast if `AbstractSecretDoorBlock.java
 - Enhanced `scripts/run_gradle_tests.sh` to automatically invoke `scripts/toolchain_check.sh` when Java 17 is not found.
 - This provides immediate contextual diagnostics (active Java binary/version + Gradle version) in the same command output.
 
+## Current status (re-checked 2026-12-04)
+
+This audit is a historical log; the sections above describe the state at that time. Re-check against the current code:
+
+- `Thread.sleep` / `new Thread` in main: **0 / 0** (still holds).
+- `quality_guard.sh` now **fails** against the strict baseline (0): empty catches **6**, `catch (... ignored)` bindings **9**, comment-only catches **12** (e.g. `ProductionBlockCatalogScreen`). The earlier "0 empty catches" result no longer holds; the baseline in `scripts/quality_baseline.env` is not met.
+- Metrics: main Java files **1568**, test files **41**, LOC **258235** (see `docs/REPO_METRICS.md`).
+- The root-level `AbstractSecretDoorBlock.java` is gone; the CI workflow uses `scripts/toolchain_check.sh` and `scripts/run_gradle_tests.sh`.
+
 ## Suggested Next Steps (prioritized)
 
 1. Fix Java/Gradle toolchain compatibility so tests run in CI and local environments.

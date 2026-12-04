@@ -149,6 +149,17 @@ Für den nächsten Zyklus empfehle ich eine instrumentierte Analyse mit:
 - Auto-generierte Metriken zur Reduktion von Dokumentationsdrift (`scripts/generate_repo_metrics.sh` -> `docs/REPO_METRICS.md`)
 - CI führt Hygiene-, Quality- und Metrics-Schritte explizit aus (`.github/workflows/ci.yml`)
 
+## 7) Aktueller Stand (nachgeprüft 2026-12-04)
+
+Die obigen Abschnitte sind ein historischer Snapshot vom 10.04.2026. Gegen den heutigen Code:
+
+- Metriken: **1.568** Main-, **41** Testdateien, **258.235** LOC; größte Datei weiterhin `MapViewRenderer.java` (~1.696 LOC). `PlotCommand.java` hat jetzt ~1.488 LOC.
+- Größte Module nach Dateianzahl: `npc` (202), `mapview` (125), `vehicle` (114), `tobacco` (90). (Die Zahl für `tobacco` war oben 82.)
+- `Thread.sleep`/`new Thread` in Main-Code: **0**.
+- Repo-Hygiene: keine `*.tmp`/`*.FULL_BACKUP`-Dateien und kein Root-Snippet mehr vorhanden.
+- `scripts/quality_guard.sh` schlägt aktuell gegen die Baseline fehl (Empty-Catches 6, `ignored`-Bindings 9, Kommentar-only-Catches 12) - die stillen Catches (Abschnitt 2.2) sind also nicht vollständig beseitigt.
+- Hygiene-, Quality-Guard- und Metrics-Schritte laufen in `.github/workflows/ci.yml`.
+
 ---
 
 ## Dokumentationsstatus

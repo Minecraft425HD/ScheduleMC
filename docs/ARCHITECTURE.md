@@ -1,7 +1,7 @@
 # ScheduleMC Architecture Documentation
 
 > Minecraft 1.20.1 Forge mod implementing a complete roleplay/economy server ecosystem.
-> **Version 3.9.0-beta** | **~260k LOC** across **1,610 Java files** organized into **44+ modules**.
+> **Version 3.9.0-beta** | **~258k LOC** across **1,568 main Java files (+41 test files)** organized into **47 top-level packages**.
 
 ---
 
@@ -381,7 +381,7 @@ new ProductionConfig.Builder("tobacco_virginia", "Virginia Tobacco")
     .build();
 ```
 
-### 2.7 Individual Production Modules (14 modules, 607 files total)
+### 2.7 Individual Production Modules (14 modules, 622 files total)
 
 Production modules follow a similar internal structure (exact file names vary per module):
 

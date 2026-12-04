@@ -32,3 +32,7 @@ PY
 - **Codebase-wide:** there are still many hardcoded German user-facing strings in unrelated systems (for example `secretdoors/*`, many config comments/messages, etc.).
 - **Recommendation:** migrate remaining user-facing literals to translation keys module-by-module (start with `secretdoors`, then configs/help text).
 
+
+## Status (re-checked 2026-12-04)
+
+Superseded: the remaining German literals mentioned above (secretdoors, config comments, etc.) were removed in the follow-up migration documented in `docs/I18N_MIGRATION_PLAN.md`. `scripts/check-german-strings.sh` currently reports no German string literals in `src/main/java`.

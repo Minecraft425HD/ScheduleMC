@@ -1,31 +1,9 @@
 # README / docs errata (code-aligned)
 
-Use this page when a large doc still carries old stamps. Runtime truth is `gradle.properties` + `docs/VERSION.md`.
+Runtime truth is `gradle.properties` + `docs/VERSION.md`. Metrics: `docs/REPO_METRICS.md`.
 
-## README.md
+Status (verified 2026-12-04): the earlier errata items (11 `I*API` interfaces, 8 plot types incl. `INDUSTRIAL`, jar name `schedulemc-3.9.0-beta.jar`, file/LOC counts) are corrected in `README.md` and `docs/ARCHITECTURE.md`. No open README errata.
 
-| Location | Written | Actual |
-|---|---|---|
-| Client install JAR | `schedulemc-3.9.0-beta.jar` | `schedulemc-3.9.0-beta.jar` |
-| “11 I*API modules” | 12 | **11** `I*API` interfaces |
-| Plot type table | 7 types | **8** — add `INDUSTRIAL` |
-| `PlotType` blurb | “all 7 plot types” | **8** |
-| LOC / file counts | ~249k / 1561 | ~260k / ~1610 |
+Note: "12 API modules" in README counts the 11 `I*API` interfaces plus the legacy `PlotModAPI`.
 
-Server install already names `schedulemc-3.9.0-beta.jar`.
-
-## docs/ARCHITECTURE.md
-
-Replace the header line:
-
-`Version 3.9.0-beta | ~249k LOC across 1,561 Java files`
-
-with:
-
-`Version 3.9.0-beta | ~260k LOC across 1,610 Java files`
-
-The API section already lists 11 `I*API` impls (correct).
-
-## Wiki version footers
-
-Any `ScheduleMC v3.9.0-beta` footer means **3.9.0-beta**.
+Any `ScheduleMC v3.9.0-beta` footer in the wiki means **3.9.0-beta**.
