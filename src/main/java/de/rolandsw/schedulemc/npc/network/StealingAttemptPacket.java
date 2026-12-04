@@ -95,7 +95,7 @@ public class StealingAttemptPacket {
                                 npc.getNpcData().removeMoney(stolenAmount);
                                 stolenMoney = stolenAmount;
                                 if (LOGGER.isDebugEnabled()) {
-                                    LOGGER.debug("[STEALING] Geld vom NPC entfernt: {}€", stolenAmount);
+                                    LOGGER.debug("[STEALING] Money removed from NPC: {}€", stolenAmount);
                                 }
 
                                 // Performance-Optimierung: Sync nur Wallet statt Full NPC Data

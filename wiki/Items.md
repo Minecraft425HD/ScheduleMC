@@ -2,7 +2,7 @@
 
 **Total Registered Items:** 353 `ITEMS.register("id")` entries across 29 Java files
 
-In addition, block items registered through the `registerBlockWithItem(...)` helpers and the vehicle `ITEM_REGISTER` (19 items) exist; counting every distinct item ID (including block items) gives **419 item IDs**. The weapon items are listed only in the generated registry section at the end of this page (Weapon System: see [Weapon-System](features/Weapon-System.md)).
+In addition, block items registered through the `registerBlockWithItem(...)` helpers and the vehicle `ITEM_REGISTER` (19 items) exist; counting every distinct item ID (including block items) gives **422 item IDs**. The weapon items are listed only in the generated registry section at the end of this page (Weapon System: see [Weapon-System](features/Weapon-System.md)).
 
 This page documents every item registered in the ScheduleMC mod, organized by module. Each item listing includes its registry name, a description of its purpose, and how players or admins can obtain it.
 
@@ -797,7 +797,15 @@ Engine, chassis and tank statistics are configurable - see [Configuration Guide]
 | Vehicle | 19 | 5 vehicles, 7 tires, tools (parts are `PartRegistry` IDs) |
 | Weapons | 28 | Guns, magazines, ammo, melee, grenades, attachments, fire-mode upgrades |
 
-**Grand Total: 419 item IDs** (including block items)
+### Fans (3 block items)
+
+| ID | Description |
+|----|-------------|
+| `fan_tier1` | Fan block, tier 1 (utility: 20 kWh/day constant) |
+| `fan_tier2` | Fan block, tier 2 (utility: 50 kWh/day) |
+| `fan_tier3` | Fan block, tier 3 (utility: 100 kWh/day) |
+
+**Grand Total: 422 item IDs** (including block items)
 
 ---
 

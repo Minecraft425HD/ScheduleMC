@@ -1083,7 +1083,7 @@ ScheduleMC registers **22 root commands** (170 executable nodes). Most administr
 
 ## Items Reference
 
-ScheduleMC registers about **419 item IDs** across all systems (see [wiki/Items.md](wiki/Items.md) for every ID). Per-category overview:
+ScheduleMC registers about **422 item IDs** across all systems (see [wiki/Items.md](wiki/Items.md) for every ID). Per-category overview:
 
 | Category | Count | Key Features |
 |---|---|---|
@@ -1111,7 +1111,7 @@ ScheduleMC registers about **419 item IDs** across all systems (see [wiki/Items.
 
 ## Blocks Reference
 
-ScheduleMC adds **145 registered blocks** across all systems.
+ScheduleMC adds **148 registered blocks** across all systems.
 
 | Category | Count | Block Examples |
 |---|---|---|
@@ -1131,9 +1131,10 @@ ScheduleMC adds **145 registered blocks** across all systems.
 | **Beer** | 12 | Malting Station, Mash Tun, Brew Kettles (3 sizes), Fermentation Tanks (3 sizes), Conditioning Tanks (3 sizes), Bottling Station |
 | **Economy** | 2 | ATM Block, Cash Block |
 | **Plot** | 2 | Plot Info Block, Industrial Floor |
+| **Fans** | 3 | Fan Tier 1-3 |
 | **Warehouse** | 1 | Warehouse Block |
 | **Vehicle** | 4 | Fuel Station, Fuel Station Top, Vehicle Workshop, Bio Diesel Fluid |
-| **TOTAL** | **145** | (per-category counts are approximate) |
+| **TOTAL** | **148** | (per-category counts are approximate) |
 
 ---
 

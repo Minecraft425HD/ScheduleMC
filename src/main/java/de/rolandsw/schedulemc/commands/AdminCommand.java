@@ -90,7 +90,7 @@ public class AdminCommand {
         source.sendSystemMessage(Component.literal(
                 "\u00A76[Admin] " + target.getGameProfile().getName() + ": Level \u00A7f" + level +
                 "\u00A76/" + LevelRequirements.MAX_LEVEL +
-                " \u00A77(XP: " + totalXP + ", naechstes Level: " + xpToNext + " XP)"));
+                " \u00A77(XP: " + totalXP + ", next level: " + xpToNext + " XP)"));
 
         return 1;
     }

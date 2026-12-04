@@ -60,7 +60,7 @@ public class PlotSpatialIndex {
                     }
                 }
             }
-            LOGGER.debug("Plot {} aus Index entfernt", plotId);
+            LOGGER.debug("Plot {} removed from index", plotId);
         }
     }
 

@@ -129,14 +129,14 @@ public class GangActionPacket {
         // Level-Check
         int playerLevel = ProducerLevel.getInstance().getPlayerLevel(player.getUUID());
         if (playerLevel < GANG_CREATE_LEVEL) {
-            sendError(player, "Du brauchst Level " + GANG_CREATE_LEVEL + " um eine Gang zu gruenden (aktuell: " + playerLevel + ").");
+            sendError(player, "You need level " + GANG_CREATE_LEVEL + " to found a gang (current: " + playerLevel + ").");
             return;
         }
 
         // Geld-Check
         double balance = EconomyManager.getBalance(player.getUUID());
         if (balance < GANG_CREATE_COST) {
-            sendError(player, "Du brauchst " + (int) GANG_CREATE_COST + "\u20AC um eine Gang zu gruenden (aktuell: " + (int) balance + "\u20AC).");
+            sendError(player, "You need " + (int) GANG_CREATE_COST + "\u20AC to found a gang (current: " + (int) balance + "\u20AC).");
             return;
         }
 
@@ -150,7 +150,7 @@ public class GangActionPacket {
         Gang gang = manager.createGang(stringParam, tag, player.getUUID(), color);
         if (gang != null) {
             EconomyManager.withdraw(player.getUUID(), GANG_CREATE_COST);
-            sendSuccess(player, "Gang '" + gang.getName() + "' [" + gang.getTag() + "] gegruendet! (-" + (int) GANG_CREATE_COST + "\u20AC)");
+            sendSuccess(player, "Gang '" + gang.getName() + "' [" + gang.getTag() + "] founded! (-" + (int) GANG_CREATE_COST + "\u20AC)");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
             sendError(player, "Gang could not be created. Name/tag already taken or invalid.");
@@ -159,7 +159,7 @@ public class GangActionPacket {
 
     private void handleInvite(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
         if (rank == null || !rank.canInvite()) { sendError(player, "Keine Berechtigung."); return; }
@@ -174,9 +174,9 @@ public class GangActionPacket {
         if (target == null) { sendError(player, "Player not online."); return; }
 
         if (gang.invite(target.getUUID())) {
-            sendSuccess(player, target.getGameProfile().getName() + " eingeladen.");
+            sendSuccess(player, target.getGameProfile().getName() + " invited.");
             target.sendSystemMessage(Component.literal(
-                    "\u00A76Gang-Einladung: \u00A7f" + gang.getName() +
+                    "\u00A76Gang invitation: \u00A7f" + gang.getName() +
                     " \u00A77| Nutze \u00A7e/gang accept\u00A77 zum Beitreten (5 Min.)"));
         } else {
             sendError(player, "Invitation failed (already a member or gang full).");
@@ -187,14 +187,14 @@ public class GangActionPacket {
         // Level-Check
         int playerLevel = ProducerLevel.getInstance().getPlayerLevel(player.getUUID());
         if (playerLevel < GANG_JOIN_LEVEL) {
-            sendError(player, "Du brauchst Level " + GANG_JOIN_LEVEL + " um einer Gang beizutreten (aktuell: " + playerLevel + ").");
+            sendError(player, "You need level " + GANG_JOIN_LEVEL + " to join a gang (current: " + playerLevel + ").");
             return;
         }
 
         // Geld-Check
         double balance = EconomyManager.getBalance(player.getUUID());
         if (balance < GANG_JOIN_COST) {
-            sendError(player, "Du brauchst " + (int) GANG_JOIN_COST + "\u20AC um beizutreten (aktuell: " + (int) balance + "\u20AC).");
+            sendError(player, "You need " + (int) GANG_JOIN_COST + "\u20AC to join (current: " + (int) balance + "\u20AC).");
             return;
         }
 
@@ -202,7 +202,7 @@ public class GangActionPacket {
             if (gang.hasValidInvite(player.getUUID())) {
                 if (manager.joinGang(player.getUUID(), gang.getGangId())) {
                     EconomyManager.withdraw(player.getUUID(), GANG_JOIN_COST);
-                    sendSuccess(player, "Du bist der Gang '" + gang.getName() + "' beigetreten! (-" + (int) GANG_JOIN_COST + "\u20AC)");
+                    sendSuccess(player, "You joined the gang '" + gang.getName() + "'! (-" + (int) GANG_JOIN_COST + "\u20AC)");
                     GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
                     return;
                 }
@@ -213,10 +213,10 @@ public class GangActionPacket {
 
     private void handleLeave(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return; }
 
         if (manager.leaveGang(player.getUUID())) {
-            sendSuccess(player, "Du hast die Gang verlassen.");
+            sendSuccess(player, "You left the gang.");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
             sendError(player, "Could not leave gang (as boss, first /gang disband or transfer boss).");
@@ -225,7 +225,7 @@ public class GangActionPacket {
 
     private void handleKick(ServerPlayer player, GangManager manager) {
         if (manager.kickMember(player.getUUID(), targetUUID)) {
-            sendSuccess(player, "Spieler aus der Gang entfernt.");
+            sendSuccess(player, "Player removed from the gang.");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
             sendError(player, "Kick failed (no permission or player not in gang).");
@@ -236,7 +236,7 @@ public class GangActionPacket {
         try {
             GangRank newRank = GangRank.valueOf(stringParam);
             if (manager.promoteMember(player.getUUID(), targetUUID, newRank)) {
-                sendSuccess(player, "Spieler zu " + newRank.getDisplayName() + " befoerdert.");
+                sendSuccess(player, "Player promoted to " + newRank.getDisplayName() + ".");
                 GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             } else {
                 sendError(player, "Befoerderung fehlgeschlagen.");
@@ -248,10 +248,10 @@ public class GangActionPacket {
 
     private void handleDisband(ServerPlayer player, GangManager manager) {
         UUID gangId = manager.getPlayerGangId(player.getUUID());
-        if (gangId == null) { sendError(player, "Du bist in keiner Gang."); return; }
+        if (gangId == null) { sendError(player, "You are not in a gang."); return; }
 
         if (manager.disbandGang(gangId, player.getUUID())) {
-            sendSuccess(player, "Gang aufgeloest.");
+            sendSuccess(player, "Gang disbanded.");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
             sendError(player, "Only the boss can disband the gang.");
@@ -260,7 +260,7 @@ public class GangActionPacket {
 
     private void handleUnlockPerk(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
         if (rank == null || !rank.canManagePerks()) { sendError(player, "Keine Berechtigung."); return; }
@@ -280,7 +280,7 @@ public class GangActionPacket {
 
     private void handleSetFee(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
         if (rank != GangRank.BOSS) { sendError(player, "Only the boss can change the contribution."); return; }
@@ -305,7 +305,7 @@ public class GangActionPacket {
 
     private void handleClaimMission(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return; }
 
         GangMissionManager mm = GangMissionManager.getInstance();
         if (mm == null) { sendError(player, "Mission system not available."); return; }

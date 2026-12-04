@@ -216,7 +216,7 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && held.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             sendCamoUpdateToAll(level, pos, state, be);
-            player.sendSystemMessage(Component.literal("§7[Aufzug] Tarnung entfernt."));
+            player.sendSystemMessage(Component.literal("§7[Elevator] Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 

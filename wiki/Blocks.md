@@ -905,7 +905,7 @@ Coffee cherries are dried on the shared drying racks (`small_drying_rack`, `medi
 | **Warehouse** | 1 | Mass storage, auto-delivery |
 | **Vehicle** | 4 | Fuel station, workshop, diesel fluid |
 
-**Total: 145 registered blocks** (per `BLOCKS.register` / helper registrations; plant blocks have no items). Per-category counts are approximate.
+**Total: 148 registered blocks** (including 3 fan blocks) (per `BLOCKS.register` / helper registrations; plant blocks have no items). Per-category counts are approximate.
 
 ---
 

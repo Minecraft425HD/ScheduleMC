@@ -666,7 +666,7 @@ public enum ObjectiveType {
             new ParamDef[]{
                     new ParamDef("item_id", "Item-ID", "minecraft:diamond", ParamWidget.TEXT),
                     new ParamDef("amount", "Menge", "1", ParamWidget.NUMBER),
-                    new ParamDef("message", "Meldung", "Du hast etwas erhalten!", ParamWidget.TEXT)
+                    new ParamDef("message", "Meldung", "You received something!", ParamWidget.TEXT)
             }),
     SET_OBJECTIVE_TEXT("Zieltext setzen", "\u270F", 0xFF26C6DA, Category.STORY,
             new ParamDef[]{

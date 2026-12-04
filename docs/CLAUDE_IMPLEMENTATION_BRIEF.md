@@ -2,7 +2,7 @@
 
 > **Status (geprüft 2026-12-04): NICHT umgesetzt / Zahlen veraltet.**
 > - `registry/ModBlockReg.java` existiert nicht; die vier Registrierungsstile bestehen weiter.
-> - Tatsächliche Zählung per Quellscan: **145 Blöcke** (nicht 148). Die Liste in Abschnitt 6 enthält `fan_tier1/2/3` (nur in der Config referenziert, nirgends als Block registriert) sowie BlockEntity- und Item-IDs (`*_be`, `*_block_entity`, `remote_control`).
+> - Tatsächliche Zählung per Quellscan (2026-12-04): 148 Blöcke inkl. `fan_tier1/2/3` (registriert über `FanBlocks`); die Liste in Abschnitt 6 enthält zusätzlich BlockEntity- und Item-IDs (`*_be`, `*_block_entity`, `remote_control`).
 > - Items: weiterhin ca. 353 `ITEMS.register("id")` plus Helper-/Vehicle-Registrierungen (siehe `wiki/Items.md`).
 
 **Repo:** `Minecraft425HD/ScheduleMC`  

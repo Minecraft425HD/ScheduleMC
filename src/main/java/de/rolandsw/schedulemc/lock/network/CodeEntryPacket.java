@@ -65,13 +65,13 @@ public class CodeEntryPacket {
             // Verifiziere dass die Tuer in der richtigen Dimension ist
             String playerDim = player.level().dimension().location().toString();
             if (!playerDim.equals(dimension)) {
-                player.sendSystemMessage(Component.literal("\u00A7cFehler: Falsche Dimension!"));
+                player.sendSystemMessage(Component.literal("\u00A7cError: wrong dimension!"));
                 return;
             }
 
             // Pruefe Entfernung zum Schloss (max 5 Bloecke)
             if (player.distanceToSqr(doorPos.getX() + 0.5, doorPos.getY() + 0.5, doorPos.getZ() + 0.5) > 25) {
-                player.sendSystemMessage(Component.literal("\u00A7cDu bist zu weit von der Tuer entfernt!"));
+                player.sendSystemMessage(Component.literal("\u00A7cYou are too far from the door!"));
                 return;
             }
 
@@ -124,7 +124,7 @@ public class CodeEntryPacket {
                 }
             } else {
                 // Code falsch
-                player.sendSystemMessage(Component.literal("\u00A7c\u2716 Falscher Code!"));
+                player.sendSystemMessage(Component.literal("\u00A7c\u2716 Wrong code!"));
             }
         });
         ctx.get().setPacketHandled(true);

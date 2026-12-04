@@ -366,7 +366,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
                     if (memberData.getMissedFeePayments() >= 6) {
                         toKick.add(memberUUID);
                         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "\u00A7c[Gang] \u00A77Du wurdest aus \u00A7f" + gang.getName() +
+                                "\u00A7c[Gang] \u00A77You were removed from \u00A7f" + gang.getName() +
                                 " \u00A77removed (contribution unpaid 6x)."));
                     } else {
                         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(

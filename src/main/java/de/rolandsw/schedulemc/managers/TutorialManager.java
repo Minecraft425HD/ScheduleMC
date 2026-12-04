@@ -68,7 +68,7 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
     // Tutorial-Schritte innerhalb jeder Phase
     public enum TutorialStep {
         // Phase 1: Willkommen
-        CHECK_BALANCE("Pruefe dein Guthaben mit /money", TutorialPhase.WELCOME),
+        CHECK_BALANCE("Check your balance with /money", TutorialPhase.WELCOME),
         VISIT_BANK("Besuche einen Bankautomaten", TutorialPhase.WELCOME),
 
         // Phase 2: Economy
@@ -93,7 +93,7 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
 
         // Phase 7: Advanced
         START_ILLEGAL_PRODUCTION("Starte eine illegale Produktion", TutorialPhase.ADVANCED_PRODUCTION),
-        EXPLORE_MARKET("Pruefe die Marktpreise mit /market", TutorialPhase.ADVANCED_PRODUCTION);
+        EXPLORE_MARKET("Check the market prices with /market", TutorialPhase.ADVANCED_PRODUCTION);
 
         private final String description;
         private final TutorialPhase phase;

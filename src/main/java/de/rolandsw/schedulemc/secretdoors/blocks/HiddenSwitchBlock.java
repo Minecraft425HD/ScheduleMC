@@ -83,7 +83,7 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(Component.literal("§7[Schalter] Tarnung entfernt."));
+            player.sendSystemMessage(Component.literal("§7[Switch] Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 

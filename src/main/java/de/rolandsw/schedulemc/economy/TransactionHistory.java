@@ -272,7 +272,7 @@ public class TransactionHistory {
 
         if (totalRemoved > 0) {
             needsSave = true;
-            LOGGER.info("Rotation: {} alte Transaktionen von {} Spielern entfernt",
+            LOGGER.info("Rotation: removed {} old transactions from {} players",
                 totalRemoved, playersAffected);
         }
 

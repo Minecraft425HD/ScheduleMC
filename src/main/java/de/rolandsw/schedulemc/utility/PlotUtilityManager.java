@@ -187,7 +187,7 @@ public class PlotUtilityManager {
             data.calculateCurrentConsumption();
             dirty = true;
 
-            LOGGER.debug("Verbraucher entfernt bei {} im Plot {}", pos.toShortString(), plotId);
+            LOGGER.debug("Consumer removed at {} in plot {}", pos.toShortString(), plotId);
         }
     }
 

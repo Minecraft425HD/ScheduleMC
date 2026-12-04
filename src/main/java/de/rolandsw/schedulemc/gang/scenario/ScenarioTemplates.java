@@ -691,7 +691,7 @@ public class ScenarioTemplates {
         ScenarioObjective tracking = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "npc_talked"); tracking.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o4", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Gute Arbeit. Du hast mir sehr geholfen."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "Good work. You helped me a lot."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "350"); reward.setParam("money", "2500");
 
@@ -739,7 +739,7 @@ public class ScenarioTemplates {
         ScenarioObjective goTo = new ScenarioObjective("o2", ObjectiveType.GOTO_LOCATION, CX, y);
         goTo.setParam("x", "50"); goTo.setParam("y", "64"); goTo.setParam("z", "50"); goTo.setParam("radius", "5"); y += STEP;
         ScenarioObjective failCond = new ScenarioObjective("o3", ObjectiveType.MISSION_FAIL_COND, CX, y);
-        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "Du bist gefallen!"); y += STEP;
+        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "You have fallen!"); y += STEP;
         ScenarioObjective collect = new ScenarioObjective("o4", ObjectiveType.COLLECT_ITEMS, CX, y);
         collect.setParam("item_id", "minecraft:diamond"); collect.setParam("amount", "3"); y += STEP;
         ScenarioObjective notify2 = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
@@ -767,7 +767,7 @@ public class ScenarioTemplates {
         ScenarioObjective tracking = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "enemy_killed"); tracking.setParam("target_amount", "10"); y += STEP;
         ScenarioObjective failCond = new ScenarioObjective("o4", ObjectiveType.MISSION_FAIL_COND, CX, y);
-        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "Mission fehlgeschlagen - du wurdest ausgeschaltet."); y += STEP;
+        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "Mission failed - you were taken out."); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o5", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
         complete.setParam("npc_name", ""); complete.setParam("dialog", "Sauber erledigt. Hier ist deine Auszahlung."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
@@ -813,13 +813,13 @@ public class ScenarioTemplates {
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
         info.setParam("title", "Spurensuche"); info.setParam("description", "Finde den Verraeter in der Gang."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_lieferung_01"); prereq.setParam("fail_message", "Du musst zuerst beweisen, dass du vertrauenswuerdig bist."); y += STEP;
+        prereq.setParam("prereq_id", "haupt_lieferung_01"); prereq.setParam("fail_message", "You must first prove that you are trustworthy."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
         give.setParam("npc_name", ""); give.setParam("dialog", "Jemand hat uns verraten. Finde raus wer."); y += STEP;
         ScenarioObjective talk = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         talk.setParam("tracking_key", "npc_talked"); talk.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("message", "Du hast genug Informationen gesammelt."); notify.setParam("color", "aqua"); y += STEP;
+        notify.setParam("message", "You have gathered enough information."); notify.setParam("color", "aqua"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
         complete.setParam("npc_name", ""); complete.setParam("dialog", "I did not know that. You are our man."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
@@ -1036,7 +1036,7 @@ public class ScenarioTemplates {
         ScenarioObjective notify = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
         notify.setParam("text", "Zeuge in Sicherheit gebracht!"); notify.setParam("color", "GRUEN"); notify.setParam("persistent", "0"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Du hast ihn gerettet. Wir stehen in deiner Schuld."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "You saved him. We owe you."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1100"); reward.setParam("money", "9000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); give.setNextObjectiveId("o3");
@@ -1082,11 +1082,11 @@ public class ScenarioTemplates {
         ScenarioObjective track1 = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         track1.setParam("tracking_key", "npc_interaction_dealer"); track1.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o4", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("text", "Du hast genug Kontakte geknuepft."); notify.setParam("color", "GELB"); notify.setParam("persistent", "0"); y += STEP;
+        notify.setParam("text", "You have made enough contacts."); notify.setParam("color", "GELB"); notify.setParam("persistent", "0"); y += STEP;
         ScenarioObjective track2 = new ScenarioObjective("o5", ObjectiveType.MISSION_TRACKING, CX, y);
         track2.setParam("tracking_key", "transaction_completed"); track2.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Du bist jetzt Teil des Netzwerks."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "You are now part of the network."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1000"); reward.setParam("money", "8000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); give.setNextObjectiveId("o3");
@@ -1101,9 +1101,9 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Rache"); info.setParam("description", "Sie haben jemanden getroffen, den du liebst. Jetzt bist du dran."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Rache"); info.setParam("description", "They hit someone you love. Now it's your turn."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_grossauftrag"); prereq.setParam("fail_message", "Du musst erst beweisen, dass du es ernst meinst."); y += STEP;
+        prereq.setParam("prereq_id", "haupt_grossauftrag"); prereq.setParam("fail_message", "You must first prove you are serious."); y += STEP;
         ScenarioObjective timer = new ScenarioObjective("o3", ObjectiveType.MISSION_TIMER, CX, y);
         timer.setParam("time_limit", "600"); timer.setParam("fail_message", "Zu langsam! Sie sind entkommen."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o4", ObjectiveType.NPC_GIVE_MISSION, CX, y);
@@ -1126,7 +1126,7 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Kronzeuge"); info.setParam("description", "Du hast die Chance auszusteigen. Kooperiere mit den Behoerden."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Kronzeuge"); info.setParam("description", "You have a chance to get out. Cooperate with the authorities."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective stage = new ScenarioObjective("o2", ObjectiveType.MISSION_STAGE, CX, y);
         stage.setParam("stage_name", "Verhandlung mit Staatsanwalt"); stage.setParam("notify_player", "1"); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
@@ -1136,7 +1136,7 @@ public class ScenarioTemplates {
         ScenarioObjective grant = new ScenarioObjective("o5", ObjectiveType.GRANT_ITEM, CX, y);
         grant.setParam("item_id", "schedulemc:immunity_letter"); grant.setParam("amount", "1"); grant.setParam("message", "Immunitaet gewaehrt!"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Du bist frei. Verschwinde aus der Stadt."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "You are free. Leave the city."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1800"); reward.setParam("money", "20000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); stage.setNextObjectiveId("o3");

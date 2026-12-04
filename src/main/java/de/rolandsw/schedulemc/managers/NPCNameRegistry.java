@@ -82,7 +82,7 @@ public class NPCNameRegistry {
         synchronized (NPCNameRegistry.class) {
             if (nameToEntityId.remove(normalizedName) != null) {
                 dirty = true;
-                LOGGER.info("NPC-Name entfernt: {}", normalizedName);
+                LOGGER.info("NPC name removed: {}", normalizedName);
             }
         }
     }

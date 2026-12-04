@@ -80,7 +80,7 @@ public class LockCommand {
             openDoorForPlayer(src, data);
             return 1;
         } else {
-            src.sendFailure(Component.literal("\u00A7c\u2716 Falscher Code!"));
+            src.sendFailure(Component.literal("\u00A7c\u2716 Wrong code!"));
             return 0;
         }
     }
@@ -178,7 +178,7 @@ public class LockCommand {
 
         String posKey = LockManager.posKey(data.getDimension(), data.getDoorX(), data.getDoorY(), data.getDoorZ());
         mgr.removeLockForce(posKey);
-        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Schloss entfernt."), false);
+        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Lock removed."), false);
         return 1;
     }
 
@@ -212,7 +212,7 @@ public class LockCommand {
 
         String posKey = LockManager.posKey(data.getDimension(), data.getDoorX(), data.getDoorY(), data.getDoorZ());
         mgr.removeLockForce(posKey);
-        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Schloss entfernt (Admin)."), false);
+        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Lock removed (admin)."), false);
         return 1;
     }
 

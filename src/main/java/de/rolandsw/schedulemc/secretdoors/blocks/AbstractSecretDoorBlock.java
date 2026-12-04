@@ -281,7 +281,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Tarnung entfernt."));
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 

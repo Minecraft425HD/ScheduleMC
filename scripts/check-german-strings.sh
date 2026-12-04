@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.."
 exec python3 - <<'PYEOF'
 import re, os, sys
-gword = re.compile(r'[äöüÄÖÜß]|\b(nicht|wurde|werden|fuer|beim|wird|keine?|bereits|erfolgreich|verfuegbar|gefunden|geladen|gespeichert)\b')
+gword = re.compile(r'[äöüÄÖÜß]|\b(nicht|wurde|werden|fuer|beim|wird|keine?|bereits|erfolgreich|verfuegbar|gefunden|geladen|gespeichert|brauchst|gegruendet|beigetreten|eingeladen|aufgeloest|befoerdert|naechstes|Einladung|entfernt|Falscher|gueltige|Pruefe|musst|bist|hast|wurdest)\b')
 allow = re.compile(r'äöüÄÖÜß')  # Validierungs-Regexe, die Umlaute erlauben
 slit = re.compile(r'"((?:[^"\\\n]|\\.){3,})"')
 hits = []

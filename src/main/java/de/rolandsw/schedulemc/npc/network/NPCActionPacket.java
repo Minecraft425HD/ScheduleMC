@@ -190,6 +190,6 @@ public class NPCActionPacket {
             LOGGER.debug("NPCActionPacket: failed to trigger threatened behavior for NPC {}", entityId, ex);
         }
         player.sendSystemMessage(Component.literal(
-            "§c[Einschuechterung] §fDu hast " + npc.getNpcData().getNpcName() + " bedroht."));
+            "§c[Intimidation] §fYou threatened " + npc.getNpcData().getNpcName() + "."));
     }
 }

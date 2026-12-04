@@ -117,7 +117,7 @@ public class GangCommand {
 
         Gang gang = manager.createGang(name, tag, player.getUUID(), color);
         if (gang != null) {
-            sendSuccess(player, "Gang \u00A7" + color.getChar() + "'" + name + "' [" + gang.getTag() + "]\u00A7a gegruendet!");
+            sendSuccess(player, "Gang \u00A7" + color.getChar() + "'" + name + "' [" + gang.getTag() + "]\u00A7a founded!");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             return 1;
         }
@@ -131,19 +131,19 @@ public class GangCommand {
         if (manager == null) return 0;
 
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return 0; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return 0; }
 
         GangRank rank = gang.getRank(player.getUUID());
         if (rank == null || !rank.canInvite()) { sendError(player, "Keine Berechtigung."); return 0; }
 
         if (gang.invite(target.getUUID())) {
-            sendSuccess(player, target.getGameProfile().getName() + " eingeladen!");
+            sendSuccess(player, target.getGameProfile().getName() + " invited!");
             target.sendSystemMessage(Component.literal(
-                    "\u00A76\u00A7l[Gang-Einladung] \u00A7f" + gang.getName() +
+                    "\u00A76\u00A7l[Gang invitation] \u00A7f" + gang.getName() +
                     " \u00A77| \u00A7e/gang accept \u00A77zum Beitreten (5 Min.)"));
             return 1;
         }
-        sendError(player, "Einladung fehlgeschlagen.");
+        sendError(player, "Invitation failed.");
         return 0;
     }
 
@@ -155,13 +155,13 @@ public class GangCommand {
         for (Gang gang : manager.getAllGangs()) {
             if (gang.hasValidInvite(player.getUUID())) {
                 if (manager.joinGang(player.getUUID(), gang.getGangId())) {
-                    sendSuccess(player, "Du bist '" + gang.getName() + "' beigetreten!");
+                    sendSuccess(player, "You joined '" + gang.getName() + "'!");
                     GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
                     return 1;
                 }
             }
         }
-        sendError(player, "Keine gueltige Einladung.");
+        sendError(player, "No valid invitation.");
         return 0;
     }
 
@@ -171,7 +171,7 @@ public class GangCommand {
         if (manager == null) return 0;
 
         if (manager.leaveGang(player.getUUID())) {
-            sendSuccess(player, "Gang verlassen.");
+            sendSuccess(player, "Left the gang.");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             return 1;
         }
@@ -185,8 +185,8 @@ public class GangCommand {
         if (manager == null) return 0;
 
         if (manager.kickMember(player.getUUID(), target.getUUID())) {
-            sendSuccess(player, target.getGameProfile().getName() + " entfernt.");
-            target.sendSystemMessage(Component.literal("\u00A7c[Gang] Du wurdest aus der Gang entfernt."));
+            sendSuccess(player, target.getGameProfile().getName() + " removed.");
+            target.sendSystemMessage(Component.literal("\u00A7c[Gang] You were removed from the gang."));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             return 1;
         }
@@ -202,7 +202,7 @@ public class GangCommand {
         try {
             GangRank newRank = GangRank.valueOf(rankName.toUpperCase(Locale.ROOT));
             if (manager.promoteMember(player.getUUID(), target.getUUID(), newRank)) {
-                sendSuccess(player, target.getGameProfile().getName() + " zu " + newRank.getDisplayName() + " befoerdert.");
+                sendSuccess(player, target.getGameProfile().getName() + " promoted to " + newRank.getDisplayName() + ".");
                 GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
                 return 1;
             }
@@ -220,12 +220,12 @@ public class GangCommand {
         if (manager == null) return 0;
 
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return 0; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return 0; }
 
         player.sendSystemMessage(Component.literal("\u00A76\u2550\u2550\u2550 " + gang.getFormattedTag() + " \u00A76\u2550\u2550\u2550"));
         player.sendSystemMessage(Component.literal("\u00A77Name: \u00A7f" + gang.getName()));
         player.sendSystemMessage(Component.literal("\u00A77Level: \u00A76" + gang.getGangLevel() + " " + gang.getStars()));
-        player.sendSystemMessage(Component.literal("\u00A77XP: \u00A7f" + gang.getGangXP() + " \u00A77(" + gang.getXPToNextLevel() + " bis naechstes Level)"));
+        player.sendSystemMessage(Component.literal("\u00A77XP: \u00A7f" + gang.getGangXP() + " \u00A77(" + gang.getXPToNextLevel() + " to next level)"));
         player.sendSystemMessage(Component.literal("\u00A77Mitglieder: \u00A7f" + gang.getMemberCount() + "/" + gang.getMaxMembers()));
         player.sendSystemMessage(Component.literal("\u00A77Territory: \u00A7f" + gang.getTerritoryCount() + "/" + gang.getMaxTerritory()));
         player.sendSystemMessage(Component.literal("\u00A77Perks: \u00A7f" + gang.getUsedPerkPoints() + " genutzt, " + gang.getAvailablePerkPoints() + " available"));
@@ -268,10 +268,10 @@ public class GangCommand {
         if (manager == null) return 0;
 
         UUID gangId = manager.getPlayerGangId(player.getUUID());
-        if (gangId == null) { sendError(player, "Du bist in keiner Gang."); return 0; }
+        if (gangId == null) { sendError(player, "You are not in a gang."); return 0; }
 
         if (manager.disbandGang(gangId, player.getUUID())) {
-            sendSuccess(player, "Gang aufgeloest.");
+            sendSuccess(player, "Gang disbanded.");
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             return 1;
         }
@@ -285,7 +285,7 @@ public class GangCommand {
         if (manager == null) return 0;
 
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "Du bist in keiner Gang."); return 0; }
+        if (gang == null) { sendError(player, "You are not in a gang."); return 0; }
 
         GangRank rank = gang.getRank(player.getUUID());
         if (rank == null || !rank.canManagePerks()) { sendError(player, "Only the boss can unlock perks."); return 0; }
@@ -358,7 +358,7 @@ public class GangCommand {
                 source.sendSystemMessage(Component.literal("\u00A76\u2550\u2550\u2550 [Admin] " + gang.getFormattedTag() + " \u00A76\u2550\u2550\u2550"));
                 source.sendSystemMessage(Component.literal("\u00A77Name: \u00A7f" + gang.getName() + " \u00A78(ID: " + gang.getGangId() + ")"));
                 source.sendSystemMessage(Component.literal("\u00A77Level: \u00A76" + gang.getGangLevel() + "/" + GangLevelRequirements.MAX_LEVEL));
-                source.sendSystemMessage(Component.literal("\u00A77XP: \u00A7f" + gang.getGangXP() + " \u00A77(naechstes Level: " + gang.getXPToNextLevel() + " XP)"));
+                source.sendSystemMessage(Component.literal("\u00A77XP: \u00A7f" + gang.getGangXP() + " \u00A77(next level: " + gang.getXPToNextLevel() + " XP)"));
                 source.sendSystemMessage(Component.literal("\u00A77Mitglieder: \u00A7f" + gang.getMemberCount() + "/" + gang.getMaxMembers()));
                 source.sendSystemMessage(Component.literal("\u00A77Kasse: \u00A7f" + gang.getGangBalance() + "\u20AC"));
                 source.sendSystemMessage(Component.literal("\u00A77Beitrag: \u00A7f" + (gang.getWeeklyFee() > 0 ? gang.getWeeklyFee() + "\u20AC/Woche" : "keiner")));
