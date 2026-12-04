@@ -477,6 +477,24 @@ Option 2: Workshop repair (restore to working condition)
 
 ---
 
+### Aging (Odometer)
+
+With `vehicle.aging.enabled` (default true) the maximum health of a vehicle decreases with its odometer reading (`vehicle.aging.*`):
+
+| Odometer | Max health |
+|----------|-----------|
+| below 250,000 | 100% |
+| 250,000+ | 75% |
+| 500,000+ | 50% |
+| 750,000+ | 25% |
+| 1,000,000 | tier 4 limit |
+
+### Tire Seasons
+
+With `vehicle.tire_season.enabled` (default true) the tire type modifies performance depending on the weather/season: correct tires 1.0x, wrong tires 0.5x, all-season (Allterrain) 0.85x.
+
+---
+
 ## Customization
 
 ### Paint Colors
