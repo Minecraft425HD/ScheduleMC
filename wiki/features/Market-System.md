@@ -16,13 +16,10 @@ Real-time price adjustments driven by player activity
 
 1. [Overview](#overview)
 2. [Price Mechanics](#price-mechanics)
-3. [Supply & Demand](#supply--demand)
-4. [Price Multiplier](#price-multiplier)
-5. [Time-Based Decay](#time-based-decay)
-6. [Commands](#commands)
-7. [Developer API](#developer-api)
-8. [Trading Strategies](#trading-strategies)
-9. [Best Practices](#best-practices)
+3. [Commands](#commands)
+4. [Developer API](#developer-api)
+5. [Trading Strategies](#trading-strategies)
+6. [Best Practices](#best-practices)
 
 ---
 
@@ -33,311 +30,66 @@ The Market System provides **dynamic pricing** for all tradeable items in Schedu
 ### Key Features
 
 - **Dynamic Pricing** - Prices change with every transaction
-- **Supply & Demand Simulation** - Levels tracked from 0 to 100
-- **Price Multiplier Range** - 0.5x to 2.0x of base price
+- **Supply & Demand Simulation** - Integer supply/demand counters (start at 100 each)
+- **Price Multiplier Range** - 0.5x to 3.0x of base price (defaults)
 - **Purchase Recording** - `recordPurchase` increases demand, raises prices
 - **Sale Recording** - `recordSale` increases supply, lowers prices
-- **Time-Based Decay** - Prices gradually normalize when no transactions occur
+- **Time-Based Decay** - Supply and demand decay 3% per update (every 5 minutes)
 - **4 Commands** - Check prices, trends, statistics, and top items
-- **50+ Tracked Items** - All production goods, resources, and vehicles
+- **Registered Items** - Items registered with the market manager (`registerItem`)
 
 ---
 
 ## Price Mechanics
 
+The `DynamicMarketManager` keeps a `MarketData` entry per registered item (`config/plotmod_market.json`).
+
 ### How Prices Change
 
-The market system tracks every transaction and adjusts prices accordingly:
-
 ```
-recordPurchase(item, amount):
-  -> Demand increases
-  -> Price rises
-  -> More purchases = higher prices
-
-recordSale(item, amount):
-  -> Supply increases
-  -> Price drops
-  -> More sales = lower prices
+Item sold   -> supply += amount   (price falls)
+Item bought -> demand += amount   (price rises)
 ```
 
-### Base Price vs Market Price
-
-Every item has a **base price** (set by admins) and a **market price** (calculated dynamically):
-
-```
-Market Price = Base Price x Price Multiplier
-
-Where Price Multiplier is determined by supply and demand levels.
-
-Example:
-  Base Price: 100
-  Price Multiplier: 1.35 (high demand)
-  Market Price: 100 x 1.35 = 135
-```
-
-### Price Display Format
-
-```
-Item: Virginia Cigar
-Current Price: 45
-24h Change: +5 (+12.5%)
-7-Day Average: 42
-Status: Rising
-```
-
----
-
-## Supply & Demand
-
-### Supply and Demand Levels
-
-Both supply and demand are tracked on a **0 to 100** scale for each item:
-
-| Level | Range | Description |
-|-------|-------|-------------|
-| Very Low | 0-20 | Almost no activity |
-| Low | 21-40 | Below average activity |
-| Medium | 41-60 | Balanced |
-| High | 61-80 | Above average activity |
-| Very High | 81-100 | Extreme activity |
-
-### Demand Factors
-
-**High Demand (pushes prices up):**
-- Many players buying the item
-- Low inventory in shops
-- Seasonal demand spikes
-- New content releases creating interest
-
-**Low Demand (pushes prices down):**
-- Few players buying
-- High shop inventory
-- Market saturation
-- Players switching to alternatives
-
-### Supply Factors
-
-**High Supply (pushes prices down):**
-- Many players producing and selling
-- Easy to manufacture
-- Abundant resources available
-
-**Low Supply (pushes prices up):**
-- Few players producing
-- Hard to manufacture
-- Rare ingredients required
-- Time-consuming production process
+Both values are integers and **start at 100 / 100** (balanced market).
 
 ### Price Formula
 
 ```
-Market Price = Base Price x Demand Multiplier x Supply Multiplier
-
-Example:
-  Base Price: 40
-  Demand Multiplier: 1.2 (high demand)
-  Supply Multiplier: 0.9 (moderate supply)
-  Market Price: 40 x 1.2 x 0.9 = 43.20
+ratio      = demand / max(1, supply)
+multiplier = ratio ^ supplyDemandFactor        (default factor 0.3)
+multiplier = clamp(multiplier, 0.5, 3.0)       (default min / max)
+price      = basePrice x multiplier
 ```
 
----
+Examples with the default factor 0.3: ratio 10:1 gives about 2.0x, 1:1 gives 1.0x, 1:10 gives about 0.5x; the multiplier is clamped to 0.5x-3.0x of the base price.
 
-## Price Multiplier
+### Time-Based Decay
 
-### Range
+Every update (default every 6000 ticks = 5 minutes, `DynamicMarketManager.updateInterval`) the manager
 
-The price multiplier is bounded between **0.5** and **2.0**:
+1. stores a snapshot of price/supply/demand for the trend display (rising / falling / stable),
+2. reduces supply and demand by **3%** each (never below 1),
+3. recalculates the price.
 
-| Multiplier | Effect | Condition |
-|-----------|--------|-----------|
-| 0.5x | 50% of base price (floor) | Extreme oversupply, no demand |
-| 0.75x | 25% discount | High supply, low demand |
-| 1.0x | Base price | Balanced market |
-| 1.25x | 25% markup | Low supply, high demand |
-| 1.5x | 50% markup | Very low supply, very high demand |
-| 2.0x | Double base price (ceiling) | Extreme undersupply, extreme demand |
+Because both values decay at the same rate, the ratio drifts only slowly; extreme prices normalize as new transactions are balanced out.
 
-### How Multiplier Changes
+### Seasonal Modifiers
 
-```
-Player buys 10 Diamonds:
-  -> recordPurchase(diamond, 10)
-  -> Demand level increases
-  -> Price multiplier rises
-  -> Diamond price goes up
-
-Player sells 20 Diamonds:
-  -> recordSale(diamond, 20)
-  -> Supply level increases
-  -> Price multiplier drops
-  -> Diamond price goes down
-```
-
-### Example Price Trajectory
-
-```
-Diamond (Base Price: 100):
-
-  Day 1: Multiplier 1.0 -> Price 100 (balanced)
-  Day 2: 50 purchased   -> Multiplier 1.15 -> Price 115
-  Day 3: 80 purchased   -> Multiplier 1.35 -> Price 135
-  Day 4: 20 sold        -> Multiplier 1.25 -> Price 125
-  Day 5: No activity    -> Multiplier 1.20 -> Price 120 (decay)
-  Day 6: No activity    -> Multiplier 1.15 -> Price 115 (decay)
-  Day 7: 100 sold       -> Multiplier 0.85 -> Price 85
-```
-
----
-
-## Time-Based Decay
-
-### How Decay Works
-
-When no transactions occur for an item, the price multiplier **gradually decays** back toward 1.0 (the base price).
-
-```
-Decay Behavior:
-  - Applies when no purchases or sales are recorded
-  - Multiplier moves toward 1.0 over time
-  - Prevents prices from staying artificially high or low indefinitely
-  - Rate is configurable
-
-Example:
-  Multiplier: 1.50 (50% above base)
-  No transactions for 1 day -> 1.40
-  No transactions for 2 days -> 1.30
-  No transactions for 3 days -> 1.20
-  ...continues until reaching 1.0
-```
-
-### Decay vs Active Trading
-
-```
-Active Market (frequent trades):
-  -> Supply and demand constantly updated
-  -> Decay has minimal effect
-  -> Prices driven by real player activity
-
-Inactive Market (no trades):
-  -> Decay gradually normalizes prices
-  -> Prices return to base over time
-  -> Prevents stale extreme prices
-```
+`SeasonalPriceModifier` applies additional season-dependent factors per product category (e.g. harvest seasons make crops cheaper).
 
 ---
 
 ## Commands
 
-The `/market` command provides **4 subcommands** for market information:
+The `/market` command provides **4 subcommands** (available to all players when the market system is enabled):
 
-### View Prices
-
-```bash
-/market prices
-```
-
-**Output:**
-```
-MARKET PRICES
-
-Tobacco Products:
-  Virginia Cigar: 45 (+5)
-  Burley Cigar: 40 (stable)
-  Oriental Cigar: 50 (+3)
-  Havana Cigar: 55 (+8)
-
-Cannabis Products:
-  Indica Cured Bud: 150 (+10)
-  Sativa Cured Bud: 145 (+8)
-  Cannabis Hash: 200 (+15)
-  Cannabis Oil: 180 (-8)
-
-Resources:
-  Diamond: 100 (stable)
-  Gold Ingot: 80 (+2)
-  Emerald: 120 (+5)
-
-(Showing 25/50 items)
-Use /market prices <category> for more
-```
-
-### View Trends
-
-```bash
-/market trends
-```
-
-**Output:**
-```
-MARKET TRENDS (24h)
-
-TOP 5 RISING:
-  1. Heroin (Very Good): 800 (+50, +6.7%)
-  2. Meth Crystal (VG): 650 (+30, +4.8%)
-  3. Cannabis Hash: 200 (+15, +8.1%)
-  4. Indica Bud: 150 (+10, +7.1%)
-  5. MDMA Pills: 120 (+8, +7.1%)
-
-TOP 5 FALLING:
-  1. Cocaine (VG): 300 (-20, -6.3%)
-  2. Crack: 180 (-12, -6.3%)
-  3. Morphine: 400 (-15, -3.6%)
-  4. Cannabis Oil: 180 (-8, -4.3%)
-  5. Cigarettes: 25 (-2, -7.4%)
-```
-
-### View Statistics
-
-```bash
-/market stats
-```
-
-**Output:**
-```
-MARKET STATISTICS
-
-Items Tracked: 50
-Average Price: 285
-Market Cap: ~14,250 (all items)
-
-24-Hour Activity:
-  Trading Volume: 4,500 items
-  Total Value: 1,282,500
-  Transactions: 3,247
-
-Most Traded (24h):
-  1. Virginia Cigar: 450 units
-  2. Indica Bud: 380 units
-  3. Cocaine: 250 units
-  4. Diamond: 200 units
-  5. Meth Crystal: 180 units
-
-Market Volatility: MEDIUM
-Price Stability Index: 72/100
-```
-
-### View Top Items
-
-```bash
-/market top
-```
-
-**Output:**
-```
-TOP 10 MOST EXPENSIVE
-
-  1. LSD Sheet: 1,500
-  2. Heroin (Legendary): 1,200
-  3. Meth Crystal (Legendary): 900
-  4. Heroin (Very Good): 800
-  5. Meth Crystal (Very Good): 650
-  6. MDMA Pills (Legendary): 500
-  7. Cocaine (Legendary): 450
-  8. Morphine: 400
-  9. Opium (Legendary): 400
-  10. Cocaine (Very Good): 300
-```
+| Command | Output |
+|---------|--------|
+| `/market prices` | Current market price of the registered items |
+| `/market trends` | Top rising and falling prices (price vs. the last snapshot) |
+| `/market stats` | Registered items, number of rising/falling/stable prices, average price, average multiplier, total updates |
+| `/market top` | The 10 most expensive items |
 
 ---
 
@@ -545,11 +297,11 @@ Example:
 #### 2. Quality Matters
 
 ```
-Price by Quality:
-  Poor: 50% of market price
-  Good: 80% of market price
-  Very Good: 100% of market price
-  Legendary: 150% of market price
+Price multiplier by quality (`TobaccoQuality`/`ProductionQuality`):
+  Poor: 0.7x
+  Good: 1.0x
+  Very Good: 2.0x
+  Legendary: 4.0x
 
 Focus on high quality for maximum profit.
 ```
