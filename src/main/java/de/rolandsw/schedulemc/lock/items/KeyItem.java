@@ -301,7 +301,7 @@ public class KeyItem extends Item {
             tips.add(Component.translatable("lock.key.tooltip.origin",
                     LockType.KeyOrigin.valueOf(origin).getDisplayName()).withStyle(oc));
         } catch (Exception e) {
-            tips.add(Component.translatable("lock.key.tooltip.origin", "Unbekannt").withStyle(ChatFormatting.GRAY));
+            tips.add(Component.translatable("lock.key.tooltip.origin", "Unknown").withStyle(ChatFormatting.GRAY));
         }
 
         // Verbleibende Nutzungen

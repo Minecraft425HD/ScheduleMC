@@ -67,9 +67,9 @@ public class SendMessagePacket {
                     var cache = sender.getServer().getProfileCache();
                     if (cache != null) {
                         var profile = cache.get(recipientUUID);
-                        resolvedRecipientName = profile.map(p -> p.getName()).orElse("Unbekannt");
+                        resolvedRecipientName = profile.map(p -> p.getName()).orElse("Unknown");
                     } else {
-                        resolvedRecipientName = "Unbekannt";
+                        resolvedRecipientName = "Unknown";
                     }
                 }
             }
