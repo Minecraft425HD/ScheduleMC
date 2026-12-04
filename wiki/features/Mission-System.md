@@ -55,7 +55,11 @@ The **Mission System** provides a narrative mission structure with main story mi
 ```
 mission/
 ├── MissionDefinition.java         ← Static/dynamic template: id, title, rewards, prerequisites
-├── MissionRegistry.java           ← Registry (static built-in + dynamic from editor)
+├── MissionRegistry.java           ← Registry (34 static built-in + dynamic from editor)
+├── MissionEventBridge.java        ← Game events → trackProgress() calls
+├── proximity/NPCProximityChecker.java   ← GOTO_NPC distance tracking
+├── scenario/PlayerMissionScenarioExecutor.java ← runs story scenarios
+├── editor/MissionEditorSecretDataCollector.java
 ├── MissionCategory.java           ← Enum: HAUPT, NEBEN
 ├── MissionStatus.java             ← Enum: AVAILABLE, ACTIVE, COMPLETED, CLAIMED
 ├── PlayerMission.java             ← Per-player instance with progress + state
@@ -279,7 +283,7 @@ Client-side storage of the last received `List<PlayerMissionDto>`. Used by the G
 
 ## Mission Editor (Unified Editor)
 
-The **Mission Editor** (`ScenarioEditorScreen`) is a unified Blockly-style visual editor for both **Gang missions** and **Spieler-Missionen (story missions)**. It is opened server-side via `/scenario edit` (or similar OP command).
+The **Mission Editor** (`ScenarioEditorScreen`) is a unified Blockly-style visual editor for both **Gang missions** and **Spieler-Missionen (story missions)**. It is opened with `/gang task editor` (OP level 2).
 
 ### Gang-Modus vs. Spieler-Modus
 
@@ -302,7 +306,7 @@ The editor has a **Tab-Toggle** in the toolbar:
 
 **[Spieler]** — Goldener Tab: Bearbeitet Spieler-Missionen (STORY_MAIN/STORY_SIDE)
 - Beim ersten Klick: sendet `RequestPlayerMissionsPacket` → Server antwortet mit `SyncPlayerMissionsPacket`
-- Speichern → `SavePlayerMissionPacket` → `ScenarioManager` + `MissionRegistry.rebuildFromScenarios()`
+- Speichern → `SavePlayerMissionPacket` → `ScenarioManager` + `SavePlayerMissionPacket.rebuildMissionRegistry()`
 - Status-Bar zeigt: `[Story:Hauptmission]` / `[Story:Nebenmission]` (togglebar)
 
 ### Story-Blöcke
@@ -376,23 +380,49 @@ START ─→ MISSION_INFO (desc: "Liefere 3 Pakete", npc: "Händler Karl")
 
 ## Available Missions
 
-### Hauptmissionen (eingebaut, statisch)
+### Hauptmissionen (eingebaut, statisch) - 13
 
-| ID | Title | Target | Tracking Key | Reward (XP / $) | Prerequisites |
-|----|-------|--------|-------------|-----------------|---------------|
-| `haupt_erster_kontakt` | Erster Kontakt | 1 | `npc_interaction_dealer` | 500 / $2,000 | — |
-| `haupt_lieferung_01` | Die erste Lieferung | 5 | `package_delivered` | 800 / $5,000 | — |
-| `haupt_territorium` | Territorium sichern | 3 | `territory_captured` | 1,200 / $8,000 | — |
-| `haupt_grossauftrag` | Der große Auftrag | 10 | `transaction_completed` | 2,000 / $15,000 | `haupt_lieferung_01` |
+| ID | Title | Target | Tracking Key | Reward (XP / money) | Prerequisites |
+|----|-------|--------|-------------|---------------------|---------------|
+| `haupt_erster_kontakt` | Erster Kontakt | 1 | `npc_interaction_dealer` | 500 / 2,000 | — |
+| `haupt_lieferung_01` | Die erste Lieferung | 5 | `package_delivered` | 800 / 5,000 | — |
+| `haupt_territorium` | Territorium sichern | 3 | `territory_captured` | 1,200 / 8,000 | — |
+| `haupt_grossauftrag` | The Big Job | 10 | `transaction_completed` | 2,000 / 15,000 | haupt_lieferung_01 |
+| `haupt_unterwelt` | Tief in der Unterwelt | 10 | `item_sold_to_npc` | 1,500 / 10,000 | haupt_erster_kontakt |
+| `haupt_der_coup` | Der Coup | 5 | `robbery_completed` | 2,500 / 20,000 | haupt_grossauftrag |
+| `haupt_stadtboss` | Stadtboss | 5 | `territory_captured` | 3,000 / 30,000 | haupt_territorium, haupt_der_coup |
+| `haupt_geldkoenig` | The Money King | 50,000 | `money_earned` | 2,200 / 25,000 | haupt_unterwelt |
+| `haupt_zeugenschutz` | Protect the witness | 5 | `enemy_killed` | 1,800 / 12,000 | haupt_erster_kontakt |
+| `haupt_korruption` | Korruption aufdecken | 5 | `item_collected` | 2,400 / 18,000 | haupt_unterwelt |
+| `haupt_kronzeuge` | Kronzeuge | 4 | `npc_talked` | 2,800 / 22,000 | haupt_korruption, haupt_der_coup |
+| `haupt_rache` | Die Abrechnung | 1 | `enemy_killed` | 3,500 / 35,000 | haupt_stadtboss, haupt_kronzeuge |
+| `haupt_mafia_koenig` | King of the Mafia | 10 | `transaction_completed` | 4,000 / 50,000 | haupt_rache |
 
-### Nebenmissionen (eingebaut, statisch)
+### Nebenmissionen (eingebaut, statisch) - 21
 
-| ID | Title | Target | Tracking Key | Reward (XP / $) |
-|----|-------|--------|-------------|-----------------|
-| `neben_fahrzeuge_01` | Stadtfahrer | 10 | `km_driven` | 200 / $500 |
-| `neben_handel_01` | Kleinhändler | 20 | `item_sold_to_npc` | 300 / $800 |
-| `neben_erkunder` | Stadterkunder | 5 | `district_visited` | 150 / $400 |
-| `neben_banker` | Sparsamer Bürger | 3 | `bank_deposit` | 250 / $600 |
+| ID | Title | Target | Tracking Key | Reward (XP / money) |
+|----|-------|--------|-------------|---------------------|
+| `neben_fahrzeuge_01` | Stadtfahrer | 10 | `km_driven` | 200 / 500 |
+| `neben_handel_01` | Small-time Dealer | 20 | `item_sold_to_npc` | 300 / 800 |
+| `neben_erkunder` | Stadterkunder | 5 | `district_visited` | 150 / 400 |
+| `neben_banker` | Thrifty Citizen | 3 | `bank_deposit` | 250 / 600 |
+| `neben_killer` | Street Fighter | 25 | `enemy_killed` | 400 / 1,000 |
+| `neben_schmuggler` | Kurierdienst | 10 | `package_delivered` | 350 / 900 |
+| `neben_gangmissionar` | Gangmissionar | 5 | `gang_mission_completed` | 500 / 1,500 |
+| `neben_millionaer` | Auf dem Weg nach oben | 10,000 | `money_earned` | 300 / 1,000 |
+| `neben_handwerker` | Handwerker | 10 | `item_crafted` | 200 / 600 |
+| `neben_vielbereist` | Vielgereister | 50 | `km_driven` | 450 / 1,200 |
+| `neben_polizeiflucht` | Entkommen! | 5 | `mission_completed` | 380 / 1,100 |
+| `neben_sozial` | Stadtbekannter | 20 | `npc_talked` | 180 / 500 |
+| `neben_geldwaescher` | Money Launderer | 5 | `bank_deposit` | 280 / 700 |
+| `neben_safeknacker` | Safeknacker | 3 | `robbery_completed` | 420 / 1,200 |
+| `neben_spion` | Informant | 8 | `npc_talked` | 320 / 900 |
+| `neben_gebietskontrolle` | Gebietskontrolle | 8 | `territory_captured` | 550 / 1,600 |
+| `neben_traders` | Wholesaler | 50 | `item_sold_to_npc` | 480 / 1,400 |
+| `neben_gangchef` | Gangchef | 15 | `gang_mission_completed` | 700 / 2,200 |
+| `neben_strassenrennen` | Street Racer | 100 | `km_driven` | 600 / 1,800 |
+| `neben_bankier` | Millionaire | 100,000 | `money_earned` | 900 / 3,000 |
+| `neben_legende` | Lebende Legende | 25 | `mission_completed` | 1,000 / 5,000 |
 
 **Dynamische Missionen** (aus dem Editor erstellt) werden zusätzlich in `MissionRegistry` registriert und gespeichert in `schedulemc_scenarios.json` (gemeinsam mit Gang-Szenarien, gefiltert nach `missionType = STORY_*`).
 
