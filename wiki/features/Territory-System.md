@@ -56,8 +56,8 @@ The Territory System allows gangs to claim, control, and defend chunks of the ga
 | Minimum territories (Level 1) | 1 |
 | Maximum territories without perks (Level 30) | 25 |
 | Maximum territories (Level 28+ with TERRITORY_EMPIRE) | Unlimited |
-| Gang XP per territory held per day | 2 XP (defined, not yet awarded) |
-| Gang XP for capturing new territory | 15 XP (defined, not yet awarded) |
+| Gang XP per territory held per day | 2 XP |
+| Gang XP for capturing new territory | 15 XP |
 
 ---
 
@@ -151,7 +151,7 @@ The maximum number of chunks a gang can control increases with gang level. Perks
 
 ## Territory Advantages
 
-> **Implementation status (code checked 2026-12-04):** Only the territory limit perks change game behaviour today. The XP, economy, crime and notification effects listed below are defined as perk descriptions but are not yet wired into the game logic; territory-hold/capture XP is not awarded either.
+> **Implementation status (code checked 2026-12-04):** The territory-limit, fortress, economy (monopoly), crime and production-XP perks are active (see the Gang System page); `ECONOMY_BANK`, `ECONOMY_TAX` and `ECONOMY_TRADE` are not implemented yet. Territory held (2 XP/chunk/day) and claimed (15 XP) award gang XP.
 
 ### Economic Advantages
 
@@ -215,11 +215,11 @@ The Map Editor is a visual tool available to server operators (OP Level 2+) for 
 
 ### Claiming Territory
 
-> **Implementation status (code checked 2026-12-04):** There are **no** `/gang territory ...` commands. Territories are currently assigned by operators (OP level 2) with the map editor (`/map edit`, `SetTerritoryPacket`). `Gang.addTerritory()` (which enforces the limit) exists but is not called from any command or GUI, so gangs cannot claim chunks themselves yet.
+Gang members whose rank may manage territory (BOSS, UNDERBOSS, MEMBER) claim the chunk they stand in with `/gang territory claim [name]` and release it with `/gang territory unclaim`. The claim respects the gang's territory limit (see above), fails on already owned chunks and awards 15 gang XP. Operators can still assign chunks with the map editor (`/map edit`).
 
 ### Defending Territory
 
-Territory perks (`TERRITORY_FORTIFY`, `CRIME_INTIMIDATION`, `CRIME_UNTOUCHABLE`) are described in the Gang System but their effects are not yet wired into game logic.
+Territory perks are active: `TERRITORY_FORTIFY` alerts online bosses/underbosses when another player enters the territory, `CRIME_INTIMIDATION` suppresses witness reports and `CRIME_UNTOUCHABLE` caps the wanted level at 3 inside the gang's own territory.
 
 ### Territory Conquest
 
@@ -249,7 +249,7 @@ Territory data is synchronized to all clients to enable the MapView overlay.
 
 Territories are deeply integrated with the Gang System:
 
-### XP from Territory (defined in `GangXPSource`, not yet awarded)
+### XP from Territory
 
 | Activity | XP Earned |
 |----------|-----------|
@@ -365,7 +365,7 @@ Territory changes are saved immediately on claim/release/modify and also during 
 
 ### Cannot claim territory
 
-Gangs cannot claim territory themselves in the current version (see *Claiming Territory*). Operators assign chunks with `/map edit`; `/map info` shows territory statistics.
+Use `/gang territory claim` (rank must allow territory and the gang limit must not be reached); operators can assign chunks with `/map edit`; `/map info` shows territory statistics.
 
 ### Territory bonus not applying
 

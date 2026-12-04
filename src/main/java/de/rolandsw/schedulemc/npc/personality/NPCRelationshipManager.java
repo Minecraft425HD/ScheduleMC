@@ -82,6 +82,24 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
     // ═══════════════════════════════════════════════════════════
 
     /**
+     * Applies a relationship event (purchase, theft, attack ...) if the manager is available.
+     */
+    public static void apply(@Nullable UUID npcId, @Nullable UUID playerId,
+                             java.util.function.Consumer<NPCRelationship> action) {
+        NPCRelationshipManager manager = getInstance();
+        if (manager == null || npcId == null || playerId == null) return;
+        action.accept(manager.getOrCreateRelationship(npcId, playerId));
+        manager.markDirty();
+    }
+
+    /** Price modifier (0.8 - 1.5) of the relationship between an NPC and a player; 1.0 if unavailable. */
+    public static double getPriceModifier(@Nullable UUID npcId, @Nullable UUID playerId) {
+        NPCRelationshipManager manager = getInstance();
+        if (manager == null || npcId == null || playerId == null) return 1.0;
+        return manager.getOrCreateRelationship(npcId, playerId).getPriceModifier();
+    }
+
+    /**
      * Holt oder erstellt Relationship
      */
     public NPCRelationship getOrCreateRelationship(UUID npcId, UUID playerId) {

@@ -4193,6 +4193,7 @@
   "message.bank.recipient_label": "Empfänger: ",
   "message.bank.transfer_insufficient_with_fee": "§cNicht genug Geld: Betrag %s plus Überweisungsgebühr %s erforderlich.",
   "message.bank.transfer_fee_label": "Gebühr: ",
+  "message.utility.suspicious": "§c[Utility] §7Auffälliger Verbrauch auf Plot §f%s §7(Besitzer %s): §e%s kWh/Tag§7, §e%s L/Tag§7.",
   "message.gang.fortify_alert": "§c[Gang] §7Alarm: §f%s §7hat dein Gebiet §f%s §7betreten!",
   "gui.achievement_config.title": "Achievement-Voraussetzungen",
   "gui.achievement_config.loading": "Lade Werte vom Server...",

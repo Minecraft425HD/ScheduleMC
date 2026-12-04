@@ -1,6 +1,6 @@
 # Tutorial System
 
-> **STATUS: NOT ACTIVE (code checked 2026-12-04)** - Only a skeleton exists: `managers/TutorialManager` defines 8 phases (WELCOME ... COMPLETED), 14 steps (e.g. `CHECK_BALANCE`, `BUY_PLOT`, `TALK_TO_NPC`, `JOIN_OR_CREATE_GANG`, `EXPLORE_MARKET`) and per-player persistence in `config/schedulemc_tutorials.json`, but nothing initializes or calls it, and there are no tutorial commands, rewards or GUI. The step list, rewards (e.g. 5,000 EUR total) and commands on the rest of this page are a design proposal, not the game's behaviour.
+> **STATUS: ACTIVE (code checked 2026-12-04)** - `managers/TutorialManager` greets players on join with their phase progress, tracks 14 steps in 7 phases (WELCOME ... ADVANCED_PRODUCTION, data in `config/schedulemc_tutorials.json`) and `/tutorial` shows the status, `/tutorial skip` skips it. Steps complete automatically: opening the Bank app, using an ATM, a first sale, a bank transfer, buying a plot, placing a block on your plot, planting a plant, selling an item, opening an NPC shop, buying from an NPC, joining/founding a gang, completing a gang mission, planting an illegal plant and using `/market`. There are no tutorial rewards; the step list, rewards (e.g. 5,000 EUR total) and commands on the rest of this page are an older design proposal.
 
 <div align="center">
 

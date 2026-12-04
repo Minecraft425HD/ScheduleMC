@@ -125,6 +125,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             mm.generateInitialMissions(gangId);
         }
 
+        de.rolandsw.schedulemc.managers.TutorialManager.complete(founderUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.JOIN_OR_CREATE_GANG);
         return gang;
     }
 
@@ -177,6 +178,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             if (mm != null) mm.onMemberRecruited(gangId);
 
             awardGangXP(playerUUID, GangXPSource.MEMBER_JOINED, 1);
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.JOIN_OR_CREATE_GANG);
         }
         return added;
     }

@@ -314,6 +314,7 @@ public class GangActionPacket {
         if (reward.length > 0) {
             if (reward[0] > 0) {
                 manager.awardGangXP(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.MISSION_COMPLETED, reward[0]);
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.COMPLETE_GANG_MISSION);
             }
             if (reward[1] > 0) {
                 gang.deposit(reward[1]);

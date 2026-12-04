@@ -239,9 +239,35 @@ public class PlotUtilityManager {
             }
             dirty = true;
             LOGGER.info("Utility-Tageswechsel: Tag {} -> {}", lastTickDay, currentDay);
+            alertSuspiciousPlots(level);
         }
 
         lastTickDay = currentDay;
+    }
+
+    /**
+     * Daily audit: plots whose 7-day average consumption exceeds the configured thresholds are reported
+     * (log + message to all online operators).
+     */
+    private static void alertSuspiciousPlots(ServerLevel level) {
+        if (!de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_ENABLED.get()) return;
+        double electricityLimit = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_ELECTRICITY_THRESHOLD.get();
+        double waterLimit = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_WATER_THRESHOLD.get();
+        for (PlotUtilityData data : plotData.values()) {
+            if (!isSuspiciousConsumption(data.getPlotId(), electricityLimit, waterLimit)) continue;
+            PlotRegion plot = PlotManager.getPlot(data.getPlotId());
+            String owner = plot != null && plot.getOwnerName() != null ? plot.getOwnerName() : "?";
+            LOGGER.warn("Suspicious utility consumption on plot {} (owner {}): {} kWh/day, {} L/day",
+                    data.getPlotId(), owner, data.get7DayAverageElectricity(), data.get7DayAverageWater());
+            for (net.minecraft.server.level.ServerPlayer operator : level.getServer().getPlayerList().getPlayers()) {
+                if (operator.hasPermissions(2)) {
+                    operator.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.utility.suspicious", data.getPlotId(), owner,
+                            String.format("%.0f", data.get7DayAverageElectricity()),
+                            String.format("%.0f", data.get7DayAverageWater())));
+                }
+            }
+        }
     }
 
     /**

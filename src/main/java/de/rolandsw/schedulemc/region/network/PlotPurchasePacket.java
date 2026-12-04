@@ -124,6 +124,7 @@ public class PlotPurchasePacket {
                         plot.setPurchaseTime(System.currentTimeMillis());
                         plot.setOwner(playerUUID, player.getName().getString());
                         plot.setForSale(false);
+                        de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.BUY_PLOT);
                         plot.setForRent(false);
                         PlotManager.savePlots();
 

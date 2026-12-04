@@ -108,6 +108,16 @@ public enum NPCPersonalityTrait {
         return colorCode;
     }
 
+    /**
+     * Personality of an NPC, derived deterministically from its UUID (equivalent to a random assignment
+     * at spawn that never changes). NPCs without UUID are neutral.
+     */
+    public static NPCPersonalityTrait forNpc(java.util.UUID npcId) {
+        if (npcId == null) return NEUTRAL;
+        NPCPersonalityTrait[] all = values();
+        return all[Math.floorMod(npcId.hashCode(), all.length)];
+    }
+
     public double getPriceMultiplier() {
         return priceMultiplier;
     }

@@ -122,6 +122,8 @@ public class BankTransferPacket {
                 // Update Transfer-Tracker
                 tracker.checkAndUpdateLimit(player.getUUID(), amount);
 
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.MAKE_TRANSFER);
+
                 // Charge the fee (goes to the state treasury)
                 de.rolandsw.schedulemc.economy.FeeManager.chargeTransferFee(player.getUUID(), amount, player.server);
 

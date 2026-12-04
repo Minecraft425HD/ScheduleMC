@@ -38,7 +38,7 @@ The **Utility System** tracks electricity (kWh) and water (liters) consumption f
 - Active vs. idle consumption states (active = 100%, idle = 50%)
 - 7-day rolling average via optimized circular buffer (O(1) operations)
 - 9 consumption categories for detailed breakdown reporting
-- Anomaly check helper for police integration (`PlotUtilityManager.isSuspiciousConsumption`, not yet called automatically)
+- Daily anomaly report: plots above the configured 7-day average are logged and reported to online operators
 - Player-configurable warning thresholds via [Player Settings](Player-Settings-System.md)
 
 ---
@@ -460,7 +460,7 @@ Categories with zero consumption are hidden from the breakdown.
 
 ## Police Integration
 
-> **Implementation status (code checked 2026-12-04):** `PlotUtilityManager.isSuspiciousConsumption(plotId, electricityThreshold, waterThreshold)` returns true when the 7-day average exceeds the given thresholds, but nothing in the game calls it yet. There is currently no automatic flagging of plots, no alert to police officers and no configurable threshold.
+> Once per Minecraft day `PlotUtilityManager` checks the 7-day average of every plot against `utility.alert_electricity_threshold` (default 2,000 kWh/day) and `utility.alert_water_threshold` (default 1,500 L/day; `utility.alert_enabled` turns the audit off). Plots above a threshold are written to the server log and reported to all online operators (permission level 2). There is no automatic wanted level or police NPC reaction.
 
 ---
 

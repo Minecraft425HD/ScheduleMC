@@ -65,6 +65,10 @@ public class StealingAttemptPacket {
 
                     long currentDay = player.level().getDayTime() / 24000;
 
+                    de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
+                            npc.getNpcData().getNpcUUID(), player.getUUID(),
+                            de.rolandsw.schedulemc.npc.personality.NPCRelationship::onTheftAttempt);
+
                     if (success) {
                         // ═══════════════════════════════════════════
                         // ERFOLGREICHER DIEBSTAHL
@@ -316,6 +320,9 @@ public class StealingAttemptPacket {
                         if (ThreadLocalRandom.current().nextDouble() < detectionChance) {
                             // Verbrechen wurde gesehen!
                             CrimeManager.addWantedLevel(player.getUUID(), 2, currentDay);
+                            de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
+                                    npc.getNpcData().getNpcUUID(), player.getUUID(),
+                                    de.rolandsw.schedulemc.npc.personality.NPCRelationship::onTheftCaught);
 
                             // WitnessManager: Verbrechen registrieren
                             if (player.level() instanceof ServerLevel serverLevel) {

@@ -149,6 +149,8 @@ public class EconomyController {
                 ProducerLevel.getInstance().awardSaleXP(playerUUID, xpSource, amount,
                         qualityMult, afterTax);
                 de.rolandsw.schedulemc.gang.GangEffects.onMemberSale(playerUUID, category.isIllegal());
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EARN_MONEY);
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.SELL_PRODUCT);
             } catch (Exception e) {
                 LOGGER.debug("Could not award sale XP: {}", e.getMessage(), e);
             }
@@ -199,6 +201,8 @@ public class EconomyController {
                 ProducerLevel.getInstance().awardSaleXP(playerUUID, xpSource, amount,
                         qualityMultiplier, afterTax);
                 de.rolandsw.schedulemc.gang.GangEffects.onMemberSale(playerUUID, category.isIllegal());
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EARN_MONEY);
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.SELL_PRODUCT);
             } catch (Exception e) {
                 LOGGER.debug("Could not award sale XP: {}", e.getMessage(), e);
             }

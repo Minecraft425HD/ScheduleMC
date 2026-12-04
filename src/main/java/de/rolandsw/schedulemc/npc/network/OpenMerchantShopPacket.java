@@ -51,6 +51,7 @@ public class OpenMerchantShopPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TALK_TO_NPC);
             Entity entity = player.level().getEntity(merchantEntityId);
             if (entity instanceof CustomNPCEntity npc) {
                 // Null-Safety: Prüfe ob NPC-Daten vorhanden sind

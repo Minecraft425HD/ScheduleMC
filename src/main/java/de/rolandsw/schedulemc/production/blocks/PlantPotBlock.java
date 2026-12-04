@@ -256,6 +256,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             // Pflanze Samen
             potData.plantSeed(seedItem.getTobaccoType());
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3); // Client-Update!
             handStack.shrink(1);
@@ -300,6 +301,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
             // Pflanze Cannabis-Samen
             potData.plantCannabisSeed(CannabisSeedItem.getStrain(handStack));
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_ILLEGAL_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);
             handStack.shrink(1);
@@ -344,6 +347,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
             // Pflanze Koka-Samen
             potData.plantCocaSeed(cocaSeedItem.getCocaType());
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_ILLEGAL_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);
             handStack.shrink(1);
@@ -388,6 +393,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
             // Pflanze Mohn-Samen
             potData.plantPoppySeed(poppySeedItem.getPoppyType());
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_ILLEGAL_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);
             handStack.shrink(1);
@@ -422,6 +429,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             }
             potData.plantCoffeeSeed(coffeeSeedlingItem.getCoffeeType());
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);
             handStack.shrink(1);
@@ -469,6 +477,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
             potData.plantGrapeSeed(grapeSeedlingItem.getWineType());
 
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);
             handStack.shrink(1);
@@ -503,6 +513,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
             // Impfe mit Sporen
             potData.plantMushroomSpore(syringeItem.getMushroomType());
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPlantPlanted(player.getUUID());
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_PRODUCTION);
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.START_ILLEGAL_PRODUCTION);
             potBE.setChanged();
             level.sendBlockUpdated(pos, state, state, 3);
             handStack.shrink(1);

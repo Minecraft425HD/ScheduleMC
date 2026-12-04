@@ -448,6 +448,7 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.territory.MapCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.npc.crime.BountyCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.market.MarketCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.managers.TutorialCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.gang.GangCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.AdminCommand.register(event.getDispatcher());
             LockCommand.register(event.getDispatcher());
@@ -723,6 +724,9 @@ public class ScheduleMC {
             // Gang System (Priority 3)
             saveManager.register(de.rolandsw.schedulemc.gang.GangManager.initialize(server));
 
+            // Tutorial (onboarding steps per player)
+            saveManager.register(de.rolandsw.schedulemc.managers.TutorialManager.initialize(server));
+
             // Gang Mission System (Priority 4)
             saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
                 "GangMissionManager",
@@ -922,6 +926,7 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.gang.scenario.ScenarioManager.resetInstance();
             de.rolandsw.schedulemc.gang.mission.GangMissionManager.resetInstance();
             de.rolandsw.schedulemc.gang.GangManager.resetInstance();
+            de.rolandsw.schedulemc.managers.TutorialManager.resetInstance();
             LOGGER.info("Gang System saved and reset (incl. Mission Manager + Scenario Manager)");
 
             // Lock System - Save and reset

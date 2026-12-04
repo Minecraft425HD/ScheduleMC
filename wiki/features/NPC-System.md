@@ -47,7 +47,7 @@ The NPC System is the largest subsystem in ScheduleMC, spanning **202 source fil
 
 - **3 NPC Types** - Resident, Merchant, Police
 - **9 AI Goals + 5 Behavior Actions** - Complex AI decision-making via NPCBehaviorEngine
-- **5 Personality Traits** - Friendly, Generous, Neutral, Suspicious, Greedy (defined; not yet applied)
+- **5 Personality Traits** - Friendly, Generous, Neutral, Suspicious, Greedy (derived from the NPC's UUID)
 - **Schedule System** - HHMM format time-based routines
 - **Custom Player Skins** - NPCs use real Minecraft player skins
 - **Shop + Warehouse Integration** - Unlimited stock from warehouse inventory
@@ -107,7 +107,7 @@ The NPC System is the largest subsystem in ScheduleMC, spanning **202 source fil
 - Shop inventory (buy/sell)
 - 7 merchant categories
 - Warehouse integration for unlimited stock
-- Personality price modifiers (trait defined, not yet applied)
+- Personality price modifiers (derived from the NPC's UUID)
 - Relationship-based discounts and markups
 
 **Merchant Categories:**
@@ -395,7 +395,7 @@ Player buys Diamond from NPC:
 - negative levels: `1.0 + |level|/100 x 0.5` (level -50 = +25%, level -100 = +50%)
 - positive levels: `1.0 - level/100 x 0.2` (level +50 = -10%, level +100 = -20%)
 
-> **Implementation status (code checked 2026-12-04):** `NPCRelationship` provides the point events (`onPurchase`, `onSale`, theft, attack, help) and the price modifier, but they are not yet called from the shop/trading code. The relationship level is currently only read by the tobacco/drug negotiation score (`NegotiationScoreCalculator`).
+> **Implementation status (code checked 2026-12-04):** The relationship modifier is applied to prices in NPC shops (`PurchaseItemPacket`). Points are awarded for purchases (+2/+4/+7), caught/attempted theft (-20/-30, `StealingAttemptPacket`) and attacks (-50, `NPCKnockoutHandler`). Selling to NPCs and helping NPCs do not award points yet. The personality trait of an NPC is derived deterministically from its UUID; the free-item and police-call chances of the traits are not used (witness reactions use the honesty/greed traits of the NPC life system).
 
 ### Gaining Relationship
 
@@ -426,7 +426,7 @@ Neutral (0 relationship):        100 x 1.00 = 100
 Worst case (-100 relationship):  100 x 1.50 = 150
 ```
 
-(The personality-trait multiplier described above is defined but not yet applied.)
+The personality-trait multiplier (derived from the merchant's UUID) is applied to shop purchase prices on top of the relationship modifier and the NPC's mood/greed modifier.
 
 ---
 

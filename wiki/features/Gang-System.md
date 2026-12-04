@@ -103,7 +103,7 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 
 ### XP-Quellen
 
-> **Implementierungsstand (Code geprueft 2026-12-04):** Aktuell wird Gang-XP nur beim Abschluss von Gang-Missionen (`MISSION_COMPLETED`, ueber `GangActionPacket`) und per `/gang admin addxp` vergeben. Die uebrigen Quellen der Tabelle sind in `GangXPSource` definiert, werden aber noch nirgends im Spiel ausgeloest.
+> **Gang-XP wird vergeben fuer:** Verkaeufe von Mitgliedern (legal 3 / illegal 6 XP pro Verkauf), Gang-Missionen, neue Mitglieder (10 XP), Mitglieder-Level-Ups (20 XP), taeglich gehaltene Territorium-Chunks (2 XP pro Chunk), neu beanspruchtes Territorium (15 XP), erfolgreiche Bestechung (8 XP), taegliche Belohnung abgeholt (5 XP) und Polizei-Razzia ohne Fund (30 XP). Nicht vergeben wird `MISSION_BONUS`.
 
 | Quelle | XP |
 |---|---|
@@ -157,7 +157,7 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 ### Mechanik
 
-> **Implementierungsstand (Code geprueft 2026-12-04):** Spielmechanisch wirksam sind derzeit nur die vier Territory-Limit-Perks (`TERRITORY_EXPAND`, `TERRITORY_DOMINANCE`, `TERRITORY_STRONGHOLD`, `TERRITORY_EMPIRE`, siehe `Gang.getMaxTerritory()`). Die uebrigen Perks lassen sich freischalten, ihre beschriebenen Effekte (Boni, Rabatte, Benachrichtigungen) sind im Code noch nicht angebunden.
+> **Wirksame Perks:** `TERRITORY_EXPAND/DOMINANCE/STRONGHOLD/EMPIRE` (Territorium-Limit), `TERRITORY_FORTIFY` (Alarm an Boss/Underboss, wenn Fremde ins Gebiet kommen), `ECONOMY_MONOPOLY` (+15% Verkaufserloes im eigenen Gebiet), `ECONOMY_LAUNDERING` (-20% Einkommensteuer), `CRIME_PROTECTION` (+20% schnellerer Wanted-Abbau im eigenen Gebiet), `CRIME_BRIBERY` (-30% Bestechungskosten), `CRIME_ESCAPE` (-25% Fluchtzeit), `CRIME_INTIMIDATION` (keine Zeugen-Meldungen im eigenen Gebiet), `CRIME_UNTOUCHABLE` (max. 3 Wanted-Sterne im eigenen Gebiet), `PRODUCTION_XP_BOOST` (+15% Produzenten-XP) und `PRODUCTION_MASTERY` (+25% Produzenten-XP). **Noch ohne Wirkung:** `ECONOMY_BANK`, `ECONOMY_TAX`, `ECONOMY_TRADE`, `PRODUCTION_QUALITY`, `PRODUCTION_SHARED_STORAGE`, `PRODUCTION_EFFICIENCY` sowie der Qualitaetsanteil von `PRODUCTION_MASTERY`.
 
 - **Freischaltkosten**: 1 Perk-Punkt pro Perk
 - **Punkte pro Level**: 1 Punkt (ab Level 3)
@@ -268,6 +268,8 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 | `/gang list` | Alle Gangs auflisten |
 | `/gang disband` | Gang aufloesen (nur Boss) |
 | `/gang perk <perkname>` | Perk freischalten (nur Boss) |
+| `/gang territory claim [name]` | Aktuellen Chunk fuer die Gang beanspruchen (Boss/Underboss/Member, Territorium-Limit) |
+| `/gang territory unclaim` | Aktuellen Chunk der Gang freigeben |
 
 ### Admin-Befehle
 

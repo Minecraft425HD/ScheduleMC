@@ -32,6 +32,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
      */
     public boolean withdraw(Player player, double amount) {
         if (amount <= 0) return false;
+        de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.VISIT_BANK);
 
         double atmFee = FeeManager.getATMFee();
         double totalCost = amount + atmFee;
@@ -85,6 +86,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
      * Zahlt Geld aus der Geldbörse auf das Konto ein
      */
     public boolean deposit(Player player, double amount) {
+        de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.VISIT_BANK);
         if (amount <= 0) return false;
 
         // Prüfe ob Geldbörse in Slot 8 vorhanden ist

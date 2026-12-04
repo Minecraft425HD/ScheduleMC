@@ -405,6 +405,12 @@ public class BlockProtectionHandler {
 
             if (!checkPlotTypeBlockRestrictions(player, event, pos)) {
                 event.setCanceled(true);
+                return;
+            }
+
+            PlotRegion placedPlot = PlotManager.getPlotAt(pos);
+            if (placedPlot != null && player.getUUID().toString().equals(placedPlot.getOwnerUUID())) {
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.PLACE_FURNITURE);
             }
         });
     }

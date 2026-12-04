@@ -38,6 +38,9 @@ public class MarketCommand {
      */
     private static int showPrices(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer tutorialPlayer) {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(tutorialPlayer.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EXPLORE_MARKET);
+        }
         DynamicMarketManager manager = DynamicMarketManager.getInstance();
 
         if (!manager.isEnabled()) {
@@ -74,6 +77,9 @@ public class MarketCommand {
      */
     private static int showTrends(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer tutorialPlayer) {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(tutorialPlayer.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EXPLORE_MARKET);
+        }
         DynamicMarketManager manager = DynamicMarketManager.getInstance();
 
         if (!manager.isEnabled()) {
@@ -115,6 +121,9 @@ public class MarketCommand {
      */
     private static int showStats(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer tutorialPlayer) {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(tutorialPlayer.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EXPLORE_MARKET);
+        }
         DynamicMarketManager manager = DynamicMarketManager.getInstance();
 
         if (!manager.isEnabled()) {
@@ -141,6 +150,9 @@ public class MarketCommand {
      */
     private static int showTopPrices(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
+        if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer tutorialPlayer) {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(tutorialPlayer.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EXPLORE_MARKET);
+        }
         DynamicMarketManager manager = DynamicMarketManager.getInstance();
 
         if (!manager.isEnabled()) {

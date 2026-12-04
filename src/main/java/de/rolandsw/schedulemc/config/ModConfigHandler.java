@@ -259,6 +259,9 @@ public class ModConfigHandler {
         // ═══════════════════════════════════════════════════════════
         public final ForgeConfigSpec.DoubleValue UTILITY_ELECTRICITY_PRICE_PER_KWH;
         public final ForgeConfigSpec.DoubleValue UTILITY_WATER_PRICE_PER_LITER;
+        public final ForgeConfigSpec.BooleanValue UTILITY_ALERT_ENABLED;
+        public final ForgeConfigSpec.DoubleValue UTILITY_ALERT_ELECTRICITY_THRESHOLD;
+        public final ForgeConfigSpec.DoubleValue UTILITY_ALERT_WATER_THRESHOLD;
 
         // ═══════════════════════════════════════════════════════════
         // WORKSHOP SYSTEM
@@ -864,6 +867,18 @@ public class ModConfigHandler {
             UTILITY_WATER_PRICE_PER_LITER = builder
                     .comment("Wasserpreis pro Liter in Euro (Standard: 0.005 €/L = 0.50 €/100L)")
                     .defineInRange("water_price_per_liter", 0.005, 0.0001, 10.0);
+
+            UTILITY_ALERT_ENABLED = builder
+                    .comment("Alert operators when a plot's 7-day average consumption exceeds the thresholds (suspicious production)")
+                    .define("alert_enabled", true);
+
+            UTILITY_ALERT_ELECTRICITY_THRESHOLD = builder
+                    .comment("7-day average electricity per day (kWh) above which a plot is reported as suspicious")
+                    .defineInRange("alert_electricity_threshold", 2000.0, 1.0, 10_000_000.0);
+
+            UTILITY_ALERT_WATER_THRESHOLD = builder
+                    .comment("7-day average water per day (L) above which a plot is reported as suspicious")
+                    .defineInRange("alert_water_threshold", 1500.0, 1.0, 10_000_000.0);
 
             builder.pop();
 

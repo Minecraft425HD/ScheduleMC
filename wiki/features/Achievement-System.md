@@ -163,7 +163,7 @@ Names are the English `en_us` display names.
 | `BIG_LOSER` | Big Loser | Lose 5,000 EUR from trading (hidden) | Silver | 500 EUR |
 | `PATIENT_INVESTOR` | Patient Investor | 100 tax-free trades (7+ day holding time) | Gold | 2,000 EUR |
 
-**Configurable requirements:** Every achievement's unlock requirement is a config value (`config/schedulemc-common.toml`, section `[achievements]`, one key per achievement ID in lower case) and can be edited in-game in the config menu under **Achievements** (operators / single-player host; the server reloads the values on save, progress is kept). Units: euros, counts, percent (`TRADING_GENIUS`, with at least 10 trades), stars (`WANTED`, `MOST_WANTED`), Minecraft days (`PRISON_VETERAN`, `CLEAN_RECORD`). Defaults: `SAVINGS_KING` 50,000 (matches the default savings cap), `PRISON_VETERAN` 10 days.
+**Configurable requirements:** Every achievement's unlock requirement is a config value (`config/schedulemc-common.toml`, section `[achievements]`, one key per achievement ID in lower case) and can be edited in-game in the config menu under **Achievements** (operators only; works on dedicated servers - the screen reads the server's values, the server validates them, writes its own config file and reloads; progress is kept, lowered requirements unlock achievements whose progress already suffices). Units: euros, counts, percent (`TRADING_GENIUS`, with at least 10 trades), stars (`WANTED`, `MOST_WANTED`), Minecraft days (`PRISON_VETERAN`, `CLEAN_RECORD`). Defaults: `SAVINGS_KING` 50,000 (matches the default savings cap), `PRISON_VETERAN` 10 days.
 
 **Tracking:** Balance-based achievements are checked every 60 seconds; trading achievements are updated by `StockTradingTracker`.
 

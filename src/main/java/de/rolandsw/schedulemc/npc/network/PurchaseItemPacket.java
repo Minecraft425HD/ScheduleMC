@@ -154,6 +154,10 @@ public class PurchaseItemPacket {
         // NPC LIFE SYSTEM INTEGRATION: Dynamische Preisanpassung
         // ═══════════════════════════════════════════════════════════
         float priceModifier = merchant.getPersonalPriceModifier();
+        java.util.UUID merchantUUID = merchant.getNpcData() != null ? merchant.getNpcData().getNpcUUID() : null;
+        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager
+                .getPriceModifier(merchantUUID, player.getUUID());
+        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getPriceMultiplier();
 
         // UDPS: Dynamischen Shop-Preis berechnen
         double dynamicUnitPrice;
@@ -259,6 +263,10 @@ public class PurchaseItemPacket {
 
             // Reduziere Lagerbestand (nutze Warehouse-Integration)
             merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
+
+            de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(merchantUUID, player.getUUID(),
+                    rel -> rel.onPurchase(totalPrice));
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TRADE_WITH_NPC);
 
             player.sendSystemMessage(Component.translatable("network.purchase.success",
                 String.valueOf(quantity),
