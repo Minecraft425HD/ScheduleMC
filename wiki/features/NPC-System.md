@@ -41,13 +41,13 @@
 
 ## Overview
 
-The NPC System is the largest subsystem in ScheduleMC, spanning **173 source files** with **9 AI behavior goals**, **5 behavior actions**, and **14 behavior states** driving intelligent, schedule-driven NPCs. NPCs have personalities, form relationships, run shops, patrol streets, and create a living, breathing economy on your server.
+The NPC System is the largest subsystem in ScheduleMC, spanning **202 source files** with **9 AI behavior goals**, **5 behavior actions**, and **15 behavior states** driving intelligent, schedule-driven NPCs. NPCs have personalities, form relationships, run shops, patrol streets, and create a living, breathing economy on your server.
 
 ### Key Features
 
 - **3 NPC Types** - Resident, Merchant, Police
 - **9 AI Goals + 5 Behavior Actions** - Complex AI decision-making via NPCBehaviorEngine
-- **4 Personality Types** - Friendly, Neutral, Hostile, Professional
+- **5 Personality Traits** - Friendly, Generous, Neutral, Suspicious, Greedy (defined; not yet applied)
 - **Schedule System** - HHMM format time-based routines
 - **Custom Player Skins** - NPCs use real Minecraft player skins
 - **Shop + Warehouse Integration** - Unlimited stock from warehouse inventory
@@ -59,7 +59,7 @@ The NPC System is the largest subsystem in ScheduleMC, spanning **173 source fil
 - **Witness System** - NPCs observe and report crimes
 - **Companion System** - NPCs follow and assist players
 - **Pathfinding AI** - Obstacle avoidance, door opening, stair navigation
-- **23 Commands** - Full admin control via `/npc`
+- **21 Commands** - Full admin control via `/npc`
 
 ---
 
@@ -107,17 +107,17 @@ The NPC System is the largest subsystem in ScheduleMC, spanning **173 source fil
 - Shop inventory (buy/sell)
 - 7 merchant categories
 - Warehouse integration for unlimited stock
-- Personality price modifiers
+- Personality price modifiers (trait defined, not yet applied)
 - Relationship-based discounts and markups
 
 **Merchant Categories:**
-1. **BAUMARKT** (Hardware Store) - Building materials
-2. **WAFFENHAENDLER** (Gun Shop) - Weapons, tools
-3. **TANKSTELLE** (Gas Station) - Fuel, vehicle items
-4. **LEBENSMITTEL** (Grocery) - Food, consumables
-5. **PERSONALMANAGEMENT** (HR) - Services
-6. **ILLEGALER_HAENDLER** (Black Market) - Illegal goods
-7. **AUTOHAENDLER** (Vehicle Dealer) - Cars, parts
+1. **HARDWARE_STORE** - Building materials
+2. **WEAPONS_DEALER** - Weapons, tools
+3. **GAS_STATION** - Fuel, vehicle items
+4. **GROCERY** - Food, consumables
+5. **STAFF_MANAGEMENT** - Services
+6. **ILLEGAL_DEALER** - Illegal goods
+7. **CAR_DEALER** - Cars, parts
 
 **Example Setup:**
 ```bash
@@ -126,7 +126,7 @@ The NPC System is the largest subsystem in ScheduleMC, spanning **173 source fil
 /npc Shop_Owner_Klaus schedule workend 1800
 /npc Shop_Owner_Klaus schedule home 2300
 /npc Shop_Owner_Klaus wallet set 50000
-/npc Shop_Owner_Klaus setshop Electronics_Store
+/npc Shop_Owner_Klaus warehouse set    # link to the warehouse of the current plot
 
 # Configure shop inventory (SHIFT + Left-click NPC)
 ```
@@ -141,7 +141,7 @@ The NPC System is the largest subsystem in ScheduleMC, spanning **173 source fil
 - No inventory or wallet
 - Patrol system (up to 16 points)
 - Police station location
-- Wait times at patrol points (default: 3 min)
+- Wait times at patrol points (config `police.patrol_wait_minutes`, default 1 min)
 - Wander radius (default: 3 blocks)
 - Crime detection and response
 - Backup calling system
@@ -204,49 +204,19 @@ Priority System:
 
 ## Personality System
 
-### Personality Types
+### Personality Traits
 
-NPCs are assigned one of **4 personality types** that affect their behavior, pricing, and interactions:
+`NPCPersonalityTrait` defines **5 traits** (display names are German in the enum):
 
-| Personality | Price Modifier | Behavior | Police Call Chance |
-|-------------|---------------|----------|-------------------|
-| **Friendly** | 0.80x (20% discount) | Welcoming, generous | 30% |
-| **Neutral** | 1.00x (standard) | Standard behavior | 70% |
-| **Hostile** | 1.30x (30% markup) | Aggressive, uncooperative | 95% |
-| **Professional** | 1.10x (10% markup) | Business-focused, efficient | 80% |
+| Trait | Price Modifier | Free Item Chance | Police Call Chance |
+|-------|---------------|------------------|--------------------|
+| **FRIENDLY** | 0.80x (20% discount) | 5% | 30% |
+| **GENEROUS** | 0.90x (10% discount) | 15% | 50% |
+| **NEUTRAL** | 1.00x (standard) | 2% | 70% |
+| **SUSPICIOUS** | 1.10x (10% markup) | 0% | 95% |
+| **GREEDY** | 1.30x (30% markup) | 0% | 90% |
 
-### Personality Effects
-
-#### 1. Price Modifiers
-
-```
-Item: Diamond (Base Price: 100)
-
-Friendly NPC:      100 x 0.80 = 80     (20% discount)
-Neutral NPC:       100 x 1.00 = 100    (standard)
-Professional NPC:  100 x 1.10 = 110    (10% markup)
-Hostile NPC:       100 x 1.30 = 130    (30% markup)
-```
-
-#### 2. Free Item Chance
-
-```
-Friendly:      5% chance to give item for free
-Neutral:       2% chance
-Professional:  0% (never gives free items)
-Hostile:       0% (never gives free items)
-```
-
-#### 3. Police Reporting
-
-When a player commits a crime near an NPC, the NPC's personality determines how likely they are to call the police:
-
-```
-Hostile:       95% chance to call police
-Professional:  80% chance
-Neutral:       70% chance
-Friendly:      30% chance
-```
+> **Implementation status (code checked 2026-12-04):** The trait enum (`npc/personality/NPCPersonalityTrait`) is defined with these values, but nothing else in the code base references it yet, so the multipliers are not applied to shop prices or police calls at the moment. Witness reactions use the separate honesty/greed traits of the NPC life system.
 
 ### Buying Personality (Residents)
 
@@ -413,13 +383,19 @@ Player buys Diamond from NPC:
 
 **Range:** -100 to +100
 
-| Level | Tier | Price Modifier | Color |
-|-------|------|----------------|-------|
-| -100 to -50 | **HOSTILE** | +50% markup | Red |
-| -49 to -10 | **UNFRIENDLY** | +25% markup | Orange |
-| -9 to +9 | **NEUTRAL** | Normal price | Gray |
-| +10 to +49 | **FRIENDLY** | -10% discount | Green |
-| +50 to +100 | **VERY FRIENDLY** | -20% discount | Dark Green |
+| Level | Tier | Color |
+|-------|------|-------|
+| -100 to -50 | **HOSTILE** | Red |
+| -49 to -10 | **UNFRIENDLY** | Orange |
+| -9 to +9 | **NEUTRAL** | Gray |
+| +10 to +49 | **FRIENDLY** | Green |
+| +50 to +100 | **VERY FRIENDLY** | Dark Green |
+
+**Price modifier** (`NPCRelationship.getPriceModifier`, continuous, not per tier):
+- negative levels: `1.0 + |level|/100 x 0.5` (level -50 = +25%, level -100 = +50%)
+- positive levels: `1.0 - level/100 x 0.2` (level +50 = -10%, level +100 = -20%)
+
+> **Implementation status (code checked 2026-12-04):** `NPCRelationship` provides the point events (`onPurchase`, `onSale`, theft, attack, help) and the price modifier, but they are not yet called from the shop/trading code. The relationship level is currently only read by the tobacco/drug negotiation score (`NegotiationScoreCalculator`).
 
 ### Gaining Relationship
 
@@ -440,20 +416,17 @@ Player buys Diamond from NPC:
 | Caught stealing | -30 | Very serious |
 | Attack NPC | -50 | Extremely serious |
 
-### Combined Price Calculation
+### Price Calculation
 
 ```
-Final Price = Base Price x Personality Modifier x Relationship Modifier
+Price = Base Price x Relationship Modifier        (0.8x to 1.5x)
 
-Best Case (Friendly NPC, +100 relationship):
-  100 x 0.80 x 0.80 = 64   (36% total discount)
-
-Worst Case (Hostile NPC, -100 relationship):
-  100 x 1.30 x 1.50 = 195  (95% total markup)
-
-Standard (Neutral NPC, 0 relationship):
-  100 x 1.00 x 1.00 = 100  (no change)
+Best case (+100 relationship):   100 x 0.80 = 80
+Neutral (0 relationship):        100 x 1.00 = 100
+Worst case (-100 relationship):  100 x 1.50 = 150
 ```
+
+(The personality-trait multiplier described above is defined but not yet applied.)
 
 ---
 
@@ -627,7 +600,7 @@ Step Height:    1.5 blocks
 ### Police Patrol
 
 - **Max Points:** 16 patrol points
-- **Wait Time:** 3 minutes per point (configurable)
+- **Wait Time:** 1 minute per point by default (`police.patrol_wait_minutes`)
 - **Wander Radius:** 3 blocks (configurable)
 - **Loop:** Continuous patrol from point 0 to last, then repeat
 
@@ -671,7 +644,7 @@ Sets patrol points for police NPCs. Supports up to 16 patrol points per officer.
 
 ## Commands
 
-The `/npc` command provides **23 subcommands** for full NPC management:
+The `/npc` command provides **21 subcommands** for full NPC management:
 
 ### Placement
 
@@ -849,7 +822,7 @@ Warehouse Shop: 200,000+
 ```
 1. Find shops with Friendly personality
 2. Make small purchases regularly (+2 per purchase)
-3. Build to +50 for -20% discount
+3. Build to +50 for a 10% discount (+100 for 20%)
 4. Save thousands long-term
 ```
 
@@ -857,12 +830,9 @@ Warehouse Shop: 200,000+
 
 ```
 Diamond prices comparison:
-  Shop A (Hostile, -50 relationship):   195
-  Shop B (Neutral, 0 relationship):     100
-  Shop C (Friendly, +50 relationship):   64
-
-Savings per diamond: 131
-Savings on 100 diamonds: 13,100
+  Shop A (-50 relationship):   125
+  Shop B (0 relationship):     100
+  Shop C (+50 relationship):    90
 ```
 
 ---
@@ -904,20 +874,16 @@ Savings on 100 diamonds: 13,100
 ### Prices Too High/Low
 
 **Causes:**
-1. Personality trait (Hostile = +30%)
-2. Bad relationship (-50 = +25%)
-3. Combined effects
+1. Bad relationship (-50 = +25%)
+2. Dynamic market prices
 
 **Solutions:**
 ```
 For admins:
-- Personality is set on spawn (random)
-- Delete and respawn NPC for different personality
 
 For players:
 - Improve relationship by trading
-- Find different NPC with better personality
-- Build to +50 relationship for -20% discount
+- Build to +50 relationship for a 10% discount
 ```
 
 ---
