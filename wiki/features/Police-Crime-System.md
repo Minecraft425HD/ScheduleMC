@@ -40,13 +40,13 @@ The Police & Crime System brings **GTA-style law enforcement** to ScheduleMC wit
 - **5-Star Wanted System** - Progressive law enforcement response
 - **Auto-Decay** - Wanted level decreases by 1 star per half Minecraft day (12 h)
 - **Escape Mechanic** - Hide 15 s per wanted star (15-75 s), 40+ blocks from police
-- **5 Crime Levels** - Clean through Maximum severity
+- **26 Crime Types** - Each with its own wanted stars, bounty and fine
 - **Prison System** - Cells with security levels 1-5
-- **Bail System** - Pay at hospital to clear charges
+- **Bail System** - Pay bail (`/bail`, wanted level x 1,000) after serving 33% of the sentence
 - **Police AI** - Chase, arrest, backup calling, door blocking
-- **Raid Penalties** - Lose illegal cash on arrest
+- **Raid Penalties** - Fine (10% of the bank balance, min 1,000) when a raid finds illegal items
 - **Bounty System** - Place bounties on other players
-- **10 Commands** - Full crime and prison management
+- **Commands** - `/prison`, `/bail`, `/jailtime`, `/bounty`, `/crimerecord`
 
 ---
 
@@ -54,13 +54,15 @@ The Police & Crime System brings **GTA-style law enforcement** to ScheduleMC wit
 
 ### Star Levels
 
-| Stars | Severity | Police Response | Bail Cost | Description |
-|-------|----------|-----------------|-----------|-------------|
-| 1 | Minor | 1 officer, walking | 1,000 | First offense |
-| 2 | Moderate | 1-2 officers, jogging | 2,500 | Repeat offender |
-| 3 | Serious | 2-3 officers, running | 5,000 | Dangerous criminal |
-| 4 | Major | 3-4 officers, aggressive | 10,000 | High threat |
-| 5 | Extreme | All police, relentless | 20,000 | Most wanted |
+| Stars | Severity | Bail Cost | Sentence | Description |
+|-------|----------|-----------|----------|-------------|
+| 1 | Minor | 1,000 | 60 s | First offense |
+| 2 | Moderate | 2,000 | 120 s | Repeat offender |
+| 3 | Serious | 3,000 | 180 s | Dangerous criminal |
+| 4 | Major | 4,000 | 240 s | High threat |
+| 5 | Extreme | 5,000 | 300 s | Most wanted |
+
+Bail = stars x 1,000; sentence = stars x 60 seconds (`PrisonManager.BAIL_MULTIPLIER`, `JAIL_SECONDS_PER_WANTED_LEVEL`). Police response is driven by the detection radius (config `police.detection_radius`), the arresting officer can call backup (up to 4 officers when illegal items were found, otherwise max 2 chase).
 
 ### Checking Wanted Level
 
@@ -84,75 +86,60 @@ On gaining a wanted star:
 The system automatically detects illegal actions, instantly adds the appropriate number of stars, notifies the player, and alerts nearby police NPCs.
 
 ```
-Action: Punch NPC            -> +1 star
-Action: Trespass gov. plot   -> +2 stars
-Action: Kill NPC             -> +3 stars
-Action: Attack police        -> +4 stars
-Action: Kill police          -> +5 stars (cap)
+Action: Damage an NPC (assault)           -> +1 star
+Action: Knock out an NPC                  -> +3 stars
+Action: Knock out a police officer        -> +4 stars
+Action: Failed lockpick (high security)   -> +1 star
+Action: Failed hacking tool (dual lock)   -> +2 stars
+Action: Caught stealing from an NPC       -> +2 stars
+Action: Attack a smartphone user          -> +1 star
 ```
+
+Other sources (witnessed crimes, traffic violations, police warnings, raids) use the severity of their `CrimeType`. The maximum is 5 stars.
 
 ### Losing Wanted Stars
 
 There are four ways to reduce your wanted level:
 
 1. **Auto-Decay** - -1 star per 12 hours of game time (no action required)
-2. **Pay Bail** - `/bail` instantly clears all stars
-3. **Serve Time** - Complete prison sentence, released with clean record
+2. **Pay Bail** - `/bail` while imprisoned (available after 33% of the sentence); wanted level drops by 2 (min 0)
+3. **Serve Time** - Complete the prison sentence, wanted level is cleared
 4. **Hide Successfully** - Escape mechanic removes all stars
 
 ---
 
 ## Crime Levels
 
-The wanted system defines **5 crime levels** based on star count:
+Crimes are defined in `CrimeType` (`npc/life/witness`). When a crime is witnessed or registered, the stars of its `CrimeType` are added to the wanted level (maximum 5):
 
-| Stars | Level | Classification | Examples |
-|-------|-------|----------------|----------|
-| 0 | **Clean** | No criminal record | Law-abiding citizen |
-| 1-2 | **Misdemeanor** | Minor offenses | Assault, petty theft, trespassing |
-| 3-4 | **Felony** | Serious offenses | Murder, armed robbery, drug production |
-| 5 | **Maximum** | Highest severity | Killing police, terrorism, mass crime |
-
-### Tier 1 Offenses (+1 Star)
-
-**Minor Crimes:**
-- Attacking NPCs (non-lethal)
-- Minor trespassing
-- Petty theft
-- Disturbing peace
-- Attacking smartphone users
-
-### Tier 2 Offenses (+2 Stars)
-
-**Moderate Crimes:**
-- Government plot trespassing
-- Repeated assault
-- Significant theft
-- Property damage
-
-### Tier 3 Offenses (+3 Stars)
-
-**Serious Crimes:**
-- Killing NPCs
-- Major theft
-- Vandalism
-- Drug production (if caught)
-
-### Tier 4 Offenses (+4 Stars)
-
-**Major Crimes:**
-- Attacking police officers
-- Mass destruction
-- Organized crime
-- Multiple murders
-
-### Tier 5 / Maximum (+5 Stars)
-
-**Extreme Crimes:**
-- Killing police officers
-- Terrorism
-- Multiple serious crimes
-- Resisting arrest violently
+| Crime | Wanted stars | Severity (1-10) | Base bounty | Fine | Prison days |
+|-------|--------------|-----------------|-------------|------|-------------|
+| `PETTY_THEFT` (Petty theft) | 1 | 2 | 50 | 500 | 1 |
+| `SHOPLIFTING` (Shoplifting) | 1 | 3 | 100 | 500 | 1 |
+| `BURGLARY` (Burglary) | 2 | 6 | 500 | 2,000 | 3 |
+| `ROBBERY` (Robbery) | 2 | 7 | 750 | 2,500 | 3 |
+| `THREAT` (Threat) | 1 | 3 | 100 | 300 | 1 |
+| `ASSAULT` (Assault) | 2 | 5 | 300 | 2,000 | 3 |
+| `AGGRAVATED_ASSAULT` (Aggravated assault) | 3 | 8 | 1,000 | 5,000 | 5 |
+| `ARMED_VIOLENCE` (Armed violence) | 4 | 9 | 2,000 | 20,000 | 10 |
+| `DRUG_USE` (Drug use) | 1 | 2 | 50 | 300 | 1 |
+| `DRUG_DEALING_SMALL` (Drug dealing (small)) | 2 | 4 | 200 | 3,000 | 4 |
+| `DRUG_DEALING_LARGE` (Drug dealing (large)) | 2 | 7 | 1,000 | 3,000 | 4 |
+| `VANDALISM` (Vandalism) | 1 | 2 | 75 | 400 | 1 |
+| `TRESPASSING` (Trespassing) | 1 | 3 | 100 | 300 | 1 |
+| `BRIBERY` (Bribery) | 1 | 4 | 250 | 1,000 | 2 |
+| `FRAUD` (Fraud) | 1 | 5 | 400 | 1,000 | 2 |
+| `EVADING_POLICE` (Evading police) | 1 | 4 | 200 | 500 | 1 |
+| `MURDER` (Murder) | 3 | 10 | 5,000 | 10,000 | 7 |
+| `GANG_VIOLENCE` (Gang violence) | 3 | 8 | 2,500 | 5,000 | 5 |
+| `ARSON` (Arson) | 3 | 8 | 3,000 | 7,000 | 6 |
+| `BLACK_MARKET` (Black market) | 1 | 4 | 500 | 1,000 | 2 |
+| `PRISON_ESCAPE` (Prison escape) | 4 | 9 | 5,000 | 20,000 | 10 |
+| `POLICE_ASSAULT` (Police assault) | 5 | 10 | 10,000 | 50,000 | 14 |
+| `TERRORISM` (Terrorism) | 5 | 10 | 20,000 | 100,000 | 20 |
+| `TRAFFIC_VIOLATION` (Traffic violation) | 1 | 1 | 25 | 200 | 0 |
+| `RECKLESS_DRIVING` (Reckless driving) | 1 | 3 | 100 | 500 | 1 |
+| `HIT_AND_RUN` (Fahrerflucht) | 2 | 6 | 500 | 3,000 | 3 |
 
 ---
 
@@ -221,30 +208,22 @@ Example:
 
 When no wanted players are nearby, police NPCs follow standard patrol behavior:
 - Walk between designated patrol points (up to 16)
-- Wait at each point (default: 3 minutes)
-- Wander within radius (default: 3 blocks)
+- Wait at each point (config `police.patrol_wait_minutes`, default 1 minute)
+- Wander within radius (`police.patrol_radius`, default 3 blocks)
 - Continuous loop through all points
 
 ### Chase Mode (Wanted Player Detected)
 
 When a wanted player is detected, police behavior changes dramatically:
 
-**Detection Range (scales with wanted level):**
-
-| Stars | Detection Range |
-|-------|----------------|
-| 1 | 20 blocks |
-| 2 | 35 blocks |
-| 3 | 50 blocks |
-| 4 | 75 blocks |
-| 5 | 100 blocks |
+**Detection Range:** `police.detection_radius` (default 32 blocks, configurable 8-128; the same radius for all star levels).
 
 **Chase Behavior:**
 ```
 1. Detection: Police scans for wanted players within range
-2. Pursuit: Run toward criminal (speed scales with wanted level)
+2. Pursuit: Run toward criminal (speed 1.2x)
 3. Pathfinding: Navigate around obstacles, open doors
-4. Arrest: Get within 2 blocks -> automatic arrest trigger
+4. Arrest: Stay within `police.arrest_distance` (2 blocks) for the arrest countdown (`police.arrest_cooldown_seconds`, default 5 s)
 5. Teleport: Player sent to prison
 ```
 
@@ -274,12 +253,11 @@ Criminal runs into building:
 ### Arrest Process
 
 ```
-1. Police officer reaches criminal (within 2 blocks)
-2. Arrest trigger activates
-3. Player teleported to prison
-4. Assigned to cell based on wanted level (security 1-5)
-5. Sentence calculated based on crime severity
-6. Options: Serve time or Pay bail
+1. Police officer reaches criminal (within 2 blocks) and the arrest countdown runs out
+2. Fine of 500 per star is taken from the wallet (Cash item); if the wallet cannot cover it, all wallet cash is confiscated
+3. Player teleported to the first free prison cell
+4. Sentence = stars x 60 seconds
+5. Options: Serve time or pay bail (after 33% of the sentence)
 ```
 
 ---
@@ -290,27 +268,17 @@ Criminal runs into building:
 
 **Components:**
 1. **Prison Plot** - Government type plot
-2. **Prison Cells** - Up to 99 cells
-3. **Security Levels** - 1 through 5
-4. **Bail Office** - Located at hospital
+2. **Prison Cells** - Added with `/prison addcell`, each with a security level 1-5
 
 ### Security Levels
 
-| Level | Name | Conditions | Assigned For |
-|-------|------|------------|-------------|
-| 1 | Minimum | Comfortable, windows | 1 star |
-| 2 | Low | Basic, small window | 2 stars |
-| 3 | Medium | Cramped, no window | 3 stars |
-| 4 | High | Very small, isolated | 4 stars |
-| 5 | Maximum | Solitary, minimal space | 5 stars |
-
-Cell assignment matches crime severity: a player arrested at 3 stars is placed in a Security Level 3 cell.
+Each cell has a security level from 1 to 5 (`/prison addcell ... [securityLevel]`). Inmates are currently placed in the first free cell (by cell number); if all cells are occupied, cell 1 is reused.
 
 ### Creating a Prison (Admin)
 
 ```bash
 # Step 1: Create prison plot
-/plot create government "City_Prison"
+/plot create prison "City_Prison"
 /prison create City_Prison
 
 # Step 2: Add cells with coordinates and security level
@@ -326,15 +294,15 @@ Cell assignment matches crime severity: a player arrested at 3 stars is placed i
 
 ```
 In Prison:
-  Sentence: Based on wanted level (real-world time)
-  Cell: Assigned by security level
+  Sentence: wanted stars x 60 seconds
+  Cell: first free cell
 
   Options while imprisoned:
     /bail      - Pay to leave immediately
     /jailtime  - Check remaining sentence
 
   Auto-Release:
-    Sentence expires -> Teleported to hospital spawn
+    Sentence expires -> Teleported to the prison exit
     Wanted level cleared -> Free to go
 ```
 
@@ -344,15 +312,17 @@ In Prison:
 
 ### Bail Costs
 
-Bail is paid at the hospital to instantly clear all charges.
+Bail = wanted stars at arrest x 1,000 and is available after **33%** of the sentence has been served.
 
-| Wanted Level | Bail Cost |
-|-------------|-----------|
-| 1 star | 1,000 |
-| 2 stars | 2,500 |
-| 3 stars | 5,000 |
-| 4 stars | 10,000 |
-| 5 stars | 20,000 |
+| Wanted Level | Bail Cost | Sentence |
+|-------------|-----------|----------|
+| 1 star | 1,000 | 60 s |
+| 2 stars | 2,000 | 120 s |
+| 3 stars | 3,000 | 180 s |
+| 4 stars | 4,000 | 240 s |
+| 5 stars | 5,000 | 300 s |
+
+Debt prison (from the overdraft system) has no bail.
 
 ### Paying Bail
 
@@ -362,29 +332,10 @@ Bail is paid at the hospital to instantly clear all charges.
 
 **Process:**
 ```
-1. Check if player is in prison
-2. Calculate bail based on wanted level
-3. Check player balance
-4. Deduct bail amount
-5. Release player
-6. Teleport to hospital
-7. Clear wanted level
-```
-
-**Example:**
-```
-You are in prison.
-Wanted Level: 3 stars
-Bail Amount: 5,000
-Your Balance: 7,500
-
-/bail
-
-Bail Paid: 5,000
-New Balance: 2,500
-You have been released!
-Teleporting to hospital...
-Wanted level cleared.
+1. Check if player is in prison and bail is available (33% of the sentence served)
+2. Deduct bail amount
+3. Release player
+4. Wanted level is reduced by 2 (minimum 0)
 ```
 
 ### Insufficient Funds
@@ -399,27 +350,24 @@ If you cannot afford bail:
 
 ## Raid Penalties
 
-When a player is arrested, a **raid penalty** confiscates a portion of their illegal cash.
+When police scan an area/room and find illegal items or plants (`IllegalActivityScanner`, `PoliceRaidPenalty`), the following happens:
 
-**Formula:**
-```
-Confiscated = Random(10-30%) of wallet at time of arrest
+1. The wanted level increases according to the scan result.
+2. A **fine** of `police.raid_account_percentage` of the bank balance (default **10%**, minimum `police.raid_min_fine` = **1,000**) is withdrawn from the account.
+3. If the balance cannot cover the fine, the whole balance is withdrawn and the jail time is doubled (flag `DoublePenalty`, applied by `PoliceAIHandler.arrestPlayer`).
+4. The raid is reported to the economy's risk premium (`RiskPremium`), which makes illegal goods more expensive.
 
-Example:
-  Wallet at arrest: 10,000
-  Raid penalty (25%): 2,500
-  Remaining: 7,500
-
-  Confiscated cash goes to: State Treasury
-```
-
-This creates a strong financial incentive to avoid arrest. Players should keep money in the bank rather than carrying large amounts of cash.
+On a normal arrest an additional fine of 500 per wanted star is taken from the wallet cash (see *Arrest Process*).
 
 ---
 
 ## Bounty System
 
 The bounty system allows players to place monetary bounties on other players, managed by the `BountyManager`.
+
+### Automatic Bounties
+
+When a player reaches **3 or more wanted stars**, the server creates an automatic bounty of **2,000 per star** (`BountyManager.createAutoBounty`); an existing bounty is raised by 2,000 instead.
 
 ### How It Works
 
@@ -444,7 +392,7 @@ The bounty system allows players to place monetary bounties on other players, ma
 
 ## Commands
 
-The Police & Crime System provides **10 commands** across four command groups:
+The Police & Crime System provides the following commands (`/crimerecord` is documented in `wiki/Commands.md`):
 
 ### Prison Commands
 
@@ -499,12 +447,12 @@ IPoliceAPI policeAPI = ScheduleMCAPI.getInstance().getPoliceAPI();
 | `addWantedLevel(UUID, int)` | Add wanted stars (capped at 5) |
 | `setWantedLevel(UUID, int)` | Set wanted level directly |
 | `clearWantedLevel(UUID)` | Reset wanted level to 0 |
-| `decayWantedLevel(UUID, long currentDay)` | Reduce wanted level (1 star per 12 h of game time) |
-| `startEscape(UUID)` | Start 30-second escape timer |
+| `decayWantedLevel(UUID)` | Apply wanted-level decay (1 star per 12 h of game time since the last crime) |
+| `startEscape(UUID)` | Start the escape timer (15 s per wanted star) |
 | `stopEscape(UUID)` | Cancel escape timer (police re-detected player) |
 | `isHiding(UUID)` | Check if escape timer is active |
 | `getEscapeTimeRemaining(UUID)` | Remaining escape time in milliseconds |
-| `checkEscapeSuccess(UUID)` | Check if escape succeeded, reduce wanted level |
+| `checkEscapeSuccess(UUID)` | Check if escape succeeded (clears all wanted stars) |
 
 ### Extended Methods (v3.2.0+)
 
@@ -516,7 +464,7 @@ IPoliceAPI policeAPI = ScheduleMCAPI.getInstance().getPoliceAPI();
 | `isImprisoned(UUID)` | Check if a player is in prison |
 | `getRemainingJailTime(UUID)` | Remaining jail time in seconds |
 | `releaseFromPrison(UUID)` | Programmatically release a player |
-| `getBailAmount(UUID)` | Get bail cost based on wanted level |
+| `getBailAmount(UUID)` | Get bail cost (stars x 1,000) |
 
 ### Example Usage
 
@@ -543,7 +491,7 @@ if (policeAPI.isHiding(playerUUID)) {
 
 // Check escape result
 if (policeAPI.checkEscapeSuccess(playerUUID)) {
-    // Wanted level was reduced by 1
+    // Escape succeeded: all wanted stars were removed
 }
 
 // Prison integration
@@ -569,10 +517,10 @@ Map<UUID, Integer> wanted = policeAPI.getAllWantedPlayers();
 ```
 Recommended Balance Reserve:
   1-star risk: 1,000
-  2-star risk: 2,500
-  3-star risk: 5,000
+  2-star risk: 2,000
+  3-star risk: 3,000
 
-Keep money in bank, not wallet (wallet can be raided on arrest).
+Keep money in the bank, not in the wallet (arrest fines are taken from wallet cash, raid fines from the account).
 ```
 
 #### 2. Know Your Escape Routes
@@ -602,10 +550,9 @@ Instead:
 #### 4. Use Smartphone Protection
 
 ```
-While smartphone is open:
-- You are immune to police damage
-- You cannot be arrested
-- Use to check wanted level, pay bail, navigate to safety
+While the smartphone GUI is open:
+- Other players cannot damage you; an attacker gets +1 wanted star
+- (There is no protection against police arrest)
 ```
 
 ### For Admins
@@ -614,11 +561,10 @@ While smartphone is open:
 
 ```
 Requirements:
-- Government plot type
+- Prison plot type (`/plot create prison <name>`, then `/prison create <plotId>`)
 - Multiple cells (5-10 minimum)
-- Varied security levels (1-5)
-- Bail office area at hospital
-- Good spawn point for released players
+- Security levels (1-5) per cell
+- Good exit/spawn point for released players
 ```
 
 #### 2. Configure Adequate Police
