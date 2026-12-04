@@ -44,7 +44,7 @@ The Plot Management System is the foundation of ScheduleMC's property and land o
 - **Apartment System** -- Multi-tenant rental units with deposits and rent
 - **Trust Management** -- Granular permission control for block and inventory access
 - **Rating System** -- Community-driven 5-star quality assessment with leaderboards
-- **Rental Mechanics** -- Daily rental with security deposits and grace periods
+- **Rental Mechanics** -- Daily rental (`rent.*` config)
 - **Abandon Refund** -- Original price split 50/50 with the state (40% speculation tax on the player's half within 7 days)
 - **Plot Info Block** -- Physical block that displays plot information
 - **Spatial Indexing** -- Chunk-based spatial index with LRU cache for O(1) performance
@@ -274,16 +274,16 @@ Volume: 63,750 blocks (50 x 16 x 50)
 Before creation, the system validates:
 
 1. **No Overlap** -- Plot cannot overlap existing plots
-2. **Minimum Size** -- At least 3 x 3 x 3 blocks (27 blocks)
-3. **Maximum Size** -- Configurable (default: 100 x 100 x 100)
-4. **Selection Valid** -- Both corners set in the same world
-5. **Owner Limit** -- Player does not exceed max plots (configurable)
+2. **Minimum Size** -- `plots.min_plot_size` (default 64 blocks)
+3. **Maximum Size** -- `plots.max_plot_size` (default 1,000,000 blocks)
+4. **Price Range** -- `plots.min_plot_price` (1) to `plots.max_plot_price` (1,000,000)
+5. **Selection Valid** -- Both corners set
+6. **Valid Name** -- `InputValidation.validateName`
 
 **Error Examples:**
 ```
 "Plot overlaps with existing plot: Downtown_House_2"
-"Plot too small (minimum 27 blocks)"
-"You already own the maximum number of plots (5)"
+"Plot too small (minimum 64 blocks)"
 ```
 
 ---
@@ -435,7 +435,6 @@ Apartment created!
 ID:               apt_12345
 Name:             Penthouse_A
 Monthly Rent:     2,500 EUR
-Security Deposit: 2,500 EUR (1 month)
 Size:             10 x 5 x 10 (500 blocks)
 Status:           Available for rent
 ```
@@ -451,39 +450,19 @@ Status:           Available for rent
 /plot apartment rent apt_12345 60
 ```
 
-**Payment Calculation:**
+**Payment Calculation** (`PlotCommand.rentApartmentDays`):
 ```
 Monthly Rent:      2,500 EUR
-Rental Period:     60 days = 2 months
+Rental Period:     60 days (default 30 if no days are given)
 
-Rent Cost:         2,500 x 2 = 5,000 EUR
-Security Deposit:  2,500 EUR (1 month)
-Total Charged:     7,500 EUR
-
-Lease Period:      60 days
-Auto-renewal:      Optional (configurable)
+Rent Cost:         2,500 / 30 x 60 = 5,000 EUR   (paid to the plot owner)
+Security Deposit:  3 x monthly rent = 7,500 EUR  (held, returned when leaving)
+Total Charged:     12,500 EUR
 ```
 
 **Effects:**
-- Money deducted immediately
-- Full access to apartment area
-- Protected from other players (including plot owner for that area)
-- Monthly auto-charge begins
-
-### Monthly Auto-Charge
-
-Every 30 in-game days, rent is auto-charged from the tenant's balance.
-
-```
-Day 1:   Rent apartment (7,500 EUR charged)
-Day 30:  Auto-charge 2,500 EUR (rent)
-Day 60:  Auto-charge 2,500 EUR (rent) --> Lease expires
-
-Option 1: Extend lease with /plot apartment rent
-Option 2: Leave apartment with /plot apartment leave
-```
-
-If balance is insufficient: eviction warning, then 3-day grace period, then automatic eviction.
+- Money is deducted immediately (rent goes to the owner, the deposit is held)
+- The rental runs for the chosen number of days; extend by renting again
 
 ### Leaving Apartments
 
@@ -492,7 +471,7 @@ If balance is insufficient: eviction warning, then 3-day grace period, then auto
 ```
 
 **Refund:**
-- Security deposit returned in full
+- Security deposit (3 x monthly rent) returned in full
 - No refund on unused rental days
 
 ### Managing Apartments (Owner)
@@ -539,7 +518,7 @@ Only affects new tenants. Existing tenants keep their rate until lease renewal.
 /plot apartment evict <apartmentId>
 ```
 
-**Warning:** Tenant loses security deposit. Use only for violations.
+**Warning:** Use only for violations.
 
 #### Delete Apartment
 ```
@@ -559,28 +538,22 @@ Whole-plot rental is different from apartments -- the entire plot is rented to o
 Whole-plot rental is handled through the **Plot Info Block** GUI (offer for rent, rent, extend); there are no `/plot rent`, `/plot rentplot` or `/plot rentextend` commands. The numbers below illustrate the pricing model.
 
 **Terms (example):**
-- Price is per in-game day
-- Security deposit = 2x daily rent
+- Price is per day (rental time is measured in real 24-hour days)
+- Limits: `rent.min_rent_price` (10/day), `rent.min_rent_days` (1), `rent.max_rent_days` (30)
 - Tenant gets full plot access
 
 ```
 Daily Rent:        500 EUR
 Rental Days:       7
-Security Deposit:  1,000 EUR (2x daily)
 
 Total Cost:
-- Rent:    500 x 7 = 3,500 EUR
-- Deposit:          1,000 EUR
-- Total:            4,500 EUR
+- Rent:    500 x 7 = 3,500 EUR  (price per day x days, paid to the owner; no deposit)
 ```
 
 ### Rental Expiration
 
-1. Lease expires after rental period
-2. Security deposit auto-refunded
-3. Plot access revoked
-4. Tenant notified
-5. 24-hour grace period before full removal (can extend during grace)
+1. Lease expires after the rental period
+2. With `rent.auto_evict` (default true) the renter is evicted automatically
 
 ---
 
