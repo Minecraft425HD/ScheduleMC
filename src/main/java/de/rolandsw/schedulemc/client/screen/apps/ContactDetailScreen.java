@@ -73,7 +73,7 @@ public class ContactDetailScreen extends Screen {
                 long lastSeen = contact.getLastSeen();
                 String lastSeenStr = lastSeen > 0
                     ? new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm").format(new Date(lastSeen))
-                    : "Unbekannt";
+                    : "Unknown";
                 minecraft.player.sendSystemMessage(Component.literal(
                     "§b" + contact.getName() + "§r - Zuletzt gesehen: §e" + lastSeenStr
                 ));

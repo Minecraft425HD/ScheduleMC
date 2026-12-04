@@ -66,7 +66,7 @@ public class BountyCommand {
                 int rank = 1;
                 for (BountyData bounty : bounties) {
                     // Spielername aus UUID abrufen (Server-Cache oder Online-Spieler)
-                    String targetName = "Unbekannt";
+                    String targetName = "Unknown";
                     var server = player.getServer();
                     if (server != null) {
                         var gameProfile = server.getProfileCache().get(bounty.getTargetUUID()).orElse(null);
