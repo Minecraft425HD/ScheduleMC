@@ -456,6 +456,16 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
      */
     public synchronized void reloadRequirements() {
         registerAchievements();
+        // A lowered requirement may already be met by existing progress: unlock those now
+        for (Map.Entry<UUID, PlayerAchievements> entry : playerData.entrySet()) {
+            for (Achievement achievement : new ArrayList<>(achievements.values())) {
+                String id = achievement.getId();
+                if (!entry.getValue().isUnlocked(id)
+                        && entry.getValue().getProgress(id) >= achievement.getRequirement()) {
+                    unlockAchievement(entry.getKey(), id);
+                }
+            }
+        }
         LOGGER.info("Achievement requirements reloaded from config");
     }
 

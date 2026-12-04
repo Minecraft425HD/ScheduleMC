@@ -40,6 +40,25 @@ public class AchievementNetworkHandler {
             .encoder(SyncAchievementDataPacket::encode)
             .consumerMainThread(SyncAchievementDataPacket::handle)
             .add();
+
+        // Achievement requirement config (operators): request / sync / save
+        INSTANCE.messageBuilder(RequestAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(RequestAchievementConfigPacket::decode)
+            .encoder(RequestAchievementConfigPacket::encode)
+            .consumerMainThread(RequestAchievementConfigPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(SyncAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(SyncAchievementConfigPacket::decode)
+            .encoder(SyncAchievementConfigPacket::encode)
+            .consumerMainThread(SyncAchievementConfigPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(SaveAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(SaveAchievementConfigPacket::decode)
+            .encoder(SaveAchievementConfigPacket::encode)
+            .consumerMainThread(SaveAchievementConfigPacket::handle)
+            .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

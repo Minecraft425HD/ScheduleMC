@@ -3,9 +3,9 @@ package de.rolandsw.schedulemc.client.gui.config;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.achievement.AchievementCategory;
 import de.rolandsw.schedulemc.achievement.AchievementDefaults;
-import de.rolandsw.schedulemc.achievement.network.ReloadAchievementConfigPacket;
-import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.tobacco.network.ModNetworking;
+import de.rolandsw.schedulemc.achievement.network.AchievementNetworkHandler;
+import de.rolandsw.schedulemc.achievement.network.RequestAchievementConfigPacket;
+import de.rolandsw.schedulemc.achievement.network.SaveAchievementConfigPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeConfigSpec;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
@@ -40,6 +39,11 @@ public class AchievementConfigScreen extends Screen {
     private final List<Row> rows = new ArrayList<>();
     private final Map<String, EditBox> editBoxes = new LinkedHashMap<>();
 
+    /** The currently open screen (receives the server values asynchronously). */
+    private static AchievementConfigScreen open;
+
+    private boolean synced = false;
+    private boolean allowed = true;
     private int scrollOffset = 0;
     private int listHeight;
     private int fieldX;
@@ -56,6 +60,7 @@ public class AchievementConfigScreen extends Screen {
         fieldX = this.width - FIELD_WIDTH - 30;
         rows.clear();
         editBoxes.clear();
+        open = this;
 
         AchievementCategory lastCategory = null;
         for (String id : AchievementDefaults.all().keySet()) {
@@ -68,12 +73,17 @@ public class AchievementConfigScreen extends Screen {
             EditBox box = new EditBox(this.font, fieldX, 0, FIELD_WIDTH, 18, Component.empty());
             box.setMaxLength(14);
             box.setFilter(s -> s.matches("[0-9]*\\.?[0-9]*"));
-            box.setValue(format(currentValue(id)));
+            box.setValue(format(AchievementDefaults.getDefault(id)));
+            box.setEditable(false); // enabled when the server values arrive
             this.addRenderableWidget(box);
             rows.add(new Row(id, box));
             editBoxes.put(id, box);
         }
         refreshLayout();
+
+        // Ask the server for its current values (works on dedicated servers; operators only)
+        synced = false;
+        AchievementNetworkHandler.sendToServer(new RequestAchievementConfigPacket());
 
         int btnY = this.height - BOTTOM_RESERVE + 16;
         this.addRenderableWidget(Button.builder(Component.translatable("gui.achievement_config.btn_save"),
@@ -152,8 +162,10 @@ public class AchievementConfigScreen extends Screen {
         g.drawCenteredString(this.font, this.title, this.width / 2, 8, 0xFFFFFF);
         g.drawCenteredString(this.font, Component.translatable("gui.achievement_config.subtitle"),
                 this.width / 2, 22, 0xAAAA55);
-        g.drawCenteredString(this.font, Component.translatable("gui.achievement_config.hint"),
-                this.width / 2, 35, 0x666666);
+        Component hint = !synced ? Component.translatable("gui.achievement_config.loading")
+                : !allowed ? Component.translatable("gui.achievement_config.no_permission")
+                : Component.translatable("gui.achievement_config.hint");
+        g.drawCenteredString(this.font, hint, this.width / 2, 35, allowed ? 0x666666 : 0xFF5555);
     }
 
     @Override
@@ -161,39 +173,55 @@ public class AchievementConfigScreen extends Screen {
         minecraft.setScreen(parent);
     }
 
+    @Override
+    public void removed() {
+        if (open == this) {
+            open = null;
+        }
+        super.removed();
+    }
+
+    /** Called when the server answers the request: fills the fields with the server's values. */
+    public static void onServerValues(boolean allowed, Map<String, Double> values) {
+        AchievementConfigScreen screen = open;
+        if (screen == null) return;
+        screen.allowed = allowed;
+        screen.synced = true;
+        for (Map.Entry<String, EditBox> e : screen.editBoxes.entrySet()) {
+            Double value = values.get(e.getKey());
+            if (value != null) {
+                e.getValue().setValue(format(value));
+            }
+            e.getValue().setEditable(allowed);
+        }
+    }
+
     // ── Save / reset ──────────────────────────────────────────────────────────
 
     private void saveAll() {
+        if (!synced || !allowed) {
+            minecraft.setScreen(parent);
+            return;
+        }
+        Map<String, Double> values = new LinkedHashMap<>();
         for (Map.Entry<String, EditBox> e : editBoxes.entrySet()) {
-            ForgeConfigSpec.DoubleValue config = ModConfigHandler.COMMON.ACHIEVEMENT_REQUIREMENTS.get(e.getKey());
-            if (config == null) continue;
             try {
                 double value = Double.parseDouble(e.getValue().getValue().trim());
-                value = Math.max(1.0D, Math.min(AchievementDefaults.getMax(e.getKey()), value));
-                config.set(value);
+                values.put(e.getKey(), Math.max(1.0D, Math.min(AchievementDefaults.getMax(e.getKey()), value)));
             } catch (NumberFormatException ex) {
                 LOGGER.debug("Skipping invalid achievement requirement for {}: '{}'", e.getKey(), e.getValue().getValue());
             }
         }
-        ModConfigHandler.SPEC.save();
-        ModNetworking.sendToServer(new ReloadAchievementConfigPacket());
+        // The server validates, writes its own config file and reloads the achievements
+        AchievementNetworkHandler.sendToServer(new SaveAchievementConfigPacket(values));
         minecraft.setScreen(parent);
     }
 
     private void resetToDefaults() {
+        if (!synced || !allowed) return;
         for (Map.Entry<String, EditBox> e : editBoxes.entrySet()) {
             e.getValue().setValue(format(AchievementDefaults.getDefault(e.getKey())));
         }
-    }
-
-    private static double currentValue(String id) {
-        try {
-            ForgeConfigSpec.DoubleValue config = ModConfigHandler.COMMON.ACHIEVEMENT_REQUIREMENTS.get(id);
-            if (config != null) return config.get();
-        } catch (IllegalStateException | NullPointerException e) {
-            LOGGER.debug("Achievement config not loaded, using default for {}", id);
-        }
-        return AchievementDefaults.getDefault(id);
     }
 
     private static String format(double value) {
