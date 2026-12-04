@@ -56,6 +56,7 @@ public class TerritoryTracker {
             // Andernfalls wird das letzte Territory nie gesetzt wenn der Cooldown
             // die Benachrichtigung unterdrückt, was zu wiederholtem Triggern führt.
             if (currentTerritory != null) {
+                de.rolandsw.schedulemc.gang.GangEffects.onEnterTerritory(player, currentTerritory);
                 lastTerritory.put(player.getUUID(), currentTerritory);
             } else {
                 lastTerritory.remove(player.getUUID());

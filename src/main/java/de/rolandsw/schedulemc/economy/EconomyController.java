@@ -135,6 +135,7 @@ public class EconomyController {
         if (playerUUID != null) {
             double exploitMult = AntiExploitManager.getInstance().checkAndGetMultiplier(playerUUID, amount, afterTax);
             afterTax *= exploitMult;
+            afterTax *= de.rolandsw.schedulemc.gang.GangEffects.saleMultiplier(playerUUID);
         }
 
         // Tracking & XP
@@ -147,6 +148,7 @@ public class EconomyController {
                 XPSource xpSource = category.isIllegal() ? XPSource.SELL_ILLEGAL : XPSource.SELL_LEGAL;
                 ProducerLevel.getInstance().awardSaleXP(playerUUID, xpSource, amount,
                         qualityMult, afterTax);
+                de.rolandsw.schedulemc.gang.GangEffects.onMemberSale(playerUUID, category.isIllegal());
             } catch (Exception e) {
                 LOGGER.debug("Could not award sale XP: {}", e.getMessage(), e);
             }
@@ -187,6 +189,7 @@ public class EconomyController {
         double afterTax = price * (1.0 - taxRate);
 
         if (playerUUID != null) {
+            afterTax *= de.rolandsw.schedulemc.gang.GangEffects.saleMultiplier(playerUUID);
             GlobalEconomyTracker.getInstance().onSale(playerUUID, category, amount, afterTax);
             updateSupplyOnSale(productId, amount);
 
@@ -195,6 +198,7 @@ public class EconomyController {
                 XPSource xpSource = category.isIllegal() ? XPSource.SELL_ILLEGAL : XPSource.SELL_LEGAL;
                 ProducerLevel.getInstance().awardSaleXP(playerUUID, xpSource, amount,
                         qualityMultiplier, afterTax);
+                de.rolandsw.schedulemc.gang.GangEffects.onMemberSale(playerUUID, category.isIllegal());
             } catch (Exception e) {
                 LOGGER.debug("Could not award sale XP: {}", e.getMessage(), e);
             }

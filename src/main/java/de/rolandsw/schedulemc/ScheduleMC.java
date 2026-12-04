@@ -864,6 +864,7 @@ public class ScheduleMC {
                     de.rolandsw.schedulemc.gang.network.GangSyncHelper.broadcastAllPlayerInfos(server);
                     // Wochenbeitraege einziehen (prueft intern ob faellig)
                     de.rolandsw.schedulemc.gang.GangManager.getInstance().collectWeeklyFees(server);
+                    de.rolandsw.schedulemc.gang.GangManager.getInstance().awardDailyTerritoryXP(server);
                     // Gang-Missionen: Reset pruefen, neue generieren, Threshold-Check
                     de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
                     if (mm != null) {

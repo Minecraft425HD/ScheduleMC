@@ -4235,6 +4235,7 @@
   "message.bank.recipient_label": "Recipient: ",
   "message.bank.transfer_insufficient_with_fee": "§cNot enough money: amount %s plus transfer fee %s required.",
   "message.bank.transfer_fee_label": "Fee: ",
+  "message.gang.fortify_alert": "§c[Gang] §7Alert: §f%s §7entered your territory §f%s§7!",
   "gui.achievement_config.title": "Achievement Requirements",
   "gui.achievement_config.loading": "Loading values from the server...",
   "gui.achievement_config.no_permission": "Only operators can change achievement requirements.",

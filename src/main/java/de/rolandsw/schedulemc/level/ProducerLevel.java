@@ -87,7 +87,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
     public boolean awardXP(UUID playerUUID, XPSource source, int amount, double qualityMultiplier) {
         ProducerLevelData data = getOrCreateData(playerUUID);
 
-        int xp = source.calculateXP(amount, qualityMultiplier);
+        int xp = (int) (source.calculateXP(amount, qualityMultiplier) * de.rolandsw.schedulemc.gang.GangEffects.xpMultiplier(playerUUID));
         if (xp <= 0) return false;
 
         int oldLevel = data.getLevel();
@@ -133,6 +133,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
      */
     private void onLevelUp(UUID playerUUID, int oldLevel, int newLevel) {
         LOGGER.info("LEVEL UP: Player {} leveled from {} to {}!", playerUUID, oldLevel, newLevel);
+        de.rolandsw.schedulemc.gang.GangEffects.award(playerUUID, de.rolandsw.schedulemc.gang.GangXPSource.MEMBER_LEVEL_UP);
 
         // Sende Nachricht an Spieler
         if (server != null) {

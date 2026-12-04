@@ -268,7 +268,7 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
      * Zieht Steuern ab
      */
     private void chargeTax(UUID playerUUID, double balance) {
-        double incomeTax = calculateIncomeTax(balance);
+        double incomeTax = calculateIncomeTax(balance) * de.rolandsw.schedulemc.gang.GangEffects.taxMultiplier(playerUUID);
         double propertyTax = calculatePropertyTax(playerUUID);
         double totalTax = incomeTax + propertyTax;
 

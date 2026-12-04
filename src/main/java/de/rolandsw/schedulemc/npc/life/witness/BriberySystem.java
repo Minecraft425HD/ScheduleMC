@@ -84,7 +84,7 @@ public class BriberySystem {
         }
 
         // 2. Minimum-Betrag berechnen
-        int minimumAmount = calculateMinimumBribe(npc, report);
+        int minimumAmount = Math.max(1, (int) (calculateMinimumBribe(npc, report) * de.rolandsw.schedulemc.gang.GangEffects.briberyCostMultiplier(player.getUUID())));
 
         // 3. Erfolgswahrscheinlichkeit berechnen
         float successChance = calculateSuccessChance(traits, crimeType, offeredAmount, minimumAmount);
@@ -119,6 +119,7 @@ public class BriberySystem {
                 integration.onBribeOffered(player, npc, true);
             }
 
+            de.rolandsw.schedulemc.gang.GangEffects.award(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.SUCCESSFUL_BRIBE);
             return BriberyResult.ACCEPTED;
 
         } else {

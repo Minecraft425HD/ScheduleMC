@@ -105,7 +105,8 @@ public class CrimeManager {
     public static void addWantedLevel(UUID playerUUID, int amount, long currentDay) {
         wantedLevels.compute(playerUUID, (key, current) -> {
             int currentLevel = current != null ? current : 0;
-            return Math.min(MAX_WANTED_LEVEL, currentLevel + amount);
+            int cap = de.rolandsw.schedulemc.gang.GangEffects.maxWantedLevel(playerUUID, MAX_WANTED_LEVEL);
+            return Math.max(currentLevel, Math.min(cap, currentLevel + amount));
         });
         lastCrimeDay.put(playerUUID, currentDay);
         markDirty();
@@ -211,7 +212,7 @@ public class CrimeManager {
         long daysPassed = currentDay - lastCrime;
         if (daysPassed > 0) {
             // Beschleunigt: 2x Decay (effektiv 1 Level pro 12h statt 24h)
-            final int decay = (int) Math.min(MAX_WANTED_LEVEL, daysPassed * 2);
+            final int decay = (int) Math.min(MAX_WANTED_LEVEL, daysPassed * 2 * de.rolandsw.schedulemc.gang.GangEffects.decayMultiplier(playerUUID));
 
             wantedLevels.compute(playerUUID, (key, current) -> {
                 if (current == null) return null;
@@ -252,7 +253,7 @@ public class CrimeManager {
             return 0;
         }
         int level = getWantedLevel(playerUUID);
-        long duration = getEscapeDuration(level);
+        long duration = (long) (getEscapeDuration(level) * de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID));
         long elapsed = currentTick - startTick;
         long remaining = duration - elapsed;
         return Math.max(0, remaining);

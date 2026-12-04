@@ -175,6 +175,8 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             // Mission-Tracking: Mitglied rekrutiert
             de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
             if (mm != null) mm.onMemberRecruited(gangId);
+
+            awardGangXP(playerUUID, GangXPSource.MEMBER_JOINED, 1);
         }
         return added;
     }
@@ -291,6 +293,76 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             onGangLevelUp(gang);
         }
         return leveledUp;
+    }
+
+    private long lastTerritoryXpDay = -1;
+
+    /**
+     * Awards the daily territory XP (2 XP per held chunk) to every gang with territory.
+     * Called once per minute; only acts when the Minecraft day changes.
+     */
+    public void awardDailyTerritoryXP(MinecraftServer srv) {
+        long day = srv.overworld().getDayTime() / 24000L;
+        if (lastTerritoryXpDay < 0) {
+            lastTerritoryXpDay = day;
+            return;
+        }
+        if (day == lastTerritoryXpDay) return;
+        lastTerritoryXpDay = day;
+        for (Gang gang : new ArrayList<>(gangs.values())) {
+            int chunks = gang.getTerritoryCount();
+            UUID boss = gang.getBoss();
+            if (chunks > 0 && boss != null) {
+                awardGangXP(boss, GangXPSource.TERRITORY_HELD, chunks);
+            }
+        }
+    }
+
+    /** Result of a territory claim / release by a gang member. */
+    public enum TerritoryResult { OK, NO_GANG, NO_PERMISSION, ALREADY_OWNED, LIMIT_REACHED, NOT_OWNED, UNAVAILABLE }
+
+    /**
+     * A gang member with territory permission claims the chunk (chunkX/chunkZ) for the gang.
+     * Enforces the gang's territory limit ({@link Gang#getMaxTerritory()}).
+     */
+    public TerritoryResult claimTerritory(UUID playerUUID, int chunkX, int chunkZ, String name) {
+        de.rolandsw.schedulemc.territory.TerritoryManager territories =
+                de.rolandsw.schedulemc.territory.TerritoryManager.getInstance();
+        if (territories == null) return TerritoryResult.UNAVAILABLE;
+        Gang gang = getPlayerGang(playerUUID);
+        if (gang == null) return TerritoryResult.NO_GANG;
+        GangRank rank = gang.getRank(playerUUID);
+        if (rank == null || !rank.canClaimTerritory()) return TerritoryResult.NO_PERMISSION;
+        if (territories.hasTerritory(chunkX, chunkZ)) return TerritoryResult.ALREADY_OWNED;
+
+        long key = de.rolandsw.schedulemc.territory.Territory.getChunkKey(chunkX, chunkZ);
+        if (!gang.addTerritory(key)) return TerritoryResult.LIMIT_REACHED;
+
+        territories.setTerritory(chunkX, chunkZ, de.rolandsw.schedulemc.territory.TerritoryType.COLOR_RED,
+                name.isEmpty() ? gang.getName() : name, gang.getGangId());
+        markDirty();
+        awardGangXP(playerUUID, GangXPSource.TERRITORY_CAPTURED, 1);
+        return TerritoryResult.OK;
+    }
+
+    /** Releases a chunk owned by the player's gang. */
+    public TerritoryResult releaseTerritory(UUID playerUUID, int chunkX, int chunkZ) {
+        de.rolandsw.schedulemc.territory.TerritoryManager territories =
+                de.rolandsw.schedulemc.territory.TerritoryManager.getInstance();
+        if (territories == null) return TerritoryResult.UNAVAILABLE;
+        Gang gang = getPlayerGang(playerUUID);
+        if (gang == null) return TerritoryResult.NO_GANG;
+        GangRank rank = gang.getRank(playerUUID);
+        if (rank == null || !rank.canClaimTerritory()) return TerritoryResult.NO_PERMISSION;
+
+        long key = de.rolandsw.schedulemc.territory.Territory.getChunkKey(chunkX, chunkZ);
+        var territory = territories.getTerritory(chunkX, chunkZ);
+        if (territory == null || !gang.getGangId().equals(territory.getOwnerUUID())) return TerritoryResult.NOT_OWNED;
+
+        gang.removeTerritory(key);
+        territories.removeTerritory(chunkX, chunkZ);
+        markDirty();
+        return TerritoryResult.OK;
     }
 
     private void onGangLevelUp(Gang gang) {

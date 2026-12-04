@@ -74,6 +74,14 @@ public class GangCommand {
                         .executes(ctx -> listGangs(ctx.getSource())))
                 .then(Commands.literal("disband")
                         .executes(ctx -> disbandGang(ctx.getSource())))
+                .then(Commands.literal("territory")
+                        .then(Commands.literal("claim")
+                                .executes(ctx -> claimTerritory(ctx.getSource(), ""))
+                                .then(Commands.argument("name", StringArgumentType.string())
+                                        .executes(ctx -> claimTerritory(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "name")))))
+                        .then(Commands.literal("unclaim")
+                                .executes(ctx -> unclaimTerritory(ctx.getSource()))))
                 .then(Commands.literal("perk")
                         .then(Commands.argument("perkname", StringArgumentType.string())
                                 .executes(ctx -> unlockPerk(ctx.getSource(),
@@ -279,6 +287,39 @@ public class GangCommand {
         return 0;
     }
 
+    private static int claimTerritory(CommandSourceStack source, String name) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
+        GangManager manager = GangManager.getInstance();
+        if (manager == null) { sendError(player, "Gang system not available."); return 0; }
+        int chunkX = player.blockPosition().getX() >> 4;
+        int chunkZ = player.blockPosition().getZ() >> 4;
+        GangManager.TerritoryResult result = manager.claimTerritory(player.getUUID(), chunkX, chunkZ, name);
+        return territoryFeedback(player, result, "Territory claimed (chunk " + chunkX + ", " + chunkZ + ").");
+    }
+
+    private static int unclaimTerritory(CommandSourceStack source) {
+        if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
+        GangManager manager = GangManager.getInstance();
+        if (manager == null) { sendError(player, "Gang system not available."); return 0; }
+        int chunkX = player.blockPosition().getX() >> 4;
+        int chunkZ = player.blockPosition().getZ() >> 4;
+        GangManager.TerritoryResult result = manager.releaseTerritory(player.getUUID(), chunkX, chunkZ);
+        return territoryFeedback(player, result, "Territory released (chunk " + chunkX + ", " + chunkZ + ").");
+    }
+
+    private static int territoryFeedback(ServerPlayer player, GangManager.TerritoryResult result, String success) {
+        switch (result) {
+            case OK -> { sendSuccess(player, success); return 1; }
+            case NO_GANG -> sendError(player, "You are not in a gang.");
+            case NO_PERMISSION -> sendError(player, "Your gang rank cannot manage territory.");
+            case ALREADY_OWNED -> sendError(player, "This chunk already has an owner.");
+            case LIMIT_REACHED -> sendError(player, "Your gang reached its territory limit (level / perks).");
+            case NOT_OWNED -> sendError(player, "This chunk does not belong to your gang.");
+            default -> sendError(player, "Territory system not available.");
+        }
+        return 0;
+    }
+
     private static int unlockPerk(CommandSourceStack source, String perkName) {
         if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
         GangManager manager = GangManager.getInstance();
@@ -294,7 +335,7 @@ public class GangCommand {
             GangPerk perk = GangPerk.valueOf(perkName.toUpperCase(Locale.ROOT));
             if (gang.unlockPerk(perk)) {
                 manager.markDirty();
-                sendSuccess(player, "Perk '" + perk.getDisplayName() + "' freigeschaltet!");
+                sendSuccess(player, "Perk '" + perk.getDisplayName() + "' unlocked!");
                 return 1;
             }
             sendError(player, "Perk not unlockable (level/points insufficient or already unlocked).");

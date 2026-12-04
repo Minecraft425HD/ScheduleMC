@@ -127,6 +127,11 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                                              BlockPos location, ServerLevel level,
                                              @Nullable UUID victim) {
 
+        // Gang perk 'Intimidation': NPCs inside the gang's own territory do not report crimes
+        if (de.rolandsw.schedulemc.gang.GangEffects.hasPerkAt(criminal.getUUID(), de.rolandsw.schedulemc.gang.GangPerk.CRIME_INTIMIDATION, location)) {
+            return new ArrayList<>();
+        }
+
         long currentTime = level.getGameTime();
         long currentDay = currentTime / 24000;
 

@@ -29,6 +29,7 @@ public class PoliceRaidPenalty {
      */
     public static void applyPenalties(ServerPlayer player, IllegalActivityScanner.ScanResult scanResult) {
         if (!scanResult.hasIllegalActivity()) {
+            de.rolandsw.schedulemc.gang.GangEffects.award(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.SURVIVE_POLICE_RAID);
             return; // Keine illegalen Items gefunden
         }
 

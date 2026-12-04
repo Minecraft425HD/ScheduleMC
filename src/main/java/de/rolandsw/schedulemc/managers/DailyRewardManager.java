@@ -107,6 +107,7 @@ public class DailyRewardManager {
         // Claim durchführen
         reward.claim();
         markDirty();
+        de.rolandsw.schedulemc.gang.GangEffects.award(playerUUID, de.rolandsw.schedulemc.gang.GangXPSource.DAILY_ACTIVITY);
 
         return totalAmount;
     }
