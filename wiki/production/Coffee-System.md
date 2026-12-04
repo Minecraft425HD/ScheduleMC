@@ -57,15 +57,9 @@ Jede Sorte hat eigene Pflanzenblöcke (Arabica, Robusta, Liberica, Excelsa).
 | Qualitaets-Multiplikator | 1,3x |
 | Ausgabe | 2 Gruene Bohnen pro Kirsche |
 
-#### Trocknung (Drying Tray)
+#### Trocknung (Drying Rack)
 
-| Groesse | Kapazitaet | Ticks/Kirsche |
-|---------|-----------|---------------|
-| Klein | 15 | 300 |
-| Mittel | 22 | 250 |
-| Gross | 30 | 400 |
-
-Qualitaets-Multiplikator: 1,1x
+Kaffee wird auf den gemeinsamen Trocknungsgestellen getrocknet (`small_drying_rack`, `medium_drying_rack`, `big_drying_rack` - dieselben wie bei Tabak und Cannabis; Kapazitaet 6/8/10, Zeit laut `tobacco.drying_time`). Es gibt keine kaffeespezifischen Trocknungsschalen.
 
 ### 3. Roestung (Coffee Roaster)
 
@@ -130,12 +124,9 @@ Qualitaets-Multiplikator: 1,1x
 
 | Block | Beschreibung |
 |-------|-------------|
-| coffee_terracotta_pot | Terrakotta-Topf |
-| coffee_ceramic_pot | Keramik-Topf |
-| coffee_iron_pot | Eisen-Topf |
-| coffee_golden_pot | Gold-Topf |
+| terracotta_pot / ceramic_pot / iron_pot / golden_pot | Gemeinsame Toepfe (wie Tabak) |
 | wet_processing_station | Nassverarbeitungs-Station |
-| small/medium/large_coffee_drying_tray | Trocknungsschalen (3 Groessen) |
+| small/medium/big_drying_rack | Gemeinsame Trocknungsgestelle (3 Groessen) |
 | small/medium/large_coffee_roaster | Roester (3 Groessen) |
 | coffee_grinder | Kaffemuehle |
 | coffee_packaging_table | Verpackungstisch |
@@ -144,7 +135,7 @@ Qualitaets-Multiplikator: 1,1x
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

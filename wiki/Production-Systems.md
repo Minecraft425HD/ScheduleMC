@@ -277,7 +277,7 @@ Static base prices per gram (fallback when no variant available):
 
 When a variant is present, the base price comes from `ProductionType.getBasePrice()`:
 - Virginia Tobacco: 0.50/g, Havana: 1.50/g
-- Bolivianisch Coca: 2.00/g, Kolumbianisch: 3.50/g
+- Bolivian Coca: 2.00/g, Colombian: 3.50/g
 - Cubensis: 3.00/g, Azurescens: 6.00/g
 
 Dynamic pricing delegates to `EconomyController.getSellPrice()` when available.
@@ -411,7 +411,7 @@ Dynamic pricing delegates to `EconomyController.getSellPrice()` when available.
 - **Quality:** Special 5-tier (Schwag / Mids / Dank / Top Shelf / Exotic)
 - **Items:** 9 classes
 - **Blocks:** 7 classes
-- **Block Entities:** 5 (Trocknungsnetz, TrimmStation, CuringGlas, HashPresse, OelExtraktor)
+- **Block Entities:** 4 (TrimStation, CuringJar, HashPress, OilExtractor); drying uses the shared tobacco Drying Rack
 
 #### Strain Properties
 
@@ -444,10 +444,10 @@ Autoflower is unique: it does not require light (`requiresLight = false`).
 | (FreshBudItem)    |
 +--------+----------+
          |
-         v  TrocknungsnetzBlock (drying net)
+         v  SmallDryingRackBlock/MediumDryingRackBlock/BigDryingRackBlock (shared drying racks)
 +---------------------+
-| Trocknungsnetz      |  Processing: 72000 ticks (registry)
-| (Drying Net)        |  Preserves quality
+| Drying Rack         |  Time: tobacco.drying_time (750)
+| (shared)            |  Preserves quality
 +--------+------------+
          |
          v
@@ -456,9 +456,9 @@ Autoflower is unique: it does not require light (`requiresLight = false`).
 | (DriedBudItem)    |
 +--------+----------+
          |
-         v  TrimmStationBlock (trimming station)
+         v  TrimStationBlock (trimming station)
 +---------------------+
-| Trimm Station       |  Produces: TrimmedBudItem + TrimItem (byproduct)
+| Trimming Station       |  Produces: TrimmedBudItem + TrimItem (byproduct)
 | Quality: fromTrimScore(0.0-1.0)                                    |
 | >= 0.90 -> Legendaer, >= 0.70 -> Sehr Gut                          |
 | >= 0.40 -> Gut, else Schlecht                                       |
@@ -472,8 +472,8 @@ Autoflower is unique: it does not require light (`requiresLight = false`).
          |                      |
          v                      v
 +-------------------+  +-------------------+
-| Curing Glas       |  | Hash Presse       |
-| (CuringGlasBlock) |  | (HashPresseBlock) |
+| Curing Jar       |  | Hash Press       |
+| (CuringJarBlock) |  | (HashPressBlock) |
 | 144000 ticks reg  |  | 4 trim -> 1 hash  |
 | 14d = +1 quality  |  +--------+----------+
 | 28d = +2 quality  |           |
@@ -487,8 +487,8 @@ Autoflower is unique: it does not require light (`requiresLight = false`).
          |
          v  (optional)
 +---------------------+
-| Oel Extraktor        |  3 buds -> 1 oil (3x concentrated)
-| (OelExtraktortBlock) |
+| Oil Extractor        |  3 buds -> 1 oil (3x concentrated)
+| (OilExtractorBlock) |
 +--------+-------------+
          |
          v
@@ -513,7 +513,7 @@ if (days >= 14 && baseQuality < LEGENDAER) -> upgrade()             // +1 tier
 **Chemical extraction with diesel fuel requirement and crack cooking.**
 
 - **Package:** `de.rolandsw.schedulemc.coca`
-- **Strains:** 3 (Bolivianisch, Kolumbianisch, Peruanisch)
+- **Strains:** 3 (Bolivian, Colombian, Peruvian)
 - **Quality:** Standard 4-tier + separate CrackQuality 4-tier
 - **Items:** 7 classes
 - **Blocks:** 9 classes (3 extraction vat sizes + 3 refinery sizes + CrackKocher + plant)
@@ -523,9 +523,9 @@ if (days >= 14 && baseQuality < LEGENDAER) -> upgrade()             // +1 tier
 
 | Strain | Color | Seed Price | Growth Ticks | Water/Stage | Base Yield |
 |--------|-------|-----------|-------------|-------------|------------|
-| Bolivianisch | `&a` | 20.0 | 100 | 0.8 | 6 |
-| Kolumbianisch | `&2` | 35.0 | 140 | 1.0 | 6 |
-| Peruanisch | `&6` | 27.5 | 120 | 0.9 | 6 |
+| Bolivian | `&a` | 20.0 | 100 | 0.8 | 6 |
+| Colombian | `&2` | 35.0 | 140 | 1.0 | 6 |
+| Peruvian | `&6` | 27.5 | 120 | 0.9 | 6 |
 
 #### Production Chain
 
@@ -579,7 +579,7 @@ if (days >= 14 && baseQuality < LEGENDAER) -> upgrade()             // +1 tier
 | (CocaineItem)     |
 +--------+----------+
          |
-         v  (optional) Crack Kocher + Backpulver (baking soda)
+         v  (optional) Crack Cooker + Baking Powder (baking soda)
 +---------------------------------------------------+
 | CrackKocherBlock                                  |
 | Input: Cocaine + BackpulverItem                   |
@@ -610,21 +610,21 @@ if (days >= 14 && baseQuality < LEGENDAER) -> upgrade()             // +1 tier
 **Multi-step refinement from raw opium to morphine to heroin.**
 
 - **Package:** `de.rolandsw.schedulemc.poppy`
-- **Strains:** 3 (Afghanisch, Tuerkisch, Indisch)
+- **Strains:** 3 (Afghan, Turkish, Indian)
 - **Quality:** Standard 4-tier
 - **Items:** 7 classes (including ScoringKnifeItem tool)
 - **Blocks:** 6 classes
-- **Block Entities:** 5 (Ritzmaschine, OpiumPresse, Kochstation, HeroinRaffinerie)
+- **Block Entities:** 5 (Scoring Machine, OpiumPresse, Cooking Station, HeroinRaffinerie)
 
 #### Strain Properties
 
 | Strain | Color | Seed Price | Growth Ticks | Water/Stage | Base Yield | Potency Mult |
 |--------|-------|-----------|-------------|-------------|------------|-------------|
-| Afghanisch | `&4` | 50.0 | 160 | 1.2 | 6 | 1.5x |
-| Tuerkisch | `&6` | 35.0 | 120 | 1.0 | 6 | 1.0x |
-| Indisch | `&5` | 20.0 | 80 | 0.8 | 6 | 0.8x |
+| Afghan | `&4` | 50.0 | 160 | 1.2 | 6 | 1.5x |
+| Turkish | `&6` | 35.0 | 120 | 1.0 | 6 | 1.0x |
+| Indian | `&5` | 20.0 | 80 | 0.8 | 6 | 0.8x |
 
-Afghanisch has the highest potency multiplier (1.5x) but slowest growth and highest seed cost.
+Afghan has the highest potency multiplier (1.5x) but slowest growth and highest seed cost.
 Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier() * amount`.
 
 #### Production Chain
@@ -646,7 +646,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (PoppyPodItem)    |
 +--------+----------+
          |
-         v  Ritzmaschine (scoring machine) OR ScoringKnifeItem (manual)
+         v  Scoring Machine (scoring machine) OR ScoringKnifeItem (manual)
 +---------------------+
 | RitzmaschineBlock   |  Automated scoring
 | Processing: 1200 ticks (registry)
@@ -658,7 +658,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (RawOpiumItem)    |
 +--------+----------+
          |
-         v  Opium Presse (press)
+         v  Opium Press (press)
 +---------------------+
 | OpiumPresseBlock    |  Processing: 1800 ticks (registry)
 +--------+------------+
@@ -669,7 +669,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (opium_block)     |
 +--------+----------+
          |
-         v  Kochstation (cooking station) -- requires water
+         v  Cooking Station (cooking station) -- requires water
 +---------------------+
 | KochstationBlock    |  Processing: 2400 ticks
 |                     |  Requires: "water" resource, 1 per batch
@@ -682,7 +682,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (MorphineItem)    |
 +--------+----------+
          |
-         v  Heroin Raffinerie (refinery)
+         v  Heroin Refinery (refinery)
 +--------------------------+
 | HeroinRaffinerieBlock    |  Processing: 3600 ticks
 +---------+----------------+
@@ -705,16 +705,16 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 - **Quality:** Standard 4-tier (LEGENDAER = "Blue Sky" with `&b&l` aqua bold)
 - **Items:** 9 classes (4 chemicals + 4 product stages + registry)
 - **Blocks:** 4 classes
-- **Block Entities:** 5 (Mixer, Reduktionskessel, Kristallisator, VakuumTrockner)
+- **Block Entities:** 5 (Mixer, Reduction Kettle, Crystallizer, VakuumTrockner)
 
 #### Chemical Inputs
 
 | Chemical | Class | Purpose |
 |----------|-------|---------|
-| Ephedrin | `EphedrinItem` | Primary precursor |
-| Pseudoephedrin | `PseudoephedrinItem` | Alternative precursor |
-| Roter Phosphor | `RoterPhosphorItem` | Reduction agent |
-| Jod (Iodine) | `JodItem` | Catalyst |
+| Ephedrin | `EphedrineItem` | Primary precursor |
+| Pseudoephedrin | `PseudoephedrineItem` | Alternative precursor |
+| Roter Phosphor | `RedPhosphorusItem` | Reduction agent |
+| Jod (Iodine) | `IodineItem` | Catalyst |
 
 #### Production Chain
 
@@ -725,7 +725,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | + Roter Phosphor + Jod             |
 +--------+----------------------------+
          |
-         v  Chemie Mixer (chemical mixer)
+         v  Chemical Mixer (chemical mixer)
 +---------------------+
 | ChemieMixerBlock    |
 +--------+------------+
@@ -736,7 +736,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (MethPasteItem)   |
 +--------+----------+
          |
-         v  Reduktionskessel (reduction vessel)
+         v  Reduction Kettle (reduction vessel)
 +---------------------------------------------------+
 | ReduktionskesselBlock                             |
 |                                                   |
@@ -758,7 +758,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (RohMethItem)     |
 +--------+----------+
          |
-         v  Kristallisator (crystallizer)
+         v  Crystallizer (crystallizer)
 +---------------------+
 | KristallisatorBlock |
 +--------+------------+
@@ -769,7 +769,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 | (KristallMethItem)  |
 +--------+------------+
          |
-         v  Vakuum Trockner (vacuum dryer)
+         v  Vacuum Dryer (vacuum dryer)
 +-----------------------+
 | VakuumTrocknerBlock   |
 +---------+-------------+
@@ -843,7 +843,7 @@ tier of any standard-quality production.
 | (ErgotKulturItem)     |
 +--------+--------------+
          |
-         v  Destillations Apparat -- GLOWING when active!
+         v  Distillation Apparatus -- GLOWING when active!
 +------------------------------------+
 | DestillationsApparatBlock          |  Processing: 4800 ticks (registry)
 | Visual: Emits light when active    |
@@ -861,7 +861,7 @@ tier of any standard-quality production.
 | (LSDLoesungItem)      |
 +--------+--------------+
          |
-         v  Mikro Dosierer -- HAS GUI with dosing slider!
+         v  Micro Doser -- HAS GUI with dosing slider!
 +------------------------------------------------+
 | MikroDosiererBlock                             |
 |                                                |
@@ -882,7 +882,7 @@ tier of any standard-quality production.
 | Soaked Blotter Paper  |
 +--------+--------------+
          |
-         v  Perforations Presse
+         v  Perforation Press
 +----------------------------+
 | PerforationsPresseBlock    |  Processing: 1200 ticks (registry)
 +--------+-------------------+
@@ -905,8 +905,8 @@ tier of any standard-quality production.
 - **Quality:** Standard 4-tier
 - **Items:** 7 classes (including Bindemittel + Farbstoff materials)
 - **Blocks:** 3 classes
-- **Block Entities:** 4 (ReaktionsKessel, TrocknungsOfen, PillenPresse)
-- **Special:** PillenPresse has a timing-based minigame, 8 PillColor options, PillDesign variants
+- **Block Entities:** 4 (ReaktionsKessel, TrocknungsOfen, Pill Press)
+- **Special:** Pill Press has a timing-based minigame, 8 PillColor options, PillDesign variants
 
 #### Pill Colors
 
@@ -929,7 +929,7 @@ tier of any standard-quality production.
 | (SafrolItem)      |
 +--------+----------+
          |
-         v  Reaktions Kessel (reaction vessel) -- GLOWING when active!
+         v  Reaction Kettle (reaction vessel) -- GLOWING when active!
 +------------------------------------+
 | ReaktionsKesselBlock               |
 | Processing: 4800 ticks (registry)   |
@@ -942,7 +942,7 @@ tier of any standard-quality production.
 | (MDMABaseItem)    |
 +--------+----------+
          |
-         v  Trocknungs Ofen (drying oven)
+         v  Drying Oven (drying oven)
 +---------------------+
 | TrocknungsOfenBlock |
 +--------+------------+
@@ -953,7 +953,7 @@ tier of any standard-quality production.
 | (MDMAKristallItem)    |
 +--------+--------------+
          |
-         v  Pillen Presse + Bindemittel (binder) + Farbstoff (dye)
+         v  Pill Press + Bindemittel (binder) + Farbstoff (dye)
 +----------------------------------------------------------+
 | PillenPresseBlock                                        |
 |                                                          |
@@ -1478,6 +1478,6 @@ The registry auto-registers these productions on initialization:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

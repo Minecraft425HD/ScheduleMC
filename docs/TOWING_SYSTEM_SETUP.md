@@ -18,14 +18,14 @@ Der `TOWING_YARD` PlotType ist bereits im System definiert und kann für Grundst
 /plot create <plotName> TOWING_YARD
 ```
 
-### 2. NPC-Typ: ABSCHLEPPER
+### 2. NPC-Typ: TOW_TRUCK_DRIVER
 
-Der ABSCHLEPPER NPC-Typ wurde hinzugefügt und kann für Service-NPCs verwendet werden.
+Der TOW_TRUCK_DRIVER NPC-Typ wurde hinzugefügt und kann für Service-NPCs verwendet werden.
 
 **NPC erstellen:**
 1. Verwenden Sie den NPC-Spawn-Befehl oder das NPC-Item
 2. Öffnen Sie das NPC-Konfigurationsmenü
-3. Setzen Sie den NPC-Typ auf `ABSCHLEPPER`
+3. Setzen Sie den NPC-Typ auf `TOW_TRUCK_DRIVER`
 4. Geben Sie dem NPC einen passenden Namen (z.B. "Hans Schlepper", "ADAC Service")
 5. Wählen Sie einen passenden Skin (z.B. Mechaniker-Outfit)
 
@@ -124,7 +124,7 @@ Diese erscheinen automatisch in der Kontakte-App der Spieler.
 
 - [ ] TOWING_YARD Grundstück erstellt
 - [ ] Parkplätze auf dem Grundstück definiert
-- [ ] ABSCHLEPPER NPC gespawnt und konfiguriert
+- [ ] TOW_TRUCK_DRIVER NPC gespawnt und konfiguriert
 - [ ] Config-Werte angepasst (Gebühren, Abdeckung)
 - [ ] System getestet (Mitgliedschaft, Abschleppen)
 - [ ] Spielern erklärt, wie das System funktioniert
@@ -192,14 +192,14 @@ Mögliche Features für zukünftige Versionen:
 **Problem:** Fahrzeug wird nicht abgeschleppt
 - **Lösung:** Prüfen Sie, ob der Spieler genug Geld hat
 
-**Problem:** Kein ABSCHLEPPER NPC sichtbar
+**Problem:** Kein TOW_TRUCK_DRIVER NPC sichtbar
 - **Lösung:** NPC mit korrektem NPCType spawnen (siehe Anleitung oben)
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

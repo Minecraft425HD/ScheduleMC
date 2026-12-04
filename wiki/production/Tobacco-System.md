@@ -108,11 +108,13 @@ Plants advance through 8 distinct growth stages. Environmental factors and appli
 
 ### Grow Lights (3 Tiers)
 
-| Grow Light | Range | Growth Bonus | Notes |
+| Grow Light | Light Level | Growth Speed | Notes |
 |-----------|-------|-------------|-------|
-| **Tier 1** | 1 block | +10% speed | Entry-level |
-| **Tier 2** | 2 blocks | +25% speed | Covers small setups |
-| **Tier 3** | 3 blocks | +40% speed, +5% quality | Best for premium production |
+| **Basic** | 12 | x1.0 | Entry-level |
+| **Advanced** | 14 | x1.25 | +25% speed |
+| **Premium UV** | 15 | x1.5, +10% quality chance | Best for premium production |
+
+Plants need at least light level 9 to grow (defaults, configurable).
 
 ---
 
@@ -122,11 +124,13 @@ Harvested tobacco leaves must be dried before further processing. Place leaves o
 
 ### Drying Racks
 
-| Rack Size | Capacity | Drying Speed |
-|-----------|----------|-------------|
-| **Small Drying Rack** | 4 leaves | Normal |
-| **Medium Drying Rack** | 8 leaves | +15% faster |
-| **Big Drying Rack** | 16 leaves | +30% faster |
+| Rack Size | Capacity (default, configurable) |
+|-----------|----------|
+| **Small Drying Rack** | 6 leaves |
+| **Medium Drying Rack** | 8 leaves |
+| **Big Drying Rack** | 10 leaves |
+
+All sizes dry at the same speed (`tobacco.drying_time`, default 750 ticks); larger racks only hold more. The same racks are used for coffee and cannabis.
 
 Drying is entirely time-based. No items accelerate this step. Build multiple racks to avoid bottlenecks.
 
@@ -138,11 +142,13 @@ Fermentation develops flavor complexity. Place dried tobacco into a barrel and a
 
 ### Barrels
 
-| Barrel Size | Capacity | Bonus |
-|-------------|----------|-------|
-| **Small Barrel** | 8 units | None |
-| **Medium Barrel** | 16 units | +10% flavor |
-| **Large Barrel** | 32 units | +20% flavor, more consistent quality |
+| Barrel Size | Capacity (default, configurable) |
+|-------------|----------|
+| **Small Barrel** | 6 units |
+| **Medium Barrel** | 8 units |
+| **Large Barrel** | 10 units |
+
+Fermentation time is set by `tobacco.fermenting_time` (default 500 ticks).
 
 ### Fermentation Duration
 
@@ -210,7 +216,7 @@ Quality accumulates across all production steps.
 | **Poor** | Gray | 0.5x | Rushed or neglected production |
 | **Good** | Green | 1.0x | Standard care at each step |
 | **Very Good** | Blue | 1.75x | Quality boosters + optimal fermentation |
-| **Legendary** | Gold | 3.0x | Perfect conditions at every step: Golden Pot, Tier 3 lights, optimal fermentation, Large Barrel |
+| **Legendary** | Gold | 3.0x | Perfect conditions at every step: Golden Pot, Premium UV lights, optimal fermentation, Large Barrel |
 
 ---
 
@@ -261,15 +267,15 @@ Quality accumulates across all production steps.
 | Ceramic Pot | Improved planting pot | +5% growth speed |
 | Iron Pot | Industrial planting pot | +10% growth speed |
 | Golden Pot | Premium planting pot | +20% growth speed, +5% quality |
-| Tier 1 Grow Light | Basic grow lamp | +10% growth speed, 1-block range |
-| Tier 2 Grow Light | Advanced grow lamp | +25% growth speed, 2-block range |
-| Tier 3 Grow Light | Elite grow lamp | +40% growth speed, +5% quality, 3-block range |
-| Small Drying Rack | Compact drying station | Dries 4 leaves at normal speed |
-| Medium Drying Rack | Standard drying station | Dries 8 leaves at +15% speed |
-| Big Drying Rack | Large drying station | Dries 16 leaves at +30% speed |
-| Small Barrel | Compact fermentation barrel | Ferments 8 units |
-| Medium Barrel | Standard fermentation barrel | Ferments 16 units, +10% flavor |
-| Large Barrel | Industrial fermentation barrel | Ferments 32 units, +20% flavor |
+| Basic Grow Light | Basic grow lamp slab | Light 12, x1.0 speed |
+| Advanced Grow Light | Advanced grow lamp slab | Light 14, x1.25 speed |
+| Premium UV Grow Light | Premium grow lamp slab | Light 15, x1.5 speed, +10% quality chance |
+| Small Drying Rack | Compact drying station | Dries 6 leaves |
+| Medium Drying Rack | Standard drying station | Dries 8 leaves |
+| Big Drying Rack | Large drying station | Dries 10 leaves |
+| Small Barrel | Compact fermentation barrel | Ferments 6 units |
+| Medium Barrel | Standard fermentation barrel | Ferments 8 units |
+| Large Barrel | Industrial fermentation barrel | Ferments 10 units |
 | Small Packaging Table (TL) | Top-left section | Part of 2x2 Small Packaging Table |
 | Small Packaging Table (TR) | Top-right section | Part of 2x2 Small Packaging Table |
 | Small Packaging Table (BL) | Bottom-left section | Part of 2x2 Small Packaging Table |
@@ -290,13 +296,12 @@ Quality is influenced at every stage. The following modifiers stack:
 | Modifier | Stage | Effect |
 |----------|-------|--------|
 | Golden Pot | Planting | +5% quality baseline |
-| Tier 3 Grow Light | Growing | +5% quality |
+| Premium UV Grow Light | Growing | +10% quality chance |
 | Quality Booster | Growing (stages 4-7) | Significant quality tier increase |
 | Optimal Fermentation | Fermentation | Full flavor development |
-| Large Barrel | Fermentation | +20% flavor consistency |
 | XL Package | Packaging | 1.5x value multiplier |
 
-To reach **Legendary** quality reliably, combine: Golden Pot + Tier 3 Grow Light + Quality Booster (stages 4-7) + optimal fermentation in a Large Barrel.
+To reach **Legendary** quality reliably, combine: Golden Pot + Premium UV Grow Light + Quality Booster (stages 4-7) + optimal fermentation in a Large Barrel.
 
 ---
 
@@ -306,7 +311,7 @@ To reach **Legendary** quality reliably, combine: Golden Pot + Tier 3 Grow Light
 2. **Build multiple drying racks early.** Drying is the biggest bottleneck since nothing speeds it up. Run several racks in parallel.
 3. **Match barrel size to batch size.** A half-empty Large Barrel does not ferment better than a full Small Barrel. Fill your barrels completely.
 4. **Watch fermentation timers.** Each strain has a different sweet spot. Over-fermentation wastes product.
-5. **Golden Pot + Tier 3 Light** is the only reliable path to Legendary quality. Do not expect Legendary results from lesser equipment.
+5. **Golden Pot + Premium UV Light** is the only reliable path to Legendary quality. Do not expect Legendary results from lesser equipment.
 6. **Package in bulk.** XL packages give a 1.5x value multiplier. Save up for large batches whenever possible.
 7. **Diversify strains for market advantage.** Supply/demand is tracked per strain. If everyone sells Virginia, its price drops. Havana stays expensive because fewer players produce it.
 8. **Negotiate wisely.** Counter-offers that are too aggressive will be rejected. Start modest to build reputation, then push harder once your standing improves.
@@ -321,7 +326,7 @@ To reach **Legendary** quality reliably, combine: Golden Pot + Tier 3 Grow Light
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

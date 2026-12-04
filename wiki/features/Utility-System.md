@@ -12,8 +12,8 @@
    - [IUtilityConsumer Interface](#iutilityconsumer-interface)
    - [UtilityConsumptionData](#utilityconsumptiondata)
    - [UtilityCategory](#utilitycategory)
-   - [PlotUtilityData](#plutilitydata)
-   - [PlotUtilityManager](#plutilitymanager)
+   - [PlotUtilityData](#plotutilitydata)
+   - [PlotUtilityManager](#plotutilitymanager)
    - [UtilityRegistry](#utilityregistry)
    - [UtilityEventHandler](#utilityeventhandler)
 4. [Consumption Model](#consumption-model)
@@ -631,7 +631,7 @@ if (plotData != null) {
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

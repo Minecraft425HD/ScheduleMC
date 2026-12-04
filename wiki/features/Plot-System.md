@@ -223,11 +223,10 @@ ScheduleMC supports 8 distinct plot types, each with specific purposes and permi
 Plots are created using a **two-point visual selection system** with the Plot Wand.
 
 #### Step 1: Get the Plot Wand
-```
-/plot wand
-```
 
-**Received:** Golden Axe (Plot Selection Tool)
+Take the **Plot Selection Tool** (`plot_selection_tool`) from the *ScheduleMC* creative tab (or use `/plot apartment wand` for the apartment selection tool).
+
+**Received:** Plot Selection Tool
 
 The Plot Wand provides visual feedback as you select corners, highlighting the selection area.
 
@@ -273,10 +272,7 @@ Volume: 63,750 blocks (50 x 16 x 50)
 | Length 3-32 chars | Downtown_1 | AB (too short) |
 | Unique ID | Unique name | Duplicate name |
 
-**Display Name:** The ID is permanent (e.g., `Downtown_House_1`), but the display name can be changed:
-```
-/plot name Steve's Amazing Mansion
-```
+**Display Name:** The ID is permanent (e.g., `Downtown_House_1`), but the display name can be changed in the Plot Info Block GUI (rename).
 
 ### Plot Validation
 
@@ -323,73 +319,35 @@ Transaction complete!
 - You are now the owner
 ```
 
-#### Method 2: Buy Specific Plot by ID
-```
-/plot buy Downtown_House_1
-```
-
-Allows purchasing from a remote location. Browse `/plot list` first.
+**Purchase cost:** The buyer pays the purchase price plus **19% VAT** (`PlotTaxService`). If a plot is resold within **7 days** of its purchase, a **40% speculation tax** applies to the sale price.
 
 ### Selling Plots
 
-#### Put Plot Up For Sale
-```
-/plot sell <price>
-```
-
-**Example:**
-```
-/plot sell 75000
-```
+Selling is done in the **Plot Info Block** GUI (Settings App): the owner sets a price and marks the plot for sale, and cancels the sale the same way. There is no `/plot sell` or `/plot unsell` command.
 
 **Effects:**
-- Plot appears in `/plot list` as for sale
-- You retain ownership until sold
-- You can still use the plot
+- The plot is offered for sale and shown as such on its Plot Info Block
+- You retain ownership until it is sold
 - Price can be changed anytime
-
-#### Cancel Sale
-```
-/plot unsell
-```
 
 ### Transferring Plots
 
-```
-/plot transfer <player>
-```
-
-**Example:**
-```
-/plot transfer Alex
-```
-
-**Important:**
-- Immediate and irreversible
-- No money exchanged
-- All apartments transfer with plot
+There is no `/plot transfer` command. Ownership changes through a sale, or by an admin with `/plot setowner <player>`.
 
 ### Abandoning Plots
 
-```
-/plot abandon
-```
+Abandoning is done in the **Plot Info Block** GUI (`PlotAbandonPacket`); there is no `/plot abandon` command.
 
-**Refund:** 50% of creation cost
+**Refund:** The original price is split **50/50** between the player and the state (`PlotTaxService.calculateAbandonSplit`). If the plot is abandoned within 7 days of purchase, the speculation tax (40%) is deducted from the player's half and goes to the state.
 
 **Example:**
 ```
-Plot created for:  50,000 EUR
-Refund amount:     25,000 EUR
-
-Warning! This will:
-- Delete the plot
-- Evict all apartment tenants (no deposit refund to them)
-- Remove all protections
-- This cannot be undone!
-
-Type /plot abandon confirm to proceed.
+Plot price:            50,000 EUR
+Player refund:         25,000 EUR  (15,000 EUR within the 7-day speculation window)
+State share:           25,000 EUR  (35,000 EUR within the window)
 ```
+
+After abandoning, the plot returns to server ownership as a free plot; its name, description and trusted players are cleared.
 
 ---
 
@@ -399,9 +357,7 @@ The trust system allows plot owners to grant build permissions to other players 
 
 ### Trusting Players
 
-```
-/plot trust <player>
-```
+Trust is managed in the **Plot Info Block** GUI (`PlotTrustPacket`); there are no `/plot trust`, `/plot untrust` or `/plot trustlist` commands.
 
 **Permissions Granted:**
 - Place and break blocks
@@ -419,32 +375,9 @@ The trust system allows plot owners to grant build permissions to other players 
 
 ### Untrusting Players
 
-```
-/plot untrust <player>
-```
+Removing a trusted player in the GUI immediately revokes all permissions.
 
-Immediately revokes all permissions.
-
-### Trust List
-
-```
-/plot trustlist
-```
-
-**Output:**
-```
-Trusted Players on Downtown_House_1:
-1. Alex (since 2024-01-10)
-2. Bob (since 2024-01-15)
-3. Charlie (since 2024-01-18)
-
-Total: 3 trusted players
-```
-
-### Trust Inheritance Rules
-
-| Context | Inherits Plot Trust? |
-|---------|---------------------|
+---------|---------------------|
 | Apartment tenants | No -- only have access to their apartment area |
 | Plot renters | Yes -- automatic full access during rental period |
 | Plot transfer | Trust list cleared on transfer |
@@ -613,8 +546,6 @@ Only affects new tenants. Existing tenants keep their rate until lease renewal.
 
 **Warning:** Tenant loses security deposit. Use only for violations.
 
-Requires confirmation: `/plot apartment evict <id> confirm`
-
 #### Delete Apartment
 ```
 /plot apartment delete <apartmentId>
@@ -628,35 +559,15 @@ Evicts current tenant (if any) and removes the apartment permanently.
 
 Whole-plot rental is different from apartments -- the entire plot is rented to one player.
 
-### Offering Plot for Rent
+### Offering and Renting a Plot
 
-```
-/plot rent <pricePerDay>
-```
+Whole-plot rental is handled through the **Plot Info Block** GUI (offer for rent, rent, extend); there are no `/plot rent`, `/plot rentplot` or `/plot rentextend` commands. The numbers below illustrate the pricing model.
 
-**Example:**
-```
-/plot rent 500
-```
-
-**Terms:**
-- Price is per in-game day (20 minutes real time)
+**Terms (example):**
+- Price is per in-game day
 - Security deposit = 2x daily rent
 - Tenant gets full plot access
-- Cannot be evicted during rental period
 
-### Renting a Plot
-
-```
-/plot rentplot <days> [plotId]
-```
-
-**Example:**
-```
-/plot rentplot 7 Downtown_House_1
-```
-
-**Payment:**
 ```
 Daily Rent:        500 EUR
 Rental Days:       7
@@ -666,17 +577,7 @@ Total Cost:
 - Rent:    500 x 7 = 3,500 EUR
 - Deposit:          1,000 EUR
 - Total:            4,500 EUR
-
-Lease Expires: 2024-01-22 (7 days)
 ```
-
-### Extending Rentals
-
-```
-/plot rentextend <days>
-```
-
-Only pays daily rent times additional days. No new security deposit required.
 
 ### Rental Expiration
 
@@ -694,9 +595,7 @@ Community-driven quality assessment for plots, with a 5-star scale and leaderboa
 
 ### Rating a Plot
 
-```
-/plot rate <rating>
-```
+Ratings are submitted through the Plot Info Block GUI (`PlotRatingPacket`); there is no `/plot rate` command.
 
 **Rating Scale:**
 
@@ -733,11 +632,9 @@ Display: 4.4/5.0
 
 ### Leaderboard
 
-```
-/plot topplots
-```
+The leaderboard is shown in the Plot app (there is no `/plot topplots` command).
 
-**Output:**
+**Example output:**
 ```
 Top Rated Plots:
 
@@ -1000,11 +897,11 @@ Map<PlotType, Integer> stats = plotAPI.getPlotCountByType();
 | Command | Description | Permission |
 |---------|-------------|------------|
 | `/plot create <type> <name>` | Create a new plot (residential/commercial/shop/public/government/prison/towing_yard) | Admin |
-| `/plot setowner <plotId> <player>` | Change plot owner | Admin |
-| `/plot remove <plotId>` | Remove a plot | Admin |
+| `/plot setowner <player>` | Change plot owner | Admin |
+| `/plot remove` | Remove a plot | Admin |
 | `/plot reindex` | Rebuild spatial index | Admin |
 | `/plot debug` | Show debug/performance info for current position | Admin |
-| `/plot settype <plotId> <type>` | Change plot type | Admin |
+| `/plot settype <type>` | Change plot type | Admin |
 | `/plot apartment wand` | Get apartment selection tool | Admin |
 | `/plot apartment create <name> <rent>` | Create an apartment | Admin |
 | `/plot apartment delete <id>` | Delete an apartment | Admin |
@@ -1029,16 +926,13 @@ Map<PlotType, Integer> stats = plotAPI.getPlotCountByType();
 ### For Plot Owners
 
 #### 1. Set Clear Information
-```
-/plot name Steve's Downtown Mansion
-/plot description Beautiful 3-story home with ocean view
-```
+Set the plot name and description in the Plot Info Block GUI (e.g. "Steve's Downtown Mansion" - "Beautiful 3-story home with ocean view").
 
 Good descriptions help attract buyers and renters.
 
 #### 2. Trust Carefully
 - Only trust players you know
-- Review trust list regularly with `/plot trustlist`
+- Review the trust list regularly in the Plot Info Block GUI
 - Untrust inactive players
 
 #### 3. Apartment Management
@@ -1065,8 +959,6 @@ Good descriptions help attract buyers and renters.
 ```
 /health plot              -- Monthly health check
 /plot reindex             -- Rebuild index if lookups are slow
-/plot topplots            -- Monitor community engagement
-/plot stats               -- Review total plot counts
 ```
 
 #### 3. Performance Monitoring
@@ -1174,7 +1066,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

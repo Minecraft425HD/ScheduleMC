@@ -8,15 +8,15 @@ From `gradle.properties`:
 - **license:** GNU GPLv3
 - **persistence:** JSON + IncrementalSaveManager
 
-## Verified against source (2026-09-24)
+## Verified against source (2026-12-04)
 
 | Claim | Code |
 |---|---|
 | Public `I*API` | **11** |
 | Plot types | **8** including INDUSTRIAL |
-| WeaponItems | **26** |
+| WeaponItems | **28** |
 | Achievements | **~35** / 4 categories |
-| Java / LOC | **~1610 / ~260k** |
+| Java / LOC | **1569 main + 41 test files / ~258.5k** |
 
 ## Updated on this branch
 

@@ -17,7 +17,7 @@ The most dangerous production system in ScheduleMC. A 4-step lab process with te
 
 ## Overview
 
-Meth production is a pure chemistry system with no farming stage. Players combine precursor chemicals in a mixer, carefully manage temperature during a dangerous reduction process, crystallize the output, and vacuum-dry the final product. The Reduktionskessel (reduction kettle) is the heart of the system -- and its greatest risk. If temperature exceeds 150 degrees, the kettle explodes with TNT-equivalent force, destroying itself and damaging everything nearby.
+Meth production is a pure chemistry system with no farming stage. Players combine precursor chemicals in a mixer, carefully manage temperature during a dangerous reduction process, crystallize the output, and vacuum-dry the final product. The Reduction Kettle (reduction kettle) is the heart of the system -- and its greatest risk. If temperature exceeds 150 degrees, the kettle explodes with TNT-equivalent force, destroying itself and damaging everything nearby.
 
 **WARNING:** The reduction step requires constant player monitoring. Do not AFK. Do not multitask. One moment of inattention above 150 degrees means an explosion.
 
@@ -53,7 +53,7 @@ Premium batch cost:   250 (Pseudoephedrin path)
 ## Production Chain
 
 ```
-  [1. MIXING]               Chemie Mixer
+  [1. MIXING]               Chemical Mixer
    Ephedrin/Pseudo    -->    4 parallel slots
    + Roter Phosphor          30 sec per batch
    + Jod (triggers)
@@ -62,7 +62,7 @@ Premium batch cost:   250 (Pseudoephedrin path)
    Meth-Paste
        |
        v
-  [2. REDUCTION]             Reduktionskessel
+  [2. REDUCTION]             Reduction Kettle
    WARNING: CAN EXPLODE!     Temperature control
    Keep temp 80-120 C        20 sec process
    NEVER exceed 150 C!       GUI with real-time display
@@ -71,7 +71,7 @@ Premium batch cost:   250 (Pseudoephedrin path)
    Roh-Meth (Raw Meth)
        |
        v
-  [3. CRYSTALLIZATION]       Kristallisator
+  [3. CRYSTALLIZATION]       Crystallizer
    Passive process            4 parallel slots
    15% quality upgrade        40 sec per batch
        |
@@ -79,7 +79,7 @@ Premium batch cost:   250 (Pseudoephedrin path)
    Kristall-Meth (Wet Crystals)
        |
        v
-  [4. DRYING]                Vakuum Trockner
+  [4. DRYING]                Vacuum Dryer
    Passive vacuum dry         6 parallel slots
    Quality preserved          30 sec per batch
        |
@@ -89,7 +89,7 @@ Premium batch cost:   250 (Pseudoephedrin path)
 
 ---
 
-## Step 1: Mixing (Chemie Mixer)
+## Step 1: Mixing (Chemical Mixer)
 
 Combine precursors into meth paste. Add ingredients in order: precursor first, then Roter Phosphor, then Jod (which triggers the mixing process).
 
@@ -101,7 +101,7 @@ Combine precursors into meth paste. Add ingredients in order: precursor first, t
 
 ---
 
-## Step 2: Reduction (Reduktionskessel) -- DANGER
+## Step 2: Reduction (Reduction Kettle) -- DANGER
 
 The most critical and dangerous step. Heat meth paste under controlled temperature to produce raw meth.
 
@@ -127,7 +127,7 @@ Starting temperature:          20 C (room temp)
 
 ### GUI Interface
 
-The Reduktionskessel has a real-time GUI showing:
+The Reduction Kettle has a real-time GUI showing:
 - Current temperature with color coding (blue/green/orange/red)
 - Progress percentage
 - Optimal time percentage
@@ -148,14 +148,14 @@ If optimal time < 70%:       No improvement
 
 When temperature hits 151 C:
 - Explosion power: 4 (TNT-equivalent)
-- Reduktionskessel is **destroyed**
+- Reduction Kettle is **destroyed**
 - Player damage: 10.0 hearts within 8 blocks
 - All meth paste in the kettle is lost
 - Nearby blocks may be destroyed
 
 ---
 
-## Step 3: Crystallization (Kristallisator)
+## Step 3: Crystallization (Crystallizer)
 
 Passive crystallization of raw meth into wet crystal form.
 
@@ -169,7 +169,7 @@ The 15% upgrade chance means Standard can become Gut, and Gut can become Blue Sk
 
 ---
 
-## Step 4: Drying (Vakuum Trockner)
+## Step 4: Drying (Vacuum Dryer)
 
 Final vacuum drying to remove moisture from wet crystals.
 
@@ -201,10 +201,10 @@ Blue Sky is the legendary tier. Achieving it requires Pseudoephedrin, near-perfe
 | Pseudoephedrin | Premium precursor (+10% quality) | NPC shops |
 | Roter Phosphor | Red phosphorus catalyst | NPC shops |
 | Jod | Iodine catalyst | NPC shops |
-| Meth-Paste | Mixed precursor paste | Chemie Mixer |
-| Roh-Meth | Raw methamphetamine | Reduktionskessel |
-| Kristall-Meth | Wet crystal meth | Kristallisator |
-| Meth (Final) | Dried final product | Vakuum Trockner |
+| Meth-Paste | Mixed precursor paste | Chemical Mixer |
+| Roh-Meth | Raw methamphetamine | Reduction Kettle |
+| Kristall-Meth | Wet crystal meth | Crystallizer |
+| Meth (Final) | Dried final product | Vacuum Dryer |
 
 ---
 
@@ -212,10 +212,10 @@ Blue Sky is the legendary tier. Achieving it requires Pseudoephedrin, near-perfe
 
 | Block | Description | Function |
 |-------|-------------|----------|
-| Chemie Mixer | Chemical mixing station | Combines precursors into meth paste (4 slots, 30 sec) |
-| Reduktionskessel | Reduction kettle (light level 4, glows) | Temperature-controlled reduction; CAN EXPLODE at 151+ C |
-| Kristallisator | Crystallization chamber (glass) | Passive crystallization (4 slots, 40 sec); 15% quality upgrade |
-| Vakuum Trockner | Vacuum dryer | Final drying step (6 slots, 30 sec); quality preserved |
+| Chemical Mixer | Chemical mixing station | Combines precursors into meth paste (4 slots, 30 sec) |
+| Reduction Kettle | Reduction kettle (light level 4, glows) | Temperature-controlled reduction; CAN EXPLODE at 151+ C |
+| Crystallizer | Crystallization chamber (glass) | Passive crystallization (4 slots, 40 sec); 15% quality upgrade |
+| Vacuum Dryer | Vacuum dryer | Final drying step (6 slots, 30 sec); quality preserved |
 
 ---
 
@@ -238,7 +238,7 @@ Blue Sky is the legendary tier. Achieving it requires Pseudoephedrin, near-perfe
 3. **Never leave the heater ON continuously.** Use short pulses. Heat to 115, turn off, let it cool to 100, pulse again.
 4. **Build an explosion-proof lab.** Obsidian walls, 5x5x3 minimum. Keep other equipment and storage outside the blast radius.
 5. **Always use Pseudoephedrin for premium production.** The +10% Gut chance compounds through the pipeline, significantly increasing Blue Sky odds.
-6. **The Kristallisator is your second chance.** Even if reduction only produces Gut, the 15% crystallization upgrade can push it to Blue Sky.
+6. **The Crystallizer is your second chance.** Even if reduction only produces Gut, the 15% crystallization upgrade can push it to Blue Sky.
 7. **Watch for server lag before starting reduction.** Delayed heater response on a laggy server can cause unexpected temperature spikes.
 8. **Keep backup armor and healing nearby.** If an explosion happens, you need to survive and recover quickly.
 9. **The total cycle is only about 2 minutes.** Meth has the fastest production cycle of any system -- high risk but extremely high output per minute.
@@ -252,7 +252,7 @@ Blue Sky is the legendary tier. Achieving it requires Pseudoephedrin, near-perfe
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

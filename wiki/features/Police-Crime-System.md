@@ -38,8 +38,8 @@ The Police & Crime System brings **GTA-style law enforcement** to ScheduleMC wit
 ### Key Features
 
 - **5-Star Wanted System** - Progressive law enforcement response
-- **Auto-Decay** - Wanted level decreases by 1 star per Minecraft day
-- **Escape Mechanic** - Hide for 30 seconds, 40+ blocks from police
+- **Auto-Decay** - Wanted level decreases by 1 star per half Minecraft day (12 h)
+- **Escape Mechanic** - Hide 15 s per wanted star (15-75 s), 40+ blocks from police
 - **5 Crime Levels** - Clean through Maximum severity
 - **Prison System** - Cells with security levels 1-5
 - **Bail System** - Pay at hospital to clear charges
@@ -95,10 +95,10 @@ Action: Kill police          -> +5 stars (cap)
 
 There are four ways to reduce your wanted level:
 
-1. **Auto-Decay** - -1 star per Minecraft day (no action required)
+1. **Auto-Decay** - -1 star per 12 hours of game time (no action required)
 2. **Pay Bail** - `/bail` instantly clears all stars
 3. **Serve Time** - Complete prison sentence, released with clean record
-4. **Hide Successfully** - Escape mechanic reduces by 1 star
+4. **Hide Successfully** - Escape mechanic removes all stars
 
 ---
 
@@ -160,15 +160,15 @@ The wanted system defines **5 crime levels** based on star count:
 
 Wanted levels automatically decrease over time without any player action required.
 
-**Rate:** -1 star per Minecraft day
+**Rate:** -1 star per half Minecraft day (decay = days passed x 2, `CrimeManager.decayWantedLevel`)
 
 ```
-Day 1: 5 stars (Maximum)
-Day 2: 4 stars (Major)
-Day 3: 3 stars (Serious)
-Day 4: 2 stars (Moderate)
-Day 5: 1 star  (Minor)
-Day 6: 0 stars (Clean)
+Start:   5 stars (Maximum)
++12 h:   4 stars
++24 h:   3 stars
++36 h:   2 stars
++48 h:   1 star
++60 h:   0 stars (Clean)
 ```
 
 The decay only applies when no new crimes are committed. Committing a new crime resets the decay timer and adds stars.
@@ -181,26 +181,26 @@ Players can reduce their wanted level by successfully hiding from police.
 
 ### Requirements
 
-- **Duration:** Stay hidden for **30 seconds** continuously
+- **Duration:** Stay hidden for **15 seconds per wanted star** (1 star: 15 s ... 5 stars: 75 s) continuously
 - **Distance:** Maintain **40+ blocks** distance from all police NPCs
-- **Result:** Wanted level reduced by 1 star on success
+- **Result:** **All** wanted stars are removed on success
 
 ### How It Works
 
 ```
 1. Player breaks line of sight with police
-2. Escape timer starts (30 seconds)
+2. Escape timer starts (15 s per wanted star)
 3. Player must stay 40+ blocks from all police
 4. If police re-detect player, timer resets
-5. After 30 seconds: -1 star, police give up chase
+5. When the timer expires: all stars removed, police give up chase
 
 Example:
   Wanted: 3 stars
   Run into building, close doors
   Time: 10s -> Police searching area
   Time: 20s -> Police confused
-  Time: 30s -> Escape successful!
-  Result: 3 stars -> 2 stars
+  Time: 45s (3 stars x 15 s) -> Escape successful!
+  Result: 3 stars -> 0 stars
 ```
 
 ### Best Hiding Spots
@@ -499,7 +499,7 @@ IPoliceAPI policeAPI = ScheduleMCAPI.getPoliceAPI();
 | `addWantedLevel(UUID, int)` | Add wanted stars (capped at 5) |
 | `setWantedLevel(UUID, int)` | Set wanted level directly |
 | `clearWantedLevel(UUID)` | Reset wanted level to 0 |
-| `decayWantedLevel(UUID)` | Reduce by 1 star (called per MC day) |
+| `decayWantedLevel(UUID, long currentDay)` | Reduce wanted level (1 star per 12 h of game time) |
 | `startEscape(UUID)` | Start 30-second escape timer |
 | `stopEscape(UUID)` | Cancel escape timer (police re-detected player) |
 | `isHiding(UUID)` | Check if escape timer is active |
@@ -688,7 +688,7 @@ Set patrols in:
 
 ### Wanted Level Not Decreasing
 
-**Expected:** -1 star per Minecraft day
+**Expected:** -1 star per half Minecraft day
 
 **Checks:**
 ```
@@ -797,7 +797,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

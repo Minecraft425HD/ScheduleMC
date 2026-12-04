@@ -333,11 +333,11 @@ ScheduleMC features advanced AI-driven NPCs with daily schedules, personalities,
 
 | Type | Internal Name | Description |
 |---|---|---|
-| **Resident** | BEWOHNER / CITIZEN | Regular citizens who wander, socialize, and sleep |
-| **Merchant** | VERKAEUFER / MERCHANT | Shop owners who buy and sell items from their warehouse |
-| **Police** | POLIZEI / POLICE | Law enforcement -- chases criminals, makes arrests |
+| **Resident** | CITIZEN | Regular citizens who wander, socialize, and sleep |
+| **Merchant** | MERCHANT | Shop owners who buy and sell items from their warehouse |
+| **Police** | POLICE | Law enforcement -- chases criminals, makes arrests |
 | **Banker** | BANK / BANKER | Handles banking and credit operations |
-| **Tow Operator** | ABSCHLEPPER | Tows illegally parked or abandoned vehicles |
+| **Tow Operator** | TOW_TRUCK_DRIVER | Tows illegally parked or abandoned vehicles |
 | **Drug Dealer** | DRUG_DEALER | Underground economy NPC |
 
 ### Talking to NPCs
@@ -382,7 +382,7 @@ The police system is inspired by GTA-style wanted levels:
 | 4 | Major crime | 4 officers + backup calls |
 | 5 | Most wanted | Full force deployment |
 
-- Wanted stars **decay by 1 per day** automatically.
+- Wanted stars **decay by 1 per 12 hours of game time** automatically.
 - Getting caught results in **arrest and jail time**.
 - Use `/bail` to pay bail and get released from prison.
 - Use `/jailtime` to check remaining sentence.
@@ -430,7 +430,7 @@ Products have quality levels that affect their value:
 | # | Product | Steps | Key Equipment |
 |---|---|---|---|
 | 1 | **Tobacco** | 6 steps | Pots, Drying Racks, Barrels, Packaging Tables |
-| 2 | **Cannabis** | 8 steps | Pots, Drying Net, Trim Station, Curing Glass, Hash Press |
+| 2 | **Cannabis** | 8 steps | Pots, Drying Rack, Trim Station, Curing Jar, Hash Press |
 | 3 | **Coca / Cocaine** | 5 steps | Pots, Extraction Vats, Refineries, Crack Cooker |
 | 4 | **Poppy / Opium** | 6 steps | Pots, Scoring Machine, Press, Cooking Station, Refinery |
 | 5 | **Methamphetamine** | 4 steps | Chemistry Mixer, Reduction Kettle (explosion risk!), Crystallizer, Vacuum Dryer |
@@ -494,9 +494,9 @@ Vehicles consume fuel as you drive:
 | **SUV** | Offroad Chassis | Off-road terrain |
 | **Sports Car** | Luxus Chassis | Speed and performance |
 
-### Garage and Repair
+### Workshop and Repair
 
-- **Garage blocks** (Werkstatt) allow vehicle storage and repair.
+- The **Vehicle Workshop** (`workshop` block) is used for vehicle repair and part management.
 - Vehicles take damage from collisions and wear.
 - Use **Maintenance Kits** to repair damage.
 - Vehicles have modular parts (engines, tires, chassis, bumpers) that can be upgraded.
@@ -509,7 +509,7 @@ Vehicles consume fuel as you drive:
 | **Tires** | Standard, Sport, Premium, Offroad, All-Terrain, Heavy Duty |
 | **Chassis** | Limousine, Van, Truck, Offroad, Luxus |
 | **Bumpers** | Basic, Chrome, Sport |
-| **Fuel Tanks** | 15L, 30L, 50L |
+| **Fuel Tanks** | 5.5L, 7.5L, 10L |
 
 ---
 
@@ -918,7 +918,7 @@ Warehouses auto-deliver every 3 days (configurable). The state account pays deli
 1. Ensure **CoreLib 1.20.1-1.1.1** is installed in the `mods/` folder.
 2. Use the **Vehicle Spawn Tool** to place vehicles.
 3. Check that the vehicle has fuel (refuel at a Fuel Station or use a Diesel Canister).
-4. Verify the vehicle is not damaged beyond use (repair at a Garage/Werkstatt).
+4. Verify the vehicle is not damaged beyond use (repair at a Vehicle Workshop).
 
 ### System Health Diagnostics
 
@@ -968,7 +968,7 @@ Now that you have the basics, explore these resources to go deeper:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

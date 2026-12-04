@@ -19,8 +19,7 @@
 5. [Network Layer](#network-layer)
 6. [Client Cache](#client-cache)
 7. [Mission Editor (Unified Editor)](#mission-editor-unified-editor)
-   - [Gang-Modus](#gang-modus)
-   - [Spieler-Modus](#spieler-modus)
+   - [Gang-Modus vs. Spieler-Modus](#gang-modus-vs-spieler-modus)
    - [Story-Blöcke](#story-blöcke)
    - [Tracking-Keys Dropdown](#tracking-keys-dropdown)
    - [Workflow](#workflow)
@@ -512,7 +511,7 @@ if (manager != null) {
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

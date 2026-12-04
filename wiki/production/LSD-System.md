@@ -16,7 +16,7 @@ The most scientific production system in ScheduleMC. A 6-step precision lab proc
 
 ## Overview
 
-LSD production is a precision chemistry pipeline. It begins with fermenting Mutterkorn (ergot) into ergot culture, distilling it into Lysergsaeure (lysergic acid), synthesizing LSD Loesung (solution), applying it to blotter paper via a GUI-controlled Mikro Dosierer, and perforating the sheets into individual tabs. The system rewards careful dosage selection -- higher doses mean fewer tabs per batch but dramatically higher per-tab value.
+LSD production is a precision chemistry pipeline. It begins with fermenting Mutterkorn (ergot) into ergot culture, distilling it into Lysergsaeure (lysergic acid), synthesizing LSD Loesung (solution), applying it to blotter paper via a GUI-controlled Micro Doser, and perforating the sheets into individual tabs. The system rewards careful dosage selection -- higher doses mean fewer tabs per batch but dramatically higher per-tab value.
 
 ---
 
@@ -31,7 +31,7 @@ LSD production is a precision chemistry pipeline. It begins with fermenting Mutt
    Ergot-Kultur
        |
        v
-  [2. DISTILLATION]         Destillations Apparat
+  [2. DISTILLATION]         Distillation Apparatus
    GLOWING BLOCK!      -->  4 capacity
    Time: 40 sec             2:1 yield (double!)
        |
@@ -47,7 +47,7 @@ LSD production is a precision chemistry pipeline. It begins with fermenting Mutt
    LSD Loesung (Solution)
        |
        v
-  [4. MICRO-DOSING]         Mikro Dosierer
+  [4. MICRO-DOSING]         Micro Doser
    HAS GUI!            -->  Slider: 0-100
    Time: 10 sec             Maps to 50-300ug
    Select dosage             Charges per bottle vary
@@ -56,7 +56,7 @@ LSD production is a precision chemistry pipeline. It begins with fermenting Mutt
    Dosed LSD Loesung
        |
        v
-  [5. PERFORATION]          Perforations Presse
+  [5. PERFORATION]          Perforation Press
    LSD Loesung         -->  9 tabs per sheet
    + Blotter Paper           Time: 5 sec
        |
@@ -83,7 +83,7 @@ Culture Mutterkorn (ergot) into usable ergot culture.
 
 ---
 
-## Step 2: Distillation (Destillations Apparat)
+## Step 2: Distillation (Distillation Apparatus)
 
 Distill ergot culture into lysergic acid. The distillation apparatus **glows** during operation (light level 6).
 
@@ -111,9 +111,9 @@ Synthesize lysergic acid into LSD solution.
 
 ---
 
-## Step 4: Micro-Dosing (Mikro Dosierer)
+## Step 4: Micro-Dosing (Micro Doser)
 
-Apply LSD solution to blotter paper using a GUI-based dosing system. The Mikro Dosierer has an interactive slider interface.
+Apply LSD solution to blotter paper using a GUI-based dosing system. The Micro Doser has an interactive slider interface.
 
 | Property | Value |
 |----------|-------|
@@ -146,7 +146,7 @@ Bicycle Day produces 56% fewer tabs but 167% more revenue.
 
 ---
 
-## Step 5: Perforation (Perforations Presse)
+## Step 5: Perforation (Perforation Press)
 
 Cut dosed blotter paper into individual tabs.
 
@@ -184,10 +184,10 @@ The finished LSD Blotter tabs are ready for sale. Each tab carries its dosage le
 |------|-------------|-------------|
 | Mutterkorn | Ergot fungus starting material | Purchase / loot |
 | Ergot-Kultur | Fermented ergot culture | Fermentations Tank |
-| Lysergsaeure | Lysergic acid (distilled) | Destillations Apparat (2:1 yield) |
-| LSD Loesung | LSD solution with charges | Mikro Dosierer (GUI dosing) |
+| Lysergsaeure | Lysergic acid (distilled) | Distillation Apparatus (2:1 yield) |
+| LSD Loesung | LSD solution with charges | Micro Doser (GUI dosing) |
 | Blotter Paper | Blank paper for tab production | Purchase / crafting |
-| LSD Blotter Tabs | Final product (9 per sheet) | Perforations Presse |
+| LSD Blotter Tabs | Final product (9 per sheet) | Perforation Press |
 
 ---
 
@@ -196,9 +196,9 @@ The finished LSD Blotter tabs are ready for sale. Each tab carries its dosage le
 | Block | Description | Function |
 |-------|-------------|----------|
 | Fermentations Tank | Ergot fermentation vessel | Converts 8 Mutterkorn to 8 Ergot-Kultur (60 sec) |
-| Destillations Apparat | Distillation apparatus (**glowing**, light level 6) | Converts 4 Ergot-Kultur to 8 Lysergsaeure (40 sec, 2:1 yield) |
-| Mikro Dosierer | Micro-dosing station (**has GUI with slider**) | Applies dosage to LSD solution (10 sec); slider selects 50-300ug |
-| Perforations Presse | Perforation press | Cuts blotter sheets into 9 tabs each (5 sec) |
+| Distillation Apparatus | Distillation apparatus (**glowing**, light level 6) | Converts 4 Ergot-Kultur to 8 Lysergsaeure (40 sec, 2:1 yield) |
+| Micro Doser | Micro-dosing station (**has GUI with slider**) | Applies dosage to LSD solution (10 sec); slider selects 50-300ug |
+| Perforation Press | Perforation press | Cuts blotter sheets into 9 tabs each (5 sec) |
 
 ---
 
@@ -222,7 +222,7 @@ The key optimization decision is dosage: Schwach maximizes tab count, Bicycle Da
 1. **Bicycle Day is the most profitable dosage** on a per-batch basis. If you can sell all 64 tabs, it generates 167% more revenue than Schwach dosage from the same input.
 2. **The distillation apparatus glows.** At light level 6, it can serve as ambient lighting for your lab, but it also makes your operation visible. Build underground if secrecy matters.
 3. **The 2:1 distillation yield is the system's biggest efficiency lever.** 4 ergot cultures become 8 lysergic acid units. Plan your pipeline around this doubling.
-4. **The Mikro Dosierer GUI lets you fine-tune dosage.** The slider maps 0-100 to 50-300ug. Experiment with the slider to find the exact dosage level you want.
+4. **The Micro Doser GUI lets you fine-tune dosage.** The slider maps 0-100 to 50-300ug. Experiment with the slider to find the exact dosage level you want.
 5. **Blotter design is purely cosmetic** but can influence player preference in a market context. Fahrrad (Bicycle) is thematic for Bicycle Day tabs.
 6. **Start with Schwach dosage** to maximize tab output while learning the pipeline. Switch to higher dosages once you have reliable demand.
 7. **Perforating is fast (5 seconds per sheet).** The bottleneck is fermentation (60 seconds). Run multiple fermentation tanks to keep the pipeline flowing.
@@ -238,7 +238,7 @@ The key optimization decision is dosage: Schwach maximizes tab count, Bicycle Da
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

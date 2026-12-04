@@ -366,9 +366,9 @@ The Lock System integrates directly with the [Police and Crime System](Police-Cr
 | `position` | BlockPos | Block coordinate of the door |
 | `dimension` | String | Dimension key |
 | `code` | String | 4-digit code (null for non-code locks) |
-| `codeRotatedAt` | long | Last rotation timestamp (DUAL locks) |
+| `lastCodeRotation` | long | Last rotation timestamp (DUAL locks) |
 | `authorizedPlayers` | List\<UUID\> | Players allowed to create keys |
-| `createdAt` | long | Epoch timestamp of placement |
+| `placedTime` | long | Epoch timestamp of placement |
 
 ---
 
@@ -453,7 +453,7 @@ If a player leaves the server permanently, their locks remain active. To clean u
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

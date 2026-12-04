@@ -235,8 +235,9 @@ Die **Produzenten-Level-App** zeigt:
 | `level` | Aktuelles Level (0–30) |
 | `totalXP` | Gesamt-XP aller Zeiten |
 | `unlockedItems` | Set freigeschalteter Item-IDs |
-| `legalSales` | Anzahl legaler Verkauefe |
-| `illegalSales` | Anzahl illegaler Verkauefe |
+| `totalItemsSold` | Anzahl verkaufter Items insgesamt |
+| `totalLegalSold` | Anzahl legal verkaufter Items |
+| `totalIllegalSold` | Anzahl illegal verkaufter Items |
 | `totalRevenue` | Kumulativer Gesamtumsatz in EUR |
 
 ---
@@ -295,7 +296,7 @@ Die **Produzenten-Level-App** zeigt:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

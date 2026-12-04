@@ -294,10 +294,7 @@ All collected taxes are deposited into the State Account (government treasury). 
 
 **A:** Creating a plot involves three steps:
 
-1. **Get the selection tool:**
-   ```
-   /plot wand
-   ```
+1. **Get the selection tool:** take the Plot Selection Tool from the ScheduleMC creative tab.
 
 2. **Select the area:**
    - Left-click the ground at one corner of your desired plot to set Position 1.
@@ -382,15 +379,9 @@ Tenants gain build permissions within the apartment boundaries. If rent expires,
 
 ### Q: What happens when I abandon a plot?
 
-**A:** When you abandon a plot using `/plot abandon`, the following occurs:
+**A:** Abandoning is done in the Plot Info Block GUI (there is no `/plot abandon` command). The plot returns to server ownership as a free plot, its name, description and trusted players are cleared, and the original price is split 50/50 between you and the state (within 7 days of purchase a 40% speculation tax is deducted from your half).
 
-- The plot is removed from the system.
-- All protections on the area are lifted.
-- You receive a **50% refund** of the original creation cost.
-- Any apartments within the plot are also removed.
-- Tenants lose access immediately.
-
-This is permanent and cannot be undone. Consider transferring the plot to another player with `/plot transfer <player>` instead if you want to preserve the plot.
+This cannot be undone. To hand a plot to someone else, sell it to them via the GUI (an admin can also use `/plot setowner <player>`).
 
 ---
 
@@ -402,7 +393,6 @@ This is permanent and cannot be undone. Consider transferring the plot to anothe
 
 ```
 /npc <name> info                    View NPC details
-/npc <name> name <newName>          Rename an NPC
 /npc <name> speed <value>           Set movement speed
 /npc <name> schedule workstart 0700 Set work schedule start
 /npc <name> schedule workend 1800   Set work schedule end
@@ -464,15 +454,12 @@ NPCs navigate between their assigned home, work, and leisure locations (up to 10
 **A:** Setting up an NPC shop involves linking a merchant NPC to a shop plot and optionally a warehouse:
 
 1. **Create a shop plot:**
+   Take the Plot Selection Tool from the ScheduleMC creative tab, select the area, then:
    ```
-   /plot wand
    /plot create shop "General Store"
    ```
 
-2. **Assign the NPC to the shop:**
-   ```
-   /npc Hans setshop generalstore
-   ```
+2. **Assign the NPC to the shop:** use the NPC tools from the ScheduleMC creative tab / the NPC GUI (there is no `/npc ... setshop` command).
 
 3. **Give the NPC inventory:**
    ```
@@ -507,9 +494,9 @@ Players interact with merchant NPCs by right-clicking to open a trade GUI. Price
 |---|------|---------|-------|-------------|
 | 1 | Tobacco | 4 (Virginia, Burley, Oriental, Havana) | 6 | Most complex, full quality chain |
 | 2 | Cannabis | 4 (Indica, Sativa, Hybrid, Autoflower) | 8 | Multiple end products (buds, hash, oil) |
-| 3 | Coca/Cocaine | 2 (Bolivianisch, Kolumbianisch) | 5 | Crack cooking, glowing refineries |
-| 4 | Poppy/Opium | 3 (Afghanisch, Tuerkisch, Indisch) | 6 | Opium to morphine to heroin chain |
-| 5 | Methamphetamine | - | 4 | Explosion risk at Reduktionskessel |
+| 3 | Coca/Cocaine | 2 (Bolivian, Colombian) | 5 | Crack cooking, glowing refineries |
+| 4 | Poppy/Opium | 3 (Afghan, Turkish, Indian) | 6 | Opium to morphine to heroin chain |
+| 5 | Methamphetamine | - | 4 | Explosion risk at Reduction Kettle |
 | 6 | LSD | - | 6 | Precision laboratory synthesis |
 | 7 | MDMA/Ecstasy | - | 4 | Timing minigame at pill press |
 | 8 | Psilocybin Mushrooms | 3 (Cubensis, Azurescens, Mexicana) | 4 | Easiest for beginners |
@@ -578,10 +565,10 @@ Higher quality products sell for significantly more at NPC shops and on the dyna
 
 ### Q: Can meth really explode?
 
-**A:** Yes. The **Reduktionskessel** (reduction kettle) used in methamphetamine production has an actual explosion mechanic. If the process is interrupted or mishandled (such as breaking the block mid-process), the Reduktionskessel can detonate, causing a block-destroying explosion in the surrounding area.
+**A:** Yes. The **Reduction Kettle** (reduction kettle) used in methamphetamine production has an actual explosion mechanic. If the process is interrupted or mishandled (such as breaking the block mid-process), the Reduction Kettle can detonate, causing a block-destroying explosion in the surrounding area.
 
 **Safety tips:**
-- Do not break the Reduktionskessel while it is processing
+- Do not break the Reduction Kettle while it is processing
 - Ensure a stable power supply to avoid interruptions
 - Build your meth lab in a reinforced area away from valuable builds
 - Keep fire extinguishers and backup supplies nearby
@@ -614,7 +601,7 @@ Packaging tables come in 4 sizes: Small, Medium, Large, and XL (the larger table
 
 1. **Use a pre-built vehicle spawn item:** ScheduleMC includes spawn items for each of the 5 vehicle chassis types. Use the Vehicle Spawn Tool (left-click a surface) to place a vehicle.
 
-2. **Assemble from parts:** Collect individual vehicle components (chassis, engine, tires, fenders, fuel tank) and combine them at a Garage block.
+2. **Assemble from parts:** Collect individual vehicle components (chassis, engine, tires, fenders, fuel tank) and combine them at a Vehicle Workshop block.
 
 Vehicles can also be obtained through admin commands or NPC shops if the server is configured accordingly.
 
@@ -629,7 +616,7 @@ Vehicles can also be obtained through admin commands or NPC shops if the server 
 3. Select the fuel type (diesel or gasoline) from the interface.
 4. Pay from your wallet/bank account for the fuel.
 
-You can also carry fuel using **Diesel Cans** (empty or full variants). Fuel tanks come in 3 sizes: 15L, 30L, and 50L, which determine how far you can drive between refueling stops.
+You can also carry fuel using **Diesel Cans** (empty or full variants). Fuel tanks come in 3 sizes: 5.5L, 7.5L, and 10L, which determine how far you can drive between refueling stops.
 
 ---
 
@@ -664,13 +651,13 @@ You can also carry fuel using **Diesel Cans** (empty or full variants). Fuel tan
 
 **Fenders:** Basic, Chrome, Sport
 
-**Fuel Tanks:** 15L, 30L, 50L
+**Fuel Tanks:** 5.5L, 7.5L, 10L
 
 **Modules:** Cargo module, Fluid module, License Plate Holder
 
 **Other parts:** Battery, Key, Maintenance Kit (10 uses for repairs)
 
-Parts are swapped and installed at the **Garage block**. Vehicle health depletes over time and with damage; use a Maintenance Kit or Garage block to repair.
+Parts are swapped and installed at the **Vehicle Workshop block**. Vehicle health depletes over time and with damage; use a Maintenance Kit or Vehicle Workshop block to repair.
 
 ---
 
@@ -695,7 +682,7 @@ Parts are swapped and installed at the **Garage block**. Vehicle health depletes
 - Trespassing on government plots
 - Attacking a player who has their smartphone open (+1 star penalty for the attacker)
 
-**Wanted level decay:** Stars automatically decay at a rate of 1 star per in-game day.
+**Wanted level decay:** Stars automatically decay at a rate of 1 star per half in-game day (12 h).
 
 ---
 
@@ -704,11 +691,11 @@ Parts are swapped and installed at the **Garage block**. Vehicle health depletes
 **A:** To escape a police pursuit, you need to break line of sight and stay hidden:
 
 - **Distance requirement:** Get at least **40 blocks** away from pursuing police NPCs.
-- **Time requirement:** Stay hidden for at least **30 seconds** without being detected.
+- **Time requirement:** Stay hidden for **15 seconds per wanted star** (15-75 s) without being detected.
 - **Use buildings:** Enter buildings and close doors. Police NPCs will attempt to block doors during chases, but indoor spaces offer concealment.
 - **Use your vehicle:** Driving away quickly can help create distance.
 
-If police NPCs lose sight of you and the timer expires, the pursuit ends. Your wanted stars will remain and decay naturally (1 per day) unless you pay bail.
+If police NPCs lose sight of you and the timer expires, the pursuit ends and all your wanted stars are removed.
 
 ---
 
@@ -1035,6 +1022,6 @@ Custom apps appear alongside the built-in 11 apps in the smartphone GUI. You han
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

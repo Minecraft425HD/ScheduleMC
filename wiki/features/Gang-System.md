@@ -268,7 +268,6 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 | `/gang admin setlevel <gang-name> <level>` | Gang-Level setzen |
 | `/gang admin addxp <gang-name> <xp>` | XP zur Gang hinzufuegen |
 | `/gang admin info <gang-name>` | Gang-Details anzeigen |
-| `/gang admin setfee <betrag>` | Woechentliche Gebuehr festlegen |
 
 ## Datenspeicherung
 
@@ -307,8 +306,8 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 
 ### Gang kann nicht gegruendet werden
 
-1. **Level pruefen** — Mindest-Produzentenlevel 15 erforderlich. Pruefe mit `/level` oder Smartphone-App.
-2. **Kosten pruefen** — 25.000 EUR auf dem Bankkonto benoetigt. Pruefe mit `/money balance`.
+1. **Level pruefen** — Mindest-Produzentenlevel 15 erforderlich. Pruefe in der Smartphone-App.
+2. **Kosten pruefen** — 25.000 EUR auf dem Bankkonto benoetigt. Pruefe dein Guthaben in der Smartphone-Bank-App.
 3. **Bereits in einer Gang** — Verlasse die aktuelle Gang zuerst mit `/gang leave`.
 4. **Name bereits vergeben** — Gang-Namen sind nicht case-sensitiv und muessen eindeutig sein.
 
@@ -334,7 +333,7 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

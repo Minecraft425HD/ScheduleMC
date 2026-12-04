@@ -20,14 +20,14 @@ Format: `[version] - date — Summary of changes`
 ## [3.7.2-beta] - 2026-04-17
 
 ### Added
-- **Cannabis Processing Blocks — Slot-based GUI** — All 4 processing blocks (Trimm Station, Curing Jar, Hash Presse, Öl Extraktor) now display item slots directly in their GUI:
-  - **Trimm Station:** Input slot (DriedBud), TrimmedBud output slot, Trim output slot — items are stored in the machine, not taken from player inventory
+- **Cannabis Processing Blocks — Slot-based GUI** — All 4 processing blocks (Trimming Station, Curing Jar, Hash Press, Öl Extraktor) now display item slots directly in their GUI:
+  - **Trimming Station:** Input slot (DriedBud), TrimmedBud output slot, Trim output slot — items are stored in the machine, not taken from player inventory
   - **Curing Jar:** Input slot (TrimmedBud), Output slot (live quality preview of resulting CuredBud)
-  - **Hash Presse:** Input slot (Trim display), Output slot (Hash when pressing complete)
+  - **Hash Press:** Input slot (Trim display), Output slot (Hash when pressing complete)
   - **Öl Extraktor:** Input slot (material), Solvent slot, Output slot (oil)
 - **Cannabis Block Interactions:**
-  - **Trimm Station:** Right-click with DriedBud = load input slot; Shift+Right-click = collect output (or return input); Right-click empty hand = open GUI
-  - **Hash Presse:** Shift+Right-click with empty hand = collect hash (was: plain right-click); Right-click with Trim = fill (unchanged)
+  - **Trimming Station:** Right-click with DriedBud = load input slot; Shift+Right-click = collect output (or return input); Right-click empty hand = open GUI
+  - **Hash Press:** Shift+Right-click with empty hand = collect hash (was: plain right-click); Right-click with Trim = fill (unchanged)
   - **Öl Extraktor:** Shift+Right-click with empty hand = collect oil (was: plain right-click); Right-click with material/solvent = fill (unchanged)
   - **Curing Jar:** Interaction unchanged — Right-click with TrimmedBud fills; Shift+Right-click extracts CuredBud
 
@@ -158,7 +158,7 @@ Format: `[version] - date — Summary of changes`
 - `IVehicleAPI` module
 
 ### Changed
-- NPC AI expanded with `NPCDrivingGoal` for vehicle operation
+- NPC AI expanded with `driving goal (`DrivingComponent`)` for vehicle operation
 - `IMessagingAPI` expanded with `broadcastMessage`, `sendSystemMessage`, `getConversation`, `blockPlayer`, `unblockPlayer` *(v3.2.0)*
 - `IAchievementAPI` expanded with `getCompletionPercentage`, `getTotalRewardsEarned`, `getUnlockedAchievements`, `resetPlayerAchievements`, `getTopAchievers` *(v3.2.0)*
 - `IMarketAPI` expanded with `getTopPricedItems`, `getTopDemandItems`, `hasMarketData`, `getTrackedItemCount`, `resetAllMarketData` *(v3.2.0)*
@@ -238,8 +238,8 @@ Format: `[version] - date — Summary of changes`
 - **Production Systems (8 illegal chains)**:
   - Tobacco — Virginia, Burley, Oriental, Havana (6 steps, quality system)
   - Cannabis — Indica, Sativa, Hybrid, Autoflower (8 steps with hash/oil)
-  - Coca — Bolivianisch, Kolumbianisch (5 steps, chemical extraction)
-  - Poppy — Afghanisch, Türkisch, Indisch (6 steps, heroin refinery)
+  - Coca — Bolivian, Colombian (5 steps, chemical extraction)
+  - Poppy — Afghan, Türkisch, Indian (6 steps, heroin refinery)
   - Meth — (4 steps, explosion risk)
   - LSD — (6 steps, laboratory process)
   - MDMA — (4 steps, timing minigame)
@@ -320,6 +320,6 @@ Current stage: **beta** — All systems are feature-complete and tested, but bal
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

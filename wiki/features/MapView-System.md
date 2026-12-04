@@ -449,7 +449,7 @@ This is disabled by default as it requires the Gang System to be active.
 
 ### Troubleshooting Rendering
 
-Use `/health mapview` to check the health status of the MapView system components.
+Check the client log for MapView errors; MapView has no `/health` subcommand.
 
 ---
 
@@ -489,7 +489,7 @@ Use `/health mapview` to check the health status of the MapView system component
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

@@ -98,9 +98,9 @@ Each production chain has its own dedicated documentation page with step-by-step
 | Page | Product | Strains/Variants | Steps | Key Mechanic |
 |---|---|---|---|---|
 | [Tobacco System](production/Tobacco-System.md) | Tobacco | Virginia, Burley, Oriental, Havana | 6 | Most complex chain: planting, growing, drying, fermentation, packaging, selling. 4 pot types, 3 grow light tiers, quality system (Poor to Legendary) |
-| [Cannabis System](production/Cannabis-System.md) | Cannabis | Indica, Sativa, Hybrid, Autoflower | 8 | Full chain including drying net, trim station, curing jars, hash press, and oil extractor. Produces buds, hash, and oil |
-| [Coca System](production/Coca-System.md) | Cocaine and Crack | Bolivianisch, Kolumbianisch | 5 | Chemical extraction using diesel, 3 vat sizes, 3 refinery sizes with glowing effect, and crack cooking with baking soda |
-| [Poppy System](production/Poppy-System.md) | Opium and Heroin | Afghanisch, Turkisch, Indisch | 6 | Scoring machine, opium press, cooking station for morphine, heroin refinery |
+| [Cannabis System](production/Cannabis-System.md) | Cannabis | Indica, Sativa, Hybrid, Autoflower | 8 | Full chain including drying rack, trim station, curing jars, hash press, and oil extractor. Produces buds, hash, and oil |
+| [Coca System](production/Coca-System.md) | Cocaine and Crack | Bolivian, Colombian | 5 | Chemical extraction using diesel, 3 vat sizes, 3 refinery sizes with glowing effect, and crack cooking with baking soda |
+| [Poppy System](production/Poppy-System.md) | Opium and Heroin | Afghan, Turkisch, Indian | 6 | Scoring machine, opium press, cooking station for morphine, heroin refinery |
 | [Meth System](production/Meth-System.md) | Crystal Meth | -- | 4 | Dangerous production with explosion risk at the reduction stage. Uses ephedrine, pseudoephedrine, red phosphorus, and iodine |
 | [LSD System](production/LSD-System.md) | LSD Blotter | -- | 6 | Scientific laboratory process: fermentation, distillation (glowing apparatus), chemical synthesis, micro-dosing with GUI, perforation press |
 | [MDMA System](production/MDMA-System.md) | Ecstasy Pills | -- | 4 | Arcade-style production with a timing minigame at the pill press stage. Glowing reaction vessel, heated drying oven |
@@ -430,7 +430,7 @@ Licensed under the GNU General Public License v3
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

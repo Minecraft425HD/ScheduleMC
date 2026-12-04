@@ -36,7 +36,7 @@ The Towing System allows players to have damaged or stranded vehicles transporte
 
 ### Key Features
 
-- **3 Membership Tiers** - Bronze (50% coverage), Silver (75% coverage), Gold (100% free)
+- **3 Membership Tiers** - Bronze (33% coverage), Silver (66% coverage), Gold (100% free)
 - **Distance-Based Pricing** - Base fee plus per-block distance component
 - **NPC Invoice System** - Dedicated Towing NPC handles invoice display and payment
 - **Smartphone Integration** - Two built-in service contacts (ADAC and City Towing)
@@ -48,7 +48,7 @@ The Towing System allows players to have damaged or stranded vehicles transporte
 
 | Metric | Value |
 |--------|-------|
-| Default base towing fee | 200 EUR |
+| Default base towing fee | 100 EUR |
 | Default distance fee per block | 0.50 EUR |
 | Max transactions per yard (history) | 1,000 |
 | Max parking spots (server total) | 50,000 |
@@ -98,16 +98,16 @@ TowingManager.requestTow(playerUUID, vehicleUUID, yardId)
 
 Membership determines what percentage of the towing bill the service covers.
 
-| Tier | Coverage | Monthly Fee | Description |
+| Tier | Coverage | Fee (default) | Description |
 |------|----------|-------------|-------------|
 | **NONE** | 0% | Free | Full price, no subscription |
-| **BRONZE** | 50% | 500 EUR/month | Half the bill covered |
-| **SILVER** | 75% | 1,000 EUR/month | Three-quarters covered |
-| **GOLD** | 100% | 2,000 EUR/month | Completely free towing |
+| **BRONZE** | 33% | 50 EUR per billing interval | One third of the bill covered |
+| **SILVER** | 66% | 150 EUR per billing interval | Two thirds covered |
+| **GOLD** | 100% | 300 EUR per billing interval | Completely free towing |
 
 ### Payment Mechanics
 
-- **Billing interval:** 30 Minecraft days (configurable via `membershipPaymentIntervalDays`)
+- **Billing interval:** 7 days by default (configurable via `towing.membership.payment_interval_days`, range 1-30)
 - **Collection:** Automatic deduction from player's bank account
 - **Insufficient funds:** Membership is automatically cancelled if the fee cannot be collected
 - **Subscription management:** Players manage membership through the Towing App on the smartphone
@@ -123,12 +123,12 @@ Player Cost = Total Cost × (1 - Coverage Percentage)
 
 | Membership | Total Cost | Coverage | Player Pays |
 |-----------|-----------|----------|-------------|
-| NONE | 225 EUR | 0% | 225.00 EUR |
-| BRONZE | 225 EUR | 50% | 112.50 EUR |
-| SILVER | 225 EUR | 75% | 56.25 EUR |
-| GOLD | 225 EUR | 100% | 0.00 EUR |
+| NONE | 125 EUR | 0% | 125.00 EUR |
+| BRONZE | 125 EUR | 33% | 83.75 EUR |
+| SILVER | 125 EUR | 66% | 42.50 EUR |
+| GOLD | 125 EUR | 100% | 0.00 EUR |
 
-*Example assumes: Base 200 EUR + 50 blocks × 0.50 EUR = 225 EUR total*
+*Example assumes: Base 100 EUR + 50 blocks × 0.50 EUR = 125 EUR total*
 
 ---
 
@@ -173,8 +173,8 @@ Each towing yard should have a dedicated Towing NPC (spawned by the server admin
    - Vehicle name and type
    - Towing date and distance
    - Total amount due (after membership discount)
-   - Transaction type: `WERKSTATT_FEE`
-3. **Click "Bezahlen" (Pay)** - Deducts the amount from your bank account
+   - Transaction type: `WORKSHOP_FEE`
+3. **Click "Pay Invoice"** - Deducts the amount from your bank account
 4. **Vehicle is released** - `isOnTowingYard` flag is cleared; you can drive away
 
 ### Invoice Screen Components
@@ -271,21 +271,21 @@ Player pays invoice (e.g., 225 EUR)
 
 | Parameter | Default Value |
 |-----------|---------------|
-| Base towing fee | 200 EUR |
+| Base towing fee | 100 EUR |
 | Distance fee per block | 0.50 EUR/block |
 
 ### Cost Example
 
 Vehicle is 100 blocks from the towing yard:
 ```
-Base Fee:           200.00 EUR
+Base Fee:           100.00 EUR
 Distance Fee:       100 blocks × 0.50 EUR = 50.00 EUR
-Total Cost:         250.00 EUR
+Total Cost:         150.00 EUR
 
-NONE membership:    250.00 EUR × 100% = 250.00 EUR
-BRONZE membership:  250.00 EUR × 50%  = 125.00 EUR
-SILVER membership:  250.00 EUR × 25%  = 62.50 EUR
-GOLD membership:    250.00 EUR × 0%   = 0.00 EUR (free)
+NONE membership:    150.00 EUR × 100% = 150.00 EUR
+BRONZE membership:  150.00 EUR × 67%  = 100.50 EUR
+SILVER membership:  150.00 EUR × 34%  = 51.00 EUR
+GOLD membership:    150.00 EUR × 0%   = 0.00 EUR (free)
 ```
 
 ### Repair Benefit
@@ -296,26 +296,21 @@ As a bonus for using the towing service, the vehicle receives a **10% reduction 
 
 ## Configuration
 
-All towing configuration lives in the `[vehicle_towing]` section of `config/schedulemc-server.toml` (via `ServerConfig`):
+Towing options are defined in `ServerConfig` and written to `config/schedulemc-common.toml` (keys below, defaults shown):
 
 ```toml
-[vehicle_towing]
-# Membership coverage percentages (0 = no coverage, 100 = fully covered)
-membershipBronzeCoveragePercent = 50
-membershipSilverCoveragePercent = 75
-membershipGoldCoveragePercent = 100
+# keys use dotted names: towing.<key>
+towing.base_fee = 100.0
+towing.distance_fee_per_block = 0.5
+towing.damage_reduction_percent = 10      # 0-100
 
-# Monthly membership fees (in EUR)
-membershipBronzeFee = 500.0
-membershipSilverFee = 1000.0
-membershipGoldFee = 2000.0
-
-# Billing cycle in Minecraft days
-membershipPaymentIntervalDays = 30
-
-# Towing fees
-towingBaseFee = 200.0
-towingDistanceFeePerBlock = 0.5
+towing.membership.payment_interval_days = 7   # 1-30
+towing.membership.bronze.fee = 50.0
+towing.membership.bronze.coverage_percent = 33
+towing.membership.silver.fee = 150.0
+towing.membership.silver.coverage_percent = 66
+towing.membership.gold.fee = 300.0
+towing.membership.gold.coverage_percent = 100
 ```
 
 ---
@@ -360,12 +355,12 @@ towingDistanceFeePerBlock = 0.5
 1. **Place multiple yards** - Having 2–3 towing yards at different locations gives players reasonable towing distances and reduces max fees.
 2. **Parking spot clearance** - Ensure parking spots have enough space for the largest vehicles (Trucks, Vans). Use 2-block vertical clearance.
 3. **NPC placement** - Place the Towing NPC near the entrance of the yard, clearly visible. Label the NPC with a readable name like "Abschleppservice".
-4. **Membership pricing** - The default fees (500/1000/2000 EUR/month) are calibrated for a server economy with 1000 EUR starting balance. Adjust if your economy has different scale.
+4. **Membership pricing** - The default fees (50/150/300 EUR per billing interval) are calibrated for a server economy with 1000 EUR starting balance. Adjust if your economy has different scale.
 5. **Revenue transparency** - Share revenue stats with towing yard owners (players who own TOWING_YARD plots) to maintain engagement with the system.
 
 ### For Players
 
-1. **Invest in membership** - If you use the towing service regularly (broken vehicles, garage storage), Gold membership at 2,000 EUR/month pays for itself with just 2-3 tows.
+1. **Invest in membership** - If you use the towing service regularly (broken or abandoned vehicles), Gold membership at 300 EUR per billing interval pays for itself after only a few tows.
 2. **Pay invoices promptly** - Unpaid invoices may prevent future towing requests. Visit the NPC at the yard to clear your balance.
 3. **Check available spots** - The towing app shows which yards have free spots before you commit to a yard.
 
@@ -383,13 +378,13 @@ towingDistanceFeePerBlock = 0.5
 ### Membership not charging
 
 1. **Insufficient balance** - If the monthly fee cannot be collected, membership is cancelled. Check your balance and re-subscribe via the Towing App.
-2. **Billing interval** - Billing happens every 30 Minecraft days (configurable). If billing seems late, check `membershipPaymentIntervalDays`.
+2. **Billing interval** - Billing happens every 7 days by default (configurable). If billing seems late, check `towing.membership.payment_interval_days`.
 
 ### Invoice not appearing at NPC
 
-1. **Wrong NPC** - Ensure you're interacting with the Towing NPC (type `TOWING`), not a general Merchant NPC.
-2. **Invoice cleared** - If another player or admin cleared the invoice, it won't show. Check with `/towing listinvoices <player>`.
-3. **NPC yard link** - The NPC must be linked to a specific yard with `/npc <name> yard <yardId>`.
+1. **Wrong NPC** - Ensure you're interacting with the Towing NPC (type `TOW_TRUCK_DRIVER`), not a general Merchant NPC.
+2. **Invoice cleared** - If another player or admin cleared the invoice, it won't show. Check the towing app / invoice screen.
+3. **NPC yard link** - The NPC must be linked to a towing yard plot (`/plot create towing_yard`).
 
 ### Revenue not distributing
 
@@ -400,7 +395,7 @@ towingDistanceFeePerBlock = 0.5
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

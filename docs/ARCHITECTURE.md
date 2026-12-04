@@ -383,15 +383,15 @@ new ProductionConfig.Builder("tobacco_virginia", "Virginia Tobacco")
 
 ### 2.7 Individual Production Modules (14 modules, 607 files total)
 
-Each production module follows the same internal structure pattern:
+Production modules follow a similar internal structure (exact file names vary per module):
 
 ```
 <module>/
-  items/<Module>Items.java     -- DeferredRegister<Item>
-  blocks/<Module>Blocks.java   -- DeferredRegister<Block>
+  items/<Module>Items.java     -- DeferredRegister<Item> (e.g. TobaccoItems)
+  blocks/<Module>Blocks.java   -- DeferredRegister<Block> (e.g. TobaccoBlocks)
   blockentity/<Module>BlockEntities.java  -- DeferredRegister<BlockEntityType>
   menu/<Module>MenuTypes.java  -- DeferredRegister<MenuType>
-  network/<Module>Networking.java  -- Network packet registration
+  network/                     -- Packets / network handler
   screen/                      -- Client GUI screens
   ...                          -- Module-specific items, blocks, recipes
 ```
@@ -556,7 +556,7 @@ mapview/
 
 ### Storage Location
 
-All persistent data is stored as JSON files in `config/schedulemc/` using Google Gson for serialization/deserialization.
+All persistent data is stored as JSON files in the `config/` directory (e.g. `plotmod_*.json`, `schedulemc_*.json`; a few under `config/schedulemc/`) using Google Gson for serialization/deserialization.
 
 ### AbstractPersistenceManager<T>
 
@@ -622,8 +622,8 @@ save()
 Replaces the old "save everything at once" approach. Instead of causing 100-500ms freezes every 5 minutes, it distributes saves across time.
 
 **Configuration:**
-- Save interval: 20 ticks (1 second)
-- Batch size: 5 components per tick
+- Save interval: 1200 ticks (60 seconds)
+- Batch size: 10 components per pass
 - Background thread via `ThreadPoolManager.getScheduledPool()`
 
 **ISaveable interface:**
@@ -665,7 +665,7 @@ incrementalSaveTick() {
 Centralized backup system used by all persistence managers.
 
 - **Rotation:** Maximum 5 timestamped backups per file
-- **Naming:** `<filename>.backup_yyyy-MM-dd_HH-mm-ss`
+- **Naming:** `<filename>.backup_yyyy-MM-dd_HH-mm-ss.gz` (gzip-compressed)
 - **Cleanup:** Automatically removes oldest backups beyond limit
 - **Recovery:** `restoreFromBackup()` finds the most recent backup by modification date
 
@@ -1396,6 +1396,6 @@ This example traces a typical operation through the architecture:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

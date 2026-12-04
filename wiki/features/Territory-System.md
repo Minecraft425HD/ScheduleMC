@@ -293,11 +293,11 @@ See [Gang System](Gang-System.md) for full perk details.
 |-------|------|-------------|
 | `chunkX` | int | Chunk X coordinate |
 | `chunkZ` | int | Chunk Z coordinate |
-| `dimension` | String | Dimension key (e.g., `minecraft:overworld`) |
-| `gangUUID` | UUID | Owning gang's UUID |
+| `ownerUUID` | UUID | Owner (gang UUID or player UUID, may be null) |
 | `name` | String | Territory name |
 | `type` | TerritoryType | Color/type enum value |
 | `createdAt` | long | Epoch milliseconds timestamp |
+| `lastModified` | long | Epoch milliseconds of the last change |
 
 ### Auto-save
 
@@ -391,7 +391,7 @@ Territory changes are saved immediately on claim/release/modify and also during 
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

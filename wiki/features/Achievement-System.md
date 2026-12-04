@@ -498,7 +498,7 @@ Data saved per player:
 | `unlockedAchievements` | Set of unlocked achievement IDs |
 | `progress` | Map of achievement ID → current progress value |
 | `unlockTimestamps` | Map of achievement ID → unlock time (epoch ms) |
-| `totalRewardsEarned` | Cumulative EUR earned from achievements |
+| `totalPointsEarned` | Cumulative achievement points |
 
 ### Save/Load
 
@@ -536,13 +536,13 @@ Data saved per player:
 ### Rewards not received
 
 1. **Verify bank account exists** - If the player joined but the economy system failed to initialize their account, rewards cannot be deposited.
-2. **Check transaction history** - The reward deposit creates a `ACHIEVEMENT_REWARD` transaction type entry.
+2. **Check transaction history** - The reward deposit creates a transaction entry of type `OTHER`.
 
 ### Data lost after restart
 
 1. **Check file integrity** - Open `config/plotmod_achievements.json` to verify it is valid JSON.
 2. **Check permissions** - The server must have write access to the `config/` directory.
-3. **Backup system** - The `BackupManager` creates periodic backups in `config/backups/`. Restore from backup if needed.
+3. **Backup system** - The `BackupManager` creates periodic backups in `config/` (next to the data file, as `<file>.backup_<timestamp>.gz`). Restore from backup if needed.
 
 ### Client not showing updated achievements
 
@@ -553,7 +553,7 @@ Data saved per player:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

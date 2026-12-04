@@ -4,11 +4,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-main_files=$(rg --files src/main/java | wc -l | tr -d ' ')
-test_files=$(rg --files src/test/java | wc -l | tr -d ' ')
-loc_total=$(wc -l $(rg --files src/main/java src/test/java | tr '\n' ' ') | tail -n 1 | awk '{print $1}')
+main_files=$(find src/main/java -name "*.java" | wc -l | tr -d ' ')
+test_files=$(find src/test/java -name "*.java" | wc -l | tr -d ' ')
+loc_total=$(find src/main/java src/test/java -name "*.java" -print0 | xargs -0 cat | wc -l | tr -d " ")
 
-largest_file_line=$(python - <<'PY'
+largest_file_line=$(python3 - <<'PY'
 import glob
 best=(0,'')
 for f in glob.glob('src/main/java/**/*.java', recursive=True):

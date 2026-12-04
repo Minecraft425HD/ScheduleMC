@@ -676,15 +676,11 @@ home/work positions and types.
 
 ```java
 public enum NPCType {
-    BEWOHNER,       // Citizen (German)
-    VERKAEUFER,     // Merchant (German)
-    POLIZEI,        // Police (German)
-    BANK,           // Banker (German)
-    ABSCHLEPPER,    // Tow truck driver (German)
-    // English aliases for API compatibility
     CITIZEN,
     MERCHANT,
     POLICE,
+    BANK,
+    TOW_TRUCK_DRIVER,
     BANKER,
     DRUG_DEALER
 }
@@ -1285,33 +1281,32 @@ int count = production.getProductionCount();
 
 ##### `startProduction(BlockPos position, String productionId)` -> `boolean`
 
-**[Stub]** Starts a production process at a block position. Requires a
-`ProcessingBlockEntity` at the position.
+Checks whether a production process can run at a block position. Requires a
+`UnifiedProcessingBlockEntity` at the position whose config ID matches `productionId`
+(processing starts automatically once inputs are inserted); returns `false` otherwise.
 
 | Parameter      | Type       | Description                     |
 |---------------|------------|---------------------------------|
 | `position`     | `BlockPos` | Position of the processing block |
 | `productionId` | `String`   | Production to start             |
 
-**Returns:** `true` if production started. Currently returns `false` (stub).
+**Returns:** `true` if a processing block entity with a matching production config exists at the position.
 
 **Throws:** `IllegalArgumentException` if any parameter is `null`.
 
-> **Note:** This method is a stub in the current implementation. It will be
-> fully implemented in a future version when `BlockEntity` access is integrated
-> into the API layer.
+> **Note:** Processing starts automatically when inputs are inserted; this method only checks that the position holds a matching processor.
 
 ---
 
 ##### `stopProduction(BlockPos position)` -> `boolean`
 
-**[Stub]** Stops an active production at a block position.
+Acknowledges a stop request at a block position (production runs to completion; there is no explicit stop).
 
 | Parameter  | Type       | Description                       |
 |-----------|------------|-----------------------------------|
 | `position` | `BlockPos` | Position of the processing block  |
 
-**Returns:** `true` if stopped. Currently returns `false` (stub).
+**Returns:** `true` if a processing block entity exists at the position, otherwise `false`.
 
 **Throws:** `IllegalArgumentException` if `position` is `null`.
 
@@ -1319,14 +1314,14 @@ int count = production.getProductionCount();
 
 ##### `getProductionProgress(BlockPos position)` -> `double`
 
-**[Stub]** Returns the progress of an active production.
+Returns the progress of an active production.
 
 | Parameter  | Type       | Description                       |
 |-----------|------------|-----------------------------------|
 | `position` | `BlockPos` | Position of the processing block  |
 
 **Returns:** Progress as a percentage (0.0 to 100.0), or `-1.0` if no production
-is active. Currently returns `-1.0` (stub).
+is present at the position. Returns the average progress across active input slots.
 
 **Throws:** `IllegalArgumentException` if `position` is `null`.
 
@@ -1346,22 +1341,22 @@ Manages vehicles -- spawning, ownership, fuel, and removal.
 
 ##### `spawnVehicle(ServerLevel level, BlockPos position, String vehicleType)` -> `@Nullable EntityGenericVehicle`
 
-**[Stub]** Spawns a vehicle at the given position.
+Spawns a vehicle at the given position, assembled from default parts of the requested type.
 
 | Parameter     | Type          | Description                                 |
 |--------------|---------------|---------------------------------------------|
 | `level`       | `ServerLevel` | The server level                            |
 | `position`    | `BlockPos`    | Spawn position                              |
-| `vehicleType` | `String`      | Vehicle type identifier (e.g., `"car_sports"`) |
+| `vehicleType` | `String`      | Vehicle type identifier (`"limousine"`, `"van"`, `"truck"`, `"suv"`, `"sports_car"`) |
 
 **Returns:** The spawned `EntityGenericVehicle`, or `null` on failure.
-Currently returns `null` (stub -- requires VehicleRegistry integration).
+Returns `null` if `vehicleType` is unknown.
 
 **Throws:** `IllegalArgumentException` if any parameter is `null`.
 
 ```java
 IVehicleAPI vehicles = api.getVehicleAPI();
-EntityGenericVehicle car = vehicles.spawnVehicle(level, spawnPos, "car_sports");
+EntityGenericVehicle car = vehicles.spawnVehicle(level, spawnPos, "sports_car");
 if (car != null) {
     vehicles.setVehicleOwner(car, playerUUID);
 }
@@ -1510,10 +1505,7 @@ vehicles.removeVehicle(vehicle);
 
 Manages warehouse inventory, item slots, capacities, and seller assignments.
 
-> **Note:** All methods in this API are currently stubs. The underlying
-> `WarehouseManager` uses plot IDs rather than `BlockPos` for lookups, so
-> full integration is pending. Methods will validate inputs and return safe
-> default values.
+> **Note:** Methods resolve the `WarehouseBlockEntity` at the given position (via the loaded level) and operate on it; they return `false` / `0` / an empty list if no warehouse exists there.
 
 #### Methods
 
@@ -1527,7 +1519,7 @@ Checks whether a warehouse exists at the given position.
 |-----------|------------|-----------------------|
 | `position` | `BlockPos` | The block position    |
 
-**Returns:** `true` if a warehouse exists. Currently returns `false` (stub).
+**Returns:** `true` if a warehouse exists. Returns `false` if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if `position` is `null`.
 
@@ -1550,7 +1542,7 @@ Adds items to a warehouse's inventory.
 | `item`     | `Item`     | The item type to add           |
 | `amount`   | `int`      | Quantity to add (must be >= 1) |
 
-**Returns:** `true` if items were added. Currently returns `false` (stub).
+**Returns:** `true` if items were added. Returns `false` if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if parameters are `null` or `amount` < 1.
 
@@ -1570,7 +1562,7 @@ Removes items from a warehouse's inventory.
 | `item`     | `Item`     | The item type to remove           |
 | `amount`   | `int`      | Quantity to remove (must be >= 1) |
 
-**Returns:** `true` if items were removed. Currently returns `false` (stub).
+**Returns:** `true` if items were removed. Returns `false` if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if parameters are `null` or `amount` < 1.
 
@@ -1589,7 +1581,7 @@ Returns the current stock of an item in the warehouse.
 | `position` | `BlockPos` | Warehouse position    |
 | `item`     | `Item`     | The item to query     |
 
-**Returns:** Current quantity. Currently returns `0` (stub).
+**Returns:** Current quantity. Returns `0` if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if parameters are `null`.
 
@@ -1608,7 +1600,7 @@ Returns the maximum capacity for an item in the warehouse.
 | `position` | `BlockPos` | Warehouse position    |
 | `item`     | `Item`     | The item to query     |
 
-**Returns:** Maximum capacity. Currently returns `0` (stub).
+**Returns:** Maximum capacity. Returns `0` if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if parameters are `null`.
 
@@ -1626,7 +1618,7 @@ Returns all inventory slots of a warehouse.
 |-----------|------------|-----------------------|
 | `position` | `BlockPos` | Warehouse position    |
 
-**Returns:** List of `WarehouseSlot` objects. Currently returns an empty list (stub).
+**Returns:** List of `WarehouseSlot` objects. Returns an empty list if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if `position` is `null`.
 
@@ -1682,7 +1674,7 @@ Checks whether a player is a registered seller at a warehouse.
 | `position`   | `BlockPos` | Warehouse position    |
 | `sellerUUID` | `UUID`     | Player's UUID         |
 
-**Returns:** `true` if the player is a seller. Currently returns `false` (stub).
+**Returns:** `true` if the player is a seller. Returns `false` if no warehouse exists at the position.
 
 **Throws:** `IllegalArgumentException` if parameters are `null`.
 
@@ -2663,23 +2655,9 @@ public class DrugBustHandler {
 | Minecraft Forge  | 47.4.0+              |
 | ScheduleMC       | 3.0.0+               |
 
-### Stub Methods
+### Stub Methods (none)
 
-The following methods are implemented as stubs in the current version. They
-perform full input validation but return default values. They will be fully
-implemented in future releases.
-
-| API            | Method                | Stub Behavior                  |
-|---------------|------------------------|--------------------------------|
-| IProductionAPI | `startProduction()`    | Returns `false`                |
-| IProductionAPI | `stopProduction()`     | Returns `false`                |
-| IProductionAPI | `getProductionProgress()` | Returns `-1.0`              |
-| IVehicleAPI    | `spawnVehicle()`       | Returns `null`                 |
-| IWarehouseAPI  | All methods            | Return defaults (`false`, `0`, empty lists) |
-| IMarketAPI     | `getDemandLevel()`     | Returns `0`                    |
-| IMarketAPI     | `getSupplyLevel()`     | Returns `0`                    |
-| IMarketAPI     | `getAllPrices()`       | Returns empty map              |
-| IMarketAPI     | `setBasePrice()`       | No-op                          |
+As of the current version none of the production, vehicle or market API methods are stubs; they delegate to the real managers / block entities (see the `api/impl` classes).
 
 ### Package Structure
 
@@ -2731,7 +2709,7 @@ de.rolandsw.schedulemc.api
 | `PlotType`                     | `de.rolandsw.schedulemc.region`                  | Enum: RESIDENTIAL, COMMERCIAL, SHOP, PUBLIC, GOVERNMENT, PRISON, TOWING_YARD |
 | `CustomNPCEntity`              | `de.rolandsw.schedulemc.npc.entity`              | NPC entity class                   |
 | `NPCData`                      | `de.rolandsw.schedulemc.npc.data`                | NPC configuration data             |
-| `NPCType`                      | `de.rolandsw.schedulemc.npc.data`                | Enum: BEWOHNER, VERKAEUFER, POLIZEI, BANK, ABSCHLEPPER, CITIZEN, MERCHANT, POLICE, BANKER, DRUG_DEALER |
+| `NPCType`                      | `de.rolandsw.schedulemc.npc.data`                | Enum: CITIZEN, MERCHANT, POLICE, BANK, TOW_TRUCK_DRIVER, BANKER, DRUG_DEALER |
 | `ProductionConfig`             | `de.rolandsw.schedulemc.production.config`       | Production definition (Builder)    |
 | `ProductionConfig.ProductionCategory` | `de.rolandsw.schedulemc.production.config` | Enum: PLANT, MUSHROOM, CHEMICAL, EXTRACT, PROCESSED |
 | `EntityGenericVehicle`         | `de.rolandsw.schedulemc.vehicle.entity.vehicle.base` | Base vehicle entity          |
@@ -2750,6 +2728,6 @@ de.rolandsw.schedulemc.api
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

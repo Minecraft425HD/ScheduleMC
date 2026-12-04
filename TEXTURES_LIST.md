@@ -787,7 +787,7 @@ Diese Platzhalter wurden erstellt, um jede im Code definierte Textur-Variante ab
 - `src/main/resources/assets/schedulemc/textures/entity/heavyduty_wheel.png`
 
 **GUI Texturen (1):**
-- `src/main/resources/assets/schedulemc/textures/gui/gui_garage.png`
+- `src/main/resources/assets/schedulemc/textures/gui/gui_workshop.png`
 
 **Parts Texturen (2):**
 - `src/main/resources/assets/schedulemc/textures/parts/fender_chrome.png`

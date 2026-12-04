@@ -22,7 +22,7 @@ Build, customize, and drive your own vehicles
 6. [Customization](#customization)
 7. [Driving Mechanics](#driving-mechanics)
 8. [Vehicle Systems](#vehicle-systems)
-9. [Garage System](#garage-system)
+9. [Workshop System](#workshop-system)
 10. [Best Practices](#best-practices)
 11. [Troubleshooting](#troubleshooting)
 
@@ -157,7 +157,7 @@ Vehicles are defined by their chassis part. Each chassis provides different char
 
 **Required Parts (5 minimum):**
 1. ✅ **1 Engine** (Normal, Performance, or Industrial)
-2. ✅ **1 Tank** (15L, 30L, or 50L fuel capacity)
+2. ✅ **1 Tank** (5.5L, 7.5L, or 10L fuel capacity)
 3. ✅ **1 Chassis** (Limousine, Van, Truck, Luxury, Offroad)
 4. ✅ **1 Tire Set** (Standard, Premium, Sport, etc.)
 5. ✅ **1 Fender** (Basic, Chrome, Sport bumper)
@@ -244,16 +244,18 @@ Offroad → Offroad or Allterrain
 
 | Size | Capacity | Weight | Best For |
 |------|----------|--------|----------|
-| **Small (15L)** | ~500 mB | Light | Short trips |
-| **Medium (30L)** | ~1,500 mB | Medium | Standard use |
-| **Large (50L)** | ~5,000 mB | Heavy | Long distance |
+| **Small (5.5L)** | 5,500 mB | Light | Short trips |
+| **Medium (7.5L)** | 7,500 mB | Medium | Standard use |
+| **Large (10L)** | 10,000 mB | Heavy | Long distance |
+
+(Defaults from `vehicle.parts.*_tank.max_fuel`; part IDs `tank_15l/30l/50l` are legacy names.)
 
 **Formula:**
 ```
 1 Liter (L) = 1,000 millibuckets (mB)
-15L = 15,000 mB
-30L = 30,000 mB
-50L = 50,000 mB
+5.5L = 5,500 mB
+7.5L = 7,500 mB
+10L = 10,000 mB
 ```
 
 ---
@@ -500,7 +502,7 @@ Engine: Still running
 **Recovery:**
 ```
 Option 1: Repair Kit (destroy vehicle, get parts back)
-Option 2: Garage repair (restore to working condition)
+Option 2: Workshop repair (restore to working condition)
 ```
 
 ---
@@ -518,20 +520,20 @@ Option 2: Garage repair (restore to working condition)
 4. **Yellow**
 
 **Changing Color:**
-- Via garage system
+- Via workshop system
 - Or item/command (if implemented)
 
 ---
 
 ### Part Swapping
 
-**Method:** Garage system
+**Method:** Workshop system
 
 **Process:**
 ```
-1. Drive vehicle to garage
-2. Vehicle locked in garage
-3. Open garage GUI
+1. Drive vehicle to workshop
+2. Vehicle locked in workshop
+3. Open workshop GUI
 4. Remove/add parts from 15 slots
 5. Validate configuration
 6. Apply changes
@@ -541,7 +543,7 @@ Option 2: Garage repair (restore to working condition)
 **Requirements:**
 - Must have required parts (engine, tank, chassis, tires, fender)
 - Parts must be compatible
-- Garage must have space
+- A vehicle must be within range of the workshop block
 
 ---
 
@@ -721,7 +723,7 @@ Current Temp gradually moves toward optimal temp
 - Low battery = lower pitch
 
 **Charging:**
-- Via garage
+- Via workshop
 - Or battery items
 
 ---
@@ -777,25 +779,24 @@ Monsters within 15 blocks:
 
 ---
 
-## Garage System
+## Workshop System
 
-### Garage Functions
+### Workshop Functions
 
 **Features:**
 1. **Part Swapping** - Change vehicle parts
 2. **Repairs** - Fix damage
-3. **Storage** - Safe vehicle parking
-4. **Customization** - Paint, modules
+3. **Detection** - Tracks a vehicle within ~1.5 blocks and locks it while the GUI is in use
 
 ---
 
 ### Vehicle Locking
 
-**When in Garage:**
+**When in Workshop:**
 ```
 Vehicle locked = true
 Movement = disabled (Delta movement = 0)
-Position = fixed to garage
+Position = fixed to workshop
 
 Player cannot:
 ✗ Drive vehicle
@@ -803,17 +804,16 @@ Player cannot:
 ✗ Damage vehicle
 
 Player can:
-✓ Access garage GUI
+✓ Access workshop GUI
 ✓ Swap parts
 ✓ Repair
-✓ Customize
 ```
 
 ---
 
 ### Part Swapping Process
 
-**In Garage GUI:**
+**In Workshop GUI:**
 ```
 1. View 15 part slots
 2. Remove unwanted parts
@@ -890,7 +890,7 @@ Every 7 days:
 - Refuel if < 20% tank
 
 Every 30 days:
-- Full garage inspection
+- Full workshop inspection
 - Replace worn parts
 - Deep clean (roleplay)
 ```
@@ -933,7 +933,7 @@ Recommended: 1 fuel station per 250 blocks² in populated areas
 
 ---
 
-#### 2. Garage Setup
+#### 2. Workshop Setup
 
 **Placement Tips:**
 ```
@@ -941,7 +941,7 @@ Recommended: 1 fuel station per 250 blocks² in populated areas
 ✓ Near player bases
 ✓ Protected areas
 ✓ Covered/indoor spaces
-✓ Multiple garages for large servers
+✓ Multiple workshops for large servers
 ```
 
 ---
@@ -959,9 +959,9 @@ Diesel: 8-15€
 Bio-Diesel: 12-25€
 
 Example costs:
-Small tank (15L): 150-300€
-Medium tank (30L): 300-600€
-Large tank (50L): 500-1,000€
+Small tank (5.5L): 150-300€
+Medium tank (7.5L): 300-600€
+Large tank (10L): 500-1,000€
 ```
 
 ---
@@ -990,10 +990,10 @@ Large tank (50L): 500-1,000€
 
 3. Check battery:
    - Must have > 0 battery
-   - Charge in garage
+   - Charge in workshop
 
 4. Check parts:
-   - Garage GUI → Part inventory
+   - Workshop GUI → Part inventory
    - Ensure engine present
 ```
 
@@ -1015,7 +1015,7 @@ Large tank (50L): 500-1,000€
 
 2. Repair damage:
    High damage affects performance
-   Repair in garage or with kit
+   Repair in workshop or with kit
 
 3. Match tires to chassis:
    Truck → Heavy Duty
@@ -1069,7 +1069,7 @@ Large tank (50L): 500-1,000€
 If in water:
 1. Exit vehicle immediately
 2. Push vehicle out of water
-3. Repair damage in garage
+3. Repair damage in workshop
 ```
 
 ---
@@ -1163,7 +1163,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

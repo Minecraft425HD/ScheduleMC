@@ -5,7 +5,7 @@
 **Complete Command Reference for ScheduleMC v3.9.0-beta**
 
 All registered commands organized by system, with syntax, permissions, and examples.
-**Source sync:** 161 `### /command` headings in this page; 25 root `dispatcher.register` commands. Largest groups: /health 41, /plot 24, /npc 21, /gang 14.
+**Source sync:** 163 `### /command` headings in this page; 22 root commands (25 `dispatcher.register` calls). Largest groups: /health 41, /plot 26, /npc 21, /gang 14.
 
 
 [Back to Wiki Home](Home.md)
@@ -17,7 +17,7 @@ All registered commands organized by system, with syntax, permissions, and examp
 ## Table of Contents
 
 1. [Command Syntax Legend](#command-syntax-legend)
-2. [Plot and Property Commands](#1-plot-and-property-commands) (24 commands)
+2. [Plot and Property Commands](#1-plot-and-property-commands) (26 commands)
 3. [Plot Features via Settings App UI](#2-plot-features-via-settings-app-ui) (17 former commands)
 4. [Economy and Money Commands](#3-economy-and-money-commands) (4 commands)
 5. [NPC Commands](#4-npc-commands) (21 documented headings)
@@ -100,6 +100,22 @@ All registered commands organized by system, with syntax, permissions, and examp
 **Example:**
 ```
 /plot create commercial Office_Tower_A 120000
+```
+
+---
+
+### `/plot create industrial <name> <price>`
+
+| | |
+|---|---|
+| **Permission** | Admin (OP 2) |
+| **Description** | Create a new industrial plot. Industrial plots are purchasable and rentable, intended for production facilities. |
+| **Arguments** | `<name>` -- Plot name. `<price>` -- Purchase price in euros (minimum 0.01). |
+| **Related System** | Plot System |
+
+**Example:**
+```
+/plot create industrial Factory_Hall_1 80000
 ```
 
 ---
@@ -226,12 +242,28 @@ All registered commands organized by system, with syntax, permissions, and examp
 |---|---|
 | **Permission** | Admin (OP 2) |
 | **Description** | Change the type of the plot at your current position. |
-| **Arguments** | `<type>` -- One of: `RESIDENTIAL`, `COMMERCIAL`, `SHOP`, `PUBLIC`, `GOVERNMENT`, `PRISON`, `TOWING_YARD` (case-insensitive). |
+| **Arguments** | `<type>` -- One of: `RESIDENTIAL`, `COMMERCIAL`, `INDUSTRIAL`, `SHOP`, `PUBLIC`, `GOVERNMENT`, `PRISON`, `TOWING_YARD` (case-insensitive). |
 | **Related System** | Plot System |
 
 **Example:**
 ```
 /plot settype COMMERCIAL
+```
+
+---
+
+### `/plot setpurchasable <true|false>`
+
+| | |
+|---|---|
+| **Permission** | Admin (OP 2) |
+| **Description** | Mark the plot at your current position as purchasable (`true`) or not purchasable (`false`). |
+| **Arguments** | `<purchasable>` -- `true` or `false`. |
+| **Related System** | Plot System |
+
+**Example:**
+```
+/plot setpurchasable false
 ```
 
 ---
@@ -567,7 +599,7 @@ As of ScheduleMC 3.0, the following plot management features have been moved fro
 **Base command:** `/npc`
 **Description:** Complete NPC lifecycle management including behavior, schedules, inventory, wallet, and warehouse integration. All NPC commands are admin-only.
 
-> **Note:** All `/npc` commands require the NPC name as the first argument. Tab-completion is available and suggests registered NPC names from the NPCNameRegistry. NPC types include: `BEWOHNER` (Resident), `VERKAEUFER` (Merchant), `POLIZEI` (Police), `BANK` (Banker), `ABSCHLEPPER` (Tow Truck), and English aliases `CITIZEN`, `MERCHANT`, `POLICE`, `BANKER`, `DRUG_DEALER`.
+> **Note:** All `/npc` commands require the NPC name as the first argument. Tab-completion is available and suggests registered NPC names from the NPCNameRegistry. NPC types include: `CITIZEN` (Resident), `MERCHANT` (Merchant), `POLICE` (Police), `BANK` (Banker), `TOW_TRUCK_DRIVER` (Tow Truck), and English aliases `CITIZEN`, `MERCHANT`, `POLICE`, `BANKER`, `DRUG_DEALER`.
 
 ---
 
@@ -631,7 +663,7 @@ As of ScheduleMC 3.0, the following plot management features have been moved fro
 | | |
 |---|---|
 | **Permission** | Admin (OP 2) |
-| **Description** | Set when the NPC begins work. The NPC travels to its assigned work location at this time. For Residents (BEWOHNER), this is the wake-up time. Time is converted to Minecraft ticks internally (0 ticks = 6:00 AM). |
+| **Description** | Set when the NPC begins work. The NPC travels to its assigned work location at this time. For Residents (CITIZEN), this is the wake-up time. Time is converted to Minecraft ticks internally (0 ticks = 6:00 AM). |
 | **Arguments** | `<name>` -- NPC name. `<time>` -- Time in HHMM format (e.g., `0800` for 8:00 AM). |
 | **Related System** | NPC System |
 
@@ -2602,7 +2634,7 @@ As of ScheduleMC 3.0, the following plot management features have been moved fro
 
 | Category | Commands |
 |----------|----------|
-| Plot Admin | `/plot create`, `setowner`, `remove`, `settype`, `reindex`, `debug`, `warehouse set/clear/info` |
+| Plot Admin | `/plot create`, `setowner`, `remove`, `settype`, `setpurchasable`, `reindex`, `debug`, `warehouse set/clear/info` |
 | Economy Admin | `/money set`, `give`, `take`, `history` |
 | NPC (all) | `/npc <name> info`, `movement`, `speed`, `schedule`, `leisure`, `inventory`, `wallet`, `warehouse` |
 | Warehouse (all) | `/warehouse info`, `add`, `remove`, `clear`, `setshop`, `deliver`, `reset` |
@@ -2613,7 +2645,7 @@ As of ScheduleMC 3.0, the following plot management features have been moved fro
 | Gang Admin | `/gang admin setlevel`, `addxp`, `info`, `/gang task editor` |
 | Lock Admin | `/lock admin remove` |
 | Territory Admin | `/map edit` |
-| Health (all 40) | `/health`, `economy`, `plot`, `wallet`, `loan`, `creditloan`, `creditscore`, `savings`, `tax`, `overdraft`, `recurring`, `shopaccount`, `interest`, `crime`, `bounty`, `npc`, `prison`, `witness`, `dialogue`, `quest`, `companion`, `faction`, `npcinteraction`, `relationship`, `worldevent`, `dynamicprice`, `gang`, `territory`, `achievement`, `daily`, `message`, `gangmission`, `scenario`, `lock`, `market`, `warehouse`, `towing`, `antiexploit`, `threadpool`, `backups`, `log` |
+| Health (all 41) | `/health`, `economy`, `plot`, `wallet`, `loan`, `creditloan`, `creditscore`, `savings`, `tax`, `overdraft`, `recurring`, `shopaccount`, `interest`, `crime`, `bounty`, `npc`, `prison`, `witness`, `dialogue`, `quest`, `companion`, `faction`, `npcinteraction`, `relationship`, `worldevent`, `dynamicprice`, `gang`, `territory`, `achievement`, `daily`, `message`, `gangmission`, `scenario`, `lock`, `market`, `warehouse`, `towing`, `antiexploit`, `threadpool`, `backups`, `log` |
 | Player Levels | `/admin setlevel`, `addxp`, `getlevel` |
 | Admin Tools | `/admintools remover`, `help` |
 | Secret Doors | `/secretdoor size`, `toggle`, `info` |
@@ -2766,7 +2798,7 @@ As of ScheduleMC 3.0, the following plot management features have been moved fro
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 
