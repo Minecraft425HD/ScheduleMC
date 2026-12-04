@@ -19,7 +19,7 @@
 3. [Achievement Categories](#achievement-categories)
 4. [Difficulty Tiers and Rewards](#difficulty-tiers-and-rewards)
 5. [Complete Achievement List](#complete-achievement-list)
-   - [Economy Achievements](#economy-achievements-11)
+   - [Economy Achievements](#economy-achievements-20)
    - [Crime Achievements](#crime-achievements-6)
    - [Production Achievements](#production-achievements-5)
    - [Social Achievements](#social-achievements-4)
