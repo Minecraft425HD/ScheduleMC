@@ -15,7 +15,7 @@ The Weapon System adds a complete combat overhaul to ScheduleMC, including firea
 | Attachments | Scope, Silencer, Laser | 3 |
 | Fire-mode upgrades | Single Precision, Burst Fire, Auto Fire | 3 |
 | Legacy ammo | ammo_pistol, ammo_rifle, ammo_shotgun, ammo_sniper, ammo_smg, ammo_heavy | 6 |
-| **Total registered items** | | **29** |
+| **Total registered items** | | **28** |
 
 ---
 

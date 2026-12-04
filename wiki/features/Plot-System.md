@@ -40,12 +40,12 @@ The Plot Management System is the foundation of ScheduleMC's property and land o
 ### Key Features
 
 - **8 Plot Types** -- Residential, Commercial, Industrial, Shop, Public, Government, Prison, Towing Yard
-- **Visual Selection Tool** -- Plot Wand (Golden Axe) for intuitive boundary selection
+- **Visual Selection Tool** -- Plot Selection Tool (`plot_selection_tool`) for intuitive boundary selection
 - **Apartment System** -- Multi-tenant rental units with deposits and rent
 - **Trust Management** -- Granular permission control for block and inventory access
 - **Rating System** -- Community-driven 5-star quality assessment with leaderboards
 - **Rental Mechanics** -- Daily rental with security deposits and grace periods
-- **50% Refund** -- On plot abandonment (based on creation cost)
+- **Abandon Refund** -- Original price split 50/50 with the state (40% speculation tax on the player's half within 7 days)
 - **Plot Info Block** -- Physical block that displays plot information
 - **Spatial Indexing** -- Chunk-based spatial index with LRU cache for O(1) performance
 - **Multi-block Protection** -- Comprehensive block, container, entity, and interaction protection
@@ -70,6 +70,8 @@ PlotManager (Singleton)
 
 ### Performance Specifications
 
+> The timings in this section are design estimates; they are not measured by any test in the repository.
+
 | Operation | Time Complexity | Average Time |
 |-----------|----------------|--------------|
 | Plot Lookup (cached) | O(1) | < 0.1ms |
@@ -78,7 +80,7 @@ PlotManager (Singleton)
 | Remove Plot | O(1) | 0.4ms |
 | Overlap Check | O(k) within chunk | 0.6ms |
 | Protection Check | O(1) | < 1ms |
-| Auto-save | -- | Every 5 minutes |
+| Auto-save | -- | `IncrementalSaveManager` (dirty flag, 60 s pass) |
 
 ### Stress Test Results
 
@@ -96,25 +98,18 @@ ScheduleMC supports 8 distinct plot types, each with specific purposes and permi
 
 ### Comparison Table
 
-| Type | Color | Ownership | Tradeable | Apartments | Protection |
-|------|-------|-----------|-----------|------------|------------|
-| **RESIDENTIAL** | Green | Player | Yes | Yes | Full |
-| **COMMERCIAL** | Blue | Player | Yes | Yes | Full |
-| **SHOP** | Yellow | Admin/Player | Yes | No | Full |
-| **PUBLIC** | Gray | Server | No | No | None (open) |
-| **GOVERNMENT** | Red | Server | No | No | Admin-only |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
+| Type | Purchasable / rentable | Notes |
+|------|-----------------------|-------|
+| **RESIDENTIAL** | Yes / Yes | Player housing |
+| **COMMERCIAL** | Yes / Yes | Offices and business premises |
+| **INDUSTRIAL** | Yes / Yes | Factories (`industrial_floor` block) |
+| **SHOP** | No / No | State-owned shop plots (NPC shops, warehouse link) |
+| **PUBLIC** | No / No | Open public areas |
+| **GOVERNMENT** | No / No | Admin-controlled buildings |
+| **PRISON** | No / No | Prison plot (cells are sub-areas) |
+| **TOWING_YARD** | Yes / Yes | Towing yard |
+
+(`PlotType.canBePurchased()` / `canBeRented()`.)
 
 ### 1. Residential Plots
 
