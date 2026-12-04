@@ -1337,18 +1337,13 @@ cd ScheduleMC
 
 ### Project Structure
 
-> Package overview of **1,569 main Java files**, **41 test files** and **1,860 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+> Package overview of **1,569 main Java files**, **41 test files** and **1,855 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
 
 ```
 ScheduleMC/
 ├── .github/workflows/
 │   ├── ci.yml
 │   └── restore-full-docs.yml
-├── config/
-│   ├── plotmod_economy.json
-│   ├── plotmod_economy.json.backup_2026-06-11_07-31-53.gz
-│   ├── plotmod_economy.json.backup_2026-06-11_07-36-37.gz
-│   └── plotmod_economy.json.backup_2026-06-11_07-40-08.gz
 ├── docs/
 │   ├── API_REFERENCE.md
 │   ├── ARCHITECTURE.md
@@ -1374,6 +1369,7 @@ ScheduleMC/
 │   └── gradle-wrapper.properties
 ├── scripts/
 │   ├── check-german-strings.sh
+│   ├── generate_project_tree.py
 │   ├── generate_repo_metrics.sh
 │   ├── local_quality_pipeline.sh
 │   ├── quality_baseline.env
@@ -1394,7 +1390,7 @@ ScheduleMC/
 │   │   │   ├── chocolate  (69 files)
 │   │   │   ├── client  (60 files)
 │   │   │   ├── coca  (36 files)
-│   │   │   ├── coffee  (49 files)
+│   │   │   ├── coffee  (48 files)
 │   │   │   ├── commands  (5 files)
 │   │   │   ├── config  (7 files)
 │   │   │   ├── data  (1 file)
@@ -1437,12 +1433,11 @@ ScheduleMC/
 │   │   │   ├── weapon  (45 files)
 │   │   │   └── wine  (63 files)
 │   │   └── resources/
-│   │       ├── assets  (1848 files)
+│   │       ├── assets  (1844 files)
 │   │       ├── data  (7 files)
 │   │       ├── log4j2.xml  (1 file)
 │   │       ├── META-INF  (1 file)
 │   │       ├── pack.mcmeta  (1 file)
-│   │       ├── schedulemc-server.toml  (1 file)
 │   │       └── schedulemc.mixins.json  (1 file)
 │   └── test/
 │       ├── java/de/rolandsw/schedulemc/

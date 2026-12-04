@@ -5,7 +5,7 @@
 > **Gesamtstatistik (Stand Quellcode):**
 > - Java-Quelldateien (main): 1.569
 > - Java-Testdateien: 41
-> - Ressourcen-Dateien (`src/main/resources`): 1.860
+> - Ressourcen-Dateien (`src/main/resources`): 1.855
 > - Verzeichnisse unter `assets/` und `data/` sind zu Dateizahlen zusammengefasst.
 
 ---
@@ -17,11 +17,6 @@ ScheduleMC/
 ├── .github/workflows/
 │   ├── ci.yml
 │   └── restore-full-docs.yml
-├── config/
-│   ├── plotmod_economy.json
-│   ├── plotmod_economy.json.backup_2026-06-11_07-31-53.gz
-│   ├── plotmod_economy.json.backup_2026-06-11_07-36-37.gz
-│   └── plotmod_economy.json.backup_2026-06-11_07-40-08.gz
 ├── docs/
 │   ├── API_REFERENCE.md
 │   ├── ARCHITECTURE.md
@@ -47,6 +42,7 @@ ScheduleMC/
 │   └── gradle-wrapper.properties
 ├── scripts/
 │   ├── check-german-strings.sh
+│   ├── generate_project_tree.py
 │   ├── generate_repo_metrics.sh
 │   ├── local_quality_pipeline.sh
 │   ├── quality_baseline.env
@@ -464,7 +460,6 @@ ScheduleMC/
 │   │   │   │   └── CrackQuality.java
 │   │   │   ├── coffee/
 │   │   │   │   ├── blockentity/
-│   │   │   │   │   ├── AbstractCoffeeDryingTrayBlockEntity.java
 │   │   │   │   │   ├── AbstractCoffeeRoasterBlockEntity.java
 │   │   │   │   │   ├── CoffeeBlockEntities.java
 │   │   │   │   │   ├── CoffeeGrinderBlockEntity.java
@@ -1932,22 +1927,21 @@ ScheduleMC/
 │   │   │   └── ScheduleMC.java
 │   │   └── resources/
 │   │       ├── assets/schedulemc/
-│   │       │   ├── blockstates  (167 files)
+│   │       │   ├── blockstates  (166 files)
 │   │       │   ├── lang  (2 files)
 │   │       │   ├── mapview  (7 files)
-│   │       │   ├── models  (870 files)
+│   │       │   ├── models  (868 files)
 │   │       │   ├── particles  (3 files)
 │   │       │   ├── skins  (2 files)
 │   │       │   ├── sounds  (30 files)
 │   │       │   ├── sounds.json
-│   │       │   └── textures  (766 files)
+│   │       │   └── textures  (765 files)
 │   │       ├── data/
 │   │       │   └── schedulemc  (7 files)
 │   │       ├── META-INF/
 │   │       │   └── mods.toml
 │   │       ├── log4j2.xml
 │   │       ├── pack.mcmeta
-│   │       ├── schedulemc-server.toml
 │   │       └── schedulemc.mixins.json
 │   └── test/
 │       ├── java/de/rolandsw/schedulemc/
