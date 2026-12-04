@@ -859,7 +859,7 @@ An in-game smartphone with 15 applications providing access to most mod features
 | `SmartphoneScreen` | Main smartphone GUI container and app launcher |
 | `SmartphoneKeyHandler` | Keybind registration and toggle handling |
 | `SmartphonePlayerHandler` | Player-specific smartphone state management |
-| `SmartphoneProtectionHandler` | PvP immunity enforcement |
+| `SmartphoneProtectionHandler` | Cancels player attacks on smartphone users |
 | `SmartphoneTracker` | Tracks which players have phones open server-wide |
 | `SmartphoneNetworkHandler` | Client-server data synchronization |
 | Additional screens | `ConfirmDialogScreen`, `InputDialogScreen`, `CombinationLockScreen` |

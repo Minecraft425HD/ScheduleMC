@@ -77,7 +77,7 @@ Options -> Controls -> Key Binds -> ScheduleMC
 |  LEVEL        GANG                |
 |  MISSIONS                         |
 |                                   |
-|  Protected: PvP Immune            |
+|  Protected from player attacks    |
 +-----------------------------------+
 ```
 

@@ -545,9 +545,9 @@ The Smartphone includes **15 apps**:
 
 ### PvP Protection
 
-While your Smartphone is open, you receive **full PvP immunity**:
+While your Smartphone is open, attacks by other players are cancelled:
 
-- You cannot take damage from other players or NPCs.
+- You cannot take damage from other players (NPCs, mobs and the environment are not blocked).
 - Any player who attacks you while your Smartphone is open receives **+1 wanted star**.
 - This prevents unfair kills while you are navigating menus.
 
@@ -555,7 +555,7 @@ Protection is automatically removed when you close the Smartphone.
 
 ### Notifications
 
-Apps can send notifications to your Smartphone. External mods can also register custom apps and send notifications through the Smartphone API.
+Apps can send notifications to your Smartphone (e.g. level-up notifications).
 
 ---
 
