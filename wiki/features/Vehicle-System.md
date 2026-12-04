@@ -101,7 +101,7 @@ Vehicles are defined by their chassis part. Each chassis provides different char
 - **Acceleration:** Slower
 - **Fuel Efficiency:** Lower
 - **Seats:** 1-2 players
-- **Cargo:** Large (54 slots with container module!)
+- **Cargo:** Via container module (item container: 12 slots by default; fluid container: 100,000 mB; `vehicle.parts.item_container.slots`)
 
 **Best For:**
 - Mass transport
@@ -171,54 +171,38 @@ Vehicles are defined by their chassis part. Each chassis provides different char
 
 ### Engine Types
 
-**Three Engine Options:**
+**Three engine options** (values from the server config, defaults shown):
 
-| Engine | Max Speed | Acceleration | Fuel Efficiency | Sound | Best For |
-|--------|-----------|--------------|-----------------|-------|----------|
-| **Normal** | Config | Config | Config | Standard | Balanced use |
-| **Performance** | Config | Config | Config | Sport (high pitch) | Speed |
-| **Industrial** | Config | Config | Config | Truck (deep) | Power |
+| Engine | Max Speed | Acceleration | Max Reverse | Fuel Efficiency | Consumption per 10 km |
+|--------|-----------|--------------|-------------|-----------------|-----------------------|
+| **Normal Motor** | 0.55 | 0.030 | 0.15 | 0.5 | 5.5 |
+| **Performance Motor** | 0.65 | 0.035 | 0.18 | 0.25 | 7.0 |
+| **Performance 2 Motor** | 0.75 | 0.040 | 0.20 | 0.15 | 8.5 |
 
-**Configuration:**
-All values configurable in server config.
+(`vehicle.parts.<engine>.max_speed` / `acceleration` / `max_reverse_speed` / `fuel_efficiency`, `vehicle.fuel.<engine>_consumption_per_10km`.)
 
-**Speed Reference:**
-```
-Transporter 3rd gear: ~27.54 km/h
-Transporter 6th gear: ~35.8 km/h
-Sport 3rd gear: ~36 km/h
-Sport 6th gear: ~46.8 km/h
-```
+**Chassis modifiers** (`vehicle.parts.<chassis>.*`, defaults):
 
-**Engine Stats Example:**
-```
-Normal Motor:
-- Max Speed: 1.0× chassis speed
-- Acceleration: 1.0× chassis accel
-- Fuel Efficiency: 1.0× chassis efficiency
-
-Performance Motor:
-- Max Speed: 1.3× chassis speed
-- Acceleration: 1.4× chassis accel
-- Fuel Efficiency: 0.8× chassis efficiency (uses more fuel)
-
-Performance 2 Motor (Tier 2):
-- Max Speed: 1.5× chassis speed
-- Acceleration: 1.6× chassis accel
-- Fuel Efficiency: 0.7× chassis efficiency (highest performance, most fuel)
-```
+| Chassis | Max Speed | Acceleration | Fuel Efficiency | Inventory slots |
+|---------|-----------|--------------|-----------------|-----------------|
+| Limousine | 0.90 | 1.0 | 0.8 | 4 |
+| Van (Transporter) | 0.85 | 0.95 | 0.7 | 6 |
+| Truck | 0.765 | 0.8 | 0.6 | 0 (container module) |
+| Luxus (Sports) | 1.0 | 1.0 | 0.9 | 3 |
+| Offroad (SUV) | 0.7 | 0.8 | 0.6 | 6 |
 
 ---
 
 ### Tire Types
 
-**Six Tire Options:**
+**Seven Tire Options:**
 
 | Tire Type | Purpose | Properties |
 |-----------|---------|------------|
 | **Standard** | Basic tires | Normal performance |
 | **Premium** | Better quality | Improved handling |
 | **Sport** | Performance | High speed, better grip |
+| **Winter** | Winter tires | Best on snow/ice (tire-season system) |
 | **Allterrain** | All-purpose | Works on all surfaces |
 | **Offroad** | Rough terrain | Best for SUVs |
 | **Heavy Duty** | Trucks | Best for heavy vehicles |
@@ -335,21 +319,7 @@ Offroad → Offroad or Allterrain
 
 ### Fuel Consumption
 
-**Consumption Rate:**
-```
-Fuel Used per Tick = 1 / Efficiency
-
-Efficiency Calculation:
-Total Efficiency = Fuel Config × Engine × Chassis
-
-Example:
-Fuel Efficiency: 100 ticks
-Engine Efficiency: 1.2× (Industrial)
-Chassis Efficiency: 1.0×
-
-Total: 100 × 1.2 × 1.0 = 120 ticks per fuel unit
-Result: 1 mB consumed every 120 ticks (6 seconds)
-```
+Consumption is configured **per 10 km** per engine (`vehicle.fuel.<engine>_consumption_per_10km`: Normal 5.5, Performance 7.0, Performance 2 8.5 - in liters), scaled by the chassis fuel efficiency (see the chassis table). Additional config values: `vehicle.engine_start_fuel_consumption` (5 mB per start) and `vehicle.idle_fuel_consumption_interval` (600 ticks between idle consumption steps).
 
 **Consumption States:**
 - **Accelerating:** Full consumption rate
