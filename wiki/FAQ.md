@@ -749,7 +749,7 @@ The smartphone provides a custom GUI with app icons that you can click to access
 
 ### Q: What apps are available on the smartphone?
 
-**A:** The smartphone includes 11 functional apps:
+**A:** The smartphone includes 15 apps (the table lists the first ten; Achievements, Towing, Level, Gang and Missions follow):
 
 | # | App | Icon Color | Description |
 |---|-----|------------|-------------|
@@ -763,22 +763,21 @@ The smartphone provides a custom GUI with app icons that you can click to access
 | 8 | **SETTINGS** | Gray | Configure smartphone settings |
 | 9 | **BANK** | Dark Green | View balance, transactions, and perform banking operations |
 | 10 | **CRIME STATS** | Dark Red | Check your wanted level and crime history |
-| 11 | **CHAT** | Cyan | Direct messaging with other players |
+| 11-15 | **ACHIEVEMENTS, TOWING, LEVEL, GANG, MISSIONS** | - | See the respective system pages |
 
-The smartphone app framework is extensible. Developers can register custom apps via the `ISmartphoneAPI.registerApp()` method.
+Direct messaging uses a chat screen opened from the Contacts/Messages apps. `ISmartphoneAPI.registerApp()` stores custom app IDs, but custom apps are not yet rendered on the home screen.
 
 ---
 
 ### Q: Am I protected while using the smartphone?
 
-**A:** Yes. ScheduleMC implements a **PvP immunity system** while the smartphone is open:
+**A:** Partly. While your smartphone GUI is open:
 
-- **No damage:** You cannot take damage from any source while your smartphone GUI is open.
-- **NPC protection:** NPCs will not attack you while you are using your smartphone.
-- **Attacker penalty:** Any player who attacks someone with their smartphone open receives **+1 wanted star** as a penalty.
-- **Fair play:** This prevents unfair kills while players are navigating menus.
+- **Player attacks are cancelled:** other players cannot damage you.
+- **Attacker penalty:** Any player who attacks someone with their smartphone open receives **+1 wanted star**.
+- **No other protection:** NPCs, mobs and environmental damage are not blocked.
 
-The protection is managed by the `ISmartphoneAPI` and tracks which players have the smartphone open using a thread-safe concurrent set. Protection is automatically removed when you close the smartphone.
+The protection tracks which players have the smartphone open using a thread-safe concurrent set. Protection is automatically removed when you close the smartphone.
 
 ---
 
@@ -998,7 +997,7 @@ Set<String> allApps = smartphone.getRegisteredApps();
 smartphone.unregisterApp("my_mod_app");
 ```
 
-Custom apps appear alongside the built-in 11 apps in the smartphone GUI. You handle the app's GUI rendering and logic on the client side, using the app ID to coordinate between your mod and the smartphone framework.
+Custom apps appear alongside the built-in apps (custom apps are registered through the API but not yet rendered on the home screen) in the smartphone GUI. You handle the app's GUI rendering and logic on the client side, using the app ID to coordinate between your mod and the smartphone framework.
 
 ---
 

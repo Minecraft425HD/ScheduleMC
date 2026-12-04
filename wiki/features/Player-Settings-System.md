@@ -94,6 +94,8 @@ Simple POJO holding a player's configurable preferences. Serialized to JSON via 
 | `electricityWarningThreshold` | `double` | `100.0` | kWh/day before warning is shown |
 | `waterWarningThreshold` | `double` | `500.0` | L/day before warning is shown |
 
+> **Implementation status (code checked 2026-12-04):** The settings are stored, synced to the client on join (`PlayerJoinHandler`) and can be changed through `PlayerSettingsPacket`, but no game code compares plot consumption against the thresholds or sends utility warnings yet.
+
 **Getters & setters:**
 
 ```java

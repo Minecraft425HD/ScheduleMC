@@ -523,7 +523,7 @@ Press **P** (default keybind, configurable in Controls settings) to open the Sma
 
 ### Apps
 
-The Smartphone includes **11 functional apps**:
+The Smartphone includes **15 apps**:
 
 | # | App | Icon Color | Description |
 |---|---|---|---|
@@ -537,7 +537,11 @@ The Smartphone includes **11 functional apps**:
 | 8 | **Settings** | Gray | Smartphone and player settings |
 | 9 | **Bank** | Dark Green | View balance, transactions, banking operations |
 | 10 | **Crime Stats** | Dark Red | Check your wanted level and crime history |
-| 11 | **Chat** | Cyan | Direct messaging with other players |
+| 11 | **Achievements** | - | Achievements and rewards |
+| 12 | **Towing** | - | Towing service and membership |
+| 13 | **Level** | - | Producer level and unlocks |
+| 14 | **Gang** | - | Gang management |
+| 15 | **Missions** | - | Story missions |
 
 ### PvP Protection
 
@@ -954,7 +958,7 @@ Now that you have the basics, explore these resources to go deeper:
 - [NPC System](features/NPC-System.md) -- AI behavior, schedules, shops, relationships
 - [Police and Crime System](features/Police-Crime-System.md) -- Wanted levels, prison, bail
 - [Vehicle System](features/Vehicle-System.md) -- Driving, fuel, parts, customization
-- [Smartphone System](features/Smartphone-System.md) -- All 11 apps explained
+- [Smartphone System](features/Smartphone-System.md) -- All 15 apps explained
 - [Warehouse System](features/Warehouse-System.md) -- Mass storage and NPC supply chains
 - [FAQ](FAQ.md) -- Frequently asked questions
 

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**11 Functional Apps with PvP Protection**
+**15 Apps with PvP Protection**
 
 Your pocket-sized ScheduleMC companion
 
@@ -19,7 +19,7 @@ Your pocket-sized ScheduleMC companion
 3. [Available Apps](#available-apps)
 4. [PvP Protection](#pvp-protection)
 5. [Network Sync](#network-sync)
-6. [Extensible App Framework](#extensible-app-framework)
+6. [App Registry API](#app-registry-api)
 7. [Developer API](#developer-api)
 8. [Best Practices](#best-practices)
 9. [Troubleshooting](#troubleshooting)
@@ -28,17 +28,17 @@ Your pocket-sized ScheduleMC companion
 
 ## Overview
 
-The Smartphone System provides a professional in-game GUI interface for accessing ScheduleMC features. It includes 11 built-in apps, full PvP protection while in use, network synchronization, and an extensible app framework for custom additions.
+The Smartphone System provides a professional in-game GUI interface for accessing ScheduleMC features. It includes 15 built-in apps, protection from other players' attacks while it is open, and network synchronization.
 
 ### Key Features
 
-- **11 Built-in Apps** - MAP, DEALER, PRODUCTS, ORDER, CONTACTS, MESSAGES, PLOT, SETTINGS, BANK, CRIME STATS, CHAT
+- **15 Built-in Apps** - MAP, DEALER, PRODUCTS, ORDER, CONTACTS, MESSAGES, PLOT, SETTINGS, BANK, CRIME STATS, ACHIEVEMENTS, TOWING, PRODUCER LEVEL, GANG, MISSIONS (plus a CHAT screen opened from the messaging apps)
 - **Default Keybind: P** - Configurable through Minecraft controls
-- **PvP Protection** - Damage immunity while smartphone is open
+- **PvP Protection** - Attacks by other players are cancelled while the smartphone GUI is open
 - **Attacker Penalty** - Anyone who attacks a smartphone user gets +1 wanted star
 - **Professional GUI** - Clean, intuitive interface design
 - **Network Sync** - Real-time data synchronization between client and server
-- **Extensible Framework** - Register custom apps via the API
+- **App registry API** - `ISmartphoneAPI.registerApp` stores app IDs (custom apps are not yet rendered on the home screen)
 
 ---
 
@@ -51,7 +51,7 @@ The Smartphone System provides a professional in-game GUI interface for accessin
 **Action:**
 1. Press `P` anywhere in-game
 2. Smartphone GUI opens immediately
-3. Home screen displays all 11 apps
+3. Home screen displays all 15 apps (scrollable)
 
 **Configuring Keybind:**
 ```
@@ -73,7 +73,9 @@ Options -> Controls -> Key Binds -> ScheduleMC
 |  CONTACTS     MESSAGES            |
 |  PLOT         SETTINGS            |
 |  BANK         CRIME STATS         |
-|  CHAT                             |
+|  ACHIEVEMENTS TOWING              |
+|  LEVEL        GANG                |
+|  MISSIONS                         |
 |                                   |
 |  Protected: PvP Immune            |
 +-----------------------------------+
@@ -264,72 +266,46 @@ Nearest Police: 50m - APPROACHING
 
 ---
 
-### 11. CHAT
+### 11. ACHIEVEMENTS
 
-**Purpose:** Direct messaging and group chat
+Shows achievements, progress and rewards (see [Achievement System](Achievement-System.md)).
 
-**Features:**
-- Private messages between players
-- Group chats
-- Share items and coordinates
-- Chat history
-- Block users
+### 12. TOWING
+
+Towing service app: membership, towing yard selection, invoices (see [Towing System](Towing-System.md)).
+
+### 13. PRODUCER LEVEL
+
+Producer level, XP progress and unlocks (see [Level System](Level-System.md)).
+
+### 14. GANG
+
+Gang information, members, perks and missions (see [Gang System](Gang-System.md)).
+
+### 15. MISSIONS
+
+Story missions with accept / abandon / claim (see [Mission System](Mission-System.md)).
+
+### Chat screen
+
+Direct messaging is handled by `ChatScreen`, opened from the Contacts/Messages apps.
 
 ---
 
 ## PvP Protection
 
-### Protection Mechanics
+While the smartphone GUI is open, the server tracks the player (`SmartphoneTracker`, set through `SmartphoneStatePacket`). In that state:
 
-While the smartphone GUI is open, the player receives **complete damage immunity**:
+- **Attacks by other players are cancelled** (`SmartphoneProtectionHandler`).
+- The **attacker receives +1 wanted star** and the attack is registered as an assault crime with the witness system.
 
-**Protected from:**
-- Player attacks
-- NPC attacks
-- Mob attacks
-- Environmental damage
-- Fall damage
-- Fire and lava
-
-**Restrictions while protected:**
-- You cannot attack other players or entities
-- You cannot deal any damage
-
-### Attacker Penalty
-
-If another player attacks someone who has their smartphone open:
+Damage from NPCs, mobs or the environment is **not** blocked, and there is no cooldown after closing the smartphone.
 
 ```
 Attacker hits smartphone user:
-  -> Attack is blocked (no damage dealt)
+  -> Attack is cancelled (no damage dealt)
   -> Attacker receives +1 wanted star
-  -> Message: "Attacking smartphone users is illegal!"
-  -> Police are now alerted to the attacker
-```
-
-This creates a strong deterrent against griefing players who are using the interface.
-
-### Fair Play Enforcement
-
-The system prevents abuse of smartphone protection:
-
-1. **Cannot attack while open** - Weapons and attack actions are disabled
-2. **3-second cooldown after closing** - Prevents rapid open/close combat exploits
-3. **Movement allowed** - Players can still walk and run while using the smartphone
-
-**Legitimate Uses:**
-```
-- Checking bank balance while traveling
-- Reading messages during downtime
-- Emergency bail payment during a chase
-- Planning routes to safety
-```
-
-**Prevented Abuse:**
-```
-- Opening during active PvP to become invincible
-- Rapidly toggling for hit-and-run attacks
-- Baiting attacks to give opponents wanted stars
+  -> Both players get a notification
 ```
 
 ---
@@ -338,46 +314,18 @@ The system prevents abuse of smartphone protection:
 
 The smartphone system uses **real-time network synchronization** between client and server to ensure all displayed data is current.
 
-**Synchronized data includes:**
-- Bank balances and transaction status
-- Wanted level and police proximity
-- Plot ownership and trust lists
-- Message inbox updates
-- Order delivery tracking
-- Market prices and trends
-
-All data displayed in smartphone apps reflects the current server state, not cached or outdated information.
+Apps request their data from the server through their own network packets (bank, plot, messages, gang, level, achievements, missions, towing, ...), so the displayed data reflects the server state when the app is opened.
 
 ---
 
-## Extensible App Framework
+## App Registry API
 
-The smartphone system supports **custom app registration** through the API, allowing other mods or plugins to add their own apps to the smartphone interface.
-
-### How It Works
-
-```
-1. External mod registers app via ISmartphoneAPI.registerApp()
-2. App appears on smartphone home screen
-3. App can send notifications to players
-4. App can be unregistered when no longer needed
-```
-
-### Custom App Registration
+`ISmartphoneAPI` offers `registerApp`, `unregisterApp`, `getRegisteredApps` and `sendNotification`. These store/query app IDs on the server; the smartphone GUI currently only renders the 15 built-in apps, so registered custom apps do not appear on the home screen.
 
 ```java
 ISmartphoneAPI api = ScheduleMCAPI.getInstance().getSmartphoneAPI();
-
-// Register a custom app
-boolean success = api.registerApp("my_custom_app", "My App", "a"); // green color
-
-// Send notifications through the app
-api.sendNotification(playerUUID, "my_custom_app", "Something happened!");
-
-// List all registered apps
+boolean success = api.registerApp("my_custom_app", "My App", "a");
 Set<String> apps = api.getRegisteredApps();
-
-// Unregister when done
 api.unregisterApp("my_custom_app");
 ```
 
