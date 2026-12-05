@@ -14,7 +14,7 @@ public class PlotConfigScreen extends Screen {
     private final Screen parent;
 
     public PlotConfigScreen(Screen parent) {
-        super(Component.literal("Plot Settings"));
+        super(Component.literal(ConfigLabel.t("Plot Settings")));
         this.parent = parent;
     }
 
@@ -60,23 +60,23 @@ public class PlotConfigScreen extends Screen {
         // Toggles
         boolean allowTransfer = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
         this.addRenderableWidget(Button.builder(
-            Component.literal("Transfer: " + (allowTransfer ? "§aALLOW" : "§cDENY")),
+            Component.literal(ConfigLabel.t("Transfer: ") + (allowTransfer ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))),
             button -> {
                 boolean c = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
                 ConfigIO.set(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER, !c);
                 ConfigIO.flush();
-                button.setMessage(Component.literal("Transfer: " + (!c ? "§aALLOW" : "§cDENY")));
+                button.setMessage(Component.literal(ConfigLabel.t("Transfer: ") + (!c ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))));
             }
         ).bounds(leftCol, y + s * 3, w, 20).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("Block Restrictions ..."),
+            Component.literal(ConfigLabel.t("Block Restrictions ...")),
             button -> this.minecraft.setScreen(new PlotBlockRestrictionConfigScreen(this))
         ).bounds(rightCol, y + s * 3, w, 20).build());
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -86,7 +86,7 @@ public class PlotConfigScreen extends Screen {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal("§7Land & Property System"),
+        graphics.drawCenteredString(this.font, Component.literal(ConfigLabel.t("§7Land & Property System")),
             this.width / 2, 40, 0x808080);
     }
 
@@ -122,7 +122,7 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val * multiplier)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val * multiplier)));
         }
 
         @Override
@@ -152,7 +152,7 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
@@ -182,7 +182,7 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             long val = min + (long)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override

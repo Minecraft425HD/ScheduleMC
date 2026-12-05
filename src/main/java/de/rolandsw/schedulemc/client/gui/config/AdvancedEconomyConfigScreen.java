@@ -27,7 +27,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
     private ConfigList configList;
 
     public AdvancedEconomyConfigScreen(Screen parent) {
-        super(Component.literal("Advanced Economy"));
+        super(Component.literal(ConfigLabel.t("Advanced Economy")));
         this.parent = parent;
     }
 
@@ -40,11 +40,11 @@ public class AdvancedEconomyConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === RENT SYSTEM ===
-        configList.addHeader("§6⌂ RENT SYSTEM");
+        configList.addHeader(ConfigLabel.t("§6⌂ RENT SYSTEM"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Rent Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Rent Enabled"),
                 ModConfigHandler.COMMON.RENT_ENABLED),
-            new BoolButton(0, 0, 180, "Auto Evict",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Auto Evict"),
                 ModConfigHandler.COMMON.AUTO_EVICT_EXPIRED)
         );
         configList.addRow(
@@ -60,19 +60,19 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === SHOP SYSTEM ===
-        configList.addHeader("§b⌘ SHOP SYSTEM");
+        configList.addHeader(ConfigLabel.t("§b⌘ SHOP SYSTEM"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Shop Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Shop Enabled"),
                 ModConfigHandler.COMMON.SHOP_ENABLED),
             null
         );
 
         // === RATINGS SYSTEM ===
-        configList.addHeader("§e★ RATINGS SYSTEM");
+        configList.addHeader(ConfigLabel.t("§e★ RATINGS SYSTEM"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Ratings Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Ratings Enabled"),
                 ModConfigHandler.COMMON.RATINGS_ENABLED),
-            new BoolButton(0, 0, 180, "Multiple Ratings",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Multiple Ratings"),
                 ModConfigHandler.COMMON.ALLOW_MULTIPLE_RATINGS)
         );
         configList.addRow(
@@ -83,7 +83,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === BANK SYSTEM ===
-        configList.addHeader("§2$ BANK SYSTEM");
+        configList.addHeader(ConfigLabel.t("§2$ BANK SYSTEM"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Deposit Limit: %.0f€",
                 ModConfigHandler.COMMON.BANK_DEPOSIT_LIMIT, 1000, 10000000),
@@ -92,7 +92,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === STOCK MARKET ===
-        configList.addHeader("§6📈 STOCK MARKET");
+        configList.addHeader(ConfigLabel.t("§6📈 STOCK MARKET"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Gold Base: %.0f€",
                 ModConfigHandler.COMMON.STOCK_GOLD_BASE_PRICE, 1, 10000),
@@ -107,9 +107,9 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === ECONOMY CYCLE ===
-        configList.addHeader("§d⟳ ECONOMY CYCLE");
+        configList.addHeader(ConfigLabel.t("§d⟳ ECONOMY CYCLE"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Cycle Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Cycle Enabled"),
                 ModConfigHandler.COMMON.ECONOMY_CYCLE_ENABLED),
             new IntSlider(0, 0, 180, "Min Duration: %d days",
                 ModConfigHandler.COMMON.ECONOMY_CYCLE_MIN_DURATION_DAYS, 1, 365)
@@ -122,9 +122,9 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === LEVEL SYSTEM ===
-        configList.addHeader("§a⚡ LEVEL SYSTEM");
+        configList.addHeader(ConfigLabel.t("§a⚡ LEVEL SYSTEM"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Levels Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Levels Enabled"),
                 ModConfigHandler.COMMON.LEVEL_SYSTEM_ENABLED),
             new IntSlider(0, 0, 180, "Max Level: %d",
                 ModConfigHandler.COMMON.LEVEL_MAX, 1, 100)
@@ -143,7 +143,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === RISK PREMIUM ===
-        configList.addHeader("§c⚠ RISK PREMIUM");
+        configList.addHeader(ConfigLabel.t("§c⚠ RISK PREMIUM"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Cannabis: %.2f",
                 ModConfigHandler.COMMON.RISK_BASE_CANNABIS, 0, 10.0),
@@ -163,7 +163,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === ANTI-EXPLOIT ===
-        configList.addHeader("§4⚔ ANTI-EXPLOIT");
+        configList.addHeader(ConfigLabel.t("§4⚔ ANTI-EXPLOIT"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Daily Limit: %.0f€",
                 ModConfigHandler.COMMON.ANTI_EXPLOIT_DAILY_SELL_LIMIT, 1000, 10000000),
@@ -179,7 +179,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -198,12 +198,12 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
         // Subtitle
         graphics.drawCenteredString(this.font,
-            Component.literal("§e34 Advanced Economy Options - Now Scrollable!"),
+            Component.literal(ConfigLabel.t("§e34 Advanced Economy Options - Now Scrollable!")),
             this.width / 2, 22, 0xFFFF55);
 
         // Info
         graphics.drawCenteredString(this.font,
-            Component.literal("§8Scroll to see all options"),
+            Component.literal(ConfigLabel.t("§8Scroll to see all options")),
             this.width / 2, this.height - 45, 0x808080);
     }
 
@@ -371,7 +371,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val * multiplier)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val * multiplier)));
         }
 
         @Override
@@ -401,7 +401,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
@@ -426,7 +426,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
         private void updateMessage() {
             boolean val = ConfigIO.get(config);
-            this.setMessage(Component.literal(label + ": " + (val ? "§aON" : "§cOFF")));
+            this.setMessage(Component.literal(label + ": " + (val ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))));
         }
 
         @Override

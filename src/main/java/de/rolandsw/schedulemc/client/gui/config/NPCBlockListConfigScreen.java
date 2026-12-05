@@ -37,7 +37,7 @@ public class NPCBlockListConfigScreen extends Screen {
     private EditBox walkableBlocks;
     private EditBox roadBlocks;
 
-    private final List<String> labels = List.of("NPC WALKABLE", "ROAD BLOCKS");
+    private final List<String> labels = List.of(ConfigLabel.t("NPC WALKABLE"), ConfigLabel.t("ROAD BLOCKS"));
 
     private List<EditBox> fields = new ArrayList<>();
     private List<String> fullBlockIdSuggestions = new ArrayList<>();
@@ -48,7 +48,7 @@ public class NPCBlockListConfigScreen extends Screen {
     private int scrollOffset;
 
     public NPCBlockListConfigScreen(Screen parent) {
-        super(Component.literal("NPC Block Lists"));
+        super(Component.literal(ConfigLabel.t("NPC Block Lists")));
         this.parent = parent;
     }
 
@@ -72,12 +72,12 @@ public class NPCBlockListConfigScreen extends Screen {
         refreshFieldLayout();
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("Save"),
+                Component.literal(ConfigLabel.t("Save")),
                 button -> saveAndClose()
         ).bounds(this.width / 2 - 100, this.height - 34, 98, 20).build());
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("Back"),
+                Component.literal(ConfigLabel.t("Back")),
                 button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 + 2, this.height - 34, 98, 20).build());
 
@@ -173,12 +173,12 @@ public class NPCBlockListConfigScreen extends Screen {
 
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-                Component.literal("Comma-separated IDs. TAB = Autocomplete / Mausrad = Scroll"),
+                Component.literal(ConfigLabel.t("Comma-separated IDs. TAB = Autocomplete / Mausrad = Scroll")),
                 this.width / 2, 34, 0xAAAAAA);
 
         if (!currentSuggestionText.isEmpty()) {
             graphics.drawCenteredString(this.font,
-                    Component.literal("Suggestion: " + currentSuggestionText),
+                    Component.literal(ConfigLabel.t("Suggestion: ") + currentSuggestionText),
                     this.width / 2, 44, 0x77CC77);
         }
 

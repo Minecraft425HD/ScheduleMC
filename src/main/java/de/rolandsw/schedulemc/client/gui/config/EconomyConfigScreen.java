@@ -26,7 +26,7 @@ public class EconomyConfigScreen extends Screen {
     private ConfigList configList;
 
     public EconomyConfigScreen(Screen parent) {
-        super(Component.literal("Economy Settings"));
+        super(Component.literal(ConfigLabel.t("Economy Settings")));
         this.parent = parent;
     }
 
@@ -39,7 +39,7 @@ public class EconomyConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === BASIC ECONOMY ===
-        configList.addHeader("§6💰 BASIC ECONOMY");
+        configList.addHeader(ConfigLabel.t("§6💰 BASIC ECONOMY"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Start Balance: %.0f€",
                 ModConfigHandler.COMMON.START_BALANCE, 0, 10000),
@@ -47,7 +47,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === DAILY REWARDS ===
-        configList.addHeader("§e⭐ DAILY REWARDS");
+        configList.addHeader(ConfigLabel.t("§e⭐ DAILY REWARDS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Daily Reward: %.0f€",
                 ModConfigHandler.COMMON.DAILY_REWARD, 1, 1000),
@@ -61,7 +61,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === SAVINGS ACCOUNTS ===
-        configList.addHeader("§2💳 SAVINGS ACCOUNTS");
+        configList.addHeader(ConfigLabel.t("§2💳 SAVINGS ACCOUNTS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Max Per Player: %.0f€",
                 ModConfigHandler.COMMON.SAVINGS_MAX_PER_PLAYER, 1000, 10000000),
@@ -81,7 +81,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === OVERDRAFT (DISPO) ===
-        configList.addHeader("§c⚠ OVERDRAFT (DISPO)");
+        configList.addHeader(ConfigLabel.t("§c⚠ OVERDRAFT (DISPO)"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Dispo Rate: %.0f%%",
                 ModConfigHandler.COMMON.OVERDRAFT_INTEREST_RATE, 0, 1.0, 100),
@@ -89,7 +89,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === RECURRING PAYMENTS ===
-        configList.addHeader("§b⟳ RECURRING PAYMENTS");
+        configList.addHeader(ConfigLabel.t("§b⟳ RECURRING PAYMENTS"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Max Per Player: %d",
                 ModConfigHandler.COMMON.RECURRING_MAX_PER_PLAYER, 1, 100),
@@ -97,7 +97,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === TAX SYSTEM ===
-        configList.addHeader("§d📊 TAX SYSTEM");
+        configList.addHeader(ConfigLabel.t("§d📊 TAX SYSTEM"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Property Tax: %.0f€/chunk",
                 ModConfigHandler.COMMON.TAX_PROPERTY_PER_CHUNK, 0, 1000),
@@ -106,7 +106,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === SHOP MULTIPLIERS ===
-        configList.addHeader("§a🛒 SHOP MULTIPLIERS");
+        configList.addHeader(ConfigLabel.t("§a🛒 SHOP MULTIPLIERS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Buy Multiplier: %.1fx",
                 ModConfigHandler.COMMON.BUY_MULTIPLIER, 0.1, 10.0),
@@ -116,7 +116,7 @@ public class EconomyConfigScreen extends Screen {
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -135,12 +135,12 @@ public class EconomyConfigScreen extends Screen {
 
         // Subtitle
         graphics.drawCenteredString(this.font,
-            Component.literal("§7Complete Economy & Money System - 16 Options"),
+            Component.literal(ConfigLabel.t("§7Complete Economy & Money System - 16 Options")),
             this.width / 2, 22, 0xFFFF55);
 
         // Info
         graphics.drawCenteredString(this.font,
-            Component.literal("§8All changes saved immediately"),
+            Component.literal(ConfigLabel.t("§8All changes saved immediately")),
             this.width / 2, this.height - 45, 0x808080);
     }
 
@@ -308,7 +308,7 @@ public class EconomyConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val * multiplier)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val * multiplier)));
         }
 
         @Override
@@ -339,7 +339,7 @@ public class EconomyConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override

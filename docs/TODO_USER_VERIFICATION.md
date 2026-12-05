@@ -84,12 +84,19 @@ Alle Kandidaten laufen ohne Minecraft-Umgebung (reine Logik, `@TempDir`, Mockito
 
 ## 8. Sprache und Währungsanzeige (Prüfung im Spiel, Reste)
 
-- [ ] Tutorial in Deutsch und Englisch durchspielen (Sprache umstellen): Kapitelnamen, Schritte, Bestätigungen, `/tutorial`, `/tutorial skip`
-- [ ] Chat-Nachrichten mit Geldbeträgen in beiden Sprachen prüfen: Deutsch `100.00€`, Englisch `$100.00`, nirgends doppelt (ATM, Kredit, Sparkonto, Dauerauftrag, Überziehung, Kopfgeld, Steuern, Plot-HUD, Plot-Info)
-- [ ] Plot-HUD und Plot-Info zeigen jetzt Größe, Preis, Besitzer, Miete, Restdauer und Wohnungsanzahl (vorher fehlte der Wert hinter dem Label)
-- [ ] Kopfgeld-Nachrichten (`manager.bounty.*`) und Überziehungs-Info lesen sich sinnvoll
-- [ ] Rest: server-seitige Texte mit fest eingebautem `€` und deutschem/englischem Klartext ohne Sprachschlüssel (`ShopAccount`, `EconomyController` Preis-Info, `Transaction`, `NegotiationEngine`, `MarketCommand`, `PlotUtilityBillingPacket`, `BountyData`, `CrimeRecord`) auf Sprachschlüssel + `MoneyText` umstellen
-- [ ] Rest: Admin-Config-Screens (`client/gui/config/*`) sind nur englisch und zeigen fest `€`
-- [ ] Rest: weitere Lang-Einträge mit Argument-Anzahl-Abweichung (Skript-Audit: ca. 60 Einträge, überwiegend harmlos wie `block.plant_pot.soil_added`); im Zweifel Text mit `%s` ergänzen
-- [ ] Hinweis: Beträge in Chat-Nachrichten zeigen immer einen Punkt als Dezimaltrenner (`12.50€`), auch auf Deutsch
+Erledigt (im Spiel zu prüfen):
 
+- [ ] Tutorial in Deutsch und Englisch durchspielen (Sprache umstellen): Kapitelnamen, Schritte, Bestätigungen, `/tutorial`, `/tutorial skip`
+- [ ] Geldbeträge in beiden Sprachen: Deutsch `100.00€`, Englisch `$100.00`, nirgends doppelt oder falsch (ATM, Bank-Pakete, Kredit, Sparkonto, Dauerauftrag, Überziehung, Kopfgeld, Börse, Tanken, Werkstatt, Fahrzeugkauf, Grundstücke, Nebenkosten, Gang-Kasse und -Beiträge)
+- [ ] Tabak-Verhandlung: NPC-Antworten erscheinen in der Spielersprache (Server sendet serialisierte Sprachschlüssel-Komponenten, Client dekodiert)
+- [ ] `/crimerecord`, Kopfgeld-Anzeige (`/bounty`), Transaktions-Historie (`/money history`), `/market prices|trends|top` in beiden Sprachen
+- [ ] Admin-Config-Screens (Hauptmenü und in der Welt) in Deutsch und Englisch: Überschriften, Slider-Beschriftungen mit Einheit und Währungszeichen (ca. 245 Texte, Schlüssel `config.label.*`; fehlt ein Eintrag, erscheint der englische Text)
+- [ ] Plot-HUD, Plot-Info, Plot-Menü, Kopfgeld- und Überziehungs-Texte zeigen die Werte hinter den Labels
+
+Weiterhin offen:
+
+- [ ] **Gang-System-Texte** (ca. 350 Texte, englisch/deutsch gemischt, fest im Code): `GangCommand`, `GangActionPacket`, `GangManager`, `GangAppScreen`, `MissionTemplate` (Missionsnamen mit `%d€`), `ScenarioTemplates` (ca. 90 deutsche Szenario-Texte), `ObjectiveType` (ca. 115 Texte). Nur Geldbeträge und Kasse/Beitrag/Gründen/Beitreten sind schon auf Sprachschlüssel umgestellt
+- [ ] **Weitere deutsche Klartexte im Code** (Audit-Skript, ca. 280 Treffer in 80 Dateien; viele sind Log-Meldungen oder Config-Kommentare und unkritisch, sichtbar sind u. a. `NPCDialogueProvider`, `DefaultDialogueTrees`, `MissionRegistry`, `WarehouseCommand`, `ProductionEventManager`, `QuestManager`, `WorldEventType`, `DialogueCondition`). Der bestehende Guard `scripts/check-german-strings.sh` erkennt nur kleingeschriebene Signalwörter und übersieht diese Texte
+- [ ] Rund 90 Lang-Einträge haben mehr Argumente als Platzhalter (Argument wird ignoriert, harmlos, z. B. Meldungen zu `command.plot.*` oder `block.plant_pot.*`)
+- [ ] Beträge in Chat-Nachrichten zeigen immer einen Punkt als Dezimaltrenner (`12.50€`), auch auf Deutsch
+- [ ] `MoneyFormat` (Client) liefert Beträge in Screens: Sprachwechsel greift bei gecachten Strings erst nach erneutem Öffnen des Screens

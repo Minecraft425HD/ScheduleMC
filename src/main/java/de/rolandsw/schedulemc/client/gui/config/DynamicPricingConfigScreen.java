@@ -14,7 +14,7 @@ public class DynamicPricingConfigScreen extends Screen {
     private final Screen parent;
 
     public DynamicPricingConfigScreen(Screen parent) {
-        super(Component.literal("Dynamic Pricing (UDPS)"));
+        super(Component.literal(ConfigLabel.t("Dynamic Pricing (UDPS)")));
         this.parent = parent;
     }
 
@@ -29,12 +29,12 @@ public class DynamicPricingConfigScreen extends Screen {
 
         boolean enabled = ConfigIO.get(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED);
         this.addRenderableWidget(Button.builder(
-            Component.literal("UDPS: " + (enabled ? "§aENABLED" : "§cDISABLED")),
+            Component.literal(ConfigLabel.t("UDPS: ") + (enabled ? ConfigLabel.t("§aENABLED") : ConfigLabel.t("§cDISABLED"))),
             button -> {
                 boolean c = ConfigIO.get(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED);
                 ConfigIO.set(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED, !c);
                 ConfigIO.flush();
-                button.setMessage(Component.literal("UDPS: " + (!c ? "§aENABLED" : "§cDISABLED")));
+                button.setMessage(Component.literal(ConfigLabel.t("UDPS: ") + (!c ? ConfigLabel.t("§aENABLED") : ConfigLabel.t("§cDISABLED"))));
             }
         ).bounds(this.width / 2 - 75, y, 150, 20).build());
 
@@ -66,7 +66,7 @@ public class DynamicPricingConfigScreen extends Screen {
             "Ref Income: §e%.0f€",
             ModConfigHandler.COMMON.DYNAMIC_PRICING_DAILY_REFERENCE_INCOME, 50, 1000));
 
-        this.addRenderableWidget(Button.builder(Component.literal("« Back"),
+        this.addRenderableWidget(Button.builder(Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent))
             .bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -76,7 +76,7 @@ public class DynamicPricingConfigScreen extends Screen {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal("§7Unified Dynamic Pricing System - 8 Options"),
+        graphics.drawCenteredString(this.font, Component.literal(ConfigLabel.t("§7Unified Dynamic Pricing System - 8 Options")),
             this.width / 2, 40, 0x808080);
     }
 
@@ -104,7 +104,7 @@ public class DynamicPricingConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
@@ -134,7 +134,7 @@ public class DynamicPricingConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override

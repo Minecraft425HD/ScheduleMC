@@ -26,7 +26,7 @@ public class TobaccoConfigScreen extends Screen {
     private ConfigList configList;
 
     public TobaccoConfigScreen(Screen parent) {
-        super(Component.literal("Tobacco Settings"));
+        super(Component.literal(ConfigLabel.t("Tobacco Settings")));
         this.parent = parent;
     }
 
@@ -39,9 +39,9 @@ public class TobaccoConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === GENERAL SETTINGS ===
-        configList.addHeader("§2🌿 GENERAL SETTINGS");
+        configList.addHeader(ConfigLabel.t("§2🌿 GENERAL SETTINGS"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Tobacco Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Tobacco Enabled"),
                 ModConfigHandler.TOBACCO.TOBACCO_ENABLED),
             new DoubleSlider(0, 0, 180, "Growth Speed: %.1fx",
                 ModConfigHandler.TOBACCO.TOBACCO_GROWTH_SPEED_MULTIPLIER, 0.1, 10.0)
@@ -59,7 +59,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === DRYING RACKS ===
-        configList.addHeader("§6📦 DRYING RACKS");
+        configList.addHeader(ConfigLabel.t("§6📦 DRYING RACKS"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Small Rack: %d",
                 ModConfigHandler.TOBACCO.SMALL_DRYING_RACK_CAPACITY, 1, 64),
@@ -73,7 +73,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === FERMENTATION BARRELS ===
-        configList.addHeader("§c🛢 FERMENTATION BARRELS");
+        configList.addHeader(ConfigLabel.t("§c🛢 FERMENTATION BARRELS"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Small Barrel: %d",
                 ModConfigHandler.TOBACCO.SMALL_FERMENTATION_BARREL_CAPACITY, 1, 64),
@@ -87,7 +87,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === POT WATER CAPACITY ===
-        configList.addHeader("§9💧 POT WATER CAPACITY");
+        configList.addHeader(ConfigLabel.t("§9💧 POT WATER CAPACITY"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Terracotta: %d",
                 ModConfigHandler.TOBACCO.TERRACOTTA_WATER_CAPACITY, 10, 10000),
@@ -102,7 +102,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === POT SOIL CAPACITY ===
-        configList.addHeader("§e🏺 POT SOIL CAPACITY");
+        configList.addHeader(ConfigLabel.t("§e🏺 POT SOIL CAPACITY"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Terracotta: %d",
                 ModConfigHandler.TOBACCO.TERRACOTTA_SOIL_CAPACITY, 10, 10000),
@@ -117,7 +117,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === BOTTLE EFFECTS ===
-        configList.addHeader("§d🧪 BOTTLE EFFECTS");
+        configList.addHeader(ConfigLabel.t("§d🧪 BOTTLE EFFECTS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Fertilizer: %.1fx",
                 ModConfigHandler.TOBACCO.FERTILIZER_YIELD_BONUS, 0, 5.0),
@@ -126,16 +126,16 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === LIGHT REQUIREMENTS ===
-        configList.addHeader("§6💡 LIGHT REQUIREMENTS");
+        configList.addHeader(ConfigLabel.t("§6💡 LIGHT REQUIREMENTS"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Require Light",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Require Light"),
                 ModConfigHandler.TOBACCO.REQUIRE_LIGHT_FOR_GROWTH),
             new IntSlider(0, 0, 180, "Min Light Level: %d",
                 ModConfigHandler.TOBACCO.MIN_LIGHT_LEVEL, 0, 15)
         );
 
         // === BASIC GROW LIGHT ===
-        configList.addHeader("§a🔦 BASIC GROW LIGHT");
+        configList.addHeader(ConfigLabel.t("§a🔦 BASIC GROW LIGHT"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Light Level: %d",
                 ModConfigHandler.TOBACCO.BASIC_GROW_LIGHT_LEVEL, 0, 15),
@@ -144,7 +144,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === ADVANCED GROW LIGHT ===
-        configList.addHeader("§b✨ ADVANCED GROW LIGHT");
+        configList.addHeader(ConfigLabel.t("§b✨ ADVANCED GROW LIGHT"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Light Level: %d",
                 ModConfigHandler.TOBACCO.ADVANCED_GROW_LIGHT_LEVEL, 0, 15),
@@ -153,7 +153,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === PREMIUM GROW LIGHT ===
-        configList.addHeader("§6⭐ PREMIUM GROW LIGHT");
+        configList.addHeader(ConfigLabel.t("§6⭐ PREMIUM GROW LIGHT"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Light Level: %d",
                 ModConfigHandler.TOBACCO.PREMIUM_GROW_LIGHT_LEVEL, 0, 15),
@@ -168,7 +168,7 @@ public class TobaccoConfigScreen extends Screen {
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -187,12 +187,12 @@ public class TobaccoConfigScreen extends Screen {
 
         // Subtitle
         graphics.drawCenteredString(this.font,
-            Component.literal("§231 Tobacco Options - Now Scrollable & Organized!"),
+            Component.literal(ConfigLabel.t("§231 Tobacco Options - Now Scrollable & Organized!")),
             this.width / 2, 22, 0xFFFF55);
 
         // Info
         graphics.drawCenteredString(this.font,
-            Component.literal("§8Scroll to see all tobacco features"),
+            Component.literal(ConfigLabel.t("§8Scroll to see all tobacco features")),
             this.width / 2, this.height - 45, 0x808080);
     }
 
@@ -359,7 +359,7 @@ public class TobaccoConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val * multiplier)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val * multiplier)));
         }
 
         @Override
@@ -389,7 +389,7 @@ public class TobaccoConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
@@ -414,7 +414,7 @@ public class TobaccoConfigScreen extends Screen {
 
         private void updateMessage() {
             boolean val = ConfigIO.get(config);
-            this.setMessage(Component.literal(label + ": " + (val ? "§aON" : "§cOFF")));
+            this.setMessage(Component.literal(label + ": " + (val ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))));
         }
 
         @Override

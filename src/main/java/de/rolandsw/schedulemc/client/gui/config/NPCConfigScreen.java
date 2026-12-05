@@ -17,7 +17,7 @@ public class NPCConfigScreen extends Screen {
     private final Screen parent;
 
     public NPCConfigScreen(Screen parent) {
-        super(Component.literal("NPC & Navigation Settings"));
+        super(Component.literal(ConfigLabel.t("NPC & Navigation Settings")));
         this.parent = parent;
     }
 
@@ -45,13 +45,13 @@ public class NPCConfigScreen extends Screen {
 
         // Block Lists Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("§e⬛ NPC & Road Block Lists..."),
+            Component.literal(ConfigLabel.t("§e⬛ NPC & Road Block Lists...")),
             button -> this.minecraft.setScreen(new NPCBlockListConfigScreen(this))
         ).bounds(centerX - w / 2, y + s * 4, w, 20).build());
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -63,7 +63,7 @@ public class NPCConfigScreen extends Screen {
 
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-            Component.literal("§7NPC Pathfinding & Navigation"),
+            Component.literal(ConfigLabel.t("§7NPC Pathfinding & Navigation")),
             this.width / 2, 40, 0x808080);
 
     }
@@ -94,7 +94,7 @@ public class NPCConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
@@ -124,7 +124,7 @@ public class NPCConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
