@@ -215,41 +215,47 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
                 "\u00A7a\u2714 Tutorial: \u00A7f" + step.getDescription() + " \u00A7a\u2714"
             ));
 
-            // Pruefe ob Phase abgeschlossen ist
+            // Advance through every phase that is already fully completed (steps may be done out of order)
+            TutorialPhase before = data.currentPhase;
             checkPhaseCompletion(player, data);
+
+            // Phase unchanged: show the remaining steps of the current chapter
+            if (data.currentPhase == before && data.currentPhase != TutorialPhase.COMPLETED) {
+                sendTutorialMessage(player, data);
+            }
         }
     }
 
-    private void checkPhaseCompletion(ServerPlayer player, PlayerTutorialData data) {
-        TutorialPhase current = data.currentPhase;
-
-        // Alle Schritte der aktuellen Phase pruefen
-        boolean allComplete = true;
+    private static boolean isPhaseComplete(PlayerTutorialData data, TutorialPhase phase) {
         for (TutorialStep step : TutorialStep.values()) {
-            if (step.getPhase() == current && !data.isStepCompleted(step)) {
-                allComplete = false;
-                break;
+            if (step.getPhase() == phase && !data.isStepCompleted(step)) {
+                return false;
             }
         }
+        return true;
+    }
 
-        if (allComplete) {
-            TutorialPhase next = current.next();
-            if (next != null) {
-                data.currentPhase = next;
-                markDirty();
+    private void checkPhaseCompletion(ServerPlayer player, PlayerTutorialData data) {
+        boolean advanced = false;
+        while (data.currentPhase != TutorialPhase.COMPLETED && isPhaseComplete(data, data.currentPhase)) {
+            TutorialPhase next = data.currentPhase.next();
+            if (next == null) break;
+            data.currentPhase = next;
+            advanced = true;
+        }
+        if (!advanced) return;
+        markDirty();
 
-                if (next == TutorialPhase.COMPLETED) {
-                    player.sendSystemMessage(Component.literal(
-                        "\u00A76\u00A7l\u2B50 Tutorial completed! \u2B50\u00A7r\n" +
-                        "\u00A77All systems are now unlocked. Have fun!"
-                    ));
-                } else {
-                    player.sendSystemMessage(Component.literal(
-                        "\u00A76\u00A7l\u2605 New phase unlocked: \u00A7f" + next.getDisplayName() + " \u00A76\u00A7l\u2605"
-                    ));
-                    sendTutorialMessage(player, data);
-                }
-            }
+        if (data.currentPhase == TutorialPhase.COMPLETED) {
+            player.sendSystemMessage(Component.literal(
+                "\u00A76\u00A7l\u2B50 Tutorial completed! \u2B50\u00A7r\n" +
+                "\u00A77All systems are now unlocked. Have fun!"
+            ));
+        } else {
+            player.sendSystemMessage(Component.literal(
+                "\u00A76\u00A7l\u2605 New chapter unlocked: \u00A7f" + data.currentPhase.getDisplayName() + " \u00A76\u00A7l\u2605"
+            ));
+            sendTutorialMessage(player, data);
         }
     }
 
