@@ -145,7 +145,7 @@ public class CreateRecurringPaymentPacket {
                         .withStyle(ChatFormatting.AQUA)));
                 player.sendSystemMessage(Component.translatable("message.bank.amount_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", amount))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(amount, 2)
                         .withStyle(ChatFormatting.GOLD)));
                 player.sendSystemMessage(Component.translatable("message.bank.interval_label")
                     .withStyle(ChatFormatting.GRAY)

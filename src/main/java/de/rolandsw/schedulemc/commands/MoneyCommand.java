@@ -223,7 +223,7 @@ public class MoneyCommand {
         ctx.getSource().sendSuccess(() -> Component.literal(""), false);
 
         for (Transaction transaction : transactions) {
-            ctx.getSource().sendSuccess(() -> Component.literal(transaction.getFormattedDescription()), false);
+            ctx.getSource().sendSuccess(() -> transaction.getFormattedComponent(), false);
             ctx.getSource().sendSuccess(() -> Component.literal(""), false);
         }
 

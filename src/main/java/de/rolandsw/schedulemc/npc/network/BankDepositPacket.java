@@ -47,7 +47,7 @@ public class BankDepositPacket {
                     .withStyle(ChatFormatting.RED));
                 player.sendSystemMessage(Component.translatable("network.bank.maximum_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", depositLimit))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(depositLimit, 2)
                         .withStyle(ChatFormatting.YELLOW)));
                 return;
             }
@@ -59,7 +59,7 @@ public class BankDepositPacket {
                     .withStyle(ChatFormatting.RED));
                 player.sendSystemMessage(Component.translatable("network.bank.cash_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", walletBalance))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(walletBalance, 2)
                         .withStyle(ChatFormatting.YELLOW)));
                 return;
             }
@@ -83,15 +83,15 @@ public class BankDepositPacket {
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
                 player.sendSystemMessage(Component.translatable("message.bank.amount_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("+%.2f€", amount))
+                    .append(Component.literal("+").append(de.rolandsw.schedulemc.util.MoneyText.of(amount, 2))
                         .withStyle(ChatFormatting.GOLD)));
                 player.sendSystemMessage(Component.translatable("message.bank.new_checking_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID())))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)
                         .withStyle(ChatFormatting.AQUA)));
                 player.sendSystemMessage(Component.translatable("network.bank.remaining_cash")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", WalletManager.getBalance(player.getUUID())))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(WalletManager.getBalance(player.getUUID()), 2)
                         .withStyle(ChatFormatting.YELLOW)));
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));

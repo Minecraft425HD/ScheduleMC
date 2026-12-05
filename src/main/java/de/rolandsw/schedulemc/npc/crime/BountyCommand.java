@@ -154,7 +154,7 @@ public class BountyCommand {
                 if (bounty == null) {
                     player.sendSystemMessage(Component.translatable("command.bounty.no_bounty_on_you"));
                 } else {
-                    player.sendSystemMessage(Component.literal(bounty.getFormattedDescription()));
+                    player.sendSystemMessage(bounty.getFormattedComponent());
                 }
             });
     }
@@ -176,10 +176,9 @@ public class BountyCommand {
                             target.getName().getString()
                         ));
                     } else {
-                        player.sendSystemMessage(Component.literal(
-                            Component.translatable("command.bounty.target_bounty_header", target.getName().getString()).getString() + "\n" +
-                            bounty.getFormattedDescription()
-                        ));
+                        player.sendSystemMessage(Component.translatable("command.bounty.target_bounty_header", target.getName().getString())
+                            .append(Component.literal("\n"))
+                            .append(bounty.getFormattedComponent()));
                     }
                 } catch (Exception e) {
                     CommandExecutor.sendFailure(ctx.getSource(),

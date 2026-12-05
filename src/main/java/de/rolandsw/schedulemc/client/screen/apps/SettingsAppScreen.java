@@ -417,12 +417,12 @@ public class SettingsAppScreen extends Screen {
         // Aktueller Status
         String saleStatus;
         if (currentPlot.isForSale()) {
-            saleStatus = cachedForSale + " (" + String.format("%.0f€", currentPlot.getSalePrice()) + ")";
+            saleStatus = cachedForSale + " (" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getSalePrice()) + ")";
         } else if (currentPlot.isForRent()) {
             if (currentPlot.isRented()) {
                 saleStatus = cachedRented;
             } else {
-                saleStatus = cachedToRent + " (" + String.format("%.0f€/Tag", currentPlot.getRentPricePerDay()) + ")";
+                saleStatus = cachedToRent + " (" + net.minecraft.network.chat.Component.translatable("hud.plot.rent_per_day", de.rolandsw.schedulemc.util.MoneyText.of(currentPlot.getRentPricePerDay(), 0)).getString() + ")";
             }
         } else {
             saleStatus = cachedPrivate;
@@ -837,7 +837,7 @@ public class SettingsAppScreen extends Screen {
             // Großer Betrag (nur re-formatieren wenn Wert sich ändert)
             if (accountBalance != lastRenderedBalance) {
                 lastRenderedBalance = accountBalance;
-                cachedBalanceFormatted = String.format("§a§l%.2f €", accountBalance);
+                cachedBalanceFormatted = "§a§l" + de.rolandsw.schedulemc.util.MoneyFormat.format(accountBalance);
             }
             guiGraphics.drawCenteredString(this.font, cachedBalanceFormatted, leftPos + WIDTH / 2, y + 25, 0x55FF55);
 
@@ -884,9 +884,9 @@ public class SettingsAppScreen extends Screen {
             // Nur re-formatieren wenn dailyCost sich geändert hat
             if (dailyCost != lastRenderedDailyCost) {
                 lastRenderedDailyCost = dailyCost;
-                cachedDailyCostStr = String.format("§e%.2f €", dailyCost);
-                cachedWeeklyCostStr = String.format("§e%.2f €", weeklyCost);
-                cachedMonthlyCostStr = String.format("§e%.2f €", monthlyCost);
+                cachedDailyCostStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(dailyCost);
+                cachedWeeklyCostStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(weeklyCost);
+                cachedMonthlyCostStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(monthlyCost);
             }
             guiGraphics.drawString(this.font, cachedDaily, leftPos + 15, y + 5, 0xAAAAAA);
             guiGraphics.drawString(this.font, cachedDailyCostStr, leftPos + 100, y + 5, 0xFFAA00);

@@ -189,13 +189,5 @@ public class CreditLoan {
             return String.format("%.0f%%", baseInterestRate * 100);
         }
 
-        /**
-         * Formatiert die tägliche Rate für die Anzeige
-         */
-        public String getDailyPaymentString() {
-            double totalWithInterest = baseAmount * (1 + baseInterestRate);
-            double daily = totalWithInterest / durationDays;
-            return String.format("%.2f€", daily);
-        }
     }
 }

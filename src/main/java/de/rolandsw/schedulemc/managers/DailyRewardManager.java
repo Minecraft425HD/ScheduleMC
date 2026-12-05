@@ -144,7 +144,7 @@ public class DailyRewardManager {
                 .append(Component.translatable("manager.daily_reward.separator"))
                 .append(Component.literal("\n"))
                 .append(Component.translatable("manager.daily_reward.money_prefix"))
-                .append(Component.literal(String.format("%.2f€", amount)))
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(amount, 2))
                 .append(Component.translatable("manager.daily_reward.money_suffix"))
                 .append(Component.literal("\n"))
                 .append(Component.translatable("manager.daily_reward.streak_prefix"))

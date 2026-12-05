@@ -303,7 +303,7 @@ public class WarehouseBlockEntity extends BlockEntity {
         }
 
         // EXPENSE TRACKING: Füge Ausgabe zur Historie hinzu
-        String costBreakdown = String.format("Auto-Lieferung (%d Items) - Shop: %d€, Staat: %d€",
+        String costBreakdown = String.format("Auto delivery (%d items) - shop: %d, state: %d",
             toDeliver.size(), shopPaid, statePaid);
         addExpense(level.getGameTime(), totalCost, costBreakdown);
 

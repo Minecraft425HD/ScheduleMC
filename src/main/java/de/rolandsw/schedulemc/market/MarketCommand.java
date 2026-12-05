@@ -54,14 +54,13 @@ public class MarketCommand {
         for (MarketData data : manager.getAllMarketData()) {
             MarketData.PriceTrend trend = data.getPriceTrend();
 
-            source.sendSuccess(() -> Component.literal(String.format(
-                "§f%s: §6%.2f€ %s%s §7(Base: %.2f€)",
+            source.sendSuccess(() -> Component.translatable("command.market.item_price",
                 data.getItemName(),
-                data.getCurrentPrice(),
+                de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2),
                 trend.getColorCode(),
                 trend.getSymbol(),
-                data.getBasePrice()
-            )), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(data.getBasePrice(), 2)
+            ), false);
 
             count++;
         }
@@ -93,24 +92,22 @@ public class MarketCommand {
         source.sendSuccess(() -> Component.translatable("command.market.rising"), false);
         List<MarketData> rising = manager.getTrendingUpItems(5);
         for (MarketData data : rising) {
-            source.sendSuccess(() -> Component.literal(String.format(
-                "  §f%s: §a+%.1f%% §7(%.2f€)",
+            source.sendSuccess(() -> Component.translatable("command.market.trending_up",
                 data.getItemName(),
-                data.getPriceChangePercent(),
-                data.getCurrentPrice()
-            )), false);
+                String.format("%.1f", data.getPriceChangePercent()),
+                de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2)
+            ), false);
         }
 
         // Top 5 Fallend
         source.sendSuccess(() -> Component.translatable("command.market.falling"), false);
         List<MarketData> falling = manager.getTrendingDownItems(5);
         for (MarketData data : falling) {
-            source.sendSuccess(() -> Component.literal(String.format(
-                "  §f%s: §c%.1f%% §7(%.2f€)",
+            source.sendSuccess(() -> Component.translatable("command.market.trending_down",
                 data.getItemName(),
-                data.getPriceChangePercent(),
-                data.getCurrentPrice()
-            )), false);
+                String.format("%.1f", data.getPriceChangePercent()),
+                de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2)
+            ), false);
         }
 
         return 1;
@@ -167,13 +164,12 @@ public class MarketCommand {
             MarketData data = top.get(i);
             final int rank = i + 1;
 
-            source.sendSuccess(() -> Component.literal(String.format(
-                "§7%d. §f%s: §6%.2f€ §7(×%.2fx)",
+            source.sendSuccess(() -> Component.translatable("command.market.top_volume",
                 rank,
                 data.getItemName(),
-                data.getCurrentPrice(),
-                data.getPriceMultiplier()
-            )), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2),
+                String.format("%.2f", data.getPriceMultiplier())
+            ), false);
         }
 
         return 1;

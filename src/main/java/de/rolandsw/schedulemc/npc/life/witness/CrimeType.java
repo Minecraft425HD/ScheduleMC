@@ -104,6 +104,11 @@ public enum CrimeType {
         return displayName;
     }
 
+    /** Display name in the language of the viewing client. */
+    public net.minecraft.network.chat.MutableComponent getDisplayComponent() {
+        return net.minecraft.network.chat.Component.translatable("enum.crime_type." + name().toLowerCase(java.util.Locale.ROOT));
+    }
+
     public int getSeverity() {
         return severity;
     }

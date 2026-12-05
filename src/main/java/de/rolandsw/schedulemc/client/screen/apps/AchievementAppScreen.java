@@ -339,7 +339,7 @@ public class AchievementAppScreen extends Screen {
 
                 // Reward (wenn nicht freigeschaltet)
                 if (!unlocked) {
-                    String rewardString = String.format("§a+%.2f€", ach.getTier().getRewardMoney());
+                    String rewardString = "§a+" + de.rolandsw.schedulemc.util.MoneyFormat.format(ach.getTier().getRewardMoney());
                     guiGraphics.drawString(this.font, rewardString,
                         leftPos + WIDTH - 60, y + 28, 0x55FF55);
                 }
@@ -428,7 +428,7 @@ public class AchievementAppScreen extends Screen {
         // Reward
         guiGraphics.drawCenteredString(this.font, cachedRewardStr,
             leftPos + WIDTH / 2, startY + 140, 0xAAAAAA);
-        String rewardString = String.format("§a+%.2f€", ach.getTier().getRewardMoney());
+        String rewardString = "§a+" + de.rolandsw.schedulemc.util.MoneyFormat.format(ach.getTier().getRewardMoney());
         guiGraphics.drawCenteredString(this.font, rewardString,
             leftPos + WIDTH / 2, startY + 155, 0x55FF55);
 

@@ -324,37 +324,6 @@ public class EconomyController {
     // PREIS-INFO (für UI/Tooltip-Anzeige)
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Gibt Preis-Informationen für die UI zurück.
-     *
-     * @param productId Produkt-Identifier
-     * @return Formatierter Preis-Info-String
-     */
-    public String getPriceInfo(String productId) {
-        double refPrice = getRefPrice(productId);
-        ItemCategory category = getCategory(productId);
-        double currentSellPrice = getSellPrice(productId, 1.0, 1, null);
-        double[] range = PriceBounds.getRange(refPrice, category);
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("§6Preis: §f").append(String.format("%.2f€", currentSellPrice));
-        sb.append("\n§7Bereich: ").append(String.format("%.2f€ - %.2f€", range[0], range[1]));
-
-        // Trend
-        MarketData md = marketDataMap.get(productId);
-        if (md != null) {
-            MarketData.PriceTrend trend = md.getPriceTrend();
-            sb.append("\n§7Trend: ").append(trend.getFormatted());
-        }
-
-        // Risiko
-        if (category.isIllegal()) {
-            sb.append('\n').append(RiskPremium.getFormattedRiskInfo(category, globalWantedLevel));
-        }
-
-        return sb.toString();
-    }
-
     // ═══════════════════════════════════════════════════════════
     // CYCLE & EVENT INTEGRATION
     // ═══════════════════════════════════════════════════════════
@@ -815,27 +784,4 @@ public class EconomyController {
     // UTILITY
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Gibt eine Zusammenfassung des Wirtschaftszustands zurück.
-     */
-    public String getEconomySummary() {
-        GlobalEconomyTracker tracker = GlobalEconomyTracker.getInstance();
-        return String.format(
-                "§6═══ Economy Overview ═══\n" +
-                "§7Geldmenge: §f%.0f€\n" +
-                "§7Spieler: §f%d\n" +
-                "§7Ø wealth: §f%.0f€\n" +
-                "§7Inflation: §f%.2f%%\n" +
-                "§7Zyklus-Mult.: §f%.2fx\n" +
-                "§7Tages-Volumen: §f%.0f€\n" +
-                "§7Produkte: §f%d registriert",
-                tracker.getTotalMoneySupply(),
-                tracker.getActivePlayerCount(),
-                tracker.getAveragePlayerWealth(),
-                tracker.getInflationRate() * 100,
-                cycleMultiplier,
-                tracker.getDailyTransactionVolume(),
-                referencePrices.size()
-        );
-    }
 }

@@ -74,6 +74,9 @@ public class NegotiationResponsePacket {
     public boolean isAccepted() { return accepted; }
     public double getCounterOffer() { return counterOffer; }
     public String getMessage() { return message; }
+
+    /** NPC line in the language of this client (the server sends a serialized translatable component). */
+    public String getDisplayMessage() { return de.rolandsw.schedulemc.tobacco.business.NegotiationEngine.decodeMessage(message); }
     public int getReputationChange() { return reputationChange; }
     public float getMood() { return mood; }
     public int getRound() { return round; }

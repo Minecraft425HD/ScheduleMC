@@ -36,13 +36,13 @@ public class ClientTobaccoScreenHandler {
                 mc.setScreen(null);  // GUI schließen
             }
             if (mc.player != null) {
-                mc.player.sendSystemMessage(Component.literal("§a" + packet.getMessage()));
+                mc.player.sendSystemMessage(Component.literal("§a" + packet.getDisplayMessage()));
             }
         } else {
             // Deal abgelehnt - GUI aktualisieren
             if (mc.screen instanceof TobaccoNegotiationScreen screen) {
                 screen.updateNegotiationResponse(
-                    packet.getMessage(),
+                    packet.getDisplayMessage(),
                     packet.getCounterOffer(),
                     packet.getMood(),
                     packet.getRound(),
@@ -50,7 +50,7 @@ public class ClientTobaccoScreenHandler {
                 );
             } else if (mc.player != null) {
                 // GUI ist nicht mehr offen - zeige Nachricht im Chat
-                mc.player.sendSystemMessage(Component.literal("§e" + packet.getMessage()));
+                mc.player.sendSystemMessage(Component.literal("§e" + packet.getDisplayMessage()));
                 if (packet.getCounterOffer() > 0) {
                     mc.player.sendSystemMessage(Component.translatable(
                         "message.tobacco.counteroffer",

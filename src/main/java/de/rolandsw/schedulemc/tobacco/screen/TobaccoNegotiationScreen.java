@@ -233,7 +233,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
      */
     public void updateNegotiationState(NegotiationState state) {
         this.negotiationState = state;
-        this.npcResponse = state.getLastNPCResponse();
+        this.npcResponse = de.rolandsw.schedulemc.tobacco.business.NegotiationEngine.decodeMessage(state.getLastNPCResponse());
     }
 
     /**
@@ -603,15 +603,15 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
             graphics.fill(handleX + 2, handleY + 13, handleX + handleWidth - 2, handleY + 14, COLOR_BORDER);
 
             // Preis-Labels (0%, 100%, 200%)
-            graphics.drawString(font, "0€", sliderX, y + 6, COLOR_TEXT_SECONDARY, false);
-            String fairStr = String.format("%.0f€", fairPrice);
+            graphics.drawString(font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0), sliderX, y + 6, COLOR_TEXT_SECONDARY, false);
+            String fairStr = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fairPrice);
             int fairPos = (int) ((fairPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
             graphics.drawString(font, fairStr, sliderX + fairPos - font.width(fairStr) / 2, y + 6, COLOR_GREEN, false);
-            String maxStr = String.format("%.0f€", maxPrice);
+            String maxStr = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(maxPrice);
             graphics.drawString(font, maxStr, sliderX + sliderWidth - font.width(maxStr), y + 6, COLOR_TEXT_SECONDARY, false);
 
             // Aktueller Preis (zentriert, größer)
-            String priceStr = String.format("%.2f€", currentPrice);
+            String priceStr = de.rolandsw.schedulemc.util.MoneyFormat.format(currentPrice);
             int priceWidth = font.width(priceStr);
             graphics.drawString(font, priceStr, (GUI_WIDTH - priceWidth) / 2, y + 44, COLOR_TEXT, false);
 

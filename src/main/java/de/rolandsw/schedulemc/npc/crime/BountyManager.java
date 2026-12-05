@@ -248,24 +248,6 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         }
     }
 
-    /**
-     * Gibt Statistiken zurück
-     * OPTIMIERUNG: Single-pass statt doppelter Stream-Operation
-     */
-    public String getStatistics() {
-        int active = 0;
-        double totalAmount = 0.0;
-
-        for (BountyData bounty : activeBounties.values()) {
-            if (bounty.isActive()) {
-                active++;
-                totalAmount += bounty.getAmount();
-            }
-        }
-
-        return String.format("Active Bounties: %d, Total: %.2f€", active, totalAmount);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // ABSTRACT PERSISTENCE MANAGER IMPLEMENTATION
     // ═══════════════════════════════════════════════════════════

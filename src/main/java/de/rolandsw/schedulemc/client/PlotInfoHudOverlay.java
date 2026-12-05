@@ -202,7 +202,7 @@ public class PlotInfoHudOverlay {
                     if (shown >= 3) break;
 
                     String aptLine = "  §7├─ §e" + apt.getName() +
-                        " §8│ §a" + String.format("%.0f", apt.getMonthlyRent()) + "€/Monat";
+                        " §8│ §a" + net.minecraft.network.chat.Component.translatable("hud.plot.apartment_rent", de.rolandsw.schedulemc.util.MoneyText.of(apt.getMonthlyRent(), 0)).getString();
                     drawLine(gui, mc, aptLine, currentY);
                     currentY += LINE_HEIGHT;
                     shown++;

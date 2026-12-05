@@ -73,29 +73,25 @@ public class Transaction {
     }
 
     /**
-     * Gibt formatierte Beschreibung zurück
+     * Formatted history entry as a component: the client renders amounts and names in its own language.
      */
-    public String getFormattedDescription() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("§7[").append(getFormattedDate()).append("] ");
-
-        // Vorzeichen basierend auf Transaktion
-        if (amount > 0) {
-            sb.append("§a+");
-        } else {
-            sb.append("§c-");
-        }
-
-        sb.append(String.format("%.2f€", Math.abs(amount)));
-        sb.append(" §7- §e").append(type.getDisplayName());
-
+    public net.minecraft.network.chat.MutableComponent getFormattedComponent() {
+        net.minecraft.network.chat.MutableComponent msg = net.minecraft.network.chat.Component.literal("\u00A77[" + getFormattedDate() + "] ")
+            .append(net.minecraft.network.chat.Component.literal(amount > 0 ? "\u00A7a+" : "\u00A7c-"))
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(Math.abs(amount), 2))
+            .append(net.minecraft.network.chat.Component.literal(" \u00A77- \u00A7e"))
+            .append(type.getDisplayComponent());
         if (description != null && !description.isEmpty()) {
-            sb.append(" §7(").append(description).append(')');
+            msg.append(net.minecraft.network.chat.Component.literal(" \u00A77(" + description + ")"));
         }
+        return msg.append(net.minecraft.network.chat.Component.literal("\n  "))
+            .append(net.minecraft.network.chat.Component.translatable("transaction.new_balance",
+                de.rolandsw.schedulemc.util.MoneyText.of(balanceAfter, 2)));
+    }
 
-        sb.append("\n  §7Neuer Kontostand: §6").append(String.format("%.2f€", balanceAfter));
-
-        return sb.toString();
+    /** Plain-text variant for API consumers (rendered in the server language). */
+    public String getFormattedDescription() {
+        return getFormattedComponent().getString();
     }
 
     @Override

@@ -163,29 +163,24 @@ public class BountyData {
         return "§eSpieler (UUID: " + placedBy.toString().substring(0, 8) + "...)";
     }
 
-    /**
-     * Gibt formatierte Beschreibung zurück
-     */
-    public String getFormattedDescription() {
-        String status = claimed ? "§c✗ Redeemed" : (isExpired() ? "§7⏱ Abgelaufen" : "§a✓ Active");
-
-        return String.format(
-            "§6§l💰 BOUNTY 💰\n" +
-            "§7ID: §f%s\n" +
-            "§7Betrag: §a%.2f€\n" +
-            "§7Grund: §e%s\n" +
-            "§7Platziert von: %s\n" +
-            "§7Datum: §f%s\n" +
-            "§7Ablauf: §f%s\n" +
-            "§7Status: %s",
+    /** Formatted bounty as a component (rendered in the viewer's language). */
+    public net.minecraft.network.chat.MutableComponent getFormattedComponent() {
+        net.minecraft.network.chat.Component status = net.minecraft.network.chat.Component.translatable(
+            claimed ? "bounty.status.claimed" : (isExpired() ? "bounty.status.expired" : "bounty.status.active"));
+        net.minecraft.network.chat.Component placed = placedBy == null
+            ? net.minecraft.network.chat.Component.translatable("bounty.placed_by.police")
+            : net.minecraft.network.chat.Component.translatable("bounty.placed_by.player", placedBy.toString().substring(0, 8));
+        net.minecraft.network.chat.Component expires = expiresAt == 0
+            ? net.minecraft.network.chat.Component.translatable("bounty.expires.never")
+            : net.minecraft.network.chat.Component.literal(FORMATTER.format(Instant.ofEpochMilli(expiresAt)));
+        return net.minecraft.network.chat.Component.translatable("bounty.info",
             bountyId.substring(0, 8),
-            amount,
+            de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
             reason,
-            getPlacedByString(),
+            placed,
             getFormattedDate(),
-            getFormattedExpiresAt(),
-            status
-        );
+            expires,
+            status);
     }
 
     @Override

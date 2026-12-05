@@ -392,9 +392,9 @@ public class PurchaseItemPacket {
         player.sendSystemMessage(Component.translatable("message.fuel.refueled_label").withStyle(ChatFormatting.GRAY)
             .append(Component.translatable("message.fuel.amount_biodiesel", totalFueled).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.translatable("message.fuel.paid_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", totalCost)).withStyle(ChatFormatting.GOLD)));
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2).withStyle(ChatFormatting.GOLD)));
         player.sendSystemMessage(Component.translatable("message.bank.remaining_credit_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))).withStyle(ChatFormatting.YELLOW)));
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GREEN));
     }
 

@@ -48,9 +48,9 @@ public class PayFuelBillPacket {
                 player.sendSystemMessage(Component.literal("⚠ ").withStyle(ChatFormatting.RED)
                     .append(Component.translatable("network.fuel_bill.insufficient_funds").withStyle(ChatFormatting.RED)));
                 player.sendSystemMessage(Component.translatable("message.bank.required").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", totalAmount)).withStyle(ChatFormatting.RED))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(totalAmount, 2).withStyle(ChatFormatting.RED))
                     .append(Component.translatable("message.stock.available_separator").withStyle(ChatFormatting.GRAY))
-                    .append(Component.literal(String.format("%.2f€", balance)).withStyle(ChatFormatting.YELLOW)));
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(balance, 2).withStyle(ChatFormatting.YELLOW)));
                 return;
             }
 
@@ -71,9 +71,9 @@ public class PayFuelBillPacket {
                 player.sendSystemMessage(Component.translatable("message.fuel.bill_count_label").withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(String.valueOf(billCount)).withStyle(ChatFormatting.AQUA)));
                 player.sendSystemMessage(Component.translatable("message.common.total_amount_label").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", totalAmount)).withStyle(ChatFormatting.GOLD)));
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(totalAmount, 2).withStyle(ChatFormatting.GOLD)));
                 player.sendSystemMessage(Component.translatable("message.fuel.new_balance_label").withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", WalletManager.getBalance(playerUUID))).withStyle(ChatFormatting.YELLOW)));
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(WalletManager.getBalance(playerUUID), 2).withStyle(ChatFormatting.YELLOW)));
                 player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
             } else {
                 player.sendSystemMessage(Component.literal("⚠ ").withStyle(ChatFormatting.RED)

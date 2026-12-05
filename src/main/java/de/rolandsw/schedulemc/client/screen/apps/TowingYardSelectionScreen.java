@@ -152,7 +152,7 @@ public class TowingYardSelectionScreen extends Screen {
 
         // Cost estimate
         double cost = TowingYardManager.calculateTowingCost(distance);
-        String costText = String.format("%.0f€", cost);
+        String costText = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(cost);
         int costX = itemX + itemWidth - font.width(costText) - 5;
         guiGraphics.drawString(this.font, "§0§l" + costText, costX, y + 18, 0x000000, false);
 

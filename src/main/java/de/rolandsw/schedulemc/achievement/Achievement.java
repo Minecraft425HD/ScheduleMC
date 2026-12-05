@@ -71,13 +71,6 @@ public class Achievement {
         return String.format("§e%.0f §7/ §e%.0f", currentProgress, requirement);
     }
 
-    /**
-     * Gibt Belohnungs-String zurück
-     */
-    public String getRewardString() {
-        return String.format("§a+%.2f€", tier.getRewardMoney());
-    }
-
     @Override
     public String toString() {
         return String.format("Achievement[%s, %s, %s]", id, name, tier);

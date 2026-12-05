@@ -91,7 +91,7 @@ public class PlotPurchasePacket {
                             PlotTaxService.applyBuyerCosts(playerUUID, salePrice, plot.getPlotName());
                         if (!taxResult.success) {
                             player.sendSystemMessage(Component.translatable("message.plot.insufficient_funds")
-                                .append(Component.literal(String.format("%.2f€", taxResult.totalPaid))
+                                .append(de.rolandsw.schedulemc.util.MoneyText.of(taxResult.totalPaid, 2)
                                     .withStyle(ChatFormatting.GOLD)));
                             return;
                         }
@@ -155,7 +155,7 @@ public class PlotPurchasePacket {
                         if (!EconomyManager.withdraw(playerUUID, rentPrice, TransactionType.PLOT_RENT,
                                 "Plot-Miete (1 Tag): " + plot.getPlotName())) {
                             player.sendSystemMessage(Component.translatable("message.plot.insufficient_funds")
-                                .append(Component.literal(String.format("%.2f€", rentPrice))
+                                .append(de.rolandsw.schedulemc.util.MoneyText.of(rentPrice, 2)
                                     .withStyle(ChatFormatting.GOLD)));
                             return;
                         }

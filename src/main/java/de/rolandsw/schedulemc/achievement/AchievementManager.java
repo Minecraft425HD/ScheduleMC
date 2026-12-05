@@ -621,7 +621,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         int unlocked = playerAch.getUnlockedCount();
         double percentage = total > 0 ? (double) unlocked / total * 100.0 : 0.0;
 
-        return String.format("Achievements: %d/%d (%.1f%%) - %.2f€ verdient",
+        return String.format("Achievements: %d/%d (%.1f%%) - %.2f earned",
             unlocked, total, percentage, playerAch.getTotalPointsEarned());
     }
 

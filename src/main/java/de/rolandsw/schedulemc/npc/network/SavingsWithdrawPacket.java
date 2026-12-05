@@ -78,15 +78,15 @@ public class SavingsWithdrawPacket {
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
                 player.sendSystemMessage(Component.translatable("message.bank.amount_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("-%.2f€", amount))
+                    .append(Component.literal("-").append(de.rolandsw.schedulemc.util.MoneyText.of(amount, 2))
                         .withStyle(ChatFormatting.RED)));
                 player.sendSystemMessage(Component.translatable("message.bank.new_savings_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", newSavingsBalance))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(newSavingsBalance, 2)
                         .withStyle(ChatFormatting.LIGHT_PURPLE)));
                 player.sendSystemMessage(Component.translatable("message.bank.new_checking_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", newCheckingBalance))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(newCheckingBalance, 2)
                         .withStyle(ChatFormatting.AQUA)));
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
@@ -111,7 +111,7 @@ public class SavingsWithdrawPacket {
                         .withStyle(ChatFormatting.RED));
                     player.sendSystemMessage(Component.translatable("message.bank.available")
                         .withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(String.format("%.2f€", account.getBalance()))
+                        .append(de.rolandsw.schedulemc.util.MoneyText.of(account.getBalance(), 2)
                             .withStyle(ChatFormatting.YELLOW)));
                 } else {
                     player.sendSystemMessage(Component.translatable("network.bank.withdrawal_error")

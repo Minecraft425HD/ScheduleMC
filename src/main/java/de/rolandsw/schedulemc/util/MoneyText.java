@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.util;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.Locale;
 
@@ -19,12 +20,12 @@ public final class MoneyText {
     }
 
     /** Amount with the given number of decimals, e.g. {@code of(12.5, 2)} → "12.50" plus the player's currency symbol. */
-    public static Component of(double amount, int decimals) {
+    public static MutableComponent of(double amount, int decimals) {
         return Component.translatable("currency.format", String.format(Locale.ROOT, "%." + Math.max(0, decimals) + "f", amount));
     }
 
     /** Amount with two decimals. */
-    public static Component of(double amount) {
+    public static MutableComponent of(double amount) {
         return of(amount, 2);
     }
 }

@@ -48,6 +48,10 @@ public enum TransactionType {
     PRISON_DEBT_CLEARED,
     OTHER;
 
+    public net.minecraft.network.chat.MutableComponent getDisplayComponent() {
+        return Component.translatable("enum.transaction_type." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
         return Component.translatable("enum.transaction_type." + this.name().toLowerCase(Locale.ROOT)).getString();
     }
