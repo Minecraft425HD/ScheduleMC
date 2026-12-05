@@ -221,7 +221,7 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
 
             // Phase unchanged: show the remaining steps of the current chapter
             if (data.currentPhase == before && data.currentPhase != TutorialPhase.COMPLETED) {
-                sendTutorialMessage(player, data);
+                sendNextSteps(player, data);
             }
         }
     }
@@ -275,6 +275,18 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
         PlayerTutorialData data = playerData.get(playerUUID);
         if (data == null || data.tutorialSkipped) return TutorialPhase.COMPLETED;
         return data.currentPhase;
+    }
+
+    /** Lists only the steps of the current chapter that are still open (the finished one was already confirmed). */
+    private void sendNextSteps(ServerPlayer player, PlayerTutorialData data) {
+        StringBuilder msg = new StringBuilder();
+        msg.append("\u00A76Next in \u00A7f").append(data.currentPhase.getDisplayName()).append("\u00A76:\u00A7r");
+        for (TutorialStep step : TutorialStep.values()) {
+            if (step.getPhase() == data.currentPhase && !data.isStepCompleted(step)) {
+                msg.append("\n\u00A7c\u2718 \u00A77").append(step.getDescription());
+            }
+        }
+        player.sendSystemMessage(Component.literal(msg.toString()));
     }
 
     private void sendTutorialMessage(ServerPlayer player, PlayerTutorialData data) {
