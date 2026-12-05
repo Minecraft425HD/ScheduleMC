@@ -54,7 +54,7 @@ Abhaken, sobald getestet (`- [x]`). Probleme bitte mit Logauszug oder Fehlermeld
 - [ ] `./gradlew test` erneut: erwartet 0 Fehlschläge
 - [ ] Entscheidung: Coverage-Prüfung `jacocoTestCoverageVerification` ist aus `check`/`build` ausgekoppelt (Schwellen 60 % / 80 % werden nicht erreicht). Schwellen senken, Ausschlüsse angleichen oder so lassen?
 - [ ] 71 Tests sind `@Disabled` (`CommandExecutorTest`, `EventHelperTest`, `PacketHandlerTest`, brauchen eine Minecraft-Testumgebung)
-- [ ] Unit-Tests für die neuen Berechnungen gewünscht? (Gang-Multiplikatoren, Transfer-Gebühr, `AchievementDefaults`, `WorldPaths`)
+- [ ] Unit-Tests für die neuen Funktionen: verschoben, siehe Abschnitt 7
 
 ## 6. Doku und Inhalte, die ich nicht belegen konnte
 
@@ -63,3 +63,21 @@ Abhaken, sobald getestet (`- [x]`). Probleme bitte mit Logauszug oder Fehlermeld
 - [ ] Vehicle: Kamera-Zoom ist im Code deaktiviert (API-Änderung 1.20.1); Feature wiederherstellen oder aus der Doku entfernen?
 - [ ] README: Fließtext nicht Satz für Satz geprüft (nur Klassennamen und Befehle)
 - [ ] Wiki-Beschreibungen von Features mit Spielgefühl (Balancing, Zahlen) stimmen laut Code, nicht laut Spiel
+
+## 7. Unit-Tests, die später geschrieben werden sollen (verschoben)
+
+Alle Kandidaten laufen ohne Minecraft-Umgebung (reine Logik, `@TempDir`, Mockito). Reihenfolge nach Nutzen:
+
+- [ ] `WorldPaths`: `initForRoot` legt `<Welt>/schedulemc/` an, `path()`/`file()` vor `init` werfen `IllegalStateException`, `clear()` setzt zurück
+- [ ] `WorldLifecycle.resetAll()`: wirft nicht; nach dem Reset sind `PlotManager`, `EconomyManager`, `WalletManager`, `CrimeManager` leer, `StateAccount` steht auf 100000
+- [ ] `AbstractPersistenceManager`: Konstruktor mit `Supplier<File>`, fehlende Datei leert vorhandene Daten (`clearDataForMissingFile`), `resetPersistenceState()` setzt Flags zurück; zweite Welt (anderes Verzeichnis) erbt keine Daten
+- [ ] `SaveConfigValuesPacket`: encode/decode für Double, Int, Boolean, Long, String und String-Liste; ungültiger Wert wird abgelehnt (`ValueSpec.test`); unbekannter Pfad wird abgelehnt
+- [ ] `ConfigIO` (Vorlagen-Modus) mit temporärem `defaultconfigs`-Ordner: Datei wird mit Standardwerten angelegt, `set` + `flush` schreibt, `get` liest zurück
+- [ ] `AchievementDefaults`: 35 Einträge, `getMax` (`WANTED`/`MOST_WANTED` = 5, `TRADING_GENIUS` = 100), Standardwerte liegen im erlaubten Bereich, `SAVINGS_KING` ≤ Sparkonto-Limit
+- [ ] `AchievementManager.requirement()` und `reloadRequirements()`: Fallback auf Standardwert, automatisches Freischalten bei gesenkter Voraussetzung
+- [ ] `TutorialManager`-Phasenlogik (Phasenfortschritt aus `ServerPlayer` herauslösen): Schritte außer der Reihe, mehrere Kapitel auf einmal, letzter Schritt beendet das Tutorial, `skip`
+- [ ] `FeeManager`: Überweisungsgebühr (1 %, Minimum 10, Gebühr 0 bei Prozentwert 0), `canAffordTransfer`
+- [ ] `GangEffects`: Multiplikatoren (`xpMultiplier`, `saleMultiplier`, `escapeTimeMultiplier`, `briberyCostMultiplier`, `taxMultiplier`, `maxWantedLevel`), `scaleTicks` liefert im Schnitt den Faktor 1/0,85 (statistisch, fester Seed oder viele Durchläufe)
+- [ ] `NPCPersonalityTrait.forNpc(UUID)`: deterministisch, gleiche UUID gleiche Persönlichkeit; Preis- und Chancen-Werte im erwarteten Bereich
+- [ ] `PlotUtilityManager.alertSuspiciousPlots`: Schwellenwerte, Wanted-Sterne nur bei Konfig > 0
+- [ ] `@Disabled`-Testklassen (`CommandExecutorTest`, `EventHelperTest`, `PacketHandlerTest`, 71 Tests) wieder aktivierbar machen, z. B. durch eine echte Minecraft-Testumgebung oder Entfernen der `ServerPlayer`-Mocks
