@@ -313,12 +313,12 @@ public class CreditAdvisorScreen extends AbstractContainerScreen<CreditAdvisorMe
         guiGraphics.drawString(this.font, scoreLabel, x + 15, boxY + 18, 0xAAAAAA, false);
 
         // Max Kreditbetrag
-        String maxAmount = Component.translatable("screen.credit_advisor.max_loan", MoneyFormat.formatNoDecimal(creditRating.getMaxLoanAmount())).getString();
+        String maxAmount = Component.translatable("screen.credit_advisor.max_loan", de.rolandsw.schedulemc.util.MoneyText.of(creditRating.getMaxLoanAmount(), 0)).getString();
         guiGraphics.drawString(this.font, maxAmount, x + 15, boxY + 31, 0x00AA00, false);
 
         // Kontostand - from ClientBankDataCache
         double balance = ClientBankDataCache.getBalance();
-        String balanceLabel = Component.translatable("screen.credit_advisor.balance", String.format("%.2f€", balance)).getString();
+        String balanceLabel = Component.translatable("screen.credit_advisor.balance", de.rolandsw.schedulemc.util.MoneyText.of(balance, 2)).getString();
         guiGraphics.drawString(this.font, balanceLabel, x + 145, boxY + 31, 0xFFD700, false);
     }
 
@@ -381,8 +381,8 @@ public class CreditAdvisorScreen extends AbstractContainerScreen<CreditAdvisorMe
 
         // Details
         String loanDetails = Component.translatable("screen.credit_advisor.loan_details",
-            String.format("%.2f€", activeLoanRemaining),
-            String.format("%.2f€", activeLoanDaily),
+            de.rolandsw.schedulemc.util.MoneyText.of(activeLoanRemaining, 2),
+            de.rolandsw.schedulemc.util.MoneyText.of(activeLoanDaily, 2),
             activeLoanRemainingDays
         ).getString();
         guiGraphics.drawString(this.font, loanDetails, x + 15, loanY + 24, 0xAAAAAA, false);

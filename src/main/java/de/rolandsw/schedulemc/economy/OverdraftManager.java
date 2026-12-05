@@ -229,7 +229,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
             double interestRate = ModConfigHandler.COMMON.OVERDRAFT_INTEREST_RATE.get();
 
             player.sendSystemMessage(Component.translatable("overdraft.warning.initial",
-                String.format("%.2f€", debt),
+                de.rolandsw.schedulemc.util.MoneyText.of(debt, 2),
                 String.format("%.0f%%", interestRate * 100)
             ));
         }
@@ -251,7 +251,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
             double prisonMinutes = getPotentialPrisonMinutes(debt);
 
             player.sendSystemMessage(Component.translatable("overdraft.warning.countdown",
-                String.format("%.2f€", debt),
+                de.rolandsw.schedulemc.util.MoneyText.of(debt, 2),
                 String.valueOf(daysLeft),
                 String.format("%.1f", prisonMinutes)
             ));
@@ -280,9 +280,8 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("overdraft.interest.charged",
-                String.format("%.2f€", interest),
-                String.format("%.2f€", balance - interest)
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.of(interest, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(balance - interest, 2)));
         }
 
         lastInterestDay.put(playerUUID, currentDay);
@@ -371,15 +370,13 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
             double repaidAmount = originalDebt - debt;
             if (repaidAmount > 0) {
                 player.sendSystemMessage(Component.translatable("overdraft.autorepay.executed",
-                    String.format("%.2f€", repaidAmount),
-                    String.format("%.2f€", usedFromWallet),
-                    String.format("%.2f€", usedFromSavings),
-                    String.format("%.2f€", Math.max(0, debt))
-                ));
+                    de.rolandsw.schedulemc.util.MoneyText.of(repaidAmount, 2),
+                    de.rolandsw.schedulemc.util.MoneyText.of(usedFromWallet, 2),
+                    de.rolandsw.schedulemc.util.MoneyText.of(usedFromSavings, 2),
+                    de.rolandsw.schedulemc.util.MoneyText.of(Math.max(0, debt), 2)));
             } else {
                 player.sendSystemMessage(Component.translatable("overdraft.autorepay.failed",
-                    String.format("%.2f€", debt)
-                ));
+                    de.rolandsw.schedulemc.util.MoneyText.of(debt, 2)));
             }
         }
 
@@ -414,7 +411,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
 
         // Nachricht VOR Gefängnis
         player.sendSystemMessage(Component.translatable("overdraft.prison.sent",
-            String.format("%.2f€", debt),
+            de.rolandsw.schedulemc.util.MoneyText.of(debt, 2),
             String.valueOf(minutes)
         ));
 

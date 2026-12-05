@@ -103,7 +103,7 @@ public class BankTransferPacket {
             double transferFee = de.rolandsw.schedulemc.economy.FeeManager.getTransferFee(amount);
             if (!de.rolandsw.schedulemc.economy.FeeManager.canAffordTransfer(player.getUUID(), amount)) {
                 player.sendSystemMessage(Component.translatable("message.bank.transfer_insufficient_with_fee",
-                        String.format("%.2f€", amount), String.format("%.2f€", transferFee))
+                        de.rolandsw.schedulemc.util.MoneyText.of(amount, 2), de.rolandsw.schedulemc.util.MoneyText.of(transferFee, 2))
                     .withStyle(ChatFormatting.RED));
                 return;
             }

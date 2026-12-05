@@ -51,7 +51,7 @@ public class TowingInvoiceMenu extends AbstractContainerMenu {
         ListTag lore = new ListTag();
 
         lore.add(StringTag.valueOf(Component.Serializer.toJson(
-            Component.translatable("item.towing_invoice.amount", String.format("%.0f€", invoice.getAmount()))
+            Component.translatable("item.towing_invoice.amount", de.rolandsw.schedulemc.util.MoneyText.of(invoice.getAmount(), 0))
         )));
         lore.add(StringTag.valueOf(Component.Serializer.toJson(
             Component.translatable("item.towing_invoice.yard", invoice.getTowingYardPlotId())

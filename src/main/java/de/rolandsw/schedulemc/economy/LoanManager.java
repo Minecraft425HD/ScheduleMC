@@ -85,11 +85,10 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.loan.approved",
                 type.name(),
-                String.format("%.2f€", type.getAmount()),
+                de.rolandsw.schedulemc.util.MoneyText.of(type.getAmount(), 2),
                 String.valueOf((int)(type.getInterestRate() * 100)),
                 String.valueOf(type.getDurationDays()),
-                String.format("%.2f€", loan.getDailyPayment())
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.of(loan.getDailyPayment(), 2)));
         }
 
         save();
@@ -143,9 +142,8 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable("manager.loan.payment_failed",
-                        String.format("%.2f€", payment),
-                        String.format("%.2f€", EconomyManager.getBalance(playerUUID))
-                    ));
+                        de.rolandsw.schedulemc.util.MoneyText.of(payment, 2),
+                        de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(playerUUID), 2)));
                 }
             }
         }
@@ -178,8 +176,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
             if (player != null) {
                 player.sendSystemMessage(Component.translatable("manager.loan.repaid_early",
-                    String.format("%.2f€", remaining)
-                ));
+                    de.rolandsw.schedulemc.util.MoneyText.of(remaining, 2)));
             }
 
             save();

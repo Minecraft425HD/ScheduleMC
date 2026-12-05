@@ -160,7 +160,7 @@ public class PlotInfoHudOverlay {
             // Plot ohne Besitzer und kaufbar = zum Verkauf
             drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.for_sale").getString(), currentY);
             currentY += LINE_HEIGHT;
-            drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.price", String.format("%.2f€", plot.getPrice())).getString(), currentY);
+            drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.price", de.rolandsw.schedulemc.util.MoneyText.of(plot.getPrice(), 2)).getString(), currentY);
             currentY += LINE_HEIGHT;
             drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.right_click_details").getString(), currentY);
             currentY += LINE_HEIGHT;
@@ -169,7 +169,7 @@ public class PlotInfoHudOverlay {
             if (plot.isForSale()) {
                 drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.for_sale").getString(), currentY);
                 currentY += LINE_HEIGHT;
-                drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.price", String.format("%.2f€", plot.getSalePrice())).getString(), currentY);
+                drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.price", de.rolandsw.schedulemc.util.MoneyText.of(plot.getSalePrice(), 2)).getString(), currentY);
                 currentY += LINE_HEIGHT;
             } else if (plot.isForRent()) {
                 if (plot.isRented()) {
@@ -180,7 +180,7 @@ public class PlotInfoHudOverlay {
                 } else {
                     drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.for_rent").getString(), currentY);
                     currentY += LINE_HEIGHT;
-                    drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.rent_per_day", String.format("%.2f€/Tag", plot.getRentPricePerDay())).getString(), currentY);
+                    drawLine(gui, mc, net.minecraft.network.chat.Component.translatable("hud.plot.rent_per_day", de.rolandsw.schedulemc.util.MoneyText.of(plot.getRentPricePerDay(), 2)).getString(), currentY);
                     currentY += LINE_HEIGHT;
                 }
             }

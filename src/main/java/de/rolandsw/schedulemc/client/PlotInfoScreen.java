@@ -267,14 +267,14 @@ public class PlotInfoScreen extends Screen {
             // Plot ohne Besitzer = zum Verkauf
             guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44228B22);
             guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.for_sale").getString(), leftPos + 15, currentY + 5, 0x00FF00);
-            guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.price", String.format("%.2f", plot.getPrice())).getString(),
+            guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.price", de.rolandsw.schedulemc.util.MoneyText.of(plot.getPrice(), 2)).getString(),
                 leftPos + 15, currentY + 18, 0xFFFFFF);
             currentY += 40;
         } else {
             if (plot.isForSale()) {
                 guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44228B22);
                 guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.for_sale").getString(), leftPos + 15, currentY + 5, 0x00FF00);
-                guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.price", String.format("%.2f", plot.getSalePrice())).getString(),
+                guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.price", de.rolandsw.schedulemc.util.MoneyText.of(plot.getSalePrice(), 2)).getString(),
                     leftPos + 15, currentY + 18, 0xFFFFFF);
                 currentY += 40;
             } else if (plot.isForRent()) {
@@ -287,7 +287,7 @@ public class PlotInfoScreen extends Screen {
                 } else {
                     guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44C71585);
                     guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.for_rent").getString(), leftPos + 15, currentY + 5, 0xFF00FF);
-                    guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.rent_per_day", String.format("%.2f", plot.getRentPricePerDay())).getString(),
+                    guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.rent_per_day", de.rolandsw.schedulemc.util.MoneyText.of(plot.getRentPricePerDay(), 2)).getString(),
                         leftPos + 15, currentY + 18, 0xFFFFFF);
                     currentY += 40;
                 }
@@ -317,7 +317,7 @@ public class PlotInfoScreen extends Screen {
                     // Apartment-Zeile
                     guiGraphics.drawString(this.font, "§e" + apt.getName(),
                         leftPos + 20, currentY + 4, 0xFFFFFF);
-                    guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.apartments.monthly_rent", String.format("%.0f", apt.getMonthlyRent())).getString(),
+                    guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.apartments.monthly_rent", de.rolandsw.schedulemc.util.MoneyText.of(apt.getMonthlyRent(), 0)).getString(),
                         leftPos + 120, currentY + 4, 0xFFFFFF);
                     // Button wird automatisch gerendert
                     currentY += 25;

@@ -77,8 +77,8 @@ public class MessageWorkshopPayment implements Message<MessageWorkshopPayment> {
         if (playerBalance < totalCost) {
             player.displayClientMessage(
                 Component.translatable("message.workshop.insufficient_funds",
-                    String.format("%.2f€", totalCost),
-                    String.format("%.2f€", playerBalance))
+                    de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2),
+                    de.rolandsw.schedulemc.util.MoneyText.of(playerBalance, 2))
                     .withStyle(ChatFormatting.RED),
                 false
             );
@@ -95,7 +95,7 @@ public class MessageWorkshopPayment implements Message<MessageWorkshopPayment> {
             applyServices(vehicle, repairDamage, chargeBattery, changeOil);
 
             player.displayClientMessage(
-                Component.translatable("message.workshop.payment_success", String.format("%.2f€", totalCost))
+                Component.translatable("message.workshop.payment_success", de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2))
                     .withStyle(ChatFormatting.GREEN),
                 false
             );

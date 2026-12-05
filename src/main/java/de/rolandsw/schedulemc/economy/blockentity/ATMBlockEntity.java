@@ -41,10 +41,9 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
         if (balance < totalCost) {
             player.displayClientMessage(Component.translatable(
                 "block.atm.insufficient_funds",
-                String.format("%.2f€", balance),
-                String.format("%.2f€", amount),
-                String.format("%.2f€", atmFee)
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(balance, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(atmFee, 2)), false);
             return false;
         }
 
@@ -70,10 +69,9 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
 
             player.displayClientMessage(Component.translatable(
                 "block.atm.withdraw_success",
-                String.format("%.2f€", amount),
-                String.format("%.2f€", atmFee),
-                String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(atmFee, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
             return true;
@@ -103,8 +101,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
         if (walletBalance < amount) {
             player.displayClientMessage(Component.translatable(
                 "block.atm.insufficient_cash_in_wallet",
-                String.format("%.2f€", walletBalance)
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(walletBalance, 2)), false);
             return false;
         }
 
@@ -124,10 +121,9 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
 
         player.displayClientMessage(Component.translatable(
             "block.atm.deposit_success",
-            String.format("%.2f€", amount),
-            String.format("%.2f€", atmFee),
-            String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))
-        ), false);
+            de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+            de.rolandsw.schedulemc.util.MoneyText.of(atmFee, 2),
+            de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)), false);
 
         player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
         return true;

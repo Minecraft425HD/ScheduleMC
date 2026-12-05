@@ -261,8 +261,8 @@ public class StealingAttemptPacket {
 
                         if (stolenMoney > 0) {
                             double walletValue = de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID());
-                            player.sendSystemMessage(Component.translatable("message.stealing.money_stolen", String.format("%.2f€", stolenMoney)));
-                            player.sendSystemMessage(Component.translatable("message.stealing.wallet_stolen", String.format("%.2f€", walletValue)));
+                            player.sendSystemMessage(Component.translatable("message.stealing.money_stolen", de.rolandsw.schedulemc.util.MoneyText.of(stolenMoney, 2)));
+                            player.sendSystemMessage(Component.translatable("message.stealing.wallet_stolen", de.rolandsw.schedulemc.util.MoneyText.of(walletValue, 2)));
                         }
 
                         if (!stolenItem.isEmpty()) {

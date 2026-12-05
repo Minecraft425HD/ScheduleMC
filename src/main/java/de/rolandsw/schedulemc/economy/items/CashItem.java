@@ -197,7 +197,7 @@ public class CashItem extends Item {
                 if (value <= 0) {
                     return Component.translatable("tooltip.cash.wallet_empty");
                 } else {
-                    return Component.translatable("tooltip.cash.wallet_filled", MoneyFormat.formatNoDecimal(value));
+                    return Component.translatable("tooltip.cash.wallet_filled", de.rolandsw.schedulemc.util.MoneyText.of(value, 0));
                 }
             }
         } catch (Exception ex) {

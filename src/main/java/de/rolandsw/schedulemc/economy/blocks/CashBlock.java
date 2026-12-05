@@ -99,8 +99,7 @@ public class CashBlock extends Block implements EntityBlock {
         level.removeBlock(pos, false);
 
         player.displayClientMessage(Component.translatable(
-            "message.cash.collected", String.format("%.0f€", blockValue)
-        ), true);
+            "message.cash.collected", de.rolandsw.schedulemc.util.MoneyText.of(blockValue, 0)), true);
 
         level.playSound(null, pos, SoundEvents.METAL_BREAK, SoundSource.BLOCKS, 1.0f, 0.8f);
     }

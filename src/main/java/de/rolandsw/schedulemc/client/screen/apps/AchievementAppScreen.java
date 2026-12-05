@@ -272,7 +272,7 @@ public class AchievementAppScreen extends Screen {
 
         // Verdientes Geld
         guiGraphics.drawCenteredString(this.font,
-            Component.translatable("gui.app.achievement.earned", String.format("%.2f€", totalEarned)).getString(),
+            Component.translatable("gui.app.achievement.earned", de.rolandsw.schedulemc.util.MoneyText.of(totalEarned, 2)).getString(),
             leftPos + WIDTH / 2, startY + 44, 0xFFFFFF);
 
         // Kategorien-Header

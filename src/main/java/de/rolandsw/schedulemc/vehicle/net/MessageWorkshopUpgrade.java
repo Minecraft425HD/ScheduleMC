@@ -83,8 +83,8 @@ public class MessageWorkshopUpgrade implements Message<MessageWorkshopUpgrade> {
         if (playerBalance < upgradeCost) {
             player.displayClientMessage(
                 Component.translatable("message.workshop.insufficient_funds",
-                    String.format("%.2f€", upgradeCost),
-                    String.format("%.2f€", playerBalance))
+                    de.rolandsw.schedulemc.util.MoneyText.of(upgradeCost, 2),
+                    de.rolandsw.schedulemc.util.MoneyText.of(playerBalance, 2))
                     .withStyle(ChatFormatting.RED),
                 false
             );
@@ -97,7 +97,7 @@ public class MessageWorkshopUpgrade implements Message<MessageWorkshopUpgrade> {
 
             if (success) {
                 player.displayClientMessage(
-                    Component.translatable("message.workshop.upgrade_success", String.format("%.2f€", upgradeCost))
+                    Component.translatable("message.workshop.upgrade_success", de.rolandsw.schedulemc.util.MoneyText.of(upgradeCost, 2))
                         .withStyle(ChatFormatting.GREEN),
                     false
                 );

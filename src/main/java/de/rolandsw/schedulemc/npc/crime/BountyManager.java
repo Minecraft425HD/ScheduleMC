@@ -95,7 +95,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
             // Benachrichtige Spieler
             ServerPlayer player = server.getPlayerList().getPlayer(criminal);
             if (player != null) {
-                player.sendSystemMessage(Component.translatable("manager.bounty.placed", String.format("%.2f€", bountyAmount)));
+                player.sendSystemMessage(Component.translatable("manager.bounty.placed", de.rolandsw.schedulemc.util.MoneyText.of(bountyAmount, 2)));
             }
         }
 
@@ -135,7 +135,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         // Benachrichtige Target
         ServerPlayer target = server.getPlayerList().getPlayer(targetUUID);
         if (target != null) {
-            target.sendSystemMessage(Component.translatable("manager.bounty.increased", String.format("%.2f€", amount), reason));
+            target.sendSystemMessage(Component.translatable("manager.bounty.increased", de.rolandsw.schedulemc.util.MoneyText.of(amount, 2), reason));
         }
 
         LOGGER.info("Player {} placed bounty on {}: {}", placerUUID, targetUUID, amount);
@@ -172,7 +172,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         // Benachrichtige Hunter
         ServerPlayer hunter = server.getPlayerList().getPlayer(hunterUUID);
         if (hunter != null) {
-            hunter.sendSystemMessage(Component.translatable("manager.bounty.claimed", String.format("%.2f€", reward)));
+            hunter.sendSystemMessage(Component.translatable("manager.bounty.claimed", de.rolandsw.schedulemc.util.MoneyText.of(reward, 2)));
         }
 
         // Benachrichtige Target

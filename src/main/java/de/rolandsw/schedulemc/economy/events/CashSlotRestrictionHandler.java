@@ -52,8 +52,7 @@ public class CashSlotRestrictionHandler {
             if (savedBalance > 0) {
                 player.displayClientMessage(Component.translatable(
                     "event.cash_slot.wallet_loaded",
-                    String.format("%.2f€", savedBalance)
-                ), false);
+                    de.rolandsw.schedulemc.util.MoneyText.of(savedBalance, 2)), false);
             } else {
                 player.displayClientMessage(Component.translatable(
                     "event.cash_slot.wallet_received"
@@ -128,8 +127,7 @@ public class CashSlotRestrictionHandler {
 
                 player.displayClientMessage(Component.translatable(
                     "event.cash_slot.restored",
-                    String.format("%.2f€", savedBalance)
-                ), true);
+                    de.rolandsw.schedulemc.util.MoneyText.of(savedBalance, 2)), true);
 
                 // Log für Monitoring
                 LOGGER.info("[WALLET] Restored wallet for player {} with balance {}€",
@@ -157,8 +155,7 @@ public class CashSlotRestrictionHandler {
 
                     player.displayClientMessage(Component.translatable(
                         "event.cash_slot.added_to_wallet",
-                        String.format("%.2f€", value)
-                    ), true);
+                        de.rolandsw.schedulemc.util.MoneyText.of(value, 2)), true);
 
                     event.setCanceled(true);
                     event.getItem().discard();
