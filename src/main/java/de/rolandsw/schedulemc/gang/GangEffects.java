@@ -127,6 +127,30 @@ public final class GangEffects {
         return owner != null && hasPerk(owner, GangPerk.PRODUCTION_EFFICIENCY) ? 1.0 / 0.85 : 1.0;
     }
 
+    /**
+     * Applies the Efficiency perk to elapsed machine ticks. Fractional gains are rolled
+     * probabilistically so that the average speed-up is exact even for 1-tick steps.
+     */
+    public static long scaleTicks(BlockPos machinePos, long ticksPassed) {
+        if (ticksPassed <= 0) return ticksPassed;
+        double factor = productionSpeedAt(machinePos);
+        if (factor <= 1.0) return ticksPassed;
+        double scaled = ticksPassed * factor;
+        long whole = (long) Math.floor(scaled);
+        double frac = scaled - whole;
+        return whole + (java.util.concurrent.ThreadLocalRandom.current().nextDouble() < frac ? 1L : 0L);
+    }
+
+    /** Progress step for machines that advance one unit per tick: 1, or 2 with the probability the perk grants. */
+    public static int scaleStep(BlockPos machinePos) {
+        return (int) scaleTicks(machinePos, 1L);
+    }
+
+    /** Extra elapsed ticks (0 or 1 per tick) for machines that measure progress from a stored start time. */
+    public static long bonusTicks(BlockPos machinePos) {
+        return scaleTicks(machinePos, 1L) - 1L;
+    }
+
     /** Gang perk 'Shared Storage': members may use menu blocks (chests, warehouses, machines) on plots of fellow members. */
     public static boolean hasSharedStorageAccess(UUID playerUUID, UUID plotOwnerUUID) {
         GangManager manager = GangManager.getInstance();

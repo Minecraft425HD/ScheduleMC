@@ -133,7 +133,8 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -143,6 +144,7 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
             packagingProgress = Math.min(packagingProgress + (int) ticksPassed, packagingTime);
 
             if (packagingProgress >= packagingTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Output the packaged cheese wheel
                 output = wheelInput.copy();
                 output.setCount(1);

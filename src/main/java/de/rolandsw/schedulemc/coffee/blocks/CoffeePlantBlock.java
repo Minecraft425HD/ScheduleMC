@@ -137,6 +137,9 @@ public class CoffeePlantBlock extends Block {
                     CoffeeQuality harvestQuality = potData.hasCoffeePlant()
                         ? potData.getCoffeePlant().getQuality()
                         : randomHarvestQuality(level.random);
+                    if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
+                        harvestQuality = harvestQuality.upgrade();
+                    }
                     int yield = level.random.nextInt(3) + 2;
                     ItemStack cherries = new ItemStack(CoffeeItems.getCherryForType(this.coffeeType), yield);
                     CoffeeCherryItem.withQuality(cherries, harvestQuality);

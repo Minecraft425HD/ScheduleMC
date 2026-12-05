@@ -115,8 +115,10 @@ public class OilExtractorBlockEntity extends BlockEntity implements IUtilityCons
                 startDayTime = level.getDayTime();
                 setChanged();
             }
+            startDayTime -= de.rolandsw.schedulemc.gang.GangEffects.bonusTicks(worldPosition);
             long elapsed = level.getDayTime() - startDayTime;
             if (elapsed >= EXTRACTION_TICKS) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 finishExtraction();
             } else {
                 setChanged();

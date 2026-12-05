@@ -123,7 +123,8 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         if (isPressing) {
@@ -131,6 +132,7 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
             pressProgress = (int) Math.min((long) pressProgress + ticksPassed, PRESS_TIME);
 
             if (pressProgress >= PRESS_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Pressen abgeschlossen
                 LSDDosage dosage = LSDSolutionItem.getDosage(lsdSolution);
                 int micrograms = LSDSolutionItem.getMicrograms(lsdSolution);

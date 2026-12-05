@@ -114,9 +114,10 @@ public class PressingStationBlockEntity extends AbstractItemHandlerBlockEntity i
         boolean changed = false;
 
         if (!inputStack.isEmpty() && butterOutput.isEmpty() && powderOutput.isEmpty()) {
-            pressingProgress = Math.min(pressingProgress + 1, PROCESSING_TIME);
+            pressingProgress = Math.min(pressingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (pressingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Pressing complete: Cocoa Mass → Cocoa Butter + Cocoa Powder
                 // 1 mass produces 1 butter and 2 powder
                 ItemStack butter = new ItemStack(ChocolateItems.COCOA_BUTTER.get(), inputStack.getCount());

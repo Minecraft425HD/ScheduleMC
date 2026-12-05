@@ -68,7 +68,8 @@ public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsum
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -78,6 +79,7 @@ public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsum
             dryingProgress = Math.min(dryingProgress + (int) ticksPassed, DRYING_TIME);
 
             if (dryingProgress >= DRYING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 outputCount = inputCount;
                 inputCount = 0;
                 dryingProgress = 0;

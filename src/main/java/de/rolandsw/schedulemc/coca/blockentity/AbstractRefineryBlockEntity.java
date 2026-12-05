@@ -240,8 +240,10 @@ public abstract class AbstractRefineryBlockEntity extends BlockEntity implements
                     slotStartTime[i] = level.getDayTime();
                     changed = true;
                 }
+                slotStartTime[i] -= de.rolandsw.schedulemc.gang.GangEffects.bonusTicks(worldPosition);
                 long elapsed = level.getDayTime() - slotStartTime[i];
                 if (elapsed >= getRefineryTime()) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     TobaccoQuality finalQuality = calculateFinalQuality(qualities[i]);
                     outputs[i] = CocaineItem.create(cocaTypes[i], finalQuality, 1);
                     inputs[i] = ItemStack.EMPTY;

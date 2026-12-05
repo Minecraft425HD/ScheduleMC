@@ -212,7 +212,8 @@ public class HeroinRefineryBlockEntity extends BlockEntity implements IUtilityCo
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         if (ticksPassed == 0) return;
@@ -229,6 +230,7 @@ public class HeroinRefineryBlockEntity extends BlockEntity implements IUtilityCo
                 progress[i] = (int) Math.min((long) progress[i] + ticksPassed, REFINE_TIME);
 
                 if (progress[i] >= REFINE_TIME) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     TobaccoQuality finalQuality = calculateFinalQuality(qualities[i]);
                     outputs[i] = HeroinItem.create(types[i], finalQuality, 1);
                     inputs[i] = ItemStack.EMPTY;

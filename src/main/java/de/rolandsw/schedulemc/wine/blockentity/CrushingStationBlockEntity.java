@@ -113,9 +113,10 @@ public class CrushingStationBlockEntity extends AbstractItemHandlerBlockEntity i
 
         if (!inputStack.isEmpty() && outputStack.isEmpty()) {
             int totalTime = getTotalCrushingTime();
-            crushingProgress = Math.min(crushingProgress + 1, totalTime);
+            crushingProgress = Math.min(crushingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), totalTime);
 
             if (crushingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Guard against corrupt state: wineType must be set
                 if (wineType == null) {
                     crushingProgress = 0;

@@ -161,6 +161,7 @@ public class UnifiedProcessingBlockEntity extends BlockEntity {
 
                 // Check if Processing Complete
                 if (progress[i] >= processingTime) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     // Create Output
                     outputs[i] = createOutput(i, cachedStageConfig);
 

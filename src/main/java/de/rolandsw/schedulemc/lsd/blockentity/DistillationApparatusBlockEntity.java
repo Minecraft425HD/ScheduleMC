@@ -71,7 +71,8 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         if (ergotCount > 0 && outputCount == 0) {
@@ -80,6 +81,7 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
             distillationProgress = (int) Math.min((long) distillationProgress + ticksPassed, DISTILLATION_TIME);
 
             if (distillationProgress >= DISTILLATION_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Destillation abgeschlossen - 2 Lysergsäure pro 1 Ergot-Kultur
                 outputCount = ergotCount * 2;
                 ergotCount = 0;

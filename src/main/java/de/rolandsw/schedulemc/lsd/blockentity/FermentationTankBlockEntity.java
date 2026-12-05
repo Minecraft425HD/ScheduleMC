@@ -72,7 +72,8 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -82,6 +83,7 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
             fermentationProgress = Math.min(fermentationProgress + (int) ticksPassed, FERMENTATION_TIME);
 
             if (fermentationProgress >= FERMENTATION_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Fermentation abgeschlossen
                 outputCount = ergotCount;
                 ergotCount = 0;

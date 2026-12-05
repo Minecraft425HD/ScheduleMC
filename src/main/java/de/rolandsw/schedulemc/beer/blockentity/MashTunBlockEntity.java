@@ -131,7 +131,8 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -141,6 +142,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
             mashingProgress = Math.min(mashingProgress + (int) ticksPassed, totalTime);
 
             if (mashingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Mashing complete: Malted Grain + Water → Wort
                 ItemStack wortBucket = new ItemStack(BeerItems.WORT_BUCKET.get(), 1);
 

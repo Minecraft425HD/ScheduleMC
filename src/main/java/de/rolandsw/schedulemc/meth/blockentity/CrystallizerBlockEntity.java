@@ -107,7 +107,8 @@ public class CrystallizerBlockEntity extends BlockEntity implements IUtilityCons
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -121,6 +122,7 @@ public class CrystallizerBlockEntity extends BlockEntity implements IUtilityCons
                 progress[i] += (int) ticksPassed;
 
                 if (progress[i] >= CRYSTALLIZATION_TIME) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     // Kristallisation abgeschlossen
                     // Kleine Chance auf Qualitätsverbesserung
                     MethQuality finalQuality = qualities[i];

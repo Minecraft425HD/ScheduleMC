@@ -112,7 +112,8 @@ public abstract class AbstractCheesePressBlockEntity extends AbstractItemHandler
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -122,6 +123,7 @@ public abstract class AbstractCheesePressBlockEntity extends AbstractItemHandler
             pressingProgress = Math.min(pressingProgress + (int) ticksPassed, totalTime);
 
             if (pressingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Pressing complete: Curd → Fresh Cheese Wheel
                 // Weight: 0.25kg per curd item
                 double weightKg = inputStack.getCount() * 0.25;

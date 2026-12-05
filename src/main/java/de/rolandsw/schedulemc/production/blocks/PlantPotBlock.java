@@ -571,6 +571,9 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 if (potType.hasQualityBoost()) {
                     quality = quality.upgrade();
                 }
+                if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
+                    quality = quality.upgrade();
+                }
 
                 ItemStack freshMushrooms = FreshMushroomItem.create(
                     harvested.getType(),

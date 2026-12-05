@@ -148,7 +148,8 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -158,6 +159,7 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
             brewingProgress = Math.min(brewingProgress + (int) ticksPassed, totalTime);
 
             if (brewingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Brewing complete: Wort + Hops → Unfermented Beer
                 ItemStack unfermentedBeer = new ItemStack(BeerItems.FERMENTING_BEER.get(), 1);
 

@@ -126,7 +126,8 @@ public abstract class AbstractFermentationTankBlockEntity extends AbstractItemHa
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -136,6 +137,7 @@ public abstract class AbstractFermentationTankBlockEntity extends AbstractItemHa
             fermentationProgress = Math.min(fermentationProgress + (int) ticksPassed, totalTime);
 
             if (fermentationProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Guard against corrupt state: wineType must be set
                 if (wineType == null) {
                     fermentationProgress = 0;

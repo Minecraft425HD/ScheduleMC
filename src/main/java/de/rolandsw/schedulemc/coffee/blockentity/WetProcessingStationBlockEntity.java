@@ -105,7 +105,8 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -119,6 +120,7 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
                 processingProgress = (int) Math.min((long) processingProgress + ticksPassed, currentStage.getDuration());
 
                 if (processingProgress >= currentStage.getDuration()) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     ProcessingStage nextStage = currentStage.next();
 
                     if (nextStage == ProcessingStage.IDLE) {

@@ -90,9 +90,11 @@ public class CuringJarBlockEntity extends BlockEntity implements IUtilityConsume
                 setChanged();
             }
 
+            startDayTime -= de.rolandsw.schedulemc.gang.GangEffects.bonusTicks(worldPosition);
             long elapsed = level.getDayTime() - startDayTime;
 
             if (elapsed >= CURING_TICKS_NEEDED) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Curing abgeschlossen: +1 Qualitätsstufe, +20% Preis
                 CannabisQuality finalQuality = baseQuality.upgrade();
                 outputItem = CuredBudItem.create(strain, finalQuality, weight, 1);

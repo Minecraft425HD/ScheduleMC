@@ -112,6 +112,7 @@ public abstract class AbstractProcessingBlockEntity<T extends ProductionType, Q 
                 processingProgress += TICK_INTERVAL; // Erhöhe um Intervall
 
                 if (processingProgress >= getProcessingTime()) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     // Verarbeitung abschließen
                     finishProcessing();
                     processingProgress = 0;

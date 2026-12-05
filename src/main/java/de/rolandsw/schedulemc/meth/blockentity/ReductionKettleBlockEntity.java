@@ -149,7 +149,8 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         boolean changed = false;
@@ -200,6 +201,7 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
 
                 // Prozess abgeschlossen?
                 if (processProgress >= PROCESS_TIME) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     completeProcess();
                     changed = true;
                 }

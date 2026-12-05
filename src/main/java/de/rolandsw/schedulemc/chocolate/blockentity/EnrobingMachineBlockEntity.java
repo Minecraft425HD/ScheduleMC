@@ -143,9 +143,10 @@ public class EnrobingMachineBlockEntity extends AbstractItemHandlerBlockEntity i
         boolean changed = false;
 
         if (!chocolateInput.isEmpty() && !itemInput.isEmpty() && outputStack.isEmpty()) {
-            enrobingProgress = Math.min(enrobingProgress + 1, PROCESSING_TIME);
+            enrobingProgress = Math.min(enrobingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (enrobingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Enrobing complete: Create chocolate-covered item
                 // For simplicity, we'll create a modified copy with NBT data
                 ItemStack enrobedItem = itemInput.copy();

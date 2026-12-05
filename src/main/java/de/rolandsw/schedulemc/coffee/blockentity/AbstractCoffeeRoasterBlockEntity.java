@@ -139,7 +139,8 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -149,6 +150,7 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
             roastingProgress = (int) Math.min((long) roastingProgress + ticksPassed, totalTime);
 
             if (roastingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Röstung abgeschlossen
                 outputStack = RoastedCoffeeBeanItem.create(
                     coffeeType,

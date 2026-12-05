@@ -125,9 +125,10 @@ public class CentrifugalExtractorBlockEntity extends AbstractItemHandlerBlockEnt
         boolean changed = false;
 
         if (!inputStack.isEmpty() && outputStack.isEmpty()) {
-            processingProgress = Math.min(processingProgress + 1, PROCESSING_TIME);
+            processingProgress = Math.min(processingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (processingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Processing complete: Honeycomb → Raw Honey + Beeswax
                 ItemStack rawHoney = new ItemStack(HoneyItems.RAW_HONEY_BUCKET.get(), 1);
                 CompoundTag tag = rawHoney.getOrCreateTag();

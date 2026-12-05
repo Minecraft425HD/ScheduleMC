@@ -273,7 +273,8 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
         boolean changed = false;
 
         long now = level.getGameTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -290,6 +291,7 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
             dryingProgress = Math.min(dryingProgress + (int) boostedTicks, totalTime);
 
             if (dryingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 if (contentType == ContentType.TOBACCO) {
                     outputStack = DriedTobaccoLeafItem.create(tobaccoType, tobaccoQuality, inputStack.getCount());
                 } else if (contentType == ContentType.CANNABIS) {

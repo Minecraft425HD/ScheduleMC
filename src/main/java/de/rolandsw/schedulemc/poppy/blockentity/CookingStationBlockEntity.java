@@ -223,7 +223,8 @@ public class CookingStationBlockEntity extends BlockEntity implements IUtilityCo
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         if (ticksPassed == 0) return;
@@ -241,6 +242,7 @@ public class CookingStationBlockEntity extends BlockEntity implements IUtilityCo
                 progress[i] = (int) Math.min((long) progress[i] + ticksPassed, COOK_TIME);
 
                 if (progress[i] >= COOK_TIME) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     outputs[i] = MorphineItem.create(types[i], qualities[i], 1);
                     inputs[i] = ItemStack.EMPTY;
                     progress[i] = 0;

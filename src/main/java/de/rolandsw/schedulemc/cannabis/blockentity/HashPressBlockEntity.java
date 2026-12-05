@@ -90,8 +90,10 @@ public class HashPressBlockEntity extends BlockEntity implements IUtilityConsume
                 startDayTime = level.getDayTime();
                 setChanged();
             }
+            startDayTime -= de.rolandsw.schedulemc.gang.GangEffects.bonusTicks(worldPosition);
             long elapsed = level.getDayTime() - startDayTime;
             if (elapsed >= PRESS_TICKS) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 finishPressing();
             } else {
                 setChanged();

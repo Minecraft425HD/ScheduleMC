@@ -126,14 +126,16 @@ public class AchievementTracker {
      */
     private static int countProductionSites(ServerPlayer player) {
         int count = 0;
-        var level = player.serverLevel();
         for (var plot : PlotManager.getPlotsByOwner(player.getUUID())) {
             var data = de.rolandsw.schedulemc.utility.PlotUtilityManager.getPlotData(plot.getPlotId());
             if (data.isEmpty()) continue;
             for (var pos : data.get().getConsumerPositions()) {
-                if (!level.hasChunkAt(pos)) continue;
-                var consumption = de.rolandsw.schedulemc.utility.UtilityRegistry
-                        .getConsumption(level.getBlockState(pos).getBlock());
+                String id = data.get().getConsumerBlockId(pos);
+                var key = id == null ? null : net.minecraft.resources.ResourceLocation.tryParse(id);
+                if (key == null) continue;
+                var block = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(key);
+                if (block == null) continue;
+                var consumption = de.rolandsw.schedulemc.utility.UtilityRegistry.getConsumption(block);
                 if (consumption.isEmpty()) continue;
                 switch (consumption.get().category()) {
                     case CHEMICAL, FERMENTATION, DRYING, PACKAGING, OTHER -> count++;
@@ -234,6 +236,18 @@ public class AchievementTracker {
     /**
      * Items harvested from plants (pieces)
      */
+    /**
+     * A machine finished a batch: credits the owner of the plot the machine stands on
+     * (machines have no acting player). Counts as production progress like a harvest does.
+     */
+    public static void trackMachineOutput(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int batches) {
+        if (level == null || level.isClientSide) return;
+        de.rolandsw.schedulemc.region.PlotRegion plot = de.rolandsw.schedulemc.region.PlotManager.getPlotAt(pos);
+        if (plot == null || !plot.hasOwner()) return;
+        UUID owner = plot.getOwnerUUIDAsUUID();
+        if (owner != null) trackProduction(owner, batches);
+    }
+
     public static void trackProduction(UUID playerUUID, int items) {
         AchievementManager m = manager();
         if (m != null && items > 0) {
