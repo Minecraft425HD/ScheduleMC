@@ -81,3 +81,15 @@ Alle Kandidaten laufen ohne Minecraft-Umgebung (reine Logik, `@TempDir`, Mockito
 - [ ] `NPCPersonalityTrait.forNpc(UUID)`: deterministisch, gleiche UUID gleiche Persönlichkeit; Preis- und Chancen-Werte im erwarteten Bereich
 - [ ] `PlotUtilityManager.alertSuspiciousPlots`: Schwellenwerte, Wanted-Sterne nur bei Konfig > 0
 - [ ] `@Disabled`-Testklassen (`CommandExecutorTest`, `EventHelperTest`, `PacketHandlerTest`, 71 Tests) wieder aktivierbar machen, z. B. durch eine echte Minecraft-Testumgebung oder Entfernen der `ServerPlayer`-Mocks
+
+## 8. Sprache und Währungsanzeige (Prüfung im Spiel, Reste)
+
+- [ ] Tutorial in Deutsch und Englisch durchspielen (Sprache umstellen): Kapitelnamen, Schritte, Bestätigungen, `/tutorial`, `/tutorial skip`
+- [ ] Chat-Nachrichten mit Geldbeträgen in beiden Sprachen prüfen: Deutsch `100.00€`, Englisch `$100.00`, nirgends doppelt (ATM, Kredit, Sparkonto, Dauerauftrag, Überziehung, Kopfgeld, Steuern, Plot-HUD, Plot-Info)
+- [ ] Plot-HUD und Plot-Info zeigen jetzt Größe, Preis, Besitzer, Miete, Restdauer und Wohnungsanzahl (vorher fehlte der Wert hinter dem Label)
+- [ ] Kopfgeld-Nachrichten (`manager.bounty.*`) und Überziehungs-Info lesen sich sinnvoll
+- [ ] Rest: server-seitige Texte mit fest eingebautem `€` und deutschem/englischem Klartext ohne Sprachschlüssel (`ShopAccount`, `EconomyController` Preis-Info, `Transaction`, `NegotiationEngine`, `MarketCommand`, `PlotUtilityBillingPacket`, `BountyData`, `CrimeRecord`) auf Sprachschlüssel + `MoneyText` umstellen
+- [ ] Rest: Admin-Config-Screens (`client/gui/config/*`) sind nur englisch und zeigen fest `€`
+- [ ] Rest: weitere Lang-Einträge mit Argument-Anzahl-Abweichung (Skript-Audit: ca. 60 Einträge, überwiegend harmlos wie `block.plant_pot.soil_added`); im Zweifel Text mit `%s` ergänzen
+- [ ] Hinweis: Beträge in Chat-Nachrichten zeigen immer einen Punkt als Dezimaltrenner (`12.50€`), auch auf Deutsch
+
