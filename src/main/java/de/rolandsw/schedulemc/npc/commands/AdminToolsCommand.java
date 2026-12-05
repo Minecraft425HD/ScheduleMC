@@ -72,13 +72,13 @@ public class AdminToolsCommand {
      */
     private static int showHelp(CommandContext<CommandSourceStack> context) {
         context.getSource().sendSuccess(() ->
-            Component.literal("=== Admin Tools ===").withStyle(ChatFormatting.GOLD)
+            de.rolandsw.schedulemc.util.Tx.c("=== Admin Tools ===").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal("\n"))
-                .append(Component.literal("/admintools remover").withStyle(ChatFormatting.YELLOW))
+                .append(de.rolandsw.schedulemc.util.Tx.c("/admintools remover").withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(" - ").withStyle(ChatFormatting.GRAY))
                 .append(Component.translatable("command.admintools.help.remover").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("\n"))
-                .append(Component.literal("/admintools help").withStyle(ChatFormatting.YELLOW))
+                .append(de.rolandsw.schedulemc.util.Tx.c("/admintools help").withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(" - ").withStyle(ChatFormatting.GRAY))
                 .append(Component.translatable("command.admintools.help.help").withStyle(ChatFormatting.WHITE)),
             false

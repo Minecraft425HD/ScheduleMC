@@ -542,7 +542,7 @@ public class BlockProtectionHandler {
         PlotRegion plot = PlotManager.getPlotAt(pos);
         if (plot == null) {
             player.displayClientMessage(
-                Component.literal("§cHidden switch/door/hatch only allowed on a bought or rented plot."),
+                de.rolandsw.schedulemc.util.Tx.c("§cHidden switch/door/hatch only allowed on a bought or rented plot."),
                 true
             );
             return false;
@@ -551,7 +551,7 @@ public class BlockProtectionHandler {
         Set<PlotType> allowedTypes = getConfiguredSecretDoorPlotTypes();
         if (!allowedTypes.contains(plot.getType())) {
             player.displayClientMessage(
-                Component.literal("§cThis block is not allowed on this plot type."),
+                de.rolandsw.schedulemc.util.Tx.c("§cThis block is not allowed on this plot type."),
                 true
             );
             return false;
@@ -559,7 +559,7 @@ public class BlockProtectionHandler {
 
         if (!plot.hasOwner() && !plot.isRented()) {
             player.displayClientMessage(
-                Component.literal("§cPlot must be bought or rented."),
+                de.rolandsw.schedulemc.util.Tx.c("§cPlot must be bought or rented."),
                 true
             );
             return false;
@@ -567,7 +567,7 @@ public class BlockProtectionHandler {
 
         if (!plot.hasAccess(player.getUUID())) {
             player.displayClientMessage(
-                Component.literal("§cYou have no access to this plot."),
+                de.rolandsw.schedulemc.util.Tx.c("§cYou have no access to this plot."),
                 true
             );
             return false;

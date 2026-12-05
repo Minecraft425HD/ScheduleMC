@@ -190,9 +190,7 @@ public class PlayerMissionManager {
                 boolean completed = mission.addProgress(amount);
                 changed = true;
                 if (completed) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "§a✓ Mission completed: §f" + mission.getDefinition().getTitle()
-                    ));
+                    player.sendSystemMessage(net.minecraft.network.chat.de.rolandsw.schedulemc.util.Tx.c("§a✓ Mission completed: §f%s", mission.getDefinition().getTitle()));
                 }
             }
         }

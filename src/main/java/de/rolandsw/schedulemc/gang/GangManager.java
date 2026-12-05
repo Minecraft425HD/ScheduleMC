@@ -375,10 +375,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             for (UUID memberUUID : gang.getMembers().keySet()) {
                 ServerPlayer player = server.getPlayerList().getPlayer(memberUUID);
                 if (player != null) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "\u00A76\u00A7l\u2605 GANG LEVEL UP! \u2605 \u00A7f" + gang.getName() +
-                        " \u00A77ist jetzt \u00A76Level " + gang.getGangLevel() + "\u00A77!"
-                    ));
+                    player.sendSystemMessage(net.minecraft.network.chat.de.rolandsw.schedulemc.util.Tx.c("§6§l★ GANG LEVEL UP! ★ §f%s §7is now §6level %s§7!", gang.getName(), gang.getGangLevel()));
                 }
             }
         }

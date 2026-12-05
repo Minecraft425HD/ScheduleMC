@@ -89,7 +89,7 @@ public class MessagesAppScreen extends Screen {
         guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 35, 0xFF075E54);
 
         // Header title in white - no shadow
-        guiGraphics.drawString(this.font, "WhatsApp", leftPos + 10, topPos + 13, 0xFFFFFFFF, false);
+        guiGraphics.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("WhatsApp"), leftPos + 10, topPos + 13, 0xFFFFFFFF, false);
 
         // Content area
         int contentY = topPos + 40;

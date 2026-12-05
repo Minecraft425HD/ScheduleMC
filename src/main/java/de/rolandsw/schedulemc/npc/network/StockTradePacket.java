@@ -258,7 +258,7 @@ public class StockTradePacket {
         // Zeige Haltezeit
         player.sendSystemMessage(Component.translatable("message.stock.holding_time")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.1f Tage", avgAgeDays))
+            .append(de.rolandsw.schedulemc.util.Tx.c("%s days", String.format("%.1f", avgAgeDays))
                 .withStyle(avgAgeDays >= 7.0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
 
         // Bruttoerlös

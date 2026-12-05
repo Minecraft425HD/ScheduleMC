@@ -157,8 +157,8 @@ public class CookingStationScreen extends AbstractContainerScreen<CookingStation
         // Tooltip over water area
         if (mouseX >= x + 5 && mouseX < x + 36 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§eAdd water:").getVisualOrderText(),
-                Component.literal("§7Water bucket (1000 mB each)").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eAdd water:").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Water bucket (1000 mB each)").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }
@@ -166,10 +166,10 @@ public class CookingStationScreen extends AbstractContainerScreen<CookingStation
         // Tooltip over fuel area
         if (mouseX >= x + 36 && mouseX < x + 67 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§eAccepted fuels:").getVisualOrderText(),
-                Component.literal("§7Coal, Charcoal").getVisualOrderText(),
-                Component.literal("§7Coal Block (×400)").getVisualOrderText(),
-                Component.literal("§7Logs, Planks").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eAccepted fuels:").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Coal, Charcoal").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Coal block (×400)").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Logs, planks").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

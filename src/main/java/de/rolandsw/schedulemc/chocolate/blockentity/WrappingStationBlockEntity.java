@@ -180,7 +180,7 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
                 // Update display name
                 String wrapperType = isGoldWrapper ? "Premium-Wrapped" : "Wrapped";
                 String packaging = !boxInput.isEmpty() ? " (Boxed)" : "";
-                wrappedChocolate.setHoverName(Component.literal(wrapperType + " Chocolate" + packaging));
+                wrappedChocolate.setHoverName(de.rolandsw.schedulemc.util.Tx.c("%s Chocolate%s", wrapperType, packaging));
 
                 outputStack = wrappedChocolate;
 

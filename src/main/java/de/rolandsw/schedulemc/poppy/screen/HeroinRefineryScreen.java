@@ -130,10 +130,10 @@ public class HeroinRefineryScreen extends AbstractContainerScreen<HeroinRefinery
 
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§eAccepted fuels:").getVisualOrderText(),
-                Component.literal("§7Coal, Charcoal").getVisualOrderText(),
-                Component.literal("§7Coal Block (×800)").getVisualOrderText(),
-                Component.literal("§7Logs, Planks").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eAccepted fuels:").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Coal, Charcoal").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Coal block (×800)").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Logs, planks").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

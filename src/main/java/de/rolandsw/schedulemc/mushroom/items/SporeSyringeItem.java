@@ -38,6 +38,6 @@ public class SporeSyringeItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.literal(mushroomType.getColorCode() + "Sporen-Spritze (" + mushroomType.getDisplayName() + ")");
+        return de.rolandsw.schedulemc.util.Tx.c("%sSporen-Spritze (%s)", mushroomType.getColorCode(), mushroomType.getDisplayName());
     }
 }

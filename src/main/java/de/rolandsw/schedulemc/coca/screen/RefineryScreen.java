@@ -149,10 +149,10 @@ public class RefineryScreen extends AbstractContainerScreen<RefineryMenu> {
         // Tooltip: accepted fuels when hovering fuel bar/slot area
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 18 && mouseY < y + 55) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§eAkzeptierte Brennstoffe:").getVisualOrderText(),
-                Component.literal("§7Kohle, Holzkohle").getVisualOrderText(),
-                Component.literal("§7Coal block (×8)").getVisualOrderText(),
-                Component.literal("§7Logs, planks").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eAkzeptierte Brennstoffe:").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Kohle, Holzkohle").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Coal block (×8)").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Logs, planks").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

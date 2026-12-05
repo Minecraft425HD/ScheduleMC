@@ -897,7 +897,7 @@ public class PlotAppScreen extends Screen {
 
                 guiGraphics.drawString(this.font, "§7" + cachedDayLabels[i], leftPos + 15, y + 3, 0xAAAAAA);
                 guiGraphics.drawString(this.font, String.format("§e%.2f", cost) + cachedCurrencySymbol, leftPos + 80, y + 3, 0xFFAA00);
-                guiGraphics.drawString(this.font, String.format("§8%.0fkWh", elec), leftPos + 130, y + 3, 0x666666);
+                guiGraphics.drawString(this.font, "§8" + String.format("%.0f", elec) + "kWh", leftPos + 130, y + 3, 0x666666);
             }
             y += 16;
             contentHeight += 16;

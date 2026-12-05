@@ -51,13 +51,10 @@ public class AdminCommand {
         pl.setLevel(target.getUUID(), level);
 
         int newLevel = pl.getPlayerLevel(target.getUUID());
-        source.sendSystemMessage(Component.literal(
-                "\u00A7a[Admin] " + target.getGameProfile().getName() +
-                " Level: " + oldLevel + " \u2192 " + newLevel));
+        source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Admin] %s Level: %s → %s", target.getGameProfile().getName(), oldLevel, newLevel));
 
         // Spieler informieren
-        target.sendSystemMessage(Component.literal(
-                "\u00A76\u00A7l\u2605 \u00A7fYour level was set to \u00A76" + newLevel + "\u00A7f gesetzt!"));
+        target.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ §fYour level was set to §6%s§f!", newLevel));
 
         return 1;
     }
@@ -87,10 +84,7 @@ public class AdminCommand {
         int totalXP = data != null ? data.getTotalXP() : 0;
         int xpToNext = LevelRequirements.getXPToNextLevel(level, totalXP);
 
-        source.sendSystemMessage(Component.literal(
-                "\u00A76[Admin] " + target.getGameProfile().getName() + ": Level \u00A7f" + level +
-                "\u00A76/" + LevelRequirements.MAX_LEVEL +
-                " \u00A77(XP: " + totalXP + ", next level: " + xpToNext + " XP)"));
+        source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6[Admin] %s: Level §f%s§6/%s §7(XP: %s, next level: %s XP)", target.getGameProfile().getName(), level, LevelRequirements.MAX_LEVEL, totalXP, xpToNext));
 
         return 1;
     }

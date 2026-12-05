@@ -214,7 +214,7 @@ public class OpenMerchantShopPacket {
                 tag.putDouble("TotalCost", totalCost);
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(Component.literal("⛽ Tankrechnung - " + stationName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Tankrechnung - %s", stationName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry (Preis ist die Rechnungssumme)
@@ -282,7 +282,7 @@ public class OpenMerchantShopPacket {
                 }
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(Component.literal("🚗 Towing invoice - " + yardName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("🚗 Towing invoice - %s", yardName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry

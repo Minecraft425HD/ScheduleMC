@@ -574,7 +574,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         double fillPercentage = (double) usedSlots / totalSlots * 100;
 
         graphics.drawString(this.font,
-            String.format("Slots: %d/%d (%.0f%%)", usedSlots, totalSlots, fillPercentage),
+            de.rolandsw.schedulemc.util.Tx.s("Slots: %s/%s (%s%%)", usedSlots, totalSlots, String.format("%.0f", fillPercentage)),
             x + 210, y + 215, COLOR_TEXT_GRAY, false);
     }
 

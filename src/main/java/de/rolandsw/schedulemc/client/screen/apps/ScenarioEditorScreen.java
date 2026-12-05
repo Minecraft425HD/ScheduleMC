@@ -189,7 +189,7 @@ public class ScenarioEditorScreen extends Screen {
                                 List<String> npcNames,
                                 List<OpenScenarioEditorPacket.PlotInfo> plots,
                                 List<OpenScenarioEditorPacket.LockInfo> locks) {
-        super(Component.literal("Mission-Editor"));
+        super(de.rolandsw.schedulemc.util.Tx.c("Mission-Editor"));
         this.allGangScenarios = gangScenarios != null ? new ArrayList<>(gangScenarios) : new ArrayList<>();
         this.allPlayerScenarios = playerScenarios != null ? new ArrayList<>(playerScenarios) : new ArrayList<>();
         this.allScenarios = this.allGangScenarios; // Standard: Gang-Modus
@@ -273,7 +273,7 @@ public class ScenarioEditorScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        nameField = new EditBox(this.font, 44, this.height - STATUS_H + 3, 90, 10, Component.literal("Name"));
+        nameField = new EditBox(this.font, 44, this.height - STATUS_H + 3, 90, 10, de.rolandsw.schedulemc.util.Tx.c("Name"));
         nameField.setMaxLength(30);
         nameField.setValue(currentScenario.getName());
         nameField.setResponder(s -> currentScenario.setName(s));
@@ -342,7 +342,7 @@ public class ScenarioEditorScreen extends Screen {
         // Lade-Anzeige fuer Spieler-Szenarien
         if (viewMode == ViewMode.PLAYER_MISSIONS && playerScenariosLoading) {
             g.fill(0, TOOLBAR_H, this.width, this.height, 0xFF0A0A1A);
-            g.drawCenteredString(this.font, "\u00A77Player missions are loading...",
+            g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Player missions are loading..."),
                     this.width / 2, this.height / 2 - 4, 0x555555);
         } else {
             // Hovered Block finden
@@ -402,13 +402,13 @@ public class ScenarioEditorScreen extends Screen {
         boolean gangHov = mx >= toggleX && mx < toggleX + gangW && my >= 2 && my < TOOLBAR_H - 2;
         g.fill(toggleX, 2, toggleX + gangW, TOOLBAR_H - 2,
             gangActive ? 0xFF5588FF : (gangHov ? 0xFF334466 : 0xFF1A1A3A));
-        g.drawCenteredString(this.font, "Gang", toggleX + gangW / 2, 7, gangActive ? 0xFFFFFF : 0x8888AA);
+        g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("Gang"), toggleX + gangW / 2, 7, gangActive ? 0xFFFFFF : 0x8888AA);
         // Spieler-Tab
         int playerX = toggleX + gangW;
         boolean playerHov = mx >= playerX && mx < playerX + playerW && my >= 2 && my < TOOLBAR_H - 2;
         g.fill(playerX, 2, playerX + playerW, TOOLBAR_H - 2,
             !gangActive ? 0xFFFFAA00 : (playerHov ? 0xFF443300 : 0xFF2A1A00));
-        g.drawCenteredString(this.font, "Spieler", playerX + playerW / 2, 7, !gangActive ? 0xFF000000 : 0xFF886600);
+        g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("Spieler"), playerX + playerW / 2, 7, !gangActive ? 0xFF000000 : 0xFF886600);
 
         // Gemeinsamer Bereich: Oeffnen, Speichern, Vorlagen, Aktive (fuer beide Modi)
         int x = toggleX + gangW + playerW + 6;
@@ -449,7 +449,7 @@ public class ScenarioEditorScreen extends Screen {
         int pB = this.height - STATUS_H;
         g.fill(0, TOOLBAR_H, PALETTE_W, pB, C_PALETTE);
         g.fill(PALETTE_W - 1, TOOLBAR_H, PALETTE_W, pB, 0xFF2A2A4A);
-        g.drawString(this.font, "\u00A7lBausteine", 4, TOOLBAR_H + 3, 0xCCCCCC);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§lBausteine"), 4, TOOLBAR_H + 3, 0xCCCCCC);
 
         g.enableScissor(0, TOOLBAR_H + 13, PALETTE_W - 1, pB);
         int y = TOOLBAR_H + 14 - paletteScroll;
@@ -563,8 +563,8 @@ public class ScenarioEditorScreen extends Screen {
         g.fill(pL, pT, pL + 1, pB, 0xFF2A2A4A);
 
         if (selectedBlockId == null) {
-            g.drawString(this.font, "\u00A78Kein Block", pL + 8, pT + 40, 0x555555);
-            g.drawString(this.font, "\u00A78gewaehlt", pL + 8, pT + 52, 0x555555);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Kein Block"), pL + 8, pT + 40, 0x555555);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8selected"), pL + 8, pT + 52, 0x555555);
             return;
         }
 
@@ -660,13 +660,13 @@ public class ScenarioEditorScreen extends Screen {
         g.fill(0, y, this.width, this.height, C_STATUS);
         g.fill(0, y, this.width, y + 1, 0xFF2A2A4A);
 
-        g.drawString(this.font, "\u00A77Name:", 4, y + 4, 0x888888);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Name:"), 4, y + 4, 0x888888);
         // nameField renders itself at (44, y+3)
 
         int infoX = 140;
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
-        g.drawString(this.font, "\u00A77Phasen:\u00A7f" + currentScenario.getStepCount(), infoX, y + 4, 0xAAAAAA);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Phasen:§f%s", currentScenario.getStepCount()), infoX, y + 4, 0xAAAAAA);
         infoX += 56;
 
         // Schwierigkeit (klickbar)
@@ -717,7 +717,7 @@ public class ScenarioEditorScreen extends Screen {
         // Min-Gang-Level
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
-        g.drawString(this.font, "\u00A77Lvl:\u00A7f" + currentScenario.getMinGangLevel(), infoX, y + 4, 0xAAAAAA);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()), infoX, y + 4, 0xAAAAAA);
         int lvlX = infoX + this.font.width("Lvl:" + currentScenario.getMinGangLevel());
         boolean lvlMinH = mx >= lvlX + 2 && mx < lvlX + 10 && my >= y + 2 && my < y + 13;
         boolean lvlPlH = mx >= lvlX + 11 && mx < lvlX + 19 && my >= y + 2 && my < y + 13;

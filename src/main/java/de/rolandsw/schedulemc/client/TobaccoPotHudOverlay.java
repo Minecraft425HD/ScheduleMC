@@ -229,7 +229,7 @@ public class TobaccoPotHudOverlay {
             int bannerBg = blink ? 0xDD00FF00 : 0xDD00AA00;
             guiGraphics.fill(x + 1, currentY - 1, x + BOX_WIDTH - 1, currentY + LINE_HEIGHT + 1, bannerBg);
 
-            drawScaledText(guiGraphics, mc, "§l✅ READY TO HARVEST!", x + PADDING, currentY, 0x000000);
+            drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("§l✅ READY TO HARVEST!"), x + PADDING, currentY, 0x000000);
             currentY += LINE_HEIGHT + 2;
             drawHorizontalLine(guiGraphics, x + PADDING, currentY, BOX_WIDTH - PADDING * 2, 0x88FFFFFF);
             currentY += 2;
@@ -247,7 +247,7 @@ public class TobaccoPotHudOverlay {
         currentY += 4;
 
         if (!potData.hasSoil() && !potData.hasMist()) {
-            drawScaledText(guiGraphics, mc, "§c⚠ Keine Erde!", x + PADDING, currentY, 0xFF0000);
+            drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("§c⚠ No soil!"), x + PADDING, currentY, 0xFF0000);
             return;
         }
 
@@ -258,7 +258,7 @@ public class TobaccoPotHudOverlay {
         // Wasser
         int waterLevel = potData.getWaterLevel();
         int maxWater = potData.getMaxWater();
-        drawScaledText(guiGraphics, mc, "💧 WATER    §b" + waterLevel, x + PADDING, currentY, 0xFFFFFF);
+        drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("💧 WATER    §b%s", waterLevel), x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT;
 
         float waterRatio = (float) waterLevel / maxWater;
@@ -313,7 +313,7 @@ public class TobaccoPotHudOverlay {
             currentY += LINE_HEIGHT;
 
             if (isGrowLight) {
-                drawScaledText(guiGraphics, mc, "   └─ §7Growlight", x + PADDING, currentY, 0xFFFFFF);
+                drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("   └─ §7Growlight"), x + PADDING, currentY, 0xFFFFFF);
                 currentY += LINE_HEIGHT;
             }
         }
@@ -330,14 +330,14 @@ public class TobaccoPotHudOverlay {
             currentY += LINE_HEIGHT;
 
             String qualityInfo = getQualityInfo(potData);
-            drawScaledText(guiGraphics, mc, "⭐ Quality: " + qualityInfo, x + PADDING, currentY, 0xFFFFFF);
+            drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("⭐ Quality: %s", qualityInfo), x + PADDING, currentY, 0xFFFFFF);
             currentY += LINE_HEIGHT;
 
             int growthStage = getPlantGrowthStage(potData);
             int maxStage = getPlantMaxStage(potData);
             int growthPercent = (growthStage * 100) / maxStage;
 
-            drawScaledText(guiGraphics, mc, "📊 Growth   §e" + growthPercent + "%", x + PADDING, currentY, 0xFFFFFF);
+            drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("📊 Growth   §e%s%%", growthPercent), x + PADDING, currentY, 0xFFFFFF);
             currentY += LINE_HEIGHT;
 
             drawCompactBar(guiGraphics, x + PADDING, currentY, growthPercent / 100.0f, 0xFFFDD835);

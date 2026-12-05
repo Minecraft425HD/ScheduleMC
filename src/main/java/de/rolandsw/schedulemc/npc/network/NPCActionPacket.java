@@ -105,11 +105,9 @@ public class NPCActionPacket {
 
         boolean accepted = mgr.acceptMission(player, missionId);
         if (accepted) {
-            player.sendSystemMessage(Component.literal(
-                "§a[Mission] §fMission angenommen: §e" + missionId));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission] §fMission angenommen: §e%s", missionId));
         } else {
-            player.sendSystemMessage(Component.literal(
-                "§c[Mission] §fMission not available or requirements missing."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission] §fMission not available or requirements missing."));
         }
     }
 
@@ -120,11 +118,9 @@ public class NPCActionPacket {
 
         boolean claimed = mgr.claimMission(player, param);
         if (claimed) {
-            player.sendSystemMessage(Component.literal(
-                "§a[Mission] §fBelohnung erhalten!"));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission] §fBelohnung erhalten!"));
         } else {
-            player.sendSystemMessage(Component.literal(
-                "§c[Mission] §fMission not yet completed."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission] §fMission not yet completed."));
         }
     }
 
@@ -134,8 +130,7 @@ public class NPCActionPacket {
         try { count = Integer.parseInt(param); } catch (NumberFormatException ex) { count = 1; }
         MissionEventBridge.firePackageDelivered(player);
         MissionEventBridge.fireTransactionCompleted(player);
-        player.sendSystemMessage(Component.literal(
-            "§a[Lieferung] §f" + count + " item(s) handed over successfully."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Delivery] §f%s item(s) handed over successfully.", count));
     }
 
     /** Spieler bezahlt NPC (transaction_completed tracking). */
@@ -144,23 +139,20 @@ public class NPCActionPacket {
         try { amount = Integer.parseInt(param); } catch (NumberFormatException ex) { amount = 0; }
         MissionEventBridge.fireTransactionCompleted(player);
         if (amount > 0) MissionEventBridge.fireMoneyEarned(player, -amount); // negative = ausgegeben, not tracked
-        player.sendSystemMessage(Component.literal(
-            "§a[Zahlung] §fBetrag bezahlt."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Zahlung] §fBetrag bezahlt."));
     }
 
     /** Bestechungsversuch – delegiert an BriberySystem wenn Zeugenbericht vorhanden. */
     private void handleInitiateBribe(ServerPlayer player, CustomNPCEntity _npc) {
         // Bestechung ohne aktiven Zeugenbericht: einfach Transaction tracken
         MissionEventBridge.fireTransactionCompleted(player);
-        player.sendSystemMessage(Component.literal(
-            "§e[Bestechung] §fBestechungsversuch gestartet."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e[Bestechung] §fBestechungsversuch gestartet."));
     }
 
     /** Versetzt NPC in Captive-State (folgt Spieler). */
     private void handleCaptureNpc(ServerPlayer player, CustomNPCEntity npc) {
         npc.setCaptiveFollower(player.getUUID());
-        player.sendSystemMessage(Component.literal(
-            "§c[Entfuehrung] §f" + npc.getNpcData().getNpcName() + " folgt dir jetzt."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Kidnapping] §f%s is now following you.", npc.getNpcData().getNpcName()));
     }
 
     /** Rekrutiert NPC als Begleiter ueber CompanionManager. */
@@ -174,12 +166,11 @@ public class NPCActionPacket {
 
         CompanionManager mgr = CompanionManager.getInstance();
         if (mgr == null) {
-            player.sendSystemMessage(Component.literal("§c[Recruitment] §fCompanion system not available."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Recruitment] §fCompanion system not available."));
             return;
         }
         mgr.recruit(player, type, npc, npc.getNpcData().getNpcName());
-        player.sendSystemMessage(Component.literal(
-            "§a[Rekrutierung] §f" + npc.getNpcData().getNpcName() + " ist jetzt dein Begleiter."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Rekrutierung] §f%s ist jetzt dein Begleiter.", npc.getNpcData().getNpcName()));
     }
 
     /** NPC wird bedroht – loest Behavior-Engine aus. */
@@ -189,7 +180,6 @@ public class NPCActionPacket {
         } catch (Exception ex) {
             LOGGER.debug("NPCActionPacket: failed to trigger threatened behavior for NPC {}", entityId, ex);
         }
-        player.sendSystemMessage(Component.literal(
-            "§c[Intimidation] §fYou threatened " + npc.getNpcData().getNpcName() + "."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Intimidation] §fYou threatened %s.", npc.getNpcData().getNpcName()));
     }
 }

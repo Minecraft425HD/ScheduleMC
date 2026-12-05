@@ -375,7 +375,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
 
         // GUI bleibt offen - wird vom Server-Response geschlossen wenn Deal akzeptiert
         // Zeige "Warte auf Antwort..." Status
-        npcResponse = "Warte auf Antwort...";
+        npcResponse = de.rolandsw.schedulemc.util.Tx.s("Waiting for response...");
         offerButton.active = false;  // Verhindere mehrfaches Klicken
     }
 
@@ -583,7 +583,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
             // NPC-Zielpreis Marker (Dreieck unten)
             int npcTargetPos = (int) ((npcTargetPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
             graphics.fill(sliderX + npcTargetPos - 1, sliderY + 12, sliderX + npcTargetPos + 1, sliderY + 16, COLOR_YELLOW);
-            graphics.drawString(font, "NPC", sliderX + npcTargetPos - 8, sliderY + 17, COLOR_YELLOW, false);
+            graphics.drawString(font,de.rolandsw.schedulemc.util.Tx.s("NPC"), sliderX + npcTargetPos - 8, sliderY + 17, COLOR_YELLOW, false);
 
             // Spieler-Preis Griff (großer Griff für Drag)
             int playerPos = (int) ((currentPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);

@@ -110,7 +110,7 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
                 x + 8, y + 6, 0xFF88FF88, true);
 
         // Slot area labels — left-aligned with each slot
-        g.drawString(font, "Diesel", x + 22, y + 19, 0x55AAFF, false);
+        g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Diesel"), x + 22, y + 19, 0x55AAFF, false);
         g.drawString(font, Component.translatable("gui.extraction_vat.input_label").getString(),
                 x + 74, y + 19, 0xAAAAAA, false);
         g.drawString(font, Component.translatable("gui.extraction_vat.output_label").getString(),
@@ -123,8 +123,7 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
         }
 
         // Info section (below separator at y+62)
-        g.drawString(font,
-                "Diesel: " + menu.getDieselLevel() + "/" + menu.getDieselMax() + " mB",
+        g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Diesel: %s/%s mB", menu.getDieselLevel(), menu.getDieselMax()),
                 x + 8, y + 65, 0x55AAFF, false);
         g.drawString(font,
                 Component.translatable("gui.extraction_vat.info_slots").getString()
@@ -147,8 +146,8 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
         // Tooltip: diesel canister when hovering diesel bar/slot area
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 18 && mouseY < y + 55) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§eKraftstoff: Diesel-Kanister").getVisualOrderText(),
-                Component.literal("§7Im Kreativ-Tab: §bFahrzeuge").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eKraftstoff: Diesel-Kanister").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Im Kreativ-Tab: §bFahrzeuge").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

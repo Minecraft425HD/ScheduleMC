@@ -55,7 +55,7 @@ public class ModCreativeTabs {
 
     public static final RegistryObject<CreativeModeTab> PLOTMOD_TAB = CREATIVE_MODE_TABS.register("plotmod_tab",
         () -> CreativeModeTab.builder()
-            .title(Component.literal("ScheduleMC"))
+            .title(de.rolandsw.schedulemc.util.Tx.c("ScheduleMC"))
             .icon(() -> new ItemStack(ModItems.PLOT_SELECTION_TOOL.get()))
             .displayItems((parameters, output) -> {
 

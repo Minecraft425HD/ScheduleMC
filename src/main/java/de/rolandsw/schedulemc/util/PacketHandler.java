@@ -141,6 +141,17 @@ public class PacketHandler {
     /**
      * Sendet eine Fehler-Nachricht an den Player
      */
+    public static void sendError(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.translatable("message.packet.error", message));
+    }
+
+    /**
+     * Sends a success message given as a translatable component (rendered in the client's language).
+     */
+    public static void sendSuccess(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.translatable("message.packet.success", message));
+    }
+
     public static void sendError(ServerPlayer player, String message) {
         player.sendSystemMessage(Component.translatable("message.packet.error", message));
     }

@@ -130,8 +130,8 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
                 x + 8, y + 6, 0xFF88FF88, true);
 
         // Slot labels
-        g.drawString(font, "Mat", x + 12, y + 19, 0xAAAAAA, false);
-        g.drawString(font, "Sol", x + 34, y + 19, 0xAAAAAA, false);
+        g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Mat"), x + 12, y + 19, 0xAAAAAA, false);
+        g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Sol"), x + 34, y + 19, 0xAAAAAA, false);
         g.drawString(font, Component.translatable("gui.fermentation.output_label").getString(),
                 x + 122, y + 19, 0xAAAAAA, false);
 

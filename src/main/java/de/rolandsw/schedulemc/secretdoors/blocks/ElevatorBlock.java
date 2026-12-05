@@ -216,7 +216,7 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && held.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             sendCamoUpdateToAll(level, pos, state, be);
-            player.sendSystemMessage(Component.literal("§7[Elevator] Camouflage removed."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7[Elevator] Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 
@@ -243,8 +243,7 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && held.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             sendCamoUpdateToAll(level, pos, state, be);
-            player.sendSystemMessage(Component.literal(
-                "§a[Aufzug] Tarnung: §e" + held.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Aufzug] Tarnung: §e%s", held.getHoverName().getString()));
             return InteractionResult.SUCCESS;
         }
 

@@ -129,8 +129,8 @@ public class OpiumPressScreen extends AbstractContainerScreen<OpiumPressMenu> {
 
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§eFuel: Diesel Canister").getVisualOrderText(),
-                Component.literal("§7Creative tab: §bVehicles").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eFuel: Diesel canister").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Creative tab: §bVehicles").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

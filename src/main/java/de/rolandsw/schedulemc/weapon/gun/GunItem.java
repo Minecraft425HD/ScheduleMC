@@ -98,12 +98,12 @@ public abstract class GunItem extends Item {
                     case 2 -> "§cVollauto";
                     default -> "";
                 };
-                player.displayClientMessage(Component.literal("Feuermodus: " + modeName), true);
+                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("Feuermodus: %s", modeName), true);
                 player.playSound(WeaponSounds.CLICK.get(), 0.5F, 1.0F);
                 return;
             }
         }
-        player.displayClientMessage(Component.literal("§7Keine weiteren Modi freigeschaltet."), true);
+        player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§7Keine weiteren Modi freigeschaltet."), true);
     }
 
     public boolean addAttachment(ItemStack gunStack, Attachment attachment) {
@@ -165,7 +165,7 @@ public abstract class GunItem extends Item {
             if (requiredMode != -1 && !getCompatibleFireModes().contains(requiredMode)) {
                 if (!player.level().isClientSide) {
                     player.displayClientMessage(
-                        Component.literal("§cThis weapon does not support this fire mode!"), true);
+                        de.rolandsw.schedulemc.util.Tx.c("§cThis weapon does not support this fire mode!"), true);
                 }
                 return true;
             }
@@ -175,7 +175,7 @@ public abstract class GunItem extends Item {
                 if ((unlocked & (1 << requiredMode)) != 0) {
                     if (!player.level().isClientSide) {
                         player.displayClientMessage(
-                            Component.literal("§cThis mode is already unlocked!"), true);
+                            de.rolandsw.schedulemc.util.Tx.c("§cThis mode is already unlocked!"), true);
                     }
                     return true;
                 }
@@ -183,7 +183,7 @@ public abstract class GunItem extends Item {
                 if (thisStack.getOrCreateTag().getBoolean(TAG_SINGLE_PRECISION)) {
                     if (!player.level().isClientSide) {
                         player.displayClientMessage(
-                            Component.literal("§cPrecision upgrade already mounted!"), true);
+                            de.rolandsw.schedulemc.util.Tx.c("§cPrecision upgrade already mounted!"), true);
                     }
                     return true;
                 }
@@ -198,7 +198,7 @@ public abstract class GunItem extends Item {
             other.shrink(1);
             if (!player.level().isClientSide) {
                 player.displayClientMessage(
-                    Component.literal("§a" + upgradeType.getDisplayName() + " angewendet!"), true);
+                    de.rolandsw.schedulemc.util.Tx.c("§a%s angewendet!", upgradeType.getDisplayName()), true);
             }
             return true;
         }
@@ -209,14 +209,14 @@ public abstract class GunItem extends Item {
         if (hasAttachmentType(thisStack, attachment.getType())) {
             if (!player.level().isClientSide) {
                 player.displayClientMessage(
-                    Component.literal("§cThis attachment is already mounted!"), true);
+                    de.rolandsw.schedulemc.util.Tx.c("§cThis attachment is already mounted!"), true);
             }
             return true;
         }
         if (!addAttachment(thisStack, attachment)) {
             if (!player.level().isClientSide) {
                 player.displayClientMessage(
-                    Component.literal("§cAt most 2 attachments per weapon!"), true);
+                    de.rolandsw.schedulemc.util.Tx.c("§cAt most 2 attachments per weapon!"), true);
             }
             return true;
         }
@@ -226,7 +226,7 @@ public abstract class GunItem extends Item {
                 case SCOPE -> "Visier";
                 case SILENCER -> "Silencer";
             };
-            player.displayClientMessage(Component.literal("§a" + name + " montiert!"), true);
+            player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a%s montiert!", name), true);
         }
         return true;
     }
@@ -355,7 +355,7 @@ public abstract class GunItem extends Item {
                 return;
             }
         }
-        player.displayClientMessage(Component.literal("§cNo magazine found!"), true);
+        player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo magazine found!"), true);
     }
 
     private int getShotsFired(ItemStack stack) {
@@ -405,7 +405,7 @@ public abstract class GunItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         int ammo = getCurrentAmmo(stack);
-        tooltip.add(Component.literal("§7Munition: §a" + ammo + "/" + properties.getMaxAmmo()));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Munition: §a%s/%s", ammo, properties.getMaxAmmo()));
         int mode = getFireMode(stack);
         String modeStr = switch (mode) {
             case 0 -> "Einzelfeuer";
@@ -413,7 +413,7 @@ public abstract class GunItem extends Item {
             case 2 -> "Vollauto";
             default -> "";
         };
-        tooltip.add(Component.literal("§7Modus: §e" + modeStr));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Modus: §e%s", modeStr));
         List<Attachment> atts = getAttachments(stack);
         if (!atts.isEmpty()) {
             String names = atts.stream()
@@ -422,7 +422,7 @@ public abstract class GunItem extends Item {
                     case SILENCER -> "Silencer";
                 })
                 .collect(Collectors.joining(", "));
-            tooltip.add(Component.literal("§7Attachments: §d" + names));
+            tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Attachments: §d%s", names));
         }
         if (stack.hasTag()) {
             int unlocked = getUnlockedModes(stack);
@@ -430,14 +430,14 @@ public abstract class GunItem extends Item {
             if ((unlocked & 2) != 0) modeNames.add("Burst");
             if ((unlocked & 4) != 0) modeNames.add("Vollauto");
             if (!modeNames.isEmpty()) {
-                tooltip.add(Component.literal("§7Freigeschaltete Modi: §e" + String.join(", ", modeNames)));
+                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Freigeschaltete Modi: §e%s", String.join(", ", modeNames)));
             }
             if (stack.getTag().getBoolean(TAG_SINGLE_PRECISION)) {
-                tooltip.add(Component.literal("§7Upgrade: §aPrecision improvement (+10%)"));
+                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Upgrade: §aPrecision improvement (+10%%)"));
             }
         }
         Item ammoType = getLoadedAmmoType(stack);
-        tooltip.add(Component.literal("§7Geladene Munition: §b" + ammoType.getDescription().getString()));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Geladene Munition: §b%s", ammoType.getDescription().getString()));
     }
 
     public GunProperties getProperties() { return properties; }

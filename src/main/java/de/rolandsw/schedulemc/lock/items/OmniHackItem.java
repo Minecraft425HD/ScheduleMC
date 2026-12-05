@@ -38,9 +38,9 @@ public class OmniHackItem extends HackingToolItem {
 
     @Override
     protected void appendSpecificTooltip(List<Component> tips) {
-        tips.add(Component.literal("\u00A78Knackt:"));
-        tips.add(Component.literal("\u00A76  Zahlenschloss: \u00A7a\u2714"));
-        tips.add(Component.literal("\u00A75  Dual-Lock: \u00A7a\u2714 \u00A7c(Alarm bei Fehlschlag)"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§8Knackt:"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§6  Zahlenschloss: §a✔"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§5  Dual lock: §a✔ §c(alarm on failure)"));
     }
 
     @Override

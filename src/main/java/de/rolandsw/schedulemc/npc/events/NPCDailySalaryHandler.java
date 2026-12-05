@@ -107,7 +107,7 @@ public class NPCDailySalaryHandler {
                                 player.sendSystemMessage(
                                     Component.translatable("message.npc.received_daily_income", npc.getNpcName())
                                         .withStyle(ChatFormatting.GREEN)
-                                        .append(Component.literal(income + " Bargeld")
+                                        .append(de.rolandsw.schedulemc.util.Tx.c("%s Bargeld", income)
                                             .withStyle(ChatFormatting.GOLD))
                                         .append(Component.translatable("message.npc.daily_income_info", currentDay,
                                             oldWallet + " → " + npc.getNpcData().getWallet() + ")")

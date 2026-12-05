@@ -997,9 +997,7 @@ public class ScheduleMC {
             if (heldItem.getItem() instanceof PlotSelectionTool) {
                 BlockPos pos = event.getPos();
                 PlotSelectionTool.setPosition1(player.getUUID(), pos);
-                player.displayClientMessage(Component.literal(
-                    "§a✓ Position 1 set!\n§7Coordinates: §f" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
-                ), true);
+                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a✓ Position 1 set!\n§7Coordinates: §f%s, %s, %s", pos.getX(), pos.getY(), pos.getZ()), true);
                 player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
                 event.setCanceled(true);
             }

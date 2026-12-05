@@ -56,7 +56,7 @@ public class AddItemToSlotPacket {
         PacketHandler.handleAdminPacket(ctx, 2, player -> {
             BlockEntity be = player.level().getBlockEntity(msg.pos);
             if (!(be instanceof WarehouseBlockEntity warehouse)) {
-                PacketHandler.sendError(player, "Warehouse not found!");
+                PacketHandler.sendError(player, de.rolandsw.schedulemc.util.Tx.c("Warehouse not found!"));
                 return;
             }
 

@@ -131,9 +131,9 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
         // Tooltip over power indicator
         if (mouseX >= x + 8 && mouseX < x + 28 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
-                Component.literal("§ePower source: Redstone signal").getVisualOrderText(),
-                Component.literal("§7Place a Redstone block next to it").getVisualOrderText(),
-                Component.literal("§7or use a lever / button.").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§ePower source: Redstone signal").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Place a Redstone block next to it").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7or use a lever / button.").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

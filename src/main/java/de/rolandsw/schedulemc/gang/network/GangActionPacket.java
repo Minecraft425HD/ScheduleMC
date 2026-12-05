@@ -100,7 +100,7 @@ public class GangActionPacket {
 
             GangManager manager = GangManager.getInstance();
             if (manager == null) {
-                sendError(player, "Gang system not available.");
+                sendError(player, de.rolandsw.schedulemc.util.Tx.c("Gang system not available."));
                 return;
             }
 
@@ -129,7 +129,7 @@ public class GangActionPacket {
         // Level-Check
         int playerLevel = ProducerLevel.getInstance().getPlayerLevel(player.getUUID());
         if (playerLevel < GANG_CREATE_LEVEL) {
-            sendError(player, "You need level " + GANG_CREATE_LEVEL + " to found a gang (current: " + playerLevel + ").");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("You need level %s to found a gang (current: %s).", GANG_CREATE_LEVEL, playerLevel));
             return;
         }
 
@@ -153,16 +153,16 @@ public class GangActionPacket {
             sendSuccess(player, Component.translatable("gang.msg.founded", gang.getName(), gang.getTag(), de.rolandsw.schedulemc.util.MoneyText.of(GANG_CREATE_COST, 0)));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
-            sendError(player, "Gang could not be created. Name/tag already taken or invalid.");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Gang could not be created. Name/tag already taken or invalid."));
         }
     }
 
     private void handleInvite(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "You are not in a gang."); return; }
+        if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
-        if (rank == null || !rank.canInvite()) { sendError(player, "Keine Berechtigung."); return; }
+        if (rank == null || !rank.canInvite()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Keine Berechtigung.")); return; }
 
         // Name-basierte Einladung (aus App) oder UUID-basiert (aus Command)
         ServerPlayer target;
@@ -171,15 +171,13 @@ public class GangActionPacket {
         } else {
             target = player.getServer().getPlayerList().getPlayer(targetUUID);
         }
-        if (target == null) { sendError(player, "Player not online."); return; }
+        if (target == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Player not online.")); return; }
 
         if (gang.invite(target.getUUID())) {
-            sendSuccess(player, target.getGameProfile().getName() + " invited.");
-            target.sendSystemMessage(Component.literal(
-                    "\u00A76Gang invitation: \u00A7f" + gang.getName() +
-                    " \u00A77| Nutze \u00A7e/gang accept\u00A77 zum Beitreten (5 Min.)"));
+            sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("%s invited.", target.getGameProfile().getName()));
+            target.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Gang invitation: §f%s §7| Use §e/gang accept§7 to join (5 min.)", gang.getName()));
         } else {
-            sendError(player, "Invitation failed (already a member or gang full).");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Invitation failed (already a member or gang full)."));
         }
     }
 
@@ -187,7 +185,7 @@ public class GangActionPacket {
         // Level-Check
         int playerLevel = ProducerLevel.getInstance().getPlayerLevel(player.getUUID());
         if (playerLevel < GANG_JOIN_LEVEL) {
-            sendError(player, "You need level " + GANG_JOIN_LEVEL + " to join a gang (current: " + playerLevel + ").");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("You need level %s to join a gang (current: %s).", GANG_JOIN_LEVEL, playerLevel));
             return;
         }
 
@@ -208,27 +206,27 @@ public class GangActionPacket {
                 }
             }
         }
-        sendError(player, "No valid invitation found.");
+        sendError(player, de.rolandsw.schedulemc.util.Tx.c("No valid invitation found."));
     }
 
     private void handleLeave(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "You are not in a gang."); return; }
+        if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         if (manager.leaveGang(player.getUUID())) {
-            sendSuccess(player, "You left the gang.");
+            sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("You left the gang."));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
-            sendError(player, "Could not leave gang (as boss, first /gang disband or transfer boss).");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Could not leave gang (as boss, first /gang disband or transfer boss)."));
         }
     }
 
     private void handleKick(ServerPlayer player, GangManager manager) {
         if (manager.kickMember(player.getUUID(), targetUUID)) {
-            sendSuccess(player, "Player removed from the gang.");
+            sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Player removed from the gang."));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
-            sendError(player, "Kick failed (no permission or player not in gang).");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Kick failed (no permission or player not in gang)."));
         }
     }
 
@@ -236,54 +234,54 @@ public class GangActionPacket {
         try {
             GangRank newRank = GangRank.valueOf(stringParam);
             if (manager.promoteMember(player.getUUID(), targetUUID, newRank)) {
-                sendSuccess(player, "Player promoted to " + newRank.getDisplayName() + ".");
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Player promoted to %s.", newRank.getDisplayName()));
                 GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             } else {
-                sendError(player, "Befoerderung fehlgeschlagen.");
+                sendError(player, de.rolandsw.schedulemc.util.Tx.c("Promotion failed."));
             }
         } catch (IllegalArgumentException e) {
-            sendError(player, "Ungueltiger Rang.");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Invalid rank."));
         }
     }
 
     private void handleDisband(ServerPlayer player, GangManager manager) {
         UUID gangId = manager.getPlayerGangId(player.getUUID());
-        if (gangId == null) { sendError(player, "You are not in a gang."); return; }
+        if (gangId == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         if (manager.disbandGang(gangId, player.getUUID())) {
-            sendSuccess(player, "Gang disbanded.");
+            sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Gang disbanded."));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
-            sendError(player, "Only the boss can disband the gang.");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Only the boss can disband the gang."));
         }
     }
 
     private void handleUnlockPerk(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "You are not in a gang."); return; }
+        if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
-        if (rank == null || !rank.canManagePerks()) { sendError(player, "Keine Berechtigung."); return; }
+        if (rank == null || !rank.canManagePerks()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Keine Berechtigung.")); return; }
 
         try {
             GangPerk perk = GangPerk.valueOf(stringParam);
             if (gang.unlockPerk(perk)) {
                 manager.markDirty();
-                sendSuccess(player, "Perk '" + perk.getDisplayName() + "' freigeschaltet!");
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' freigeschaltet!", perk.getDisplayName()));
             } else {
-                sendError(player, "Perk cannot be unlocked (level/points insufficient).");
+                sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk cannot be unlocked (level/points insufficient)."));
             }
         } catch (IllegalArgumentException e) {
-            sendError(player, "Ungueltiger Perk.");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Invalid perk."));
         }
     }
 
     private void handleSetFee(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "You are not in a gang."); return; }
+        if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
-        if (rank != GangRank.BOSS) { sendError(player, "Only the boss can change the contribution."); return; }
+        if (rank != GangRank.BOSS) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Only the boss can change the contribution.")); return; }
 
         try {
             int fee = Integer.parseInt(stringParam.trim());
@@ -299,16 +297,16 @@ public class GangActionPacket {
                 sendSuccess(player, Component.translatable("gang.msg.fee_set", de.rolandsw.schedulemc.util.MoneyText.of(fee, 0)));
             }
         } catch (NumberFormatException e) {
-            sendError(player, "Ungueltiger Betrag.");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Invalid amount."));
         }
     }
 
     private void handleClaimMission(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
-        if (gang == null) { sendError(player, "You are not in a gang."); return; }
+        if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         GangMissionManager mm = GangMissionManager.getInstance();
-        if (mm == null) { sendError(player, "Mission system not available."); return; }
+        if (mm == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Mission system not available.")); return; }
 
         int[] reward = mm.claimReward(gang.getGangId(), stringParam);
         if (reward.length > 0) {
@@ -325,23 +323,23 @@ public class GangActionPacket {
                 ? Component.translatable("gang.msg.reward_money", reward[0], de.rolandsw.schedulemc.util.MoneyText.of(reward[1], 0))
                 : Component.translatable("gang.msg.reward", reward[0]));
         } else {
-            sendError(player, "Reward cannot be redeemed.");
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Reward cannot be redeemed."));
         }
     }
 
     private static void sendSuccess(ServerPlayer player, Component message) {
-        player.sendSystemMessage(Component.literal("\u00A7a[Gang] \u00A7f").append(message));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Gang] §f").append(message));
     }
 
     private static void sendError(ServerPlayer player, Component message) {
-        player.sendSystemMessage(Component.literal("\u00A7c[Gang] \u00A7f").append(message));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Gang] §f").append(message));
     }
 
     private static void sendSuccess(ServerPlayer player, String message) {
-        player.sendSystemMessage(Component.literal("\u00A7a[Gang] \u00A7f" + message));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Gang] §f%s", message));
     }
 
     private static void sendError(ServerPlayer player, String message) {
-        player.sendSystemMessage(Component.literal("\u00A7c[Gang] \u00A7f" + message));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Gang] §f%s", message));
     }
 }

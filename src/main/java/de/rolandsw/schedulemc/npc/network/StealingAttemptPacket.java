@@ -193,19 +193,15 @@ public class StealingAttemptPacket {
                                 }
 
                                 stolenItem = keyStack;
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A76\u2714 Schluessel geklaut! (" + nearbyLock.getType().getDisplayName()
-                                                + " - " + nearbyLock.getLockId() + ")"));
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A78Gestohlen: 25% Haltbarkeit & Nutzungen!"));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6✔ Key stolen! (%s - %s)", nearbyLock.getType().getDisplayName(), nearbyLock.getLockId()));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§8Gestohlen: 25%% Haltbarkeit & Nutzungen!"));
 
                                 if (LOGGER.isDebugEnabled()) {
                                     LOGGER.debug("[STEALING] Key stolen for lock {} by {}",
                                             nearbyLock.getLockId(), player.getName().getString());
                                 }
                             } else {
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A7cNo matching lock found nearby!"));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo matching lock found nearby!"));
                             }
                         }
                     } else if (stealType == 3) {
@@ -217,13 +213,9 @@ public class StealingAttemptPacket {
                             LockData nearbyCodeLock = findNearbyCodeLock(lockMgr, npc, player);
                             if (nearbyCodeLock != null && nearbyCodeLock.getCode() != null) {
                                 String code = nearbyCodeLock.getCode();
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A7d\u2714 Code geklaut!"));
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A76Schloss: \u00A7f" + nearbyCodeLock.getLockId()
-                                                + " (" + nearbyCodeLock.getType().getDisplayName() + ")"));
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A76Code: \u00A7a\u00A7l" + code));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§d✔ Code geklaut!"));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Schloss: §f%s (%s)", nearbyCodeLock.getLockId(), nearbyCodeLock.getType().getDisplayName()));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Code: §a§l%s", code));
 
                                 if (nearbyCodeLock.getType() == LockType.DUAL) {
                                     long rotMs = nearbyCodeLock.getType().getCodeRotationMs();
@@ -232,8 +224,7 @@ public class StealingAttemptPacket {
                                     if (remaining > 0) {
                                         long hours = remaining / 3600_000L;
                                         long mins = (remaining % 3600_000L) / 60_000L;
-                                        player.sendSystemMessage(Component.literal(
-                                                "\u00A7e\u26A0 Code rotiert in " + hours + "h " + mins + "m!"));
+                                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e⚠ Code rotiert in %sh %sm!", hours, mins));
                                     }
                                 }
 
@@ -242,8 +233,7 @@ public class StealingAttemptPacket {
                                             nearbyCodeLock.getLockId(), player.getName().getString());
                                 }
                             } else {
-                                player.sendSystemMessage(Component.literal(
-                                        "\u00A7cNo combination lock found nearby!"));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo combination lock found nearby!"));
                             }
                         }
                     }

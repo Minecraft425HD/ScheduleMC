@@ -1156,8 +1156,7 @@ public class NPCCommand {
 
             context.getSource().sendSuccess(() ->
                 Component.translatable("message.warehouse.linked")
-                    .append(Component.literal("\n§7NPC: §e" + npc.getNpcName() + "\n" +
-                    "§7Position: §f" + warehousePos.getX() + ", " + warehousePos.getY() + ", " + warehousePos.getZ())),
+                    .append(de.rolandsw.schedulemc.util.Tx.c("\n§7NPC: §e%s\n§7Position: §f%s, %s, %s", npc.getNpcName(), warehousePos.getX(), warehousePos.getY(), warehousePos.getZ())),
                 false
             );
             return 1;
@@ -1184,7 +1183,7 @@ public class NPCCommand {
 
             context.getSource().sendSuccess(() ->
                 Component.translatable("message.warehouse.unlinked")
-                    .append(Component.literal("\n§7NPC: §e" + npc.getNpcName())),
+                    .append(de.rolandsw.schedulemc.util.Tx.c("\n§7NPC: §e%s", npc.getNpcName())),
                 false
             );
             return 1;
@@ -1212,8 +1211,8 @@ public class NPCCommand {
                 context.getSource().sendSuccess(() ->
                     Component.translatable("message.warehouse.info_header")
                         .append(Component.literal("\n"))
-                        .append(Component.literal("§7NPC: §e").append(Component.literal(npc.getNpcName())))
-                        .append(Component.literal("\n§7Status: ").withStyle(ChatFormatting.GRAY))
+                        .append(de.rolandsw.schedulemc.util.Tx.c("§7NPC: §e").append(Component.literal(npc.getNpcName())))
+                        .append(de.rolandsw.schedulemc.util.Tx.c("\n§7Status: ").withStyle(ChatFormatting.GRAY))
                         .append(Component.translatable("command.npc.warehouse_not_linked").withStyle(ChatFormatting.RED))
                     , false
                 );
@@ -1222,8 +1221,8 @@ public class NPCCommand {
                     npc.getNpcData().getWarehouseEntity(level);
 
                 net.minecraft.network.chat.MutableComponent info = Component.translatable("command.npc.warehouse_info_header").withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal("\n§7NPC: §e").append(Component.literal(npc.getNpcName())))
-                    .append(Component.literal("\n§7Position: §f" + warehousePos.getX() + ", " + warehousePos.getY() + ", " + warehousePos.getZ() + "\n"));
+                    .append(de.rolandsw.schedulemc.util.Tx.c("\n§7NPC: §e").append(Component.literal(npc.getNpcName())))
+                    .append(de.rolandsw.schedulemc.util.Tx.c("\n§7Position: §f%s, %s, %s\n", warehousePos.getX(), warehousePos.getY(), warehousePos.getZ()));
 
                 if (warehouse != null) {
                     info = info.append(Component.literal("§7").withStyle(ChatFormatting.GRAY))
@@ -1231,7 +1230,7 @@ public class NPCCommand {
                         .append(Component.literal("\n§7").withStyle(ChatFormatting.GRAY))
                         .append(Component.translatable("command.npc.warehouse_total_items", warehouse.getTotalItems()).withStyle(ChatFormatting.GRAY));
                 } else {
-                    info = info.append(Component.literal("§7Status: ").withStyle(ChatFormatting.GRAY))
+                    info = info.append(de.rolandsw.schedulemc.util.Tx.c("§7Status: ").withStyle(ChatFormatting.GRAY))
                         .append(Component.translatable("command.npc.warehouse_block_not_found").withStyle(ChatFormatting.RED));
                 }
 

@@ -142,14 +142,12 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
             if (player != null) {
                 // Level-Up Nachricht
-                player.sendSystemMessage(Component.literal(
-                        "§6§l★ LEVEL UP! ★ §fYou are now §6Level " + newLevel + "§f!"
-                ));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ LEVEL UP! ★ §fYou are now §6Level %s§f!", newLevel));
 
                 // Neue Unlockables anzeigen
                 List<Unlockable> newUnlocks = getNewUnlocks(oldLevel, newLevel);
                 if (!newUnlocks.isEmpty()) {
-                    player.sendSystemMessage(Component.literal("§a§lNew unlocks:"));
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§lNew unlocks:"));
                     for (Unlockable unlock : newUnlocks) {
                         player.sendSystemMessage(Component.literal(
                                 "  §a✔ " + unlock.getCategory().getColorCode() +

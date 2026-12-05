@@ -113,7 +113,7 @@ public class CrimeRecord {
         return net.minecraft.network.chat.Component.translatable("crime.record.entry",
             getFormattedDate(),
             net.minecraft.network.chat.Component.literal(type.getColorCode()).append(type.getDisplayComponent()),
-            net.minecraft.network.chat.Component.literal(getFormattedLocation()),
+            (location == null ? net.minecraft.network.chat.Component.translatable("crime.record.unknown_location") : net.minecraft.network.chat.Component.literal(getFormattedLocation())),
             de.rolandsw.schedulemc.util.MoneyText.of(fineAmount, 2),
             prisonDays,
             status);

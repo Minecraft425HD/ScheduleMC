@@ -161,11 +161,11 @@ public class GangAppScreen extends Screen {
 
         // Zurueck-Button (alle Seiten)
         if (currentPage == SubPage.INBOX) {
-            addRenderableWidget(Button.builder(Component.literal("\u00A77Back"), b -> {
+            addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§7Back"), b -> {
                 if (minecraft != null) minecraft.setScreen(parentScreen);
             }).bounds(leftPos + 5, footerY, 50, 18).build());
         } else {
-            addRenderableWidget(Button.builder(Component.literal("\u00A7f\u25C0 Inbox"), b -> {
+            addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§f◀ Inbox"), b -> {
                 navigateTo(SubPage.INBOX);
             }).bounds(leftPos + 5, footerY, 55, 18).build());
         }
@@ -189,17 +189,17 @@ public class GangAppScreen extends Screen {
         int cy = contentTop + 3;
 
         // Card 1: Gang gruenden - Inputs
-        createNameInput = new EditBox(this.font, cx + 3, cy + 40, 140, 14, Component.literal("Name"));
+        createNameInput = new EditBox(this.font, cx + 3, cy + 40, 140, 14, de.rolandsw.schedulemc.util.Tx.c("Name"));
         createNameInput.setMaxLength(20);
-        createNameInput.setHint(Component.literal("Gang name..."));
+        createNameInput.setHint(de.rolandsw.schedulemc.util.Tx.c("Gang name..."));
         addRenderableWidget(createNameInput);
 
-        createTagInput = new EditBox(this.font, cx + 3, cy + 70, 55, 14, Component.literal("Tag"));
+        createTagInput = new EditBox(this.font, cx + 3, cy + 70, 55, 14, de.rolandsw.schedulemc.util.Tx.c("Tag"));
         createTagInput.setMaxLength(5);
-        createTagInput.setHint(Component.literal("TAG"));
+        createTagInput.setHint(de.rolandsw.schedulemc.util.Tx.c("TAG"));
         addRenderableWidget(createTagInput);
 
-        addRenderableWidget(Button.builder(Component.literal("\u00A7a\u2713 Create"), b -> {
+        addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§a✓ Create"), b -> {
             String name = createNameInput.getValue().trim();
             String tag = createTagInput.getValue().trim().toUpperCase();
             if (!name.isEmpty() && !tag.isEmpty() && tag.length() >= 2) {
@@ -208,12 +208,12 @@ public class GangAppScreen extends Screen {
         }).bounds(cx + 62, cy + 70, 80, 14).build());
 
         // Card 2: Gang beitreten (cy + 98)
-        addRenderableWidget(Button.builder(Component.literal("\u00A7e\u2713 Accept invite"), b -> {
+        addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§e✓ Accept invite"), b -> {
             sendActionAndRefresh(GangActionPacket.acceptInvite(UUID.randomUUID()));
         }).bounds(cx + 3, cy + 98 + 40, 160, 14).build());
 
         // Zurueck-Button (Footer)
-        addRenderableWidget(Button.builder(Component.literal("\u00A77\u25C0 Back"), b -> {
+        addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§7◀ Back"), b -> {
             if (minecraft != null) minecraft.setScreen(parentScreen);
         }).bounds(leftPos + 5, topPos + HEIGHT - 24, 55, 18).build());
     }
@@ -223,9 +223,9 @@ public class GangAppScreen extends Screen {
         if (data == null) return;
 
         if (data.canInvite()) {
-            inviteInput = new EditBox(this.font, leftPos + 63, footerY, 100, 18, Component.literal("Invite"));
+            inviteInput = new EditBox(this.font, leftPos + 63, footerY, 100, 18, de.rolandsw.schedulemc.util.Tx.c("Invite"));
             inviteInput.setMaxLength(32);
-            inviteInput.setHint(Component.literal("Invite..."));
+            inviteInput.setHint(de.rolandsw.schedulemc.util.Tx.c("Invite..."));
             addRenderableWidget(inviteInput);
 
             addRenderableWidget(Button.builder(Component.literal("\u00A7a+"), b -> {
@@ -236,7 +236,7 @@ public class GangAppScreen extends Screen {
             }).bounds(leftPos + 166, footerY, 18, 18).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("\u00A7cVerlassen"), b -> {
+        addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§cVerlassen"), b -> {
             sendActionAndRefresh(GangActionPacket.leave());
         }).bounds(leftPos + 187, footerY, 48, 18).build());
     }
@@ -245,7 +245,7 @@ public class GangAppScreen extends Screen {
         SyncGangDataPacket data = ClientGangCache.getMyGangData();
         if (data == null || !data.canDisband()) return;
 
-        feeInput = new EditBox(this.font, leftPos + 63, footerY, 45, 18, Component.literal("Fee"));
+        feeInput = new EditBox(this.font, leftPos + 63, footerY, 45, 18, de.rolandsw.schedulemc.util.Tx.c("Fee"));
         feeInput.setMaxLength(5);
         feeInput.setHint(Component.literal(String.valueOf(data.getWeeklyFee())));
         feeInput.setFilter(s -> DIGITS_ONLY.matcher(s).matches());
@@ -258,7 +258,7 @@ public class GangAppScreen extends Screen {
             }
         }).bounds(leftPos + 110, footerY, 18, 18).build());
 
-        addRenderableWidget(Button.builder(Component.literal("\u00A74Aufloesen"), b -> {
+        addRenderableWidget(Button.builder(de.rolandsw.schedulemc.util.Tx.c("§4Disband"), b -> {
             sendActionAndRefresh(GangActionPacket.disband());
         }).bounds(leftPos + 132, footerY, 52, 18).build());
     }
@@ -304,7 +304,7 @@ public class GangAppScreen extends Screen {
             g.drawCenteredString(this.font, title, leftPos + WIDTH / 2, topPos + 15, 0xFFFFFF);
         } else {
             g.fill(leftPos, topPos + 10, leftPos + WIDTH, topPos + HEADER_HEIGHT, 0xFF1A1A2E);
-            g.drawCenteredString(this.font, "\u00A7f\u00A7lGang-App", leftPos + WIDTH / 2, topPos + 15, 0xFFFFFF);
+            g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("§f§lGang-App"), leftPos + WIDTH / 2, topPos + 15, 0xFFFFFF);
         }
 
         if (!hasGang) {
@@ -393,29 +393,29 @@ public class GangAppScreen extends Screen {
         // ═══ CARD 1: Gang gruenden ═══
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 92, 0xFF141A00);
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x33FFAA00);
-        g.drawString(this.font, "\u00A76\u2302 \u00A7l\u00A76Create gang", cx, cy + 4, 0xFFAA00);
-        g.drawString(this.font, "\u00A78\u2514\u2500 Requirement: \u00A7eLv.15 \u00A78+ \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(25000), cx + 3, cy + 16, 0x888888);
-        g.drawString(this.font, "\u00A77Name:", cx + 3, cy + 32, 0xAAAAAA);
-        g.drawString(this.font, "\u00A77Tag (2-5):", cx + 3, cy + 62, 0xAAAAAA);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§6⌂ §l§6Create gang"), cx, cy + 4, 0xFFAA00);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8└─ Requirement: §eLv.15 §8+ §a%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(25000)), cx + 3, cy + 16, 0x888888);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Name:"), cx + 3, cy + 32, 0xAAAAAA);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Tag (2-5):"), cx + 3, cy + 62, 0xAAAAAA);
 
         cy += 98;
 
         // ═══ CARD 2: Gang beitreten ═══
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 55, 0xFF001020);
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x3355AAFF);
-        g.drawString(this.font, "\u00A7b\u263A \u00A7l\u00A7bJoin gang", cx, cy + 4, 0x55AAFF);
-        g.drawString(this.font, "\u00A78\u2514\u2500 Requirement: \u00A7eLv.5 \u00A78+ \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(2500), cx + 3, cy + 16, 0x888888);
-        g.drawString(this.font, "\u00A78\u2514\u2500 Invitation from a gang member required!", cx + 3, cy + 28, 0x888888);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§b☺ §l§bJoin gang"), cx, cy + 4, 0x55AAFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8└─ Requirement: §eLv.5 §8+ §a%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(2500)), cx + 3, cy + 16, 0x888888);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8└─ Invitation from a gang member required!"), cx + 3, cy + 28, 0x888888);
 
         cy += 60;
 
         // ═══ CARD 3: Membership fee system ═══
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 55, 0xFF140014);
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x33FF55FF);
-        g.drawString(this.font, "\u00A7d\u2726 \u00A7l\u00A7dWeekly fee tiers", cx, cy + 4, 0xFF55FF);
-        g.drawString(this.font, "\u00A78Boss sets fee (0-" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(10000) + "/week)", cx + 3, cy + 16, 0x888888);
-        g.drawString(this.font, "\u00A7cRecruit: \u00A7f100% \u00A78| \u00A7eMember: \u00A7f50%", cx + 3, cy + 28, 0xFFFFFF);
-        g.drawString(this.font, "\u00A7bUnderboss: \u00A7f10% \u00A78| \u00A76Boss: \u00A7aexempt", cx + 3, cy + 40, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§d✦ §l§dWeekly fee tiers"), cx, cy + 4, 0xFF55FF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Boss sets fee (0-%s/week)", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(10000)), cx + 3, cy + 16, 0x888888);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§cRecruit: §f100%% §8| §eMember: §f50%%"), cx + 3, cy + 28, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§bUnderboss: §f10%% §8| §6Boss: §aexempt"), cx + 3, cy + 40, 0xFFFFFF);
 
         cy += 60;
 
@@ -430,7 +430,7 @@ public class GangAppScreen extends Screen {
         int cardH = 15 + Math.min(gangs.size(), 5) * 13 + (gangs.size() > 5 ? 12 : 0);
         g.fill(leftPos + 5, startY, leftPos + WIDTH - 5, startY + cardH, 0xFF0D1117);
         g.fill(leftPos + 5, startY, leftPos + WIDTH - 5, startY + 1, 0x33FF5555);
-        g.drawString(this.font, "\u00A7c\u2694 \u00A7l\u00A7cGangs auf dem Server", leftPos + 12, startY + 4, 0xFF5555);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§c⚔ §l§cGangs auf dem Server"), leftPos + 12, startY + 4, 0xFF5555);
 
         int y = startY + 16;
         int shown = Math.min(gangs.size(), 5);
@@ -443,7 +443,7 @@ public class GangAppScreen extends Screen {
             y += 13;
         }
         if (gangs.size() > shown) {
-            g.drawString(this.font, "\u00A78...and " + (gangs.size() - shown) + " weitere", leftPos + 12, y, 0x888888);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8...and %s more", (gangs.size() - shown)), leftPos + 12, y, 0x888888);
         }
     }
 
@@ -467,7 +467,7 @@ public class GangAppScreen extends Screen {
             g.drawString(this.font, "\u00A76Lv." + data.getGangLevel(), rowLeft + 4, y + 5, 0xFFAA00);
             g.drawString(this.font, "\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), rowLeft + 45, y + 5, 0x55FF55);
             int online = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
-            g.drawString(this.font, "\u00A7f" + online + "/" + data.getMemberCount() + " \u00A7aonline", rowLeft + 110, y + 5, 0xFFFFFF);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§f%s/%s §aonline", online, data.getMemberCount()), rowLeft + 110, y + 5, 0xFFFFFF);
             g.drawString(this.font, "\u00A76\u2605 " + GangReputation.getForLevel(data.getGangLevel()).getFormattedName(),
                     rowLeft + 175, y + 5, 0xFFFFFF);
         }
@@ -497,7 +497,7 @@ public class GangAppScreen extends Screen {
 
         // Zeile 3: Rivalen
         String rivalInfo = ownRank > 0 ? "\u00A7eRang #" + ownRank + " \u00A78| " + gangs.size() + " Gangs"
-                : "\u00A78" + gangs.size() + " Gangs auf dem Server";
+                : de.rolandsw.schedulemc.util.Tx.s("§8%s gangs on the server", gangs.size());
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2694", 0xFFFF5555,
                 "Rivalen", rivalInfo,
                 0xFF1A0000);
@@ -583,12 +583,11 @@ public class GangAppScreen extends Screen {
 
         // Stats
         int halfW = WIDTH / 2;
-        g.drawString(this.font, "\u00A78Bank: \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), leftPos + 15, y, 0xFFFFFF);
-        g.drawString(this.font, "\u00A78Members: \u00A7f" + data.getMemberCount() + "/" + data.getMaxMembers(), leftPos + halfW, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Bank: §a%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance())), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Members: §f%s/%s", data.getMemberCount(), data.getMaxMembers()), leftPos + halfW, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Territory: \u00A7f" + data.getTerritoryCount() + "/" + data.getMaxTerritory(), leftPos + 15, y, 0xFFFFFF);
-        g.drawString(this.font, "\u00A78Perks: \u00A7f" + data.getUnlockedPerks().size() + "/" +
-                GangLevelRequirements.getAvailablePerkPoints(data.getGangLevel()), leftPos + halfW, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Territory: §f%s/%s", data.getTerritoryCount(), data.getMaxTerritory()), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Perks: §f%s/%s", data.getUnlockedPerks().size(), GangLevelRequirements.getAvailablePerkPoints(data.getGangLevel())), leftPos + halfW, y, 0xFFFFFF);
         y += 14;
 
         // Fee
@@ -602,7 +601,7 @@ public class GangAppScreen extends Screen {
                     : "\u00A78Fee: \u00A7e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee) + "/week \u00A77(you: \u00A7aexempt\u00A77)";
             g.drawString(this.font, feeText, leftPos + 15, y, 0xFFFFFF);
         } else {
-            g.drawString(this.font, "\u00A78Fee: \u00A7ano fee", leftPos + 15, y, 0xFFFFFF);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Fee: §ano fee"), leftPos + 15, y, 0xFFFFFF);
         }
         y += 14;
 
@@ -611,11 +610,11 @@ public class GangAppScreen extends Screen {
         y += 8;
 
         // Level discount-Info
-        g.drawString(this.font, "\u00A76\u00A7lLevel discount", leftPos + 15, y, 0xFFAA00);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§6§lLevel discount"), leftPos + 15, y, 0xFFAA00);
         y += 12;
-        g.drawString(this.font, "\u00A7cRecruit: \u00A7f100% \u00A78| \u00A7eMember: \u00A7f50%", leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§cRecruit: §f100%% §8| §eMember: §f50%%"), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A7bUnderboss: \u00A7f10% \u00A78| \u00A76Boss: \u00A7aexempt", leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§bUnderboss: §f10%% §8| §6Boss: §aexempt"), leftPos + 15, y, 0xFFFFFF);
         y += 18;
 
         return y - startY + scrollOffset;
@@ -663,7 +662,7 @@ public class GangAppScreen extends Screen {
 
         if (missions.isEmpty()) {
             if (yPos > contentTop - 12 && yPos < contentBottom + 12) {
-                g.drawString(this.font, "\u00A78No missions.", leftPos + 15, yPos, 0x888888);
+                g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8No missions."), leftPos + 15, yPos, 0x888888);
             }
             yPos += 14;
         } else {
@@ -694,7 +693,7 @@ public class GangAppScreen extends Screen {
                     g.drawString(this.font, reward, leftPos + 12, yPos + 21, 0xFFFFFF);
 
                     if (mi.claimable()) {
-                        g.drawString(this.font, "\u00A7e[Abholen!]", leftPos + WIDTH - 60, yPos + 21, 0xFFFF55);
+                        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e[Abholen!]"), leftPos + WIDTH - 60, yPos + 21, 0xFFFF55);
                     }
                 }
                 yPos += MISSION_CARD_HEIGHT;
@@ -705,11 +704,10 @@ public class GangAppScreen extends Screen {
             MissionType mt = MissionType.values()[typeOrd];
             if (yPos > contentTop - 14 && yPos < contentBottom + 14) {
                 if (completedCount >= mt.getMissionCount()) {
-                    g.drawString(this.font, "\u00A7a\u00A7l\u2713 BONUS: +" + mt.getBonusXP() + "XP +" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(mt.getBonusMoney()),
+                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§a§l✓ BONUS: +%sXP +%s", mt.getBonusXP(), de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(mt.getBonusMoney())),
                             leftPos + 15, yPos, 0x55FF55);
                 } else {
-                    g.drawString(this.font, "\u00A78Alle " + mt.getMissionCount() + " = Bonus +" + mt.getBonusXP() + "XP (" +
-                            completedCount + "/" + mt.getMissionCount() + ")", leftPos + 15, yPos, 0x888888);
+                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Alle %s = Bonus +%sXP (%s/%s)", mt.getMissionCount(), mt.getBonusXP(), completedCount, mt.getMissionCount()), leftPos + 15, yPos, 0x888888);
                 }
             }
             yPos += 16;
@@ -736,7 +734,7 @@ public class GangAppScreen extends Screen {
             if (ge.name().equals(data.getGangName())) { ownRank = ge.rank(); break; }
         }
         if (y > contentTop - 14 && y < contentBottom + 14) {
-            g.drawString(this.font, "\u00A77Your rank: \u00A7e\u00A7l#" + ownRank, leftPos + 10, y, 0xFFFFFF);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Your rank: §e§l#%s", ownRank), leftPos + 10, y, 0xFFFFFF);
         }
         y += 16;
 
@@ -767,9 +765,7 @@ public class GangAppScreen extends Screen {
                 if (isOwn) {
                     // Eigene Gang hervorgehoben
                     g.fill(leftPos + 8, y, leftPos + WIDTH - 8, y + 14, 0x4400AAFF);
-                    g.drawString(this.font, "\u00A7e#" + ge.rank() + " \u00A7b\u25B6 " +
-                            getColorForOrdinal(ge.colorOrdinal()) + "[" + ge.tag() + "] \u00A7f" + ge.name() +
-                            " \u00A78(EURE GANG)", leftPos + 12, y + 3, 0xFFFFFF);
+                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e#%s §b▶ %s[%s] §f%s §8(EURE GANG)", ge.rank(), getColorForOrdinal(ge.colorOrdinal()), ge.tag(), ge.name()), leftPos + 12, y + 3, 0xFFFFFF);
                     y += 18;
                 } else {
                     // Rival-Eintrag
@@ -783,10 +779,7 @@ public class GangAppScreen extends Screen {
                             leftPos + 12, y + 2, 0xFFFFFF);
 
                     // Stats-Zeile
-                    g.drawString(this.font, "\u00A78Lv.\u00A7f" + ge.level() +
-                            " \u00A78| " + ge.reputationName() +
-                            " \u00A78| \u00A7f" + ge.memberCount() + " Mitgl." +
-                            " \u00A78| \u00A7f" + ge.territoryCount() + " Geb.",
+                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Lv.§f%s §8| %s §8| §f%s Mitgl. §8| §f%s Geb.", ge.level(), ge.reputationName(), ge.memberCount(), ge.territoryCount()),
                             leftPos + 12, y + 14, 0x888888);
 
                     y += 32;
@@ -797,7 +790,7 @@ public class GangAppScreen extends Screen {
         }
 
         if (gangs.isEmpty()) {
-            g.drawString(this.font, "\u00A78No other gangs on this server.", leftPos + 15, y, 0x888888);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8No other gangs on this server."), leftPos + 15, y, 0x888888);
             y += 14;
         }
 
@@ -816,8 +809,7 @@ public class GangAppScreen extends Screen {
         int startY = y;
 
         int online = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
-        g.drawString(this.font, "\u00A78" + data.getMemberCount() + "/" + data.getMaxMembers() +
-                " Members \u00A77| \u00A7a" + online + " online", leftPos + 10, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8%s/%s members §7| §a%s online", data.getMemberCount(), data.getMaxMembers(), online), leftPos + 10, y, 0xFFFFFF);
         y += 14;
 
         int myRank = data.getMyRankPriority();
@@ -859,7 +851,7 @@ public class GangAppScreen extends Screen {
 
                 // Row 2 for fee status
                 if (fee > 0 && m.rankPriority() < 4) {
-                    g.drawString(this.font, "\u00A78Fee/week: \u00A7f" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(memberFee),
+                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Fee/week: §f%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(memberFee)),
                             leftPos + 24, y + 12, 0x888888);
                 }
             }
@@ -883,12 +875,12 @@ public class GangAppScreen extends Screen {
         int available = data.getAvailablePerkPoints();
         int used = data.getUnlockedPerks().size();
         int total = GangLevelRequirements.getAvailablePerkPoints(data.getGangLevel());
-        g.drawString(this.font, "\u00A77Punkte: \u00A7a" + available + " frei \u00A77(" + used + "/" + total + ")",
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Punkte: §a%s frei §7(%s/%s)", available, used, total),
                 leftPos + 10, y, 0xFFFFFF);
         y += 12;
 
         if (data.canManagePerks() && available > 0) {
-            g.drawString(this.font, "\u00A7e\u00A7oKlicke zum Freischalten", leftPos + 15, y, 0xFFFF55);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e§oKlicke zum Freischalten"), leftPos + 15, y, 0xFFFF55);
             y += 10;
         }
 
@@ -941,43 +933,43 @@ public class GangAppScreen extends Screen {
 
         // Timer
         long elapsed = System.currentTimeMillis() - dataReceivedAt;
-        g.drawString(this.font, "\u00A78Reset in: \u00A7f" + MissionType.formatTimer(
-                Math.max(0, data.getWeeklyResetMs() - elapsed)), leftPos + 10, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Reset in: §f%s", MissionType.formatTimer(
+                Math.max(0, data.getWeeklyResetMs() - elapsed))), leftPos + 10, y, 0xFFFFFF);
         y += 16;
 
         // Zusammenfassung
         g.fill(leftPos + 5, y, leftPos + WIDTH - 5, y + 1, 0x44FFFFFF);
         y += 4;
-        g.drawString(this.font, "\u00A7e\u00A7lZusammenfassung", leftPos + 10, y, 0xFFFF55);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e§lZusammenfassung"), leftPos + 10, y, 0xFFFF55);
         y += 14;
 
-        g.drawString(this.font, "\u00A78Gang-XP gewonnen:   \u00A7a+" + data.getWeekXPGained(), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Gang-XP gewonnen:   §a+%s", data.getWeekXPGained()), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Income:          \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekMoneyEarned()), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Income:          §a+%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekMoneyEarned())), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Fees collected: \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekFeesCollected()), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Fees collected: §a+%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekFeesCollected())), leftPos + 15, y, 0xFFFFFF);
         y += 16;
 
         // Auftrags-Statistik
         g.fill(leftPos + 5, y, leftPos + WIDTH - 5, y + 1, 0x44FFFFFF);
         y += 4;
-        g.drawString(this.font, "\u00A7e\u00A7lMission Statistics", leftPos + 10, y, 0xFFFF55);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e§lMission statistics"), leftPos + 10, y, 0xFFFF55);
         y += 14;
 
-        g.drawString(this.font, "\u00A78Hourly:   \u00A7a" + data.getWeekHourlyDone(), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Hourly:   §a%s", data.getWeekHourlyDone()), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Daily:     \u00A7a" + data.getWeekDailyDone(), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Daily:     §a%s", data.getWeekDailyDone()), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Weekly: \u00A7a" + data.getWeekWeeklyDone(), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Weekly: §a%s", data.getWeekWeeklyDone()), leftPos + 15, y, 0xFFFFFF);
         y += 11;
         int totalDone = data.getWeekHourlyDone() + data.getWeekDailyDone() + data.getWeekWeeklyDone();
-        g.drawString(this.font, "\u00A78Gesamt:       \u00A7f" + totalDone + " Missions", leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Total:       §f%s missions", totalDone), leftPos + 15, y, 0xFFFFFF);
         y += 16;
 
         // Top-Members
         g.fill(leftPos + 5, y, leftPos + WIDTH - 5, y + 1, 0x44FFFFFF);
         y += 4;
-        g.drawString(this.font, "\u00A7e\u00A7lTop-Members (XP)", leftPos + 10, y, 0xFFFF55);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e§lTop members (XP)"), leftPos + 10, y, 0xFFFF55);
         y += 14;
 
         List<SyncGangDataPacket.GangMemberInfo> sorted = data.getMembers().stream()
