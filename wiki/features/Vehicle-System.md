@@ -1068,21 +1068,20 @@ Wenn ein Spieler ein Fahrzeug faehrt, werden zusaetzliche HUD-Elemente angezeigt
 
 ### Treibstoffanzeige
 
-- **Position**: Unten links (neben der Erfahrungsleiste)
-- **Anzeige**: Treibstoff-Balken (0-100%)
-- **Fuellung**: Proportional zu aktuellem Treibstoff / maximaler Kapazitaet
+- **Sichtbar nur fuer den Fahrer**; ersetzt die Erfahrungsleiste
+- **Position**: Unten, ueber der Hotbar (Position und Breite der Erfahrungsleiste, 182 px)
+- **Anzeige**: Treibstoff-Balken (0-100%), proportional zu aktuellem Treibstoff / maximaler Kapazitaet
 
 ### Geschwindigkeitsanzeige
 
 - **Position**: Bildschirmmitte, ueber der Hotbar
-- **Anzeige**: Aktuelle Geschwindigkeit in km/h
+- **Anzeige**: Betrag der aktuellen Geschwindigkeit als Zahl in km/h (auf 2 Nachkommastellen gerundet, ohne Einheit im Text)
 - **Performance**: Geschwindigkeitstext wird gecached und nur bei Aenderung neu berechnet
 - **Lesbarkeit**: Schriftumrandung fuer bessere Sichtbarkeit bei allen Lichtverhaeltnissen
 
 ### Kamera-Zoom
 
-- **Steuerung**: Mausrad aendert Kamera-Entfernung (1-20 Bloecke)
-- Spieler-Skalierung wird beim Fahren angepasst
+> **Implementierungsstatus (Code geprueft 2026-12-05):** Der eigentliche Kamera-Zoom ist deaktiviert (API-Aenderung in 1.20.1). In der 3rd-Person-Ansicht aendert **Strg + Mausrad** nur den Config-Wert `vehicle.third_person_zoom` (1-20, Standard 6); die Kamera folgt diesem Wert derzeit nicht. Ohne Strg bleibt das Mausrad fuer die Hotbar. Eine Spieler-Skalierung beim Fahren gibt es nicht.
 
 ---
 
@@ -1119,12 +1118,13 @@ Jeder Motortyp hat eigene Sounds:
 
 | Sound-Loop | Ausloeser | Stoppt wenn |
 |-----------|-----------|------------|
-| SoundLoopIdle | Motor laeuft, Geschwindigkeit = 0 | Geschwindigkeit aendert sich ODER Motor stoppt |
-| SoundLoopStarting | Motor-Startsequenz | Startsequenz abgeschlossen |
-| SoundLoopHigh | Hohe Drehzahl/Beschleunigung | Motor kehrt zum Leerlauf zurueck |
+| SoundLoopIdle | Motor laeuft, Geschwindigkeit = 0 | Geschwindigkeit ungleich 0 ODER Motor stoppt |
+| SoundLoopStarting | Motor-Startsequenz (Tonhoehe nach Batteriezustand) | Startsequenz abgeschlossen |
+| SoundLoopStart | Motor ist gestartet | Motor stoppt |
+| SoundLoopHigh | Fahrzeug bewegt sich (Tonhoehe nach Fahrzeug-Pitch) | Geschwindigkeit = 0 ODER Motor stoppt |
 | SoundLoopTileentity | Block-basierte Schallquellen | Block zerstoert/ausgeschaltet |
 
-- **Lautstaerke**: Ueber Mod-Config steuerbar (vehicleVolume)
+- **Lautstaerke**: Client-Config `vehicle.vehicle_volume` (0-1, Standard 0.25)
 - **Tonhoehe**: Passt sich dem Fahrzeugzustand an
 - **Abschwächung**: LINEAR (realistischer Entfernungsabfall)
 - **Positionierung**: Aktualisiert sich jeden Frame mit Fahrzeugposition (3D Spatial Audio)

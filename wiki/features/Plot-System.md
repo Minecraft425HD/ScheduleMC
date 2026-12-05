@@ -82,7 +82,9 @@ PlotManager (Singleton)
 | Protection Check | O(1) | < 1ms |
 | Auto-save | -- | `IncrementalSaveManager` (dirty flag, 60 s pass) |
 
-### Stress Test Results
+### Expected Lookup Time by Plot Count
+
+> Estimates only. No stress test exists in the repository; measure with `/plot debug` on your own server.
 
 | Plot Count | Average Lookup Time |
 |------------|-------------------|
@@ -754,7 +756,7 @@ getPlotAt(pos): cache lookup -> chunk key (pos >> 4) -> candidates in that chunk
 2. Iterates all plots
 3. Rebuilds the chunk index
 
-**Time:** Approximately 50ms per 1,000 plots.
+**Time:** Linear in the number of plots (not measured; a rough estimate is a few tens of milliseconds per 1,000 plots).
 
 ---
 

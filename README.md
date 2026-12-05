@@ -557,7 +557,7 @@ ScheduleMC features 14 production chains -- 8 illegal and 6 legal -- each with u
   [Vacuum Dryer]  -->  [Finished Product]
 ```
 
-**Danger:** The Reduction Vessel (`Reduktionskessel`) has a configurable chance of explosion during operation. Explosions destroy the block, damage surrounding blocks, and can injure or kill the player. Build meth labs away from valuable structures.
+**Danger:** The Reduction Vessel (`ReductionKettle`) has a configurable chance of explosion during operation. Explosions destroy the block, damage surrounding blocks, and can injure or kill the player. Build meth labs away from valuable structures.
 
 ---
 

@@ -39,7 +39,7 @@ wartbar — so sollen sie bleiben.
 
 **Betrifft:**
 - `npc/data/NPCData.java` (971 → 409 Zeilen)
-- `npc/entity/CustomNPCEntity.java` (968 Zeilen)
+- `npc/entity/CustomNPCEntity.java` (971 Zeilen)
 
 **Umgesetzte Aufteilung von NPCData:**
 - `NPCLocationData` — home, work, leisure (bis 10), assignedWarehouse
@@ -76,19 +76,17 @@ Alle 29 Call-Site-Dateien migriert. NBT-Keys identisch — Spielstände bleiben 
 - `cannabis/blocks/OilExtractorBlock`
 - `cannabis/blocks/CuringJarBlock`
 
-**Entscheidungen:**
-- **Alle 4 Blöcke** haben jetzt visuelle Input/Output-Slots im GUI (render-only, kein ItemStackHandler).
+**Entscheidungen (Stand 2026-12-05, gegen den Code geprüft):**
+- **Alle 4 Blöcke** öffnen per Rechtsklick ein Menü (`HashPressMenu`, `OilExtractorMenu`, `CuringJarMenu`, `TrimStationMenu`) mit visuellen Input/Output-Slots. Die frühere Shift+RK-Interaktion existiert nicht mehr.
 - Items werden weiterhin direkt in den BlockEntity-Feldern gespeichert (kein Refactoring auf ItemStackHandler).
-- `CuringJarBlock`: Interaktion unverändert (RK fill, Shift+RK extract).
-- `HashPressBlock` und `OilExtractorBlock`: Extraktion auf **Shift+RK** umgestellt (war: plain RK).
-- `TrimStationBlock`: komplett auf Maschinen-Slot-Basis umgestellt — RK mit DriedBud = füllen, Shift+RK = entnehmen; Output wird in BE-Feldern gepuffert statt direkt ins Spieler-Inventar gegeben.
+- Output wird in BE-Feldern gepuffert; beim Abbauen von HashPress, OilExtractor und CuringJar wird gepufferter Output gedroppt (TrimStation hat keinen `onRemove`).
 - **Nicht vorschlagen:** TrimStation auf ItemStackHandler umzustellen — bewusst direktes Feld-Storage beibehalten.
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-17**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-05**.
 - Diese Datei wurde im Rahmen der Cannabis-GUI-Überarbeitung erweitert.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

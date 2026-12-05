@@ -160,6 +160,48 @@ Located under `[stock_market]`:
 | `stock_market.emerald_base_price` | `180.0` | 10 - 10,000 | Base price for emeralds |
 | `stock_market.max_price_change_percent` | `0.10` | 0.01 - 0.50 | Maximum daily price change (0.10 = 10%) |
 
+### 2.9a Achievement Requirements
+
+Section `achievements` in `schedulemc-common.toml`. Each key is the lower-case achievement ID; the value is the amount needed to unlock it (minimum 1; `wanted`/`most_wanted` max 5, `trading_genius` max 100). Edit them in the game under the config screen "Achievements" (server permission level 2 or singleplayer owner; the server validates and saves). Changed values apply immediately and auto-unlock achievements whose progress already suffices.
+
+| Key | Default |
+|-----|---------|
+| `first_euro` | `1.0` |
+| `rich` | `10000.0` |
+| `wealthy` | `100000.0` |
+| `millionaire` | `1000000.0` |
+| `loan_master` | `10.0` |
+| `savings_king` | `50000.0` |
+| `big_spender` | `1000000.0` |
+| `first_trade` | `1.0` |
+| `first_profit` | `1.0` |
+| `first_loss` | `1.0` |
+| `profit_100` | `100.0` |
+| `profit_1k` | `1000.0` |
+| `profit_10k` | `10000.0` |
+| `profit_master` | `100000.0` |
+| `active_trader` | `50.0` |
+| `day_trader` | `500.0` |
+| `wolf_of_minecraft` | `5000.0` |
+| `trading_genius` | `1.0` |
+| `big_loser` | `5000.0` |
+| `patient_investor` | `100.0` |
+| `first_crime` | `1.0` |
+| `wanted` | `3.0` |
+| `most_wanted` | `5.0` |
+| `escape_artist` | `10.0` |
+| `prison_veteran` | `10.0` |
+| `clean_record` | `30.0` |
+| `hobbyist` | `100.0` |
+| `farmer` | `100.0` |
+| `producer` | `1000.0` |
+| `drug_lord` | `10000.0` |
+| `empire_builder` | `10.0` |
+| `first_plot` | `1.0` |
+| `property_mogul` | `5.0` |
+| `landlord` | `100000.0` |
+| `popular` | `50.0` |
+
 ### 2.10 Hospital Fees
 
 Hospital fees are set at runtime via the `/hospital` command (requires OP level 2):

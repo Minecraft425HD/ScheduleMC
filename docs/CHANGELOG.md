@@ -6,6 +6,23 @@ Format: `[version] - date — Summary of changes`
 
 ---
 
+## [Unreleased] - 2026-12-05
+
+### Added
+- **Achievements:** 35 achievements with requirements editable in the in-game config (`achievements.*` in `schedulemc-common.toml`, `AchievementConfigScreen`). Multiplayer-safe: values are read and saved on the server via `RequestAchievementConfigPacket` / `SyncAchievementConfigPacket` / `SaveAchievementConfigPacket` (permission level 2 or singleplayer owner). New event hooks for loans, savings, police escape, prison time, planting, harvest and machine output, rent income, production sites, positive ratings and clean days.
+- **Bank transfer fee:** `bank.transfer_fee_percent` (default 1%) and `bank.transfer_fee_min` (default 10) for Bank-app transfers; standing orders are free.
+- **Gang:** all 20 perks are active (see Gang-System wiki page), gang XP sources, `/gang territory claim|unclaim`, `/gang bank balance|deposit|withdraw`, daily territory XP, `MISSION_BONUS` XP. `PRODUCTION_EFFICIENCY` speeds up all timed machines on member plots; `PRODUCTION_QUALITY`/`MASTERY` apply to tobacco, cannabis, coca, poppy, coffee, grapes and mushrooms.
+- **NPC:** relationship points for purchases, drug-deal sales, quests, theft and attacks; relationship and personality modifiers apply to prices; personality free-item and police-call chances are used.
+- **Utility:** suspicious-consumption alerts (`utility.alert_*`, optional wanted stars via `utility.alert_wanted_stars`).
+- **Tutorial:** `/tutorial` and `/tutorial skip`; all steps are hooked to real game events.
+
+### Changed
+- Plot, Vehicle and Market wiki pages: performance numbers marked as estimates, HUD/zoom/sound sections corrected, example prices marked illustrative.
+- `CLAUDE.md`: Cannabis interaction model corrected (all four blocks open a menu; no Shift+RK).
+- All German GangPerk, GangRank and NPCPersonalityTrait identifiers translated to English.
+
+---
+
 ## [3.9.0-beta] - 2026-09-24
 
 ### Docs / accuracy

@@ -170,6 +170,8 @@ boolean hasData = marketAPI.hasMarketData(Items.DIAMOND);
 
 ## Trading Strategies
 
+> All prices, margins and production times in the examples below are **illustrative** (the arithmetic is consistent, but the numbers are not taken from the game). Real base prices come from the items registered with the market (`/market prices`); there is no fixed price table in the code.
+
 ### Buy Low, Sell High
 
 ```
