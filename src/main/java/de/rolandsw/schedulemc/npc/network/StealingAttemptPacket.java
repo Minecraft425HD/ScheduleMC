@@ -194,7 +194,7 @@ public class StealingAttemptPacket {
 
                                 stolenItem = keyStack;
                                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6✔ Key stolen! (%s - %s)", nearbyLock.getType().getDisplayName(), nearbyLock.getLockId()));
-                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§8Gestohlen: 25%% Haltbarkeit & Nutzungen!"));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§8Stolen: 25%% durability & uses!"));
 
                                 if (LOGGER.isDebugEnabled()) {
                                     LOGGER.debug("[STEALING] Key stolen for lock {} by {}",
@@ -213,8 +213,8 @@ public class StealingAttemptPacket {
                             LockData nearbyCodeLock = findNearbyCodeLock(lockMgr, npc, player);
                             if (nearbyCodeLock != null && nearbyCodeLock.getCode() != null) {
                                 String code = nearbyCodeLock.getCode();
-                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§d✔ Code geklaut!"));
-                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Schloss: §f%s (%s)", nearbyCodeLock.getLockId(), nearbyCodeLock.getType().getDisplayName()));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§d✔ Code stolen!"));
+                                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Lock: §f%s (%s)", nearbyCodeLock.getLockId(), nearbyCodeLock.getType().getDisplayName()));
                                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Code: §a§l%s", code));
 
                                 if (nearbyCodeLock.getType() == LockType.DUAL) {
@@ -224,7 +224,7 @@ public class StealingAttemptPacket {
                                     if (remaining > 0) {
                                         long hours = remaining / 3600_000L;
                                         long mins = (remaining % 3600_000L) / 60_000L;
-                                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e⚠ Code rotiert in %sh %sm!", hours, mins));
+                                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e⚠ Code rotates in %sh %sm!", hours, mins));
                                     }
                                 }
 

@@ -140,7 +140,7 @@ public class BountyData {
         if (placedBy == null) {
             return "§6Polizei (Automatisch)";
         }
-        return "§eSpieler (UUID: " + placedBy.toString().substring(0, 8) + "...)";
+        return "§ePlayer (UUID: " + placedBy.toString().substring(0, 8) + "...)";
     }
 
     /**
@@ -160,7 +160,7 @@ public class BountyData {
                 return "§e" + onlinePlayer.getName().getString();
             }
         }
-        return "§eSpieler (UUID: " + placedBy.toString().substring(0, 8) + "...)";
+        return "§ePlayer (UUID: " + placedBy.toString().substring(0, 8) + "...)";
     }
 
     /** Formatted bounty as a component (rendered in the viewer's language). */

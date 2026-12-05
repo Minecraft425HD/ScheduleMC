@@ -214,7 +214,7 @@ public class OpenMerchantShopPacket {
                 tag.putDouble("TotalCost", totalCost);
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Tankrechnung - %s", stationName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Fuel invoice - %s", stationName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry (Preis ist die Rechnungssumme)

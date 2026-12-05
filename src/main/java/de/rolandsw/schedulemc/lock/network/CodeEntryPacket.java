@@ -92,7 +92,7 @@ public class CodeEntryPacket {
             // Pruefe Code
             if (lockData.getCode() != null && lockData.getCode().equals(enteredCode)) {
                 // Code korrekt! Tuer oeffnen
-                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code korrekt!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct!"));
 
                 // DUAL-Lock: Schluessel-Nutzung abziehen (Schluessel wurde zuvor in KeyItem validiert)
                 if (lockData.getType() == LockType.DUAL) {

@@ -162,7 +162,7 @@ public class GangActionPacket {
         if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
-        if (rank == null || !rank.canInvite()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Keine Berechtigung.")); return; }
+        if (rank == null || !rank.canInvite()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("No permission.")); return; }
 
         // Name-basierte Einladung (aus App) oder UUID-basiert (aus Command)
         ServerPlayer target;
@@ -261,13 +261,13 @@ public class GangActionPacket {
         if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
 
         GangRank rank = gang.getRank(player.getUUID());
-        if (rank == null || !rank.canManagePerks()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Keine Berechtigung.")); return; }
+        if (rank == null || !rank.canManagePerks()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("No permission.")); return; }
 
         try {
             GangPerk perk = GangPerk.valueOf(stringParam);
             if (gang.unlockPerk(perk)) {
                 manager.markDirty();
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' freigeschaltet!", perk.getDisplayName()));
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.getDisplayName()));
             } else {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk cannot be unlocked (level/points insufficient)."));
             }

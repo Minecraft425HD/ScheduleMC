@@ -177,7 +177,7 @@ public class DialogueConsequenceSystem {
         ConversationMemory memory = getOrCreateMemory(npc.getUUID(), player.getUUID());
         if (memory.conversationCount >= 3) {
             // Nach 3+ Gespraechen gibt der NPC bessere Infos
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e[Tipp] §7%s", c.getParameter()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e[Tip] §7%s", c.getParameter()));
         }
     }
 

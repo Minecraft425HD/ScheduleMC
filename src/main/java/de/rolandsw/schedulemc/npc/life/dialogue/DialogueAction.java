@@ -427,7 +427,7 @@ public class DialogueAction {
     public static DialogueAction jumpToNode(String nodeId) {
         return new DialogueAction(
             "jump_to_" + nodeId,
-            "Springe zu: " + nodeId,
+            "Jump to: " + nodeId,
             (ctx, npc) -> ctx.setNextNodeId(nodeId)
         );
     }
@@ -465,7 +465,7 @@ public class DialogueAction {
     public static DialogueAction sequence(DialogueAction... actions) {
         return new DialogueAction(
             "sequence",
-            "Sequenz von Aktionen",
+            "Sequence of actions",
             (ctx, npc) -> {
                 for (DialogueAction action : actions) {
                     action.execute(ctx, npc);
@@ -548,6 +548,6 @@ public class DialogueAction {
     // ═══════════════════════════════════════════════════════════
 
     public static DialogueAction none() {
-        return new DialogueAction("none", "Keine Aktion", (ctx, npc) -> {});
+        return new DialogueAction("none", "No action", (ctx, npc) -> {});
     }
 }

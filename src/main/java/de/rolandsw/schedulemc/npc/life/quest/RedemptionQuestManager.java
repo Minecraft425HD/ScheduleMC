@@ -40,10 +40,10 @@ public class RedemptionQuestManager {
     private static final int REPUTATION_REWARD = 15; // Belohnung pro Quest
 
     public enum RedemptionQuestType {
-        COMMUNITY_SERVICE("Sozialdienst", "Hilf 5 NPCs bei einer Aufgabe", 5),
-        DONATION("Spende", "Zahle eine Geldstrafe", 1),
-        COURIER("Kurierdienst", "Liefere 3 Waren an NPCs", 3),
-        PATROL("Wachpatrouille", "Patrouiliere 5 Minuten durch die Stadt", 1);
+        COMMUNITY_SERVICE("Community service", "Help 5 NPCs with a task", 5),
+        DONATION("Donation", "Pay a fine", 1),
+        COURIER("Courier service", "Deliver 3 goods to NPCs", 3),
+        PATROL("Guard patrol", "Patrol the city for 5 minutes", 1);
 
         private final String displayName;
         private final String description;
@@ -140,7 +140,7 @@ public class RedemptionQuestManager {
         RedemptionQuest quest = new RedemptionQuest(uuid, faction, type);
         activeQuests.put(uuid, quest);
 
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ Vergebungs-Quest angenommen! ★§r\n§fFraktion: §e%s\n§fAufgabe: §e%s\n§f%s\n§7Belohnung: §a+%s Reputation", faction.getDisplayName(), type.getDisplayName(), type.getDescription(), REPUTATION_REWARD));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ Redemption quest accepted! ★§r\n§fFaction: §e%s\n§fTask: §e%s\n§f%s\n§7Reward: §a+%s reputation", faction.getDisplayName(), type.getDisplayName(), type.getDescription(), REPUTATION_REWARD));
 
         LOGGER.info("Player {} started redemption quest for faction {} (type: {})",
             uuid, faction, type);
@@ -160,7 +160,7 @@ public class RedemptionQuestManager {
         if (quest.isComplete()) {
             completeQuest(player, quest);
         } else {
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Quest] §7Fortschritt: %s/%s", quest.getProgress(), quest.getType().getRequiredProgress()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Quest] §7Progress: %s/%s", quest.getProgress(), quest.getType().getRequiredProgress()));
         }
     }
 
@@ -180,7 +180,7 @@ public class RedemptionQuestManager {
         // Quest entfernen
         activeQuests.remove(uuid);
 
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§l✔ Vergebungs-Quest abgeschlossen! ✔§r\n§a+%s Reputation bei %s", REPUTATION_REWARD, quest.getTargetFaction().getDisplayName()));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§l✔ Redemption quest completed! ✔§r\n§a+%s reputation with %s", REPUTATION_REWARD, quest.getTargetFaction().getDisplayName()));
 
         LOGGER.info("Player {} completed redemption quest for faction {} (+{} rep)",
             uuid, quest.getTargetFaction(), REPUTATION_REWARD);

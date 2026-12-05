@@ -116,7 +116,7 @@ public class WeaponClientEventHandler {
         graphics.fill(panelX - 2, panelY - 14,
                       panelX + panelWidth + 2, panelY + panelHeight + 2,
                       0xAA000000);
-        graphics.drawString(mc.font,de.rolandsw.schedulemc.util.Tx.s("Munitionstyp"), panelX + 4, panelY - 10, 0xFFCCCCCC);
+        graphics.drawString(mc.font,de.rolandsw.schedulemc.util.Tx.s("Ammo type"), panelX + 4, panelY - 10, 0xFFCCCCCC);
 
         for (int i = 0; i < 4; i++) {
             int entryY = panelY + padding + i * (entryHeight + padding);

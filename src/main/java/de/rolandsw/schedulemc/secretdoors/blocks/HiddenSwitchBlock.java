@@ -91,14 +91,14 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Schalter] Tarnung gesetzt auf: §e%s", heldItem.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Switch] Camouflage set to: §e%s", heldItem.getHoverName().getString()));
             return InteractionResult.SUCCESS;
         }
 
         // Shift+Rechtsklick ohne Block: Verknüpfungs-Modus
         if (player.isShiftKeyDown()) {
             if (!be.canEdit(player)) {
-                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cKeine Berechtigung!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
                 return InteractionResult.SUCCESS;
             }
             boolean linking = !be.isLinkingMode();
@@ -217,7 +217,7 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (!level.isClientSide && placer instanceof Player player) {
             if (level.getBlockEntity(pos) instanceof HiddenSwitchBlockEntity be) {
                 be.setOwner(player);
-                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Schalter] Neue lock_id: §f%s §7| Code: §f%s", be.getLockId(), be.getAccessCode()));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Switch] New lock_id: §f%s §7| Code: §f%s", be.getLockId(), be.getAccessCode()));
             }
         }
     }

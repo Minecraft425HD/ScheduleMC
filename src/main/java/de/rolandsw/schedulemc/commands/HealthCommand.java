@@ -160,7 +160,7 @@ public class HealthCommand {
 
         if (health == null) {
             context.getSource().sendFailure(
-                de.rolandsw.schedulemc.util.Tx.c("§cUnbekanntes System: %s", systemKey));
+                de.rolandsw.schedulemc.util.Tx.c("§cUnknown system: %s", systemKey));
             return 0;
         }
 
@@ -226,7 +226,7 @@ public class HealthCommand {
             if (latestBackup != null) {
                 long age = (System.currentTimeMillis() - latestBackup.lastModified()) / 1000 / 60;
                 context.getSource().sendSuccess(() ->
-                    de.rolandsw.schedulemc.util.Tx.c("  §7Letztes Backup: §f%s §7(vor %s Min)", latestBackup.getName(), age), false);
+                    de.rolandsw.schedulemc.util.Tx.c("  §7Last backup: §f%s §7(%s min ago)", latestBackup.getName(), age), false);
             }
         }
 
@@ -246,7 +246,7 @@ public class HealthCommand {
         // Extra: Cache-Statistiken
         var cacheStats = PlotManager.getCacheStatistics();
         context.getSource().sendSuccess(() ->
-            de.rolandsw.schedulemc.util.Tx.c("  §6Cache-Statistiken:"), false);
+            de.rolandsw.schedulemc.util.Tx.c("  §6Cache statistics:"), false);
         context.getSource().sendSuccess(() ->
             Component.literal("  §f" + cacheStats.toDisplayString()), false);
 
@@ -261,7 +261,7 @@ public class HealthCommand {
             if (latestBackup != null) {
                 long age = (System.currentTimeMillis() - latestBackup.lastModified()) / 1000 / 60;
                 context.getSource().sendSuccess(() ->
-                    de.rolandsw.schedulemc.util.Tx.c("  §7Letztes Backup: §f%s §7(vor %s Min)", latestBackup.getName(), age), false);
+                    de.rolandsw.schedulemc.util.Tx.c("  §7Last backup: §f%s §7(%s min ago)", latestBackup.getName(), age), false);
             }
         }
 
@@ -297,7 +297,7 @@ public class HealthCommand {
         context.getSource().sendSuccess(() ->
             Component.literal("§e§l══════════════════════════════════"), false);
         context.getSource().sendSuccess(() ->
-            de.rolandsw.schedulemc.util.Tx.c("  §7Auto-Backup: §fAlle 5 Minuten"), false);
+            de.rolandsw.schedulemc.util.Tx.c("  §7Auto backup: §fevery 5 minutes"), false);
         context.getSource().sendSuccess(() ->
             de.rolandsw.schedulemc.util.Tx.c("  §7Max backups: §f10 per file"), false);
         context.getSource().sendSuccess(() ->
@@ -313,7 +313,7 @@ public class HealthCommand {
         File[] backups = BackupManager.listBackups(file);
 
         context.getSource().sendSuccess(() ->
-            de.rolandsw.schedulemc.util.Tx.c("  §6%s: §f%s Backups", name, backups.length), false);
+            de.rolandsw.schedulemc.util.Tx.c("  §6%s: §f%s backups", name, backups.length), false);
 
         if (backups.length > 0) {
             for (int i = 0; i < Math.min(3, backups.length); i++) {
@@ -329,7 +329,7 @@ public class HealthCommand {
                 final long finalSize = size;
 
                 context.getSource().sendSuccess(() ->
-                    de.rolandsw.schedulemc.util.Tx.c("    §7%s. §f%s §7(vor %s, %s KB)", index, backup.getName(), finalAgeStr, finalSize), false);
+                    de.rolandsw.schedulemc.util.Tx.c("    §7%s. §f%s §7(%s ago, %s KB)", index, backup.getName(), finalAgeStr, finalSize), false);
             }
 
             if (backups.length > 3) {

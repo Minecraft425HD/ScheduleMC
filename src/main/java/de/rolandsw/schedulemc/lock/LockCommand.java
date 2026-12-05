@@ -70,7 +70,7 @@ public class LockCommand {
         // Schloss mit dieser ID finden
         LockData data = findLockById(mgr, lockId);
         if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found: %s", lockId)); return 0; }
-        if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cDieses Schloss hat keinen Code.")); return 0; }
+        if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cThis lock has no code.")); return 0; }
 
         if (code.length() != 4) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cCode must be 4 digits!")); return 0; }
 
@@ -91,7 +91,7 @@ public class LockCommand {
 
         LockData data = findLockById(mgr, lockId);
         if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
-        if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cKein Zahlenschloss.")); return 0; }
+        if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cNot a combination lock.")); return 0; }
 
         ServerPlayer player = src.getPlayer();
         if (player == null || !data.getOwnerUUID().equals(player.getUUID())) {
@@ -106,7 +106,7 @@ public class LockCommand {
 
         data.setCode(code);
         mgr.markDirty();
-        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ Neuer Code gesetzt: §e§l%s", code), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ New code set: §e§l%s", code), false);
         return 1;
     }
 
@@ -140,8 +140,8 @@ public class LockCommand {
         if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
 
         src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§6═══ Lock: %s ═══", lockId), false);
-        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Typ: §f%s", data.getType().getDisplayName()), false);
-        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Besitzer: §f%s", data.getOwnerName()), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Type: §f%s", data.getType().getDisplayName()), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Owner: §f%s", data.getOwnerName()), false);
         src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Position: §f%s", data.getPosString()), false);
         if (data.getType().hasCode()) {
             ServerPlayer player = src.getPlayer();
@@ -151,7 +151,7 @@ public class LockCommand {
                 src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Code: §8****"), false);
             }
         }
-        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Autorisiert: §f%s Spieler", data.getAuthorizedPlayers().size()), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Authorized: §f%s players", data.getAuthorizedPlayers().size()), false);
         return 1;
     }
 

@@ -51,7 +51,7 @@ public class AdminCommand {
         pl.setLevel(target.getUUID(), level);
 
         int newLevel = pl.getPlayerLevel(target.getUUID());
-        source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Admin] %s Level: %s → %s", target.getGameProfile().getName(), oldLevel, newLevel));
+        source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Admin] %s level: %s → %s", target.getGameProfile().getName(), oldLevel, newLevel));
 
         // Spieler informieren
         target.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ §fYour level was set to §6%s§f!", newLevel));

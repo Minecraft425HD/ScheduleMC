@@ -38,6 +38,11 @@ public final class Tx {
         return Component.translatableWithFallback(key(template), template, args);
     }
 
+    /** Text assembled on the server, rendered in the language of {@code player} (see {@link ServerLang}). */
+    public static String p(java.util.UUID player, String template, Object... args) {
+        return ServerLang.tr(PlayerLanguage.get(player), template, args);
+    }
+
     /** Translated plain text for client-side UI code. */
     public static String s(String template, Object... args) {
         return c(template, args).getString();

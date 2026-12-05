@@ -55,6 +55,6 @@ public class EconomicEvent {
 
     @Override
     public String toString() {
-        return String.format("%s (noch %d Tage)", name, getRemainingDays());
+        return String.format("%s (%d days left)", name, getRemainingDays());
     }
 }

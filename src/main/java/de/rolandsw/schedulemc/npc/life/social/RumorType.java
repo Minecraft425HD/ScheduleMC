@@ -17,32 +17,32 @@ public enum RumorType {
     /**
      * Spieler hat gestohlen
      */
-    THEFT("Diebstahl", -30, 0.7f, 7),
+    THEFT("Theft", -30, 0.7f, 7),
 
     /**
      * Spieler hat angegriffen
      */
-    ASSAULT("Angriff", -50, 0.8f, 14),
+    ASSAULT("Assault", -50, 0.8f, 14),
 
     /**
      * Spieler hat Drogen gehandelt
      */
-    DRUG_DEALING("Drogenhandel", -40, 0.6f, 10),
+    DRUG_DEALING("Drug dealing", -40, 0.6f, 10),
 
     /**
      * Spieler wurde von Polizei gesucht
      */
-    WANTED_BY_POLICE("Von Polizei gesucht", -60, 0.9f, 21),
+    WANTED_BY_POLICE("Wanted by police", -60, 0.9f, 21),
 
     /**
      * Spieler hat Vandalismus begangen
      */
-    VANDALISM("Vandalismus", -20, 0.5f, 5),
+    VANDALISM("Vandalism", -20, 0.5f, 5),
 
     /**
      * Spieler hat Einbruch begangen
      */
-    BURGLARY("Einbruch", -45, 0.75f, 12),
+    BURGLARY("Burglary", -45, 0.75f, 12),
 
     // ═══════════════════════════════════════════════════════════
     // REPUTATION-RELATED RUMORS
@@ -61,7 +61,7 @@ public enum RumorType {
     /**
      * Spieler hilft NPCs
      */
-    HELPFUL("Hilfsbereit", 30, 0.6f, 10),
+    HELPFUL("Helpful", 30, 0.6f, 10),
 
     /**
      * Spieler hat eine Quest erfolgreich abgeschlossen
@@ -86,12 +86,12 @@ public enum RumorType {
     /**
      * Spieler ist reich
      */
-    WEALTHY("Wohlhabend", 0, 0.3f, 3),
+    WEALTHY("Wealthy", 0, 0.3f, 3),
 
     /**
      * Spieler ist arm
      */
-    POOR("Mittellos", 0, 0.2f, 2);
+    POOR("Penniless", 0, 0.2f, 2);
 
     private final String displayName;
     private final int reputationImpact;

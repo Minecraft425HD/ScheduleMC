@@ -97,12 +97,14 @@ def german_literals(path):
             stmt_start = pos + 1
         elif kind == 'str':
             stmt = src[stmt_start:pos]
-            if re.search(r'LOGGER|\.(info|warn|error|debug|trace)\(|Exception\(|throw |\.comment\(|defineInRange|\.define\(|Tx\.|translatable|ConfigLabel', stmt):
+            if re.search(r'LOGGER|\.(info|warn|error|debug|trace)\(|Exception\(|throw |\.comment\(|defineInRange|\.define\(|translatable|ConfigLabel', stmt):
                 continue
             text = val.replace('\\u00A7', '§').replace('\\u00a7', '§')
             text = re.sub('§.', '', text)
+            text = re.sub(r'\([A-Z_]+(?:/[A-Za-z_]+)+\)', '', text)  # enum tokens in editor labels
             if len(text.split()) >= 2 and GER.search(text) and re.search(r'[a-z]{3}', text):
                 out += 1
+                if '--german' in sys.argv: print('  GER', path.split('schedulemc/',1)[-1], repr(text[:90]))
     return out
 
 def main():

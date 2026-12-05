@@ -202,20 +202,20 @@ public class RiskPremium {
      */
     public static String getFormattedRiskInfo(ItemCategory category, int wantedLevel) {
         if (!category.isIllegal()) {
-            return "§aKein Risiko";
+            return "§aNo risk";
         }
 
         double multiplier = calculateRiskMultiplier(category, wantedLevel);
         int percent = (int) ((multiplier - 1.0) * 100);
 
         if (percent <= 10) {
-            return "§aNiedriges Risiko §7(+" + percent + "%)";
+            return "§aLow risk §7(+" + percent + "%)";
         } else if (percent <= 25) {
-            return "§eMittleres Risiko §7(+" + percent + "%)";
+            return "§eMedium risk §7(+" + percent + "%)";
         } else if (percent <= 40) {
-            return "§6Hohes Risiko §7(+" + percent + "%)";
+            return "§6High risk §7(+" + percent + "%)";
         } else {
-            return "§cSehr hohes Risiko §7(+" + percent + "%)";
+            return "§cVery high risk §7(+" + percent + "%)";
         }
     }
 }

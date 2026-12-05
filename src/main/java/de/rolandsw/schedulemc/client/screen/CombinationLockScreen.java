@@ -35,7 +35,7 @@ public class CombinationLockScreen extends Screen {
 
     public CombinationLockScreen(String lockId, boolean isSetMode,
                                   java.util.function.Consumer<String> onSubmit) {
-        super(de.rolandsw.schedulemc.util.Tx.c("Zahlenschloss"));
+        super(de.rolandsw.schedulemc.util.Tx.c("Combination lock"));
         this.lockId = lockId;
         this.isSetMode = isSetMode;
         this.onSubmit = onSubmit;

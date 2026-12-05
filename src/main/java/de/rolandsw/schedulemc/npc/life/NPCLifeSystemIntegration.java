@@ -261,7 +261,7 @@ public class NPCLifeSystemIntegration {
         // Positive Gerüchte über den Spieler
         Rumor rumor = Rumor.createPlayer(
             playerUUID,
-            "hat die Aufgabe '" + quest.getTitle() + "' completed successfully",
+            "completed the task '" + quest.getTitle() + "' completed successfully",
             4, // importance
             7  // duration days
         );
@@ -293,7 +293,7 @@ public class NPCLifeSystemIntegration {
         // Negative Gerüchte
         Rumor rumor = Rumor.createPlayer(
             playerUUID,
-            "hat bei der Aufgabe '" + quest.getTitle() + "' versagt",
+            "failed at the task '" + quest.getTitle() + "' versagt",
             3,
             5
         );
@@ -389,13 +389,13 @@ public class NPCLifeSystemIntegration {
             case BRIBERY -> "Bestechung";
             case FRAUD -> "Betrug";
             case THREAT -> "einer Bedrohung";
-            case EVADING_POLICE -> "Flucht vor der Polizei";
+            case EVADING_POLICE -> "fleeing from the police";
             case MURDER -> "einem Mord";
             case GANG_VIOLENCE -> "Bandengewalt";
             case ARSON -> "Brandstiftung";
             case BLACK_MARKET -> "Schwarzmarkthandel";
             case PRISON_ESCAPE -> "einem Gefaengnisausbruch";
-            case POLICE_ASSAULT -> "einem Angriff auf die Polizei";
+            case POLICE_ASSAULT -> "an attack on the police";
             case TERRORISM -> "Terrorismus";
             case TRAFFIC_VIOLATION -> "einem Verkehrsdelikt";
             case RECKLESS_DRIVING -> "ruecksichtslosem Fahren";
@@ -433,7 +433,7 @@ public class NPCLifeSystemIntegration {
                 // Bestechung abgelehnt: Gerüchte verbreiten, aber mildere Strafe
                 Rumor rumor = Rumor.createPlayer(
                     playerUUID,
-                    "hat versucht Zeugen zu bestechen",
+                    "tried to bribe witnesses",
                     4,
                     5
                 );

@@ -37,7 +37,7 @@ public class SaveScenarioPacket {
 
             // Nur OPs duerfen Szenarien speichern
             if (!player.hasPermissions(2)) {
-                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Szenario-Editor] Keine Berechtigung!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Scenario Editor] No permission!"));
                 return;
             }
 

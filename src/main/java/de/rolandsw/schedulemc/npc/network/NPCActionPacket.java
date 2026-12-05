@@ -105,7 +105,7 @@ public class NPCActionPacket {
 
         boolean accepted = mgr.acceptMission(player, missionId);
         if (accepted) {
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission] §fMission angenommen: §e%s", missionId));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission] §fMission accepted: §e%s", missionId));
         } else {
             player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission] §fMission not available or requirements missing."));
         }
@@ -118,7 +118,7 @@ public class NPCActionPacket {
 
         boolean claimed = mgr.claimMission(player, param);
         if (claimed) {
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission] §fBelohnung erhalten!"));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission] §fReward received!"));
         } else {
             player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission] §fMission not yet completed."));
         }
@@ -139,14 +139,14 @@ public class NPCActionPacket {
         try { amount = Integer.parseInt(param); } catch (NumberFormatException ex) { amount = 0; }
         MissionEventBridge.fireTransactionCompleted(player);
         if (amount > 0) MissionEventBridge.fireMoneyEarned(player, -amount); // negative = ausgegeben, not tracked
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Zahlung] §fBetrag bezahlt."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Payment] §fAmount paid."));
     }
 
     /** Bestechungsversuch – delegiert an BriberySystem wenn Zeugenbericht vorhanden. */
     private void handleInitiateBribe(ServerPlayer player, CustomNPCEntity _npc) {
         // Bestechung ohne aktiven Zeugenbericht: einfach Transaction tracken
         MissionEventBridge.fireTransactionCompleted(player);
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e[Bestechung] §fBestechungsversuch gestartet."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e[Bribery] §fBribery attempt started."));
     }
 
     /** Versetzt NPC in Captive-State (folgt Spieler). */
@@ -170,7 +170,7 @@ public class NPCActionPacket {
             return;
         }
         mgr.recruit(player, type, npc, npc.getNpcData().getNpcName());
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Rekrutierung] §f%s ist jetzt dein Begleiter.", npc.getNpcData().getNpcName()));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Recruitment] §f%s is now your companion.", npc.getNpcData().getNpcName()));
     }
 
     /** NPC wird bedroht – loest Behavior-Engine aus. */

@@ -45,7 +45,7 @@ public class SavePlayerMissionPacket {
             if (player == null) return;
 
             if (!player.hasPermissions(2)) {
-                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission-Editor] Keine Berechtigung!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission Editor] No permission!"));
                 return;
             }
 
@@ -72,7 +72,7 @@ public class SavePlayerMissionPacket {
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission Editor] '%s' saved! (%s, %s steps, %s)", scenario.getName(), catLabel, scenario.getStepCount(), scenario.getDifficultyStars()));
 
             } catch (Exception e) {
-                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission-Editor] Fehler: %s", e.getMessage()));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission Editor] Error: %s", e.getMessage()));
             }
         });
         ctx.get().setPacketHandled(true);

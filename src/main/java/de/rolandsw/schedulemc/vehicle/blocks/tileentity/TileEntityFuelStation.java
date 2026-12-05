@@ -379,7 +379,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                 .append(Component.literal(FuelStationRegistry.getDisplayName(fuelStationId)).withStyle(ChatFormatting.AQUA)));
             player.sendSystemMessage(Component.translatable("message.fuel.refueled_label").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(totalFueled + " mB").withStyle(ChatFormatting.AQUA))
-                .append(de.rolandsw.schedulemc.util.Tx.c(" Bio-Diesel").withStyle(ChatFormatting.GREEN)));
+                .append(de.rolandsw.schedulemc.util.Tx.c(" Bio-diesel").withStyle(ChatFormatting.GREEN)));
             player.sendSystemMessage(Component.translatable("vehicle.fuel_station.costs_label").withStyle(ChatFormatting.GRAY)
                 .append(de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2).withStyle(ChatFormatting.GOLD)));
             player.sendSystemMessage(Component.translatable("message.common.outstanding_amount").withStyle(ChatFormatting.GRAY)

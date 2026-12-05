@@ -269,7 +269,8 @@ public class DialogueContext {
     public String processText(String text) {
         if (text == null) return "";
 
-        String result = text;
+        // Language of the player: dialogue texts are stored as English source text and translated here
+        String result = de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), text);
 
         // Spieler
         result = result.replace("{player}", player.getName().getString());

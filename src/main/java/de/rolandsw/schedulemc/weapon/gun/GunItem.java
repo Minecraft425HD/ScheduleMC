@@ -98,12 +98,12 @@ public abstract class GunItem extends Item {
                     case 2 -> "§cVollauto";
                     default -> "";
                 };
-                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("Feuermodus: %s", modeName), true);
+                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("Fire mode: %s", modeName), true);
                 player.playSound(WeaponSounds.CLICK.get(), 0.5F, 1.0F);
                 return;
             }
         }
-        player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§7Keine weiteren Modi freigeschaltet."), true);
+        player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§7No further modes unlocked."), true);
     }
 
     public boolean addAttachment(ItemStack gunStack, Attachment attachment) {
@@ -198,7 +198,7 @@ public abstract class GunItem extends Item {
             other.shrink(1);
             if (!player.level().isClientSide) {
                 player.displayClientMessage(
-                    de.rolandsw.schedulemc.util.Tx.c("§a%s angewendet!", upgradeType.getDisplayName()), true);
+                    de.rolandsw.schedulemc.util.Tx.c("§a%s applied!", upgradeType.getDisplayName()), true);
             }
             return true;
         }
@@ -226,7 +226,7 @@ public abstract class GunItem extends Item {
                 case SCOPE -> "Visier";
                 case SILENCER -> "Silencer";
             };
-            player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a%s montiert!", name), true);
+            player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a%s mounted!", name), true);
         }
         return true;
     }
@@ -405,7 +405,7 @@ public abstract class GunItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         int ammo = getCurrentAmmo(stack);
-        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Munition: §a%s/%s", ammo, properties.getMaxAmmo()));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Ammo: §a%s/%s", ammo, properties.getMaxAmmo()));
         int mode = getFireMode(stack);
         String modeStr = switch (mode) {
             case 0 -> "Einzelfeuer";
@@ -413,7 +413,7 @@ public abstract class GunItem extends Item {
             case 2 -> "Vollauto";
             default -> "";
         };
-        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Modus: §e%s", modeStr));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Mode: §e%s", modeStr));
         List<Attachment> atts = getAttachments(stack);
         if (!atts.isEmpty()) {
             String names = atts.stream()
@@ -430,14 +430,14 @@ public abstract class GunItem extends Item {
             if ((unlocked & 2) != 0) modeNames.add("Burst");
             if ((unlocked & 4) != 0) modeNames.add("Vollauto");
             if (!modeNames.isEmpty()) {
-                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Freigeschaltete Modi: §e%s", String.join(", ", modeNames)));
+                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Unlocked modes: §e%s", String.join(", ", modeNames)));
             }
             if (stack.getTag().getBoolean(TAG_SINGLE_PRECISION)) {
                 tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Upgrade: §aPrecision improvement (+10%%)"));
             }
         }
         Item ammoType = getLoadedAmmoType(stack);
-        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Geladene Munition: §b%s", ammoType.getDescription().getString()));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Loaded ammo: §b%s", ammoType.getDescription().getString()));
     }
 
     public GunProperties getProperties() { return properties; }

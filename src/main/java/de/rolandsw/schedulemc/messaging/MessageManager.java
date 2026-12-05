@@ -443,7 +443,7 @@ public class MessageManager {
             int totalConversations = playerConversations.values().stream()
                 .mapToInt(Map::size)
                 .sum();
-            return String.format("%d Spieler, %d Conversations", playerConversations.size(), totalConversations);
+            return String.format("%d players, %d conversations", playerConversations.size(), totalConversations);
         }
 
         @Override

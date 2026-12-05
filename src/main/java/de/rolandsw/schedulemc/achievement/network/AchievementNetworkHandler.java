@@ -66,6 +66,13 @@ public class AchievementNetworkHandler {
             .encoder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::encode)
             .consumerMainThread(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::handle)
             .add();
+
+        // Client language (server-side translation of assembled texts)
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.config.network.ClientLanguagePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(de.rolandsw.schedulemc.config.network.ClientLanguagePacket::decode)
+            .encoder(de.rolandsw.schedulemc.config.network.ClientLanguagePacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.config.network.ClientLanguagePacket::handle)
+            .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

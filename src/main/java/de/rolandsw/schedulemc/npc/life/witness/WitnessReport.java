@@ -287,14 +287,14 @@ public class WitnessReport {
 
     public String getFullDescription() {
         StringBuilder sb = new StringBuilder();
-        sb.append("=== Zeugenbericht ===\n");
-        sb.append("Verbrechen: ").append(crimeType.getDisplayName()).append('\n');
-        sb.append("Ort: ").append(location.toShortString()).append('\n');
-        sb.append("Tag: ").append(gameDay).append('\n');
-        sb.append("Schwere: ").append(crimeType.getSeverity()).append("/10\n");
-        sb.append("Status: ").append(reported ? "Gemeldet" : "Nicht gemeldet");
+        sb.append("=== Witness report ===\n");
+        sb.append("Crime: ").append(crimeType.getDisplayName()).append('\n');
+        sb.append("Location: ").append(location.toShortString()).append('\n');
+        sb.append("Day: ").append(gameDay).append('\n');
+        sb.append("Severity: ").append(crimeType.getSeverity()).append("/10\n");
+        sb.append("Status: ").append(reported ? "Reported" : "Not reported");
         if (bribed) {
-            sb.append(" (Bestochen: ").append(bribeAmount).append(')');
+            sb.append(" (bribed: ").append(bribeAmount).append(')');
         }
         if (!details.isEmpty()) {
             sb.append("\nDetails: ").append(details);

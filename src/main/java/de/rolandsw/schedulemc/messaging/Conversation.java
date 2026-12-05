@@ -62,7 +62,7 @@ public class Conversation {
     public String getPreviewText() {
         Message lastMsg = getLastMessage();
         if (lastMsg == null) {
-            return "Keine Nachrichten";
+            return de.rolandsw.schedulemc.util.Tx.s("No messages");
         }
         String content = lastMsg.getContent();
         return content.length() > 30 ? content.substring(0, 27) + "..." : content;

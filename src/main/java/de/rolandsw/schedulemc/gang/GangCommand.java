@@ -153,7 +153,7 @@ public class GangCommand {
         if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return 0; }
 
         GangRank rank = gang.getRank(player.getUUID());
-        if (rank == null || !rank.canInvite()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("Keine Berechtigung.")); return 0; }
+        if (rank == null || !rank.canInvite()) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("No permission.")); return 0; }
 
         if (gang.invite(target.getUUID())) {
             sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("%s invited!", target.getGameProfile().getName()));
@@ -249,7 +249,7 @@ public class GangCommand {
         player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7Reputation: %s", gang.getReputation().getFormattedName()));
 
         // Mitglieder
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Mitglieder:"));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6Members:"));
         for (Map.Entry<UUID, GangMemberData> entry : gang.getMembers().entrySet()) {
             GangMemberData md = entry.getValue();
             String memberName = "???";
@@ -271,7 +271,7 @@ public class GangCommand {
 
         source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6═══ Gangs (%s) ═══", manager.getGangCount()));
         for (Gang gang : manager.getAllGangs()) {
-            source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("%s §f%s §7Lv.%s §7(%s Mitglieder)", gang.getFormattedTag(), gang.getName(), gang.getGangLevel(), gang.getMemberCount()));
+            source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("%s §f%s §7Lv.%s §7(%s members)", gang.getFormattedTag(), gang.getName(), gang.getGangLevel(), gang.getMemberCount()));
         }
         return 1;
     }
@@ -380,7 +380,7 @@ public class GangCommand {
             }
             sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk not unlockable (level/points insufficient or already unlocked)."));
         } catch (IllegalArgumentException e) {
-            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Unbekannter Perk: %s", perkName));
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("Unknown perk: %s", perkName));
         }
         return 0;
     }
@@ -394,7 +394,7 @@ public class GangCommand {
                 int oldLevel = gang.getGangLevel();
                 gang.setLevelDirect(level);
                 manager.markDirty();
-                source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Admin] Gang '%s' Level: %s → %s (XP: %s)", gang.getName(), oldLevel, gang.getGangLevel(), gang.getGangXP()));
+                source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Admin] Gang '%s' level: %s → %s (XP: %s)", gang.getName(), oldLevel, gang.getGangLevel(), gang.getGangXP()));
                 GangSyncHelper.broadcastAllPlayerInfos(source.getServer());
                 return 1;
             }

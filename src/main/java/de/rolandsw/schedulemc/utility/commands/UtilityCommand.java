@@ -101,20 +101,12 @@ public class UtilityCommand {
         PlotUtilityData data = dataOpt.get();
         data.calculateCurrentConsumption(); // Aktualisiere
 
-        StringBuilder msg = new StringBuilder();
-        msg.append("§6§l═══ UTILITY VERBRAUCH ═══\n");
-        msg.append("§7Plot: §f").append(plotId).append('\n');
-        msg.append("§7Verbraucher: §f").append(data.getConsumerCount()).append(" blocks\n\n");
-
-        msg.append("§e⚡ STROM:\n");
-        msg.append("  §7Aktuell: §f").append(PlotUtilityManager.formatElectricity(data.getCurrentElectricity())).append("/Tag\n");
-        msg.append("  §77-day avg: §f").append(PlotUtilityManager.formatElectricity(data.get7DayAverageElectricity())).append("/Tag\n\n");
-
-        msg.append("§b💧 WATER:\n");
-        msg.append("  §7Aktuell: §f").append(PlotUtilityManager.formatWater(data.getCurrentWater())).append("/Tag\n");
-        msg.append("  §77-day avg: §f").append(PlotUtilityManager.formatWater(data.get7DayAverageWater())).append("/Tag\n");
-
-        source.sendSuccess(() -> Component.literal(msg.toString()), false);
+source.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§6§l═══ UTILITY CONSUMPTION ═══\n§7Plot: §f%s\n§7Consumers: §f%s\n\n§e⚡ ELECTRICITY:\n  §7Current: §f%s/day\n  §77-day average: §f%s/day\n\n§b💧 WATER:\n  §7Current: §f%s/day\n  §77-day average: §f%s/day",
+            plotId, data.getConsumerCount(),
+            PlotUtilityManager.formatElectricity(data.getCurrentElectricity()),
+            PlotUtilityManager.formatElectricity(data.get7DayAverageElectricity()),
+            PlotUtilityManager.formatWater(data.getCurrentWater()),
+            PlotUtilityManager.formatWater(data.get7DayAverageWater())), false);
         return 1;
     }
 
@@ -129,29 +121,25 @@ public class UtilityCommand {
         PlotUtilityData data = dataOpt.get();
         data.calculateCurrentConsumption();
 
-        StringBuilder msg = new StringBuilder();
-        msg.append("§6§l═══ BREAKDOWN ═══\n");
-        msg.append("§7Plot: §f").append(plotId).append("\n\n");
-
-        msg.append("§e⚡ STROM nach Kategorie:\n");
+net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx.c("§6§l═══ BREAKDOWN ═══\n§7Plot: §f%s\n\n§e⚡ ELECTRICITY by category:\n", plotId);
         Map<UtilityCategory, Double> elecByCategory = data.getCategoryElectricity();
         for (Map.Entry<UtilityCategory, Double> entry : elecByCategory.entrySet()) {
             if (entry.getValue() > 0) {
-                msg.append("  §7").append(entry.getKey().getFormattedName())
-                        .append(": §f").append(PlotUtilityManager.formatElectricity(entry.getValue())).append('\n');
+                msg.append(Component.literal("  §7" + entry.getKey().getFormattedName() + ": §f"
+                        + PlotUtilityManager.formatElectricity(entry.getValue()) + "\n"));
             }
         }
 
-        msg.append("\n§b💧 WATER by category:\n");
+        msg.append(de.rolandsw.schedulemc.util.Tx.c("\n§b💧 WATER by category:\n"));
         Map<UtilityCategory, Double> waterByCategory = data.getCategoryWater();
         for (Map.Entry<UtilityCategory, Double> entry : waterByCategory.entrySet()) {
             if (entry.getValue() > 0) {
-                msg.append("  §7").append(entry.getKey().getFormattedName())
-                        .append(": §f").append(PlotUtilityManager.formatWater(entry.getValue())).append('\n');
+                msg.append(Component.literal("  §7" + entry.getKey().getFormattedName() + ": §f"
+                        + PlotUtilityManager.formatWater(entry.getValue()) + "\n"));
             }
         }
 
-        source.sendSuccess(() -> Component.literal(msg.toString()), false);
+        source.sendSuccess(() -> msg, false);
         return 1;
     }
 
@@ -163,20 +151,19 @@ public class UtilityCommand {
             return 0;
         }
 
-        StringBuilder msg = new StringBuilder();
-        msg.append("§6§l═══ TOP 10 VERBRAUCHER ═══\n\n");
+        net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx.c("§6§l═══ TOP 10 CONSUMERS ═══\n\n");
 
         int rank = 1;
         for (PlotUtilityData data : topPlots) {
             String elec = PlotUtilityManager.formatElectricity(data.get7DayAverageElectricity());
             String water = PlotUtilityManager.formatWater(data.get7DayAverageWater());
 
-            msg.append("§e").append(rank).append(". §f").append(data.getPlotId()).append('\n');
-            msg.append("   §7⚡ ").append(elec).append(" §8| §7💧 ").append(water).append('\n');
+            msg.append(Component.literal("§e" + rank + ". §f" + data.getPlotId() + "\n"
+                + "   §7⚡ " + elec + " §8| §7💧 " + water + "\n"));
             rank++;
         }
 
-        source.sendSuccess(() -> Component.literal(msg.toString()), false);
+        source.sendSuccess(() -> msg, false);
         return 1;
     }
 

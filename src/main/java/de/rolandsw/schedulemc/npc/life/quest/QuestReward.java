@@ -227,7 +227,7 @@ public class QuestReward {
         for (FactionRepReward rep : factionRewards) {
             if (sb.length() > 0) sb.append(", ");
             sb.append(rep.amount > 0 ? "+" : "").append(rep.amount)
-              .append(' ').append(rep.faction.getDisplayName()).append("-Ruf");
+              .append(' ').append(rep.faction.getDisplayName()).append(" reputation");
         }
 
         if (experience > 0) {
@@ -237,10 +237,10 @@ public class QuestReward {
 
         if (specialReward != null) {
             if (sb.length() > 0) sb.append(", ");
-            sb.append("Spezial: ").append(specialReward);
+            sb.append("Special: ").append(specialReward);
         }
 
-        return sb.length() > 0 ? sb.toString() : "Keine Belohnung";
+        return sb.length() > 0 ? sb.toString() : "No reward";
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -115,6 +115,14 @@ public class GangMission {
     public String getTrackingKey() { return template.getTrackingKey(); }
     public MissionTemplate.TrackingMode getTrackingMode() { return template.getTrackingMode(); }
     public String getDescription() { return description; }
+
+    /** Description in the language of {@code player}: template-based missions are re-rendered from their template. */
+    public String getLocalizedDescription(java.util.UUID player) {
+        if (template != null && template.getDescriptionTemplate() != null) {
+            return de.rolandsw.schedulemc.util.Tx.p(player, template.getDescriptionTemplate(), targetAmount);
+        }
+        return description;
+    }
     public int getTargetAmount() { return targetAmount; }
     public int getXpReward() { return xpReward; }
     public int getMoneyReward() { return moneyReward; }

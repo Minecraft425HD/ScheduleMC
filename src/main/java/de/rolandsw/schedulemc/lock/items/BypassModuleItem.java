@@ -36,8 +36,8 @@ public class BypassModuleItem extends HackingToolItem {
 
     @Override
     protected void appendSpecificTooltip(List<Component> tips) {
-        tips.add(de.rolandsw.schedulemc.util.Tx.c("§8Knackt:"));
-        tips.add(de.rolandsw.schedulemc.util.Tx.c("§6  Zahlenschloss: §c✖"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§8Cracks:"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§6  Combination lock: §c✖"));
         tips.add(de.rolandsw.schedulemc.util.Tx.c("§5  Dual lock: §a✔ §c(alarm on failure)"));
     }
 }

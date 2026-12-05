@@ -280,7 +280,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(net.minecraft.network.chat.de.rolandsw.schedulemc.util.Tx.c("§7Camouflage removed."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 
@@ -288,7 +288,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(net.minecraft.network.chat.de.rolandsw.schedulemc.util.Tx.c("§aTarnung gesetzt auf: §e%s", heldItem.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§aCamouflage set to: §e%s", heldItem.getHoverName().getString()));
             return InteractionResult.SUCCESS;
         }
 

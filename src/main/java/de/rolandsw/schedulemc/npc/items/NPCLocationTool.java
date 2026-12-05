@@ -271,7 +271,7 @@ public class NPCLocationTool extends Item {
             player.sendSystemMessage(
                 Component.translatable("message.npc.leisure_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(de.rolandsw.schedulemc.util.Tx.c("%s - %s (Aktiv in der Stadt)", homeEnd, homeStart)
+                    .append(de.rolandsw.schedulemc.util.Tx.c("%s - %s (Active in the city)", homeEnd, homeStart)
                         .withStyle(ChatFormatting.GREEN))
             );
         } else {

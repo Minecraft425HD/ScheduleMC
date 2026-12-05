@@ -375,7 +375,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             for (UUID memberUUID : gang.getMembers().keySet()) {
                 ServerPlayer player = server.getPlayerList().getPlayer(memberUUID);
                 if (player != null) {
-                    player.sendSystemMessage(net.minecraft.network.chat.de.rolandsw.schedulemc.util.Tx.c("§6§l★ GANG LEVEL UP! ★ §f%s §7is now §6level %s§7!", gang.getName(), gang.getGangLevel()));
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ GANG LEVEL UP! ★ §f%s §7is now §6level %s§7!", gang.getName(), gang.getGangLevel()));
                 }
             }
         }
@@ -634,7 +634,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
     @Override
     protected String getHealthDetails() {
-        return String.format("%d Gangs, %d Spieler", gangs.size(), playerToGang.size());
+        return String.format("%d gangs, %d players", gangs.size(), playerToGang.size());
     }
 
     @Override

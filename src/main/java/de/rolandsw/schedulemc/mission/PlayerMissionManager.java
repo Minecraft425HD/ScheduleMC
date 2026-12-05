@@ -190,7 +190,7 @@ public class PlayerMissionManager {
                 boolean completed = mission.addProgress(amount);
                 changed = true;
                 if (completed) {
-                    player.sendSystemMessage(net.minecraft.network.chat.de.rolandsw.schedulemc.util.Tx.c("§a✓ Mission completed: §f%s", mission.getDefinition().getTitle()));
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✓ Mission completed: §f%s", mission.getDefinition().getTitle()));
                 }
             }
         }
@@ -205,7 +205,7 @@ public class PlayerMissionManager {
     public void syncToPlayer(ServerPlayer player) {
         List<PlayerMission> missions = getPlayerMissions(player.getUUID());
         List<PlayerMissionDto> dtos = missions.stream()
-            .map(PlayerMission::toDto)
+            .map(m -> m.toDto(player.getUUID()))
             .collect(Collectors.toList());
         MissionNetworkHandler.sendToPlayer(
             new de.rolandsw.schedulemc.mission.network.SyncMissionsPacket(dtos), player

@@ -65,7 +65,13 @@ public class ScenarioEditorScreen extends Screen {
             "STAFF_MANAGEMENT", "ILLEGAL_DEALER", "CAR_DEALER"};
     private static final String[] BANK_CATS = {"BANKER", "STOCK_MARKET", "CREDIT_ADVISOR"};
     private static final String[] SERVICE_CATS = {"TOWING_SERVICE", "PANNENHILFE", "TAXI", "NOTDIENST"};
-    private static final String[] DIFFICULTIES = {"1 - Leicht", "2 - Normal", "3 - Mittel", "4 - Schwer", "5 - Extrem"};
+    private static String[] trAll(String[] a) {
+        String[] r = new String[a.length];
+        for (int i = 0; i < a.length; i++) r[i] = de.rolandsw.schedulemc.util.Tx.s(a[i]);
+        return r;
+    }
+
+    private static final String[] DIFFICULTIES = {"1 - Easy", "2 - Normal", "3 - Medium", "4 - Hard", "5 - Extreme"};
     private static final String[] ENTITY_TYPES = {"zombie", "skeleton", "spider", "creeper", "enderman",
             "witch", "pillager", "vindicator", "ravager", "phantom"};
     private static final String[] VEHICLE_TYPES = {"AUTO", "MOTORRAD", "LKW", "BUS", "BOOT", "HELIKOPTER"};
@@ -79,9 +85,9 @@ public class ScenarioEditorScreen extends Screen {
 
     // Separierte Gang- und Story-Typen fuer den zweigeteilten Selektor
     private static final String[] GANG_MISSION_TYPES = {"HOURLY", "DAILY", "WEEKLY"};
-    private static final String[] GANG_MISSION_TYPE_LABELS = {"Stuendlich", "Taeglich", "Woechentlich"};
+    private static final String[] GANG_MISSION_TYPE_LABELS = {"Hourly", "Daily", "Weekly"};
     private static final String[] STORY_MISSION_TYPES = {"STORY_MAIN", "STORY_SIDE"};
-    private static final String[] STORY_MISSION_TYPE_LABELS = {"Hauptmission", "Nebenmission"};
+    private static final String[] STORY_MISSION_TYPE_LABELS = {"Main mission", "Side mission"};
 
     // Tracking-Keys fuer Spieler-Missionen
     private static final String[] TRACKING_KEYS = {
@@ -189,7 +195,7 @@ public class ScenarioEditorScreen extends Screen {
                                 List<String> npcNames,
                                 List<OpenScenarioEditorPacket.PlotInfo> plots,
                                 List<OpenScenarioEditorPacket.LockInfo> locks) {
-        super(de.rolandsw.schedulemc.util.Tx.c("Mission-Editor"));
+        super(de.rolandsw.schedulemc.util.Tx.c("Mission editor"));
         this.allGangScenarios = gangScenarios != null ? new ArrayList<>(gangScenarios) : new ArrayList<>();
         this.allPlayerScenarios = playerScenarios != null ? new ArrayList<>(playerScenarios) : new ArrayList<>();
         this.allScenarios = this.allGangScenarios; // Standard: Gang-Modus
@@ -238,7 +244,7 @@ public class ScenarioEditorScreen extends Screen {
     private MissionScenario newPlayerScenario() {
         MissionScenario s = new MissionScenario();
         s.setMissionType("STORY_MAIN"); // Standard: Hauptmission
-        s.setName("Neue Spieler-Mission");
+        s.setName("New player mission");
         return s;
     }
 
@@ -395,7 +401,7 @@ public class ScenarioEditorScreen extends Screen {
         boolean gangActive = viewMode == ViewMode.GANG_EDITOR;
         int toggleX = 4;
         int gangW = this.font.width("Gang") + 10;
-        int playerW = this.font.width("Spieler") + 10;
+        int playerW = this.font.width("Player") + 10;
         // Hintergrund-Leiste fuer Toggle
         g.fill(toggleX - 1, 2, toggleX + gangW + playerW + 1, TOOLBAR_H - 2, 0xFF0A0A20);
         // Gang-Tab
@@ -408,26 +414,27 @@ public class ScenarioEditorScreen extends Screen {
         boolean playerHov = mx >= playerX && mx < playerX + playerW && my >= 2 && my < TOOLBAR_H - 2;
         g.fill(playerX, 2, playerX + playerW, TOOLBAR_H - 2,
             !gangActive ? 0xFFFFAA00 : (playerHov ? 0xFF443300 : 0xFF2A1A00));
-        g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("Spieler"), playerX + playerW / 2, 7, !gangActive ? 0xFF000000 : 0xFF886600);
+        g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("Player"), playerX + playerW / 2, 7, !gangActive ? 0xFF000000 : 0xFF886600);
 
         // Gemeinsamer Bereich: Oeffnen, Speichern, Vorlagen, Aktive (fuer beide Modi)
         int x = toggleX + gangW + playerW + 6;
-        x = tbBtn(g, x, "Oeffnen", mx, my, 0xFF3498DB);
-        x = tbBtn(g, x, "Speichern", mx, my, 0xFF2ECC71);
-        x = tbBtn(g, x, "Vorlagen", mx, my, gangActive ? 0xFFF39C12 : 0xFF00BCD4);
-        x = tbBtn(g, x, "Aktive", mx, my, 0xFF9B59B6);  // NOPMD
+        x = tbBtn(g, x, "Open", mx, my, 0xFF3498DB);
+        x = tbBtn(g, x, "Save", mx, my, 0xFF2ECC71);
+        x = tbBtn(g, x, "Templates", mx, my, gangActive ? 0xFFF39C12 : 0xFF00BCD4);
+        x = tbBtn(g, x, "Active", mx, my, 0xFF9B59B6);  // NOPMD
 
         // Rechts
         int rx = this.width - 4;
         rx = tbBtnR(g, rx, "X", mx, my, 0xFFE74C3C);
-        rx = tbBtnR(g, rx, "Neu", mx, my, 0xFF1ABC9C);
-        tbBtnR(g, rx, "Loeschen", mx, my, 0xFF7F8C8D);
+        rx = tbBtnR(g, rx, "New", mx, my, 0xFF1ABC9C);
+        tbBtnR(g, rx, "Delete", mx, my, 0xFF7F8C8D);
 
-        String editorLabel = gangActive ? "\u00A78Gang-Editor" : "\u00A78Spieler-Missionen-Editor";
+        String editorLabel = gangActive ? de.rolandsw.schedulemc.util.Tx.s("\u00A78Gang editor") : de.rolandsw.schedulemc.util.Tx.s("\u00A78Player mission editor");
         g.drawCenteredString(this.font, editorLabel, this.width / 2, 7, 0x666666);
     }
 
     private int tbBtn(GuiGraphics g, int x, String l, int mx, int my, int c) {
+        l = de.rolandsw.schedulemc.util.Tx.s(l);
         int w = this.font.width(l) + 8;
         boolean h = mx >= x && mx < x + w && my >= 2 && my < TOOLBAR_H - 2;
         g.fill(x, 3, x + w, TOOLBAR_H - 3, h ? c : (c & 0x88FFFFFF));
@@ -436,6 +443,7 @@ public class ScenarioEditorScreen extends Screen {
     }
 
     private int tbBtnR(GuiGraphics g, int re, String l, int mx, int my, int c) {
+        l = de.rolandsw.schedulemc.util.Tx.s(l);
         int w = this.font.width(l) + 8;
         int x = re - w;
         boolean h = mx >= x && mx < x + w && my >= 2 && my < TOOLBAR_H - 2;
@@ -449,7 +457,7 @@ public class ScenarioEditorScreen extends Screen {
         int pB = this.height - STATUS_H;
         g.fill(0, TOOLBAR_H, PALETTE_W, pB, C_PALETTE);
         g.fill(PALETTE_W - 1, TOOLBAR_H, PALETTE_W, pB, 0xFF2A2A4A);
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§lBausteine"), 4, TOOLBAR_H + 3, 0xCCCCCC);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§lBuilding blocks"), 4, TOOLBAR_H + 3, 0xCCCCCC);
 
         g.enableScissor(0, TOOLBAR_H + 13, PALETTE_W - 1, pB);
         int y = TOOLBAR_H + 14 - paletteScroll;
@@ -510,7 +518,7 @@ public class ScenarioEditorScreen extends Screen {
         }
 
         if (currentScenario.getObjectives().size() <= 2) {
-            String hint = "\u00A78Bausteine aus der Palette hierher ziehen";
+            String hint = de.rolandsw.schedulemc.util.Tx.s("\u00A78Drag blocks from the palette here");
             g.drawString(this.font, hint, cL + (cR - cL) / 2 - this.font.width(hint) / 2, cT + (cB - cT) / 2, 0x444444);
         }
         g.disableScissor();
@@ -563,7 +571,7 @@ public class ScenarioEditorScreen extends Screen {
         g.fill(pL, pT, pL + 1, pB, 0xFF2A2A4A);
 
         if (selectedBlockId == null) {
-            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Kein Block"), pL + 8, pT + 40, 0x555555);
+            g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8No block"), pL + 8, pT + 40, 0x555555);
             g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8selected"), pL + 8, pT + 52, 0x555555);
             return;
         }
@@ -631,10 +639,10 @@ public class ScenarioEditorScreen extends Screen {
     }
 
     private String getDropdownDisplayValue(ObjectiveType.ParamDef def, String val) {
-        if (val == null || val.isEmpty()) return "(waehlen)";
+        if (val == null || val.isEmpty()) return de.rolandsw.schedulemc.util.Tx.s("(choose)");
         return switch (def.widget()) {
             case DROPDOWN_DIFFICULTY -> {
-                try { int d = Integer.parseInt(val); yield DIFFICULTIES[Math.max(0, Math.min(4, d - 1))]; }
+                try { int d = Integer.parseInt(val); yield de.rolandsw.schedulemc.util.Tx.s(DIFFICULTIES[Math.max(0, Math.min(4, d - 1))]); }
                 catch (NumberFormatException e) { yield val; }
             }
             case DROPDOWN_PLOT -> {
@@ -666,7 +674,7 @@ public class ScenarioEditorScreen extends Screen {
         int infoX = 140;
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Phasen:§f%s", currentScenario.getStepCount()), infoX, y + 4, 0xAAAAAA);
+        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Phases:§f%s", currentScenario.getStepCount()), infoX, y + 4, 0xAAAAAA);
         infoX += 56;
 
         // Schwierigkeit (klickbar)
@@ -688,7 +696,7 @@ public class ScenarioEditorScreen extends Screen {
         infoX += 6;
         boolean isStory = isStoryMission();
         // Scope-Badge
-        String scopeLabel = isStory ? "Story" : "Gang";
+        String scopeLabel = de.rolandsw.schedulemc.util.Tx.s(isStory ? "Story" : "Gang");
         int scopeColor = isStory ? 0xFFFFAA00 : 0xFF5588FF;
         int scopeW = this.font.width(scopeLabel) + 8;
         boolean scopeHov = mx >= infoX && mx < infoX + scopeW && my >= y + 1 && my < y + 14;
@@ -702,11 +710,11 @@ public class ScenarioEditorScreen extends Screen {
         int subColor;
         if (isStory) {
             int si = getStoryTypeIndex();
-            subLabel = STORY_MISSION_TYPE_LABELS[si];
+            subLabel = de.rolandsw.schedulemc.util.Tx.s(STORY_MISSION_TYPE_LABELS[si]);
             subColor = 0xFFFFCC55;
         } else {
             int gi = getGangTypeIndex();
-            subLabel = GANG_MISSION_TYPE_LABELS[gi];
+            subLabel = de.rolandsw.schedulemc.util.Tx.s(GANG_MISSION_TYPE_LABELS[gi]);
             subColor = gi == 0 ? 0xFFFFEE00 : gi == 1 ? 0xFF55FF55 : 0xFFFFAA00;
         }
         boolean subHov = mx >= infoX && mx < infoX + this.font.width(subLabel) + 4 && my >= y + 1 && my < y + 14;
@@ -757,21 +765,21 @@ public class ScenarioEditorScreen extends Screen {
 
         int ddX = 4;
         if (toolbarDD == ToolbarDD.OPEN) {
-            String[] items = allScenarios.stream().map(s -> s.getName() + (s.isActive() ? " \u00A7a\u2713" : "")).toArray(String[]::new);
-            if (items.length == 0) items = new String[]{"\u00A78Keine Szenarien"};
+            String[] items = allScenarios.stream().map(s -> de.rolandsw.schedulemc.util.Tx.s(s.getName()) + (s.isActive() ? " \u00A7a\u2713" : "")).toArray(String[]::new);
+            if (items.length == 0) items = new String[]{de.rolandsw.schedulemc.util.Tx.s("\u00A78No scenarios")};
             renderDD(g, ddX, TOOLBAR_H, items, mx, my, 0xFF3498DB, 140);
         } else if (toolbarDD == ToolbarDD.TEMPLATES) {
-            ddX = 4 + this.font.width("Oeffnen") + 8 + 3 + this.font.width("Speichern") + 8 + 3;
+            ddX = 4 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Open")) + 8 + 3 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Save")) + 8 + 3;
             boolean isGangTpl = viewMode == ViewMode.GANG_EDITOR;
-            String[] tplNames = isGangTpl ? ScenarioTemplates.getTemplateNames() : ScenarioTemplates.getPlayerTemplateNames();
+            String[] tplNames = java.util.Arrays.stream(isGangTpl ? ScenarioTemplates.getTemplateNames() : ScenarioTemplates.getPlayerTemplateNames()).map(n -> de.rolandsw.schedulemc.util.Tx.s(n)).toArray(String[]::new);
             renderDD(g, ddX, TOOLBAR_H, tplNames, mx, my, isGangTpl ? 0xFFF39C12 : 0xFF00BCD4, 150);
         } else if (toolbarDD == ToolbarDD.ACTIVE) {
-            ddX = 4 + this.font.width("Oeffnen") + 8 + 3 + this.font.width("Speichern") + 8 + 3
-                    + this.font.width("Vorlagen") + 8 + 3;
+            ddX = 4 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Open")) + 8 + 3 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Save")) + 8 + 3
+                    + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Templates")) + 8 + 3;
             String[] items = allScenarios.stream()
-                    .map(s -> (s.isActive() ? "\u00A7a\u25CF " : "\u00A7c\u25CB ") + "\u00A7f" + s.getName())
+                    .map(s -> (s.isActive() ? "\u00A7a\u25CF " : "\u00A7c\u25CB ") + "\u00A7f" + de.rolandsw.schedulemc.util.Tx.s(s.getName()))
                     .toArray(String[]::new);
-            if (items.length == 0) items = new String[]{"\u00A78Keine Szenarien"};
+            if (items.length == 0) items = new String[]{de.rolandsw.schedulemc.util.Tx.s("\u00A78No scenarios")};
             renderDD(g, ddX, TOOLBAR_H, items, mx, my, 0xFF9B59B6, 140);
         }
 
@@ -852,7 +860,7 @@ public class ScenarioEditorScreen extends Screen {
             case DROPDOWN_SERVICE_CAT -> SERVICE_CATS;
             case DROPDOWN_PLOT -> serverPlots.stream().map(p -> p.id() + "|" + p.name()).toArray(String[]::new);
             case DROPDOWN_PLOT_TYPE -> new String[]{"RESIDENTIAL", "COMMERCIAL", "INDUSTRIAL", "SHOP", "PUBLIC", "GOVERNMENT", "PRISON", "TOWING_YARD"};
-            case DROPDOWN_DIFFICULTY -> DIFFICULTIES;
+            case DROPDOWN_DIFFICULTY -> trAll(DIFFICULTIES);
             case DROPDOWN_ENTITY -> ENTITY_TYPES;
             case DROPDOWN_VEHICLE -> VEHICLE_TYPES;
             case DROPDOWN_OUTFIT -> OUTFIT_TYPES;
@@ -872,7 +880,7 @@ public class ScenarioEditorScreen extends Screen {
 
         List<String> lines = new ArrayList<>();
         lines.add("\u00A7f\u00A7l" + obj.getType().getDisplayName());
-        lines.add("\u00A78Kategorie: " + obj.getType().getCategory().getDisplayName());
+        lines.add("\u00A78" + de.rolandsw.schedulemc.util.Tx.s("Category")+": " + obj.getType().getCategory().getDisplayName());
         for (ObjectiveType.ParamDef def : obj.getType().getParamDefs()) {
             String val = obj.getParam(def.key());
             if (def.widget() == ParamWidget.DROPDOWN_PLOT) {
@@ -882,7 +890,7 @@ public class ScenarioEditorScreen extends Screen {
             }
             lines.add("\u00A77" + def.label() + ": \u00A7f" + (val.isEmpty() ? "-" : val));
         }
-        if (obj.getNextObjectiveId() != null) lines.add("\u00A78\u2192 verbunden");
+        if (obj.getNextObjectiveId() != null) lines.add(de.rolandsw.schedulemc.util.Tx.s("\u00A78\u2192 connected"));
 
         int tw = 0;
         for (String l : lines) tw = Math.max(tw, this.font.width(l));
@@ -1005,7 +1013,7 @@ public class ScenarioEditorScreen extends Screen {
         // Modus-Toggle (ganz links, immer sichtbar)
         int toggleX = 4;
         int gangW = this.font.width("Gang") + 10;
-        int playerW = this.font.width("Spieler") + 10;
+        int playerW = this.font.width("Player") + 10;
 
         if (mx >= toggleX && mx < toggleX + gangW) {
             if (viewMode != ViewMode.GANG_EDITOR) {
@@ -1031,23 +1039,23 @@ public class ScenarioEditorScreen extends Screen {
         // Gemeinsame Buttons (Oeffnen, Speichern, Vorlagen[nur Gang], Aktive)
         int x = toggleX + gangW + playerW + 6;
         int w;
-        w = this.font.width("Oeffnen") + 8;
+        w = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Open")) + 8;
         if (mx >= x && mx < x + w) { toolbarDD = toolbarDD == ToolbarDD.OPEN ? ToolbarDD.NONE : ToolbarDD.OPEN; return; }
         x += w + 3;
-        w = this.font.width("Speichern") + 8;
+        w = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Save")) + 8;
         if (mx >= x && mx < x + w) { saveCurrentScenario(); return; }
         x += w + 3;
-        w = this.font.width("Vorlagen") + 8;
+        w = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Templates")) + 8;
         if (mx >= x && mx < x + w) { toolbarDD = toolbarDD == ToolbarDD.TEMPLATES ? ToolbarDD.NONE : ToolbarDD.TEMPLATES; return; }
         x += w + 3;
-        w = this.font.width("Aktive") + 8;
+        w = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Active")) + 8;
         if (mx >= x && mx < x + w) { toolbarDD = toolbarDD == ToolbarDD.ACTIVE ? ToolbarDD.NONE : ToolbarDD.ACTIVE; return; }
 
         rx -= xW + 3;
-        w = this.font.width("Neu") + 8;
+        w = this.font.width(de.rolandsw.schedulemc.util.Tx.s("New")) + 8;
         if (mx >= rx - w && mx < rx) { newScenario(); return; }
         rx -= w + 3;
-        w = this.font.width("Loeschen") + 8;
+        w = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Delete")) + 8;
         if (mx >= rx - w && mx < rx) deleteSelectedBlock();
     }
 
@@ -1064,7 +1072,7 @@ public class ScenarioEditorScreen extends Screen {
         // Scope-Badge klick (Gang ↔ Story)
         infoX = diffEndX + 24 + 6;
         boolean isStory = isStoryMission();
-        int scopeW = this.font.width(isStory ? "Story" : "Gang") + 8;
+        int scopeW = this.font.width(de.rolandsw.schedulemc.util.Tx.s(isStory ? "Story" : "Gang")) + 8;
         if (mx >= infoX && mx < infoX + scopeW && my >= y + 1) {
             currentScenario.setMissionType(isStory ? "DAILY" : "STORY_MAIN");
             return;
@@ -1073,8 +1081,8 @@ public class ScenarioEditorScreen extends Screen {
 
         // Sub-Typ klick (innerhalb Scope)
         String subLabel = isStory
-            ? STORY_MISSION_TYPE_LABELS[getStoryTypeIndex()]
-            : GANG_MISSION_TYPE_LABELS[getGangTypeIndex()];
+            ? de.rolandsw.schedulemc.util.Tx.s(STORY_MISSION_TYPE_LABELS[getStoryTypeIndex()])
+            : de.rolandsw.schedulemc.util.Tx.s(GANG_MISSION_TYPE_LABELS[getGangTypeIndex()]);
         int subW = this.font.width(subLabel) + 4;
         if (mx >= infoX && mx < infoX + subW && my >= y + 1) {
             if (isStory) {
@@ -1191,7 +1199,7 @@ public class ScenarioEditorScreen extends Screen {
         if (toolbarDD == ToolbarDD.TEMPLATES) {
             List<MissionScenario> templates = viewMode == ViewMode.GANG_EDITOR
                     ? ScenarioTemplates.getAll() : ScenarioTemplates.getPlayerTemplates();
-            int ddX = 4 + this.font.width("Oeffnen") + 8 + 3 + this.font.width("Speichern") + 8 + 3;
+            int ddX = 4 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Open")) + 8 + 3 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Save")) + 8 + 3;
             int ih = 13;
             for (int i = 0; i < templates.size(); i++) {
                 int iy = TOOLBAR_H + 2 + i * ih;
@@ -1201,8 +1209,8 @@ public class ScenarioEditorScreen extends Screen {
             }
         }
         if (toolbarDD == ToolbarDD.ACTIVE && !allScenarios.isEmpty()) {
-            int ddX = 4 + this.font.width("Oeffnen") + 8 + 3 + this.font.width("Speichern") + 8 + 3
-                    + this.font.width("Vorlagen") + 8 + 3;
+            int ddX = 4 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Open")) + 8 + 3 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Save")) + 8 + 3
+                    + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Templates")) + 8 + 3;
             int ih = 13;
             for (int i = 0; i < allScenarios.size(); i++) {
                 int iy = TOOLBAR_H + 2 + i * ih;

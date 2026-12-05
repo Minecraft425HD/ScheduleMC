@@ -93,7 +93,7 @@ public class CrimeRecord {
      * Gibt formatiertes Served-Datum zurück
      */
     public String getFormattedServedDate() {
-        if (!served) return "§cNicht abgesessen";
+        if (!served) return "§cNot served";
         return FORMATTER.format(Instant.ofEpochMilli(servedTimestamp));
     }
 

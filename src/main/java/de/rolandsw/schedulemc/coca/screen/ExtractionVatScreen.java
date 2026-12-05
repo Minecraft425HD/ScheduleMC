@@ -146,8 +146,8 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
         // Tooltip: diesel canister when hovering diesel bar/slot area
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 18 && mouseY < y + 55) {
             List<FormattedCharSequence> tip = List.of(
-                de.rolandsw.schedulemc.util.Tx.c("§eKraftstoff: Diesel-Kanister").getVisualOrderText(),
-                de.rolandsw.schedulemc.util.Tx.c("§7Im Kreativ-Tab: §bFahrzeuge").getVisualOrderText()
+                de.rolandsw.schedulemc.util.Tx.c("§eFuel: Diesel canister").getVisualOrderText(),
+                de.rolandsw.schedulemc.util.Tx.c("§7Creative tab: §bVehicles").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

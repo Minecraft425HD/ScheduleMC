@@ -26,7 +26,7 @@ public class ScopeAttachment extends BaseAttachmentItem {
                     player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§cAt most 2 attachments per weapon!"), true);
                 } else {
                     attachmentStack.shrink(1);
-                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§aVisier angebracht!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§aScope attached!"), true);
                 }
             }
             return InteractionResultHolder.success(attachmentStack);

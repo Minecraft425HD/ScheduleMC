@@ -206,7 +206,7 @@ public class HoneyJarItem extends Item {
         // Zusätzliche Info im erweiterten Tooltip
         if (flag.isAdvanced()) {
             tooltip.add(Component.literal("§8" + quality.getDescription()));
-            tooltip.add(Component.literal("§8" + ageLevel.getDescription()));
+            tooltip.add(Component.literal("§8").append(de.rolandsw.schedulemc.util.Tx.c(ageLevel.getDescription())));
         }
     }
 
