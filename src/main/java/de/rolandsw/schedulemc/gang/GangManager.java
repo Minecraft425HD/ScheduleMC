@@ -430,22 +430,18 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
                     de.rolandsw.schedulemc.gang.mission.GangMissionManager mmFee = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
                     if (mmFee != null) mmFee.onFeesCollected(gang.getGangId(), fee);
 
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                            "\u00A76[Gang] \u00A77Wochenbeitrag von \u00A7c" + fee +
-                            "\u20AC \u00A77fuer \u00A7f" + gang.getName() + " \u00A77eingezogen."));
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gang.msg.fee_collected",
+                            de.rolandsw.schedulemc.util.MoneyText.of(fee, 0), gang.getName()));
                 } else {
                     memberData.incrementMissedFeePayments();
                     markDirty();
 
                     if (memberData.getMissedFeePayments() >= 6) {
                         toKick.add(memberUUID);
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "\u00A7c[Gang] \u00A77You were removed from \u00A7f" + gang.getName() +
-                                " \u00A77removed (contribution unpaid 6x)."));
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gang.msg.fee_kicked", gang.getName()));
                     } else {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "\u00A7c[Gang] \u00A77Not enough money for weekly contribution (" +
-                                fee + "\u20AC). Verpasst: " + memberData.getMissedFeePayments() + "/6"));
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gang.msg.fee_missed",
+                                de.rolandsw.schedulemc.util.MoneyText.of(fee, 0), memberData.getMissedFeePayments()));
                     }
                 }
             }

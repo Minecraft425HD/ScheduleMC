@@ -245,7 +245,7 @@ public class GangCommand {
         player.sendSystemMessage(Component.literal("\u00A77Name: \u00A7f" + gang.getName()));
         player.sendSystemMessage(Component.literal("\u00A77Level: \u00A76" + gang.getGangLevel() + " " + gang.getStars()));
         player.sendSystemMessage(Component.literal("\u00A77XP: \u00A7f" + gang.getGangXP() + " \u00A77(" + gang.getXPToNextLevel() + " to next level)"));
-        player.sendSystemMessage(Component.literal("\u00A77Mitglieder: \u00A7f" + gang.getMemberCount() + "/" + gang.getMaxMembers()));
+        player.sendSystemMessage(Component.translatable("gang.admin.members", gang.getMemberCount(), gang.getMaxMembers()));
         player.sendSystemMessage(Component.literal("\u00A77Territory: \u00A7f" + gang.getTerritoryCount() + "/" + gang.getMaxTerritory()));
         player.sendSystemMessage(Component.literal("\u00A77Perks: \u00A7f" + gang.getUsedPerkPoints() + " genutzt, " + gang.getAvailablePerkPoints() + " available"));
         player.sendSystemMessage(Component.literal("\u00A77Reputation: " + gang.getReputation().getFormattedName()));
@@ -308,7 +308,7 @@ public class GangCommand {
         if (!gang.hasPerk(GangPerk.ECONOMY_BANK)) { sendError(player, "Your gang has not unlocked the Gang Account perk."); return 0; }
 
         if (mode == 0) {
-            sendSuccess(player, "Gang bank balance: " + gang.getGangBalance() + "\u20AC");
+            sendSuccess(player, Component.translatable("gang.msg.bank_balance", de.rolandsw.schedulemc.util.MoneyText.of(gang.getGangBalance(), 0)));
             return 1;
         }
         if (mode == 1) {
@@ -320,7 +320,7 @@ public class GangCommand {
             manager.markDirty();
             de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
             if (mm != null) mm.onGangDeposit(gang.getGangId(), amount);
-            sendSuccess(player, "Deposited " + amount + "\u20AC. Gang bank: " + gang.getGangBalance() + "\u20AC");
+            sendSuccess(player, Component.translatable("gang.msg.bank_deposited", de.rolandsw.schedulemc.util.MoneyText.of(amount, 0), de.rolandsw.schedulemc.util.MoneyText.of(gang.getGangBalance(), 0)));
             return 1;
         }
         GangRank rank = gang.getRank(player.getUUID());
@@ -328,7 +328,7 @@ public class GangCommand {
         if (!gang.withdraw(amount)) { sendError(player, "Not enough money in the gang bank."); return 0; }
         de.rolandsw.schedulemc.economy.EconomyManager.deposit(player.getUUID(), amount);
         manager.markDirty();
-        sendSuccess(player, "Withdrew " + amount + "\u20AC. Gang bank: " + gang.getGangBalance() + "\u20AC");
+        sendSuccess(player, Component.translatable("gang.msg.bank_withdrew", de.rolandsw.schedulemc.util.MoneyText.of(amount, 0), de.rolandsw.schedulemc.util.MoneyText.of(gang.getGangBalance(), 0)));
         return 1;
     }
 
@@ -445,10 +445,10 @@ public class GangCommand {
                 source.sendSystemMessage(Component.literal("\u00A77Name: \u00A7f" + gang.getName() + " \u00A78(ID: " + gang.getGangId() + ")"));
                 source.sendSystemMessage(Component.literal("\u00A77Level: \u00A76" + gang.getGangLevel() + "/" + GangLevelRequirements.MAX_LEVEL));
                 source.sendSystemMessage(Component.literal("\u00A77XP: \u00A7f" + gang.getGangXP() + " \u00A77(next level: " + gang.getXPToNextLevel() + " XP)"));
-                source.sendSystemMessage(Component.literal("\u00A77Mitglieder: \u00A7f" + gang.getMemberCount() + "/" + gang.getMaxMembers()));
-                source.sendSystemMessage(Component.literal("\u00A77Kasse: \u00A7f" + gang.getGangBalance() + "\u20AC"));
-                source.sendSystemMessage(Component.literal("\u00A77Beitrag: \u00A7f" + (gang.getWeeklyFee() > 0 ? gang.getWeeklyFee() + "\u20AC/Woche" : "keiner")));
-                source.sendSystemMessage(Component.literal("\u00A77Perks: \u00A7f" + gang.getUsedPerkPoints() + " genutzt, " + gang.getAvailablePerkPoints() + " frei"));
+                source.sendSystemMessage(Component.translatable("gang.admin.members", gang.getMemberCount(), gang.getMaxMembers()));
+                source.sendSystemMessage(Component.translatable("gang.admin.bank", de.rolandsw.schedulemc.util.MoneyText.of(gang.getGangBalance(), 0)));
+                source.sendSystemMessage((gang.getWeeklyFee() > 0 ? Component.translatable("gang.admin.fee", de.rolandsw.schedulemc.util.MoneyText.of(gang.getWeeklyFee(), 0)) : Component.translatable("gang.admin.fee_none")));
+                source.sendSystemMessage(Component.translatable("gang.admin.perks", gang.getUsedPerkPoints(), gang.getAvailablePerkPoints()));
                 source.sendSystemMessage(Component.literal("\u00A77Reputation: " + gang.getReputation().getFormattedName()));
                 return 1;
             }
@@ -516,6 +516,14 @@ public class GangCommand {
                 + sm.getScenarioCount() + " Szenarien, " + sm.getActiveCount() + " aktiv, "
                 + npcNames.size() + " NPCs, " + plots.size() + " Grundstuecke, " + locks.size() + " Schloesser)"));
         return 1;
+    }
+
+    private static void sendSuccess(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.literal("\u00A7a[Gang] \u00A7f").append(message));
+    }
+
+    private static void sendError(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.literal("\u00A7c[Gang] \u00A7f").append(message));
     }
 
     private static void sendSuccess(ServerPlayer player, String message) {

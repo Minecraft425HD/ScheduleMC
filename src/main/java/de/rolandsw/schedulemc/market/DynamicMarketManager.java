@@ -372,50 +372,6 @@ public class DynamicMarketManager {
         );
     }
 
-    /**
-     * Erstellt einen spieler-sichtbaren Marktbericht als Chat-Nachricht.
-     * Zeigt Top 5 steigende und fallende Items mit Prozentänderung.
-     */
-    public String getPlayerMarketReport() {
-        if (marketData.isEmpty()) {
-            return "\u00A77No market data available.";
-        }
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("\u00A76\u00A7l=== Market Overview ===\u00A7r\n");
-
-        // Steigende Preise
-        List<MarketData> rising = getTrendingUpItems(5);
-        if (!rising.isEmpty()) {
-            sb.append("\n\u00A7a\u2191 Steigende Preise:\n");
-            for (MarketData data : rising) {
-                sb.append(String.format("  \u00A7f%s: \u00A7a+%.1f%% \u00A77(%.2f\u20AC)\n",
-                    getItemDisplayName(data.getItem()),
-                    data.getPriceChangePercent(),
-                    data.getCurrentPrice()));
-            }
-        }
-
-        // Fallende Preise
-        List<MarketData> falling = getTrendingDownItems(5);
-        if (!falling.isEmpty()) {
-            sb.append("\n\u00A7c\u2193 Fallende Preise:\n");
-            for (MarketData data : falling) {
-                sb.append(String.format("  \u00A7f%s: \u00A7c%.1f%% \u00A77(%.2f\u20AC)\n",
-                    getItemDisplayName(data.getItem()),
-                    data.getPriceChangePercent(),
-                    data.getCurrentPrice()));
-            }
-        }
-
-        // Zusammenfassung
-        MarketStatistics stats = getStatistics();
-        sb.append(String.format("\n\u00A77Items: %d | \u00A7a\u2191%d \u00A7c\u2193%d \u00A7e\u2194%d",
-            stats.totalItems(), stats.risingCount(), stats.fallingCount(), stats.stableCount()));
-
-        return sb.toString();
-    }
-
     private String getItemDisplayName(Item item) {
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
         if (id != null) {

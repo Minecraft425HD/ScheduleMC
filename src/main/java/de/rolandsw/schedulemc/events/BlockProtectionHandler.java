@@ -644,7 +644,8 @@ public class BlockProtectionHandler {
         if (plot.isRented()) {
             ownerInfo = Component.translatable("event.protection.plot_rented");
         } else {
-            ownerInfo = Component.translatable("event.protection.plot_other_owner");
+            ownerInfo = Component.translatable("event.protection.plot_other_owner",
+                plot.getOwnerName() != null ? plot.getOwnerName() : "?");
         }
 
         player.displayClientMessage(

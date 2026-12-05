@@ -205,7 +205,7 @@ public class GuiFuelStation extends ScreenBase<ContainerFuelStation> {
 
         // Session cost (in cents, formatted as euros incl. MwSt)
         int costCents = fuelStation.getTotalCostThisSessionCents();
-        String costText = String.format("%.2f\u20AC", costCents / 100.0);
+        String costText = de.rolandsw.schedulemc.util.MoneyFormat.format(costCents / 100.0);
         Component costLine = Component.translatable("gui.fuel_station.session_cost",
                 Component.literal(costText).withStyle(ChatFormatting.GOLD))
                 .append(Component.translatable("fuel_station.tax_label").withStyle(ChatFormatting.BLACK));

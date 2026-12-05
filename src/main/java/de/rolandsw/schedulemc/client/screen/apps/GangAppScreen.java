@@ -251,7 +251,7 @@ public class GangAppScreen extends Screen {
         feeInput.setFilter(s -> DIGITS_ONLY.matcher(s).matches());
         addRenderableWidget(feeInput);
 
-        addRenderableWidget(Button.builder(Component.literal("\u00A7a\u20AC"), b -> {
+        addRenderableWidget(Button.builder(Component.literal("\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0).replaceAll("[0-9.,\\s]", "")), b -> {
             if (feeInput != null && !feeInput.getValue().trim().isEmpty()) {
                 sendActionAndRefresh(GangActionPacket.setFee(Integer.parseInt(feeInput.getValue().trim())));
                 feeInput.setValue("");
@@ -394,7 +394,7 @@ public class GangAppScreen extends Screen {
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 92, 0xFF141A00);
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x33FFAA00);
         g.drawString(this.font, "\u00A76\u2302 \u00A7l\u00A76Create gang", cx, cy + 4, 0xFFAA00);
-        g.drawString(this.font, "\u00A78\u2514\u2500 Requirement: \u00A7eLv.15 \u00A78+ \u00A7a25.000\u20AC", cx + 3, cy + 16, 0x888888);
+        g.drawString(this.font, "\u00A78\u2514\u2500 Requirement: \u00A7eLv.15 \u00A78+ \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(25000), cx + 3, cy + 16, 0x888888);
         g.drawString(this.font, "\u00A77Name:", cx + 3, cy + 32, 0xAAAAAA);
         g.drawString(this.font, "\u00A77Tag (2-5):", cx + 3, cy + 62, 0xAAAAAA);
 
@@ -404,7 +404,7 @@ public class GangAppScreen extends Screen {
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 55, 0xFF001020);
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x3355AAFF);
         g.drawString(this.font, "\u00A7b\u263A \u00A7l\u00A7bJoin gang", cx, cy + 4, 0x55AAFF);
-        g.drawString(this.font, "\u00A78\u2514\u2500 Requirement: \u00A7eLv.5 \u00A78+ \u00A7a2.500\u20AC", cx + 3, cy + 16, 0x888888);
+        g.drawString(this.font, "\u00A78\u2514\u2500 Requirement: \u00A7eLv.5 \u00A78+ \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(2500), cx + 3, cy + 16, 0x888888);
         g.drawString(this.font, "\u00A78\u2514\u2500 Invitation from a gang member required!", cx + 3, cy + 28, 0x888888);
 
         cy += 60;
@@ -413,7 +413,7 @@ public class GangAppScreen extends Screen {
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 55, 0xFF140014);
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x33FF55FF);
         g.drawString(this.font, "\u00A7d\u2726 \u00A7l\u00A7dWeekly fee tiers", cx, cy + 4, 0xFF55FF);
-        g.drawString(this.font, "\u00A78Boss sets fee (0-10,000\u20AC/week)", cx + 3, cy + 16, 0x888888);
+        g.drawString(this.font, "\u00A78Boss sets fee (0-" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(10000) + "/week)", cx + 3, cy + 16, 0x888888);
         g.drawString(this.font, "\u00A7cRecruit: \u00A7f100% \u00A78| \u00A7eMember: \u00A7f50%", cx + 3, cy + 28, 0xFFFFFF);
         g.drawString(this.font, "\u00A7bUnderboss: \u00A7f10% \u00A78| \u00A76Boss: \u00A7aexempt", cx + 3, cy + 40, 0xFFFFFF);
 
@@ -465,7 +465,7 @@ public class GangAppScreen extends Screen {
             g.fill(rowLeft, y, rowRight, y + 18, 0xFF0D1117);
             g.fill(rowLeft, y + 18, rowRight, y + 19, 0x33FFFFFF);
             g.drawString(this.font, "\u00A76Lv." + data.getGangLevel(), rowLeft + 4, y + 5, 0xFFAA00);
-            g.drawString(this.font, "\u00A7a" + data.getGangBalance() + "\u20AC", rowLeft + 45, y + 5, 0x55FF55);
+            g.drawString(this.font, "\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), rowLeft + 45, y + 5, 0x55FF55);
             int online = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
             g.drawString(this.font, "\u00A7f" + online + "/" + data.getMemberCount() + " \u00A7aonline", rowLeft + 110, y + 5, 0xFFFFFF);
             g.drawString(this.font, "\u00A76\u2605 " + GangReputation.getForLevel(data.getGangLevel()).getFormattedName(),
@@ -485,7 +485,7 @@ public class GangAppScreen extends Screen {
         int onlineCount = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
 
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2302", 0xFFFF8800,
-                "Gang HQ", "\u00A7a" + data.getGangBalance() + "\u20AC \u00A78Kasse | Lv." + data.getGangLevel(),
+                "Gang HQ", "\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()) + " \u00A78bank | Lv." + data.getGangLevel(),
                 0xFF1A1400);
 
         // Zeile 2: Missions
@@ -517,7 +517,7 @@ public class GangAppScreen extends Screen {
 
         // Zeile 6: Weekly report
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2261", 0xFF55FF55,
-                "Weekly report", "\u00A7a+" + data.getWeekXPGained() + " XP \u00A78| \u00A7a+" + data.getWeekMoneyEarned() + "\u20AC",
+                "Weekly report", "\u00A7a+" + data.getWeekXPGained() + " XP \u00A78| \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekMoneyEarned()),
                 0xFF001A00);
 
         return y - startY + scrollOffset;
@@ -583,7 +583,7 @@ public class GangAppScreen extends Screen {
 
         // Stats
         int halfW = WIDTH / 2;
-        g.drawString(this.font, "\u00A78Kasse: \u00A7a" + data.getGangBalance() + "\u20AC", leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font, "\u00A78Bank: \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), leftPos + 15, y, 0xFFFFFF);
         g.drawString(this.font, "\u00A78Members: \u00A7f" + data.getMemberCount() + "/" + data.getMaxMembers(), leftPos + halfW, y, 0xFFFFFF);
         y += 11;
         g.drawString(this.font, "\u00A78Territory: \u00A7f" + data.getTerritoryCount() + "/" + data.getMaxTerritory(), leftPos + 15, y, 0xFFFFFF);
@@ -598,8 +598,8 @@ public class GangAppScreen extends Screen {
             double mult = switch (myRank) { case 4 -> 0.0; case 3 -> 0.10; case 2 -> 0.50; default -> 1.0; };
             int myFee = (int) Math.ceil(fee * mult);
             String feeText = myFee > 0
-                    ? "\u00A78Fee: \u00A7e" + fee + "\u20AC/week \u00A77(yours: \u00A7a" + myFee + "\u20AC\u00A77)"
-                    : "\u00A78Fee: \u00A7e" + fee + "\u20AC/week \u00A77(you: \u00A7aexempt\u00A77)";
+                    ? "\u00A78Fee: \u00A7e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee) + "/week \u00A77(yours: \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(myFee) + "\u00A77)"
+                    : "\u00A78Fee: \u00A7e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee) + "/week \u00A77(you: \u00A7aexempt\u00A77)";
             g.drawString(this.font, feeText, leftPos + 15, y, 0xFFFFFF);
         } else {
             g.drawString(this.font, "\u00A78Fee: \u00A7ano fee", leftPos + 15, y, 0xFFFFFF);
@@ -689,7 +689,7 @@ public class GangAppScreen extends Screen {
 
                     // Belohnung
                     StringBuilder rewardSb = new StringBuilder("\u00A7e+").append(mi.xpReward()).append("XP");
-                    if (mi.moneyReward() > 0) rewardSb.append(" \u00A7a+").append(mi.moneyReward()).append('\u20AC');
+                    if (mi.moneyReward() > 0) rewardSb.append(" \u00A7a+").append(de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(mi.moneyReward()));
                     String reward = rewardSb.toString();
                     g.drawString(this.font, reward, leftPos + 12, yPos + 21, 0xFFFFFF);
 
@@ -705,7 +705,7 @@ public class GangAppScreen extends Screen {
             MissionType mt = MissionType.values()[typeOrd];
             if (yPos > contentTop - 14 && yPos < contentBottom + 14) {
                 if (completedCount >= mt.getMissionCount()) {
-                    g.drawString(this.font, "\u00A7a\u00A7l\u2713 BONUS: +" + mt.getBonusXP() + "XP +" + mt.getBonusMoney() + "\u20AC",
+                    g.drawString(this.font, "\u00A7a\u00A7l\u2713 BONUS: +" + mt.getBonusXP() + "XP +" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(mt.getBonusMoney()),
                             leftPos + 15, yPos, 0x55FF55);
                 } else {
                     g.drawString(this.font, "\u00A78Alle " + mt.getMissionCount() + " = Bonus +" + mt.getBonusXP() + "XP (" +
@@ -852,14 +852,14 @@ public class GangAppScreen extends Screen {
                 double mult = switch (m.rankPriority()) { case 4 -> 0.0; case 3 -> 0.10; case 2 -> 0.50; default -> 1.0; };
                 int memberFee = (int) Math.ceil(fee * mult);
                 StringBuilder infoSb = new StringBuilder("\u00A78+").append(m.contributedXP()).append("XP");
-                if (fee > 0) infoSb.append(" \u00A77").append(memberFee).append('\u20AC');
+                if (fee > 0) infoSb.append(" \u00A77").append(de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(memberFee));
                 String info = infoSb.toString();
                 int infoW = this.font.width(info);
                 g.drawString(this.font, info, rightX - infoW - 2, y + 2, 0x888888);
 
                 // Row 2 for fee status
                 if (fee > 0 && m.rankPriority() < 4) {
-                    g.drawString(this.font, "\u00A78Fee/week: \u00A7f" + memberFee + "\u20AC",
+                    g.drawString(this.font, "\u00A78Fee/week: \u00A7f" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(memberFee),
                             leftPos + 24, y + 12, 0x888888);
                 }
             }
@@ -953,9 +953,9 @@ public class GangAppScreen extends Screen {
 
         g.drawString(this.font, "\u00A78Gang-XP gewonnen:   \u00A7a+" + data.getWeekXPGained(), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Einnahmen:          \u00A7a+" + data.getWeekMoneyEarned() + "\u20AC", leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font, "\u00A78Income:          \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekMoneyEarned()), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font, "\u00A78Beitraege kassiert: \u00A7a+" + data.getWeekFeesCollected() + "\u20AC", leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font, "\u00A78Fees collected: \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekFeesCollected()), leftPos + 15, y, 0xFFFFFF);
         y += 16;
 
         // Auftrags-Statistik

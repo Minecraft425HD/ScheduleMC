@@ -283,10 +283,10 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
         double low = getLowPrice(selectedStock);
 
         guiGraphics.drawString(this.font, cachedHigh24hStr, x + 137, y + 50, 0x808080, false);
-        guiGraphics.drawString(this.font, String.format("%.0f\u20ac", high), x + 210, y + 50, 0x00AA00, false);
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(high), x + 210, y + 50, 0x00AA00, false);
 
         guiGraphics.drawString(this.font, cachedLow24hStr, x + 137, y + 58, 0x808080, false);
-        guiGraphics.drawString(this.font, String.format("%.0f\u20ac", low), x + 210, y + 58, 0xFF5555, false);
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(low), x + 210, y + 58, 0xFF5555, false);
 
         // Quantity & Cost - PERFORMANCE: only recompute strings when values change
         int quantity = quantitySlider.getQuantity();
@@ -322,13 +322,13 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
         double portfolioValue = calculatePortfolioValue();
 
         guiGraphics.drawString(this.font, cachedBalanceLabelStr, x + 8, y + 177, 0x808080, false);
-        guiGraphics.drawString(this.font, String.format("%.2f\u20ac", balance), x + 70, y + 177, 0x00AA00, false);
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.format(balance), x + 70, y + 177, 0x00AA00, false);
 
         guiGraphics.drawString(this.font, cachedHoldingsStr, x + 8, y + 186, 0x808080, false);
-        guiGraphics.drawString(this.font, String.format("%.0f\u20ac", portfolioValue), x + 70, y + 186, 0xFFAA00, false);
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(portfolioValue), x + 70, y + 186, 0xFFAA00, false);
 
         guiGraphics.drawString(this.font, cachedTotalStr, x + 135, y + 177, 0x808080, false);
-        guiGraphics.drawString(this.font, String.format("%.0f\u20ac", balance + portfolioValue),
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(balance + portfolioValue),
             x + 185, y + 177, 0x55FFFF, false);
     }
 

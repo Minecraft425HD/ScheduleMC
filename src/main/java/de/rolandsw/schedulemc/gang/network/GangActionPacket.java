@@ -136,7 +136,7 @@ public class GangActionPacket {
         // Geld-Check
         double balance = EconomyManager.getBalance(player.getUUID());
         if (balance < GANG_CREATE_COST) {
-            sendError(player, "You need " + (int) GANG_CREATE_COST + "\u20AC to found a gang (current: " + (int) balance + "\u20AC).");
+            sendError(player, Component.translatable("gang.msg.need_create_cost", de.rolandsw.schedulemc.util.MoneyText.of(GANG_CREATE_COST, 0), de.rolandsw.schedulemc.util.MoneyText.of(balance, 0)));
             return;
         }
 
@@ -150,7 +150,7 @@ public class GangActionPacket {
         Gang gang = manager.createGang(stringParam, tag, player.getUUID(), color);
         if (gang != null) {
             EconomyManager.withdraw(player.getUUID(), GANG_CREATE_COST);
-            sendSuccess(player, "Gang '" + gang.getName() + "' [" + gang.getTag() + "] founded! (-" + (int) GANG_CREATE_COST + "\u20AC)");
+            sendSuccess(player, Component.translatable("gang.msg.founded", gang.getName(), gang.getTag(), de.rolandsw.schedulemc.util.MoneyText.of(GANG_CREATE_COST, 0)));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
         } else {
             sendError(player, "Gang could not be created. Name/tag already taken or invalid.");
@@ -194,7 +194,7 @@ public class GangActionPacket {
         // Geld-Check
         double balance = EconomyManager.getBalance(player.getUUID());
         if (balance < GANG_JOIN_COST) {
-            sendError(player, "You need " + (int) GANG_JOIN_COST + "\u20AC to join (current: " + (int) balance + "\u20AC).");
+            sendError(player, Component.translatable("gang.msg.need_join_cost", de.rolandsw.schedulemc.util.MoneyText.of(GANG_JOIN_COST, 0), de.rolandsw.schedulemc.util.MoneyText.of(balance, 0)));
             return;
         }
 
@@ -202,7 +202,7 @@ public class GangActionPacket {
             if (gang.hasValidInvite(player.getUUID())) {
                 if (manager.joinGang(player.getUUID(), gang.getGangId())) {
                     EconomyManager.withdraw(player.getUUID(), GANG_JOIN_COST);
-                    sendSuccess(player, "You joined the gang '" + gang.getName() + "'! (-" + (int) GANG_JOIN_COST + "\u20AC)");
+                    sendSuccess(player, Component.translatable("gang.msg.joined", gang.getName(), de.rolandsw.schedulemc.util.MoneyText.of(GANG_JOIN_COST, 0)));
                     GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
                     return;
                 }
@@ -288,15 +288,15 @@ public class GangActionPacket {
         try {
             int fee = Integer.parseInt(stringParam.trim());
             if (fee < 0 || fee > 10000) {
-                sendError(player, "Contribution must be between 0 and 10,000\u20AC.");
+                sendError(player, Component.translatable("gang.msg.fee_range", de.rolandsw.schedulemc.util.MoneyText.of(0, 0), de.rolandsw.schedulemc.util.MoneyText.of(10000, 0)));
                 return;
             }
             gang.setWeeklyFee(fee);
             manager.markDirty();
             if (fee == 0) {
-                sendSuccess(player, "Wochenbeitrag deaktiviert.");
+                sendSuccess(player, Component.translatable("gang.msg.fee_off"));
             } else {
-                sendSuccess(player, "Wochenbeitrag auf " + fee + "\u20AC/Woche gesetzt.");
+                sendSuccess(player, Component.translatable("gang.msg.fee_set", de.rolandsw.schedulemc.util.MoneyText.of(fee, 0)));
             }
         } catch (NumberFormatException e) {
             sendError(player, "Ungueltiger Betrag.");
@@ -321,10 +321,20 @@ public class GangActionPacket {
                 manager.markDirty();
             }
             de.rolandsw.schedulemc.mission.MissionEventBridge.fireGangMissionCompleted(player);
-            sendSuccess(player, "Belohnung: +" + reward[0] + " XP" + (reward[1] > 0 ? ", +" + reward[1] + "\u20AC in Gang-Kasse" : ""));
+            sendSuccess(player, reward[1] > 0
+                ? Component.translatable("gang.msg.reward_money", reward[0], de.rolandsw.schedulemc.util.MoneyText.of(reward[1], 0))
+                : Component.translatable("gang.msg.reward", reward[0]));
         } else {
             sendError(player, "Reward cannot be redeemed.");
         }
+    }
+
+    private static void sendSuccess(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.literal("\u00A7a[Gang] \u00A7f").append(message));
+    }
+
+    private static void sendError(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.literal("\u00A7c[Gang] \u00A7f").append(message));
     }
 
     private static void sendSuccess(ServerPlayer player, String message) {

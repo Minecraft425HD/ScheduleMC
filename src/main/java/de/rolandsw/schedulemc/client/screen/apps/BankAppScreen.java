@@ -272,12 +272,12 @@ public class BankAppScreen extends Screen {
         }
 
         // PERFORMANCE: Formatierte Strings einmal berechnen statt pro Frame
-        cachedBalanceStr = String.format("\u00a76\u00a7l%.2f\u20ac", balance);
-        cachedIncomeStr = String.format("\u00a7f+%.2f\u20ac", totalIncome);
-        cachedExpenseStr = String.format("\u00a7f-%.2f\u20ac", totalExpenses);
+        cachedBalanceStr = "\u00a76\u00a7l" + de.rolandsw.schedulemc.util.MoneyFormat.format(balance);
+        cachedIncomeStr = "\u00a7f+" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalIncome);
+        cachedExpenseStr = "\u00a7f-" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalExpenses);
         double bilanz = totalIncome - totalExpenses;
         cachedBilanzColor = bilanz >= 0 ? "\u00a7a" : "\u00a7c";
-        cachedBilanzStr = cachedBilanzColor + String.format("%.2f\u20ac", bilanz);
+        cachedBilanzStr = cachedBilanzColor + de.rolandsw.schedulemc.util.MoneyFormat.format(bilanz);
         cachedBalanceStatusStr = balance >= 0
             ? ("\u00a7a" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_positive").getString() : ""))
             : ("\u00a7c" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_overdraft").getString() : ""));

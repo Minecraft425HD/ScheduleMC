@@ -97,8 +97,8 @@ public class MessageWorkshopCheckout implements Message<MessageWorkshopCheckout>
         if (balance < totalCost) {
             player.displayClientMessage(
                     Component.translatable("message.workshop.insufficient_funds",
-                            String.format("%.2f\u20AC", totalCost),
-                            String.format("%.2f\u20AC", balance))
+                            de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2),
+                            de.rolandsw.schedulemc.util.MoneyText.of(balance, 2))
                             .withStyle(ChatFormatting.RED),
                     false
             );
@@ -225,7 +225,7 @@ public class MessageWorkshopCheckout implements Message<MessageWorkshopCheckout>
         // Success message
         player.displayClientMessage(
                 Component.translatable("message.workshop.checkout_success",
-                        String.format("%.2f\u20AC", totalCost))
+                        de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2))
                         .withStyle(ChatFormatting.GREEN),
                 false
         );
