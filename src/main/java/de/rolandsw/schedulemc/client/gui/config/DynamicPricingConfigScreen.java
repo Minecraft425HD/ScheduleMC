@@ -27,13 +27,13 @@ public class DynamicPricingConfigScreen extends Screen {
         int y = 60;
         int s = 25;
 
-        boolean enabled = ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED.get();
+        boolean enabled = ConfigIO.get(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED);
         this.addRenderableWidget(Button.builder(
             Component.literal("UDPS: " + (enabled ? "§aENABLED" : "§cDISABLED")),
             button -> {
-                boolean c = ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED.get();
-                ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED.set(!c);
-                ModConfigHandler.SPEC.save();
+                boolean c = ConfigIO.get(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED);
+                ConfigIO.set(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED, !c);
+                ConfigIO.flush();
                 button.setMessage(Component.literal("UDPS: " + (!c ? "§aENABLED" : "§cDISABLED")));
             }
         ).bounds(this.width / 2 - 75, y, 150, 20).build());
@@ -93,7 +93,7 @@ public class DynamicPricingConfigScreen extends Screen {
         public DoubleSlider(int x, int y, int w, String format,
                            net.minecraftforge.common.ForgeConfigSpec.DoubleValue config,
                            double min, double max) {
-            super(x, y, w, 20, Component.empty(), (config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -110,8 +110,8 @@ public class DynamicPricingConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             double val = min + (value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -123,7 +123,7 @@ public class DynamicPricingConfigScreen extends Screen {
         public IntSlider(int x, int y, int w, String format,
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -140,8 +140,8 @@ public class DynamicPricingConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 }

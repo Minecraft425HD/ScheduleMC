@@ -296,7 +296,7 @@ As a bonus for using the towing service, the vehicle receives a **10% reduction 
 
 ## Configuration
 
-Towing options are defined in `ServerConfig` and written to `config/schedulemc-common.toml` (keys below, defaults shown):
+Towing options are defined in `ServerConfig` and written to `<world>/serverconfig/schedulemc-server.toml` (keys below, defaults shown):
 
 ```toml
 # keys use dotted names: towing.<key>
@@ -319,8 +319,8 @@ towing.membership.gold.coverage_percent = 100
 
 | Data Type | File | Description |
 |-----------|------|-------------|
-| Membership subscriptions | `config/plotmod_towing_memberships.json` | Per-player tier, next billing date |
-| Parking spots | `config/plotmod_towing_parking_spots.json` | Position, yard ID, occupied status |
+| Membership subscriptions | `<world>/schedulemc/schedulemc_towing_memberships.json` | Per-player tier, next billing date |
+| Parking spots | `<world>/schedulemc/schedulemc_towing_parking_spots.json` | Position, yard ID, occupied status |
 | Invoices | Stored in-memory + periodic save | Outstanding and recent invoices |
 | Transaction history | Per-yard in towing data | Up to 1,000 per yard, 30-day retention |
 

@@ -42,7 +42,7 @@ The Market System provides **dynamic pricing** for all tradeable items in Schedu
 
 ## Price Mechanics
 
-The `DynamicMarketManager` keeps a `MarketData` entry per registered item (`config/plotmod_market.json`).
+The `DynamicMarketManager` keeps a `MarketData` entry per registered item (`<world>/schedulemc/schedulemc_market.json`).
 
 ### How Prices Change
 

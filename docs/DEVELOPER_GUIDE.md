@@ -1290,14 +1290,19 @@ public class MyFeatureManager extends AbstractPersistenceManager<Map<UUID, MyFea
         if (instance == null) {
             synchronized (MyFeatureManager.class) {
                 if (instance == null) {
-                    File file = new File(
-                        server.getServerDirectory(), "config/schedulemc/myfeature.json");
+                    // World data always lives in <world>/schedulemc/ (never in config/)
+                    File file = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_myfeature.json");
                     instance = new MyFeatureManager(file);
                     instance.load();
                 }
             }
         }
         return instance;
+    }
+
+    /** Called from WorldLifecycle when a world stops, so the next world starts with its own instance. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 
     // ===== AbstractPersistenceManager Implementation =====

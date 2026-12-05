@@ -31,7 +31,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
 
     private LoanManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_loans.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_loans.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -278,5 +278,10 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
     @Override
     protected void onCriticalLoadFailure() {
         activeLoans.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

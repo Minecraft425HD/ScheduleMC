@@ -26,13 +26,12 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class DailyRewardManager {
 
-    private static final File file = new File("config/plotmod_daily.json");
     private static final Gson gson = GsonHelper.get();
     private static final Map<String, DailyReward> rewards = new ConcurrentHashMap<>();
 
     // Persistence-Manager (eliminiert ~150 Zeilen Duplikation)
     private static final DailyRewardPersistenceManager persistence =
-        new DailyRewardPersistenceManager(file, gson);
+        new DailyRewardPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_daily.json"), gson);
 
     /**
      * Lädt alle Daily Rewards
@@ -244,7 +243,7 @@ public class DailyRewardManager {
      */
     private static class DailyRewardPersistenceManager extends AbstractPersistenceManager<Map<String, DailyReward>> {
 
-        public DailyRewardPersistenceManager(File dataFile, Gson gson) {
+        public DailyRewardPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -329,5 +328,11 @@ public class DailyRewardManager {
         protected void onCriticalLoadFailure() {
             rewards.clear();
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        rewards.clear();
+        persistence.resetPersistenceState();
     }
 }

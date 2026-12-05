@@ -56,7 +56,9 @@ public class DynamicMarketManager {
     private double demandDecayRate = 0.03;     // 3% Decay pro Update
     private int updateInterval = 6000;         // Ticks (5 Minuten)
 
-    private static final File MARKET_FILE = new File("config/plotmod_market.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_market.json");
+    }
     private static final Gson GSON = GsonHelper.get();
     private volatile boolean dirty = false;
 
@@ -500,12 +502,12 @@ public class DynamicMarketManager {
     public void load() {
         marketData.clear();
 
-        if (!MARKET_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("No market file found, starting fresh");
             return;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(MARKET_FILE.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
             List<SerializedMarketData> loaded = GSON.fromJson(
                 reader,
                 new TypeToken<List<SerializedMarketData>>(){}.getType()
@@ -568,7 +570,7 @@ public class DynamicMarketManager {
         if (!dirty) return;
 
         try {
-            MARKET_FILE.getParentFile().mkdirs();
+            dataFile().getParentFile().mkdirs();
 
             // Serialize: Convert MarketData → SerializedMarketData
             List<SerializedMarketData> toSave = new ArrayList<>();
@@ -597,12 +599,12 @@ public class DynamicMarketManager {
             }
 
             // Atomic write: temp file + move
-            File tempFile = new File(MARKET_FILE.getParent(), MARKET_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(toSave, writer);
                 writer.flush();
             }
-            Files.move(tempFile.toPath(), MARKET_FILE.toPath(),
+            Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 
             dirty = false;
@@ -668,5 +670,15 @@ public class DynamicMarketManager {
         LOGGER.info("Statistics: {}", getStatistics());
         LOGGER.info("Next update in: {} ticks", updateInterval - tickCounter.get());
         LOGGER.info("═══════════════════════════════════════");
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static synchronized void resetForNewWorld() {
+        DynamicMarketManager current = instance;
+        if (current != null) {
+            current.marketData.clear();
+            current.dirty = false;
+            current.enabled = false;
+        }
     }
 }

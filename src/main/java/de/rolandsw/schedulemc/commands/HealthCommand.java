@@ -216,7 +216,7 @@ public class HealthCommand {
         showSystemDetail(context, "economy");
 
         // Extra: Backup-Info
-        File economyFile = new File("config/plotmod_economy.json");
+        File economyFile = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_economy.json");
         int backupCount = BackupManager.getBackupCount(economyFile);
         context.getSource().sendSuccess(() ->
             Component.literal("  §7Backups: §f" + backupCount + " available"), false);
@@ -251,7 +251,7 @@ public class HealthCommand {
             Component.literal("  §f" + cacheStats.toDisplayString()), false);
 
         // Extra: Backup-Info
-        File plotFile = new File("config/plotmod_plots.json");
+        File plotFile = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_plots.json");
         int backupCount = BackupManager.getBackupCount(plotFile);
         context.getSource().sendSuccess(() ->
             Component.literal("  §7Backups: §f" + backupCount + " available"), false);
@@ -287,11 +287,11 @@ public class HealthCommand {
             Component.literal("§e§l══════════════════════════════════"), false);
 
         // Economy Backups
-        File economyFile = new File("config/plotmod_economy.json");
+        File economyFile = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_economy.json");
         showFileBackups(context, "Economy", economyFile);
 
         // Plot Backups
-        File plotFile = new File("config/plotmod_plots.json");
+        File plotFile = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_plots.json");
         showFileBackups(context, "Plots", plotFile);
 
         context.getSource().sendSuccess(() ->

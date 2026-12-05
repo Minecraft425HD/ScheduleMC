@@ -58,8 +58,8 @@ player/
 
 ```
 Server startup:
-  → PlayerSettingsManager.load() from world/data/player_settings.json
-  → PlayerTracker.load() from config/plotmod_player_contacts.json
+  → PlayerSettingsManager.load() from <world>/schedulemc/schedulemc_player_settings.json
+  → PlayerTracker.load() from <world>/schedulemc/schedulemc_player_contacts.json
 
 Player joins:
   → PlayerTracker.registerPlayer(uuid, name)
@@ -121,7 +121,7 @@ settings.setWaterWarningThreshold(750.0);
 
 Static manager class with thread-safe `ConcurrentHashMap` storage. Does not follow the singleton pattern — all methods are static.
 
-**Storage location:** `world/data/player_settings.json`
+**Storage location:** `<world>/schedulemc/schedulemc_player_settings.json`
 
 **Methods:**
 
@@ -183,7 +183,7 @@ PlayerSettingsManager.setUtilityWarningsEnabled(playerUUID, false);
 
 Tracks all players who have joined the server. Primary use: powering the **Contacts App** in the Smartphone System, which needs a list of all players to display as potential contacts.
 
-**Storage location:** `config/plotmod_player_contacts.json`
+**Storage location:** `<world>/schedulemc/schedulemc_player_contacts.json`
 
 **Inner class:** `PlayerContact`
 
@@ -315,19 +315,19 @@ Sent when the player changes a setting via GUI.
 
 ### PlayerSettingsManager
 
-- **File:** `world/data/player_settings.json`
+- **File:** `<world>/schedulemc/schedulemc_player_settings.json`
 - **Format:** JSON object: `{uuid_string: PlayerSettings}`
 - **Save strategy:** Lazy (dirty flag), typically saved by `IncrementalSaveManager`
 - **Load:** On server start, before any player joins
 
 ### PlayerTracker
 
-- **File:** `config/plotmod_player_contacts.json`
+- **File:** `<world>/schedulemc/schedulemc_player_contacts.json`
 - **Format:** JSON object: `{uuid_string: {name, lastSeen}}`
 - **Save strategy:** Lazy (dirty flag) via `AbstractPersistenceManager`
 - **Load:** On server start
 
-**File location note:** Settings use `world/data/` (server-world-relative) while contacts use `config/` (server-install-relative). This means contacts persist across world resets but settings do not.
+**File location note:** Settings and contacts are both stored in the world folder (`<world>/schedulemc/`) and belong to that world.
 
 ---
 
@@ -375,7 +375,7 @@ Future integration: Police officers may appear as `ServiceContact.ServiceType.EM
 |---------|-------|----------|
 | Settings not persisting between restarts | `saveIfNeeded()` not called on shutdown | Ensure server shutdown hook calls `PlayerSettingsManager.save()` |
 | Player not in contacts list | Player hasn't joined since `PlayerTracker` was initialized | Have the player join the server once |
-| Settings reset to defaults | `world/data/player_settings.json` was deleted (e.g., world reset) | Settings are per-world; expected behavior |
+| Settings reset to defaults | `<world>/schedulemc/schedulemc_player_settings.json` was deleted (e.g., world reset) | Settings are per-world; expected behavior |
 | Contacts list shows "Unknown Player" | Player's name was null/empty in saved data | Data was auto-corrected; will update on next login |
 | Warning thresholds not working | Client cache stale | Relog to trigger `SyncPlayerSettingsPacket` on join |
 | `getServiceContacts()` returning empty | `PlayerTracker.getServiceContacts()` is hardcoded | Services are not loaded from file; check the method directly |

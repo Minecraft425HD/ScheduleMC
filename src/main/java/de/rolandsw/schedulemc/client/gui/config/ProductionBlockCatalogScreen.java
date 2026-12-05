@@ -387,8 +387,8 @@ public class ProductionBlockCatalogScreen extends Screen {
                 LOGGER.debug("Skipping invalid price/level input for {}: '{}' / '{}'", e.getKey(), rawPrice, rawLevel);
             }
         }
-        ModConfigHandler.COMMON.BLOCK_PRICES.set(prices);
-        ModConfigHandler.SPEC.save();
+        ConfigIO.set(ModConfigHandler.COMMON.BLOCK_PRICES, prices);
+        ConfigIO.flush();
         ModNetworking.sendToServer(new ReloadBlockCatalogPacket());
         minecraft.setScreen(parent);
     }
@@ -407,7 +407,7 @@ public class ProductionBlockCatalogScreen extends Screen {
     private static Map<String, double[]> loadConfig() {
         Map<String, double[]> map = new HashMap<>();
         try {
-            for (String entry : ModConfigHandler.COMMON.BLOCK_PRICES.get()) {
+            for (String entry : ConfigIO.get(ModConfigHandler.COMMON.BLOCK_PRICES)) {
                 // Format: schedulemc:blockname=Preis:Level
                 String[] eq = entry.split("=", 2);
                 if (eq.length != 2) continue;

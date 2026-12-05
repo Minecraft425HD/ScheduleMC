@@ -352,7 +352,7 @@ The Lock System integrates directly with the [Police and Crime System](Police-Cr
 
 ## Data Persistence
 
-**File:** `config/schedulemc_locks.json`
+**File:** `<world>/schedulemc/schedulemc_locks.json`
 
 ### Stored Data per Lock
 
@@ -446,7 +446,7 @@ If a player leaves the server permanently, their locks remain active. To clean u
 
 1. **File check** — Open `schedulemc_locks.json` to verify it is valid JSON.
 2. **Backup recovery** — Restore from the newest `<file>.backup_<timestamp>.gz` next to the data file.
-3. **Permission issue** — The server process must have write access to the server `config/` directory where `schedulemc_locks.json` is stored.
+3. **Permission issue** — The server process must have write access to the world folder `<world>/schedulemc/` where `schedulemc_locks.json` is stored.
 
 ---
 

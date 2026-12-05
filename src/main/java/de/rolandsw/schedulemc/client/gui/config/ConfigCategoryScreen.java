@@ -92,12 +92,16 @@ public class ConfigCategoryScreen extends Screen {
 
         // Subtitle
         graphics.drawCenteredString(this.font,
-            Component.literal("§7160+ Config Options - Full Control!"),
-            this.width / 2, 35, 0xFFFF55);
+            ConfigIO.isTemplateMode()
+                ? Component.translatable("gui.config.mode_template")
+                : Component.translatable("gui.config.mode_world"),
+            this.width / 2, 35, ConfigIO.isTemplateMode() ? 0x55FFFF : 0xFFFF55);
 
         // Info
         graphics.drawCenteredString(this.font,
-            Component.literal("§8All changes are saved immediately"),
+            ConfigIO.isTemplateMode()
+                ? Component.translatable("gui.config.info_template")
+                : Component.translatable("gui.config.info_world"),
             this.width / 2, this.height - 45, 0x808080);
     }
 

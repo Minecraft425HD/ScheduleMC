@@ -280,7 +280,7 @@ See [Gang System](Gang-System.md) for full perk details.
 
 ## Data Persistence
 
-**File:** `config/plotmod_territories.json`
+**File:** `<world>/schedulemc/schedulemc_territories.json`
 
 ### Stored Data per Territory
 
@@ -373,8 +373,8 @@ The economic, crime and production perk bonuses are not yet implemented in game 
 
 ### Data lost after restart
 
-1. **Check file** - Open `config/plotmod_territories.json` to verify it's valid JSON.
-2. **Backup recovery** - Restore from the newest `plotmod_territories.json.backup_<timestamp>.gz` next to the data file.
+1. **Check file** - Open `<world>/schedulemc/schedulemc_territories.json` to verify it's valid JSON.
+2. **Backup recovery** - Restore from the newest `schedulemc_territories.json.backup_<timestamp>.gz` next to the data file.
 3. **Re-sync** - After restoring, use `/map info` to verify data loaded correctly.
 
 ---

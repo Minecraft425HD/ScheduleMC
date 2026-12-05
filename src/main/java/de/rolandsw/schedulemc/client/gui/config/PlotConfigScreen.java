@@ -58,13 +58,13 @@ public class PlotConfigScreen extends Screen {
             ModConfigHandler.COMMON.REFUND_ON_ABANDON, 0, 1.0, 100));
 
         // Toggles
-        boolean allowTransfer = ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER.get();
+        boolean allowTransfer = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
         this.addRenderableWidget(Button.builder(
             Component.literal("Transfer: " + (allowTransfer ? "§aALLOW" : "§cDENY")),
             button -> {
-                boolean c = ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER.get();
-                ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER.set(!c);
-                ModConfigHandler.SPEC.save();
+                boolean c = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
+                ConfigIO.set(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER, !c);
+                ConfigIO.flush();
                 button.setMessage(Component.literal("Transfer: " + (!c ? "§aALLOW" : "§cDENY")));
             }
         ).bounds(leftCol, y + s * 3, w, 20).build());
@@ -110,7 +110,7 @@ public class PlotConfigScreen extends Screen {
         public DoubleSlider(int x, int y, int w, String format,
                            net.minecraftforge.common.ForgeConfigSpec.DoubleValue config,
                            double min, double max, double multiplier) {
-            super(x, y, w, 20, Component.empty(), (config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -128,8 +128,8 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             double val = min + (value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -141,7 +141,7 @@ public class PlotConfigScreen extends Screen {
         public IntSlider(int x, int y, int w, String format,
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -158,8 +158,8 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -171,7 +171,7 @@ public class PlotConfigScreen extends Screen {
         public LongSlider(int x, int y, int w, String format,
                          net.minecraftforge.common.ForgeConfigSpec.LongValue config,
                          long min, long max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -188,8 +188,8 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             long val = min + (long)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 }

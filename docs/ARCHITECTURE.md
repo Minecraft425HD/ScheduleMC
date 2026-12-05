@@ -556,7 +556,11 @@ mapview/
 
 ### Storage Location
 
-All persistent data is stored as JSON files in the `config/` directory (e.g. `plotmod_*.json`, `schedulemc_*.json`; a few under `config/schedulemc/`) using Google Gson for serialization/deserialization.
+All persistent data is stored as JSON files in the world folder `<world>/schedulemc/` (e.g. `schedulemc_economy.json`, `schedulemc_plots.json`) using Google Gson for serialization/deserialization.
+
+### World-bound storage (`WorldPaths`, `WorldLifecycle`)
+
+All world data is stored in `<world>/schedulemc/` (`util/WorldPaths`, set in `ServerAboutToStartEvent`, cleared after `ServerStoppedEvent`). Managers never use the global `config/` folder; access before a world is loaded throws. Managers keep their data in static state, so `util/WorldLifecycle.resetAll()` resets all of them before a world starts and after it stopped (otherwise a second world in the same game session would inherit the first one's data). A new manager with world data needs: a path from `WorldPaths`, a `resetForNewWorld()` / `resetInstance()` and an entry in `WorldLifecycle`. `scripts/check-world-paths.sh` fails the build on direct `config/` or server-directory access. Gameplay config is a per-world `SERVER` config (see `docs/CONFIGURATION.md`).
 
 ### AbstractPersistenceManager<T>
 

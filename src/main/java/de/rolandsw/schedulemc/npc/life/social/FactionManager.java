@@ -66,7 +66,7 @@ public class FactionManager extends AbstractPersistenceManager<Map<String, Map<S
 
     private FactionManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory(), "config/npc_life_factions.json"),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_factions.json"),
             GsonHelper.get()
         );
         load();
@@ -488,5 +488,10 @@ public class FactionManager extends AbstractPersistenceManager<Map<String, Map<S
         }
 
         return sb.toString();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

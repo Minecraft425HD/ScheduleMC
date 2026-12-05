@@ -45,11 +45,10 @@ public class TowingYardManager {
     private static final Map<UUID, TowingYardParkingSpot> parkingSpots = new ConcurrentHashMap<>();
     private static final Map<String, List<TowingTransaction>> towingTransactions = new ConcurrentHashMap<>();
     private static final Map<UUID, TowingInvoiceData> unpaidInvoices = new ConcurrentHashMap<>();
-    private static final File file = new File("config/plotmod_towing_parking_spots.json");
     private static final Gson gson = GsonHelper.get();
 
     private static final ParkingSpotPersistenceManager persistence =
-        new ParkingSpotPersistenceManager(file, gson);
+        new ParkingSpotPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_towing_parking_spots.json"), gson);
 
     public static void load() {
         persistence.load();
@@ -404,7 +403,7 @@ public class TowingYardManager {
      */
     private static class ParkingSpotPersistenceManager extends AbstractPersistenceManager<Map<String, ParkingSpotSaveData>> {
 
-        public ParkingSpotPersistenceManager(File dataFile, Gson gson) {
+        public ParkingSpotPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -585,5 +584,13 @@ public class TowingYardManager {
         protected void onCriticalLoadFailure() {
             parkingSpots.clear();
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        parkingSpots.clear();
+        towingTransactions.clear();
+        unpaidInvoices.clear();
+        persistence.resetPersistenceState();
     }
 }

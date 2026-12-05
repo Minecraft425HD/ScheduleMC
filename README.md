@@ -113,7 +113,7 @@ Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` ve
 3. Download [CoreLib 1.20.1-1.1.1](https://maven.maxhenkel.de/repository/public/de/maxhenkel/corelib/) and place it in your `mods/` folder.
 4. Place `schedulemc-3.9.0-beta.jar` into the server's `mods/` folder.
 5. Start the server once to generate default configuration files.
-6. Edit configuration files in `config/` (`schedulemc-common.toml`, `schedulemc-client.toml`, `schedulemc-weapons.toml`) to match your server's needs.
+6. Gameplay settings are **per world** (`<world>/serverconfig/schedulemc-server.toml`, `schedulemc-weapons.toml`). Put your standard values into `defaultconfigs/` of the server directory; Forge copies them into every new world. Client settings stay in `config/schedulemc-client.toml`.
 7. Restart the server.
 
 **Minimum requirements:** Java 17, 4 GB RAM allocated to the server (8 GB recommended).
@@ -149,7 +149,7 @@ Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` ve
 
 1. **Create the city layout.** Use the Plot Selection Tool (`/give @s schedulemc:plot_selection_tool`) to define plot boundaries by right-clicking two corners.
 2. **Define plots.** Use `/plot create <name> <type>` to establish Residential, Commercial, Shop, Public, Government, Prison, and Towing Yard plots.
-3. **Set up the economy.** Configure starting balance, tax rates, interest rates, and loan parameters in the `schedulemc-common.toml` in `config/`.
+3. **Set up the economy.** Configure starting balance, tax rates, interest rates, and loan parameters in `<world>/serverconfig/schedulemc-server.toml` (or in the in-game config screen).
 4. **Configure NPCs.** NPCs are placed as entities in-world. Use `/npc <name> schedule workstart 0700` to set their daily schedules, `/npc <name> speed <value>` to adjust movement, and `/npc <name> inventory` to manage their items.
 5. **Configure production.** Set up which production chains are available and configure risk/reward balances.
 6. **Set up warehouses.** Place warehouse blocks and link them to shop plots with `/warehouse setshop <shopId>`. Configure auto-delivery schedules.

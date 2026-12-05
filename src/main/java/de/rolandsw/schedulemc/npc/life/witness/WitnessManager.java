@@ -103,7 +103,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
     private WitnessManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory(), "config/npc_life_witness.json"),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_witness.json"),
             GsonHelper.get()
         );
         load();
@@ -673,5 +673,10 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         for (List<WitnessReport> reports : reportsByCriminal.values()) totalReports += reports.size();
         return String.format("WitnessManager{reports=%d, wanted=%d}",
             totalReports, wantedPlayers.size());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

@@ -30,7 +30,7 @@ public class LoanManagerTest {
     public void setUp() {
         // Mock MinecraftServer
         mockServer = Mockito.mock(MinecraftServer.class);
-        Mockito.when(mockServer.getServerDirectory()).thenReturn(tempDir);
+        de.rolandsw.schedulemc.util.WorldPaths.initForRoot(tempDir.toPath());
         Mockito.when(mockServer.getPlayerList()).thenReturn(Mockito.mock(net.minecraft.server.players.PlayerList.class));
 
         // Create test player

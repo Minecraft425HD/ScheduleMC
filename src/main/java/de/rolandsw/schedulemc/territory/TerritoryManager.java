@@ -28,7 +28,7 @@ public class TerritoryManager extends AbstractPersistenceManager<Map<Long, Terri
 
     private TerritoryManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_territories.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_territories.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -303,5 +303,10 @@ public class TerritoryManager extends AbstractPersistenceManager<Map<Long, Terri
     @Override
     protected void onCriticalLoadFailure() {
         territories.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

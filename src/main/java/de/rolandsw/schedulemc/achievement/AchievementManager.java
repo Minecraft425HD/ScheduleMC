@@ -27,7 +27,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
 
     private AchievementManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_achievements.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_achievements.json"),
             GsonHelper.get() // Umgebungsabhängig: kompakt in Produktion
         );
         registerAchievements();
@@ -707,5 +707,10 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
     @Override
     protected void onCriticalLoadFailure() {
         playerData.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

@@ -133,7 +133,7 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
     // ═══════════════════════════════════════════════════════════
 
     private TutorialManager(MinecraftServer server) {
-        super(new File(server.getServerDirectory(), "config/schedulemc_tutorials.json"), GsonHelper.get());
+        super(de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_tutorials.json"), GsonHelper.get());
         load();
     }
 

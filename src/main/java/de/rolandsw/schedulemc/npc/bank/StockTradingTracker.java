@@ -27,7 +27,7 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
 
     private StockTradingTracker(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_stock_trading.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_stock_trading.json"),
             GsonHelper.get()
         );
         this.server = server;
@@ -473,5 +473,10 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
             this.pricePerUnit = pricePerUnit;
             this.timestamp = timestamp;
         }
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

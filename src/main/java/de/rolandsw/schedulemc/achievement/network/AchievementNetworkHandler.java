@@ -59,6 +59,13 @@ public class AchievementNetworkHandler {
             .encoder(SaveAchievementConfigPacket::encode)
             .consumerMainThread(SaveAchievementConfigPacket::handle)
             .add();
+
+        // Generic server config values (operators): save
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::decode)
+            .encoder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::handle)
+            .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

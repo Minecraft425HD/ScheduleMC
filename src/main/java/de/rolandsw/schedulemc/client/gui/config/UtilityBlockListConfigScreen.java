@@ -61,7 +61,7 @@ public class UtilityBlockListConfigScreen extends Screen {
         // EditBox spanning full width
         consumerList = new EditBox(this.font, FIELD_X, START_Y, inputWidth, 18, Component.empty());
         consumerList.setMaxLength(Integer.MAX_VALUE);
-        consumerList.setValue(String.join(", ", ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS.get()));
+        consumerList.setValue(String.join(", ", ConfigIO.get(ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS)));
         consumerList.setResponder(_unused -> updateSuggestion());
         this.addRenderableWidget(consumerList);
 
@@ -79,8 +79,8 @@ public class UtilityBlockListConfigScreen extends Screen {
     }
 
     private void saveAndClose() {
-        ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS.set(parseList(consumerList.getValue()));
-        ModConfigHandler.SPEC.save();
+        ConfigIO.set(ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS, parseList(consumerList.getValue()));
+        ConfigIO.flush();
         this.minecraft.setScreen(parent);
     }
 

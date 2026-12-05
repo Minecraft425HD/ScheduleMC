@@ -93,4 +93,9 @@ public class ShopAccountManager {
     public static int getShopCount() {
         return accounts.size();
     }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        accounts.clear();
+    }
 }

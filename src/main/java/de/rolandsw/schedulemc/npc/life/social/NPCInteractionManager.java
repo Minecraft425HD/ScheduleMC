@@ -91,7 +91,7 @@ public class NPCInteractionManager extends AbstractPersistenceManager<Map<String
 
     private NPCInteractionManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_interactions.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_interactions.json"),
             GsonHelper.get()
         );
         load();
@@ -484,5 +484,10 @@ public class NPCInteractionManager extends AbstractPersistenceManager<Map<String
         public boolean isFinished() {
             return finished;
         }
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

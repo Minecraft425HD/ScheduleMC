@@ -51,7 +51,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
     private GangManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory(), "config/schedulemc_gangs.json"),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_gangs.json"),
             GsonHelper.get()
         );
         this.server = server;

@@ -296,7 +296,7 @@ public class EconomyConfigScreen extends Screen {
                            net.minecraftforge.common.ForgeConfigSpec.DoubleValue config,
                            double min, double max, double multiplier) {
             super(x, y, w, 20, Component.empty(),
-                (config.get() - min) / (max - min));
+                (ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -314,8 +314,8 @@ public class EconomyConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             double val = min + (value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -328,7 +328,7 @@ public class EconomyConfigScreen extends Screen {
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
             super(x, y, w, 20, Component.empty(),
-                (double)(config.get() - min) / (max - min));
+                (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -345,8 +345,8 @@ public class EconomyConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 }

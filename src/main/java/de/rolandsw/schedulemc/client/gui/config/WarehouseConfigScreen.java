@@ -69,7 +69,7 @@ public class WarehouseConfigScreen extends Screen {
         public IntSlider(int x, int y, int w, String format,
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -86,8 +86,8 @@ public class WarehouseConfigScreen extends Screen {
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 }

@@ -225,7 +225,7 @@ Die **Produzenten-Level-App** zeigt:
 
 ## Datenspeicherung
 
-**Datei**: `config/schedulemc_producer_levels.json`
+**Datei**: `<world>/schedulemc/schedulemc_producer_levels.json`
 
 ### Gespeicherte Daten pro Spieler
 
@@ -278,7 +278,7 @@ Die **Produzenten-Level-App** zeigt:
 
 1. **Synchronisation abwarten** — Level-Updates kommen nach dem Verkauf. Pruefe die Smartphone-App nach 1–2 Sekunden.
 2. **XP-Quelle pruefen** — Nicht alle Aktionen geben XP. Pruefe die XP-Quellen-Tabelle oben.
-3. **Datei pruefen** — Oeffne `config/schedulemc_producer_levels.json` auf korrupte Eintraege.
+3. **Datei pruefen** — Oeffne `<world>/schedulemc/schedulemc_producer_levels.json` auf korrupte Eintraege.
 
 ### Freischaltung nicht verfuegbar
 
@@ -288,8 +288,8 @@ Die **Produzenten-Level-App** zeigt:
 
 ### Daten nach Neustart verloren
 
-1. **Datei pruefen** — `config/schedulemc_producer_levels.json` auf gueltiges JSON pruefen.
-2. **Backup wiederherstellen** — Aus `config/backups/schedulemc_producer_levels_<timestamp>.json`.
+1. **Datei pruefen** — `<world>/schedulemc/schedulemc_producer_levels.json` auf gueltiges JSON pruefen.
+2. **Backup wiederherstellen** — Aus the backup next to the data file in `<world>/schedulemc/`.
 3. **Schreibrechte** — Server braucht Schreibzugriff auf das `config/`-Verzeichnis.
 
 ---

@@ -35,7 +35,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
     private BountyManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_bounties.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_bounties.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -350,5 +350,10 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
     protected void onCriticalLoadFailure() {
         activeBounties.clear();
         bountyHistory.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

@@ -22,7 +22,6 @@ import java.util.stream.Collectors;
 public class FuelBillManager {
 
     private static final Gson GSON = GsonHelper.get();
-    private static final File BILLS_FILE = new File("config/fuel_bills.json");
 
     // SICHERHEIT: ConcurrentHashMap für Thread-safe Zugriff
     // PlayerUUID → List<UnpaidBill>
@@ -30,7 +29,7 @@ public class FuelBillManager {
 
     // Persistence-Manager (eliminiert ~80 Zeilen Duplikation)
     private static final FuelBillPersistenceManager persistence =
-        new FuelBillPersistenceManager(BILLS_FILE, GSON);
+        new FuelBillPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("fuel_bills.json"), GSON);
 
     /**
      * Lädt Rechnungen vom Disk
@@ -185,7 +184,7 @@ public class FuelBillManager {
      */
     private static class FuelBillPersistenceManager extends AbstractPersistenceManager<Map<String, List<UnpaidBill>>> {
 
-        public FuelBillPersistenceManager(File dataFile, Gson gson) {
+        public FuelBillPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -332,5 +331,11 @@ public class FuelBillManager {
         // No-arg constructor für GSON
         public UnpaidBill() {
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        playerBills.clear();
+        persistence.resetPersistenceState();
     }
 }

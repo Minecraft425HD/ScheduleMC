@@ -30,7 +30,9 @@ public class StateAccount {
     // SICHERHEIT: volatile für Double-Checked Locking Pattern
     private static volatile StateAccount instance;
     private static final AtomicInteger balance = new AtomicInteger(100000); // Start: 100,000€
-    private static final File SAVE_FILE = new File("config/state_account.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_state_account.json");
+    }
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     /**
@@ -94,8 +96,8 @@ public class StateAccount {
         int currentBalance = balance.get();
         ThreadPoolManager.getIOPool().submit(() -> {
             try {
-                SAVE_FILE.getParentFile().mkdirs();
-                File tempFile = new File(SAVE_FILE.getParent(), SAVE_FILE.getName() + ".tmp");
+                dataFile().getParentFile().mkdirs();
+                File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
                 try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                     JsonObject json = new JsonObject();
                     json.addProperty("balance", currentBalance);
@@ -103,7 +105,7 @@ public class StateAccount {
                     GSON.toJson(json, writer);
                     writer.flush();
                 }
-                Files.move(tempFile.toPath(), SAVE_FILE.toPath(),
+                Files.move(tempFile.toPath(), dataFile().toPath(),
                     StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException e) {
                 LOGGER.error("Error saving state treasury", e);
@@ -115,13 +117,13 @@ public class StateAccount {
      * Lädt Staatskassen-Saldo
      */
     public static void load() {
-        if (!SAVE_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("State treasury: New treasury created with {}€", balance.get());
             save();
             return;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(SAVE_FILE.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
             JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
             balance.set(json.get("balance").getAsInt());
             LOGGER.info("State treasury: Loaded with {}€", balance.get());
@@ -137,5 +139,11 @@ public class StateAccount {
         int oldBalance = balance.getAndSet(newBalance);
         LOGGER.info("State treasury: Balance changed from {}€ to {}€", oldBalance, newBalance);
         save();
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static synchronized void resetForNewWorld() {
+        balance.set(100000);
+        instance = null;
     }
 }

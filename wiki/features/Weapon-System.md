@@ -163,7 +163,7 @@ All sounds are registered under the `schedulemc` namespace and declared in `asse
 
 ## Configuration
 
-Weapon ranges (in blocks, defaults shown) are configurable in `config/schedulemc-weapons.toml` (`WeaponConfig`).
+Weapon ranges (in blocks, defaults shown) are configurable in `<world>/serverconfig/schedulemc-weapons.toml` (`WeaponConfig`).
 
 ```toml
 [weapon_ranges]

@@ -25,7 +25,9 @@ public class VehicleSpawnRegistry {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File SPAWN_FILE = new File("config/vehicle_spawns.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("vehicle_spawns.json");
+    }
 
     // SICHERHEIT: ConcurrentHashMap mit CopyOnWriteArrayList für Thread-safe Zugriff
     // UUID (Dealer NPC ID) → List<VehicleSpawnPoint>
@@ -37,12 +39,12 @@ public class VehicleSpawnRegistry {
      * Lädt Spawn-Punkte vom Disk
      */
     public static void load() {
-        if (!SPAWN_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("No vehicle spawn data found, starting with empty database");
             return;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(SPAWN_FILE.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
             Map<String, List<VehicleSpawnPoint>> loaded = GSON.fromJson(reader,
                 new TypeToken<Map<String, List<VehicleSpawnPoint>>>(){}.getType());
 
@@ -62,18 +64,18 @@ public class VehicleSpawnRegistry {
      * Speichert Spawn-Punkte auf Disk
      */
     public static void save() {
-        SPAWN_FILE.getParentFile().mkdirs();
+        dataFile().getParentFile().mkdirs();
         try {
             Map<String, List<VehicleSpawnPoint>> toSave = new HashMap<>();  // NOPMD
             for (Map.Entry<UUID, List<VehicleSpawnPoint>> entry : dealerSpawnPoints.entrySet()) {
                 toSave.put(entry.getKey().toString(), entry.getValue());
             }
-            File tempFile = new File(SPAWN_FILE.getParent(), SPAWN_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(toSave, writer);
                 writer.flush();
             }
-            Files.move(tempFile.toPath(), SPAWN_FILE.toPath(),
+            Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             isDirty = false;
             LOGGER.info("Vehicle spawn points saved");
@@ -208,5 +210,11 @@ public class VehicleSpawnRegistry {
         public UUID getOccupyingVehicleId() {
             return occupyingVehicleId;
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        dealerSpawnPoints.clear();
+        isDirty = false;
     }
 }

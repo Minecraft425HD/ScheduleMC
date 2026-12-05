@@ -21,11 +21,10 @@ public class PlayerTracker {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<UUID, PlayerContact> playerContacts = new ConcurrentHashMap<>();
-    private static final File file = new File("config/plotmod_player_contacts.json");
     private static final Gson gson = GsonHelper.get();
 
     private static final PlayerContactPersistenceManager persistence =
-        new PlayerContactPersistenceManager(file, gson);
+        new PlayerContactPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_player_contacts.json"), gson);
 
     /**
      * Loads all player contacts from JSON file
@@ -154,7 +153,7 @@ public class PlayerTracker {
      */
     private static class PlayerContactPersistenceManager extends AbstractPersistenceManager<Map<String, PlayerContactData>> {
 
-        public PlayerContactPersistenceManager(File dataFile, Gson gson) {
+        public PlayerContactPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -272,5 +271,11 @@ public class PlayerTracker {
         protected void onCriticalLoadFailure() {
             playerContacts.clear();
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        playerContacts.clear();
+        persistence.resetPersistenceState();
     }
 }

@@ -26,7 +26,9 @@ public class PlayerSettingsManager {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File SETTINGS_FILE = new File("world/data/player_settings.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_player_settings.json");
+    }
 
     // SICHERHEIT: ConcurrentHashMap für Thread-safe Zugriff
     private static Map<String, PlayerSettings> settingsMap = new ConcurrentHashMap<>();
@@ -36,14 +38,14 @@ public class PlayerSettingsManager {
      * Lädt alle Einstellungen aus der Datei
      */
     public static void load() {
-        if (!SETTINGS_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("Player settings file doesn't exist yet, creating new one");
             settingsMap = new ConcurrentHashMap<>();
             save();
             return;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(SETTINGS_FILE.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
             Type type = new TypeToken<Map<String, PlayerSettings>>(){}.getType();
             Map<String, PlayerSettings> loaded = GSON.fromJson(reader, type);
             // SICHERHEIT: Konvertiere zu ConcurrentHashMap
@@ -60,8 +62,8 @@ public class PlayerSettingsManager {
      */
     public static void save() {
         try {
-            SETTINGS_FILE.getParentFile().mkdirs();
-            try (BufferedWriter writer = Files.newBufferedWriter(SETTINGS_FILE.toPath(), StandardCharsets.UTF_8)) {
+            dataFile().getParentFile().mkdirs();
+            try (BufferedWriter writer = Files.newBufferedWriter(dataFile().toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(settingsMap, writer);
             }
             needsSave = false;
@@ -117,5 +119,11 @@ public class PlayerSettingsManager {
         PlayerSettings settings = getSettings(playerUUID);
         settings.setWaterWarningThreshold(threshold);
         needsSave = true;
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        settingsMap.clear();
+        needsSave = false;
     }
 }

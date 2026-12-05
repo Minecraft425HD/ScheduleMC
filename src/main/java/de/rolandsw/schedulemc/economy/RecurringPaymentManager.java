@@ -30,7 +30,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
 
     private RecurringPaymentManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_recurring.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_recurring.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -360,5 +360,10 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
     @Override
     protected void onCriticalLoadFailure() {
         payments.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

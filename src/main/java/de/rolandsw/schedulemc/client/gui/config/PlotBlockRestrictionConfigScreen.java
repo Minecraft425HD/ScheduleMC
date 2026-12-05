@@ -98,7 +98,7 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
     private EditBox addListEditor(ForgeConfigSpec.ConfigValue<List<? extends String>> configValue) {
         EditBox box = new EditBox(this.font, FIELD_X, START_Y, inputWidth, 18, Component.empty());
         box.setMaxLength(32767);
-        box.setValue(String.join(",", configValue.get()));
+        box.setValue(String.join(",", ConfigIO.get(configValue)));
         box.setResponder(_unused -> updateFocusedSuggestion());
         this.addRenderableWidget(box);
         return box;
@@ -127,16 +127,16 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
     }
 
     private void saveAndClose() {
-        ModConfigHandler.COMMON.RESIDENTIAL_PLOT_BLOCKS.set(parseList(residential.getValue()));
-        ModConfigHandler.COMMON.COMMERCIAL_PLOT_BLOCKS.set(parseList(commercial.getValue()));
-        ModConfigHandler.COMMON.INDUSTRIAL_PLOT_BLOCKS.set(parseList(industrial.getValue()));
-        ModConfigHandler.COMMON.SHOP_PLOT_BLOCKS.set(parseList(shop.getValue()));
-        ModConfigHandler.COMMON.PUBLIC_PLOT_BLOCKS.set(parseList(publicPlot.getValue()));
-        ModConfigHandler.COMMON.GOVERNMENT_PLOT_BLOCKS.set(parseList(government.getValue()));
-        ModConfigHandler.COMMON.PRISON_PLOT_BLOCKS.set(parseList(prison.getValue()));
-        ModConfigHandler.COMMON.TOWING_YARD_PLOT_BLOCKS.set(parseList(towingYard.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.RESIDENTIAL_PLOT_BLOCKS, parseList(residential.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.COMMERCIAL_PLOT_BLOCKS, parseList(commercial.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.INDUSTRIAL_PLOT_BLOCKS, parseList(industrial.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.SHOP_PLOT_BLOCKS, parseList(shop.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.PUBLIC_PLOT_BLOCKS, parseList(publicPlot.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.GOVERNMENT_PLOT_BLOCKS, parseList(government.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.PRISON_PLOT_BLOCKS, parseList(prison.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.TOWING_YARD_PLOT_BLOCKS, parseList(towingYard.getValue()));
 
-        ModConfigHandler.SPEC.save();
+        ConfigIO.flush();
         this.minecraft.setScreen(parent);
     }
 

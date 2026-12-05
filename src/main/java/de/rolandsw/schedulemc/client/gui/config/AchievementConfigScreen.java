@@ -81,9 +81,22 @@ public class AchievementConfigScreen extends Screen {
         }
         refreshLayout();
 
-        // Ask the server for its current values (works on dedicated servers; operators only)
-        synced = false;
-        AchievementNetworkHandler.sendToServer(new RequestAchievementConfigPacket());
+        if (ConfigIO.isTemplateMode()) {
+            // No world loaded: edit the template for new worlds (defaultconfigs/schedulemc-server.toml)
+            for (Map.Entry<String, EditBox> e : editBoxes.entrySet()) {
+                var config = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.ACHIEVEMENT_REQUIREMENTS.get(e.getKey());
+                if (config != null) {
+                    e.getValue().setValue(format(ConfigIO.get(config)));
+                }
+                e.getValue().setEditable(true);
+            }
+            allowed = true;
+            synced = true;
+        } else {
+            // Ask the server for its current values (works on dedicated servers; operators only)
+            synced = false;
+            AchievementNetworkHandler.sendToServer(new RequestAchievementConfigPacket());
+        }
 
         int btnY = this.height - BOTTOM_RESERVE + 16;
         this.addRenderableWidget(Button.builder(Component.translatable("gui.achievement_config.btn_save"),
@@ -211,6 +224,17 @@ public class AchievementConfigScreen extends Screen {
             } catch (NumberFormatException ex) {
                 LOGGER.debug("Skipping invalid achievement requirement for {}: '{}'", e.getKey(), e.getValue().getValue());
             }
+        }
+        if (ConfigIO.isTemplateMode()) {
+            for (Map.Entry<String, Double> e : values.entrySet()) {
+                var config = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.ACHIEVEMENT_REQUIREMENTS.get(e.getKey());
+                if (config != null) {
+                    ConfigIO.set(config, e.getValue());
+                }
+            }
+            ConfigIO.flush();
+            minecraft.setScreen(parent);
+            return;
         }
         // The server validates, writes its own config file and reloads the achievements
         AchievementNetworkHandler.sendToServer(new SaveAchievementConfigPacket(values));

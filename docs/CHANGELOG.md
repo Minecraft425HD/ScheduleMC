@@ -17,6 +17,7 @@ Format: `[version] - date — Summary of changes`
 - **Tutorial:** `/tutorial` and `/tutorial skip`; all steps are hooked to real game events.
 
 ### Changed
+- **World-bound data and config:** all ScheduleMC data (accounts, plots, gangs, NPC data, ... 53 JSON files) now lives in `<world>/schedulemc/` (`util/WorldPaths`) instead of the global `config/` folder; files named `plotmod_*` are now `schedulemc_*`. The gameplay config (`ModConfigHandler.SPEC`, weapons) is a per-world `SERVER` config in `<world>/serverconfig/` (`schedulemc-server.toml`, `schedulemc-weapons.toml`). In-memory state of all managers is reset when a world stops (`util/WorldLifecycle`), so a world opened after another one in the same session starts empty. The in-game config screen edits the template `defaultconfigs/schedulemc-server.toml` in the main menu and the current world (operators, via `SaveConfigValuesPacket`) inside a world. Old data in `config/` is **not** migrated. Guard: `scripts/check-world-paths.sh`.
 - Plot, Vehicle and Market wiki pages: performance numbers marked as estimates, HUD/zoom/sound sections corrected, example prices marked illustrative.
 - `CLAUDE.md`: Cannabis interaction model corrected (all four blocks open a menu; no Shift+RK).
 - All German GangPerk, GangRank and NPCPersonalityTrait identifiers translated to English.

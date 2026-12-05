@@ -41,7 +41,9 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
     private final ConcurrentHashMap<UUID, ProducerLevelData> playerData = new ConcurrentHashMap<>();
 
     // Persistenz
-    private static volatile File file = new File("config/schedulemc_producer_levels.json");
+    private static File file() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_producer_levels.json");
+    }
     private static final Gson gson = GsonHelper.get();
     private static volatile boolean needsSave = false;
 
@@ -285,7 +287,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
 
     public void loadData() {
         PersistenceHelper.LoadResult<Map<String, SavedLevelData>> result =
-                PersistenceHelper.load(file, gson, DATA_MAP_TYPE, "ProducerLevel");
+                PersistenceHelper.load(file(), gson, DATA_MAP_TYPE, "ProducerLevel");
 
         if (result.isSuccess() && result.hasData()) {
             Map<String, SavedLevelData> loaded = result.getData();
@@ -329,7 +331,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
         });
 
         PersistenceHelper.SaveResult saveResult =
-                PersistenceHelper.save(file, gson, saveMap, "ProducerLevel");
+                PersistenceHelper.save(file(), gson, saveMap, "ProducerLevel");
 
         if (saveResult.isSuccess()) {
             needsSave = false;
@@ -371,5 +373,10 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
     @Override
     public int getPriority() {
         return 2;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

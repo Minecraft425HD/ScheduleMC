@@ -104,7 +104,7 @@ public class DynamicPriceManager extends AbstractPersistenceManager<DynamicPrice
 
     private DynamicPriceManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_prices.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_prices.json"),
             GsonHelper.get()
         );
         load();
@@ -634,5 +634,10 @@ public class DynamicPriceManager extends AbstractPersistenceManager<DynamicPrice
         if (days > 0) return days + " Tage";
         int hours = ticks / 1000;
         return hours + " Stunden";
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

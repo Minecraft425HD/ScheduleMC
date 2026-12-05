@@ -25,8 +25,10 @@ import static org.assertj.core.api.Assertions.*;
 class EconomyIntegrationTest {
 
     @org.junit.jupiter.api.BeforeAll
-    static void initTestEnvironment() {
+    static void initTestEnvironment() throws Exception {
         de.rolandsw.schedulemc.test.TestEnvironment.init();
+        // World data lives in <world>/schedulemc; use a throw-away world folder for the test
+        de.rolandsw.schedulemc.util.WorldPaths.initForRoot(java.nio.file.Files.createTempDirectory("schedulemc-test-world"));
     }
 
 

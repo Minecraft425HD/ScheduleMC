@@ -651,7 +651,7 @@ Avoid simultaneous deliveries:
 ```bash
 /health                 # Check system health
 /health backups         # Check backup status
-# Verify file: config/plotmod_warehouses.json
+# Verify file: <world>/schedulemc/schedulemc_warehouses.json
 # Restart server - data should auto-recover from backup
 ```
 

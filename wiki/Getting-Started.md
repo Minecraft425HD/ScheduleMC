@@ -873,7 +873,7 @@ Warehouses auto-deliver every 3 days (configurable). The state account pays deli
 **Symptoms**: Player balances or transactions are lost after restart.
 
 **Solutions**:
-1. Check that `config/plotmod_economy.json` exists and is writable.
+1. Check that `<world>/schedulemc/schedulemc_economy.json` exists and is writable.
 2. Verify the server has sufficient disk space.
 3. Run `/health economy` to see detailed economy system diagnostics.
 4. Check `/health backups` to see if automatic backups are being created.

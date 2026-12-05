@@ -93,7 +93,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
 
     private CompanionManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_companions.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_companions.json"),
             GsonHelper.get()
         );
         load();
@@ -639,5 +639,10 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     public String toString() {
         return String.format("CompanionManager{total=%d, active=%d}",
             allCompanions.size(), activeCompanionEntities.size());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

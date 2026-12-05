@@ -6,7 +6,7 @@ Complete reference for all configurable aspects of the ScheduleMC Minecraft Forg
 
 ## Table of Contents
 
-1. [Forge Configuration (schedulemc-common.toml)](#1-forge-configuration)
+1. [Forge Configuration (schedulemc-server.toml)](#1-forge-configuration)
 2. [Economy Configuration](#2-economy-configuration)
 3. [Plot Configuration](#3-plot-configuration)
 4. [NPC Configuration](#4-npc-configuration)
@@ -24,7 +24,9 @@ Complete reference for all configurable aspects of the ScheduleMC Minecraft Forg
 
 ## 1. Forge Configuration
 
-ScheduleMC uses the Forge configuration system managed by `ModConfigHandler`. All server/common configuration values are stored in a single spec (`SPEC`), while client-specific values use a separate spec (`CLIENT_SPEC`).
+ScheduleMC uses the Forge configuration system managed by `ModConfigHandler`. All gameplay values are stored in a single **per-world server config** (`SPEC`, `ModConfig.Type.SERVER`): every world has its own copy in `<world>/serverconfig/schedulemc-server.toml`, so a new world never inherits the values of another one. Client-specific values use a separate global spec (`CLIENT_SPEC`).
+
+**Template for new worlds:** Forge copies `defaultconfigs/schedulemc-server.toml` (and `schedulemc-weapons.toml`) into the `serverconfig` folder of every newly created world. In the main menu (no world loaded) the in-game config screen edits exactly this template; inside a world it edits that world's config (operators only, changes are sent to the server and validated there). Server admins can put their standard values into `defaultconfigs/` of the server directory.
 
 **Source:** `de.rolandsw.schedulemc.config.ModConfigHandler`
 
@@ -32,7 +34,9 @@ ScheduleMC uses the Forge configuration system managed by `ModConfigHandler`. Al
 
 | File | Side | Description |
 |------|------|-------------|
-| `config/schedulemc-common.toml` | Server/Common | All gameplay settings (economy, plots, police, etc.) |
+| `<world>/serverconfig/schedulemc-server.toml` | Server (per world) | All gameplay settings (economy, plots, police, etc.) |
+| `<world>/serverconfig/schedulemc-weapons.toml` | Server (per world) | Weapon ranges |
+| `defaultconfigs/schedulemc-server.toml` | Template | Copied into every new world; edited by the config screen in the main menu |
 | `config/schedulemc-client.toml` | Client | Vehicle rendering, sounds, temperature display |
 | `config/mapview.properties` | Client | Minimap and world map display settings |
 
@@ -54,7 +58,7 @@ ModConfigHandler
 
 ## 2. Economy Configuration
 
-All economy values live under the `[economy]`, `[savings]`, `[overdraft]`, `[recurring]`, `[tax]`, `[bank]`, `[stock_market]`, `[dynamic_pricing]`, `[economy_cycle]`, `[level_system]`, `[risk_premium]`, and `[anti_exploit]` sections of `schedulemc-common.toml`.
+All economy values live under the `[economy]`, `[savings]`, `[overdraft]`, `[recurring]`, `[tax]`, `[bank]`, `[stock_market]`, `[dynamic_pricing]`, `[economy_cycle]`, `[level_system]`, `[risk_premium]`, and `[anti_exploit]` sections of `schedulemc-server.toml`.
 
 ### 2.1 Core Economy
 
@@ -162,7 +166,7 @@ Located under `[stock_market]`:
 
 ### 2.9a Achievement Requirements
 
-Section `achievements` in `schedulemc-common.toml`. Each key is the lower-case achievement ID; the value is the amount needed to unlock it (minimum 1; `wanted`/`most_wanted` max 5, `trading_genius` max 100). Edit them in the game under the config screen "Achievements" (server permission level 2 or singleplayer owner; the server validates and saves). Changed values apply immediately and auto-unlock achievements whose progress already suffices.
+Section `achievements` in `schedulemc-server.toml`. Each key is the lower-case achievement ID; the value is the amount needed to unlock it (minimum 1; `wanted`/`most_wanted` max 5, `trading_genius` max 100). Edit them in the game under the config screen "Achievements" (server permission level 2 or singleplayer owner; the server validates and saves). Changed values apply immediately and auto-unlock achievements whose progress already suffices.
 
 | Key | Default |
 |-----|---------|
@@ -847,7 +851,7 @@ Defined in `PrisonManager` (`de.rolandsw.schedulemc.npc.crime.prison.PrisonManag
 
 **Release Reasons:** `TIME_SERVED`, `BAIL_PAID`, `ADMIN_RELEASE`
 
-Data stored at: `config/schedulemc/prisoners.json`
+Data stored at: `<world>/schedulemc/prisoners.json`
 
 ### 7.4 Stealing Minigame
 
@@ -1040,77 +1044,77 @@ Located under `[navigation]`:
 
 ## 12. Data Files
 
-All persistent data is stored as JSON files directly in the server's `config/` directory (a few files live in `config/schedulemc/`). There is **no** `config/schedulemc/economy.json`/`plots.json`/`npcs.json`; the file names still carry the historical `plotmod_` prefix. NPC and warehouse data is stored with the NPC entities / warehouse block entities in the world save, not in separate JSON files.
+All persistent data is stored as JSON files in the **world folder**: `<world>/schedulemc/` (resolved by `util/WorldPaths`). Nothing world-bound is written to the global `config/` folder; deleting the world folder removes all ScheduleMC data of that world, and a new world always starts empty. In-memory state of all managers is reset when a world stops (`util/WorldLifecycle`). NPC and warehouse data is stored with the NPC entities / warehouse block entities in the world save, not in separate JSON files.
 
 ### 12.1 Forge Config Files
 
 | File | Spec | Description |
 |------|------|-------------|
-| `config/schedulemc-common.toml` | `ModConfigHandler.SPEC` (COMMON) | All gameplay settings (economy, plots, police, tobacco, vehicle, towing, workshop, ...) |
+| `<world>/serverconfig/schedulemc-server.toml` | `ModConfigHandler.SPEC` (SERVER, per world) | All gameplay settings (economy, plots, police, tobacco, vehicle, towing, workshop, ...) |
 | `config/schedulemc-client.toml` | `ModConfigHandler.CLIENT_SPEC` (CLIENT) | Client settings (vehicle volume, camera, debug logging) |
-| `config/schedulemc-weapons.toml` | `WeaponConfig.SPEC` (COMMON) | Weapon ranges (`weapon_ranges.*`) |
+| `<world>/serverconfig/schedulemc-weapons.toml` | `WeaponConfig.SPEC` (SERVER, per world) | Weapon ranges (`weapon_ranges.*`) |
 
 ### 12.2 Data File Locations
 
 | File | Manager | Description |
 |------|---------|-------------|
-| `config/plotmod_economy.json` | `EconomyManager` | Player balances (bank accounts) |
-| `config/plotmod_wallets.json` | `WalletManager` | Cash wallet balances |
-| `config/plotmod_transactions.json` | `TransactionHistory` | Transaction audit trail |
-| `config/plotmod_loans.json` | `LoanManager` | Active loans |
-| `config/plotmod_credit_loans.json` | `CreditLoanManager` | Credit-score based loans |
-| `config/plotmod_credit_scores.json` | `CreditScoreManager` | Credit scores |
-| `config/plotmod_savings.json` | `SavingsAccountManager` | Savings accounts |
-| `config/plotmod_overdraft.json` | `OverdraftManager` | Overdraft (Dispo) state |
-| `config/plotmod_recurring.json` | `RecurringPaymentManager` | Recurring payments |
-| `config/plotmod_taxes.json` | `TaxManager` | Tax data |
-| `config/plotmod_interest.json` | `InterestManager` | Interest accrual state |
-| `config/plotmod_daily.json` | `DailyRewardManager` | Daily reward streaks |
-| `config/plotmod_stock_market.json` | `StockMarketData` | Stock market prices |
-| `config/plotmod_stock_trading.json` | `StockTradingTracker` | Player stock trades |
-| `config/plotmod_transfer_limits.json` | `TransferLimitTracker` | Bank transfer limits |
-| `config/state_account.json` | `StateAccount` | State treasury |
-| `config/schedulemc_economy_cycle.json` | `EconomyCycle` | Current economic cycle phase |
-| `config/schedulemc_economy_tracker.json` | `GlobalEconomyTracker` | Global economy statistics |
-| `config/plotmod_market.json` | `DynamicMarketManager` | Dynamic market supply/demand |
-| `config/plotmod_plots.json` | `PlotManager` | Plot definitions, ownership, permissions |
-| `config/plotmod_utilities.json` | `PlotUtilityManager` | Plot utility consumption |
-| `config/plotmod_territories.json` | `TerritoryManager` | Territory data |
-| `config/plotmod_crimes.json` | `CrimeManager` | Wanted levels and crime history |
-| `config/plotmod_bounties.json` | `BountyManager` | Bounties |
-| `config/schedulemc/prisoners.json` | `PrisonManager` | Active prisoner data |
-| `config/schedulemc/evidence.json` | `EvidenceManager` | Forensic evidence |
-| `config/plotmod_messages.json` | `MessageManager` | Player messages |
-| `config/plotmod_player_contacts.json` | `PlayerTracker` | Smartphone contacts |
-| `config/plotmod_achievements.json` | `AchievementManager` | Achievement progress |
-| `config/schedulemc_producer_levels.json` | `ProducerLevel` | Producer levels / XP |
-| `config/schedulemc_tutorials.json` | `TutorialManager` | Tutorial progress |
-| `config/schedulemc_locks.json` | `LockManager` | Lock data |
-| `config/schedulemc_gangs.json` | `GangManager` | Gangs |
-| `config/schedulemc_gang_missions.json` | `GangMissionManager` | Gang missions |
-| `config/schedulemc_scenarios.json` | `ScenarioManager` | Gang scenarios |
-| `config/schedulemc_missions.json` | `PlayerMissionManager` | Player missions |
-| `config/npc_names.json` | `NPCNameRegistry` | Registered NPC names |
-| `config/npc_life_factions.json` | `FactionManager` | NPC factions |
-| `config/npc_life_witness.json` | `WitnessManager` | Crime witnesses |
-| `config/npc_life_companions.json` | `CompanionManager` | NPC companions |
-| `config/npc_life_dialogues.json` | `DialogueManager` | Dialogue state |
-| `config/npc_life_interactions.json` | `NPCInteractionManager` | NPC interactions |
-| `config/npc_life_prices.json` | `DynamicPriceManager` | NPC dynamic prices |
-| `config/npc_life_quests.json` | `QuestManager` | Quests |
-| `config/npc_life_relationships.json` | `NPCRelationshipManager` | NPC relationships |
-| `config/npc_life_world_events.json` | `WorldEventManager` | World events |
-| `config/plotmod_towing_parking_spots.json` | `TowingYardManager` | Tow-yard parking spots |
-| `config/plotmod_towing_memberships.json` | `MembershipManager` | Towing memberships |
-| `config/fuel_bills.json` | `FuelBillManager` | Unpaid fuel bills |
-| `config/fuel_station_registry.json` | `FuelStationRegistry` | Registered fuel stations |
-| `config/vehicle_spawns.json` | `VehicleSpawnRegistry` | Vehicle spawn registry |
+| `<world>/schedulemc/schedulemc_economy.json` | `EconomyManager` | Player balances (bank accounts) |
+| `<world>/schedulemc/schedulemc_wallets.json` | `WalletManager` | Cash wallet balances |
+| `<world>/schedulemc/schedulemc_transactions.json` | `TransactionHistory` | Transaction audit trail |
+| `<world>/schedulemc/schedulemc_loans.json` | `LoanManager` | Active loans |
+| `<world>/schedulemc/schedulemc_credit_loans.json` | `CreditLoanManager` | Credit-score based loans |
+| `<world>/schedulemc/schedulemc_credit_scores.json` | `CreditScoreManager` | Credit scores |
+| `<world>/schedulemc/schedulemc_savings.json` | `SavingsAccountManager` | Savings accounts |
+| `<world>/schedulemc/schedulemc_overdraft.json` | `OverdraftManager` | Overdraft (Dispo) state |
+| `<world>/schedulemc/schedulemc_recurring.json` | `RecurringPaymentManager` | Recurring payments |
+| `<world>/schedulemc/schedulemc_taxes.json` | `TaxManager` | Tax data |
+| `<world>/schedulemc/schedulemc_interest.json` | `InterestManager` | Interest accrual state |
+| `<world>/schedulemc/schedulemc_daily.json` | `DailyRewardManager` | Daily reward streaks |
+| `<world>/schedulemc/schedulemc_stock_market.json` | `StockMarketData` | Stock market prices |
+| `<world>/schedulemc/schedulemc_stock_trading.json` | `StockTradingTracker` | Player stock trades |
+| `<world>/schedulemc/schedulemc_transfer_limits.json` | `TransferLimitTracker` | Bank transfer limits |
+| `<world>/schedulemc/schedulemc_state_account.json` | `StateAccount` | State treasury |
+| `<world>/schedulemc/schedulemc_economy_cycle.json` | `EconomyCycle` | Current economic cycle phase |
+| `<world>/schedulemc/schedulemc_economy_tracker.json` | `GlobalEconomyTracker` | Global economy statistics |
+| `<world>/schedulemc/schedulemc_market.json` | `DynamicMarketManager` | Dynamic market supply/demand |
+| `<world>/schedulemc/schedulemc_plots.json` | `PlotManager` | Plot definitions, ownership, permissions |
+| `<world>/schedulemc/schedulemc_utilities.json` | `PlotUtilityManager` | Plot utility consumption |
+| `<world>/schedulemc/schedulemc_territories.json` | `TerritoryManager` | Territory data |
+| `<world>/schedulemc/schedulemc_crimes.json` | `CrimeManager` | Wanted levels and crime history |
+| `<world>/schedulemc/schedulemc_bounties.json` | `BountyManager` | Bounties |
+| `<world>/schedulemc/prisoners.json` | `PrisonManager` | Active prisoner data |
+| `<world>/schedulemc/evidence.json` | `EvidenceManager` | Forensic evidence |
+| `<world>/schedulemc/schedulemc_messages.json` | `MessageManager` | Player messages |
+| `<world>/schedulemc/schedulemc_player_contacts.json` | `PlayerTracker` | Smartphone contacts |
+| `<world>/schedulemc/schedulemc_achievements.json` | `AchievementManager` | Achievement progress |
+| `<world>/schedulemc/schedulemc_producer_levels.json` | `ProducerLevel` | Producer levels / XP |
+| `<world>/schedulemc/schedulemc_tutorials.json` | `TutorialManager` | Tutorial progress |
+| `<world>/schedulemc/schedulemc_locks.json` | `LockManager` | Lock data |
+| `<world>/schedulemc/schedulemc_gangs.json` | `GangManager` | Gangs |
+| `<world>/schedulemc/schedulemc_gang_missions.json` | `GangMissionManager` | Gang missions |
+| `<world>/schedulemc/schedulemc_scenarios.json` | `ScenarioManager` | Gang scenarios |
+| `<world>/schedulemc/schedulemc_missions.json` | `PlayerMissionManager` | Player missions |
+| `<world>/schedulemc/npc_names.json` | `NPCNameRegistry` | Registered NPC names |
+| `<world>/schedulemc/npc_life_factions.json` | `FactionManager` | NPC factions |
+| `<world>/schedulemc/npc_life_witness.json` | `WitnessManager` | Crime witnesses |
+| `<world>/schedulemc/npc_life_companions.json` | `CompanionManager` | NPC companions |
+| `<world>/schedulemc/npc_life_dialogues.json` | `DialogueManager` | Dialogue state |
+| `<world>/schedulemc/npc_life_interactions.json` | `NPCInteractionManager` | NPC interactions |
+| `<world>/schedulemc/npc_life_prices.json` | `DynamicPriceManager` | NPC dynamic prices |
+| `<world>/schedulemc/npc_life_quests.json` | `QuestManager` | Quests |
+| `<world>/schedulemc/npc_life_relationships.json` | `NPCRelationshipManager` | NPC relationships |
+| `<world>/schedulemc/npc_life_world_events.json` | `WorldEventManager` | World events |
+| `<world>/schedulemc/schedulemc_towing_parking_spots.json` | `TowingYardManager` | Tow-yard parking spots |
+| `<world>/schedulemc/schedulemc_towing_memberships.json` | `MembershipManager` | Towing memberships |
+| `<world>/schedulemc/fuel_bills.json` | `FuelBillManager` | Unpaid fuel bills |
+| `<world>/schedulemc/fuel_station_registry.json` | `FuelStationRegistry` | Registered fuel stations |
+| `<world>/schedulemc/vehicle_spawns.json` | `VehicleSpawnRegistry` | Vehicle spawn registry |
 | `config/mapview.properties` | `MapViewConfiguration` | Client-side minimap/world map settings |
 
 ### 12.3 Backup System
 
 The persistence layer (`AbstractPersistenceManager`) uses `BackupManager` to create a compressed backup **next to the data file** before every save. Backup filenames follow the pattern `<file>.backup_<yyyy-MM-dd_HH-mm-ss>.gz`. For example:
-- `plotmod_economy.json` -> `plotmod_economy.json.backup_2026-06-11_07-31-53.gz`
+- `schedulemc_economy.json` -> `schedulemc_economy.json.backup_2026-06-11_07-31-53.gz`
 
 `BackupManager` keeps the **5 most recent** backups per file and deletes older ones. If the primary file is corrupted, `restoreFromBackup()` loads the newest backup (both `.gz` and uncompressed backups are supported); the corrupt file is preserved under a new name for inspection.
 
@@ -1209,7 +1213,7 @@ If the UDPS system is unavailable or encounters an error, the static base price 
 ```
 <server_root>/
   config/
-    schedulemc-common.toml          # Main server config (economy, plots, police, etc.)
+    schedulemc-server.toml          # Main server config (economy, plots, police, etc.)
     schedulemc-client.toml          # Client display settings (vehicle camera, sound)
     mapview.properties              # Map display settings
     schedulemc/
@@ -1221,8 +1225,8 @@ If the UDPS system is unavailable or encounters an error, the static base price 
       achievements.json             # Achievement progress
       prisoners.json                # Active prisoners
       prison.json                   # Prison cells
-    plotmod_loans.json              # Active loans
-    plotmod_crimes.json             # Crime records
+    schedulemc_loans.json              # Active loans
+    schedulemc_crimes.json             # Crime records
     schedulemc_economy_cycle.json   # Economic cycle state
 ```
 

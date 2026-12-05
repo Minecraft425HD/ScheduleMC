@@ -424,7 +424,7 @@ public void onShopSale(ShopSaleEvent event) {
 
 ## Data Persistence
 
-**File:** `config/plotmod_messages.json`
+**File:** `<world>/schedulemc/schedulemc_messages.json`
 
 ### Stored Data per Conversation
 
@@ -461,7 +461,7 @@ On load, GSON deserialization applies:
 
 ### For Server Administrators
 
-1. **Monitor message storage size** - With many active players, `plotmod_messages.json` can grow large. The 10,000-record limit per player prevents unbounded growth.
+1. **Monitor message storage size** - With many active players, `schedulemc_messages.json` can grow large. The 10,000-record limit per player prevents unbounded growth.
 2. **System messages for announcements** - Use `sendSystemMessage()` (via API) to send in-game notifications to players without using the chat system.
 3. **NPC reputation** - NPC message responses depend on player reputation. If NPCs always respond negatively, check if player reputation is stuck low.
 
@@ -495,8 +495,8 @@ On load, GSON deserialization applies:
 ### Data file size growing large
 
 1. **Automatic trimming** - The 10,000-entry limit should prevent runaway growth.
-2. **Manual cleanup** - There is no purge command; remove entries from `plotmod_messages.json` while the server is stopped if needed.
-3. **Backup recovery** - If the file is corrupted, restore from `config/plotmod_messages.json.backup_<timestamp>.gz`.
+2. **Manual cleanup** - There is no purge command; remove entries from `schedulemc_messages.json` while the server is stopped if needed.
+3. **Backup recovery** - If the file is corrupted, restore from `<world>/schedulemc/schedulemc_messages.json.backup_<timestamp>.gz`.
 
 ---
 

@@ -1,6 +1,6 @@
 # Plan: Alle Daten und Config-Werte gehören in den Weltordner
 
-Stand: 2026-12-05 · Status: **nur Plan, noch nichts umgesetzt**
+Stand: 2026-12-05 · Status: **umgesetzt (2026-12-05), noch nicht im Spiel getestet** — Entscheidungen: keine Migration, Ordner `<Welt>/schedulemc/`, Dateien `plotmod_*` → `schedulemc_*`, Vorlage im Hauptmenü editierbar, Waffen-Config pro Welt
 
 ## 1. Ziel
 

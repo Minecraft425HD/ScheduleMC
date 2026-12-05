@@ -42,6 +42,7 @@ ScheduleMC/
 │   └── gradle-wrapper.properties
 ├── scripts/
 │   ├── check-german-strings.sh
+│   ├── check-world-paths.sh
 │   ├── generate_project_tree.py
 │   ├── generate_repo_metrics.sh
 │   ├── local_quality_pipeline.sh

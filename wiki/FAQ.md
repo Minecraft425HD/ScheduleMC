@@ -184,7 +184,7 @@ cd ScheduleMC
 
 ### Q: How much starting money does a new player receive?
 
-**A:** Every player who joins a ScheduleMC server for the first time automatically receives a bank account with a **1,000 euro** starting balance. This is handled by the `PlayerJoinHandler` during the login event. The starting balance is configurable by server administrators in `config/schedulemc-common.toml` under the `[economy]` section.
+**A:** Every player who joins a ScheduleMC server for the first time automatically receives a bank account with a **1,000 euro** starting balance. This is handled by the `PlayerJoinHandler` during the login event. The starting balance is configurable by server administrators in `<world>/serverconfig/schedulemc-server.toml` under the `[economy]` section.
 
 Additionally, players receive an automatic daily reward on their first login.
 
@@ -815,7 +815,7 @@ The protection tracks which players have the smartphone open using a thread-safe
 
 **Plots not saving:**
 1. Check that the server has sufficient disk space.
-2. Verify that the server process has write permissions to the `config/` directory.
+2. Verify that the server process has write permissions to the world folder (`<world>/schedulemc/`).
 3. Look for error messages in the server log related to file I/O.
 4. Run `/health plot` to perform a diagnostic check on the plot system.
 5. ScheduleMC maintains automatic backups. Check the backup directory for recovery options.
@@ -831,7 +831,7 @@ The protection tracks which players have the smartphone open using a thread-safe
 1. Check the state balance with `/state balance`.
 2. View the transaction history with `/money history` (admin command).
 3. Run `/health economy` for a diagnostic check.
-4. Verify that `config/schedulemc/economy.json` exists and is not corrupted.
+4. Verify that `<world>/schedulemc/economy.json` exists and is not corrupted.
 5. If data is corrupted, the backup system should automatically restore from the most recent clean save.
 
 ---

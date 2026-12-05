@@ -173,4 +173,10 @@ public class TerritoryTracker {
         lastTerritory.clear();
         lastNotificationTime.clear();
     }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        lastTerritory.clear();
+        lastNotificationTime.clear();
+    }
 }

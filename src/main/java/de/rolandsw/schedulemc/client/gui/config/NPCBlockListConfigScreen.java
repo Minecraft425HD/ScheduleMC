@@ -87,7 +87,7 @@ public class NPCBlockListConfigScreen extends Screen {
     private EditBox addListEditor(ForgeConfigSpec.ConfigValue<List<? extends String>> configValue) {
         EditBox box = new EditBox(this.font, FIELD_X, START_Y, inputWidth, 18, Component.empty());
         box.setMaxLength(32767);
-        box.setValue(String.join(",", configValue.get()));
+        box.setValue(String.join(",", ConfigIO.get(configValue)));
         box.setResponder(_unused -> updateFocusedSuggestion());
         this.addRenderableWidget(box);
         return box;
@@ -115,9 +115,9 @@ public class NPCBlockListConfigScreen extends Screen {
     }
 
     private void saveAndClose() {
-        ModConfigHandler.COMMON.NPC_WALKABLE_BLOCKS.set(parseList(walkableBlocks.getValue()));
-        ModConfigHandler.COMMON.NAVIGATION_ROAD_BLOCKS.set(parseList(roadBlocks.getValue()));
-        ModConfigHandler.SPEC.save();
+        ConfigIO.set(ModConfigHandler.COMMON.NPC_WALKABLE_BLOCKS, parseList(walkableBlocks.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.NAVIGATION_ROAD_BLOCKS, parseList(roadBlocks.getValue()));
+        ConfigIO.flush();
         this.minecraft.setScreen(parent);
     }
 

@@ -34,5 +34,5 @@ Thumbs.db
 *.tmp
 
 # Runtime data
-config/plotmod_*.json
+config/plotmod_*.json  # legacy (data now lives in <world>/schedulemc/)
 config/*.backup_*

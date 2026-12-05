@@ -35,7 +35,7 @@ class OverdraftManagerTest {
         instanceField.set(null, null);
 
         MinecraftServer mockServer = Mockito.mock(MinecraftServer.class);
-        Mockito.when(mockServer.getServerDirectory()).thenReturn(tempDir.toFile());
+        de.rolandsw.schedulemc.util.WorldPaths.initForRoot(tempDir);
 
         overdraftManager = OverdraftManager.getInstance(mockServer);
     }

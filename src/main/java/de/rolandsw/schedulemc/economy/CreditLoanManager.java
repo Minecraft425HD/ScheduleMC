@@ -28,7 +28,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
 
     private CreditLoanManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_credit_loans.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_credit_loans.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -289,5 +289,10 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
     @Override
     protected void onCriticalLoadFailure() {
         activeLoans.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

@@ -284,9 +284,9 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 
 | Datei | Inhalt |
 |-------|--------|
-| `config/schedulemc_gangs.json` | Gang-Daten: Mitglieder, Level, XP, Perks, Wochen-Gebuehren |
-| `config/schedulemc_gang_missions.json` | Aktive und abgeschlossene Missionen |
-| `config/schedulemc_scenarios.json` | Szenario-Definitionen vom Editor |
+| `<world>/schedulemc/schedulemc_gangs.json` | Gang-Daten: Mitglieder, Level, XP, Perks, Wochen-Gebuehren |
+| `<world>/schedulemc/schedulemc_gang_missions.json` | Aktive und abgeschlossene Missionen |
+| `<world>/schedulemc/schedulemc_scenarios.json` | Szenario-Definitionen vom Editor |
 
 ---
 
@@ -332,12 +332,12 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 
 1. **Automatische Generierung** — Missionen werden automatisch zum Reset-Zeitpunkt generiert (stuendlich / taeglich / Montag 00:00 Uhr).
 2. **Keine Mitglieder online** — Manche Missionstypen erfordern Online-Mitglieder.
-3. **Datei pruefen** — Pruefe `config/schedulemc_gang_missions.json` auf Korruption.
+3. **Datei pruefen** — Pruefe `<world>/schedulemc/schedulemc_gang_missions.json` auf Korruption.
 
 ### Gang-Daten nach Neustart verloren
 
-1. **Datei pruefen** — `config/schedulemc_gangs.json` auf gueltiges JSON pruefen.
-2. **Backup wiederherstellen** — Aus `config/backups/schedulemc_gangs_<timestamp>.json` wiederherstellen.
+1. **Datei pruefen** — `<world>/schedulemc/schedulemc_gangs.json` auf gueltiges JSON pruefen.
+2. **Backup wiederherstellen** — Aus the backup next to the data file in `<world>/schedulemc/` wiederherstellen.
 3. **Schreibrechte** — Der Server braucht Schreibzugriff auf das `config/`-Verzeichnis.
 
 ---

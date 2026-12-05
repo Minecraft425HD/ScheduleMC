@@ -33,7 +33,11 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     // SICHERHEIT: Maximales Guthaben um Overflow zu verhindern
     private static final double MAX_BALANCE = ModConstants.MAX_ECONOMY_BALANCE;
     // SICHERHEIT: volatile für Memory Visibility zwischen Threads (IncrementalSaveManager)
-    private static volatile File file = new File("config/plotmod_economy.json");
+    private static volatile File fileOverride = null; // tests only
+    private static File file() {
+        File override = fileOverride;
+        return override != null ? override : de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_economy.json");
+    }
     private static final Gson gson = GsonHelper.get();
     private static volatile boolean needsSave = false;
     private static volatile boolean isHealthy = true;
@@ -49,7 +53,7 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
      * @param newFile the new file location
      */
     static void setFile(File newFile) {
-        file = newFile;
+        fileOverride = newFile;
     }
 
     /**
@@ -57,7 +61,7 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
      * @return the current file location
      */
     static File getFile() {
-        return file;
+        return fileOverride;
     }
 
     @Nullable
@@ -108,7 +112,7 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
      */
     public static void loadAccounts() {
         PersistenceHelper.LoadResult<Map<String, Double>> result =
-            PersistenceHelper.load(file, gson, BALANCE_MAP_TYPE, "EconomyManager");
+            PersistenceHelper.load(file(), gson, BALANCE_MAP_TYPE, "EconomyManager");
 
         if (!result.isSuccess()) {
             // Kritischer Fehler - starte mit leeren Daten
@@ -190,7 +194,7 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
         }
 
         PersistenceHelper.SaveResult result =
-            PersistenceHelper.save(file, gson, saveMap, "EconomyManager");
+            PersistenceHelper.save(file(), gson, saveMap, "EconomyManager");
 
         if (result.isSuccess()) {
             needsSave = false;
@@ -447,7 +451,7 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
      * OPTIMIERT: Nutzt PersistenceHelper
      */
     public static String getHealthInfo() {
-        return PersistenceHelper.getHealthInfo(file, isHealthy, lastError,
+        return PersistenceHelper.getHealthInfo(file(), isHealthy, lastError,
             balances.size() + " Konten");
     }
 
@@ -473,5 +477,14 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     @Override
     public int getPriority() {
         return 0; // Höchste Priorität - Economy-Daten sind kritisch
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static synchronized void resetForNewWorld() {
+        balances.clear();
+        needsSave = false;
+        isHealthy = true;
+        lastError = null;
+        instance = null;
     }
 }

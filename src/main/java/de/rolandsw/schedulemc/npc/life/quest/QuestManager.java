@@ -97,7 +97,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
 
     private QuestManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_quests.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_quests.json"),
             GsonHelper.get()
         );
         load();
@@ -909,5 +909,10 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
     public String toString() {
         return String.format("QuestManager{templates=%d, players=%d}",
             questTemplates.size(), playerProgress.size());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

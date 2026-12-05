@@ -24,7 +24,9 @@ public class FuelStationRegistry {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File REGISTRY_FILE = new File("config/fuel_station_registry.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("fuel_station_registry.json");
+    }
 
     // SICHERHEIT: ConcurrentHashMap für Thread-safe Zugriff
     // UUID → FuelStationEntry
@@ -38,12 +40,12 @@ public class FuelStationRegistry {
      * Lädt Registry vom Disk
      */
     public static void load() {
-        if (!REGISTRY_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("No fuel pump registry found, starting with empty database");
             return;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(REGISTRY_FILE.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
             List<FuelStationEntry> loaded = GSON.fromJson(reader,
                 new TypeToken<List<FuelStationEntry>>(){}.getType());
 
@@ -65,15 +67,15 @@ public class FuelStationRegistry {
      * Speichert Registry auf Disk
      */
     public static void save() {
-        REGISTRY_FILE.getParentFile().mkdirs();
+        dataFile().getParentFile().mkdirs();
         try {
             List<FuelStationEntry> toSave = new ArrayList<>(fuelStations.values());
-            File tempFile = new File(REGISTRY_FILE.getParent(), REGISTRY_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(toSave, writer);
                 writer.flush();
             }
-            Files.move(tempFile.toPath(), REGISTRY_FILE.toPath(),
+            Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             isDirty = false;
             LOGGER.info("Fuel pump registry saved");
@@ -186,5 +188,12 @@ public class FuelStationRegistry {
         // No-arg constructor für GSON
         public FuelStationEntry() {
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        fuelStations.clear();
+        positionToId.clear();
+        isDirty = false;
     }
 }

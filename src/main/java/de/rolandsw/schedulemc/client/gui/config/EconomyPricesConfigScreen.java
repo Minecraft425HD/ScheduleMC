@@ -313,8 +313,8 @@ public class EconomyPricesConfigScreen extends Screen {
                 LOGGER.debug("Skipping invalid price input for {}: '{}'", e.getKey(), raw);
             }
         }
-        ModConfigHandler.COMMON.PRODUCT_PRICES.set(prices);
-        ModConfigHandler.SPEC.save();
+        ConfigIO.set(ModConfigHandler.COMMON.PRODUCT_PRICES, prices);
+        ConfigIO.flush();
         ModNetworking.sendToServer(new ReloadEconomyPricesPacket());
         minecraft.setScreen(parent);
     }
@@ -332,7 +332,7 @@ public class EconomyPricesConfigScreen extends Screen {
     private static Map<String, Double> loadConfigPrices() {
         Map<String, Double> map = new HashMap<>();
         try {
-            for (String entry : ModConfigHandler.COMMON.PRODUCT_PRICES.get()) {
+            for (String entry : ConfigIO.get(ModConfigHandler.COMMON.PRODUCT_PRICES)) {
                 String[] parts = entry.split("=", 2);
                 if (parts.length == 2) {
                     try {

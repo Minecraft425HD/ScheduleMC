@@ -42,7 +42,7 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
 
     private TaxManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory().toPath().resolve("config").resolve("plotmod_taxes.json").toString()),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_taxes.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -340,5 +340,10 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
         }
 
         return false;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

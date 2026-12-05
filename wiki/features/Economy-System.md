@@ -122,12 +122,12 @@ EconomyManager (Singleton)
 ### Persistence Files
 
 ```
-config/plotmod_economy.json       -- Player balances
-config/plotmod_transactions.json  -- Transaction history
-config/plotmod_loans.json         -- Active loans
-config/plotmod_savings.json       -- Savings accounts
-config/plotmod_taxes.json         -- Tax records and debts
-config/state_account.json         -- Government treasury
+<world>/schedulemc/schedulemc_economy.json       -- Player balances
+<world>/schedulemc/schedulemc_transactions.json  -- Transaction history
+<world>/schedulemc/schedulemc_loans.json         -- Active loans
+<world>/schedulemc/schedulemc_savings.json       -- Savings accounts
+<world>/schedulemc/schedulemc_taxes.json         -- Tax records and debts
+<world>/schedulemc/schedulemc_state_account.json         -- Government treasury
 ```
 
 ---
@@ -248,7 +248,7 @@ ScheduleMC uses two types of currency storage that work together.
 | Property | Value |
 |----------|-------|
 | Manager | EconomyManager |
-| Storage | `config/plotmod_economy.json` |
+| Storage | `<world>/schedulemc/schedulemc_economy.json` |
 | Starting Balance | 1,000 EUR |
 | Used For | Smartphone Bank App, NPC transactions, admin commands |
 | Can Go Negative | Yes (see Overdraft System) |
@@ -259,7 +259,7 @@ ScheduleMC uses two types of currency storage that work together.
 | Property | Value |
 |----------|-------|
 | Manager | WalletManager |
-| Storage | Per-player wallet balance in `config/plotmod_wallets.json`, shown by the Cash item (hotbar slot 9, cannot be removed or dropped) |
+| Storage | Per-player wallet balance in `<world>/schedulemc/schedulemc_wallets.json`, shown by the Cash item (hotbar slot 9, cannot be removed or dropped) |
 | Starting Balance | 0 EUR |
 | Used For | NPC/shop purchases, face-to-face trading |
 | Can Go Negative | No |
@@ -839,7 +839,7 @@ The State Account is the centralized government fund that collects fees, taxes, 
 |-----------|-------|
 | Starting Balance | 100,000 EUR |
 | Manager | StateAccount (singleton) |
-| Storage | `config/state_account.json` |
+| Storage | `<world>/schedulemc/schedulemc_state_account.json` |
 
 ### Income Sources
 
@@ -940,7 +940,7 @@ All financial activity is categorized and tracked.
 |-----------|-------|
 | Max per Player | 1,000 transactions |
 | Auto-pruning | Oldest deleted when limit reached |
-| Persistence | `config/plotmod_transactions.json` |
+| Persistence | `<world>/schedulemc/schedulemc_transactions.json` |
 | Thread Safety | ConcurrentHashMap |
 
 **Transaction Data Structure:**
@@ -1160,12 +1160,12 @@ Own only plots you actively use to minimize property tax (flat amount per plot).
 #### 2. Backup Economy Data
 ```
 Files to Backup:
-- config/plotmod_economy.json
-- config/plotmod_transactions.json
-- config/plotmod_loans.json
-- config/plotmod_savings.json
-- config/plotmod_taxes.json
-- config/state_account.json
+- <world>/schedulemc/schedulemc_economy.json
+- <world>/schedulemc/schedulemc_transactions.json
+- <world>/schedulemc/schedulemc_loans.json
+- <world>/schedulemc/schedulemc_savings.json
+- <world>/schedulemc/schedulemc_taxes.json
+- <world>/schedulemc/schedulemc_state_account.json
 
 Frequency: Daily
 Retention: 7 days minimum

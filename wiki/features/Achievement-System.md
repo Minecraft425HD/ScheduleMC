@@ -163,7 +163,7 @@ Names are the English `en_us` display names.
 | `BIG_LOSER` | Big Loser | Lose 5,000 EUR from trading (hidden) | Silver | 500 EUR |
 | `PATIENT_INVESTOR` | Patient Investor | 100 tax-free trades (7+ day holding time) | Gold | 2,000 EUR |
 
-**Configurable requirements:** Every achievement's unlock requirement is a config value (`config/schedulemc-common.toml`, section `[achievements]`, one key per achievement ID in lower case) and can be edited in-game in the config menu under **Achievements** (operators only; works on dedicated servers - the screen reads the server's values, the server validates them, writes its own config file and reloads; progress is kept, lowered requirements unlock achievements whose progress already suffices). Units: euros, counts, percent (`TRADING_GENIUS`, with at least 10 trades), stars (`WANTED`, `MOST_WANTED`), Minecraft days (`PRISON_VETERAN`, `CLEAN_RECORD`). Defaults: `SAVINGS_KING` 50,000 (matches the default savings cap), `PRISON_VETERAN` 10 days.
+**Configurable requirements:** Every achievement's unlock requirement is a config value (`<world>/serverconfig/schedulemc-server.toml`, section `[achievements]`, one key per achievement ID in lower case) and can be edited in-game in the config menu under **Achievements** (operators only; works on dedicated servers - the screen reads the server's values, the server validates them, writes its own config file and reloads; progress is kept, lowered requirements unlock achievements whose progress already suffices). Units: euros, counts, percent (`TRADING_GENIUS`, with at least 10 trades), stars (`WANTED`, `MOST_WANTED`), Minecraft days (`PRISON_VETERAN`, `CLEAN_RECORD`). Defaults: `SAVINGS_KING` 50,000 (matches the default savings cap), `PRISON_VETERAN` 10 days.
 
 **Tracking:** Balance-based achievements are checked every 60 seconds; trading achievements are updated by `StockTradingTracker`.
 
@@ -503,7 +503,7 @@ public void onSpecialEventComplete(SpecialEventCompleteEvent event) {
 
 ## Data Persistence
 
-**File:** `config/plotmod_achievements.json`
+**File:** `<world>/schedulemc/schedulemc_achievements.json`
 
 Data saved per player:
 
@@ -555,9 +555,9 @@ Data saved per player:
 
 ### Data lost after restart
 
-1. **Check file integrity** - Open `config/plotmod_achievements.json` to verify it is valid JSON.
-2. **Check permissions** - The server must have write access to the `config/` directory.
-3. **Backup system** - The `BackupManager` creates periodic backups in `config/` (next to the data file, as `<file>.backup_<timestamp>.gz`). Restore from backup if needed.
+1. **Check file integrity** - Open `<world>/schedulemc/schedulemc_achievements.json` to verify it is valid JSON.
+2. **Check permissions** - The server must have write access to the world folder `<world>/schedulemc/`.
+3. **Backup system** - The `BackupManager` creates periodic backups in `<world>/schedulemc/` (next to the data file, as `<file>.backup_<timestamp>.gz`). Restore from backup if needed.
 
 ### Client not showing updated achievements
 

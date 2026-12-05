@@ -30,7 +30,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
     private SavingsAccountManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_savings.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_savings.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -426,5 +426,10 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
     public static double getMinDeposit() {
         return ModConfigHandler.COMMON.SAVINGS_MIN_DEPOSIT.get();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

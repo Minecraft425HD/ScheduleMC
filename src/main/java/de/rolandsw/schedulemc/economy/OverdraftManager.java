@@ -44,7 +44,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
 
     private OverdraftManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_overdraft.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_overdraft.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -596,5 +596,10 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
         debtStartDay.clear();
         lastWarningDay.clear();
         lastInterestDay.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

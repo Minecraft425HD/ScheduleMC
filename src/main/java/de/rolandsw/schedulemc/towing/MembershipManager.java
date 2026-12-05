@@ -24,11 +24,10 @@ public class MembershipManager {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<UUID, MembershipData> memberships = new ConcurrentHashMap<>();
-    private static final File file = new File("config/plotmod_towing_memberships.json");
     private static final Gson gson = GsonHelper.get();
 
     private static final MembershipPersistenceManager persistence =
-        new MembershipPersistenceManager(file, gson);
+        new MembershipPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_towing_memberships.json"), gson);
 
     public static void load() {
         persistence.load();
@@ -231,7 +230,7 @@ public class MembershipManager {
      */
     private static class MembershipPersistenceManager extends AbstractPersistenceManager<Map<String, MembershipSaveData>> {
 
-        public MembershipPersistenceManager(File dataFile, Gson gson) {
+        public MembershipPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -373,5 +372,11 @@ public class MembershipManager {
         protected void onCriticalLoadFailure() {
             memberships.clear();
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        memberships.clear();
+        persistence.resetPersistenceState();
     }
 }

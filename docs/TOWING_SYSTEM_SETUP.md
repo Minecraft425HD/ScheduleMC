@@ -53,7 +53,7 @@ Das System bietet 4 Mitgliedschaftsstufen:
 | SILVER | Config-gesteuert | Config-gesteuert |
 | GOLD | Config-gesteuert | Config-gesteuert |
 
-**Konfiguration in `schedulemc-common.toml`:**
+**Konfiguration in `schedulemc-server.toml`:**
 ```toml
 [vehicle]
     # Membership coverage percentages
@@ -133,12 +133,12 @@ Diese erscheinen automatisch in der Kontakte-App der Spieler.
 
 ### Datenbanken
 
-**MembershipManager** (`plotmod_towing_memberships.json`)
+**MembershipManager** (`schedulemc_towing_memberships.json`)
 - Speichert Spieler-Mitgliedschaften
 - Tracking von Abschlepp-Anzahl
 - Zahlungsdaten
 
-**TowingYardManager** (`plotmod_towing_yards.json`)
+**TowingYardManager** (`schedulemc_towing_yards.json`)
 - Parkplatz-Verwaltung
 - Belegungs-Status
 - Fahrzeug-Zuordnungen
