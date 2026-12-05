@@ -261,7 +261,7 @@ Report output: `build/reports/jacoco/test/html/index.html`
 ./gradlew test jacocoTestCoverageVerification
 ```
 
-This fails if coverage drops below the configured minimums (60% overall, 80% line coverage for `de.rolandsw.schedulemc.util.*`). Note: `./gradlew check` depends on `jacocoTestCoverageVerification`; in CI the verification step runs with `continue-on-error`.
+This fails if coverage drops below the configured minimums (60% overall, 80% line coverage for `de.rolandsw.schedulemc.util.*`). Note: `jacocoTestCoverageVerification` is not part of `./gradlew check`/`build` (the minimums are not met yet); run it explicitly. In CI the step runs with `continue-on-error`.
 
 ---
 
@@ -630,8 +630,8 @@ SpotBugs, PMD and Checkstyle are **not** part of the CI workflow (a commented-ou
 | Check | Threshold | Fails Build? |
 |-------|-----------|-------------|
 | Unit tests | All must pass | Yes |
-| Coverage (overall) | ≥ 60% | No (`continue-on-error` in CI; fails local `./gradlew check`) |
-| Coverage (util) | ≥ 80% line | No (`continue-on-error` in CI; fails local `./gradlew check`) |
+| Coverage (overall) | ≥ 60% | No (`continue-on-error` in CI; only run explicitly, not part of `check`) |
+| Coverage (util) | ≥ 80% line | No (`continue-on-error` in CI; only run explicitly, not part of `check`) |
 | SpotBugs / PMD | Reports only | No (`ignoreFailures = true`, not run in CI) |
 
 ---
