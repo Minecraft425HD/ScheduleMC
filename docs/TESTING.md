@@ -41,6 +41,7 @@ ScheduleMC has a comprehensive test suite built with **JUnit 5**, **Mockito**, a
 | Unit test classes | 35 |
 | Integration test classes | 3 |
 | Test methods (`@Test`) | 689 |
+| Last full run (2026-12-05) | 681 tests executed by Gradle, 0 failures, 71 ignored (`@Disabled`: `CommandExecutorTest` 18, `EventHelperTest` 33, `PacketHandlerTest` 20; they need a full Minecraft test environment) |
 | Minimum overall coverage | 60% |
 | Minimum utility class coverage | 80% (line coverage, `de.rolandsw.schedulemc.util.*`) |
 | Test framework | JUnit Jupiter 5.10.1 |
