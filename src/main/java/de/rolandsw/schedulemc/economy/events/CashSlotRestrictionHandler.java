@@ -67,9 +67,6 @@ public class CashSlotRestrictionHandler {
 
                 if (slot != CASH_SLOT) {
                     event.setCanceled(true);
-                    player.displayClientMessage(Component.translatable(
-                        "event.cash_slot.wrong_slot"
-                    ), true);
                 }
             }
         });
@@ -105,9 +102,6 @@ public class CashSlotRestrictionHandler {
                 player.getInventory().setItem(CASH_SLOT, foundWallet.copy());
                 player.getInventory().setItem(foundSlot, ItemStack.EMPTY);
 
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.moved_back"
-                ), true);
             } else {
                 // Erstelle neue Geldbörse wenn komplett verschwunden
                 // WICHTIG: Lade gespeichertes Guthaben aus WalletManager!
@@ -169,9 +163,6 @@ public class CashSlotRestrictionHandler {
                 // Gebe Item zurück zum Spieler (in Slot 8)
                 player.getInventory().setItem(CASH_SLOT, stack);
 
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.cannot_drop"
-                ), true);
 
                 // Log für Anti-Cheat Monitoring
                 LOGGER.info("[ANTI-CHEAT] Prevented wallet toss for player: {}",
