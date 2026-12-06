@@ -161,7 +161,7 @@ Ergebnis = Basis-XP x Menge x Qualitaets-Multiplikator
 
 | Feature | Level | Kategorie |
 |---------|-------|-----------|
-| Gold-Topf (Qualitaetsboost) | 16 | Topf |
+| Kunststoff-Topf (Qualitaetsboost) | 16 | Topf |
 | Tabak Havana | 16 | Produktionskette |
 | Wein Merlot | 16 | Produktionskette |
 | Kaffee Excelsa | 16 | Produktionskette |

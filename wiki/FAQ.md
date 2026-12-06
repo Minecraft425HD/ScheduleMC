@@ -526,7 +526,7 @@ All production systems share a unified quality framework (Poor, Good, Very Good,
    - **Terracotta Pot** - Basic, slowest growth
    - **Ceramic Pot** - Slightly better
    - **Iron Pot** - Good growth speed and quality
-   - **Golden Pot** - Best: +50% growth speed, +1 quality tier
+   - **Plastic Pot** - Best: +50% growth speed, +1 quality tier
 
 3. **Water the plant** using a watering can.
 

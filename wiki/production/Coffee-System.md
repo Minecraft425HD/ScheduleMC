@@ -41,7 +41,7 @@ Kaffee-Setzlinge werden in spezielle Toepfe gepflanzt:
 - **Terrakotta-Topf** (Level 1)
 - **Keramik-Topf** (Level 6, 4 Pflanzen)
 - **Eisen-Topf** (Level 11, 5 Pflanzen)
-- **Gold-Topf** (Level 16, Qualitaetsboost)
+- **Kunststoff-Topf** (Level 16, Qualitaetsboost)
 
 Jede Sorte hat eigene Pflanzenblöcke (Arabica, Robusta, Liberica, Excelsa).
 

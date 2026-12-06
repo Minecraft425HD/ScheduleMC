@@ -61,7 +61,7 @@ Quick Navigation:
 - **Crafting:** 7 iron ingots
 - **BlockEntity:** PlantPotBlockEntity
 
-#### Golden Pot
+#### Plastic Pot
 - **ID:** `golden_pot`
 - **Type:** PotType.GOLDEN
 - **Capacity:** 1 plant

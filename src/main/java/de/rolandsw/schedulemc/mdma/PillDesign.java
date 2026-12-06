@@ -12,7 +12,7 @@ public enum PillDesign {
     SUPERMAN("§9", "S"),
     SKULL("§8", "☠"),
     HERZ("§d", "♥"),
-    SCHMETTERLING("§e", "🦋"),
+    SCHMETTERLING("§e", "❀"),
     STAR("§6", "★"),
     PEACE("§a", "☮"),
     DIAMANT("§b", "◆");

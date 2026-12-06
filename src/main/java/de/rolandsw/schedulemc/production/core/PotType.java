@@ -14,7 +14,7 @@ public enum PotType {
     TERRACOTTA("Terracotta-Topf", "§6", 20.0, 100, 99, 1.0, false),   // 3 Säcke = 3 Pflanzen
     CERAMIC("Keramik-Topf", "§f", 40.0, 100, 132, 1.0, false),        // 4 Säcke = 4 Pflanzen
     IRON("Eisen-Topf", "§7", 80.0, 100, 165, 1.0, false),             // 5 Säcke = 5 Pflanzen
-    GOLDEN("Gold-Topf", "§e§l", 150.0, 100, 165, 1.0, true);          // 5 Säcke = 5 Pflanzen + Qualität+1
+    GOLDEN("Kunststoff-Topf", "§e§l", 150.0, 100, 165, 1.0, true);          // 5 Säcke = 5 Pflanzen + Qualität+1
 
     /** Erde die pro Pflanze verbraucht wird */
     public static final int SOIL_PER_PLANT = 33;

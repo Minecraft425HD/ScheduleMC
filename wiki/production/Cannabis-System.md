@@ -74,7 +74,7 @@ Plant cannabis seeds in a pot with soil and water. The plant progresses through 
 
 | Modifier | Effect | Trade-off |
 |----------|--------|-----------|
-| **Pot Type** (Terracotta to Golden) | Golden Pot gives +1 quality tier | Higher cost |
+| **Pot Type** (Terracotta to Golden) | Plastic Pot gives +1 quality tier | Higher cost |
 | **Soil** | 15 units consumed per full cycle | Must maintain supply |
 | **Fertilizer** | +67% yield (6g to 10g) | -1 quality tier |
 | **Growth Booster** | Halves growth time | -1 quality tier |
@@ -257,7 +257,7 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 | Terracotta Pot | Basic planting pot | Standard growth container |
 | Ceramic Pot | Improved pot | Better water retention |
 | Iron Pot | Industrial pot | Durable, good value |
-| Golden Pot | Premium pot | +1 quality tier on harvest |
+| Plastic Pot | Premium pot | +1 quality tier on harvest |
 | Drying Rack (small/medium/big) | Passive drying station (shared with tobacco) | Dries 6-10 buds, time from `tobacco.drying_time` |
 | Trimming Station | Interactive trimming station | Timing minigame; determines quality |
 | Curing Jar (Curing Jar) | Long-term aging container | +1 or +2 quality tiers over 14-28 days |
@@ -270,7 +270,7 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 
 | Modifier | Stage | Effect |
 |----------|-------|--------|
-| Golden Pot | Planting | +1 quality tier on harvest |
+| Plastic Pot | Planting | +1 quality tier on harvest |
 | Quality Booster | Growing | +1 quality tier |
 | Fertilizer | Growing | +67% yield but -1 quality |
 | Trimming Score | Trimming | Primary quality determinant (0.0 to 1.0) |
@@ -285,8 +285,8 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 1. **Trimming skill is everything.** The minigame is the single biggest quality lever. Practice until you can hit 8+ perfect trims consistently.
 2. **Autoflower for beginners.** It grows in half the time and teaches the pipeline fast. Switch to Hybrid or Indica once you are comfortable.
 3. **Do not waste Quality Boosters with Fertilizer.** They cancel each other out. Choose yield (fertilizer) or quality (booster), not both.
-4. **Golden Pot + perfect trimming** can reach Exotic without any curing. This is the fastest path to top-tier product.
-5. **Cure Dank-quality buds for 28 days** to reach Exotic. This is the cheapest path -- no Golden Pot required, just patience.
+4. **Plastic Pot + perfect trimming** can reach Exotic without any curing. This is the fastest path to top-tier product.
+5. **Cure Dank-quality buds for 28 days** to reach Exotic. This is the cheapest path -- no Plastic Pot required, just patience.
 6. **Save trim for 80g+ batches** before making hash. Small batches produce Schwag hash, which is barely worth the effort.
 7. **Use trim for oil, sell buds directly.** Oil from buds actually loses value compared to selling the buds. Trim-to-oil is pure profit.
 8. **Stagger your drying rack.** Fill one slot per day to create a continuous harvest pipeline instead of waiting 3 days for everything at once.

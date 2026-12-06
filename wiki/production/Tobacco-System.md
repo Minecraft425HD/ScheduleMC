@@ -65,7 +65,7 @@ Planting establishes the foundation. Pot type, soil quality, and watering all in
 | **Terracotta Pot** | Low | None | Cheapest option |
 | **Ceramic Pot** | Medium | +5% growth speed | Solid mid-tier |
 | **Iron Pot** | High | +10% growth speed | Best cost-to-benefit ratio |
-| **Golden Pot** | Very High | +20% growth speed, +5% quality | Premium investment |
+| **Plastic Pot** | Very High | +20% growth speed, +5% quality | Premium investment |
 
 ### Soil Bags
 
@@ -216,7 +216,7 @@ Quality accumulates across all production steps.
 | **Poor** | Gray | 0.5x | Rushed or neglected production |
 | **Good** | Green | 1.0x | Standard care at each step |
 | **Very Good** | Blue | 1.75x | Quality boosters + optimal fermentation |
-| **Legendary** | Gold | 3.0x | Perfect conditions at every step: Golden Pot, Premium UV lights, optimal fermentation, Large Barrel |
+| **Legendary** | Gold | 3.0x | Perfect conditions at every step: Plastic Pot, Premium UV lights, optimal fermentation, Large Barrel |
 
 ---
 
@@ -266,7 +266,7 @@ Quality accumulates across all production steps.
 | Terracotta Pot | Basic planting pot | Holds soil and seeds; no bonus |
 | Ceramic Pot | Improved planting pot | +5% growth speed |
 | Iron Pot | Industrial planting pot | +10% growth speed |
-| Golden Pot | Premium planting pot | +20% growth speed, +5% quality |
+| Plastic Pot | Premium planting pot | +20% growth speed, +5% quality |
 | Basic Grow Light | Basic grow lamp slab | Light 12, x1.0 speed |
 | Advanced Grow Light | Advanced grow lamp slab | Light 14, x1.25 speed |
 | Premium UV Grow Light | Premium grow lamp slab | Light 15, x1.5 speed, +10% quality chance |
@@ -295,13 +295,13 @@ Quality is influenced at every stage. The following modifiers stack:
 
 | Modifier | Stage | Effect |
 |----------|-------|--------|
-| Golden Pot | Planting | +5% quality baseline |
+| Plastic Pot | Planting | +5% quality baseline |
 | Premium UV Grow Light | Growing | +10% quality chance |
 | Quality Booster | Growing (stages 4-7) | Significant quality tier increase |
 | Optimal Fermentation | Fermentation | Full flavor development |
 | XL Package | Packaging | 1.5x value multiplier |
 
-To reach **Legendary** quality reliably, combine: Golden Pot + Premium UV Grow Light + Quality Booster (stages 4-7) + optimal fermentation in a Large Barrel.
+To reach **Legendary** quality reliably, combine: Plastic Pot + Premium UV Grow Light + Quality Booster (stages 4-7) + optimal fermentation in a Large Barrel.
 
 ---
 
@@ -311,11 +311,11 @@ To reach **Legendary** quality reliably, combine: Golden Pot + Premium UV Grow L
 2. **Build multiple drying racks early.** Drying is the biggest bottleneck since nothing speeds it up. Run several racks in parallel.
 3. **Match barrel size to batch size.** A half-empty Large Barrel does not ferment better than a full Small Barrel. Fill your barrels completely.
 4. **Watch fermentation timers.** Each strain has a different sweet spot. Over-fermentation wastes product.
-5. **Golden Pot + Premium UV Light** is the only reliable path to Legendary quality. Do not expect Legendary results from lesser equipment.
+5. **Plastic Pot + Premium UV Light** is the only reliable path to Legendary quality. Do not expect Legendary results from lesser equipment.
 6. **Package in bulk.** XL packages give a 1.5x value multiplier. Save up for large batches whenever possible.
 7. **Diversify strains for market advantage.** Supply/demand is tracked per strain. If everyone sells Virginia, its price drops. Havana stays expensive because fewer players produce it.
 8. **Negotiate wisely.** Counter-offers that are too aggressive will be rejected. Start modest to build reputation, then push harder once your standing improves.
-9. **Upgrade pots gradually.** Iron Pots offer the best cost-to-benefit ratio for mid-game. Save Golden Pots for Havana.
+9. **Upgrade pots gradually.** Iron Pots offer the best cost-to-benefit ratio for mid-game. Save Plastic Pots for Havana.
 10. **Quality Boosters are most effective during stages 4-7.** Using them earlier wastes the effect.
 
 ---

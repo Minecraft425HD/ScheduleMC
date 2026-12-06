@@ -177,7 +177,7 @@ Legendary morphine  -->  100% Legendary heroin (cannot upgrade further)
 
 | Block | Description | Function |
 |-------|-------------|----------|
-| Terracotta/Ceramic/Iron/Golden Pot | Planting containers | Standard growth; Golden gives +1 quality |
+| Terracotta/Ceramic/Iron/Plastic Pot | Planting containers | Standard growth; Golden gives +1 quality |
 | Scoring Machine | Automated scoring machine | Extracts 1-3 opium per pod, requires redstone |
 | Opium Press | High-yield press | Extracts 2-5 opium per pod, requires diesel |
 | Cooking Station (Cooking Station) | Opium-to-morphine cooker | 8 parallel slots, requires water + fuel |
@@ -190,7 +190,7 @@ Legendary morphine  -->  100% Legendary heroin (cannot upgrade further)
 | Modifier | Stage | Effect |
 |----------|-------|--------|
 | Afghan Strain | Growing | 37.5% quality upgrade chance per stage (vs 25% Turkish, 20% Indian) |
-| Golden Pot | Planting | +1 quality tier on harvest |
+| Plastic Pot | Planting | +1 quality tier on harvest |
 | Fertilizer | Growing | +15% quality upgrade chance per stage |
 | Quality Booster | Growing | +20% quality upgrade chance per stage |
 | Quality-Based Yield | Harvesting | Legendary yields 1.6x base pods |
@@ -211,7 +211,7 @@ With Afghan + Fertilizer + Quality Booster: 72.5% upgrade chance per growth stag
 6. **Keep water and fuel reserves stocked.** The Cooking Station needs both; the Raffinerie needs fuel. Running out pauses but does not lose progress.
 7. **Run large batches through the Raffinerie** to normalize the 20% upgrade chance. Small batches are too subject to RNG.
 8. **Build dedicated resource storage** for water, fuel, and diesel near your processing equipment. The pipeline has heavy resource demands.
-9. **Golden Pot + Quality Booster + Afghan** can often reach Legendary before harvest, making the 20% refining upgrade redundant (but still welcome for lower-quality overflow).
+9. **Plastic Pot + Quality Booster + Afghan** can often reach Legendary before harvest, making the 20% refining upgrade redundant (but still welcome for lower-quality overflow).
 10. **Turkish is the middle ground.** If Afghan seeds are too expensive early on, Turkish provides standard potency with reasonable growth speed.
 
 ---

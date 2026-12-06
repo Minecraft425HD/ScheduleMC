@@ -13,10 +13,10 @@ import java.util.List;
  */
 public abstract class TobaccoBottleItem extends Item {
     
-    private final String effectDescription;
+    private final Component effectDescription;
     private final double price;
     
-    public TobaccoBottleItem(String effectDescription, double price) {
+    public TobaccoBottleItem(Component effectDescription, double price) {
         super(new Properties()
                 .stacksTo(16));
         this.effectDescription = effectDescription;
@@ -40,7 +40,7 @@ public abstract class TobaccoBottleItem extends Item {
  */
 class FertilizerBottleItem extends TobaccoBottleItem {
     public FertilizerBottleItem() {
-        super("More yield (max 10g), -1 quality", 50.0);
+        super(de.rolandsw.schedulemc.util.Tx.c("More yield (max 10g), -1 quality"), 50.0);
     }
     
     @Override
@@ -54,7 +54,7 @@ class FertilizerBottleItem extends TobaccoBottleItem {
  */
 class GrowthBoosterBottleItem extends TobaccoBottleItem {
     public GrowthBoosterBottleItem() {
-        super("2x growth, -1 quality", 75.0);
+        super(de.rolandsw.schedulemc.util.Tx.c("2x growth, -1 quality"), 75.0);
     }
     
     @Override
@@ -68,7 +68,7 @@ class GrowthBoosterBottleItem extends TobaccoBottleItem {
  */
 class QualityBoosterBottleItem extends TobaccoBottleItem {
     public QualityBoosterBottleItem() {
-        super("+1 quality", 100.0);
+        super(de.rolandsw.schedulemc.util.Tx.c("+1 quality"), 100.0);
     }
     
     @Override

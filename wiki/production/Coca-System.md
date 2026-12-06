@@ -73,7 +73,7 @@ Both strains yield 6 leaves at harvest and progress through 8 growth stages (0-7
 
 Plant coca seeds in a pot with soil and water. Growth is very fast (5-7 seconds real time). Harvest at stage 7 for 6 leaves. Early harvest (stages 4-6) gives only 3 leaves at Poor quality.
 
-Standard growth modifiers apply: Golden Pot (+1 quality), Fertilizer (+67% yield / -1 quality), Growth Booster (halves time / -1 quality), Quality Booster (+1 quality).
+Standard growth modifiers apply: Plastic Pot (+1 quality), Fertilizer (+67% yield / -1 quality), Growth Booster (halves time / -1 quality), Quality Booster (+1 quality).
 
 ---
 
@@ -184,7 +184,7 @@ Legendary-quality cocaine input provides a bonus: if the cook result is below Fi
 | Terracotta Pot | Basic planting pot | Standard growth container |
 | Ceramic Pot | Improved pot | Better water retention |
 | Iron Pot | Industrial pot | Durable |
-| Golden Pot | Premium pot | +1 quality tier on harvest |
+| Plastic Pot | Premium pot | +1 quality tier on harvest |
 | Small Extraction Vat | Compact diesel-powered extractor | Processes 6 leaves in 5 min |
 | Medium Extraction Vat | Standard diesel-powered extractor | Processes 12 leaves in 5 min |
 | Big Extraction Vat | Industrial diesel-powered extractor | Processes 24 leaves in 5 min |
@@ -199,7 +199,7 @@ Legendary-quality cocaine input provides a bonus: if the cook result is below Fi
 
 | Modifier | Stage | Effect |
 |----------|-------|--------|
-| Golden Pot | Planting | +1 quality tier on harvest |
+| Plastic Pot | Planting | +1 quality tier on harvest |
 | Quality Booster | Growing | +1 quality tier |
 | Fertilizer | Growing | +67% yield but -1 quality |
 | Refining RNG | Refining | 20% chance for +1 quality tier |
@@ -210,7 +210,7 @@ Legendary-quality cocaine input provides a bonus: if the cook result is below Fi
 
 ## Tips & Tricks
 
-1. **Colombian + Golden Pot** is the premium path. The 75% higher base price combined with Very Good/Legendary quality yields massive profits.
+1. **Colombian + Plastic Pot** is the premium path. The 75% higher base price combined with Very Good/Legendary quality yields massive profits.
 2. **Bolivian is the speed-runner's choice.** Cheapest seeds, fastest growth, and still viable at scale.
 3. **Stock diesel in bulk.** Running out mid-extraction pauses progress. Keep 5,000+ mB on hand.
 4. **Big Refineries glow at light level 12.** Use this to your advantage for base lighting, or hide them underground if you want secrecy.

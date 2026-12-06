@@ -11,7 +11,7 @@ public enum BlotterDesign {
     SKULL("§8", "☠"),
     SUN("§e", "☀"),
     EYE("§5", "◉"),
-    MUSHROOM("§c", "🍄"),
+    MUSHROOM("§c", "♣"),
     BICYCLE("§b", "⚙"),  // Bicycle Day Reference
     MANDALA("§d", "✿"),
     LIGHTNING("§6", "⚡"),
