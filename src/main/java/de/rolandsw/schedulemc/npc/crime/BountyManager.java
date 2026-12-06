@@ -325,7 +325,15 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
     @Override
     protected String getHealthDetails() {
-        return getStatistics();
+        int active = 0;
+        double totalAmount = 0.0;
+        for (BountyData bounty : activeBounties.values()) {
+            if (bounty.isActive()) {
+                active++;
+                totalAmount += bounty.getAmount();
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "Active Bounties: %d, Total: %.2f", active, totalAmount);
     }
 
     @Override
