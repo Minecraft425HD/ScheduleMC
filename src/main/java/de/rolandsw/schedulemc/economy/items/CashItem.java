@@ -179,10 +179,6 @@ public class CashItem extends Item {
         } else {
             tooltip.add(Component.translatable("tooltip.cash.balance", "?.??"));
         }
-        tooltip.add(Component.translatable("tooltip.cash.capacity_unlimited"));
-        tooltip.add(Component.literal(""));
-        tooltip.add(Component.translatable("tooltip.cash.locked_slot9"));
-        tooltip.add(Component.translatable("tooltip.cash.survives_death"));
         tooltip.add(Component.literal(""));
         tooltip.add(Component.translatable("tooltip.cash.right_click"));
         tooltip.add(Component.translatable("tooltip.cash.left_click_hold"));
@@ -190,22 +186,10 @@ public class CashItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        // Zeige Wert im Item-Namen nur wenn auf Client-Seite
-        try {
-            if (net.minecraft.client.Minecraft.getInstance().level != null) {
-                double value = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.getWalletBalance();
-                if (value <= 0) {
-                    return Component.translatable("tooltip.cash.wallet_empty");
-                } else {
-                    return Component.translatable("tooltip.cash.wallet_filled", de.rolandsw.schedulemc.util.MoneyText.of(value, 0));
-                }
-            }
-        } catch (Exception ex) {
-            LOGGER.debug("CashItem: falling back to generic name", ex);
-        }
+        // The balance is shown in the tooltip only, so the name stays plain
         return Component.translatable("item.schedulemc.cash");
     }
-    
+
     @Override
     public boolean isBarVisible(ItemStack stack) {
         return false; // Kein Bar da unlimited
