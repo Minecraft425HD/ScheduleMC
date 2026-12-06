@@ -1627,7 +1627,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             rotate = -90.0F;
         }
 
-        float distance = 36.0F / scale; // outside the map ring
+        float distance = 27.0F / scale; // inside the ring, away from the map edge
 
         poseStack.pushPose();
         poseStack.scale(scaleProj, scaleProj, 1.0f);
