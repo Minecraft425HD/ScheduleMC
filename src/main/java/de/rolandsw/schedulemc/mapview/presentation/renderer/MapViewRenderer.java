@@ -1461,6 +1461,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         Matrix4f matrix = guiGraphics.pose().last().pose();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, mapResources[this.zoom]);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         BufferBuilder buffer = Tesselator.getInstance().getBuilder();
         buffer.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_TEX);
         final float radius = 31.0F;
@@ -1469,7 +1470,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             float px = 0.0F;
             float py = 0.0F;
             if (i >= 0) {
-                double a = i * (Math.PI * 2.0 / segments);
+                double a = -i * (Math.PI * 2.0 / segments); // counter-clockwise on screen (front face, like GuiGraphics quads)
                 px = (float) Math.cos(a) * radius;
                 py = (float) Math.sin(a) * radius;
             }
