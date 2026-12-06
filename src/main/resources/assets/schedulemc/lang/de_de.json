@@ -1679,8 +1679,6 @@
   "event.cash_slot.cannot_drop": "§c✗ Die Geldbörse kann nicht geworfen werden!\n§7Sie ist fest in Slot 9 gesperrt.",
   "event.cash_slot.moved_back": "§e⚠ Geldbörse wurde zurück zu Slot 9 verschoben!",
   "event.cash_slot.restored": "§e⚠ Geldbörse wurde wiederhergestellt!\n§7Guthaben: §a%s",
-  "event.cash_slot.wallet_loaded": "§a✓ Geldbörse geladen!\n§7Guthaben: §a%s\n§7Die Geldbörse ist in Slot 9 gesperrt.\n§7Sie kann nicht entfernt oder geworfen werden.",
-  "event.cash_slot.wallet_received": "§a✓ Geldbörse erhalten!\n§7Die Geldbörse ist in Slot 9 gesperrt.\n§7Sie kann nicht entfernt oder geworfen werden.",
   "event.cash_slot.wrong_slot": "§c✗ Geldbörse kann nur in Slot 9 verwendet werden!",
   "event.combat.combat_ended": "Kampf beendet",
   "event.combat.combat_tag": "Im Kampf! Ausloggen nicht möglich",

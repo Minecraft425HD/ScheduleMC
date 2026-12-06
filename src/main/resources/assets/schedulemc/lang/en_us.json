@@ -1682,8 +1682,6 @@
   "event.cash_slot.cannot_drop": "§c✗ The wallet cannot be dropped!\n§7It is locked in slot 9.",
   "event.cash_slot.moved_back": "§e⚠ Wallet was moved back to slot 9!",
   "event.cash_slot.restored": "§e⚠ Wallet was restored!\n§7Balance: §a%s",
-  "event.cash_slot.wallet_loaded": "§a✓ Wallet loaded!\n§7Balance: §a%s\n§7The wallet is locked in slot 9.\n§7It cannot be removed or dropped.",
-  "event.cash_slot.wallet_received": "§a✓ Wallet received!\n§7The wallet is locked in slot 9.\n§7It cannot be removed or dropped.",
   "event.cash_slot.wrong_slot": "§c✗ Wallet can only be used in slot 9!",
   "event.combat.combat_ended": "Combat ended",
   "event.combat.combat_tag": "In combat! Cannot logout",

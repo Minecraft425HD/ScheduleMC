@@ -48,16 +48,6 @@ public class CashSlotRestrictionHandler {
             double savedBalance = WalletManager.getBalance(player.getUUID());
             ItemStack wallet = CashItem.create(savedBalance);
             player.getInventory().setItem(CASH_SLOT, wallet);
-
-            if (savedBalance > 0) {
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.wallet_loaded",
-                    de.rolandsw.schedulemc.util.MoneyText.of(savedBalance, 2)), false);
-            } else {
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.wallet_received"
-                ), false);
-            }
         }
         });
     }
