@@ -332,7 +332,7 @@ public class BankAppScreen extends Screen {
         NPCNetworkHandler.sendToServer(new BankTransferPacket(recipient, amount));
 
         // Lokale Bestätigung (Server sendet detaillierte Nachricht)
-        transferMessage = Component.translatable("message.bank.transfer_processing", recipient, amount).getString();
+        transferMessage = Component.translatable("message.bank.transfer_processing", recipient, de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)).getString();
         transferMessageColor = 0x55FF55;
 
         // Felder leeren

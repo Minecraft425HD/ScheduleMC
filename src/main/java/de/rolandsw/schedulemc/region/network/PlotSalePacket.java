@@ -94,7 +94,7 @@ public class PlotSalePacket {
                     plot.setForRent(true);
                     plot.setForSale(false);
                     PlotManager.savePlots();
-                    player.sendSystemMessage(Component.translatable("message.plot.rent_listed", msg.price));
+                    player.sendSystemMessage(Component.translatable("message.plot.rent_listed", de.rolandsw.schedulemc.util.MoneyText.number(msg.price, 2)));
                     break;
 
                 case CANCEL:

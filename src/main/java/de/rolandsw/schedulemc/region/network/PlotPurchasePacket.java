@@ -169,7 +169,7 @@ public class PlotPurchasePacket {
                         plot.setRentEndTime(System.currentTimeMillis() + (24 * 60 * 60 * 1000));
                         PlotManager.savePlots();
 
-                        player.sendSystemMessage(Component.translatable("message.plot.rent_success", rentPrice));
+                        player.sendSystemMessage(Component.translatable("message.plot.rent_success", de.rolandsw.schedulemc.util.MoneyText.number(rentPrice, 2)));
                         break;
                 }
             }

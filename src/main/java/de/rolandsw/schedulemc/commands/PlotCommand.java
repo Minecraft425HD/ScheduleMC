@@ -1000,7 +1000,7 @@ public class PlotCommand {
                 de.rolandsw.schedulemc.items.PlotSelectionTool.clearSelection(player.getUUID());
 
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.create.success",
-                    apartmentId, name, monthlyRent, apartment.getVolume()
+                    apartmentId, name, de.rolandsw.schedulemc.util.MoneyText.number(monthlyRent, 2), apartment.getVolume()
                 ), false);
             });
     }
@@ -1271,7 +1271,7 @@ public class PlotCommand {
 
                 final double finalMonthlyRent = monthlyRent;
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.setrent.success",
-                    apartmentName, finalMonthlyRent
+                    apartmentName, de.rolandsw.schedulemc.util.MoneyText.number(finalMonthlyRent, 2)
                 ), false);
             });
     }
