@@ -40,7 +40,6 @@ public class MapViewConfiguration implements SettingsManager {
     public static final boolean chunkGrid = false;
     public static final boolean slimeChunks = false;
     public static final boolean worldborder = true;
-    public static final boolean squareMap = true;
     public static final boolean rotates = true;
     public boolean oldNorth;
     public int zoom = 2;
