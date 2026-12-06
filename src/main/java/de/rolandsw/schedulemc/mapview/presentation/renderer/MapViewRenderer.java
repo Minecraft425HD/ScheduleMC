@@ -1463,7 +1463,8 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         if (!this.options.rotates) {
             guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-this.northRotate));
         } else {
-            guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(this.direction));
+            // Rotate the map counter-clockwise by the viewing direction: the way you look is always up
+            guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-this.direction));
         }
 
         // Apply scaling for square maps
