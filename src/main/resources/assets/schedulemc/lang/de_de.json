@@ -4236,7 +4236,6 @@
   "tutorial.skipped": "§7Tutorial übersprungen. Alle Systeme sind freigeschaltet.",
   "tutorial.next_in": "§6Als Nächstes in §f%s§6:§r",
   "tutorial.header": "§6§l=== Tutorial: %s ===§r",
-  "tutorial.skip_hint": "§8Überspringen mit /tutorial skip",
   "block.plant_pot.coffee_planted": "§a✓ Kaffee gepflanzt: %s",
   "block.plant_pot.grape_harvested": "§a✓ Trauben geerntet!\n§7Ertrag: §e%d\n§7Qualität: %s",
   "block.plant_pot.grape_planted_type": "§a✓ Traube gepflanzt: %s",

@@ -296,7 +296,6 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
                    .append(step.getDescriptionComponent());
             }
         }
-        msg.append(Component.literal("\n")).append(Component.translatable("tutorial.skip_hint"));
 
         player.sendSystemMessage(msg);
     }

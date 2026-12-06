@@ -4278,7 +4278,6 @@
   "tutorial.skipped": "§7Tutorial skipped. All systems are unlocked.",
   "tutorial.next_in": "§6Next in §f%s§6:§r",
   "tutorial.header": "§6§l=== Tutorial: %s ===§r",
-  "tutorial.skip_hint": "§8Skip with /tutorial skip",
   "transaction.new_balance": "§7New balance: §6%s",
   "command.crimerecord.header": "§6═══ Crime Record: %s ═══",
   "command.crimerecord.wanted_level": "§7Wanted Level: §c%s (%s/5)",
