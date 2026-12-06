@@ -14,7 +14,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
@@ -30,6 +42,63 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * SHIFT+Rechtsklick zeigt Lock-Info (Lock-ID, Typ, Position).
  */
 public class DoorLockHandler {
+
+    private static final int PURGE_INTERVAL_TICKS = 600;
+    private int purgeCounter = 0;
+
+    /** Door broken by a player: drop the lock entry (the key is always the lower half). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onDoorBroken(BlockEvent.BreakEvent event) {
+        if (!(event.getLevel() instanceof Level level) || level.isClientSide()) return;
+        BlockState state = event.getState();
+        if (!(state.getBlock() instanceof DoorBlock)) return;
+        removeLockAt(level, event.getPos(), state);
+    }
+
+    /** Door destroyed by an explosion. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onExplosion(ExplosionEvent.Detonate event) {
+        Level level = event.getLevel();
+        if (level.isClientSide()) return;
+        for (BlockPos pos : event.getAffectedBlocks()) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof DoorBlock) removeLockAt(level, pos, state);
+        }
+    }
+
+    private static void removeLockAt(Level level, BlockPos pos, BlockState state) {
+        LockManager mgr = LockManager.getInstance();
+        if (mgr == null) return;
+        BlockPos lower = state.hasProperty(DoorBlock.HALF) && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+        String key = LockManager.posKey(level.dimension().location().toString(), lower.getX(), lower.getY(), lower.getZ());
+        mgr.removeLockForce(key);
+    }
+
+    /**
+     * Safety net for every other way a door can disappear (piston, water, support block removed, commands,
+     * other mods): locks whose door is gone from a loaded chunk are removed.
+     */
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || ++purgeCounter < PURGE_INTERVAL_TICKS) return;
+        purgeCounter = 0;
+        LockManager mgr = LockManager.getInstance();
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (mgr == null || server == null) return;
+        List<String> stale = new ArrayList<>();
+        for (LockData data : mgr.getAllLocks()) {
+            ResourceLocation dimId = ResourceLocation.tryParse(data.getDimension());
+            if (dimId == null) continue;
+            ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, dimId));
+            if (level == null) continue;
+            BlockPos pos = new BlockPos(data.getDoorX(), data.getDoorY(), data.getDoorZ());
+            if (!level.hasChunkAt(pos)) continue; // only judge loaded chunks
+            if (!(level.getBlockState(pos).getBlock() instanceof DoorBlock)) {
+                stale.add(LockManager.posKey(data.getDimension(), pos.getX(), pos.getY(), pos.getZ()));
+            }
+        }
+        for (String key : stale) mgr.removeLockForce(key);
+    }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onDoorInteract(PlayerInteractEvent.RightClickBlock event) {
