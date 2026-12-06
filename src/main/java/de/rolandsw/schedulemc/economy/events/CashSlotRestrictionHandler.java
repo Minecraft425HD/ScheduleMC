@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.WalletManager;
 import de.rolandsw.schedulemc.economy.items.CashItem;
 import de.rolandsw.schedulemc.util.EventHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -109,9 +108,6 @@ public class CashSlotRestrictionHandler {
                 ItemStack newWallet = CashItem.create(savedBalance);
                 player.getInventory().setItem(CASH_SLOT, newWallet);
 
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.restored",
-                    de.rolandsw.schedulemc.util.MoneyText.of(savedBalance, 2)), true);
 
                 // Log für Monitoring
                 LOGGER.info("[WALLET] Restored wallet for player {} with balance {}€",
@@ -137,9 +133,6 @@ public class CashSlotRestrictionHandler {
                     double value = CashItem.getValue(stack);
                     CashItem.addValue(slot8, value);
 
-                    player.displayClientMessage(Component.translatable(
-                        "event.cash_slot.added_to_wallet",
-                        de.rolandsw.schedulemc.util.MoneyText.of(value, 2)), true);
 
                     event.setCanceled(true);
                     event.getItem().discard();
