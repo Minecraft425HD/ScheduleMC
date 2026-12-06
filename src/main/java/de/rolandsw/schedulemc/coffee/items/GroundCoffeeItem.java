@@ -130,11 +130,11 @@ public class GroundCoffeeItem extends Item {
         tooltip.add(Component.literal(""));
 
         double pricePerGram = getPrice(new ItemStack(this, 1));
-        tooltip.add(Component.translatable("tooltip.ground_coffee.sale_price_per", String.format("%.2f", pricePerGram)));
+        tooltip.add(Component.translatable("tooltip.ground_coffee.sale_price_per", de.rolandsw.schedulemc.util.MoneyText.number(pricePerGram, 2)));
 
         if (stack.getCount() > 1) {
             double totalPrice = getPrice(stack);
-            tooltip.add(Component.translatable("tooltip.ground_coffee.total", String.format("%.2f", totalPrice)));
+            tooltip.add(Component.translatable("tooltip.ground_coffee.total", de.rolandsw.schedulemc.util.MoneyText.number(totalPrice, 2)));
         }
     }
 

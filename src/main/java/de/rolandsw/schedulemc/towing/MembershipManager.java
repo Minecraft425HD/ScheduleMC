@@ -75,7 +75,7 @@ public class MembershipManager {
             if (EconomyManager.getBalance(playerId) < fee) {
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable("towing.membership.insufficient_funds",
-                        String.format("%.2f", fee)));
+                        de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
                 }
                 return false;
             }
@@ -84,7 +84,7 @@ public class MembershipManager {
             if (player != null) {
                 player.sendSystemMessage(Component.translatable("towing.membership.activated",
                     Component.translatable(tier.getTranslationKey()),
-                    String.format("%.2f", fee)));
+                    de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
             }
         } else {
             if (player != null) {
@@ -180,11 +180,11 @@ public class MembershipManager {
         if (daysLeft == 3) {
             player.sendSystemMessage(Component.translatable("towing.membership.warning.3days",
                 Component.translatable(data.getTier().getTranslationKey()),
-                String.format("%.2f", fee)));
+                de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
         } else if (daysLeft == 1) {
             player.sendSystemMessage(Component.translatable("towing.membership.warning.1day",
                 Component.translatable(data.getTier().getTranslationKey()),
-                String.format("%.2f", fee)));
+                de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
         }
     }
 

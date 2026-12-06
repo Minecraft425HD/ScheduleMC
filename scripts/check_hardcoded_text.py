@@ -54,10 +54,15 @@ def tokens(src):
 def violations(path):
     src = open(path, encoding='utf-8').read()
     stack, out, last_id = [], [], ''
-    prev = None
+    hist, decls, used = [], [], set()  # variable-routed texts: String x = "prose"; ... sink(x)
     for kind, val, pos in tokens(src):
+        if not (kind == 'op' and val.isspace()):
+            hist = (hist + [(kind, val)])[-4:]
         if kind == 'id':
             last_id = val
+            if stack and '.' not in val and any((c in SINKS or c.split('.')[-1] in SINKS) for c in stack) \
+                    and not any((c in SAFE or c.split('.')[-1] in SAFE) for c in stack):
+                used.add(val)
         elif kind == 'op':
             if val == '(':
                 stack.append(last_id); last_id = ''
@@ -72,6 +77,8 @@ def violations(path):
             text = re.sub(r'\\u[0-9a-fA-F]{4}|\\.', ' ', text)
             if not MIN.search(text) or val.strip() in ALLOW: continue
             if re.fullmatch(r'[a-z0-9_.:/\-\[\]]+', val) or re.fullmatch(r'[A-Z0-9_]+', val): continue
+            if len(hist) >= 4 and hist[0] == ('id', 'String') and hist[1][0] == 'id' and hist[2] == ('op', '='):
+                decls.append((hist[1][1], src.count('\n', 0, pos) + 1, val[:70]))
             chain = list(reversed(stack))
             verdict = None
             for callee in chain:
@@ -83,6 +90,9 @@ def violations(path):
             if verdict == 'bad':
                 line = src.count('\n', 0, pos) + 1
                 out.append((line, val[:70]))
+    for name, line, text in decls:
+        if name in used:
+            out.append((line, 'via variable ' + name + ': ' + text))
     return out
 
 GER = re.compile(r'[äöüÄÖÜß]|\b(nicht|wurde|werden|für|fuer|beim|wird|kein|keine|bereits|erfolgreich|gefunden|geladen|gespeichert|du|dein|deine|dir|und|oder|der|die|das|ein|eine|mit|von|auf|ist|sind|zu|zum|zur|im|vom|nach|noch|mehr|alle|alles|spieler|geld|strafe|fehler|erstellt|neu|neue|bitte|musst|hast|bist|gesetzt|entfernt|gelöscht|geloescht|ueber|koennen|gehört|hinzugefügt|verfügbar|ungültig|besitzer|schloss|schlüssel|schluessel|gehe|liefere|zahle|kaufe|verkaufe|sie|ihre|ihren|ich|wir|ihr)\b', re.I)

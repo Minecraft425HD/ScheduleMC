@@ -649,7 +649,7 @@ public class BlockProtectionHandler {
         }
 
         player.displayClientMessage(
-            Component.translatable("event.protection.no_permission", action)
+            Component.translatable("event.protection.no_permission")
                 .withStyle(ChatFormatting.RED)
                 .append(Component.literal("\n"))
                 .append(ownerInfo.withStyle(ChatFormatting.DARK_GRAY)),

@@ -96,7 +96,5 @@ Erledigt (im Spiel zu prüfen):
 Weiterhin offen:
 
 - [ ] **Datengetriebene Texte in beiden Sprachen prüfen** (alle deutschen Texte aus dem Code sind entfernt, Guard-Baseline 0): NPC-Dialoge, Missionen/Quests/Gang-Missionen, Welt- und Produktionsereignisse, Bestechung, Gerüchte, Risiko, Honig-Tooltip, `/utility`-Ausgaben, Szenario-/Missions-Editor (Bausteine, Parameter, Kategorien, Vorlagen). Server-zusammengesetzte Texte werden serverseitig in der Sprache des Spielers übersetzt (`Tx.p`, `ServerLang`, `PlayerLanguage`; der Client meldet seine Sprache per `ClientLanguagePacket`). Im Spiel testen: Sprache umstellen, Dialog/Mission/Ereignis auslösen, Sprache wechseln, erneut prüfen; auf einem dedizierten Server mit zwei Spielern in verschiedenen Sprachen. Nicht übersetzte (vom Admin getippte) Texte erscheinen unverändert
-- [ ] Texte, die über Variablen statt direkt in `Component.literal(...)` o. ä. laufen, findet der neue Guard nicht (er prüft nur Literale innerhalb von Chat-/UI-Aufrufen)
-- [ ] Rund 90 Lang-Einträge haben mehr Argumente als Platzhalter (Argument wird ignoriert, harmlos)
-- [ ] Beträge in Chat-Nachrichten zeigen immer einen Punkt als Dezimaltrenner (`12.50€`), auch auf Deutsch
+- [ ] Dezimaltrenner in Beträgen prüfen: Deutsch `12,50€`, Englisch `$12.50` (Chat, Tooltips, Screens; neuer Schlüssel `currency.number`, `MoneyText.number`)
 - [ ] `MoneyFormat` (Client) liefert Beträge in Screens: Sprachwechsel greift bei gecachten Strings erst nach erneutem Öffnen des Screens

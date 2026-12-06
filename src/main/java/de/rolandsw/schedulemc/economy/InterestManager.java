@@ -201,15 +201,13 @@ public class InterestManager extends AbstractPersistenceManager<Map<UUID, Long>>
 
         EconomyManager.deposit(playerUUID, interest, TransactionType.INTEREST,
             Component.translatable("manager.interest.weekly_interest",
-                String.format("%.1f", INTEREST_RATE * 100)).getString());
+                de.rolandsw.schedulemc.util.MoneyText.number(INTEREST_RATE * 100, 1)).getString());
 
         // Benachrichtige Spieler wenn online
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.interest.paid",
-                String.format("%.2f", interest),
-                String.format("%.2f", EconomyManager.getBalance(playerUUID))
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.number(interest, 2)));
         }
     }
 

@@ -765,7 +765,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             return Component.translatable("health.plot_manager.healthy",
                 plots.size(),
                 BackupManager.getBackupCount(dataFile()),
-                String.format("%.1f", cacheStats.hitRate)).getString();
+                de.rolandsw.schedulemc.util.MoneyText.number(cacheStats.hitRate, 1)).getString();
         } else {
             return Component.translatable("health.plot_manager.unhealthy",
                 lastError != null ? lastError : "Unknown",

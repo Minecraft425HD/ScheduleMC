@@ -112,7 +112,7 @@ public class PlotPurchasePacket {
                                     .findFirst()
                                     .ifPresent(oldOwner -> oldOwner.sendSystemMessage(
                                         Component.translatable("message.plot.speculation_tax_charged",
-                                            plot.getPlotName(), String.format("%.2f", finalSpecTax))));
+                                            plot.getPlotName(), de.rolandsw.schedulemc.util.MoneyText.number(finalSpecTax, 2))));
                             }
                         } else {
                             // Staatseigenes Grundstück → Nettokaufpreis an Staatskasse
@@ -130,9 +130,9 @@ public class PlotPurchasePacket {
 
                         // Käufer-Bestätigung mit Aufschlüsselung (Preis + MwSt. + Gesamt)
                         player.sendSystemMessage(Component.translatable("message.plot.purchased_with_tax",
-                            String.format("%.2f", salePrice),
-                            String.format("%.2f", taxResult.vatAmount),
-                            String.format("%.2f", taxResult.totalPaid)));
+                            de.rolandsw.schedulemc.util.MoneyText.number(salePrice, 2),
+                            de.rolandsw.schedulemc.util.MoneyText.number(taxResult.vatAmount, 2),
+                            de.rolandsw.schedulemc.util.MoneyText.number(taxResult.totalPaid, 2)));
                         break;
 
                     case RENT:

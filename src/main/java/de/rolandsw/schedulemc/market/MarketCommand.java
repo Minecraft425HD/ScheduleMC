@@ -94,7 +94,7 @@ public class MarketCommand {
         for (MarketData data : rising) {
             source.sendSuccess(() -> Component.translatable("command.market.trending_up",
                 data.getItemName(),
-                String.format("%.1f", data.getPriceChangePercent()),
+                de.rolandsw.schedulemc.util.MoneyText.number(data.getPriceChangePercent(), 1),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2)
             ), false);
         }
@@ -105,7 +105,7 @@ public class MarketCommand {
         for (MarketData data : falling) {
             source.sendSuccess(() -> Component.translatable("command.market.trending_down",
                 data.getItemName(),
-                String.format("%.1f", data.getPriceChangePercent()),
+                de.rolandsw.schedulemc.util.MoneyText.number(data.getPriceChangePercent(), 1),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2)
             ), false);
         }
@@ -135,8 +135,8 @@ public class MarketCommand {
         source.sendSuccess(() -> Component.translatable("command.market.rising_prices", stats.risingCount()), false);
         source.sendSuccess(() -> Component.translatable("command.market.falling_prices", stats.fallingCount()), false);
         source.sendSuccess(() -> Component.translatable("command.market.stable_prices", stats.stableCount()), false);
-        source.sendSuccess(() -> Component.translatable("command.market.average_price", String.format("%.2f", stats.averagePrice())), false);
-        source.sendSuccess(() -> Component.translatable("command.market.average_multiplier", String.format("%.2f", stats.averageMultiplier())), false);
+        source.sendSuccess(() -> Component.translatable("command.market.average_price", de.rolandsw.schedulemc.util.MoneyText.number(stats.averagePrice(), 2)), false);
+        source.sendSuccess(() -> Component.translatable("command.market.average_multiplier", de.rolandsw.schedulemc.util.MoneyText.number(stats.averageMultiplier(), 2)), false);
         source.sendSuccess(() -> Component.translatable("command.market.total_updates", stats.totalUpdates()), false);
 
         return 1;
@@ -168,7 +168,7 @@ public class MarketCommand {
                 rank,
                 data.getItemName(),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2),
-                String.format("%.2f", data.getPriceMultiplier())
+                de.rolandsw.schedulemc.util.MoneyText.number(data.getPriceMultiplier(), 2)
             ), false);
         }
 

@@ -67,11 +67,11 @@ public class AdminCommand {
         pl.awardXP(target.getUUID(), de.rolandsw.schedulemc.level.XPSource.ADMIN_GRANT, xp, 1.0);
 
         int newLevel = pl.getPlayerLevel(target.getUUID());
-        String msg = "\u00A7a[Admin] " + target.getGameProfile().getName() + " +" + xp + " XP";
+        net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx.c("\u00A7a[Admin] %s +%s XP", target.getGameProfile().getName(), xp);
         if (newLevel > oldLevel) {
-            msg += " \u00A76Level-Up! " + oldLevel + " \u2192 " + newLevel;
+            msg.append(de.rolandsw.schedulemc.util.Tx.c(" \u00A76Level-Up! %s \u2192 %s", oldLevel, newLevel));
         }
-        source.sendSystemMessage(Component.literal(msg));
+        source.sendSystemMessage(msg);
 
         return 1;
     }

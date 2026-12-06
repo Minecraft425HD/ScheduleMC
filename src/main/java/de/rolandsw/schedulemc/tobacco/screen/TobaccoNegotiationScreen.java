@@ -511,7 +511,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
                 graphics.drawString(font, Component.translatable("gui.negotiation.selected_item",
                     weight, typeDisplay, qualityDisplay).getString(), x, y, COLOR_TEXT, false);
                 graphics.drawString(font, Component.translatable("gui.negotiation.fair_price",
-                    String.format("%.2f", fairPrice)).getString(), x, y + 11, COLOR_TEXT_SECONDARY, false);
+                    de.rolandsw.schedulemc.util.MoneyText.number(fairPrice, 2)).getString(), x, y + 11, COLOR_TEXT_SECONDARY, false);
             }
         } else {
             graphics.drawString(font, Component.translatable("gui.negotiation.select_item").getString(),

@@ -85,7 +85,7 @@ public class BountyCommand {
                         "command.bounty.list_entry",
                         rank,
                         targetName,
-                        String.format("%.2f", bounty.getAmount()),
+                        de.rolandsw.schedulemc.util.MoneyText.number(bounty.getAmount(), 2),
                         bounty.getReason()
                     ));
                     rank++;
@@ -128,7 +128,7 @@ public class BountyCommand {
                         player.sendSystemMessage(Component.translatable(
                             "command.bounty.place_success",
                             target.getName().getString(),
-                            String.format("%.2f", amount)
+                            de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                         ));
                     } else {
                         CommandExecutor.sendFailure(ctx.getSource(),
@@ -211,7 +211,7 @@ public class BountyCommand {
                     player.sendSystemMessage(Component.translatable(
                         "command.bounty.history_entry",
                         bounty.getFormattedDate(),
-                        String.format("%.2f", bounty.getAmount()),
+                        de.rolandsw.schedulemc.util.MoneyText.number(bounty.getAmount(), 2),
                         bounty.getReason(),
                         status
                     ));

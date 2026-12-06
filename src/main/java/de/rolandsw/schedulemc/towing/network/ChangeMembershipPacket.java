@@ -50,7 +50,7 @@ public class ChangeMembershipPacket {
                 sender.displayClientMessage(
                     Component.translatable("towing.membership.changed",
                         Component.translatable(newTier.getTranslationKey()),
-                        String.format("%.0f", newTier.getMonthlyFee())),
+                        de.rolandsw.schedulemc.util.MoneyText.number(newTier.getMonthlyFee(), 0)),
                     false
                 );
                 ScheduleMC.LOGGER.info("Player {} changed membership to {}", sender.getName().getString(), newTier.name());

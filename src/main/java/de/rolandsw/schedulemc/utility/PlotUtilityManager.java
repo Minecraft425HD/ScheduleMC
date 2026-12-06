@@ -270,8 +270,8 @@ public class PlotUtilityManager {
                 if (operator.hasPermissions(2)) {
                     operator.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                             "message.utility.suspicious", data.getPlotId(), owner,
-                            String.format("%.0f", data.get7DayAverageElectricity()),
-                            String.format("%.0f", data.get7DayAverageWater())));
+                            de.rolandsw.schedulemc.util.MoneyText.number(data.get7DayAverageElectricity(), 0),
+                            de.rolandsw.schedulemc.util.MoneyText.number(data.get7DayAverageWater(), 0)));
                 }
             }
         }

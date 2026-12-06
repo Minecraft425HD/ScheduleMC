@@ -90,7 +90,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
             double balance = EconomyManager.getBalance(player.getUUID());
             if (balance < cost) {
                 player.sendSystemMessage(
-                    Component.translatable("workshop.container.not_enough_money", String.format("%.0f", cost))
+                    Component.translatable("workshop.container.not_enough_money", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0))
                         .withStyle(ChatFormatting.RED)
                 );
                 return;
@@ -192,7 +192,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
             double balance = EconomyManager.getBalance(player.getUUID());
             if (balance < cost) {
                 player.sendSystemMessage(
-                    Component.translatable("workshop.container.not_enough_money", String.format("%.0f", cost))
+                    Component.translatable("workshop.container.not_enough_money", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0))
                         .withStyle(ChatFormatting.RED)
                 );
                 return;

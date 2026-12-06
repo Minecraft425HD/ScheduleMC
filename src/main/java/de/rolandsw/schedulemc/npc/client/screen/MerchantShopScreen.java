@@ -389,7 +389,7 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
 
         // Level-Badge (rechts neben dem Namen, vor der Preis-Spalte)
         if (row.requiredLevel > 0) {
-            String badge = "Lvl " + row.requiredLevel;
+            String badge = de.rolandsw.schedulemc.util.Tx.s("Lvl %s", row.requiredLevel);
             int badgeColor = row.locked ? 0xFFFF5555 : 0xFF55FF55;
             g.drawString(font, badge, x + COL_PRICE - font.width(badge) - 2, rowY + 7, badgeColor, false);
         }

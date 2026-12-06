@@ -372,6 +372,6 @@ public class PackagedDrugItem extends Item {
         }
 
         tooltip.add(Component.literal(""));
-        tooltip.add(Component.translatable("tooltip.packaged.sale_price", String.format("%.2f", price)));
+        tooltip.add(Component.translatable("tooltip.packaged.sale_price", de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
     }
 }

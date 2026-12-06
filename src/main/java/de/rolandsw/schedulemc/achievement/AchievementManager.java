@@ -67,7 +67,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         register(new Achievement(
             "FIRST_EURO",
             Component.translatable("achievement.first_euro.name").getString(),
-            Component.translatable("achievement.first_euro.desc", requirementText("FIRST_EURO")).getString(),
+            Component.translatable("achievement.first_euro.desc").getString(),
             AchievementCategory.ECONOMY,
             AchievementTier.BRONZE,
             requirement("FIRST_EURO"),
@@ -138,7 +138,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         register(new Achievement(
             "FIRST_TRADE",
             Component.translatable("achievement.first_trade.name").getString(),
-            Component.translatable("achievement.first_trade.desc", requirementText("FIRST_TRADE")).getString(),
+            Component.translatable("achievement.first_trade.desc").getString(),
             AchievementCategory.ECONOMY,
             AchievementTier.BRONZE,
             requirement("FIRST_TRADE"),
@@ -148,7 +148,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         register(new Achievement(
             "FIRST_PROFIT",
             Component.translatable("achievement.first_profit.name").getString(),
-            Component.translatable("achievement.first_profit.desc", requirementText("FIRST_PROFIT")).getString(),
+            Component.translatable("achievement.first_profit.desc").getString(),
             AchievementCategory.ECONOMY,
             AchievementTier.BRONZE,
             requirement("FIRST_PROFIT"),
@@ -158,7 +158,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         register(new Achievement(
             "FIRST_LOSS",
             Component.translatable("achievement.first_loss.name").getString(),
-            Component.translatable("achievement.first_loss.desc", requirementText("FIRST_LOSS")).getString(),
+            Component.translatable("achievement.first_loss.desc").getString(),
             AchievementCategory.ECONOMY,
             AchievementTier.BRONZE,
             requirement("FIRST_LOSS"),
@@ -269,7 +269,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         register(new Achievement(
             "FIRST_CRIME",
             Component.translatable("achievement.first_crime.name").getString(),
-            Component.translatable("achievement.first_crime.desc", requirementText("FIRST_CRIME")).getString(),
+            Component.translatable("achievement.first_crime.desc").getString(),
             AchievementCategory.CRIME,
             AchievementTier.BRONZE,
             requirement("FIRST_CRIME"),
@@ -381,7 +381,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         register(new Achievement(
             "FIRST_PLOT",
             Component.translatable("achievement.first_plot.name").getString(),
-            Component.translatable("achievement.first_plot.desc", requirementText("FIRST_PLOT")).getString(),
+            Component.translatable("achievement.first_plot.desc").getString(),
             AchievementCategory.SOCIAL,
             AchievementTier.BRONZE,
             requirement("FIRST_PLOT"),

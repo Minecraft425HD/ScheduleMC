@@ -97,7 +97,7 @@ public class MessageWorkshopUpgrade implements Message<MessageWorkshopUpgrade> {
 
             if (success) {
                 player.displayClientMessage(
-                    Component.translatable("message.workshop.upgrade_success", de.rolandsw.schedulemc.util.MoneyText.of(upgradeCost, 2))
+                    Component.translatable("message.workshop.upgrade_success")
                         .withStyle(ChatFormatting.GREEN),
                     false
                 );

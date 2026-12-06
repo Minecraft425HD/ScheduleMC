@@ -57,7 +57,7 @@ public class MembershipSelectionScreen extends Screen {
         for (int i = 0; i < tiers.length; i++) {
             cachedTierNames[i] = Component.translatable(tiers[i].getTranslationKey()).getString();
             cachedCoverageTexts[i] = Component.translatable("gui.app.towing.coverage", tiers[i].getCoveragePercent()).getString();
-            cachedFeeTexts[i] = Component.translatable("gui.app.towing.monthly_fee", String.format("%.0f", tiers[i].getMonthlyFee())).getString();
+            cachedFeeTexts[i] = Component.translatable("gui.app.towing.monthly_fee", de.rolandsw.schedulemc.util.MoneyText.number(tiers[i].getMonthlyFee(), 0)).getString();
         }
 
         // Zurück-Button

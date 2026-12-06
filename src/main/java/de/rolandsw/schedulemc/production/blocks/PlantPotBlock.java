@@ -120,11 +120,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 level.sendBlockUpdated(pos, state, state, 3);
 
                 player.displayClientMessage(Component.translatable(
-                    "block.plant_pot.soil_added",
-                    de.rolandsw.schedulemc.production.core.PotType.SOIL_PER_PLANT,
-                    (int) potData.getSoilLevel(),
-                    potData.getMaxSoil()
-                ), true);
+                    "block.plant_pot.soil_added"), true);
 
                 player.playSound(net.minecraft.sounds.SoundEvents.GRAVEL_PLACE, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;
@@ -219,10 +215,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             level.sendBlockUpdated(pos, state, state, 3); // Client-Update!
 
             player.displayClientMessage(Component.translatable(
-                "block.plant_pot.watered",
-                potData.getWaterLevel(),
-                maxWater
-            ), true);
+                "block.plant_pot.watered"), true);
 
             player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_EMPTY, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;

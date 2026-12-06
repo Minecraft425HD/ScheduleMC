@@ -101,7 +101,7 @@ public class CuredBudItem extends Item {
         tooltip.add(Component.translatable("tooltip.cannabis.weight_label").append(Component.translatable("tooltip.cannabis.weight_value", (weight * stack.getCount()), stack.getCount())));
         tooltip.add(Component.translatable("tooltip.cured_bud.curing_time").append(Component.translatable("tooltip.cured_bud.curing_days_value", curingDays)));
         tooltip.add(Component.empty());
-        tooltip.add(Component.translatable("tooltip.cannabis.value_label").append(Component.translatable("tooltip.cannabis.value", String.format("%.2f", price))));
+        tooltip.add(Component.translatable("tooltip.cannabis.value_label").append(Component.translatable("tooltip.cannabis.value", de.rolandsw.schedulemc.util.MoneyText.number(price, 2))));
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.cured_bud.premium_product"));
 

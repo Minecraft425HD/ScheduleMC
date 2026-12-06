@@ -118,11 +118,11 @@ public class RoastedCoffeeBeanItem extends Item {
         } catch (Exception e) {
             pricePerGram = type.calculatePrice(quality, 1) * roastLevel.getPriceMultiplier();
         }
-        tooltip.add(Component.translatable("tooltip.roasted_coffee.sale_price_per", String.format("%.2f", pricePerGram)));
+        tooltip.add(Component.translatable("tooltip.roasted_coffee.sale_price_per", de.rolandsw.schedulemc.util.MoneyText.number(pricePerGram, 2)));
 
         if (stack.getCount() > 1) {
             double totalPrice = getPrice(stack);
-            tooltip.add(Component.translatable("tooltip.roasted_coffee.total", String.format("%.2f", totalPrice)));
+            tooltip.add(Component.translatable("tooltip.roasted_coffee.total", de.rolandsw.schedulemc.util.MoneyText.number(totalPrice, 2)));
         }
     }
 

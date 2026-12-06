@@ -86,7 +86,7 @@ public class PoliceRaidPenalty {
         player.sendSystemMessage(Component.translatable(
             "message.police.raid_found",
             scanResult.illegalPlantCount,
-            String.format("%.0f", scanResult.totalCashFound),
+            de.rolandsw.schedulemc.util.MoneyText.number(scanResult.totalCashFound, 0),
             scanResult.illegalItemCount
         ));
 
@@ -95,7 +95,7 @@ public class PoliceRaidPenalty {
             // Genug Geld - ziehe von Konto ab
             EconomyManager.withdraw(player.getUUID(), fine);
             player.sendSystemMessage(Component.translatable(
-                "message.police.fine_deducted", String.format("%.2f", fine)
+                "message.police.fine_deducted", de.rolandsw.schedulemc.util.MoneyText.number(fine, 2)
             ));
 
             if (LOGGER.isDebugEnabled()) {
@@ -110,7 +110,7 @@ public class PoliceRaidPenalty {
             }
 
             player.sendSystemMessage(Component.translatable("message.police.insufficient_funds"));
-            player.sendSystemMessage(Component.translatable("message.police.balance_confiscated", String.format("%.2f", availableBalance)));
+            player.sendSystemMessage(Component.translatable("message.police.balance_confiscated", de.rolandsw.schedulemc.util.MoneyText.number(availableBalance, 2)));
             player.sendSystemMessage(Component.translatable("message.police.sentence_doubled"));
 
             // Verdopple Gefängnis-Zeit wird in PoliceAIHandler.arrestPlayer() gemacht

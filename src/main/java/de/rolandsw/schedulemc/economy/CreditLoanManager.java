@@ -152,8 +152,8 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable(
                         "message.credit.payment_failed",
-                        String.format("%.2f", payment),
-                        String.format("%.2f", EconomyManager.getBalance(playerUUID))
+                        de.rolandsw.schedulemc.util.MoneyText.number(payment, 2),
+                        de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(playerUUID), 2)
                     ));
                 }
             }

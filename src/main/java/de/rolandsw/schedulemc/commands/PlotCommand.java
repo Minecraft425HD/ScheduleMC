@@ -216,7 +216,7 @@ public class PlotCommand {
      * Erstellt einen Plot mit spezifischem Typ
      */
     private static int createPlotWithType(CommandContext<CommandSourceStack> ctx, PlotType type) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.plot.create.error", type.name()).getString(),
+        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.plot.create.error").getString(),
             player -> {
                 // RATE LIMITING: DoS Protection für Plot-Erstellung
                 if (!plotCreateLimiter.allowOperation(player.getUUID())) {
@@ -253,7 +253,7 @@ public class PlotCommand {
                         }
                     } catch (IllegalArgumentException e) {
                         CommandExecutor.sendFailure(ctx.getSource(),
-                            Component.translatable("command.plot.create.price_required", type.getDisplayName(), type.name().toLowerCase()).getString()
+                            Component.translatable("command.plot.create.price_required").getString()
                         );
                         return;
                     }
@@ -275,7 +275,7 @@ public class PlotCommand {
 
                 // Erfolgs-Nachricht basierend auf Typ
                 Component priceInfo = type.canBePurchased() ?
-                    Component.translatable("command.plot.create.price_label", String.format("%.2f", price)) :
+                    Component.translatable("command.plot.create.price_label", de.rolandsw.schedulemc.util.MoneyText.number(price, 2)) :
                     Component.translatable("command.plot.create.government_owned");
 
                 String plotDisplayName = plot.getPlotName().isEmpty() ? plot.getPlotId() : plot.getPlotName();
@@ -332,7 +332,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlot(plotId);
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_found", plotId).getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_found").getString());
                     return;
                 }
 
@@ -350,7 +350,7 @@ public class PlotCommand {
 
         if (EconomyManager.getBalance(player.getUUID()) < price) {
             ctx.getSource().sendFailure(Component.translatable("command.plot.buy.not_enough_money",
-                String.format("%.2f", price), String.format("%.2f", EconomyManager.getBalance(player.getUUID()))
+                de.rolandsw.schedulemc.util.MoneyText.number(price, 2), de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
             ));
             return 0;
         }
@@ -370,7 +370,7 @@ public class PlotCommand {
         final String finalPlotName = plotName;
         final double finalPrice = price;
         ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.buy.success",
-            finalPlotName, String.format("%.2f", finalPrice), String.format("%.2f", EconomyManager.getBalance(player.getUUID()))
+            finalPlotName, de.rolandsw.schedulemc.util.MoneyText.number(finalPrice, 2), de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
         ), false);
 
         return 1;
@@ -389,7 +389,7 @@ public class PlotCommand {
         for (PlotRegion plot : plots) {
             Component status = plot.hasOwner() ? Component.translatable("command.plot.list.occupied") : Component.translatable("command.plot.list.free");
             Component price = plot.hasOwner() && plot.isForSale() ?
-                Component.translatable("command.plot.list.for_sale", String.format("%.2f", plot.getSalePrice())) : Component.literal("");
+                Component.translatable("command.plot.list.for_sale") : Component.literal("");
 
             String plotName = plot.getPlotName();
             if (plotName == null || plotName.isEmpty()) {
@@ -421,8 +421,8 @@ public class PlotCommand {
                     Component.translatable("command.plot.info.for_sale");
 
                 Component priceInfo = plot.hasOwner() ?
-                    (plot.isForSale() ? Component.translatable("command.plot.info.sale_price", String.format("%.2f", plot.getSalePrice())) : Component.literal("")) :
-                    Component.translatable("command.plot.info.price", String.format("%.2f", plot.getPrice()));
+                    (plot.isForSale() ? Component.translatable("command.plot.info.sale_price", de.rolandsw.schedulemc.util.MoneyText.number(plot.getSalePrice(), 2)) : Component.literal("")) :
+                    Component.translatable("command.plot.info.price", de.rolandsw.schedulemc.util.MoneyText.number(plot.getPrice(), 2));
 
                 Component ratingInfo = plot.getRatingCount() > 0 ?
                     Component.translatable("command.plot.info.rating", plot.getRatingStars(), plot.getRatingCount()) : Component.literal("");
@@ -600,7 +600,7 @@ public class PlotCommand {
                 PlotManager.markDirty();
 
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.sell.success",
-                    String.format("%.2f", price)
+                    de.rolandsw.schedulemc.util.MoneyText.number(price, 2)
                 ), false);
             });
     }
@@ -682,7 +682,7 @@ public class PlotCommand {
                 PlotManager.markDirty();
 
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.abandon.success",
-                    String.format("%.2f", refund), String.format("%.2f", EconomyManager.getBalance(player.getUUID()))
+                    de.rolandsw.schedulemc.util.MoneyText.number(refund, 2), de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
                 ), false);
             });
     }
@@ -708,7 +708,7 @@ public class PlotCommand {
                 PlotManager.markDirty();
 
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rent.success",
-                    String.format("%.2f", pricePerDay)
+                    de.rolandsw.schedulemc.util.MoneyText.number(pricePerDay, 2)
                 ), false);
             });
     }
@@ -760,7 +760,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlot(plotId);
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_found", plotId).getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_found").getString());
                     return;
                 }
 
@@ -778,7 +778,7 @@ public class PlotCommand {
 
         if (EconomyManager.getBalance(player.getUUID()) < totalCost) {
             ctx.getSource().sendFailure(Component.translatable("command.plot.rentplot.not_enough_money",
-                String.format("%.2f", totalCost)
+                de.rolandsw.schedulemc.util.MoneyText.number(totalCost, 2)
             ));
             return 0;
         }
@@ -797,7 +797,7 @@ public class PlotCommand {
         final int finalDays = days;
         final double finalTotalCost = totalCost;
         ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rentplot.success",
-            finalDays, String.format("%.2f", finalTotalCost)
+            finalDays, de.rolandsw.schedulemc.util.MoneyText.number(finalTotalCost, 2)
         ), false);
 
         return 1;
@@ -822,9 +822,7 @@ public class PlotCommand {
                 double totalCost = plot.getRentPricePerDay() * days;
 
                 if (EconomyManager.getBalance(player.getUUID()) < totalCost) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.rentextend.not_enough_money",
-                        String.format("%.2f", totalCost)
-                    ));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.rentextend.not_enough_money"));
                     return;
                 }
 
@@ -838,7 +836,7 @@ public class PlotCommand {
                 plot.setRentEndTime(plot.getRentEndTime() + additionalTime);
                 PlotManager.markDirty();
 
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rentextend.success", days), false);
+                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rentextend.success"), false);
             });
     }
 
@@ -1027,12 +1025,12 @@ public class PlotCommand {
                 de.rolandsw.schedulemc.region.PlotArea apartment = findApartment(plot, apartmentId);
 
                 if (apartment == null) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found", apartmentId));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found"));
                     return;
                 }
 
                 if (apartment.isRented()) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.delete.is_rented", apartmentId));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.delete.is_rented"));
                     return;
                 }
 
@@ -1102,11 +1100,11 @@ public class PlotCommand {
                 de.rolandsw.schedulemc.region.PlotArea apartment = findApartment(plot, apartmentId);
 
                 if (apartment == null) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found", apartmentId));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found"));
                     return;
                 }
 
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.info.header", apartment.getName()), false);
+                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.info.header"), false);
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.info.id", apartment.getId()), false);
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.info.rent", apartment.getMonthlyRent()), false);
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.info.size", apartment.getVolume()), false);
@@ -1148,7 +1146,7 @@ public class PlotCommand {
                 de.rolandsw.schedulemc.region.PlotArea apartment = findApartment(plot, apartmentId);
 
                 if (apartment == null) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found", apartmentId));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found"));
                     return;
                 }
 
@@ -1176,7 +1174,7 @@ public class PlotCommand {
 
                 if (!EconomyManager.withdraw(player.getUUID(), totalCost)) {
                     ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.rent.not_enough_money",
-                        String.format("%.2f", totalCost), String.format("%.2f", rentCost), String.format("%.2f", deposit)
+                        de.rolandsw.schedulemc.util.MoneyText.number(totalCost, 2), de.rolandsw.schedulemc.util.MoneyText.number(rentCost, 2), de.rolandsw.schedulemc.util.MoneyText.number(deposit, 2)
                     ));
                     return;
                 }
@@ -1197,7 +1195,7 @@ public class PlotCommand {
                 final double finalTotalCost = totalCost;
                 final double finalDeposit = deposit;
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.rent.success",
-                    apartmentName, finalDays, String.format("%.2f", finalTotalCost), String.format("%.2f", finalDeposit)
+                    apartmentName, finalDays, de.rolandsw.schedulemc.util.MoneyText.number(finalTotalCost, 2), de.rolandsw.schedulemc.util.MoneyText.number(finalDeposit, 2)
                 ), false);
             });
     }
@@ -1237,7 +1235,7 @@ public class PlotCommand {
 
                 final double finalDeposit = deposit;
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.leave.success",
-                    apartmentName, String.format("%.2f", finalDeposit)
+                    apartmentName, de.rolandsw.schedulemc.util.MoneyText.number(finalDeposit, 2)
                 ), false);
             });
     }
@@ -1263,7 +1261,7 @@ public class PlotCommand {
                 de.rolandsw.schedulemc.region.PlotArea apartment = findApartment(plot, apartmentId);
 
                 if (apartment == null) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found", apartmentId));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found"));
                     return;
                 }
 
@@ -1298,7 +1296,7 @@ public class PlotCommand {
                 de.rolandsw.schedulemc.region.PlotArea apartment = findApartment(plot, apartmentId);
 
                 if (apartment == null) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found", apartmentId));
+                    ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.not_found"));
                     return;
                 }
 
@@ -1357,9 +1355,7 @@ public class PlotCommand {
                     plot.setType(type);
                     PlotManager.markDirty();
 
-                    ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.settype.success",
-                        type.getDisplayName()
-                    ), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.settype.success"), false);
                 } catch (IllegalArgumentException e) {
                     ctx.getSource().sendFailure(Component.translatable("command.plot.settype.invalid"));
                 }
@@ -1441,9 +1437,7 @@ public class PlotCommand {
                 plot.setWarehouseLocation(warehousePos);
                 PlotManager.markDirty();
 
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.set.success",
-                    plot.getPlotId(), warehousePos.getX(), warehousePos.getY(), warehousePos.getZ()
-                ), false);
+                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.set.success"), false);
             });
     }
 
@@ -1459,9 +1453,7 @@ public class PlotCommand {
                 plot.setWarehouseLocation(null);
                 PlotManager.markDirty();
 
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.clear.success",
-                    plot.getPlotId()
-                ), false);
+                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.clear.success"), false);
             });
     }
 
@@ -1476,9 +1468,7 @@ public class PlotCommand {
 
                 BlockPos warehousePos = plot.getWarehouseLocation();
                 if (warehousePos == null) {
-                    ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.info.no_warehouse",
-                        plot.getPlotId()
-                    ), false);
+                    ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.info.no_warehouse"), false);
                 } else {
                     ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.warehouse.info.success",
                         plot.getPlotId(), warehousePos.getX(), warehousePos.getY(), warehousePos.getZ()

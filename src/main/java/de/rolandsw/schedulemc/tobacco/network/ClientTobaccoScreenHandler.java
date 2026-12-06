@@ -54,7 +54,7 @@ public class ClientTobaccoScreenHandler {
                 if (packet.getCounterOffer() > 0) {
                     mc.player.sendSystemMessage(Component.translatable(
                         "message.tobacco.counteroffer",
-                        String.format("%.2f", packet.getCounterOffer())
+                        de.rolandsw.schedulemc.util.MoneyText.number(packet.getCounterOffer(), 2)
                     ));
                 }
             }

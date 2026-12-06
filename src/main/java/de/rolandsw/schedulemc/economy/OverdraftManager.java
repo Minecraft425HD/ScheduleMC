@@ -253,7 +253,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
             player.sendSystemMessage(Component.translatable("overdraft.warning.countdown",
                 de.rolandsw.schedulemc.util.MoneyText.of(debt, 2),
                 String.valueOf(daysLeft),
-                String.format("%.1f", prisonMinutes)
+                de.rolandsw.schedulemc.util.MoneyText.number(prisonMinutes, 1)
             ));
         }
 
@@ -445,7 +445,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
 
         if (debt == 0) {
             return Component.translatable("overdraft.info.healthy",
-                String.format("%.0f", interestRate * 100)
+                de.rolandsw.schedulemc.util.MoneyText.number(interestRate * 100, 0)
             );
         }
 
@@ -454,12 +454,12 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
         double prisonMinutes = getPotentialPrisonMinutes(debt);
 
         return Component.translatable("overdraft.info.overdrawn",
-            String.format("%.2f", balance),
-            String.format("%.2f", debt),
+            de.rolandsw.schedulemc.util.MoneyText.number(balance, 2),
+            de.rolandsw.schedulemc.util.MoneyText.number(debt, 2),
             String.valueOf(daysPassed),
             String.valueOf(daysUntilPrison),
-            String.format("%.1f", prisonMinutes),
-            String.format("%.0f", interestRate * 100)
+            de.rolandsw.schedulemc.util.MoneyText.number(prisonMinutes, 1),
+            de.rolandsw.schedulemc.util.MoneyText.number(interestRate * 100, 0)
         );
     }
 

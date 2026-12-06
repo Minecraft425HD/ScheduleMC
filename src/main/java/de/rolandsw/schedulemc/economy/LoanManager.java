@@ -84,11 +84,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.loan.approved",
-                type.name(),
-                de.rolandsw.schedulemc.util.MoneyText.of(type.getAmount(), 2),
-                String.valueOf((int)(type.getInterestRate() * 100)),
-                String.valueOf(type.getDurationDays()),
-                de.rolandsw.schedulemc.util.MoneyText.of(loan.getDailyPayment(), 2)));
+                type.name()));
         }
 
         save();
@@ -132,9 +128,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
 
                     ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                     if (player != null) {
-                        player.sendSystemMessage(Component.translatable("manager.loan.repaid_complete",
-                            loan.getType().name()
-                        ));
+                        player.sendSystemMessage(Component.translatable("manager.loan.repaid_complete"));
                     }
                 }
             } else {
@@ -142,8 +136,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable("manager.loan.payment_failed",
-                        de.rolandsw.schedulemc.util.MoneyText.of(payment, 2),
-                        de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(playerUUID), 2)));
+                        de.rolandsw.schedulemc.util.MoneyText.of(payment, 2)));
                 }
             }
         }

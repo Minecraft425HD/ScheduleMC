@@ -21,7 +21,15 @@ public final class MoneyText {
 
     /** Amount with the given number of decimals, e.g. {@code of(12.5, 2)} → "12.50" plus the player's currency symbol. */
     public static MutableComponent of(double amount, int decimals) {
-        return Component.translatable("currency.format", String.format(Locale.ROOT, "%." + Math.max(0, decimals) + "f", amount));
+        return Component.translatable("currency.format", number(amount, decimals));
+    }
+
+    /** Number with the decimal separator of the viewer's language ({@code currency.number}: "%s.%s" / "%s,%s"). */
+    public static Component number(double amount, int decimals) {
+        String plain = String.format(Locale.ROOT, "%." + Math.max(0, decimals) + "f", amount);
+        int dot = plain.indexOf('.');
+        if (dot < 0) return Component.literal(plain);
+        return Component.translatable("currency.number", plain.substring(0, dot), plain.substring(dot + 1));
     }
 
     /** Amount with two decimals. */

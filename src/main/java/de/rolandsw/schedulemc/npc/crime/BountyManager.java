@@ -135,7 +135,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         // Benachrichtige Target
         ServerPlayer target = server.getPlayerList().getPlayer(targetUUID);
         if (target != null) {
-            target.sendSystemMessage(Component.translatable("manager.bounty.increased", de.rolandsw.schedulemc.util.MoneyText.of(amount, 2), reason));
+            target.sendSystemMessage(Component.translatable("manager.bounty.increased", de.rolandsw.schedulemc.util.MoneyText.of(amount, 2)));
         }
 
         LOGGER.info("Player {} placed bounty on {}: {}", placerUUID, targetUUID, amount);

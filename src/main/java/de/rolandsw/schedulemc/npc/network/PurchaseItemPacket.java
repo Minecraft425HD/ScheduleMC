@@ -327,7 +327,7 @@ public class PurchaseItemPacket {
             // Atomare Prüfung fehlgeschlagen - nicht genug Geld
             player.sendSystemMessage(Component.translatable("network.purchase.insufficient_funds",
                 String.valueOf(totalPrice),
-                String.format("%.2f", EconomyManager.getBalance(player.getUUID()))
+                de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
             ));
         }
     }

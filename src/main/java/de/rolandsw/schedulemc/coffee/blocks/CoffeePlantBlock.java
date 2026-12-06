@@ -151,9 +151,7 @@ public class CoffeePlantBlock extends Block {
                     player.displayClientMessage(Component.translatable("message.coffee.cherries_harvested", yield), true);
                 } else {
                     player.displayClientMessage(Component.translatable(
-                        "block.plant_pot.coffee_not_fully_grown",
-                        (age * 100 / 9)
-                    ), true);
+                        "block.plant_pot.coffee_not_fully_grown"), true);
                 }
                 double newSoil = Math.max(0, potData.getSoilLevelExact() - 33);
                 potData.setSoilLevel(newSoil);

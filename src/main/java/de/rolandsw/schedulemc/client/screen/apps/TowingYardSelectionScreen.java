@@ -143,7 +143,7 @@ public class TowingYardSelectionScreen extends Screen {
         // Distance
         double distance = calculateDistance(yardInfo);
         String distanceText = Component.translatable("gui.app.towing.distance",
-            String.format("%.0f", distance)).getString();
+            de.rolandsw.schedulemc.util.MoneyText.number(distance, 0)).getString();
         guiGraphics.drawString(this.font, "§7" + distanceText, itemX + 5, y + 18, 0xFF666666, false);
 
         // Free spots

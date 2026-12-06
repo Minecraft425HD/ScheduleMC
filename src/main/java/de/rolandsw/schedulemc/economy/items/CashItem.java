@@ -68,7 +68,7 @@ public class CashItem extends Item {
         // Prüfe ob genug Geld vorhanden
         if (currentValue < PLACE_AMOUNT) {
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.not_enough",
-                String.format("%.0f", currentValue)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(currentValue, 0)), true);
             return InteractionResult.FAIL;
         }
 
@@ -88,7 +88,7 @@ public class CashItem extends Item {
 
             double newValue = CashBlock.getValue(level, clickedPos);
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.added_to_block",
-                String.format("%.0f", newValue)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(newValue, 0)), true);
 
             level.playSound(null, clickedPos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1.0f, 1.2f);
             return InteractionResult.SUCCESS;
@@ -175,7 +175,7 @@ public class CashItem extends Item {
         // Zeige aktuellen Wert aus ClientBankDataCache (wird vom Server synchronisiert)
         if (level != null && level.isClientSide()) {
             double value = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.getWalletBalance();
-            tooltip.add(Component.translatable("tooltip.cash.balance", String.format("%.2f", value)));
+            tooltip.add(Component.translatable("tooltip.cash.balance", de.rolandsw.schedulemc.util.MoneyText.number(value, 2)));
         } else {
             tooltip.add(Component.translatable("tooltip.cash.balance", "?.??"));
         }

@@ -149,9 +149,9 @@ public abstract class PartBody extends PartModel {
     public boolean validate(List<Part> parts, List<Component> messages) {
         int wheelAmount = getAmount(parts, part -> part instanceof PartTireBase);
         if (wheelAmount < getWheelAmount()) {
-            messages.add(Component.translatable("message.parts.too_few_wheels", getWheelAmount()));
+            messages.add(Component.translatable("message.parts.too_few_wheels"));
         } else if (wheelAmount > getWheelAmount()) {
-            messages.add(Component.translatable("message.parts.too_many_wheels", getWheelAmount()));
+            messages.add(Component.translatable("message.parts.too_many_wheels"));
         }
 
         int engineAmount = getAmount(parts, part -> part instanceof PartEngine);

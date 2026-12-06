@@ -78,7 +78,7 @@ public class WeaponClientEventHandler {
 
             int ammo = gun.getCurrentAmmo(mainHand);
             int maxAmmo = gun.getProperties().getMaxAmmo();
-            String ammoText = "Ammo: " + ammo + "/" + maxAmmo;
+            String ammoText = de.rolandsw.schedulemc.util.Tx.s("Ammo: %s/%s", ammo, maxAmmo);
             graphics.drawString(mc.font, ammoText, w - 110, h - 50, 0xFFFFFF);
 
             int mode = gun.getFireMode(mainHand);
