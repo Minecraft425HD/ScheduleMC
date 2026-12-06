@@ -125,6 +125,7 @@ public class WorldMapScreen extends PopupScreen {
     int buttonWidth = 66;
     public boolean passEvents;
     private final Minecraft minecraft = Minecraft.getInstance();
+    private final ResourceLocation playerArrowLocation = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/images/mmarrow.png");
     private final ResourceLocation lightmapSkinLocation = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/persistentmap/playerskin");
     private final ResourceLocation crosshairResource = ResourceLocation.parse("textures/gui/sprites/hud/crosshair.png");
     private boolean currentDragging;
@@ -973,12 +974,12 @@ public class WorldMapScreen extends PopupScreen {
                 0xFFFFFF00);  // Gelb
         }
 
-        if (gotSkin) {
+        {
             float playerX = (float) MinecraftAccessor.xCoordDouble();
             float playerZ = (float) MinecraftAccessor.zCoordDouble();
 
-            float width = iconsWidth * 0.75F;
-            float height = iconsHeight * 0.75F;
+            float width = iconsWidth;
+            float height = iconsHeight;
 
             boolean hover = cursorCoordX >= playerX - width / 2 * guiToMap && cursorCoordX <= playerX + width / 2 * guiToMap && cursorCoordZ >= playerZ - height / 2 * guiToMap && cursorCoordZ <= playerZ + height / 2 * guiToMap;
             if (hover) {
@@ -998,9 +999,12 @@ public class WorldMapScreen extends PopupScreen {
             guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-locate * Mth.RAD_TO_DEG));
             guiGraphics.pose().translate(0.0F, -hypot, 0.0f);
             guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(locate * Mth.RAD_TO_DEG));
+            // Direction arrow: 0° = facing north (-Z), clockwise; the oldNorth map is itself rotated by 90°
+            float facing = MinecraftAccessor.rotationYaw() + 180.0F + (this.oldNorth ? 90.0F : 0.0F);
+            guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(facing));
             guiGraphics.pose().translate(-x, -y, 0.0f);
 
-            MapViewGuiGraphics.blitFloat(guiGraphics, MapViewPipelines.GUI_TEXTURED_LESS_OR_EQUAL_DEPTH_PIPELINE, lightmapSkinLocation, x - width / 2, y - height / 2, width, height, 0, 1, 0, 1, 0xFFFFFFFF);
+            MapViewGuiGraphics.blitFloat(guiGraphics, MapViewPipelines.GUI_TEXTURED_LESS_OR_EQUAL_DEPTH_PIPELINE, playerArrowLocation, x - width / 2, y - height / 2, width, height, 0, 1, 0, 1, 0xFFFFFFFF);
 
             guiGraphics.pose().popPose();
         }
