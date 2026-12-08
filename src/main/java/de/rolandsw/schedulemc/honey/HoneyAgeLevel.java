@@ -77,8 +77,8 @@ public enum HoneyAgeLevel {
     public String getDescription() {
         return switch (this) {
             case FRESH -> "Freshly harvested with a light floral aroma";
-            case MATURE -> "Gereift mit ausgewogenen Aromen";
-            case AGED -> "Gut gereift mit komplexen Geschmacksnoten";
+            case MATURE -> "Matured with balanced aromas";
+            case AGED -> "Well matured with complex flavor notes";
             case VINTAGE -> "Vintage honey with exceptional depth";
         };
     }

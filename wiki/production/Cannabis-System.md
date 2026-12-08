@@ -42,11 +42,11 @@ Cannabis production is one of the most sophisticated systems in ScheduleMC. It f
   Planted Pot  -->   Mature Plant  -->  Fresh Cannabis Buds
                                               |
                                               v
-                     [4. DRYING]         Trocknungsnetz
-                      (Drying Net)       Time-based
+                     [4. DRYING]         Drying Rack
+                      (shared w/ tobacco) Time-based
                                               |
                                               v
-                     [5. TRIMMING]       Trimm Station
+                     [5. TRIMMING]       Trimming Station
                       MINIGAME!          Skill = Quality
                           |
             +-------------+-------------+
@@ -56,9 +56,9 @@ Cannabis production is one of the most sophisticated systems in ScheduleMC. It f
             |                           |
             v                     +-----+-----+
      [6. CURING]                  |           |
-      Curing Glas                 v           v
+      Curing Jar                 v           v
       (14-28 days)          [7. HASH]    [8. OIL]
-            |                Hash Presse  Oel Extraktor
+            |                Hash Press  Oil Extractor
             v                    |           |
       Cured Buds                 v           v
                               Hash      Cannabis Oil
@@ -74,7 +74,7 @@ Plant cannabis seeds in a pot with soil and water. The plant progresses through 
 
 | Modifier | Effect | Trade-off |
 |----------|--------|-----------|
-| **Pot Type** (Terracotta to Golden) | Golden Pot gives +1 quality tier | Higher cost |
+| **Pot Type** (Terracotta to Golden) | Plastic Pot gives +1 quality tier | Higher cost |
 | **Soil** | 15 units consumed per full cycle | Must maintain supply |
 | **Fertilizer** | +67% yield (6g to 10g) | -1 quality tier |
 | **Growth Booster** | Halves growth time | -1 quality tier |
@@ -87,21 +87,21 @@ Harvest at stage 7 for full yield. Early harvest (stages 4-6) gives only 50% yie
 
 ---
 
-## Step 3: Drying (Trocknungsnetz)
+## Step 3: Drying (Drying Rack)
 
-Place fresh buds on the **Trocknungsnetz** (drying net) and wait. Quality, strain, and weight are all preserved.
+Place fresh buds on a **Drying Rack** (`small_drying_rack`, `medium_drying_rack`, `big_drying_rack` - the same racks used for tobacco and coffee) and wait. Quality, strain, and weight are all preserved.
 
 | Property | Value |
 |----------|-------|
-| Capacity | 4 slots |
-| Processing Time | 72,000 ticks (3 Minecraft days) per slot |
+| Capacity | 6 / 8 / 10 slots (small / medium / big rack, configurable) |
+| Processing Time | `tobacco.drying_time` (default 750 ticks) per slot |
 | Quality | Preserved from input |
 
 Each slot processes independently. You can fill slots at different times.
 
 ---
 
-## Step 4: Trimming (Trimm Station)
+## Step 4: Trimming (Trimming Station)
 
 The trimming station converts DriedBuds into TrimmedBuds and Trim by-product. Quality is determined by the input bud's quality. Clicking the Trim button 5 times processes one DriedBud.
 
@@ -129,7 +129,7 @@ The trimming station converts DriedBuds into TrimmedBuds and Trim by-product. Qu
 
 ---
 
-## Step 5: Curing (Curing Glas)
+## Step 5: Curing (Curing Jar)
 
 Optional long-term aging in curing jars. Dramatically improves quality over time.
 
@@ -158,9 +158,9 @@ Curing can push Mids all the way to Top Shelf, or Dank all the way to Exotic.
 
 ---
 
-## Step 6: Hash Production (Hash Presse)
+## Step 6: Hash Production (Hash Press)
 
-Convert trim into concentrated hash using the Hash Presse.
+Convert trim into concentrated hash using the Hash Press.
 
 | Property | Value |
 |----------|-------|
@@ -188,7 +188,7 @@ Hash quality depends on input weight: 80g+ trim yields Top Shelf, 50g+ yields Da
 
 ---
 
-## Step 7: Oil Extraction (Oel Extraktor)
+## Step 7: Oil Extraction (Oil Extractor)
 
 Create high-concentration cannabis oil from buds or trim.
 
@@ -239,12 +239,12 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 |------|-------------|-------------|
 | Cannabis Seeds | Strain-specific planting seeds (Indica/Sativa/Hybrid/Autoflower) | Purchase / loot |
 | Fresh Cannabis Buds | Unprocessed harvested buds | Harvesting mature plant |
-| Dried Cannabis Buds | Moisture-removed buds | Trocknungsnetz (Drying Net) |
-| Trimmed Cannabis Buds | Quality-graded buds | Trimm Station minigame |
-| Cannabis Trim | Leaf by-product from trimming | Trimm Station (50% of input weight) |
-| Cured Cannabis Buds | Long-term aged buds | Curing Glas (14-28 days) |
-| Hash | Concentrated trim product | Hash Presse |
-| Cannabis Oil | High-potency extract | Oel Extraktor |
+| Dried Cannabis Buds | Moisture-removed buds | Drying Rack |
+| Trimmed Cannabis Buds | Quality-graded buds | Trimming Station minigame |
+| Cannabis Trim | Leaf by-product from trimming | Trimming Station (50% of input weight) |
+| Cured Cannabis Buds | Long-term aged buds | Curing Jar (14-28 days) |
+| Hash | Concentrated trim product | Hash Press |
+| Cannabis Oil | High-potency extract | Oil Extractor |
 | Extraction Solvent | Required for oil extraction | Crafting / purchase |
 | Spore Syringe | Used for inoculation (shared item) | Purchase |
 
@@ -257,12 +257,12 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 | Terracotta Pot | Basic planting pot | Standard growth container |
 | Ceramic Pot | Improved pot | Better water retention |
 | Iron Pot | Industrial pot | Durable, good value |
-| Golden Pot | Premium pot | +1 quality tier on harvest |
-| Trocknungsnetz (Drying Net) | Passive drying station | Dries 4 buds over 3 Minecraft days |
-| Trimm Station | Interactive trimming station | Timing minigame; determines quality |
-| Curing Glas (Curing Jar) | Long-term aging container | +1 or +2 quality tiers over 14-28 days |
-| Hash Presse | Trim-to-hash press | Converts 20g+ trim into concentrated hash |
-| Oel Extraktor (Oil Extractor) | Oil extraction machine | Creates high-THC oil from buds or trim |
+| Plastic Pot | Premium pot | +1 quality tier on harvest |
+| Drying Rack (small/medium/big) | Passive drying station (shared with tobacco) | Dries 6-10 buds, time from `tobacco.drying_time` |
+| Trimming Station | Interactive trimming station | Timing minigame; determines quality |
+| Curing Jar (Curing Jar) | Long-term aging container | +1 or +2 quality tiers over 14-28 days |
+| Hash Press | Trim-to-hash press | Converts 20g+ trim into concentrated hash |
+| Oil Extractor (Oil Extractor) | Oil extraction machine | Creates high-THC oil from buds or trim |
 
 ---
 
@@ -270,7 +270,7 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 
 | Modifier | Stage | Effect |
 |----------|-------|--------|
-| Golden Pot | Planting | +1 quality tier on harvest |
+| Plastic Pot | Planting | +1 quality tier on harvest |
 | Quality Booster | Growing | +1 quality tier |
 | Fertilizer | Growing | +67% yield but -1 quality |
 | Trimming Score | Trimming | Primary quality determinant (0.0 to 1.0) |
@@ -285,11 +285,11 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 1. **Trimming skill is everything.** The minigame is the single biggest quality lever. Practice until you can hit 8+ perfect trims consistently.
 2. **Autoflower for beginners.** It grows in half the time and teaches the pipeline fast. Switch to Hybrid or Indica once you are comfortable.
 3. **Do not waste Quality Boosters with Fertilizer.** They cancel each other out. Choose yield (fertilizer) or quality (booster), not both.
-4. **Golden Pot + perfect trimming** can reach Exotic without any curing. This is the fastest path to top-tier product.
-5. **Cure Dank-quality buds for 28 days** to reach Exotic. This is the cheapest path -- no Golden Pot required, just patience.
+4. **Plastic Pot + perfect trimming** can reach Exotic without any curing. This is the fastest path to top-tier product.
+5. **Cure Dank-quality buds for 28 days** to reach Exotic. This is the cheapest path -- no Plastic Pot required, just patience.
 6. **Save trim for 80g+ batches** before making hash. Small batches produce Schwag hash, which is barely worth the effort.
 7. **Use trim for oil, sell buds directly.** Oil from buds actually loses value compared to selling the buds. Trim-to-oil is pure profit.
-8. **Stagger your drying net.** Fill one slot per day to create a continuous harvest pipeline instead of waiting 3 days for everything at once.
+8. **Stagger your drying rack.** Fill one slot per day to create a continuous harvest pipeline instead of waiting 3 days for everything at once.
 9. **Hybrid is the best all-around strain.** Balanced THC/CBD, reasonable growth time, and the highest CBD for medical-style products.
 10. **Count the rhythm during trimming.** The indicator moves at a constant speed. Learn to anticipate the center rather than react to it.
 
@@ -301,7 +301,7 @@ Oil from trimmed buds gets +1 quality tier. Oil from trim is always Mids quality
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-17**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der GUI-Überarbeitung (Slot-System, Interaktionsänderungen) aktualisiert.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

@@ -154,6 +154,10 @@ public class PurchaseItemPacket {
         // NPC LIFE SYSTEM INTEGRATION: Dynamische Preisanpassung
         // ═══════════════════════════════════════════════════════════
         float priceModifier = merchant.getPersonalPriceModifier();
+        java.util.UUID merchantUUID = merchant.getNpcData() != null ? merchant.getNpcData().getNpcUUID() : null;
+        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager
+                .getPriceModifier(merchantUUID, player.getUUID());
+        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getPriceMultiplier();
 
         // UDPS: Dynamischen Shop-Preis berechnen
         double dynamicUnitPrice;
@@ -260,6 +264,17 @@ public class PurchaseItemPacket {
             // Reduziere Lagerbestand (nutze Warehouse-Integration)
             merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
 
+            de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(merchantUUID, player.getUUID(),
+                    rel -> rel.onPurchase(totalPrice));
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TRADE_WITH_NPC);
+
+            // Personality: generous/friendly NPCs sometimes give the purchase away for free (refund)
+            if (java.util.concurrent.ThreadLocalRandom.current().nextDouble()
+                    < de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getFreeItemChance()) {
+                EconomyManager.deposit(player.getUUID(), totalPrice);
+                player.sendSystemMessage(Component.translatable("message.npc.free_item"));
+            }
+
             player.sendSystemMessage(Component.translatable("network.purchase.success",
                 String.valueOf(quantity),
                 entry.getItem().getHoverName().getString(),
@@ -312,7 +327,7 @@ public class PurchaseItemPacket {
             // Atomare Prüfung fehlgeschlagen - nicht genug Geld
             player.sendSystemMessage(Component.translatable("network.purchase.insufficient_funds",
                 String.valueOf(totalPrice),
-                String.format("%.2f", EconomyManager.getBalance(player.getUUID()))
+                de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
             ));
         }
     }
@@ -377,9 +392,9 @@ public class PurchaseItemPacket {
         player.sendSystemMessage(Component.translatable("message.fuel.refueled_label").withStyle(ChatFormatting.GRAY)
             .append(Component.translatable("message.fuel.amount_biodiesel", totalFueled).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.translatable("message.fuel.paid_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", totalCost)).withStyle(ChatFormatting.GOLD)));
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2).withStyle(ChatFormatting.GOLD)));
         player.sendSystemMessage(Component.translatable("message.bank.remaining_credit_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))).withStyle(ChatFormatting.YELLOW)));
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GREEN));
     }
 
@@ -413,7 +428,7 @@ public class PurchaseItemPacket {
                 tag.putDouble("TotalCost", totalCost);
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(Component.literal("⛽ Tankrechnung - " + stationName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Fuel invoice - %s", stationName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry (Preis ist die Rechnungssumme)

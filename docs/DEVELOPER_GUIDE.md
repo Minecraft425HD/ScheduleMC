@@ -1290,14 +1290,19 @@ public class MyFeatureManager extends AbstractPersistenceManager<Map<UUID, MyFea
         if (instance == null) {
             synchronized (MyFeatureManager.class) {
                 if (instance == null) {
-                    File file = new File(
-                        server.getServerDirectory(), "config/schedulemc/myfeature.json");
+                    // World data always lives in <world>/schedulemc/ (never in config/)
+                    File file = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_myfeature.json");
                     instance = new MyFeatureManager(file);
                     instance.load();
                 }
             }
         }
         return instance;
+    }
+
+    /** Called from WorldLifecycle when a world stops, so the next world starts with its own instance. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 
     // ===== AbstractPersistenceManager Implementation =====
@@ -2008,7 +2013,6 @@ Configuration values are accessed through the `ModConfigHandler.COMMON` instance
 ```java
 // Economy settings
 double startBalance = ModConfigHandler.COMMON.START_BALANCE.get();
-int saveInterval = ModConfigHandler.COMMON.SAVE_INTERVAL_MINUTES.get();
 
 // Plot settings
 long minPlotSize = ModConfigHandler.COMMON.MIN_PLOT_SIZE.get();
@@ -2025,7 +2029,7 @@ The COMMON config is organized into sections:
 
 | Section | Key Config Values |
 |---|---|
-| Economy | `START_BALANCE`, `SAVE_INTERVAL_MINUTES`, `SAVINGS_INTEREST_RATE`, `OVERDRAFT_INTEREST_RATE`, `TAX_SALES_RATE` |
+| Economy | `START_BALANCE`, `SAVINGS_INTEREST_RATE`, `OVERDRAFT_INTEREST_RATE`, `TAX_SALES_RATE` |
 | Plots | `MIN_PLOT_SIZE`, `MAX_PLOT_SIZE`, `MIN_PLOT_PRICE`, `MAX_PLOT_PRICE`, `MAX_TRUSTED_PLAYERS` |
 | Daily Rewards | `DAILY_REWARD`, `DAILY_REWARD_STREAK_BONUS`, `MAX_STREAK_DAYS` |
 | Rent | `RENT_ENABLED`, `MIN_RENT_PRICE`, `MIN_RENT_DAYS`, `MAX_RENT_DAYS` |
@@ -2265,7 +2269,7 @@ api.getMarketAPI()        // Dynamic pricing
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

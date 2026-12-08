@@ -1,6 +1,8 @@
 package de.rolandsw.schedulemc.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -18,7 +20,7 @@ import java.util.List;
 
 /**
  * BakedModel-Wrapper, der den Qualitätsrahmen (layer1, tintIndex == 1) versteckt,
- * wenn das Item in der Hand gehalten wird (isRenderingHeld == true).
+ * wenn das Item in der Hand gehalten wird (isRenderingHeld == true) oder als Item-Entity auf dem Boden liegt.
  *
  * Im Inventar und in der Hotbar bleibt der Rahmen weiterhin sichtbar.
  */
@@ -26,8 +28,23 @@ public class QualityFrameHidingModel implements BakedModel {
 
     private final BakedModel wrapped;
 
+    /** Display context of the render call in progress (set in applyTransform, which runs right before getQuads). */
+    private volatile ItemDisplayContext context = ItemDisplayContext.GUI;
+
     public QualityFrameHidingModel(BakedModel wrapped) {
         this.wrapped = wrapped;
+    }
+
+    @Override
+    public BakedModel applyTransform(ItemDisplayContext displayContext, PoseStack poseStack, boolean leftHand) {
+        wrapped.applyTransform(displayContext, poseStack, leftHand);
+        this.context = displayContext;
+        return this;
+    }
+
+    /** The frame is hidden in the first-person hand and on dropped items (ground); it stays in GUI/hotbar. */
+    private boolean hideFrame() {
+        return QualityItemColors.isRenderingHeld || context == ItemDisplayContext.GROUND;
     }
 
     /**
@@ -40,7 +57,7 @@ public class QualityFrameHidingModel implements BakedModel {
                                     @NotNull RandomSource rand,
                                     @NotNull ModelData data, @Nullable RenderType renderType) {
         List<BakedQuad> quads = wrapped.getQuads(state, side, rand, data, renderType);
-        if (QualityItemColors.isRenderingHeld) {
+        if (hideFrame()) {
             List<BakedQuad> filtered = new ArrayList<>();
             for (BakedQuad quad : quads) {
                 if (quad.getTintIndex() != 1) {
@@ -61,7 +78,7 @@ public class QualityFrameHidingModel implements BakedModel {
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                     @NotNull RandomSource rand) {
         List<BakedQuad> quads = wrapped.getQuads(state, side, rand);
-        if (QualityItemColors.isRenderingHeld) {
+        if (hideFrame()) {
             List<BakedQuad> filtered = new ArrayList<>();
             for (BakedQuad quad : quads) {
                 if (quad.getTintIndex() != 1) {

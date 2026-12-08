@@ -124,7 +124,7 @@ public class NegotiationPacket {
             int npcWallet = npc.getNpcData().getWallet();
             if (offeredPrice > npcWallet) {
                 player.sendSystemMessage(Component.translatable("message.tobacco.npc_insufficient_funds"));
-                player.sendSystemMessage(Component.translatable("message.tobacco.npc_wallet_info", npcWallet, String.format("%.2f", offeredPrice)));
+                player.sendSystemMessage(Component.translatable("message.tobacco.npc_wallet_info", npcWallet, de.rolandsw.schedulemc.util.MoneyText.number(offeredPrice, 2)));
                 return;
             }
 
@@ -223,6 +223,9 @@ public class NegotiationPacket {
 
                 // NPC bezahlt: Ziehe Geld vom NPC-Wallet ab
                 npc.getNpcData().removeMoney((int)price);
+                final double soldPrice = price;
+                de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
+                        npc.getNpcData().getNpcUUID(), player.getUUID(), rel -> rel.onSale(soldPrice));
 
                 // Performance-Optimierung: Sync nur Wallet statt Full NPC Data
                 npc.syncWalletToClient();
@@ -288,8 +291,8 @@ public class NegotiationPacket {
                 if (walletItem.getItem() instanceof CashItem) {
                     double walletValue = WalletManager.getBalance(player.getUUID());
                     String drugName = drugType.getDisplayName();
-                    player.sendSystemMessage(Component.translatable("message.negotiation.sale_success", offeredGrams, drugName, String.format("%.2f", price)));
-                    player.sendSystemMessage(Component.translatable("message.tobacco.wallet_summary", String.format("%.2f", walletValue), npc.getNpcData().getWallet()));
+                    player.sendSystemMessage(Component.translatable("message.negotiation.sale_success", offeredGrams, drugName, de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
+                    player.sendSystemMessage(Component.translatable("message.tobacco.wallet_summary", de.rolandsw.schedulemc.util.MoneyText.number(walletValue, 2), npc.getNpcData().getWallet()));
                 }
             }
 

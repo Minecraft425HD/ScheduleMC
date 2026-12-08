@@ -103,11 +103,11 @@ public class StockTradePacket {
                 .withStyle(ChatFormatting.RED));
             player.sendSystemMessage(Component.translatable("message.bank.required")
                 .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("%.2f€", totalCost))
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2)
                     .withStyle(ChatFormatting.YELLOW)));
             player.sendSystemMessage(Component.translatable("message.bank.available")
                 .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("%.2f€", balance))
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(balance, 2)
                     .withStyle(ChatFormatting.YELLOW)));
             return;
         }
@@ -167,15 +167,15 @@ public class StockTradePacket {
                 .withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.translatable("message.stock.price_per_unit")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", pricePerUnit))
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(pricePerUnit, 2)
                 .withStyle(ChatFormatting.GOLD)));
         player.sendSystemMessage(Component.translatable("network.stock.total_cost")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("-%.2f€", totalCost))
+            .append(Component.literal("-").append(de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2))
                 .withStyle(ChatFormatting.RED)));
         player.sendSystemMessage(Component.translatable("message.bank.new_balance_label")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID())))
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)
                 .withStyle(ChatFormatting.AQUA)));
         player.sendSystemMessage(Component.literal("═══════════════════════════════")
             .withStyle(ChatFormatting.GREEN));
@@ -252,50 +252,50 @@ public class StockTradePacket {
                 .withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.translatable("message.stock.price_per_unit")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", pricePerUnit))
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(pricePerUnit, 2)
                 .withStyle(ChatFormatting.GOLD)));
 
         // Zeige Haltezeit
         player.sendSystemMessage(Component.translatable("message.stock.holding_time")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.1f Tage", avgAgeDays))
+            .append(de.rolandsw.schedulemc.util.Tx.c("%s days", de.rolandsw.schedulemc.util.MoneyText.number(avgAgeDays, 1))
                 .withStyle(avgAgeDays >= 7.0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
 
         // Bruttoerlös
         player.sendSystemMessage(Component.translatable("message.stock.gross_proceeds")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", totalRevenue))
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(totalRevenue, 2)
                 .withStyle(ChatFormatting.YELLOW)));
 
         // Spekulationssteuer (falls vorhanden)
         if (tax > 0) {
             player.sendSystemMessage(Component.translatable("message.stock.speculation_tax")
                 .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("-%.2f€ (25%%)", tax))
+                .append(Component.literal("-").append(de.rolandsw.schedulemc.util.MoneyText.of(tax, 2)).append(" (25%)")
                     .withStyle(ChatFormatting.RED)));
         }
 
         // Nettoerlös
         player.sendSystemMessage(Component.translatable("message.stock.net_proceeds")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("+%.2f€", netRevenue))
+            .append(Component.literal("+").append(de.rolandsw.schedulemc.util.MoneyText.of(netRevenue, 2))
                 .withStyle(ChatFormatting.GREEN)));
 
         player.sendSystemMessage(Component.translatable("message.bank.new_balance_label")
             .withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID())))
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)
                 .withStyle(ChatFormatting.AQUA)));
 
         // Zeige Gewinn/Verlust
         if (profitLoss > 0) {
             player.sendSystemMessage(Component.translatable("message.stock.profit")
                 .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("+%.2f€", profitLoss))
+                .append(Component.literal("+").append(de.rolandsw.schedulemc.util.MoneyText.of(profitLoss, 2))
                     .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
         } else if (profitLoss < 0) {
             player.sendSystemMessage(Component.translatable("message.stock.loss")
                 .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("%.2f€", profitLoss))
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(profitLoss, 2)
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
         } else {
             player.sendSystemMessage(Component.translatable("message.stock.breakeven")

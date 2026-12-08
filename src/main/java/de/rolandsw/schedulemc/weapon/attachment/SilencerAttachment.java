@@ -21,12 +21,12 @@ public class SilencerAttachment extends BaseAttachmentItem {
         if (mainHand.getItem() instanceof GunItem gun) {
             if (!level.isClientSide) {
                 if (gun.hasAttachmentType(mainHand, Attachment.Type.SILENCER)) {
-                    player.displayClientMessage(Component.literal("§cSilencer already mounted!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§cSilencer already mounted!"), true);
                 } else if (!gun.addAttachment(mainHand, WeaponAttachments.SILENCER)) {
-                    player.displayClientMessage(Component.literal("§cAt most 2 attachments per weapon!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§cAt most 2 attachments per weapon!"), true);
                 } else {
                     attachmentStack.shrink(1);
-                    player.displayClientMessage(Component.literal("§aSilencer attached!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§aSilencer attached!"), true);
                 }
             }
             return InteractionResultHolder.success(attachmentStack);

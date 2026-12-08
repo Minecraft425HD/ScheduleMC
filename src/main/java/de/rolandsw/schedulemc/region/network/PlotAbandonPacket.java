@@ -92,10 +92,10 @@ public class PlotAbandonPacket {
                 .append(Component.literal(plotName).withStyle(ChatFormatting.GRAY)));
             if (specWindow) {
                 player.sendSystemMessage(Component.translatable("message.plot.abandoned_refund_speculation",
-                    String.format("%.2f", playerShare), String.format("%.2f", stateShare)));
+                    de.rolandsw.schedulemc.util.MoneyText.number(playerShare, 2), de.rolandsw.schedulemc.util.MoneyText.number(stateShare, 2)));
             } else {
                 player.sendSystemMessage(Component.translatable("message.plot.abandoned_refund",
-                    String.format("%.2f", playerShare), String.format("%.2f", stateShare)));
+                    de.rolandsw.schedulemc.util.MoneyText.number(playerShare, 2), de.rolandsw.schedulemc.util.MoneyText.number(stateShare, 2)));
             }
         });
     }

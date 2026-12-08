@@ -34,7 +34,7 @@ public class InterestManager extends AbstractPersistenceManager<Map<UUID, Long>>
 
     private InterestManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory().toPath().resolve("config").resolve("plotmod_interest.json").toString()),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_interest.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -201,15 +201,13 @@ public class InterestManager extends AbstractPersistenceManager<Map<UUID, Long>>
 
         EconomyManager.deposit(playerUUID, interest, TransactionType.INTEREST,
             Component.translatable("manager.interest.weekly_interest",
-                String.format("%.1f", INTEREST_RATE * 100)).getString());
+                de.rolandsw.schedulemc.util.MoneyText.number(INTEREST_RATE * 100, 1)).getString());
 
         // Benachrichtige Spieler wenn online
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.interest.paid",
-                String.format("%.2f", interest),
-                String.format("%.2f", EconomyManager.getBalance(playerUUID))
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.number(interest, 2)));
         }
     }
 
@@ -229,5 +227,10 @@ public class InterestManager extends AbstractPersistenceManager<Map<UUID, Long>>
         double balance = EconomyManager.getBalance(playerUUID);
         double interest = balance * INTEREST_RATE;
         return Math.min(interest, MAX_INTEREST_PER_WEEK);
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

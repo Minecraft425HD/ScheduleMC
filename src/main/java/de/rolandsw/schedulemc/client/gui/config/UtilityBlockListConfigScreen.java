@@ -43,7 +43,7 @@ public class UtilityBlockListConfigScreen extends Screen {
     private int inputWidth;
 
     public UtilityBlockListConfigScreen(Screen parent) {
-        super(Component.literal("Utility Consumer Blocks"));
+        super(Component.literal(ConfigLabel.t("Utility Consumer Blocks")));
         this.parent = parent;
     }
 
@@ -61,17 +61,17 @@ public class UtilityBlockListConfigScreen extends Screen {
         // EditBox spanning full width
         consumerList = new EditBox(this.font, FIELD_X, START_Y, inputWidth, 18, Component.empty());
         consumerList.setMaxLength(Integer.MAX_VALUE);
-        consumerList.setValue(String.join(", ", ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS.get()));
+        consumerList.setValue(String.join(", ", ConfigIO.get(ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS)));
         consumerList.setResponder(_unused -> updateSuggestion());
         this.addRenderableWidget(consumerList);
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("Save"),
+                Component.literal(ConfigLabel.t("Save")),
                 button -> saveAndClose()
         ).bounds(this.width / 2 - 100, this.height - 28, 98, 20).build());
 
         this.addRenderableWidget(Button.builder(
-                Component.literal("Back"),
+                Component.literal(ConfigLabel.t("Back")),
                 button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 + 2, this.height - 28, 98, 20).build());
 
@@ -79,8 +79,8 @@ public class UtilityBlockListConfigScreen extends Screen {
     }
 
     private void saveAndClose() {
-        ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS.set(parseList(consumerList.getValue()));
-        ModConfigHandler.SPEC.save();
+        ConfigIO.set(ModConfigHandler.COMMON.UTILITY_CONSUMER_BLOCKS, parseList(consumerList.getValue()));
+        ConfigIO.flush();
         this.minecraft.setScreen(parent);
     }
 
@@ -181,25 +181,25 @@ public class UtilityBlockListConfigScreen extends Screen {
 
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-                Component.literal("Comma-separated IDs. TAB = Autocomplete"),
+                Component.literal(ConfigLabel.t("Comma-separated IDs. TAB = Autocomplete")),
                 this.width / 2, 22, 0xAAAAAA);
         graphics.drawCenteredString(this.font,
-                Component.literal("§7Remove entries = block is no longer billed"),
+                Component.literal(ConfigLabel.t("§7Remove entries = block is no longer billed")),
                 this.width / 2, 34, 0x888888);
 
         if (!currentSuggestionText.isEmpty()) {
             graphics.drawCenteredString(this.font,
-                    Component.literal("§aSuggestion: " + currentSuggestionText),
+                    Component.literal(ConfigLabel.t("§aSuggestion: ") + currentSuggestionText),
                     this.width / 2, 44, 0x77CC77);
         }
 
         graphics.drawString(this.font,
-                Component.literal("§eUTILITY BLOCKS"), LABEL_X, START_Y + 4, 0xFFD27A, false);
+                Component.literal(ConfigLabel.t("§eUTILITY BLOCKS")), LABEL_X, START_Y + 4, 0xFFD27A, false);
 
         // Count info
         int count = parseList(consumerList.getValue()).size();
         graphics.drawString(this.font,
-                Component.literal("§7" + count + " blocks active"),
+                Component.literal("§7" + count + ConfigLabel.t(" blocks active")),
                 LABEL_X, START_Y + 24, 0xAAAAAA, false);
     }
 

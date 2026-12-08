@@ -84,7 +84,7 @@ public class BriberySystem {
         }
 
         // 2. Minimum-Betrag berechnen
-        int minimumAmount = calculateMinimumBribe(npc, report);
+        int minimumAmount = Math.max(1, (int) (calculateMinimumBribe(npc, report) * de.rolandsw.schedulemc.gang.GangEffects.briberyCostMultiplier(player.getUUID())));
 
         // 3. Erfolgswahrscheinlichkeit berechnen
         float successChance = calculateSuccessChance(traits, crimeType, offeredAmount, minimumAmount);
@@ -101,10 +101,10 @@ public class BriberySystem {
             lifeData.getMemory().addMemory(
                 player.getUUID(),
                 MemoryType.TRANSACTION,
-                "Bestechung angenommen: " + offeredAmount,
+                "Bribe accepted: " + offeredAmount,
                 6 // Wichtig
             );
-            lifeData.getMemory().addPlayerTag(player.getUUID(), "Bestechend");
+            lifeData.getMemory().addPlayerTag(player.getUUID(), "Bribable");
 
             // NPC-Emotion: Zufrieden aber schuldig
             if (traits.getHonesty() > 0) {
@@ -119,6 +119,7 @@ public class BriberySystem {
                 integration.onBribeOffered(player, npc, true);
             }
 
+            de.rolandsw.schedulemc.gang.GangEffects.award(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.SUCCESSFUL_BRIBE);
             return BriberyResult.ACCEPTED;
 
         } else {
@@ -128,7 +129,7 @@ public class BriberySystem {
                 lifeData.getMemory().addMemory(
                     player.getUUID(),
                     MemoryType.TRANSACTION,
-                    "Bestechungsversuch abgelehnt (zu wenig)",
+                    "Bribe attempt rejected (too little)",
                     4
                 );
                 return BriberyResult.WANTS_MORE;
@@ -138,10 +139,10 @@ public class BriberySystem {
                 lifeData.getMemory().addMemory(
                     player.getUUID(),
                     MemoryType.THREAT_RECEIVED,
-                    "Bestechungsversuch",
+                    "Bribe attempt",
                     7
                 );
-                lifeData.getMemory().addPlayerTag(player.getUUID(), "Korrupt");
+                lifeData.getMemory().addPlayerTag(player.getUUID(), "Corrupt");
                 lifeData.getEmotions().trigger(EmotionState.ANGRY, 50.0f);
 
                 // NPCLifeSystemIntegration: onBribeOffered aufrufen (abgelehnt)
@@ -276,7 +277,7 @@ public class BriberySystem {
         NPCTraits traits = lifeData.getTraits();
 
         if (traits.getHonesty() > HONESTY_RIGHTEOUS_THRESHOLD) {
-            return "Der NPC wirkt sehr rechtschaffen...";
+            return "The NPC seems very upright...";
         }
 
         if (minimum < BRIBE_HINT_LOW_THRESHOLD) {
@@ -299,13 +300,13 @@ public class BriberySystem {
      */
     public enum BriberyResult {
         /** Bestechung akzeptiert */
-        ACCEPTED("Bestechung angenommen"),
+        ACCEPTED("Bribe accepted"),
 
         /** NPC will mehr Geld */
-        WANTS_MORE("Zu wenig Geld"),
+        WANTS_MORE("Not enough money"),
 
         /** Bestechung abgelehnt */
-        REFUSED("Bestechung abgelehnt"),
+        REFUSED("Bribe rejected"),
 
         /** Bestechung abgelehnt und gemeldet (Polizei) */
         REFUSED_AND_REPORTED("Bribe rejected and reported"),

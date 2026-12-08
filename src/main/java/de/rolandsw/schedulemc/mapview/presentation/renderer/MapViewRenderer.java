@@ -46,6 +46,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -85,7 +86,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
     private final Minecraft minecraft = Minecraft.getInstance();
     // private final float[] lastLightBrightnessTable = new float[16];
     private final ResourceLocation resourceArrow = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/images/mmarrow.png");
-    private final ResourceLocation resourceSquareMap = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/images/squaremap.png");
     private final ResourceLocation resourceRoundMap = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/images/roundmap.png");
     private ClientLevel world;
     private final MapViewConfiguration options;
@@ -232,14 +232,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
                 minecraft.getTextureManager().register(resourceArrow, arrowTexture);
             } else {
                 MapViewConstants.getLogger().warn("Arrow texture not found: " + resourceArrow);
-            }
-
-            var squareMapResourceOpt = Minecraft.getInstance().getResourceManager().getResource(resourceSquareMap);
-            if (squareMapResourceOpt.isPresent()) {
-                DynamicTexture squareMapTexture = new DynamicTexture(NativeImage.read(squareMapResourceOpt.get().open()));
-                minecraft.getTextureManager().register(resourceSquareMap, squareMapTexture);
-            } else {
-                MapViewConstants.getLogger().warn("Square map texture not found: " + resourceSquareMap);
             }
 
             var roundMapResourceOpt = Minecraft.getInstance().getResourceManager().getResource(resourceRoundMap);
@@ -1435,11 +1427,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().scale(scaleProj, scaleProj, 1.0f);
 
-        float scale = 1.0F;
-        if (this.options.squareMap && this.options.rotates) {
-            scale = 1.4142F;
-        }
-
         // OPTIMIZATION: Removed synchronized block - volatile imageChanged ensures visibility
         if (this.imageChanged) {
             this.imageChanged = false;
@@ -1459,35 +1446,39 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(x, y, 0.0f);
 
-        // Apply rotation based on map settings
-        if (!this.options.rotates) {
-            guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-this.northRotate));
-        } else {
-            guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(this.direction));
-        }
-
-        // Apply scaling for square maps
-        if (this.options.squareMap && this.options.rotates) {
-            guiGraphics.pose().scale(scale, scale, 1.0f);
-        }
-
-        // Get the texture size for the current zoom level
-        // Zoom 0: 32x32, Zoom 1: 64x64, Zoom 2: 128x128, Zoom 3: 256x256, Zoom 4: 512x512
+        // Round minimap: a textured disc whose UVs follow the map rotation. One draw call, no stencil or mask,
+        // so rotating costs nothing compared to the static map.
+        // Screen point p (relative to the map centre) <-> texture point q:  p = Rot(angle) * scale * (q + shift)
         int textureSize = 32 * (int) Math.pow(2.0, this.zoom);
-        int halfTextureSize = textureSize / 2;
+        float half = textureSize / 2.0F;
+        float texScale = 64.0F / textureSize;
+        float shiftX = -this.percentX * (textureSize / 64.0F);
+        float shiftY = -this.percentY * (textureSize / 64.0F);
+        double angle = Math.toRadians(this.options.rotates ? -this.direction : -this.northRotate); // clockwise on screen
+        float cos = (float) Math.cos(angle);
+        float sin = (float) Math.sin(angle);
 
-        // Scale the texture down to 64x64 for the minimap
-        float textureScale = 64.0f / textureSize;
-        guiGraphics.pose().scale(textureScale, textureScale, 1.0f);
-
-        // Apply offset based on player movement within the map
-        // percentX/Y are in map coordinates, multiply by textureSize/64 to convert to texture pixels
-        // CRITICAL FIX: Both X and Y need NEGATIVE sign for correct direction!
-        float offsetMultiplier = textureSize / 64.0F;
-        guiGraphics.pose().translate(-this.percentX * offsetMultiplier, -this.percentY * offsetMultiplier, 0.0f);
-
-        // Render the full map texture, which will be scaled to 64x64 by the transforms above
-        guiGraphics.blit(mapResources[this.zoom], -halfTextureSize, -halfTextureSize, 0, 0, textureSize, textureSize, textureSize, textureSize);
+        Matrix4f matrix = guiGraphics.pose().last().pose();
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, mapResources[this.zoom]);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_TEX);
+        final float radius = 31.0F;
+        final int segments = 48;
+        for (int i = -1; i <= segments; i++) {
+            float px = 0.0F;
+            float py = 0.0F;
+            if (i >= 0) {
+                double a = -i * (Math.PI * 2.0 / segments); // counter-clockwise on screen (front face, like GuiGraphics quads)
+                px = (float) Math.cos(a) * radius;
+                py = (float) Math.sin(a) * radius;
+            }
+            float qx = (cos * px + sin * py) / texScale - shiftX;
+            float qy = (-sin * px + cos * py) / texScale - shiftY;
+            buffer.vertex(matrix, px, py, 0.0F).uv((qx + half) / textureSize, (qy + half) / textureSize).endVertex();
+        }
+        Tesselator.getInstance().end();
 
         guiGraphics.pose().popPose();
 
@@ -1548,7 +1539,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
 
         double guiScale = (double) minecraft.getWindow().getWidth() / this.scWidth;
         minTablistOffset = guiScale * 63;
-        this.drawMapFrame(guiGraphics, x, y, this.options.squareMap);
+        this.drawMapFrame(guiGraphics, x, y);
         guiGraphics.pose().popPose();
     }
 
@@ -1621,9 +1612,8 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         }
     }
 
-    private void drawMapFrame(GuiGraphics guiGraphics, int x, int y, boolean squaremap) {
-        ResourceLocation frameResource = squaremap ? resourceSquareMap : resourceRoundMap;
-        guiGraphics.blit(frameResource, x - 32, y - 32, 0, 0, 64, 64, 64, 64);
+    private void drawMapFrame(GuiGraphics guiGraphics, int x, int y) {
+        guiGraphics.blit(resourceRoundMap, x - 32, y - 32, 0, 0, 64, 64, 64, 64);
     }
 
     private void drawDirections(GuiGraphics drawContext, int x, int y, float scaleProj) {
@@ -1637,18 +1627,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             rotate = -90.0F;
         }
 
-        float distance;
-        if (this.options.squareMap) {
-            if (this.options.rotates) {
-                float tempdir = this.direction % 90.0F;
-                tempdir = 45.0F - Math.abs(45.0F - tempdir);
-                distance = (float) (33.5 / scale / Math.cos(Math.toRadians(tempdir)));
-            } else {
-                distance = 33.5F / scale;
-            }
-        } else {
-            distance = 32.0F / scale;
-        }
+        float distance = 27.0F / scale; // inside the ring, away from the map edge
 
         poseStack.pushPose();
         poseStack.scale(scaleProj, scaleProj, 1.0f);

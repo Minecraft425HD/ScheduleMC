@@ -14,7 +14,7 @@ public enum GangRank {
     BOSS("Boss", "\u00A7c", 4, true, true, true, true, true),
     UNDERBOSS("Underboss", "\u00A76", 3, true, true, true, false, false),
     MEMBER("Member", "\u00A7e", 2, false, false, true, false, false),
-    RECRUIT("Rekrut", "\u00A77", 1, false, false, false, false, false);
+    RECRUIT("Recruit", "\u00A77", 1, false, false, false, false, false);
 
     private final String displayName;
     private final String colorCode;

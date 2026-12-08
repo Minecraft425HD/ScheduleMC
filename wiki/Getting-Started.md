@@ -333,11 +333,11 @@ ScheduleMC features advanced AI-driven NPCs with daily schedules, personalities,
 
 | Type | Internal Name | Description |
 |---|---|---|
-| **Resident** | BEWOHNER / CITIZEN | Regular citizens who wander, socialize, and sleep |
-| **Merchant** | VERKAEUFER / MERCHANT | Shop owners who buy and sell items from their warehouse |
-| **Police** | POLIZEI / POLICE | Law enforcement -- chases criminals, makes arrests |
+| **Resident** | CITIZEN | Regular citizens who wander, socialize, and sleep |
+| **Merchant** | MERCHANT | Shop owners who buy and sell items from their warehouse |
+| **Police** | POLICE | Law enforcement -- chases criminals, makes arrests |
 | **Banker** | BANK / BANKER | Handles banking and credit operations |
-| **Tow Operator** | ABSCHLEPPER | Tows illegally parked or abandoned vehicles |
+| **Tow Operator** | TOW_TRUCK_DRIVER | Tows illegally parked or abandoned vehicles |
 | **Drug Dealer** | DRUG_DEALER | Underground economy NPC |
 
 ### Talking to NPCs
@@ -382,7 +382,7 @@ The police system is inspired by GTA-style wanted levels:
 | 4 | Major crime | 4 officers + backup calls |
 | 5 | Most wanted | Full force deployment |
 
-- Wanted stars **decay by 1 per day** automatically.
+- Wanted stars **decay by 1 per 12 hours of game time** automatically.
 - Getting caught results in **arrest and jail time**.
 - Use `/bail` to pay bail and get released from prison.
 - Use `/jailtime` to check remaining sentence.
@@ -430,7 +430,7 @@ Products have quality levels that affect their value:
 | # | Product | Steps | Key Equipment |
 |---|---|---|---|
 | 1 | **Tobacco** | 6 steps | Pots, Drying Racks, Barrels, Packaging Tables |
-| 2 | **Cannabis** | 8 steps | Pots, Drying Net, Trim Station, Curing Glass, Hash Press |
+| 2 | **Cannabis** | 8 steps | Pots, Drying Rack, Trim Station, Curing Jar, Hash Press |
 | 3 | **Coca / Cocaine** | 5 steps | Pots, Extraction Vats, Refineries, Crack Cooker |
 | 4 | **Poppy / Opium** | 6 steps | Pots, Scoring Machine, Press, Cooking Station, Refinery |
 | 5 | **Methamphetamine** | 4 steps | Chemistry Mixer, Reduction Kettle (explosion risk!), Crystallizer, Vacuum Dryer |
@@ -494,9 +494,9 @@ Vehicles consume fuel as you drive:
 | **SUV** | Offroad Chassis | Off-road terrain |
 | **Sports Car** | Luxus Chassis | Speed and performance |
 
-### Garage and Repair
+### Workshop and Repair
 
-- **Garage blocks** (Werkstatt) allow vehicle storage and repair.
+- The **Vehicle Workshop** (`workshop` block) is used for vehicle repair and part management.
 - Vehicles take damage from collisions and wear.
 - Use **Maintenance Kits** to repair damage.
 - Vehicles have modular parts (engines, tires, chassis, bumpers) that can be upgraded.
@@ -509,7 +509,7 @@ Vehicles consume fuel as you drive:
 | **Tires** | Standard, Sport, Premium, Offroad, All-Terrain, Heavy Duty |
 | **Chassis** | Limousine, Van, Truck, Offroad, Luxus |
 | **Bumpers** | Basic, Chrome, Sport |
-| **Fuel Tanks** | 15L, 30L, 50L |
+| **Fuel Tanks** | 5.5L, 7.5L, 10L |
 
 ---
 
@@ -523,7 +523,7 @@ Press **P** (default keybind, configurable in Controls settings) to open the Sma
 
 ### Apps
 
-The Smartphone includes **11 functional apps**:
+The Smartphone includes **15 apps**:
 
 | # | App | Icon Color | Description |
 |---|---|---|---|
@@ -537,13 +537,17 @@ The Smartphone includes **11 functional apps**:
 | 8 | **Settings** | Gray | Smartphone and player settings |
 | 9 | **Bank** | Dark Green | View balance, transactions, banking operations |
 | 10 | **Crime Stats** | Dark Red | Check your wanted level and crime history |
-| 11 | **Chat** | Cyan | Direct messaging with other players |
+| 11 | **Achievements** | - | Achievements and rewards |
+| 12 | **Towing** | - | Towing service and membership |
+| 13 | **Level** | - | Producer level and unlocks |
+| 14 | **Gang** | - | Gang management |
+| 15 | **Missions** | - | Story missions |
 
 ### PvP Protection
 
-While your Smartphone is open, you receive **full PvP immunity**:
+While your Smartphone is open, attacks by other players are cancelled:
 
-- You cannot take damage from other players or NPCs.
+- You cannot take damage from other players (NPCs, mobs and the environment are not blocked).
 - Any player who attacks you while your Smartphone is open receives **+1 wanted star**.
 - This prevents unfair kills while you are navigating menus.
 
@@ -551,7 +555,7 @@ Protection is automatically removed when you close the Smartphone.
 
 ### Notifications
 
-Apps can send notifications to your Smartphone. External mods can also register custom apps and send notifications through the Smartphone API.
+Apps can send notifications to your Smartphone (e.g. level-up notifications).
 
 ---
 
@@ -869,7 +873,7 @@ Warehouses auto-deliver every 3 days (configurable). The state account pays deli
 **Symptoms**: Player balances or transactions are lost after restart.
 
 **Solutions**:
-1. Check that `config/plotmod_economy.json` exists and is writable.
+1. Check that `<world>/schedulemc/schedulemc_economy.json` exists and is writable.
 2. Verify the server has sufficient disk space.
 3. Run `/health economy` to see detailed economy system diagnostics.
 4. Check `/health backups` to see if automatic backups are being created.
@@ -918,7 +922,7 @@ Warehouses auto-deliver every 3 days (configurable). The state account pays deli
 1. Ensure **CoreLib 1.20.1-1.1.1** is installed in the `mods/` folder.
 2. Use the **Vehicle Spawn Tool** to place vehicles.
 3. Check that the vehicle has fuel (refuel at a Fuel Station or use a Diesel Canister).
-4. Verify the vehicle is not damaged beyond use (repair at a Garage/Werkstatt).
+4. Verify the vehicle is not damaged beyond use (repair at a Vehicle Workshop).
 
 ### System Health Diagnostics
 
@@ -954,7 +958,7 @@ Now that you have the basics, explore these resources to go deeper:
 - [NPC System](features/NPC-System.md) -- AI behavior, schedules, shops, relationships
 - [Police and Crime System](features/Police-Crime-System.md) -- Wanted levels, prison, bail
 - [Vehicle System](features/Vehicle-System.md) -- Driving, fuel, parts, customization
-- [Smartphone System](features/Smartphone-System.md) -- All 11 apps explained
+- [Smartphone System](features/Smartphone-System.md) -- All 15 apps explained
 - [Warehouse System](features/Warehouse-System.md) -- Mass storage and NPC supply chains
 - [FAQ](FAQ.md) -- Frequently asked questions
 
@@ -968,7 +972,7 @@ Now that you have the basics, explore these resources to go deeper:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

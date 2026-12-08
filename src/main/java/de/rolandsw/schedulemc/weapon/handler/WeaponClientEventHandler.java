@@ -78,7 +78,7 @@ public class WeaponClientEventHandler {
 
             int ammo = gun.getCurrentAmmo(mainHand);
             int maxAmmo = gun.getProperties().getMaxAmmo();
-            String ammoText = "Ammo: " + ammo + "/" + maxAmmo;
+            String ammoText = de.rolandsw.schedulemc.util.Tx.s("Ammo: %s/%s", ammo, maxAmmo);
             graphics.drawString(mc.font, ammoText, w - 110, h - 50, 0xFFFFFF);
 
             int mode = gun.getFireMode(mainHand);
@@ -88,7 +88,7 @@ public class WeaponClientEventHandler {
                 case 2 -> "Auto";
                 default -> "";
             };
-            graphics.drawString(mc.font, "Mode: " + modeText, w - 110, h - 40, 0xFFFF55);
+            graphics.drawString(mc.font,de.rolandsw.schedulemc.util.Tx.s("Mode: %s", modeText), w - 110, h - 40, 0xFFFF55);
 
             float cooldown = localCooldownPercent();
             if (cooldown > 0f) {
@@ -116,7 +116,7 @@ public class WeaponClientEventHandler {
         graphics.fill(panelX - 2, panelY - 14,
                       panelX + panelWidth + 2, panelY + panelHeight + 2,
                       0xAA000000);
-        graphics.drawString(mc.font, "Munitionstyp", panelX + 4, panelY - 10, 0xFFCCCCCC);
+        graphics.drawString(mc.font,de.rolandsw.schedulemc.util.Tx.s("Ammo type"), panelX + 4, panelY - 10, 0xFFCCCCCC);
 
         for (int i = 0; i < 4; i++) {
             int entryY = panelY + padding + i * (entryHeight + padding);

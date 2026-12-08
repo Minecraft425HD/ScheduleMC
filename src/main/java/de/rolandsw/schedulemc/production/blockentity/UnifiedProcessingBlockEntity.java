@@ -130,6 +130,8 @@ public class UnifiedProcessingBlockEntity extends BlockEntity {
 
         int processingTime = cachedStageConfig.getProcessingTime();
         boolean anyCompleted = false;
+        // Gang perk 'Efficiency': machines on plots of gang members with this perk run faster
+        int progressStep = (int) Math.round(TICK_INTERVAL * de.rolandsw.schedulemc.gang.GangEffects.productionSpeedAt(worldPosition));
 
         // Sync-Throttling: Netzwerk-Update nur alle SYNC_EVERY_N_CYCLES Zyklen
         syncCycleCounter++;
@@ -150,7 +152,7 @@ public class UnifiedProcessingBlockEntity extends BlockEntity {
                 }
 
                 // Increment Progress (um TICK_INTERVAL — entspricht 1 pro echtem Tick)
-                progress[i] += TICK_INTERVAL;
+                progress[i] += progressStep;
 
                 // Consume Resources (jede Sekunde)
                 if (cachedStageConfig.requiresResource() && progress[i] % 20 == 0) {
@@ -159,6 +161,7 @@ public class UnifiedProcessingBlockEntity extends BlockEntity {
 
                 // Check if Processing Complete
                 if (progress[i] >= processingTime) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     // Create Output
                     outputs[i] = createOutput(i, cachedStageConfig);
 

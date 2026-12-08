@@ -160,9 +160,10 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
         boolean changed = false;
 
         if (!chocolateInput.isEmpty() && !moldInput.isEmpty() && outputStack.isEmpty()) {
-            moldingProgress = Math.min(moldingProgress + 1, getTotalMoldingTime());
+            moldingProgress = Math.min(moldingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), getTotalMoldingTime());
 
             if (moldingProgress >= getTotalMoldingTime()) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Molding complete: Tempered Chocolate + Mold → Chocolate Bar
                 ItemStack chocolateBar = new ItemStack(getChocolateBarItem(), 1);
 

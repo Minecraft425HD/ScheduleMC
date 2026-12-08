@@ -329,7 +329,8 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 

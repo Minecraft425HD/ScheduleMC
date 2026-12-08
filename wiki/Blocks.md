@@ -15,7 +15,7 @@ Quick Navigation:
 - [Mushroom Blocks](#mushroom-blocks) (4)
 
 **Legal Production:**
-- [Coffee Blocks](#coffee-blocks) (12)
+- [Coffee Blocks](#coffee-blocks) (10)
 - [Wine Blocks](#wine-blocks) (13)
 - [Beer Blocks](#beer-blocks) (10)
 - [Cheese Blocks](#cheese-blocks) (10)
@@ -24,7 +24,7 @@ Quick Navigation:
 
 **Infrastructure:**
 - [Economy Blocks](#economy-blocks) (2)
-- [Plot Blocks](#plot-blocks) (1)
+- [Plot Blocks](#plot-blocks) (2)
 - [Warehouse Blocks](#warehouse-blocks) (1)
 - [Vehicle Blocks](#vehicle-blocks) (4)
 
@@ -61,7 +61,7 @@ Quick Navigation:
 - **Crafting:** 7 iron ingots
 - **BlockEntity:** PlantPotBlockEntity
 
-#### Golden Pot
+#### Plastic Pot
 - **ID:** `golden_pot`
 - **Type:** PotType.GOLDEN
 - **Capacity:** 1 plant
@@ -206,7 +206,7 @@ Quick Navigation:
 
 ### Processing Blocks
 
-#### Trimm Station
+#### Trimming Station
 - **ID:** `cannabis_trim_station`
 - **Function:** Convert DriedBuds → TrimmedBuds + Trim (5 button-clicks per bud)
 - **GUI Slots:** Input (DriedBud), Output-Bud (TrimmedBud), Output-Trim (Trim)
@@ -214,7 +214,7 @@ Quick Navigation:
 - **Output:** 1g TrimmedBud + 2g Trim per DriedBud
 - **BlockEntity:** TrimStationBlockEntity
 
-#### Curing Glas (Curing Jar)
+#### Curing Jar (Curing Jar)
 - **ID:** `cannabis_curing_jar`
 - **Function:** Cure trimmed buds to improve quality over time
 - **Capacity:** Up to 10g (same strain + quality only)
@@ -223,7 +223,7 @@ Quick Navigation:
 - **Interaction:** Right-click with TrimmedBud = fill; Shift+Right-click = extract CuredBud
 - **BlockEntity:** CuringJarBlockEntity
 
-#### Hash Presse
+#### Hash Press
 - **ID:** `cannabis_hash_press`
 - **Function:** Press Trim into Hash
 - **Input:** 20g Trim (single strain, exact amount)
@@ -252,8 +252,8 @@ Quick Navigation:
 
 | Block ID | Type | Growth Time | Yield |
 |----------|------|-------------|-------|
-| `bolivian_coca_plant` | Bolivianisch | 15 min | 3-5 leaves |
-| `colombian_coca_plant` | Kolumbianisch | 18 min | 2-4 leaves |
+| `bolivian_coca_plant` | Bolivian (also used by Peruvian seeds) | 100 base ticks | 6 base yield |
+| `colombian_coca_plant` | Colombian | 140 base ticks | 6 base yield |
 
 ### Extraction Vats (3 Sizes)
 
@@ -281,7 +281,7 @@ Quick Navigation:
 
 ### Crack Production
 
-#### Crack Kocher
+#### Crack Cooker
 - **ID:** `crack_cooker`
 - **Function:** Cook crack from cocaine
 - **Input:** 1 cocaine + 1 baking_powder (baking soda)
@@ -298,13 +298,13 @@ Quick Navigation:
 
 | Block ID | Type | Growth Time | Opium Quality |
 |----------|------|-------------|---------------|
-| `afghan_poppy_plant` | Afghanisch | 12 min | High yield |
-| `turkish_poppy_plant` | Türkisch | 15 min | Medium |
-| `indian_poppy_plant` | Indisch | 18 min | Premium |
+| `afghan_poppy_plant` | Afghan | 160 base ticks | Potency 1.5x |
+| `turkish_poppy_plant` | Turkish | 120 base ticks | Potency 1.0x |
+| `indian_poppy_plant` | Indian | 80 base ticks | Potency 0.8x |
 
 ### Processing Blocks
 
-#### Ritzmaschine (Scoring Machine)
+#### Scoring Machine (Scoring Machine)
 - **ID:** `scoring_machine`
 - **Function:** Score poppy pods for opium
 - **Capacity:** 9 pods
@@ -313,7 +313,7 @@ Quick Navigation:
 - **Automation:** Automated scoring
 - **BlockEntity:** RitzmaschineBlockEntity
 
-#### Opium Presse
+#### Opium Press
 - **ID:** `opium_press`
 - **Function:** Press raw opium
 - **Input:** 5 raw opium
@@ -322,7 +322,7 @@ Quick Navigation:
 - **Pressure:** High-pressure press
 - **BlockEntity:** OpiumPresseBlockEntity
 
-#### Kochstation (Cooking Station)
+#### Cooking Station (Cooking Station)
 - **ID:** `cooking_station`
 - **Function:** Cook pressed opium → morphine
 - **Input:** 2 pressed opium
@@ -331,7 +331,7 @@ Quick Navigation:
 - **Temperature:** 185°C
 - **BlockEntity:** KochstationBlockEntity
 
-#### Heroin Raffinerie
+#### Heroin Refinery
 - **ID:** `heroin_refinery`
 - **Function:** Refine morphine → heroin
 - **Input:** 1 morphine + chemicals
@@ -346,7 +346,7 @@ Quick Navigation:
 
 **Complete 4-Step Production Chain:**
 
-### 1. Chemie Mixer
+### 1. Chemical Mixer
 - **ID:** `chemical_mixer`
 - **Function:** Mix base chemicals
 - **Input:** Ephedrin/Pseudoephedrin + reagents
@@ -355,7 +355,7 @@ Quick Navigation:
 - **Safety:** Moderate
 - **BlockEntity:** ChemieMixerBlockEntity
 
-### 2. Reduktionskessel (Reduction Kettle)
+### 2. Reduction Kettle (Reduction Kettle)
 - **ID:** `reduction_kettle`
 - **Function:** Reduce paste → raw meth
 - **Input:** Meth paste + roter phosphor + iodine
@@ -365,7 +365,7 @@ Quick Navigation:
 - **⚠️ DANGER:** EXPLOSION RISK if mishandled!
 - **BlockEntity:** ReduktionskesselBlockEntity
 
-### 3. Kristallisator (Crystallizer)
+### 3. Crystallizer (Crystallizer)
 - **ID:** `crystallizer`
 - **Function:** Crystallize raw meth
 - **Input:** Raw meth
@@ -374,7 +374,7 @@ Quick Navigation:
 - **Process:** Slow crystallization
 - **BlockEntity:** KristallisatorBlockEntity
 
-### 4. Vakuum Trockner (Vacuum Dryer)
+### 4. Vacuum Dryer (Vacuum Dryer)
 - **ID:** `vacuum_dryer`
 - **Function:** Final drying
 - **Input:** Crystal meth
@@ -398,7 +398,7 @@ Quick Navigation:
 - **Temperature:** 25°C
 - **BlockEntity:** FermentationsTankBlockEntity
 
-### 2. Destillations Apparat (Distillation Apparatus)
+### 2. Distillation Apparatus (Distillation Apparatus)
 - **ID:** `distillation_apparatus`
 - **Function:** Distill culture → lysergic acid
 - **Input:** Ergot culture
@@ -408,7 +408,7 @@ Quick Navigation:
 - **Precision:** High
 - **BlockEntity:** DestillationsApparatBlockEntity
 
-### 3. Mikro Dosierer (Micro Doser)
+### 3. Micro Doser (Micro Doser)
 - **ID:** `micro_doser`
 - **Function:** Apply solution to blotter paper
 - **Input:** LSD solution + blotter paper
@@ -418,7 +418,7 @@ Quick Navigation:
 - **Precision:** ±5µg
 - **BlockEntity:** MikroDosiererBlockEntity
 
-### 4. Perforations Presse (Perforation Press)
+### 4. Perforation Press (Perforation Press)
 - **ID:** `perforation_press`
 - **Function:** Cut blotter into tabs
 - **Input:** Soaked blotter
@@ -433,7 +433,7 @@ Quick Navigation:
 
 **Arcade-Style Production:**
 
-### 1. Reaktions Kessel (Reaction Kettle)
+### 1. Reaction Kettle (Reaction Kettle)
 - **ID:** `reaction_kettle`
 - **Function:** Synthesize MDMA base from safrole
 - **Input:** Safrol + reagents
@@ -443,7 +443,7 @@ Quick Navigation:
 - **Heat:** 120°C
 - **BlockEntity:** ReaktionsKesselBlockEntity
 
-### 2. Trocknungs Ofen (Drying Oven)
+### 2. Drying Oven (Drying Oven)
 - **ID:** `drying_oven`
 - **Function:** Dry MDMA base → crystals
 - **Input:** MDMA base
@@ -453,7 +453,7 @@ Quick Navigation:
 - **Temperature:** 80°C
 - **BlockEntity:** TrocknungsOfenBlockEntity
 
-### 3. Pillen Presse (Pill Press)
+### 3. Pill Press (Pill Press)
 - **ID:** `pill_press`
 - **Function:** Press ecstasy pills
 - **Input:** MDMA crystal + binder + dye
@@ -492,14 +492,9 @@ Quick Navigation:
 
 ## Coffee Blocks
 
-### Coffee Pots (4 Variants)
+### Coffee Pots
 
-| Block ID | Pot Type | Growth Bonus |
-|----------|----------|-------------|
-| `coffee_terracotta_pot` | Terracotta | Standard |
-| `coffee_ceramic_pot` | Ceramic | +10% |
-| `coffee_iron_pot` | Iron | +25% |
-| `coffee_golden_pot` | Golden | +50% + Quality |
+Coffee is grown in the shared tobacco pots (`terracotta_pot`, `ceramic_pot`, `iron_pot`, `golden_pot`; see Tobacco Blocks). There are no coffee-specific pot blocks.
 
 ### Coffee Plants (4 Types) - NO BLOCK ITEMS
 
@@ -519,13 +514,9 @@ Quick Navigation:
 - **Total Time:** 1,800 ticks (90 seconds)
 - **Output:** Green coffee beans (2 per cherry)
 
-#### Coffee Drying Trays (3 Sizes)
+#### Drying
 
-| Block ID | Capacity | Ticks/Cherry |
-|----------|----------|-------------|
-| `small_coffee_drying_tray` | 15 | 300 |
-| `medium_coffee_drying_tray` | 22 | 250 |
-| `large_coffee_drying_tray` | 30 | 400 |
+Coffee cherries are dried on the shared drying racks (`small_drying_rack`, `medium_drying_rack`, `big_drying_rack`); there are no coffee-specific drying trays.
 
 #### Coffee Roasters (3 Sizes)
 
@@ -837,6 +828,10 @@ Quick Navigation:
 - **No BlockEntity**
 - **Placement:** Plot boundaries
 
+### Industrial Floor
+- **ID:** `industrial_floor`
+- **Function:** Decorative floor block for industrial plots
+
 ---
 
 ## Warehouse Blocks
@@ -867,16 +862,11 @@ Quick Navigation:
 - **Interaction:** Right-click with vehicle nearby
 - **No BlockEntity** (registry-based)
 
-### Garage
-- **ID:** `garage`
-- **Function:** Vehicle storage & repair
-- **Capacity:** 4 vehicles
-- **Features:**
-  - Repair damaged vehicles
-  - Change parts
-  - Custom paint
-- **BlockEntity:** TileEntityGarage
-- **Size:** 3x3x3 multi-block
+### Vehicle Workshop
+- **ID:** `workshop`
+- **Function:** Vehicle repair and part management
+- **Interaction:** Detects a vehicle within ~1.5 blocks and opens the workshop GUI
+- **BlockEntity:** TileEntityWorkshop
 
 ---
 
@@ -899,7 +889,7 @@ Quick Navigation:
 
 | Category | Block Count | Key Features |
 |----------|-------------|--------------|
-| **Coffee** | 12 | 4 pots, 4 plants, wet processing, roasters, grinder, packaging |
+| **Coffee** | 10 | 4 plants, wet processing, roasters, grinder, packaging |
 | **Wine** | 9 | grapevine cultivation in standard pots, crushing, pressing, fermentation, aging, bottling |
 | **Beer** | 10 | Malting, mashing, brewing, fermentation, conditioning, bottling |
 | **Cheese** | 10 | Pasteurization, curdling, pressing, aging caves, packaging |
@@ -911,11 +901,11 @@ Quick Navigation:
 | Category | Block Count | Key Features |
 |----------|-------------|--------------|
 | **Economy** | 2 | Banking, decorative storage |
-| **Plot** | 1 | Information display |
+| **Plot** | 2 | Information display, industrial floor |
 | **Warehouse** | 1 | Mass storage, auto-delivery |
-| **Vehicle** | 4 | Fuel station, garage, diesel fluid |
+| **Vehicle** | 4 | Fuel station, workshop, diesel fluid |
 
-**Total: 152 Blocks** (plant blocks have no items)
+**Total: 148 registered blocks** (including 3 fan blocks) (per `BLOCKS.register` / helper registrations; plant blocks have no items). Per-category counts are approximate.
 
 ---
 
@@ -924,30 +914,29 @@ Quick Navigation:
 ### Multi-Block Structures
 - Packaging Tables: 2x2
 - Fuel Station: 2 blocks tall
-- Garage: 3x3x3
 
 ### Blocks with Light Effects
 - Coca Refineries: Light 8/10/12
-- Crack Kocher: Light 6
-- Reduktionskessel (Meth): Light 4
-- Destillations Apparat (LSD): Light 6
-- Reaktions Kessel (MDMA): Light 4
-- Trocknungs Ofen (MDMA): Light 8
+- Crack Cooker: Light 6
+- Reduction Kettle (Meth): Light 4
+- Distillation Apparatus (LSD): Light 6
+- Reaction Kettle (MDMA): Light 4
+- Drying Oven (MDMA): Light 8
 - Grow Lights: Light 12/14/15
 - Climate Lamps: Light 10/12/14
 
 ### Blocks with GUIs
 - ATM: Banking interface
 - Warehouse: 32-slot inventory
-- Mikro Dosierer (LSD): Dosing control
-- Pillen Presse (MDMA): Minigame interface
+- Micro Doser (LSD): Dosing control
+- Pill Press (MDMA): Minigame interface
 - All processing blocks: Progress bars
 
 ### Blocks with Minigames
-- Pillen Presse (MDMA): Timing-based pill pressing
+- Pill Press (MDMA): Timing-based pill pressing
 
 ### Dangerous Blocks
-- Reduktionskessel (Meth): **EXPLOSION RISK**
+- Reduction Kettle (Meth): **EXPLOSION RISK**
 - All chemical processing: Handle with care
 
 ---
@@ -958,6 +947,6 @@ Quick Navigation:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

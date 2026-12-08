@@ -14,7 +14,7 @@ public class PlotConfigScreen extends Screen {
     private final Screen parent;
 
     public PlotConfigScreen(Screen parent) {
-        super(Component.literal("Plot Settings"));
+        super(Component.literal(ConfigLabel.t("Plot Settings")));
         this.parent = parent;
     }
 
@@ -58,25 +58,25 @@ public class PlotConfigScreen extends Screen {
             ModConfigHandler.COMMON.REFUND_ON_ABANDON, 0, 1.0, 100));
 
         // Toggles
-        boolean allowTransfer = ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER.get();
+        boolean allowTransfer = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
         this.addRenderableWidget(Button.builder(
-            Component.literal("Transfer: " + (allowTransfer ? "§aALLOW" : "§cDENY")),
+            Component.literal(ConfigLabel.t("Transfer: ") + (allowTransfer ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))),
             button -> {
-                boolean c = ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER.get();
-                ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER.set(!c);
-                ModConfigHandler.SPEC.save();
-                button.setMessage(Component.literal("Transfer: " + (!c ? "§aALLOW" : "§cDENY")));
+                boolean c = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
+                ConfigIO.set(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER, !c);
+                ConfigIO.flush();
+                button.setMessage(Component.literal(ConfigLabel.t("Transfer: ") + (!c ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))));
             }
         ).bounds(leftCol, y + s * 3, w, 20).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("Block Restrictions ..."),
+            Component.literal(ConfigLabel.t("Block Restrictions ...")),
             button -> this.minecraft.setScreen(new PlotBlockRestrictionConfigScreen(this))
         ).bounds(rightCol, y + s * 3, w, 20).build());
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -86,7 +86,7 @@ public class PlotConfigScreen extends Screen {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal("§7Land & Property System"),
+        graphics.drawCenteredString(this.font, Component.literal(ConfigLabel.t("§7Land & Property System")),
             this.width / 2, 40, 0x808080);
     }
 
@@ -110,7 +110,7 @@ public class PlotConfigScreen extends Screen {
         public DoubleSlider(int x, int y, int w, String format,
                            net.minecraftforge.common.ForgeConfigSpec.DoubleValue config,
                            double min, double max, double multiplier) {
-            super(x, y, w, 20, Component.empty(), (config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -122,14 +122,14 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val * multiplier)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val * multiplier)));
         }
 
         @Override
         protected void applyValue() {
             double val = min + (value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -141,7 +141,7 @@ public class PlotConfigScreen extends Screen {
         public IntSlider(int x, int y, int w, String format,
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -152,14 +152,14 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -171,7 +171,7 @@ public class PlotConfigScreen extends Screen {
         public LongSlider(int x, int y, int w, String format,
                          net.minecraftforge.common.ForgeConfigSpec.LongValue config,
                          long min, long max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -182,14 +182,14 @@ public class PlotConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             long val = min + (long)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
             long val = min + (long)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 }

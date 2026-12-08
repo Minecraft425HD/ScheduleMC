@@ -60,10 +60,10 @@ public class ProductionEventManager {
     }
 
     public enum EventCategory {
-        LEGAL("Legale Produktion"),
-        ILLEGAL("Illegale Produktion"),
-        ALL("Alle Produktionen"),
-        MARKET("Markt");
+        LEGAL("Legal production"),
+        ILLEGAL("Illegal production"),
+        ALL("All productions"),
+        MARKET("Market");
 
         private final String displayName;
 
@@ -162,15 +162,15 @@ public class ProductionEventManager {
     private void registerDefaultEvents() {
         // Positive Events
         eventTemplates.add(new ProductionEventTemplate(
-            "bumper_harvest", "Rekordernte",
-            "Perfekte Wachstumsbedingungen erhoehen den Ertrag aller Pflanzen!",
+            "bumper_harvest", "Record harvest",
+            "Perfect growing conditions increase the yield of all plants!",
             EventSeverity.POSITIVE, EventCategory.LEGAL,
             24000, 48000,     // 1-2 Tage
             1.5f, 1.0f, 1.0f, 0, 1.0f
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "perfect_conditions", "Perfekte Bedingungen",
+            "perfect_conditions", "Perfect conditions",
             "Ideal temperature and humidity - quality is rising!",
             EventSeverity.POSITIVE, EventCategory.ALL,
             24000, 36000,
@@ -178,24 +178,24 @@ public class ProductionEventManager {
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "demand_surge", "Nachfrageboom",
-            "Ploetzlich starke Nachfrage - Verkaufspreise steigen!",
+            "demand_surge", "Demand boom",
+            "Sudden strong demand - selling prices rise!",
             EventSeverity.POSITIVE, EventCategory.MARKET,
             12000, 36000,
             1.0f, 1.0f, 1.4f, 0, 1.0f
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "black_market_opening", "Schwarzmarkt oeffnet",
-            "Ein Schmuggler-Ring eroeffnet neue Handelsrouten!",
+            "black_market_opening", "Black market opens",
+            "A smuggling ring opens new trade routes!",
             EventSeverity.POSITIVE, EventCategory.ILLEGAL,
             12000, 24000,
             1.0f, 1.0f, 1.6f, 0, 1.0f
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "fast_growth", "Wachstumsschub",
-            "Beschleunigte Wachstumsphase - Produktion 30% schneller!",
+            "fast_growth", "Growth spurt",
+            "Accelerated growth phase - production 30% faster!",
             EventSeverity.POSITIVE, EventCategory.LEGAL,
             24000, 48000,
             1.0f, 1.3f, 1.0f, 0, 1.0f
@@ -203,32 +203,32 @@ public class ProductionEventManager {
 
         // Negative Events
         eventTemplates.add(new ProductionEventTemplate(
-            "police_raid", "Polizeirazzia",
-            "Die Polizei durchsucht illegale Produktionsstaetten!",
+            "police_raid", "Police raid",
+            "The police are searching illegal production sites!",
             EventSeverity.NEGATIVE, EventCategory.ILLEGAL,
             12000, 24000,     // 0.5-1 Tage
             0.0f, 0.0f, 1.0f, 0, 1.0f  // Produktion stoppt komplett
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "chemical_spill", "Chemieunfall",
-            "Eine verunreinigte Charge senkt die Produktqualitaet.",
+            "chemical_spill", "Chemical accident",
+            "A contaminated batch lowers product quality.",
             EventSeverity.NEGATIVE, EventCategory.ALL,
             24000, 24000,
             1.0f, 1.0f, 1.0f, -1, 1.0f
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "supply_shortage", "Rohstoffknappheit",
-            "Engpass bei Grundstoffen - Produktion verlangsamt sich.",
+            "supply_shortage", "Raw material shortage",
+            "Bottleneck in raw materials - production slows down.",
             EventSeverity.NEGATIVE, EventCategory.ALL,
             24000, 48000,
             0.8f, 0.7f, 1.2f, 0, 1.0f
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "equipment_failure", "Geraeteausfall",
-            "Ein wichtiges Produktionsgeraet ist defekt.",
+            "equipment_failure", "Equipment failure",
+            "An important piece of production equipment is broken.",
             EventSeverity.NEGATIVE, EventCategory.ALL,
             6000, 18000,
             0.5f, 0.5f, 1.0f, 0, 1.0f
@@ -236,16 +236,16 @@ public class ProductionEventManager {
 
         // Neutral Events
         eventTemplates.add(new ProductionEventTemplate(
-            "market_shift", "Marktverschiebung",
-            "Aenderung der Nachfragestruktur - einige Preise steigen, andere fallen.",
+            "market_shift", "Market shift",
+            "Change in demand structure - some prices rise, others fall.",
             EventSeverity.NEUTRAL, EventCategory.MARKET,
             24000, 48000,
             1.0f, 1.0f, 1.0f, 0, 1.0f
         ));
 
         eventTemplates.add(new ProductionEventTemplate(
-            "inspection", "Qualitaetskontrolle",
-            "Behoerden pruefen Produktionsstandards.",
+            "inspection", "Quality control",
+            "Authorities are checking production standards.",
             EventSeverity.NEUTRAL, EventCategory.LEGAL,
             12000, 24000,
             1.0f, 0.85f, 1.1f, 0, 1.0f // Langsamer aber bessere Preise
@@ -309,10 +309,11 @@ public class ProductionEventManager {
 
     private void broadcastEvent(MinecraftServer server, ProductionEvent event) {
         ProductionEventTemplate t = event.getTemplate();
-        String msg = t.severity.getColor() + "\u00A7l[" + t.severity.getSymbol() + "] " + t.name +
-            "\u00A7r\n" + "\u00A77" + t.description;
-
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            // name and description are English source texts, translated into the language of each recipient
+            String msg = t.severity.getColor() + "\u00A7l[" + t.severity.getSymbol() + "] "
+                + de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), t.name)
+                + "\u00A7r\n" + "\u00A77" + de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), t.description);
             player.sendSystemMessage(Component.literal(msg));
         }
     }
@@ -387,47 +388,4 @@ public class ProductionEventManager {
         return activeEvents.containsKey(eventId);
     }
 
-    /**
-     * Generiert einen Event-Bericht fuer Spieler.
-     */
-    public String getEventReport() {
-        if (activeEvents.isEmpty()) {
-            return "\u00A77Keine aktiven Produktions-Events.";
-        }
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("\u00A76\u00A7l=== Aktive Events ===\u00A7r\n");
-
-        for (ProductionEvent event : activeEvents.values()) {
-            ProductionEventTemplate t = event.getTemplate();
-            sb.append(t.severity.getColor()).append(t.severity.getSymbol())
-              .append(" \u00A7f").append(t.name)
-              .append(" \u00A77(").append(t.category.getDisplayName()).append(")\n");
-            sb.append("  \u00A77").append(t.description).append('\n');
-
-            // Modifikatoren anzeigen
-            if (t.yieldModifier != 1.0f) {
-                sb.append("  \u00A77Ertrag: ").append(formatModifier(t.yieldModifier)).append('\n');
-            }
-            if (t.speedModifier != 1.0f) {
-                sb.append("  \u00A77Geschwindigkeit: ").append(formatModifier(t.speedModifier)).append('\n');
-            }
-            if (t.priceModifier != 1.0f) {
-                sb.append("  \u00A77Preise: ").append(formatModifier(t.priceModifier)).append('\n');
-            }
-            if (t.qualityChange != 0) {
-                String sign = t.qualityChange > 0 ? "\u00A7a+" : "\u00A7c";
-                sb.append("  \u00A77Qualitaet: ").append(sign).append(t.qualityChange).append(" Stufen\n");
-            }
-        }
-
-        return sb.toString();
-    }
-
-    private String formatModifier(float mod) {
-        int percent = Math.round((mod - 1.0f) * 100);
-        if (percent > 0) return "\u00A7a+" + percent + "%";
-        if (percent < 0) return "\u00A7c" + percent + "%";
-        return "\u00A7f0%";
-    }
 }

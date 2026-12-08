@@ -42,7 +42,7 @@ public class EvidenceManager extends AbstractPersistenceManager<EvidenceManager.
 
     private EvidenceManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory(), "config/schedulemc/evidence.json"),
+            de.rolandsw.schedulemc.util.WorldPaths.file("evidence.json"),
             GsonHelper.get()
         );
         load();
@@ -244,5 +244,10 @@ public class EvidenceManager extends AbstractPersistenceManager<EvidenceManager.
 
     public static class EvidenceData {
         public Map<UUID, List<Evidence>> evidence;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

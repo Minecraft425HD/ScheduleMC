@@ -240,6 +240,9 @@ public class CannabisPlantBlock extends Block {
                             if (potType.hasQualityBoost()) {
                                 quality = quality.upgrade();
                             }
+                            if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
+                                quality = quality.upgrade();
+                            }
 
                             ItemStack items = FreshBudItem.create(
                                 harvested.getStrain(),
@@ -248,6 +251,7 @@ public class CannabisPlantBlock extends Block {
                             );
 
                             // Droppe Item an Spieler-Position
+                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield());
                             player.getInventory().add(items);
 
                             // Falls Inventar voll, droppe auf Boden

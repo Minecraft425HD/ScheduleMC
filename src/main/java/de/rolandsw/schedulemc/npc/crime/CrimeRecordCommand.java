@@ -46,28 +46,27 @@ public class CrimeRecordCommand {
         int wantedLevel = CrimeManager.getWantedLevel(target.getUUID());
 
         source.sendSuccess(() ->
-            Component.literal("\u00A76\u2550\u2550\u2550 Crime Record: " + target.getName().getString() + " \u2550\u2550\u2550"),
+            Component.translatable("command.crimerecord.header", target.getName().getString()),
             false);
         source.sendSuccess(() ->
-            Component.literal("\u00A77Wanted Level: \u00A7c" + "\u2B50".repeat(wantedLevel) + " (" + wantedLevel + "/5)"),
+            Component.translatable("command.crimerecord.wanted_level", "\u2B50".repeat(wantedLevel), wantedLevel),
             false);
         source.sendSuccess(() ->
-            Component.literal("\u00A77Verbrechen gesamt: \u00A7e" + records.size()),
+            Component.translatable("command.crimerecord.total", records.size()),
             false);
         source.sendSuccess(() ->
-            Component.literal("\u00A77Offene Strafen: \u00A7c" + CrimeManager.getUnservedCrimeCount(target.getUUID())),
+            Component.translatable("command.crimerecord.open", CrimeManager.getUnservedCrimeCount(target.getUUID())),
             false);
 
         if (records.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("\u00A7aKeine Verbrechen registriert."), false);
+            source.sendSuccess(() -> Component.translatable("command.crimerecord.none"), false);
         } else {
             // Letzte 10 Verbrechen anzeigen
             int start = Math.max(0, records.size() - 10);
-            source.sendSuccess(() -> Component.literal("\u00A77\u2500 Letzte Verbrechen:"), false);
+            source.sendSuccess(() -> Component.translatable("command.crimerecord.latest"), false);
             for (int i = start; i < records.size(); i++) {
                 CrimeRecord record = records.get(i);
-                final String desc = record.getFormattedDescription();
-                source.sendSuccess(() -> Component.literal(desc), false);
+                source.sendSuccess(record::getFormattedComponent, false);
             }
         }
 
@@ -80,7 +79,7 @@ public class CrimeRecordCommand {
 
         EvidenceManager evidenceManager = EvidenceManager.getInstance();
         if (evidenceManager == null) {
-            source.sendFailure(Component.literal("\u00A7cEvidenceManager not available!"));
+            source.sendFailure(Component.translatable("command.crimerecord.evidence_unavailable"));
             return 0;
         }
 
@@ -89,24 +88,24 @@ public class CrimeRecordCommand {
         float multiplier = evidenceManager.calculateSentenceMultiplier(target.getUUID());
 
         source.sendSuccess(() ->
-            Component.literal("\u00A76\u2550\u2550\u2550 Beweise: " + target.getName().getString() + " \u2550\u2550\u2550"),
+            Component.translatable("command.crimerecord.evidence_header", target.getName().getString()),
             false);
         source.sendSuccess(() ->
-            Component.literal("\u00A77Beweisstaerke: \u00A7e" + String.format("%.0f%%", strength * 100)),
+            Component.translatable("command.crimerecord.evidence_strength", String.format("%.0f%%", strength * 100)),
             false);
         source.sendSuccess(() ->
-            Component.literal("\u00A77Strafmultiplikator: \u00A7c" + String.format("%.1fx", multiplier)),
+            Component.translatable("command.crimerecord.sentence_multiplier", String.format("%.1fx", multiplier)),
             false);
         source.sendSuccess(() ->
-            Component.literal("\u00A77Beweise: \u00A7e" + evidenceList.size()),
+            Component.translatable("command.crimerecord.evidence_count", evidenceList.size()),
             false);
 
         for (Evidence evidence : evidenceList) {
             source.sendSuccess(() ->
-                Component.literal(String.format("\u00A77  - [%s] %s \u00A78(%.0f%% zuverlaessig)",
+                Component.translatable("command.crimerecord.evidence_entry",
                     evidence.getType().name(),
                     evidence.getDescription(),
-                    evidence.getReliability() * 100)),
+                    String.format("%.0f%%", evidence.getReliability() * 100)),
                 false);
         }
 
@@ -125,7 +124,7 @@ public class CrimeRecordCommand {
         }
 
         source.sendSuccess(() ->
-            Component.literal("\u00A7aCrime record and evidence for " + target.getName().getString() + " geloescht."),
+            Component.translatable("command.crimerecord.cleared", target.getName().getString()),
             false);
 
         return 1;

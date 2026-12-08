@@ -73,10 +73,8 @@ public class ContactDetailScreen extends Screen {
                 long lastSeen = contact.getLastSeen();
                 String lastSeenStr = lastSeen > 0
                     ? new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm").format(new Date(lastSeen))
-                    : "Unbekannt";
-                minecraft.player.sendSystemMessage(Component.literal(
-                    "§b" + contact.getName() + "§r - Zuletzt gesehen: §e" + lastSeenStr
-                ));
+                    : "Unknown";
+                minecraft.player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§b%s§r - Last seen: §e%s", contact.getName(), lastSeenStr));
             }
         }).bounds(leftPos + 20, buttonY + 40, buttonWidth, 30).build());
 
@@ -85,14 +83,10 @@ public class ContactDetailScreen extends Screen {
             if (minecraft != null && minecraft.player != null) {
                 boolean added = favorites.add(contact.getUuid());
                 if (added) {
-                    minecraft.player.sendSystemMessage(Component.literal(
-                        "§a" + contact.getName() + " added to favorites."
-                    ));
+                    minecraft.player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a%s added to favorites.", contact.getName()));
                 } else {
                     favorites.remove(contact.getUuid());
-                    minecraft.player.sendSystemMessage(Component.literal(
-                        "§e" + contact.getName() + " aus Favoriten entfernt."
-                    ));
+                    minecraft.player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e%s removed from favorites.", contact.getName()));
                 }
             }
         }).bounds(leftPos + 20, buttonY + 80, buttonWidth, 30).build());

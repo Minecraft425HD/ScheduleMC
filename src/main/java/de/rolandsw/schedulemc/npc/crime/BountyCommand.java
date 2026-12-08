@@ -66,7 +66,7 @@ public class BountyCommand {
                 int rank = 1;
                 for (BountyData bounty : bounties) {
                     // Spielername aus UUID abrufen (Server-Cache oder Online-Spieler)
-                    String targetName = "Unbekannt";
+                    String targetName = "Unknown";
                     var server = player.getServer();
                     if (server != null) {
                         var gameProfile = server.getProfileCache().get(bounty.getTargetUUID()).orElse(null);
@@ -85,7 +85,7 @@ public class BountyCommand {
                         "command.bounty.list_entry",
                         rank,
                         targetName,
-                        String.format("%.2f", bounty.getAmount()),
+                        de.rolandsw.schedulemc.util.MoneyText.number(bounty.getAmount(), 2),
                         bounty.getReason()
                     ));
                     rank++;
@@ -128,7 +128,7 @@ public class BountyCommand {
                         player.sendSystemMessage(Component.translatable(
                             "command.bounty.place_success",
                             target.getName().getString(),
-                            String.format("%.2f", amount)
+                            de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                         ));
                     } else {
                         CommandExecutor.sendFailure(ctx.getSource(),
@@ -154,7 +154,7 @@ public class BountyCommand {
                 if (bounty == null) {
                     player.sendSystemMessage(Component.translatable("command.bounty.no_bounty_on_you"));
                 } else {
-                    player.sendSystemMessage(Component.literal(bounty.getFormattedDescription()));
+                    player.sendSystemMessage(bounty.getFormattedComponent());
                 }
             });
     }
@@ -176,10 +176,9 @@ public class BountyCommand {
                             target.getName().getString()
                         ));
                     } else {
-                        player.sendSystemMessage(Component.literal(
-                            Component.translatable("command.bounty.target_bounty_header", target.getName().getString()).getString() + "\n" +
-                            bounty.getFormattedDescription()
-                        ));
+                        player.sendSystemMessage(Component.translatable("command.bounty.target_bounty_header", target.getName().getString())
+                            .append(Component.literal("\n"))
+                            .append(bounty.getFormattedComponent()));
                     }
                 } catch (Exception e) {
                     CommandExecutor.sendFailure(ctx.getSource(),
@@ -212,7 +211,7 @@ public class BountyCommand {
                     player.sendSystemMessage(Component.translatable(
                         "command.bounty.history_entry",
                         bounty.getFormattedDate(),
-                        String.format("%.2f", bounty.getAmount()),
+                        de.rolandsw.schedulemc.util.MoneyText.number(bounty.getAmount(), 2),
                         bounty.getReason(),
                         status
                     ));

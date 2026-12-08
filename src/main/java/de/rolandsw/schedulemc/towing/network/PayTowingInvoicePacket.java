@@ -83,7 +83,7 @@ public class PayTowingInvoicePacket {
             TowingYardManager.payInvoice(invoiceId);
 
             sender.displayClientMessage(
-                Component.translatable("towing.invoice.paid", String.format("%.0f", amount)),
+                Component.translatable("towing.invoice.paid", de.rolandsw.schedulemc.util.MoneyText.number(amount, 0)),
                 false
             );
         });

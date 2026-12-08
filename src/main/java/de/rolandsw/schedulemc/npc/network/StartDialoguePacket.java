@@ -95,7 +95,7 @@ public class StartDialoguePacket {
         List<DialogueStatePacket.OptionEntry> entries = new ArrayList<>();
         if (context == null || context.getCurrentNode() == null) return entries;
         for (DialogueOption opt : context.getCurrentNode().getVisibleOptions(context, npc)) {
-            entries.add(new DialogueStatePacket.OptionEntry(opt.getId(), opt.getText()));
+            entries.add(new DialogueStatePacket.OptionEntry(opt.getId(), context.processText(opt.getText())));
         }
         return entries;
     }

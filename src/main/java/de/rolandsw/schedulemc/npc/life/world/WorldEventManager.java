@@ -103,7 +103,7 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
 
     private WorldEventManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_world_events.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_world_events.json"),
             GsonHelper.get()
         );
         this.server = server;
@@ -592,5 +592,10 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     @Override
     public String toString() {
         return String.format("WorldEventManager{activeEvents=%d}", activeEvents.size());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

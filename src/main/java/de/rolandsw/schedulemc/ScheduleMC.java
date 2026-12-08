@@ -111,7 +111,6 @@ import de.rolandsw.schedulemc.economy.blocks.EconomyBlocks;
 import de.rolandsw.schedulemc.economy.menu.EconomyMenuTypes;
 import de.rolandsw.schedulemc.warehouse.WarehouseBlocks;
 import de.rolandsw.schedulemc.warehouse.WarehouseManager;
-import de.rolandsw.schedulemc.config.DeliveryPriceConfig;
 import de.rolandsw.schedulemc.warehouse.menu.WarehouseMenuTypes;
 import de.rolandsw.schedulemc.warehouse.network.WarehouseNetworkHandler;
 import de.rolandsw.schedulemc.economy.StateAccount;
@@ -148,13 +147,13 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
-import de.rolandsw.schedulemc.util.ConfigCache;
-import de.rolandsw.schedulemc.npc.pathfinding.NPCPathNavigation;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -331,9 +330,10 @@ public class ScheduleMC {
         ModCreativeTabs.CREATIVE_MODE_TABS.register(modEventBus);
 
         ModLoadingContext context = ModLoadingContext.get();
-        context.registerConfig(ModConfig.Type.COMMON, ModConfigHandler.SPEC);
+        // Gameplay config is per world: <world>/serverconfig/schedulemc-server.toml (template: defaultconfigs/)
+        context.registerConfig(ModConfig.Type.SERVER, ModConfigHandler.SPEC, "schedulemc-server.toml");
         context.registerConfig(ModConfig.Type.CLIENT, ModConfigHandler.CLIENT_SPEC);
-        context.registerConfig(ModConfig.Type.COMMON, WeaponConfig.SPEC, "schedulemc-weapons.toml");
+        context.registerConfig(ModConfig.Type.SERVER, WeaponConfig.SPEC, "schedulemc-weapons.toml");
 
         // Register config screen (client-side only)
         net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> {
@@ -370,9 +370,6 @@ public class ScheduleMC {
     
     private void commonSetup(final FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            // Initialize delivery price config from main config (after config is loaded)
-            DeliveryPriceConfig.setDefaultPrice(ModConfigHandler.COMMON.WAREHOUSE_DEFAULT_DELIVERY_PRICE.get());
-
             EconomyNetworkHandler.register();
             NPCNetworkHandler.register();
             ModNetworking.register();
@@ -391,7 +388,6 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.npc.crime.prison.network.PrisonNetworkHandler.register();
             de.rolandsw.schedulemc.player.network.PlayerSettingsNetworkHandler.register();
             de.rolandsw.schedulemc.towing.network.TowingNetworkHandler.register();
-            de.rolandsw.schedulemc.npc.crime.prison.PrisonManager.init();
             de.rolandsw.schedulemc.territory.network.TerritoryNetworkHandler.register();
             de.rolandsw.schedulemc.gang.network.GangNetworkHandler.register();
             de.rolandsw.schedulemc.mission.network.MissionNetworkHandler.register();
@@ -424,9 +420,12 @@ public class ScheduleMC {
         event.put(NPCEntities.CUSTOM_NPC.get(), CustomNPCEntity.createAttributes().build());
     }
 
-    private void onConfigReload(ModConfigEvent _event) {
-        ConfigCache.invalidate();
-        NPCPathNavigation.reloadConfig();
+    private void onConfigReload(ModConfigEvent event) {
+        // Only the per-world server config feeds these values; it is not available for the other config types
+        if (event.getConfig().getType() == ModConfig.Type.SERVER
+                && event.getConfig().getModId().equals(MOD_ID)) {
+            de.rolandsw.schedulemc.config.ConfigHooks.apply();
+        }
     }
 
     @SubscribeEvent
@@ -448,6 +447,7 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.territory.MapCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.npc.crime.BountyCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.market.MarketCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.managers.TutorialCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.gang.GangCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.AdminCommand.register(event.getDispatcher());
             LockCommand.register(event.getDispatcher());
@@ -455,6 +455,15 @@ public class ScheduleMC {
 
             // Vehicle Mod handles its own commands via event bus (registered in Main.commonSetup)
         }, "onRegisterCommands");
+    }
+
+    @SubscribeEvent
+    public void onServerAboutToStart(ServerAboutToStartEvent event) {
+        // All world-bound data lives in <world>/schedulemc/ - must be set before any manager loads
+        de.rolandsw.schedulemc.util.WorldLifecycle.resetAll();
+        de.rolandsw.schedulemc.util.WorldPaths.init(event.getServer());
+        de.rolandsw.schedulemc.config.ConfigHooks.apply();
+        LOGGER.info("World data directory: {}", de.rolandsw.schedulemc.util.WorldPaths.dir());
     }
 
     @SubscribeEvent
@@ -511,6 +520,8 @@ public class ScheduleMC {
             // Sequentielle Initialisierungen (haben Abhängigkeiten)
             // OPTIMIERT: Server-Referenz cachen statt event.getServer() wiederholt aufzurufen
             final net.minecraft.server.MinecraftServer server = event.getServer();
+            // Prison data lives in the world folder and needs the plots, so it is created only now
+            de.rolandsw.schedulemc.npc.crime.prison.PrisonManager.init();
             de.rolandsw.schedulemc.towing.TowingServiceRegistry.initializeDefaultServices();
             MinecraftForge.EVENT_BUS.register(ShopAccountManager.class);
             WarehouseManager.load(server);
@@ -553,7 +564,7 @@ public class ScheduleMC {
 
             // Gang System
             de.rolandsw.schedulemc.gang.GangManager.initialize(server);
-            java.nio.file.Path configDir = server.getServerDirectory().toPath().resolve("config");
+            java.nio.file.Path configDir = de.rolandsw.schedulemc.util.WorldPaths.dir();
             de.rolandsw.schedulemc.gang.mission.GangMissionManager.initialize(configDir);
             de.rolandsw.schedulemc.gang.scenario.ScenarioManager.initialize(configDir);
             LOGGER.info("Gang System initialized (incl. Mission Manager + Scenario Manager)");
@@ -723,6 +734,9 @@ public class ScheduleMC {
             // Gang System (Priority 3)
             saveManager.register(de.rolandsw.schedulemc.gang.GangManager.initialize(server));
 
+            // Tutorial (onboarding steps per player)
+            saveManager.register(de.rolandsw.schedulemc.managers.TutorialManager.initialize(server));
+
             // Gang Mission System (Priority 4)
             saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
                 "GangMissionManager",
@@ -864,6 +878,7 @@ public class ScheduleMC {
                     de.rolandsw.schedulemc.gang.network.GangSyncHelper.broadcastAllPlayerInfos(server);
                     // Wochenbeitraege einziehen (prueft intern ob faellig)
                     de.rolandsw.schedulemc.gang.GangManager.getInstance().collectWeeklyFees(server);
+                    de.rolandsw.schedulemc.gang.GangManager.getInstance().awardDailyTerritoryXP(server);
                     // Gang-Missionen: Reset pruefen, neue generieren, Threshold-Check
                     de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
                     if (mm != null) {
@@ -903,6 +918,14 @@ public class ScheduleMC {
     }
 
     @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        de.rolandsw.schedulemc.util.PlayerLanguage.clear();
+        // The final save happened in onServerStopping; now forget this world completely
+        de.rolandsw.schedulemc.util.WorldLifecycle.resetAll();
+        de.rolandsw.schedulemc.util.WorldPaths.clear();
+    }
+
+    @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         EventHelper.handleEvent(() -> {
             // ═══════════════════════════════════════════════════════════
@@ -921,6 +944,7 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.gang.scenario.ScenarioManager.resetInstance();
             de.rolandsw.schedulemc.gang.mission.GangMissionManager.resetInstance();
             de.rolandsw.schedulemc.gang.GangManager.resetInstance();
+            de.rolandsw.schedulemc.managers.TutorialManager.resetInstance();
             LOGGER.info("Gang System saved and reset (incl. Mission Manager + Scenario Manager)");
 
             // Lock System - Save and reset
@@ -974,9 +998,7 @@ public class ScheduleMC {
             if (heldItem.getItem() instanceof PlotSelectionTool) {
                 BlockPos pos = event.getPos();
                 PlotSelectionTool.setPosition1(player.getUUID(), pos);
-                player.displayClientMessage(Component.literal(
-                    "§a✓ Position 1 set!\n§7Coordinates: §f" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
-                ), true);
+                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a✓ Position 1 set!\n§7Coordinates: §f%s, %s, %s", pos.getX(), pos.getY(), pos.getZ()), true);
                 player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
                 event.setCanceled(true);
             }

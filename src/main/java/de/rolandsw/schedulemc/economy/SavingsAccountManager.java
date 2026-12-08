@@ -30,7 +30,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
     private SavingsAccountManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_savings.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_savings.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -78,13 +78,12 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
         SavingsAccount account = new SavingsAccount(playerUUID, initialDeposit, currentDay);
         accounts.computeIfAbsent(playerUUID, k -> new ArrayList<>()).add(account);
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackSavingsBalance(playerUUID, getTotalSavings(playerUUID));
 
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.savings.create_success",
-                String.format("%.2f€", initialDeposit),
-                account.getAccountId().substring(0, 8)
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.of(initialDeposit, 2)));
         }
 
         save();
@@ -116,13 +115,12 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
         account.deposit(amount);
         save();
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackSavingsBalance(playerUUID, getTotalSavings(playerUUID));
 
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.savings.deposit_success",
-                String.format("%.2f€", amount),
-                String.format("%.2f€", account.getBalance())
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.of(amount, 2)));
         }
 
         return true;
@@ -162,16 +160,11 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
             if (player != null) {
                 if (penalty > 0) {
                     player.sendSystemMessage(Component.translatable("manager.savings.withdraw_success_early",
-                        String.format("%.2f€", amount),
-                        String.format("%.2f€", penalty),
-                        String.format("%.2f€", payout),
-                        String.format("%.2f€", account.getBalance())
-                    ));
+                        de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+                        de.rolandsw.schedulemc.util.MoneyText.of(penalty, 2)));
                 } else {
                     player.sendSystemMessage(Component.translatable("manager.savings.withdraw_success",
-                        String.format("%.2f€", amount),
-                        String.format("%.2f€", account.getBalance())
-                    ));
+                        de.rolandsw.schedulemc.util.MoneyText.of(amount, 2)));
                 }
             }
 
@@ -215,12 +208,10 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         if (player != null) {
             if (penalty > 0) {
                 player.sendSystemMessage(Component.translatable("manager.savings.close_success_early",
-                    String.format("%.2f€", payout)
-                ));
+                    de.rolandsw.schedulemc.util.MoneyText.of(payout, 2)));
             } else {
                 player.sendSystemMessage(Component.translatable("manager.savings.close_success",
-                    String.format("%.2f€", payout)
-                ));
+                    de.rolandsw.schedulemc.util.MoneyText.of(payout, 2)));
             }
         }
 
@@ -254,14 +245,16 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
                     ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                     if (player != null) {
                         player.sendSystemMessage(Component.translatable("manager.savings.interest_paid",
-                            String.format("%.2f", interest),
-                            String.format("%.2f", account.getBalance())
-                        ));
+                            de.rolandsw.schedulemc.util.MoneyText.number(interest, 2)));
                     }
 
                     LOGGER.info("Savings interest paid: {} to {}", interest, playerUUID);
                 }
             }
+        }
+
+        for (UUID uuid : accounts.keySet()) {
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackSavingsBalance(uuid, getTotalSavings(uuid));
         }
 
         if (!accounts.isEmpty()) {
@@ -420,5 +413,10 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
     public static double getMinDeposit() {
         return ModConfigHandler.COMMON.SAVINGS_MIN_DEPOSIT.get();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

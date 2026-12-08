@@ -1,6 +1,6 @@
 # Utility System
 
-**Navigation:** [Home](../Home.md) | [Features Overview](../Home.md#feature-systems) | [Player Settings](Player-Settings-System.md) | [Police System](Police-System.md)
+**Navigation:** [Home](../Home.md) | [Features Overview](../Home.md#feature-systems) | [Player Settings](Player-Settings-System.md) | [Police & Crime System](Police-Crime-System.md)
 
 ---
 
@@ -12,8 +12,8 @@
    - [IUtilityConsumer Interface](#iutilityconsumer-interface)
    - [UtilityConsumptionData](#utilityconsumptiondata)
    - [UtilityCategory](#utilitycategory)
-   - [PlotUtilityData](#plutilitydata)
-   - [PlotUtilityManager](#plutilitymanager)
+   - [PlotUtilityData](#plotutilitydata)
+   - [PlotUtilityManager](#plotutilitymanager)
    - [UtilityRegistry](#utilityregistry)
    - [UtilityEventHandler](#utilityeventhandler)
 4. [Consumption Model](#consumption-model)
@@ -38,7 +38,7 @@ The **Utility System** tracks electricity (kWh) and water (liters) consumption f
 - Active vs. idle consumption states (active = 100%, idle = 50%)
 - 7-day rolling average via optimized circular buffer (O(1) operations)
 - 9 consumption categories for detailed breakdown reporting
-- Police integration for anomaly detection
+- Daily anomaly report: plots above the configured 7-day average are logged and reported to online operators
 - Player-configurable warning thresholds via [Player Settings](Player-Settings-System.md)
 
 ---
@@ -460,13 +460,7 @@ Categories with zero consumption are hidden from the breakdown.
 
 ## Police Integration
 
-The Utility System integrates with the [Police System](Police-System.md) to detect suspicious consumption patterns. When a plot's consumption exceeds certain thresholds (e.g., a plot with extreme electricity usage typical of an illegal lab), the system can automatically:
-
-1. Flag the plot as suspicious
-2. Send an alert to online police officers
-3. Log the event for investigation
-
-Threshold configuration is handled in `PlotUtilityManager` and is configurable per server.
+> Once per Minecraft day `PlotUtilityManager` checks the 7-day average of every plot against `utility.alert_electricity_threshold` (default 2,000 kWh/day) and `utility.alert_water_threshold` (default 1,500 L/day; `utility.alert_enabled` turns the audit off). Plots above a threshold are written to the server log and reported to all online operators (permission level 2). With `utility.alert_wanted_stars` > 0 (default 0) the plot owner additionally receives that many wanted stars.
 
 ---
 
@@ -631,7 +625,7 @@ if (plotData != null) {
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

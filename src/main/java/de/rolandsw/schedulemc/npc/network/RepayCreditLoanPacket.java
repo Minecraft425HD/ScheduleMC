@@ -46,9 +46,9 @@ public class RepayCreditLoanPacket {
             if (balance < remaining) {
                 player.sendSystemMessage(Component.translatable("network.credit.insufficient_funds_repay"));
                 player.sendSystemMessage(Component.translatable("network.credit.required_label")
-                    .append(Component.literal(String.format("%.2f€", remaining))));
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(remaining, 2)));
                 player.sendSystemMessage(Component.translatable("network.credit.balance_label")
-                    .append(Component.literal(String.format("%.2f€", balance))));
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(balance, 2)));
                 return;
             }
 
@@ -62,11 +62,11 @@ public class RepayCreditLoanPacket {
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
                 player.sendSystemMessage(Component.translatable("gui.common.amount_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("-%.2f€", remaining))
+                    .append(Component.literal("-").append(de.rolandsw.schedulemc.util.MoneyText.of(remaining, 2))
                         .withStyle(ChatFormatting.RED)));
                 player.sendSystemMessage(Component.translatable("message.bank.new_balance_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID())))
+                    .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)
                         .withStyle(ChatFormatting.GOLD)));
                 player.sendSystemMessage(Component.translatable("network.credit.debt_free"));
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")

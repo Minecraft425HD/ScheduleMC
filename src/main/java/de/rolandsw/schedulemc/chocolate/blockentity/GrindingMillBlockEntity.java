@@ -111,9 +111,10 @@ public class GrindingMillBlockEntity extends AbstractItemHandlerBlockEntity impl
         boolean changed = false;
 
         if (!inputStack.isEmpty() && outputStack.isEmpty()) {
-            grindingProgress = Math.min(grindingProgress + 1, PROCESSING_TIME);
+            grindingProgress = Math.min(grindingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (grindingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Grinding complete: Cocoa Nibs → Cocoa Mass
                 ItemStack cocoaMass = new ItemStack(ChocolateItems.COCOA_MASS.get(), inputStack.getCount());
 

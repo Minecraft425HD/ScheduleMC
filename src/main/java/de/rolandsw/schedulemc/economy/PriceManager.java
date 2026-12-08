@@ -159,24 +159,24 @@ public class PriceManager {
             // ═══════════════════════════════════════════════════════════
             // PREIS-BOOM EVENTS (Preise steigen)
             // ═══════════════════════════════════════════════════════════
-            case 0 -> createEvent("Police Raid: Cannabis",
-                    "Cannabis knapp - Preise steigen!",
+            case 0 -> createEvent("Police raid: Cannabis",
+                    "Cannabis is scarce - prices rise!",
                     getCannabisItems(), 1.5f, 3);
 
-            case 1 -> createEvent("Police Raid: Cocaine",
-                    "Kokain knapp - Preise steigen!",
+            case 1 -> createEvent("Police raid: Cocaine",
+                    "Cocaine is scarce - prices rise!",
                     getCocaItems(), 1.6f, 3);
 
-            case 2 -> createEvent("Festival Season",
-                    "Party-Drogen sehr gefragt!",
+            case 2 -> createEvent("Festival season",
+                    "Party drugs are in high demand!",
                     getPartyDrugs(), 1.4f, 5);
 
-            case 3 -> createEvent("Chemical Shortage",
-                    "Synthetische Drogen teurer!",
+            case 3 -> createEvent("Chemical shortage",
+                    "Synthetic drugs are more expensive!",
                     getSyntheticDrugs(), 1.45f, 4);
 
             case 4 -> createEvent("Drought",
-                    "Pflanzen-basierte Produkte knapp!",
+                    "Plant-based products are scarce!",
                     getPlantBasedDrugs(), 1.35f, 4);
 
             // ═══════════════════════════════════════════════════════════
@@ -187,34 +187,34 @@ public class PriceManager {
                     getCannabisItems(), 0.7f, 3);
 
             case 6 -> createEvent("Overproduction: Meth",
-                    "Zu viel Meth auf dem Markt!",
+                    "Too much meth on the market!",
                     getMethItems(), 0.65f, 3);
 
-            case 7 -> createEvent("New Competition",
-                    "Alle Preise unter Druck!",
+            case 7 -> createEvent("New competition",
+                    "All prices are under pressure!",
                     getAllDrugs(), 0.8f, 2);
 
             // ═══════════════════════════════════════════════════════════
             // SPEZIAL-EVENTS
             // ═══════════════════════════════════════════════════════════
-            case 8 -> createEvent("VIP Demand",
+            case 8 -> createEvent("VIP demand",
                     "Rich customers pay more for cocaine!",
                     getCocaItems(), 1.8f, 2);
 
-            case 9 -> createEvent("University Exams",
-                    "Studenten brauchen Aufputschmittel!",
+            case 9 -> createEvent("University exams",
+                    "Students need stimulants!",
                     getStimulants(), 1.3f, 3);
 
-            case 10 -> createEvent("Techno Festival",
-                    "MDMA & LSD extrem gefragt!",
+            case 10 -> createEvent("Techno festival",
+                    "MDMA & LSD are in extremely high demand!",
                     List.of(
                             MDMAItems.ECSTASY_PILL.get(),
                             MDMAItems.MDMA_CRYSTAL.get(),
                             LSDItems.BLOTTER.get()
                     ), 1.7f, 2);
 
-            case 11 -> createEvent("Border Controls",
-                    "Import schwierig - lokale Ware teurer!",
+            case 11 -> createEvent("Border controls",
+                    "Imports are difficult - local goods cost more!",
                     getAllDrugs(), 1.25f, 5);
 
             default -> null;

@@ -111,7 +111,7 @@ Player right-clicks locked door
 
 **SIMPLE** — Basic wooden door lock. Common for residential use. Very easy to pick (80% success rate). Best for low-value properties.
 
-**SECURITY** — Standard security lock. Picks have a 40% success rate. A failed pick triggers a warning to nearby players but no alarm. Suitable for commercial properties.
+**SECURITY** — Standard security lock. Picks have a 40% success rate. A failed pick shows a warning to the picker but raises no alarm and no wanted level. Suitable for commercial properties.
 
 **HIGH_SECURITY** — Military-grade lock with a 10% pick chance. Failed picks immediately trigger an alarm and add to the perpetrator's wanted level. Suitable for vaults and high-value storage.
 
@@ -203,7 +203,7 @@ Four hacking tools provide ways to bypass locks without a key:
 - **Alarm:** Triggered on failure against HIGH_SECURITY or DUAL locks
 - **Note:** Useless against COMBINATION locks (they have no keyhole)
 
-### 2. Code Cracker (Uncommon)
+### 2. Code Cracker (Common)
 
 - **Durability:** 10 uses
 - **Success rate:** 50% per attempt
@@ -233,7 +233,7 @@ Four hacking tools provide ways to bypass locks without a key:
 | Tool | Rarity | Max Uses | Targets | Success Rate | Alarm on Fail |
 |------|--------|---------|---------|-------------|---------------|
 | Lockpick | Common | 15 | SIMPLE, SECURITY, HIGH_SEC, DUAL | 80%/40%/10%/5% | HIGH_SEC, DUAL |
-| Code Cracker | Uncommon | 10 | COMBINATION | 50% | None |
+| Code Cracker | Common | 10 | COMBINATION | 50% | None |
 | Bypass Module | Uncommon | 5 | DUAL | 50% | DUAL |
 | Omni-Hack | Rare | 3 | COMBINATION, DUAL | 50% | DUAL only |
 
@@ -245,12 +245,12 @@ Locks of type COMBINATION and DUAL use a 4-digit code instead of (or in addition
 
 ### Code Entry Flow
 
-1. Right-click on a COMBINATION or DUAL door **without** a valid key
+1. **COMBINATION:** right-click the door. **DUAL:** right-click the door **with the matching Netherite key**. (Without the key a DUAL door only shows a hint that key and code are required.)
 2. A **Code Entry GUI** opens showing a numeric keypad
 3. Enter the 4-digit code (0000–9999)
 4. Press Enter/Confirm
 5. **Success:** Door opens for **3 seconds**, then automatically closes
-6. **Failure:** Nothing happens (no alarm, no notification to owner)
+6. **Failure:** A "wrong code" message is shown (no alarm, no notification to owner)
 
 ### Setting and Changing Codes
 
@@ -340,20 +340,19 @@ The Lock System integrates directly with the [Police and Crime System](Police-Cr
 | Failed lockpick on DUAL | Alarm + wanted level increase |
 | Failed Bypass Module on DUAL | Alarm + wanted level increase |
 | Failed Omni-Hack on DUAL | Alarm + wanted level increase |
-| Failed lockpick on SECURITY | Warning message to owner (no wanted level) |
+| Failed lockpick on SECURITY | Warning message to the picker only ("Suspicious activity registered"), no wanted level |
 
 ### What the Alarm Does
 
-1. Triggers a sound effect at the door location
-2. Sends a notification to the lock owner (if online)
-3. Increases the perpetrator's **wanted level** by 1 star
-4. If a Police NPC is within detection range, they may start a pursuit
+1. Shows an alarm message to the perpetrator
+2. Increases the perpetrator's **wanted level**: **+1 star** for a failed lockpick, **+2 stars** for a failed Bypass Module / Omni-Hack
+3. Hacking tools additionally register a petty-theft crime with the witness system, so nearby NPC witnesses may report it
 
 ---
 
 ## Data Persistence
 
-**File:** `schedulemc_locks.json`
+**File:** `<world>/schedulemc/schedulemc_locks.json`
 
 ### Stored Data per Lock
 
@@ -366,9 +365,9 @@ The Lock System integrates directly with the [Police and Crime System](Police-Cr
 | `position` | BlockPos | Block coordinate of the door |
 | `dimension` | String | Dimension key |
 | `code` | String | 4-digit code (null for non-code locks) |
-| `codeRotatedAt` | long | Last rotation timestamp (DUAL locks) |
+| `lastCodeRotation` | long | Last rotation timestamp (DUAL locks) |
 | `authorizedPlayers` | List\<UUID\> | Players allowed to create keys |
-| `createdAt` | long | Epoch timestamp of placement |
+| `placedTime` | long | Epoch timestamp of placement |
 
 ---
 
@@ -441,19 +440,19 @@ If a player leaves the server permanently, their locks remain active. To clean u
 ### Alarm not triggering
 
 1. **Lock type** — Alarms only trigger for HIGH_SECURITY and DUAL locks. SIMPLE and SECURITY locks don't raise alarms.
-2. **Hacking tool type** — Code Cracker on COMBINATION locks never triggers an alarm. Only Bypass Module and Omni-Hack on DUAL locks do.
+2. **Hacking tool type** — Code Cracker on COMBINATION locks never triggers an alarm. Lockpicks on HIGH_SECURITY/DUAL and Bypass Module / Omni-Hack on DUAL locks do.
 
 ### Lock data lost after restart
 
 1. **File check** — Open `schedulemc_locks.json` to verify it is valid JSON.
-2. **Backup recovery** — Restore from `config/backups/schedulemc_locks_<timestamp>.json`.
-3. **Permission issue** — The server process must have write access to the root server directory where `schedulemc_locks.json` is stored.
+2. **Backup recovery** — Restore from the newest `<file>.backup_<timestamp>.gz` next to the data file.
+3. **Permission issue** — The server process must have write access to the world folder `<world>/schedulemc/` where `schedulemc_locks.json` is stored.
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

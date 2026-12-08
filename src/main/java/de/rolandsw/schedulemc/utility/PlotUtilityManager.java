@@ -36,7 +36,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PlotUtilityManager {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final File DATA_FILE = new File("config/plotmod_utilities.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_utilities.json");
+    }
     private static final Gson GSON = new Gson();
 
     // Plot-ID -> UtilityData
@@ -63,12 +65,12 @@ public class PlotUtilityManager {
         plotData.clear();
         positionCache.clear();
 
-        if (!DATA_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("No utility data found, starting with empty data");
             return;
         }
 
-        try (BufferedReader reader = Files.newBufferedReader(DATA_FILE.toPath(), StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
             JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
             JsonArray plotsArray = root.getAsJsonArray("plots");
 
@@ -93,7 +95,7 @@ public class PlotUtilityManager {
         if (!dirty) return;
 
         try {
-            DATA_FILE.getParentFile().mkdirs();
+            dataFile().getParentFile().mkdirs();
 
             JsonObject root = new JsonObject();
             JsonArray plotsArray = new JsonArray();
@@ -105,12 +107,12 @@ public class PlotUtilityManager {
             root.add("plots", plotsArray);
 
             // Atomic write: temp file + move
-            File tempFile = new File(DATA_FILE.getParent(), DATA_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(root, writer);
                 writer.flush();
             }
-            Files.move(tempFile.toPath(), DATA_FILE.toPath(),
+            Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 
             dirty = false;
@@ -187,7 +189,7 @@ public class PlotUtilityManager {
             data.calculateCurrentConsumption();
             dirty = true;
 
-            LOGGER.debug("Verbraucher entfernt bei {} im Plot {}", pos.toShortString(), plotId);
+            LOGGER.debug("Consumer removed at {} in plot {}", pos.toShortString(), plotId);
         }
     }
 
@@ -239,9 +241,40 @@ public class PlotUtilityManager {
             }
             dirty = true;
             LOGGER.info("Utility-Tageswechsel: Tag {} -> {}", lastTickDay, currentDay);
+            alertSuspiciousPlots(level);
         }
 
         lastTickDay = currentDay;
+    }
+
+    /**
+     * Daily audit: plots whose 7-day average consumption exceeds the configured thresholds are reported
+     * (log + message to all online operators).
+     */
+    private static void alertSuspiciousPlots(ServerLevel level) {
+        if (!de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_ENABLED.get()) return;
+        double electricityLimit = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_ELECTRICITY_THRESHOLD.get();
+        double waterLimit = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_WATER_THRESHOLD.get();
+        for (PlotUtilityData data : plotData.values()) {
+            if (!isSuspiciousConsumption(data.getPlotId(), electricityLimit, waterLimit)) continue;
+            PlotRegion plot = PlotManager.getPlot(data.getPlotId());
+            String owner = plot != null && plot.getOwnerName() != null ? plot.getOwnerName() : "?";
+            LOGGER.warn("Suspicious utility consumption on plot {} (owner {}): {} kWh/day, {} L/day",
+                    data.getPlotId(), owner, data.get7DayAverageElectricity(), data.get7DayAverageWater());
+            int stars = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ALERT_WANTED_STARS.get();
+            if (stars > 0 && plot != null && plot.getOwnerUUIDAsUUID() != null) {
+                de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(plot.getOwnerUUIDAsUUID(), stars,
+                        level.getDayTime() / 24000L);
+            }
+            for (net.minecraft.server.level.ServerPlayer operator : level.getServer().getPlayerList().getPlayers()) {
+                if (operator.hasPermissions(2)) {
+                    operator.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "message.utility.suspicious", data.getPlotId(), owner,
+                            de.rolandsw.schedulemc.util.MoneyText.number(data.get7DayAverageElectricity(), 0),
+                            de.rolandsw.schedulemc.util.MoneyText.number(data.get7DayAverageWater(), 0)));
+                }
+            }
+        }
     }
 
     /**
@@ -638,5 +671,12 @@ public class PlotUtilityManager {
             return;
         }
         StateAccount.deposit(rounded, "Utility payment by " + ownerUUID);
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        plotData.clear();
+        positionCache.clear();
+        dirty = false;
     }
 }

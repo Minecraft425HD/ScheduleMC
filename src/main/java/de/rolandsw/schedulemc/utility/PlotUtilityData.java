@@ -121,6 +121,11 @@ public class PlotUtilityData {
         return consumers.keySet();
     }
 
+    /** Registry id of the block registered as consumer at the position (stored, so no chunk needs to be loaded). */
+    public String getConsumerBlockId(BlockPos pos) {
+        return consumers.get(pos);
+    }
+
     // ═══════════════════════════════════════════════════════════════════════════
     // VERBRAUCHSBERECHNUNG
     // ═══════════════════════════════════════════════════════════════════════════

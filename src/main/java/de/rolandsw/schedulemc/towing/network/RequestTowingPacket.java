@@ -169,8 +169,8 @@ public class RequestTowingPacket {
             // Send success message
             sender.displayClientMessage(
                 Component.translatable("towing.success.vehicle_towed",
-                    String.format("%.0f", distance),
-                    String.format("%.0f", totalCost)),
+                    de.rolandsw.schedulemc.util.MoneyText.number(distance, 0),
+                    de.rolandsw.schedulemc.util.MoneyText.number(totalCost, 0)),
                 false
             );
 

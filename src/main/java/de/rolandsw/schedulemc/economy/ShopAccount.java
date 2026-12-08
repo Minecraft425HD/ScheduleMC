@@ -78,6 +78,12 @@ public class ShopAccount {
         int salesTax = (int) Math.round(amount * salesTaxRate);
         int netRevenue = amount - salesTax;
 
+        // Gang perk 'Protection Money': a share of shop revenue in gang territory goes to the gang bank
+        de.rolandsw.schedulemc.region.PlotRegion shopPlot = de.rolandsw.schedulemc.region.PlotManager.getPlot(shopId);
+        if (shopPlot != null) {
+            netRevenue -= de.rolandsw.schedulemc.gang.GangEffects.shopProtectionCut(shopPlot.getCenter(), netRevenue);
+        }
+
         // Registriere Netto-Umsatz im Tracking
         todayRecord.addRevenue(netRevenue);
 
@@ -220,16 +226,5 @@ public class ShopAccount {
 
     public String getShopId() {
         return shopId;
-    }
-
-    public String getDetailedInfo() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("§e§l=== Shop: ").append(shopId).append(" ===§r\n");
-        sb.append("§7Kontostand: §6§l").append(shopBalance).append("€§r\n");
-        sb.append("§77-Tage-Einnahmen: §a").append(get7DayRevenue()).append("€\n");
-        sb.append("§77-Tage-Ausgaben: §c").append(get7DayExpenses()).append("€\n");
-        sb.append("§7Nettoumsatz: §6§l").append(get7DayNetRevenue()).append('€');
-
-        return sb.toString();
     }
 }

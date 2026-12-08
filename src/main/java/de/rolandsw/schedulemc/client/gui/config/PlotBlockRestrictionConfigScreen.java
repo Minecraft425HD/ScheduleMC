@@ -53,7 +53,7 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
     private int scrollOffset;
 
     public PlotBlockRestrictionConfigScreen(Screen parent) {
-        super(Component.literal("Plot Block Restrictions"));
+        super(Component.literal(ConfigLabel.t("Plot Block Restrictions")));
         this.parent = parent;
     }
 
@@ -83,12 +83,12 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
         refreshFieldLayout();
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("Save"),
+            Component.literal(ConfigLabel.t("Save")),
             button -> saveAndClose()
         ).bounds(this.width / 2 - 100, this.height - 34, 98, 20).build());
 
         this.addRenderableWidget(Button.builder(
-            Component.literal("Back"),
+            Component.literal(ConfigLabel.t("Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 + 2, this.height - 34, 98, 20).build());
 
@@ -98,7 +98,7 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
     private EditBox addListEditor(ForgeConfigSpec.ConfigValue<List<? extends String>> configValue) {
         EditBox box = new EditBox(this.font, FIELD_X, START_Y, inputWidth, 18, Component.empty());
         box.setMaxLength(32767);
-        box.setValue(String.join(",", configValue.get()));
+        box.setValue(String.join(",", ConfigIO.get(configValue)));
         box.setResponder(_unused -> updateFocusedSuggestion());
         this.addRenderableWidget(box);
         return box;
@@ -127,16 +127,16 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
     }
 
     private void saveAndClose() {
-        ModConfigHandler.COMMON.RESIDENTIAL_PLOT_BLOCKS.set(parseList(residential.getValue()));
-        ModConfigHandler.COMMON.COMMERCIAL_PLOT_BLOCKS.set(parseList(commercial.getValue()));
-        ModConfigHandler.COMMON.INDUSTRIAL_PLOT_BLOCKS.set(parseList(industrial.getValue()));
-        ModConfigHandler.COMMON.SHOP_PLOT_BLOCKS.set(parseList(shop.getValue()));
-        ModConfigHandler.COMMON.PUBLIC_PLOT_BLOCKS.set(parseList(publicPlot.getValue()));
-        ModConfigHandler.COMMON.GOVERNMENT_PLOT_BLOCKS.set(parseList(government.getValue()));
-        ModConfigHandler.COMMON.PRISON_PLOT_BLOCKS.set(parseList(prison.getValue()));
-        ModConfigHandler.COMMON.TOWING_YARD_PLOT_BLOCKS.set(parseList(towingYard.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.RESIDENTIAL_PLOT_BLOCKS, parseList(residential.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.COMMERCIAL_PLOT_BLOCKS, parseList(commercial.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.INDUSTRIAL_PLOT_BLOCKS, parseList(industrial.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.SHOP_PLOT_BLOCKS, parseList(shop.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.PUBLIC_PLOT_BLOCKS, parseList(publicPlot.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.GOVERNMENT_PLOT_BLOCKS, parseList(government.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.PRISON_PLOT_BLOCKS, parseList(prison.getValue()));
+        ConfigIO.set(ModConfigHandler.COMMON.TOWING_YARD_PLOT_BLOCKS, parseList(towingYard.getValue()));
 
-        ModConfigHandler.SPEC.save();
+        ConfigIO.flush();
         this.minecraft.setScreen(parent);
     }
 
@@ -195,12 +195,12 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
 
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-            Component.literal("Comma-separated IDs. TAB = Autocomplete / Mausrad = Scroll"),
+            Component.literal(ConfigLabel.t("Comma-separated IDs. TAB = Autocomplete / Mausrad = Scroll")),
             this.width / 2, 34, 0xAAAAAA);
 
         if (!currentSuggestionText.isEmpty()) {
             graphics.drawCenteredString(this.font,
-                Component.literal("Suggestion: " + currentSuggestionText),
+                Component.literal(ConfigLabel.t("Suggestion: ") + currentSuggestionText),
                 this.width / 2, 44, 0x77CC77);
         }
 

@@ -176,7 +176,8 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
         }
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -185,6 +186,7 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
             conchingProgress = Math.min(conchingProgress + (int) ticksPassed, getTotalConchingTime());
 
             if (conchingProgress >= getTotalConchingTime()) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Conching complete: Cocoa Mass + Ingredients → Conched Chocolate
                 ItemStack conchedChocolate = new ItemStack(ChocolateItems.CONCHED_CHOCOLATE.get(), cocoaMassInput.getCount());
 

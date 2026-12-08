@@ -132,7 +132,7 @@ public class PoliceRoadblock {
             }
         }
 
-        LOGGER.info("[ROADBLOCK] Strassensperre entfernt bei {}", roadblock.center.toShortString());
+        LOGGER.info("[ROADBLOCK] Roadblock removed at {}", roadblock.center.toShortString());
     }
 
     /**

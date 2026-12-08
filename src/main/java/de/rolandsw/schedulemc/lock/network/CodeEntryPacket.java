@@ -65,13 +65,13 @@ public class CodeEntryPacket {
             // Verifiziere dass die Tuer in der richtigen Dimension ist
             String playerDim = player.level().dimension().location().toString();
             if (!playerDim.equals(dimension)) {
-                player.sendSystemMessage(Component.literal("\u00A7cFehler: Falsche Dimension!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cError: wrong dimension!"));
                 return;
             }
 
             // Pruefe Entfernung zum Schloss (max 5 Bloecke)
             if (player.distanceToSqr(doorPos.getX() + 0.5, doorPos.getY() + 0.5, doorPos.getZ() + 0.5) > 25) {
-                player.sendSystemMessage(Component.literal("\u00A7cDu bist zu weit von der Tuer entfernt!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cYou are too far from the door!"));
                 return;
             }
 
@@ -79,20 +79,20 @@ public class CodeEntryPacket {
             LockData lockData = mgr.getLock(posKey);
 
             if (lockData == null) {
-                player.sendSystemMessage(Component.literal("\u00A7cThis door is no longer locked."));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cThis door is no longer locked."));
                 return;
             }
 
             // Verifiziere Lock-ID
             if (!lockData.getLockId().equals(lockId)) {
-                player.sendSystemMessage(Component.literal("\u00A7cUngueltige Lock-ID!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cInvalid lock ID!"));
                 return;
             }
 
             // Pruefe Code
             if (lockData.getCode() != null && lockData.getCode().equals(enteredCode)) {
                 // Code korrekt! Tuer oeffnen
-                player.sendSystemMessage(Component.literal("\u00A7a\u2714 Code korrekt!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct!"));
 
                 // DUAL-Lock: Schluessel-Nutzung abziehen (Schluessel wurde zuvor in KeyItem validiert)
                 if (lockData.getType() == LockType.DUAL) {
@@ -101,7 +101,7 @@ public class CodeEntryPacket {
                         boolean depleted = KeyItem.consumeUse(held);
                         if (depleted) {
                             player.getInventory().setItem(player.getInventory().selected, ItemStack.EMPTY);
-                            player.sendSystemMessage(Component.literal("\u00A77(Schluessel verbraucht)"));
+                            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7(Key used up)"));
                         }
                     }
                 }
@@ -124,7 +124,7 @@ public class CodeEntryPacket {
                 }
             } else {
                 // Code falsch
-                player.sendSystemMessage(Component.literal("\u00A7c\u2716 Falscher Code!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c✖ Wrong code!"));
             }
         });
         ctx.get().setPacketHandled(true);

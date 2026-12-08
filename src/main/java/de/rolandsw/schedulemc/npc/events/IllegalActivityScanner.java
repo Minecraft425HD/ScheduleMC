@@ -317,7 +317,7 @@ public class IllegalActivityScanner {
         }
 
         if (result.totalCashFound > 10000.0) {
-            report.append(Component.translatable("police.report.cash", String.format("%.0f", result.totalCashFound)).getString());
+            report.append(Component.translatable("police.report.cash", de.rolandsw.schedulemc.util.MoneyText.number(result.totalCashFound, 0)).getString());
         }
 
         if (result.illegalItemCount > 0) {

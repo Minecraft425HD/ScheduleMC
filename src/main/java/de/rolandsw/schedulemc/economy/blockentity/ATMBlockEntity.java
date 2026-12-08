@@ -32,6 +32,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
      */
     public boolean withdraw(Player player, double amount) {
         if (amount <= 0) return false;
+        de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.VISIT_BANK);
 
         double atmFee = FeeManager.getATMFee();
         double totalCost = amount + atmFee;
@@ -40,10 +41,9 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
         if (balance < totalCost) {
             player.displayClientMessage(Component.translatable(
                 "block.atm.insufficient_funds",
-                String.format("%.2f€", balance),
-                String.format("%.2f€", amount),
-                String.format("%.2f€", atmFee)
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(balance, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(atmFee, 2)), false);
             return false;
         }
 
@@ -69,10 +69,9 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
 
             player.displayClientMessage(Component.translatable(
                 "block.atm.withdraw_success",
-                String.format("%.2f€", amount),
-                String.format("%.2f€", atmFee),
-                String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(atmFee, 2),
+                de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
             return true;
@@ -85,6 +84,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
      * Zahlt Geld aus der Geldbörse auf das Konto ein
      */
     public boolean deposit(Player player, double amount) {
+        de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.VISIT_BANK);
         if (amount <= 0) return false;
 
         // Prüfe ob Geldbörse in Slot 8 vorhanden ist
@@ -101,8 +101,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
         if (walletBalance < amount) {
             player.displayClientMessage(Component.translatable(
                 "block.atm.insufficient_cash_in_wallet",
-                String.format("%.2f€", walletBalance)
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(walletBalance, 2)), false);
             return false;
         }
 
@@ -122,10 +121,9 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
 
         player.displayClientMessage(Component.translatable(
             "block.atm.deposit_success",
-            String.format("%.2f€", amount),
-            String.format("%.2f€", atmFee),
-            String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))
-        ), false);
+            de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+            de.rolandsw.schedulemc.util.MoneyText.of(atmFee, 2),
+            de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2)), false);
 
         player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
         return true;

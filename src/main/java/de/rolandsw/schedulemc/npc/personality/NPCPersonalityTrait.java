@@ -19,11 +19,11 @@ public enum NPCPersonalityTrait {
      * Freundlich - Bessere Preise, verzeiht kleine Vergehen
      */
     FRIENDLY(
-        "Freundlich",
+        "Friendly",
         "§a",
-        0.80,    // 20% Rabatt
-        0.05,    // 5% Chance Gratis-Item
-        0.30,    // 30% Polizei-Ruf Chance (niedrig)
+        0.80,    // 20% discount
+        0.05,    // 5% chance of free item
+        0.30,    // 30% chance to call police (low)
         "This NPC is friendly and gives better prices."
     ),
 
@@ -31,11 +31,11 @@ public enum NPCPersonalityTrait {
      * Gierig - Höhere Preise, nie Rabatte
      */
     GREEDY(
-        "Gierig",
+        "Greedy",
         "§6",
-        1.30,    // 30% Aufpreis
-        0.0,     // Keine Gratis-Items
-        0.90,    // 90% Polizei-Ruf Chance (sehr hoch)
+        1.30,    // 30% markup
+        0.0,     // no free items
+        0.90,    // 90% chance to call police (very high)
         "This NPC is greedy and demands high prices."
     ),
 
@@ -45,9 +45,9 @@ public enum NPCPersonalityTrait {
     GENEROUS(
         "Generous",
         "§d",
-        0.90,    // 10% Rabatt
-        0.15,    // 15% Chance Gratis-Item
-        0.50,    // 50% Polizei-Ruf Chance (normal)
+        0.90,    // 10% discount
+        0.15,    // 15% chance of free item
+        0.50,    // 50% chance to call police (normal)
         "This NPC is generous and sometimes gives gifts."
     ),
 
@@ -55,11 +55,11 @@ public enum NPCPersonalityTrait {
      * Misstrauisch - Leicht höhere Preise, ruft schnell Polizei
      */
     SUSPICIOUS(
-        "Misstrauisch",
+        "Suspicious",
         "§c",
-        1.10,    // 10% Aufpreis
-        0.0,     // Keine Gratis-Items
-        0.95,    // 95% Polizei-Ruf Chance (extrem hoch)
+        1.10,    // 10% markup
+        0.0,     // no free items
+        0.95,    // 95% chance to call police (extremely high)
         "This NPC is distrustful and quickly calls the police."
     ),
 
@@ -69,9 +69,9 @@ public enum NPCPersonalityTrait {
     NEUTRAL(
         "Neutral",
         "§7",
-        1.00,    // Normale Preise
-        0.02,    // 2% Chance Gratis-Item
-        0.70,    // 70% Polizei-Ruf Chance (normal-hoch)
+        1.00,    // normal prices
+        0.02,    // 2% chance of free item
+        0.70,    // 70% chance to call police (normal-high)
         "This NPC is neutral and behaves averagely."
     );
 
@@ -106,6 +106,16 @@ public enum NPCPersonalityTrait {
 
     public String getColorCode() {
         return colorCode;
+    }
+
+    /**
+     * Personality of an NPC, derived deterministically from its UUID (equivalent to a random assignment
+     * at spawn that never changes). NPCs without UUID are neutral.
+     */
+    public static NPCPersonalityTrait forNpc(java.util.UUID npcId) {
+        if (npcId == null) return NEUTRAL;
+        NPCPersonalityTrait[] all = values();
+        return all[Math.floorMod(npcId.hashCode(), all.length)];
     }
 
     public double getPriceMultiplier() {

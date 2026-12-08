@@ -117,7 +117,8 @@ public class TemperingStationBlockEntity extends AbstractItemHandlerBlockEntity 
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -126,6 +127,7 @@ public class TemperingStationBlockEntity extends AbstractItemHandlerBlockEntity 
             temperingProgress = Math.min(temperingProgress + (int) ticksPassed, PROCESSING_TIME);
 
             if (temperingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Tempering complete: Conched Chocolate → Tempered Chocolate
                 ItemStack temperedChocolate = new ItemStack(ChocolateItems.TEMPERED_CHOCOLATE.get(), inputStack.getCount());
 

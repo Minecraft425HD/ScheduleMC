@@ -40,12 +40,12 @@ The Plot Management System is the foundation of ScheduleMC's property and land o
 ### Key Features
 
 - **8 Plot Types** -- Residential, Commercial, Industrial, Shop, Public, Government, Prison, Towing Yard
-- **Visual Selection Tool** -- Plot Wand (Golden Axe) for intuitive boundary selection
+- **Visual Selection Tool** -- Plot Selection Tool (`plot_selection_tool`) for intuitive boundary selection
 - **Apartment System** -- Multi-tenant rental units with deposits and rent
 - **Trust Management** -- Granular permission control for block and inventory access
 - **Rating System** -- Community-driven 5-star quality assessment with leaderboards
-- **Rental Mechanics** -- Daily rental with security deposits and grace periods
-- **50% Refund** -- On plot abandonment (based on creation cost)
+- **Rental Mechanics** -- Daily rental (`rent.*` config)
+- **Abandon Refund** -- Original price split 50/50 with the state (40% speculation tax on the player's half within 7 days)
 - **Plot Info Block** -- Physical block that displays plot information
 - **Spatial Indexing** -- Chunk-based spatial index with LRU cache for O(1) performance
 - **Multi-block Protection** -- Comprehensive block, container, entity, and interaction protection
@@ -70,6 +70,8 @@ PlotManager (Singleton)
 
 ### Performance Specifications
 
+> The timings in this section are design estimates; they are not measured by any test in the repository.
+
 | Operation | Time Complexity | Average Time |
 |-----------|----------------|--------------|
 | Plot Lookup (cached) | O(1) | < 0.1ms |
@@ -78,9 +80,11 @@ PlotManager (Singleton)
 | Remove Plot | O(1) | 0.4ms |
 | Overlap Check | O(k) within chunk | 0.6ms |
 | Protection Check | O(1) | < 1ms |
-| Auto-save | -- | Every 5 minutes |
+| Auto-save | -- | `IncrementalSaveManager` (dirty flag, 60 s pass) |
 
-### Stress Test Results
+### Expected Lookup Time by Plot Count
+
+> Estimates only. No stress test exists in the repository; measure with `/plot debug` on your own server.
 
 | Plot Count | Average Lookup Time |
 |------------|-------------------|
@@ -96,25 +100,18 @@ ScheduleMC supports 8 distinct plot types, each with specific purposes and permi
 
 ### Comparison Table
 
-| Type | Color | Ownership | Tradeable | Apartments | Protection |
-|------|-------|-----------|-----------|------------|------------|
-| **RESIDENTIAL** | Green | Player | Yes | Yes | Full |
-| **COMMERCIAL** | Blue | Player | Yes | Yes | Full |
-| **SHOP** | Yellow | Admin/Player | Yes | No | Full |
-| **PUBLIC** | Gray | Server | No | No | None (open) |
-| **GOVERNMENT** | Red | Server | No | No | Admin-only |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
-| **PRISON** | Dark red | Server | No | No | Police/admin |
-| **TOWING_YARD** | Orange | Player/Server | Yes | No | Full |
-| **INDUSTRIAL** | Brown | Player | Yes | No | Full (factory floor) |
+| Type | Purchasable / rentable | Notes |
+|------|-----------------------|-------|
+| **RESIDENTIAL** | Yes / Yes | Player housing |
+| **COMMERCIAL** | Yes / Yes | Offices and business premises |
+| **INDUSTRIAL** | Yes / Yes | Factories (`industrial_floor` block) |
+| **SHOP** | No / No | State-owned shop plots (NPC shops, warehouse link) |
+| **PUBLIC** | No / No | Open public areas |
+| **GOVERNMENT** | No / No | Admin-controlled buildings |
+| **PRISON** | No / No | Prison plot (cells are sub-areas) |
+| **TOWING_YARD** | Yes / Yes | Towing yard |
+
+(`PlotType.canBePurchased()` / `canBeRented()`.)
 
 ### 1. Residential Plots
 
@@ -223,11 +220,10 @@ ScheduleMC supports 8 distinct plot types, each with specific purposes and permi
 Plots are created using a **two-point visual selection system** with the Plot Wand.
 
 #### Step 1: Get the Plot Wand
-```
-/plot wand
-```
 
-**Received:** Golden Axe (Plot Selection Tool)
+Take the **Plot Selection Tool** (`plot_selection_tool`) from the *ScheduleMC* creative tab (or use `/plot apartment wand` for the apartment selection tool).
+
+**Received:** Plot Selection Tool
 
 The Plot Wand provides visual feedback as you select corners, highlighting the selection area.
 
@@ -273,26 +269,23 @@ Volume: 63,750 blocks (50 x 16 x 50)
 | Length 3-32 chars | Downtown_1 | AB (too short) |
 | Unique ID | Unique name | Duplicate name |
 
-**Display Name:** The ID is permanent (e.g., `Downtown_House_1`), but the display name can be changed:
-```
-/plot name Steve's Amazing Mansion
-```
+**Display Name:** The ID is permanent (e.g., `Downtown_House_1`), but the display name can be changed in the Plot Info Block GUI (rename).
 
 ### Plot Validation
 
 Before creation, the system validates:
 
 1. **No Overlap** -- Plot cannot overlap existing plots
-2. **Minimum Size** -- At least 3 x 3 x 3 blocks (27 blocks)
-3. **Maximum Size** -- Configurable (default: 100 x 100 x 100)
-4. **Selection Valid** -- Both corners set in the same world
-5. **Owner Limit** -- Player does not exceed max plots (configurable)
+2. **Minimum Size** -- `plots.min_plot_size` (default 64 blocks)
+3. **Maximum Size** -- `plots.max_plot_size` (default 1,000,000 blocks)
+4. **Price Range** -- `plots.min_plot_price` (1) to `plots.max_plot_price` (1,000,000)
+5. **Selection Valid** -- Both corners set
+6. **Valid Name** -- `InputValidation.validateName`
 
 **Error Examples:**
 ```
 "Plot overlaps with existing plot: Downtown_House_2"
-"Plot too small (minimum 27 blocks)"
-"You already own the maximum number of plots (5)"
+"Plot too small (minimum 64 blocks)"
 ```
 
 ---
@@ -323,73 +316,35 @@ Transaction complete!
 - You are now the owner
 ```
 
-#### Method 2: Buy Specific Plot by ID
-```
-/plot buy Downtown_House_1
-```
-
-Allows purchasing from a remote location. Browse `/plot list` first.
+**Purchase cost:** The buyer pays the purchase price plus **19% VAT** (`PlotTaxService`). If a plot is resold within **7 days** of its purchase, a **40% speculation tax** applies to the sale price.
 
 ### Selling Plots
 
-#### Put Plot Up For Sale
-```
-/plot sell <price>
-```
-
-**Example:**
-```
-/plot sell 75000
-```
+Selling is done in the **Plot Info Block** GUI (Settings App): the owner sets a price and marks the plot for sale, and cancels the sale the same way. There is no `/plot sell` or `/plot unsell` command.
 
 **Effects:**
-- Plot appears in `/plot list` as for sale
-- You retain ownership until sold
-- You can still use the plot
+- The plot is offered for sale and shown as such on its Plot Info Block
+- You retain ownership until it is sold
 - Price can be changed anytime
-
-#### Cancel Sale
-```
-/plot unsell
-```
 
 ### Transferring Plots
 
-```
-/plot transfer <player>
-```
-
-**Example:**
-```
-/plot transfer Alex
-```
-
-**Important:**
-- Immediate and irreversible
-- No money exchanged
-- All apartments transfer with plot
+There is no `/plot transfer` command. Ownership changes through a sale, or by an admin with `/plot setowner <player>`.
 
 ### Abandoning Plots
 
-```
-/plot abandon
-```
+Abandoning is done in the **Plot Info Block** GUI (`PlotAbandonPacket`); there is no `/plot abandon` command.
 
-**Refund:** 50% of creation cost
+**Refund:** The original price is split **50/50** between the player and the state (`PlotTaxService.calculateAbandonSplit`). If the plot is abandoned within 7 days of purchase, the speculation tax (40%) is deducted from the player's half and goes to the state.
 
 **Example:**
 ```
-Plot created for:  50,000 EUR
-Refund amount:     25,000 EUR
-
-Warning! This will:
-- Delete the plot
-- Evict all apartment tenants (no deposit refund to them)
-- Remove all protections
-- This cannot be undone!
-
-Type /plot abandon confirm to proceed.
+Plot price:            50,000 EUR
+Player refund:         25,000 EUR  (15,000 EUR within the 7-day speculation window)
+State share:           25,000 EUR  (35,000 EUR within the window)
 ```
+
+After abandoning, the plot returns to server ownership as a free plot; its name, description and trusted players are cleared.
 
 ---
 
@@ -399,9 +354,7 @@ The trust system allows plot owners to grant build permissions to other players 
 
 ### Trusting Players
 
-```
-/plot trust <player>
-```
+Trust is managed in the **Plot Info Block** GUI (`PlotTrustPacket`); there are no `/plot trust`, `/plot untrust` or `/plot trustlist` commands.
 
 **Permissions Granted:**
 - Place and break blocks
@@ -419,32 +372,9 @@ The trust system allows plot owners to grant build permissions to other players 
 
 ### Untrusting Players
 
-```
-/plot untrust <player>
-```
+Removing a trusted player in the GUI immediately revokes all permissions.
 
-Immediately revokes all permissions.
-
-### Trust List
-
-```
-/plot trustlist
-```
-
-**Output:**
-```
-Trusted Players on Downtown_House_1:
-1. Alex (since 2024-01-10)
-2. Bob (since 2024-01-15)
-3. Charlie (since 2024-01-18)
-
-Total: 3 trusted players
-```
-
-### Trust Inheritance Rules
-
-| Context | Inherits Plot Trust? |
-|---------|---------------------|
+---------|---------------------|
 | Apartment tenants | No -- only have access to their apartment area |
 | Plot renters | Yes -- automatic full access during rental period |
 | Plot transfer | Trust list cleared on transfer |
@@ -507,7 +437,6 @@ Apartment created!
 ID:               apt_12345
 Name:             Penthouse_A
 Monthly Rent:     2,500 EUR
-Security Deposit: 2,500 EUR (1 month)
 Size:             10 x 5 x 10 (500 blocks)
 Status:           Available for rent
 ```
@@ -523,39 +452,19 @@ Status:           Available for rent
 /plot apartment rent apt_12345 60
 ```
 
-**Payment Calculation:**
+**Payment Calculation** (`PlotCommand.rentApartmentDays`):
 ```
 Monthly Rent:      2,500 EUR
-Rental Period:     60 days = 2 months
+Rental Period:     60 days (default 30 if no days are given)
 
-Rent Cost:         2,500 x 2 = 5,000 EUR
-Security Deposit:  2,500 EUR (1 month)
-Total Charged:     7,500 EUR
-
-Lease Period:      60 days
-Auto-renewal:      Optional (configurable)
+Rent Cost:         2,500 / 30 x 60 = 5,000 EUR   (paid to the plot owner)
+Security Deposit:  3 x monthly rent = 7,500 EUR  (held, returned when leaving)
+Total Charged:     12,500 EUR
 ```
 
 **Effects:**
-- Money deducted immediately
-- Full access to apartment area
-- Protected from other players (including plot owner for that area)
-- Monthly auto-charge begins
-
-### Monthly Auto-Charge
-
-Every 30 in-game days, rent is auto-charged from the tenant's balance.
-
-```
-Day 1:   Rent apartment (7,500 EUR charged)
-Day 30:  Auto-charge 2,500 EUR (rent)
-Day 60:  Auto-charge 2,500 EUR (rent) --> Lease expires
-
-Option 1: Extend lease with /plot apartment rent
-Option 2: Leave apartment with /plot apartment leave
-```
-
-If balance is insufficient: eviction warning, then 3-day grace period, then automatic eviction.
+- Money is deducted immediately (rent goes to the owner, the deposit is held)
+- The rental runs for the chosen number of days; extend by renting again
 
 ### Leaving Apartments
 
@@ -564,7 +473,7 @@ If balance is insufficient: eviction warning, then 3-day grace period, then auto
 ```
 
 **Refund:**
-- Security deposit returned in full
+- Security deposit (3 x monthly rent) returned in full
 - No refund on unused rental days
 
 ### Managing Apartments (Owner)
@@ -611,9 +520,7 @@ Only affects new tenants. Existing tenants keep their rate until lease renewal.
 /plot apartment evict <apartmentId>
 ```
 
-**Warning:** Tenant loses security deposit. Use only for violations.
-
-Requires confirmation: `/plot apartment evict <id> confirm`
+**Warning:** Use only for violations.
 
 #### Delete Apartment
 ```
@@ -628,63 +535,27 @@ Evicts current tenant (if any) and removes the apartment permanently.
 
 Whole-plot rental is different from apartments -- the entire plot is rented to one player.
 
-### Offering Plot for Rent
+### Offering and Renting a Plot
 
-```
-/plot rent <pricePerDay>
-```
+Whole-plot rental is handled through the **Plot Info Block** GUI (offer for rent, rent, extend); there are no `/plot rent`, `/plot rentplot` or `/plot rentextend` commands. The numbers below illustrate the pricing model.
 
-**Example:**
-```
-/plot rent 500
-```
-
-**Terms:**
-- Price is per in-game day (20 minutes real time)
-- Security deposit = 2x daily rent
+**Terms (example):**
+- Price is per day (rental time is measured in real 24-hour days)
+- Limits: `rent.min_rent_price` (10/day), `rent.min_rent_days` (1), `rent.max_rent_days` (30)
 - Tenant gets full plot access
-- Cannot be evicted during rental period
 
-### Renting a Plot
-
-```
-/plot rentplot <days> [plotId]
-```
-
-**Example:**
-```
-/plot rentplot 7 Downtown_House_1
-```
-
-**Payment:**
 ```
 Daily Rent:        500 EUR
 Rental Days:       7
-Security Deposit:  1,000 EUR (2x daily)
 
 Total Cost:
-- Rent:    500 x 7 = 3,500 EUR
-- Deposit:          1,000 EUR
-- Total:            4,500 EUR
-
-Lease Expires: 2024-01-22 (7 days)
+- Rent:    500 x 7 = 3,500 EUR  (price per day x days, paid to the owner; no deposit)
 ```
-
-### Extending Rentals
-
-```
-/plot rentextend <days>
-```
-
-Only pays daily rent times additional days. No new security deposit required.
 
 ### Rental Expiration
 
-1. Lease expires after rental period
-2. Security deposit auto-refunded
-3. Plot access revoked
-4. Tenant notified
-5. 24-hour grace period before full removal (can extend during grace)
+1. Lease expires after the rental period
+2. With `rent.auto_evict` (default true) the renter is evicted automatically
 
 ---
 
@@ -694,9 +565,7 @@ Community-driven quality assessment for plots, with a 5-star scale and leaderboa
 
 ### Rating a Plot
 
-```
-/plot rate <rating>
-```
+Ratings are submitted through the Plot Info Block GUI (`PlotRatingPacket`); there is no `/plot rate` command.
 
 **Rating Scale:**
 
@@ -733,11 +602,9 @@ Display: 4.4/5.0
 
 ### Leaderboard
 
-```
-/plot topplots
-```
+The leaderboard is shown in the Plot app (there is no `/plot topplots` command).
 
-**Output:**
+**Example output:**
 ```
 Top Rated Plots:
 
@@ -773,6 +640,12 @@ The Plot Info Block is a physical block that can be placed inside a plot to disp
 
 | Feature | Description |
 |---------|-------------|
+| GUI | Right-click opens the **plot info/management screen** (`PlotInfoScreen`) for the plot the block stands in |
+| Placement | Must be placed inside a plot boundary (otherwise a "no plot" message is shown) |
+| Owner actions | Buy, sell, abandon, trust, rename, description, rent, apartments (via packets: `PlotPurchasePacket`, `PlotSalePacket`, `PlotAbandonPacket`, `PlotTrustPacket`, `PlotRenamePacket`, `PlotDescriptionPacket`) |
+| Visitor actions | View plot information and rate the plot (`PlotRatingPacket`) |
+
+---------|-------------|
 | Display | Shows plot name, owner, type, price, and rating |
 | Placement | Must be placed inside a plot boundary |
 | Interaction | Right-click to view plot details |
@@ -797,6 +670,8 @@ This is especially useful for plots listed for sale or apartment buildings adver
 ## Protection and Permissions
 
 ### Block Protection
+
+Protection is enforced by `BlockProtectionHandler` (block break/place, left- and right-click on blocks, entity attacks).
 
 **Protected Actions (non-trusted players cannot):**
 - Place blocks
@@ -856,52 +731,14 @@ Only owner, trusted players, or apartment tenants (within their area) can open.
 
 ## Spatial Indexing (Technical)
 
-ScheduleMC uses a **QuadTree spatial index** combined with an **LRU cache** for high-performance plot lookups.
-
-### Architecture
-
-```java
-public class SpatialIndex {
-    private QuadTree<Plot> root;
-    private LRUCache<BlockPos, Plot> cache;
-
-    // O(1) with cache hit, O(1) chunk-based with cache miss
-    public Plot getPlotAt(BlockPos pos) {
-        Plot cached = cache.get(pos);
-        if (cached != null) return cached;
-
-        Plot found = root.query(pos.getX(), pos.getZ());
-        if (found != null) cache.put(pos, found);
-        return found;
-    }
-}
-```
-
-### Performance Characteristics
-
-| Operation | Cache Hit | Cache Miss |
-|-----------|-----------|------------|
-| Plot Lookup | O(1) | O(1) chunk-based |
-| Typical latency | < 0.1ms | 0.3ms |
-| Cache hit rate | 85-95% (typical) | -- |
-
-### QuadTree Structure
+Plot lookups use a **chunk-based spatial index** (`PlotSpatialIndex`) together with an **LRU cache** (`PlotCache`, size `ModConstants.PLOT_CACHE_MAX_SIZE`). There is no QuadTree.
 
 ```
-Root Node (World bounds)
-|-- NW Quadrant
-|   |-- Plot A (100,200 -> 150,250)
-|   +-- Plot B (160,200 -> 200,240)
-|-- NE Quadrant
-|   +-- Plot C (300,100 -> 350,150)
-|-- SW Quadrant
-|   |-- Plot D (50,400 -> 100,450)
-|   +-- Plot E (120,420 -> 170,480)
-+-- SE Quadrant
-    +-- Plot F (400,500 -> 450,550)
-```
+chunkToPlots: Map<ChunkKey, Set<plotId>>   -- plots touching each 16x16 chunk
+plotToChunks: Map<plotId, Set<ChunkKey>>   -- chunks occupied by each plot
 
-**Depth:** Auto-balancing, typically 4-6 levels for 10,000 plots.
+getPlotAt(pos): cache lookup -> chunk key (pos >> 4) -> candidates in that chunk -> contains(pos)
+```
 
 ### Index Rebuilding
 
@@ -917,10 +754,9 @@ Root Node (World bounds)
 **Process:**
 1. Clears existing index and cache
 2. Iterates all plots
-3. Rebuilds QuadTree
-4. Validates structure
+3. Rebuilds the chunk index
 
-**Time:** Approximately 50ms per 1,000 plots.
+**Time:** Linear in the number of plots (not measured; a rough estimate is a few tens of milliseconds per 1,000 plots).
 
 ---
 
@@ -932,7 +768,7 @@ External mods can access the plot system through `IPlotAPI`. All methods are thr
 
 **Obtaining the API:**
 ```java
-IPlotAPI plotAPI = ScheduleMCAPI.getPlotAPI();
+IPlotAPI plotAPI = ScheduleMCAPI.getInstance().getPlotAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -967,7 +803,7 @@ IPlotAPI plotAPI = ScheduleMCAPI.getPlotAPI();
 ### Usage Example
 
 ```java
-IPlotAPI plotAPI = ScheduleMCAPI.getPlotAPI();
+IPlotAPI plotAPI = ScheduleMCAPI.getInstance().getPlotAPI();
 
 // Find plot at a position
 PlotRegion plot = plotAPI.getPlotAt(new BlockPos(100, 64, 200));
@@ -1000,11 +836,11 @@ Map<PlotType, Integer> stats = plotAPI.getPlotCountByType();
 | Command | Description | Permission |
 |---------|-------------|------------|
 | `/plot create <type> <name>` | Create a new plot (residential/commercial/shop/public/government/prison/towing_yard) | Admin |
-| `/plot setowner <plotId> <player>` | Change plot owner | Admin |
-| `/plot remove <plotId>` | Remove a plot | Admin |
+| `/plot setowner <player>` | Change plot owner | Admin |
+| `/plot remove` | Remove a plot | Admin |
 | `/plot reindex` | Rebuild spatial index | Admin |
 | `/plot debug` | Show debug/performance info for current position | Admin |
-| `/plot settype <plotId> <type>` | Change plot type | Admin |
+| `/plot settype <type>` | Change plot type | Admin |
 | `/plot apartment wand` | Get apartment selection tool | Admin |
 | `/plot apartment create <name> <rent>` | Create an apartment | Admin |
 | `/plot apartment delete <id>` | Delete an apartment | Admin |
@@ -1029,16 +865,13 @@ Map<PlotType, Integer> stats = plotAPI.getPlotCountByType();
 ### For Plot Owners
 
 #### 1. Set Clear Information
-```
-/plot name Steve's Downtown Mansion
-/plot description Beautiful 3-story home with ocean view
-```
+Set the plot name and description in the Plot Info Block GUI (e.g. "Steve's Downtown Mansion" - "Beautiful 3-story home with ocean view").
 
 Good descriptions help attract buyers and renters.
 
 #### 2. Trust Carefully
 - Only trust players you know
-- Review trust list regularly with `/plot trustlist`
+- Review the trust list regularly in the Plot Info Block GUI
 - Untrust inactive players
 
 #### 3. Apartment Management
@@ -1065,8 +898,6 @@ Good descriptions help attract buyers and renters.
 ```
 /health plot              -- Monthly health check
 /plot reindex             -- Rebuild index if lookups are slow
-/plot topplots            -- Monitor community engagement
-/plot stats               -- Review total plot counts
 ```
 
 #### 3. Performance Monitoring
@@ -1174,7 +1005,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

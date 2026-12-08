@@ -38,7 +38,7 @@ public class StockMarketData {
     private long currentDay = 0;
 
     private StockMarketData(MinecraftServer server) {
-        this.saveFile = new File(server.getServerDirectory(), "config/plotmod_stock_market.json");
+        this.saveFile = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_stock_market.json");
         initializeDefaults();
         load();
     }
@@ -370,5 +370,10 @@ public class StockMarketData {
         StockPrice diamondPrice;
         StockPrice emeraldPrice;
         long lastUpdateDay;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

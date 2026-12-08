@@ -71,7 +71,7 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
 
     private NPCRelationshipManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_relationships.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_relationships.json"),
             GsonHelper.get()
         );
         load();
@@ -80,6 +80,24 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
     // ═══════════════════════════════════════════════════════════
     // RELATIONSHIP MANAGEMENT
     // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Applies a relationship event (purchase, theft, attack ...) if the manager is available.
+     */
+    public static void apply(@Nullable UUID npcId, @Nullable UUID playerId,
+                             java.util.function.Consumer<NPCRelationship> action) {
+        NPCRelationshipManager manager = getInstance();
+        if (manager == null || npcId == null || playerId == null) return;
+        action.accept(manager.getOrCreateRelationship(npcId, playerId));
+        manager.markDirty();
+    }
+
+    /** Price modifier (0.8 - 1.5) of the relationship between an NPC and a player; 1.0 if unavailable. */
+    public static double getPriceModifier(@Nullable UUID npcId, @Nullable UUID playerId) {
+        NPCRelationshipManager manager = getInstance();
+        if (manager == null || npcId == null || playerId == null) return 1.0;
+        return manager.getOrCreateRelationship(npcId, playerId).getPriceModifier();
+    }
 
     /**
      * Holt oder erstellt Relationship
@@ -401,5 +419,10 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
         LOGGER.info("Players with Relationships: {}", playerToNPCs.size());
         LOGGER.info("NPCs with Relationships: {}", npcToPlayers.size());
         LOGGER.info("═══════════════════════════════════════");
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

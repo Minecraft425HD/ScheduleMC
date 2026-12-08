@@ -300,34 +300,4 @@ public class MarketData {
             getItemName(), currentPrice, getPriceMultiplier(), supply, demand, getPriceTrend());
     }
 
-    /**
-     * Formatierte Market-Info für UI
-     */
-    public String getMarketInfo() {
-        PriceTrend trend = getPriceTrend();
-        double changePercent = getPriceChangePercent();
-
-        return String.format(
-            "%s\n" +
-            "§6Aktueller Preis: §f%.2f€ §7(Base: %.2f€)\n" +
-            "§aAngebot: §f%d §7| §cNachfrage: §f%d\n" +
-            "§7Trend: %s §7(%.1f%%)",
-            getItemName(),
-            currentPrice,
-            basePrice,
-            supply,
-            demand,
-            trend.getFormatted(),
-            changePercent
-        );
-    }
-
-    /**
-     * Kompakte Anzeige für Liste
-     */
-    public String getCompactInfo() {
-        PriceTrend trend = getPriceTrend();
-        return String.format("%s - §6%.2f€ %s",
-            getItemName(), currentPrice, trend.getSymbol());
-    }
 }

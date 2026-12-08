@@ -52,7 +52,7 @@ public class MapOverlayRenderer {
 
         float rotation = 0;
         if (this.options.rotates && !fullscreen) {
-            rotation = direction;
+            rotation = -direction; // path/markers use a clockwise matrix; the map turns counter-clockwise
         }
 
         graphics.pose().pushPose();

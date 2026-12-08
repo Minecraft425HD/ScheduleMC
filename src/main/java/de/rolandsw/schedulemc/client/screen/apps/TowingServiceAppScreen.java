@@ -269,7 +269,7 @@ public class TowingServiceAppScreen extends Screen {
         int buttonX = itemX + itemWidth - 75;
 
         double towingCost = calculateTowingCost(vehicleInfo);
-        String costText = String.format("%.0f€", towingCost);
+        String costText = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(towingCost);
 
         boolean isHovering = mouseX >= buttonX && mouseX <= buttonX + 70 &&
                             mouseY >= buttonY && mouseY <= buttonY + 35;

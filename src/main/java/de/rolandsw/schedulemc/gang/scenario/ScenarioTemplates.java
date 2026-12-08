@@ -51,30 +51,30 @@ public class ScenarioTemplates {
      */
     public static String[] getTemplateNames() {
         return new String[]{
-                "Bank-Ueberfall",
-                "Laden-Raub",
-                "Juwelen-Heist",
-                "Lieferjob",
-                "Drogen-Lieferung",
-                "Tankstellen-Raub",
-                "Gangkrieg",
-                "Schutzgeld",
-                "Waffenhandel",
-                "Auto-Klau",
-                "Geldwaesche",
-                "Fabrik-Sabotage",
-                "Entfuehrung",
-                "Undercover-Op",
-                "Autobahn-Flucht",
-                "Kasino-Raub",
-                "Politiker-Korruption",
-                "Drogen-Kueche",
-                "Geiseldrama",
-                "Netzwerk-Hack",
-                "Reputationsaufbau",
-                "Mafia-Aufstieg",
-                "Zeugenschutz",
-                "Polizei-Bestechung"
+                "Bank heist",
+                "Store robbery",
+                "Jewel heist",
+                "Delivery job",
+                "Drug delivery",
+                "Gas station robbery",
+                "Gang war",
+                "Protection money",
+                "Arms deal",
+                "Car theft",
+                "Money laundering",
+                "Factory sabotage",
+                "Kidnapping",
+                "Undercover op",
+                "Highway escape",
+                "Casino robbery",
+                "Politician corruption",
+                "Drug kitchen",
+                "Hostage drama",
+                "Network hack",
+                "Reputation building",
+                "Mafia rise",
+                "Witness protection",
+                "Police bribery"
         };
     }
 
@@ -104,19 +104,19 @@ public class ScenarioTemplates {
      */
     public static String[] getPlayerTemplateNames() {
         return new String[]{
-                "Erster Auftrag",
-                "Geheime Lieferung",
+                "First job",
+                "Secret delivery",
                 "Informant",
-                "Territorium-Auftrag",
-                "Notfall-Auftrag",
-                "Kampf-Auftrag",
-                "Schmuggler",
-                "Detektiv",
-                "Zeugenschutz",
-                "Politiker-Skandal",
-                "Untergrundnetz",
-                "Rache-Mission",
-                "Kronzeuge"
+                "Territory job",
+                "Emergency job",
+                "Combat job",
+                "Smuggler",
+                "Detective",
+                "Witness protection",
+                "Politician scandal",
+                "Underground network",
+                "Revenge mission",
+                "Crown witness"
         };
     }
 
@@ -159,7 +159,7 @@ public class ScenarioTemplates {
         objs.add(start); objs.add(gotoBank); objs.add(rob);
         objs.add(crack); objs.add(escape); objs.add(evade); objs.add(reward);
 
-        return new MissionScenario("tpl_bank", "Bank-Ueberfall",
+        return new MissionScenario("tpl_bank", "Bank heist",
                 "Heist on the central bank with safecracking and escape",
                 4, 8, false, "WEEKLY", objs);
     }
@@ -190,8 +190,8 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(goTo); objs.add(rob); objs.add(escape); objs.add(reward);
 
-        return new MissionScenario("tpl_store", "Laden-Raub",
-                "Einfacher Ueberfall auf einen Laden",
+        return new MissionScenario("tpl_store", "Store robbery",
+                "Simple robbery of a store",
                 1, 1, false, "DAILY", objs);
     }
 
@@ -234,8 +234,8 @@ public class ScenarioTemplates {
         objs.add(start); objs.add(goTo); objs.add(hack); objs.add(rob);
         objs.add(collect); objs.add(escape); objs.add(evade); objs.add(reward);
 
-        return new MissionScenario("tpl_jewel", "Juwelen-Heist",
-                "Aufwaendiger Juwelier-Ueberfall mit Alarm-Hack",
+        return new MissionScenario("tpl_jewel", "Jewel heist",
+                "Elaborate jeweler heist with alarm hack",
                 5, 12, false, "WEEKLY", objs);
     }
 
@@ -264,7 +264,7 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(goNPC); objs.add(collect); objs.add(deliver); objs.add(reward);
 
-        return new MissionScenario("tpl_delivery", "Lieferjob",
+        return new MissionScenario("tpl_delivery", "Delivery job",
                 "Pick up packages and deliver them to the destination",
                 1, 0, false, "HOURLY", objs);
     }
@@ -300,7 +300,7 @@ public class ScenarioTemplates {
         objs.add(start); objs.add(collect); objs.add(goTo);
         objs.add(deliver); objs.add(evade); objs.add(reward);
 
-        return new MissionScenario("tpl_drugs", "Drogen-Lieferung",
+        return new MissionScenario("tpl_drugs", "Drug delivery",
                 "Pick up illegal goods, deliver them and shake off the police",
                 3, 5, false, "DAILY", objs);
     }
@@ -331,8 +331,8 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(goTo); objs.add(rob); objs.add(escape); objs.add(reward);
 
-        return new MissionScenario("tpl_gas", "Tankstellen-Raub",
-                "Schneller Ueberfall auf eine Tankstelle",
+        return new MissionScenario("tpl_gas", "Gas station robbery",
+                "Quick robbery of a gas station",
                 1, 0, false, "HOURLY", objs);
     }
 
@@ -367,7 +367,7 @@ public class ScenarioTemplates {
         objs.add(start); objs.add(goTo); objs.add(kill);
         objs.add(defend); objs.add(survive); objs.add(reward);
 
-        return new MissionScenario("tpl_war", "Gangkrieg",
+        return new MissionScenario("tpl_war", "Gang war",
                 "Capture and defend enemy territory",
                 4, 10, false, "WEEKLY", objs);
     }
@@ -398,8 +398,8 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(goNPC); objs.add(talk); objs.add(earn); objs.add(reward);
 
-        return new MissionScenario("tpl_extort", "Schutzgeld",
-                "Schutzgeld von Ladenbesitzern eintreiben",
+        return new MissionScenario("tpl_extort", "Protection money",
+                "Collect protection money from shop owners",
                 2, 3, false, "DAILY", objs);
     }
 
@@ -429,7 +429,7 @@ public class ScenarioTemplates {
         goto2.setNextObjectiveId("o4"); deliver.setNextObjectiveId("o5"); earn.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(goNPC); objs.add(buy); objs.add(goto2); objs.add(deliver); objs.add(earn); objs.add(reward);
-        return new MissionScenario("tpl_weapons", "Waffenhandel",
+        return new MissionScenario("tpl_weapons", "Arms deal",
                 "Procure weapons and deliver them to customers", 3, 6, false, "DAILY", objs);
     }
 
@@ -453,7 +453,7 @@ public class ScenarioTemplates {
         drive.setNextObjectiveId("o4"); evade.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(goTo); objs.add(steal); objs.add(drive); objs.add(evade); objs.add(reward);
-        return new MissionScenario("tpl_carjack", "Auto-Klau",
+        return new MissionScenario("tpl_carjack", "Car theft",
                 "Steal a vehicle and bring it to a secret meeting spot", 2, 4, false, "DAILY", objs);
     }
 
@@ -477,8 +477,8 @@ public class ScenarioTemplates {
         launder.setNextObjectiveId("o4"); deliver.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(earn); objs.add(goNPC); objs.add(launder); objs.add(deliver); objs.add(reward);
-        return new MissionScenario("tpl_launder", "Geldwaesche",
-                "Schwarzgeld durch einen Hintermann waschen", 3, 7, false, "WEEKLY", objs);
+        return new MissionScenario("tpl_launder", "Money laundering",
+                "Launder dirty money through a middleman", 3, 7, false, "WEEKLY", objs);
     }
 
     public static MissionScenario fabrikSabotage() {
@@ -503,7 +503,7 @@ public class ScenarioTemplates {
         sabotage.setNextObjectiveId("o4"); escape.setNextObjectiveId("o5"); survive.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(goTo); objs.add(sneak); objs.add(sabotage); objs.add(escape); objs.add(survive); objs.add(reward);
-        return new MissionScenario("tpl_sabotage", "Fabrik-Sabotage",
+        return new MissionScenario("tpl_sabotage", "Factory sabotage",
                 "Sabotage a rival factory unnoticed and escape", 4, 9, false, "WEEKLY", objs);
     }
 
@@ -529,7 +529,7 @@ public class ScenarioTemplates {
         goto2.setNextObjectiveId("o4"); evade.setNextObjectiveId("o5"); earn.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(goNPC); objs.add(kidnap); objs.add(goto2); objs.add(evade); objs.add(earn); objs.add(reward);
-        return new MissionScenario("tpl_kidnap", "Entfuehrung",
+        return new MissionScenario("tpl_kidnap", "Kidnapping",
                 "Kidnap a high-value target and collect ransom", 5, 15, false, "WEEKLY", objs);
     }
 
@@ -561,7 +561,7 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(disguise); objs.add(goNPC); objs.add(talk);
         objs.add(code); objs.add(enter); objs.add(hack); objs.add(escape); objs.add(reward);
-        return new MissionScenario("tpl_undercover", "Undercover-Op",
+        return new MissionScenario("tpl_undercover", "Undercover op",
                 "Infiltrate an enemy organization in disguise and steal data", 5, 14, false, "WEEKLY", objs);
     }
 
@@ -587,7 +587,7 @@ public class ScenarioTemplates {
         drive.setNextObjectiveId("o4"); evade.setNextObjectiveId("o5"); lose.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(goTo); objs.add(collect); objs.add(drive); objs.add(evade); objs.add(lose); objs.add(reward);
-        return new MissionScenario("tpl_highway", "Autobahn-Flucht",
+        return new MissionScenario("tpl_highway", "Highway escape",
                 "Pick up a package, deliver it on the run and shake off the police", 3, 5, false, "DAILY", objs);
     }
 
@@ -619,7 +619,7 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(goTo); objs.add(disguise); objs.add(enter);
         objs.add(hack); objs.add(rob); objs.add(escape); objs.add(evade); objs.add(reward);
-        return new MissionScenario("tpl_casino", "Kasino-Raub",
+        return new MissionScenario("tpl_casino", "Casino robbery",
                 "Sneak into the casino in disguise, hack the system and rob the till", 5, 11, false, "WEEKLY", objs);
     }
 
@@ -633,13 +633,13 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Erster Auftrag"); info.setParam("description", "Hol dir deinen ersten Auftrag bei einem Haendler."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "First job"); info.setParam("description", "Get your first job from a merchant."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o2", ObjectiveType.NPC_GIVE_MISSION, CX, y);
         give.setParam("npc_name", ""); give.setParam("dialog", "I have a job for you. Interested?"); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "npc_interaction_dealer"); tracking.setParam("target_amount", "1"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o4", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Gut gemacht. Hier ist deine Belohnung."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "Well done. Here is your reward."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "500"); reward.setParam("money", "2000");
 
@@ -647,8 +647,8 @@ public class ScenarioTemplates {
         tracking.setNextObjectiveId("o4"); complete.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(info); objs.add(give); objs.add(tracking); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_first", "Erster Auftrag",
-                "Einfache Hauptmission: NPC gibt Auftrag, Tracking, Abgabe", 1, 0, false, "STORY_MAIN", objs);
+        return new MissionScenario("ptpl_first", "First job",
+                "Simple main mission: NPC gives job, tracking, turn-in", 1, 0, false, "STORY_MAIN", objs);
     }
 
     public static MissionScenario playerSecretDelivery() {
@@ -657,9 +657,9 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Geheime Lieferung"); info.setParam("description", "Bring das Paket sicher an."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Secret delivery"); info.setParam("description", "Deliver the package safely."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o2", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("message", "Geh zum Abholort."); notify.setParam("color", "yellow"); y += STEP;
+        notify.setParam("message", "Go to the pickup location."); notify.setParam("color", "yellow"); y += STEP;
         ScenarioObjective goTo = new ScenarioObjective("o3", ObjectiveType.GOTO_LOCATION, CX, y);
         goTo.setParam("x", "100"); goTo.setParam("y", "64"); goTo.setParam("z", "100"); goTo.setParam("radius", "5"); y += STEP;
         ScenarioObjective collect = new ScenarioObjective("o4", ObjectiveType.COLLECT_ITEMS, CX, y);
@@ -667,7 +667,7 @@ public class ScenarioTemplates {
         ScenarioObjective deliver = new ScenarioObjective("o5", ObjectiveType.DELIVER_ITEM, CX, y);
         deliver.setParam("item_id", "minecraft:paper"); deliver.setParam("plot_id", ""); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Paket erhalten. Danke."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "Package received. Thanks."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "400"); reward.setParam("money", "3000");
 
@@ -675,7 +675,7 @@ public class ScenarioTemplates {
         goTo.setNextObjectiveId("o4"); collect.setNextObjectiveId("o5"); deliver.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(info); objs.add(notify); objs.add(goTo); objs.add(collect); objs.add(deliver); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_delivery", "Geheime Lieferung",
+        return new MissionScenario("ptpl_delivery", "Secret delivery",
                 "Side mission: pick up a package and deliver it discreetly", 1, 0, false, "STORY_SIDE", objs);
     }
 
@@ -685,13 +685,13 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Der Informant"); info.setParam("description", "Question three contacts and gather intel."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "The informant"); info.setParam("description", "Question three contacts and gather intel."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o2", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Finde heraus was in der Stadt vorgeht."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "Find out what is going on in the city."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "npc_talked"); tracking.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o4", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Gute Arbeit. Du hast mir sehr geholfen."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "Good work. You helped me a lot."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "350"); reward.setParam("money", "2500");
 
@@ -700,7 +700,7 @@ public class ScenarioTemplates {
 
         objs.add(start); objs.add(info); objs.add(give); objs.add(tracking); objs.add(complete); objs.add(reward);
         return new MissionScenario("ptpl_informant", "Informant",
-                "Nebenmission: Informationen durch NPC-Gespraeche sammeln", 1, 0, false, "STORY_SIDE", objs);
+                "Side mission: gather information through NPC conversations", 1, 0, false, "STORY_SIDE", objs);
     }
 
     public static MissionScenario playerTerritoriumAuftrag() {
@@ -709,15 +709,15 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Territorium sichern"); info.setParam("description", "Erweitere den Einflussbereich der Gang."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Secure territory"); info.setParam("description", "Expand the gang's sphere of influence."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_erster_kontakt"); prereq.setParam("fail_message", "Schliess zuerst den ersten Kontakt ab."); y += STEP;
+        prereq.setParam("prereq_id", "haupt_erster_kontakt"); prereq.setParam("fail_message", "Finish the first contact first."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Wir brauchen mehr Kontrolle. Sichere drei Gebiete."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "We need more control. Secure three areas."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "territory_captured"); tracking.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o5", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Ausgezeichnet. Die Stadt gehoert uns."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "Excellent. The city belongs to us."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1200"); reward.setParam("money", "8000");
 
@@ -725,8 +725,8 @@ public class ScenarioTemplates {
         give.setNextObjectiveId("o4"); tracking.setNextObjectiveId("o5"); complete.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(info); objs.add(prereq); objs.add(give); objs.add(tracking); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_territory", "Territorium-Auftrag",
-                "Hauptmission mit Voraussetzung: Gebiete sichern", 2, 0, false, "STORY_MAIN", objs);
+        return new MissionScenario("ptpl_territory", "Territory job",
+                "Main mission with prerequisite: secure areas", 2, 0, false, "STORY_MAIN", objs);
     }
 
     public static MissionScenario playerNotfallAuftrag() {
@@ -735,15 +735,15 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective notify1 = new ScenarioObjective("o1", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify1.setParam("message", "ALARM! Treffe sofort am Treffpunkt ein."); notify1.setParam("color", "red"); y += STEP;
+        notify1.setParam("message", "ALERT! Arrive at the meeting point immediately."); notify1.setParam("color", "red"); y += STEP;
         ScenarioObjective goTo = new ScenarioObjective("o2", ObjectiveType.GOTO_LOCATION, CX, y);
         goTo.setParam("x", "50"); goTo.setParam("y", "64"); goTo.setParam("z", "50"); goTo.setParam("radius", "5"); y += STEP;
         ScenarioObjective failCond = new ScenarioObjective("o3", ObjectiveType.MISSION_FAIL_COND, CX, y);
-        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "Du bist gefallen!"); y += STEP;
+        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "You have fallen!"); y += STEP;
         ScenarioObjective collect = new ScenarioObjective("o4", ObjectiveType.COLLECT_ITEMS, CX, y);
         collect.setParam("item_id", "minecraft:diamond"); collect.setParam("amount", "3"); y += STEP;
         ScenarioObjective notify2 = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify2.setParam("message", "Gut gemacht! Verschwinde schnell."); notify2.setParam("color", "green"); y += STEP;
+        notify2.setParam("message", "Well done! Get out of there fast."); notify2.setParam("color", "green"); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "600"); reward.setParam("money", "5000");
 
@@ -751,7 +751,7 @@ public class ScenarioTemplates {
         failCond.setNextObjectiveId("o4"); collect.setNextObjectiveId("o5"); notify2.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(notify1); objs.add(goTo); objs.add(failCond); objs.add(collect); objs.add(notify2); objs.add(reward);
-        return new MissionScenario("ptpl_emergency", "Notfall-Auftrag",
+        return new MissionScenario("ptpl_emergency", "Emergency job",
                 "Time-critical side mission with abort condition and clues", 2, 0, false, "STORY_SIDE", objs);
     }
 
@@ -761,15 +761,15 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Bedrohung ausschalten"); info.setParam("description", "Raeume das feindliche Lager aus."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Eliminate threat"); info.setParam("description", "Clear out the enemy camp."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o2", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Diese Kerle machen uns das Leben schwer. Kuemmer dich drum."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "These guys are making our lives hard. Take care of them."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "enemy_killed"); tracking.setParam("target_amount", "10"); y += STEP;
         ScenarioObjective failCond = new ScenarioObjective("o4", ObjectiveType.MISSION_FAIL_COND, CX, y);
-        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "Mission fehlgeschlagen - du wurdest ausgeschaltet."); y += STEP;
+        failCond.setParam("condition", "player_died"); failCond.setParam("fail_message", "Mission failed - you were taken out."); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o5", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Sauber erledigt. Hier ist deine Auszahlung."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "Cleanly done. Here is your payout."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "900"); reward.setParam("money", "7000");
 
@@ -777,7 +777,7 @@ public class ScenarioTemplates {
         tracking.setNextObjectiveId("o4"); failCond.setNextObjectiveId("o5"); complete.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(info); objs.add(give); objs.add(tracking); objs.add(failCond); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_combat", "Kampf-Auftrag",
+        return new MissionScenario("ptpl_combat", "Combat job",
                 "Main mission with defeating enemies and abort condition", 3, 0, false, "STORY_MAIN", objs);
     }
 
@@ -787,13 +787,13 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Schmuggelauftrag"); info.setParam("description", "Bringe Waren unentdeckt durch die Stadt."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Smuggling job"); info.setParam("description", "Bring goods through the city undetected."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o2", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Fuer jeden gelieferten Auftrag gibt es Kohle."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "Every delivered job pays good money."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "package_delivered"); tracking.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o4", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Alle Pakete angekommen. Sauber."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "All packages arrived. Clean."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "700"); reward.setParam("money", "6000");
 
@@ -801,7 +801,7 @@ public class ScenarioTemplates {
         tracking.setNextObjectiveId("o4"); complete.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(info); objs.add(give); objs.add(tracking); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_smuggler", "Schmuggler",
+        return new MissionScenario("ptpl_smuggler", "Smuggler",
                 "Side mission: deliver packages and collect the reward", 2, 0, false, "STORY_SIDE", objs);
     }
 
@@ -811,15 +811,15 @@ public class ScenarioTemplates {
 
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Spurensuche"); info.setParam("description", "Finde den Verraeter in der Gang."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Search for clues"); info.setParam("description", "Find the traitor in the gang."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_lieferung_01"); prereq.setParam("fail_message", "Du musst zuerst beweisen, dass du vertrauenswuerdig bist."); y += STEP;
+        prereq.setParam("prereq_id", "haupt_lieferung_01"); prereq.setParam("fail_message", "You must first prove that you are trustworthy."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Jemand hat uns verraten. Finde raus wer."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "Someone betrayed us. Find out who."); y += STEP;
         ScenarioObjective talk = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         talk.setParam("tracking_key", "npc_talked"); talk.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("message", "Du hast genug Informationen gesammelt."); notify.setParam("color", "aqua"); y += STEP;
+        notify.setParam("message", "You have gathered enough information."); notify.setParam("color", "aqua"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
         complete.setParam("npc_name", ""); complete.setParam("dialog", "I did not know that. You are our man."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
@@ -829,7 +829,7 @@ public class ScenarioTemplates {
         give.setNextObjectiveId("o4"); talk.setNextObjectiveId("o5"); notify.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
 
         objs.add(start); objs.add(info); objs.add(prereq); objs.add(give); objs.add(talk); objs.add(notify); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_detective", "Detektiv",
+        return new MissionScenario("ptpl_detective", "Detective",
                 "Complex main mission: uncover a traitor with prerequisite and clues", 3, 0, false, "STORY_MAIN", objs);
     }
 
@@ -842,9 +842,9 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective track = new ScenarioObjective("o1", ObjectiveType.TRACK_DEVICE, CX, y);
-        track.setParam("target", "Buergermeister"); track.setParam("duration", "300"); y += STEP;
+        track.setParam("target", "Mayor"); track.setParam("duration", "300"); y += STEP;
         ScenarioObjective photo = new ScenarioObjective("o2", ObjectiveType.TAKE_PHOTO, CX, y);
-        photo.setParam("target", "Buergermeister"); photo.setParam("radius", "8"); y += STEP;
+        photo.setParam("target", "Mayor"); photo.setParam("radius", "8"); y += STEP;
         ScenarioObjective goNPC = new ScenarioObjective("o3", ObjectiveType.GOTO_NPC, CX, y);
         goNPC.setParam("npc_name", ""); goNPC.setParam("npc_type", "INFORMANT"); y += STEP;
         ScenarioObjective bribe = new ScenarioObjective("o4", ObjectiveType.BRIBE_OFFICIAL, CX, y);
@@ -854,7 +854,7 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); track.setNextObjectiveId("o2"); photo.setNextObjectiveId("o3");
         goNPC.setNextObjectiveId("o4"); bribe.setNextObjectiveId("r0");
         objs.add(start); objs.add(track); objs.add(photo); objs.add(goNPC); objs.add(bribe); objs.add(reward);
-        return new MissionScenario("tpl_corrupt", "Politiker-Korruption",
+        return new MissionScenario("tpl_corrupt", "Politician corruption",
                 "Shadow a politician, gather material and blackmail him", 4, 10, false, "WEEKLY", objs);
     }
 
@@ -879,7 +879,7 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); enter.setNextObjectiveId("o2"); collect.setNextObjectiveId("o3");
         use.setNextObjectiveId("o4"); produce.setNextObjectiveId("o5"); deliver.setNextObjectiveId("o6"); evade.setNextObjectiveId("r0");
         objs.add(start); objs.add(enter); objs.add(collect); objs.add(use); objs.add(produce); objs.add(deliver); objs.add(evade); objs.add(reward);
-        return new MissionScenario("tpl_druglab", "Drogen-Kueche",
+        return new MissionScenario("tpl_druglab", "Drug kitchen",
                 "Enter the lab, produce the product and deliver it", 4, 8, false, "WEEKLY", objs);
     }
 
@@ -904,7 +904,7 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); goTo.setNextObjectiveId("o2"); kidnap.setNextObjectiveId("o3");
         hostage.setNextObjectiveId("o4"); defend.setNextObjectiveId("o5"); earn.setNextObjectiveId("o6"); escape.setNextObjectiveId("r0");
         objs.add(start); objs.add(goTo); objs.add(kidnap); objs.add(hostage); objs.add(defend); objs.add(earn); objs.add(escape); objs.add(reward);
-        return new MissionScenario("tpl_hostage", "Geiseldrama",
+        return new MissionScenario("tpl_hostage", "Hostage drama",
                 "Take a hostage, demand ransom, hold the area and escape", 5, 12, false, "WEEKLY", objs);
     }
 
@@ -927,8 +927,8 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); goTo.setNextObjectiveId("o2"); disable.setNextObjectiveId("o3");
         hack.setNextObjectiveId("o4"); decrypt.setNextObjectiveId("o5"); escape.setNextObjectiveId("r0");
         objs.add(start); objs.add(goTo); objs.add(disable); objs.add(hack); objs.add(decrypt); objs.add(escape); objs.add(reward);
-        return new MissionScenario("tpl_nethack", "Netzwerk-Hack",
-                "Sicherheit deaktivieren, Netzwerk hacken, Daten entschluesseln", 5, 11, false, "WEEKLY", objs);
+        return new MissionScenario("tpl_nethack", "Network hack",
+                "Disable security, hack network, decrypt data", 5, 11, false, "WEEKLY", objs);
     }
 
     public static MissionScenario reputationsaufbau() {
@@ -938,7 +938,7 @@ public class ScenarioTemplates {
         ScenarioObjective rep = new ScenarioObjective("o1", ObjectiveType.BUILD_REPUTATION, CX, y);
         rep.setParam("plot_id", ""); rep.setParam("rep_type", "RESPEKT"); rep.setParam("target_points", "100"); y += STEP;
         ScenarioObjective recruit = new ScenarioObjective("o2", ObjectiveType.RECRUIT_NPC, CX, y);
-        recruit.setParam("npc_name", ""); recruit.setParam("offer", "Schutz"); y += STEP;
+        recruit.setParam("npc_name", ""); recruit.setParam("offer", "Protection"); y += STEP;
         ScenarioObjective territory = new ScenarioObjective("o3", ObjectiveType.TERRITORY_CLAIM, CX, y);
         territory.setParam("plot_id", ""); territory.setParam("hold_time", "300"); y += STEP;
         ScenarioObjective earn = new ScenarioObjective("o4", ObjectiveType.EARN_MONEY, CX, y);
@@ -948,8 +948,8 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); rep.setNextObjectiveId("o2"); recruit.setNextObjectiveId("o3");
         territory.setNextObjectiveId("o4"); earn.setNextObjectiveId("r0");
         objs.add(start); objs.add(rep); objs.add(recruit); objs.add(territory); objs.add(earn); objs.add(reward);
-        return new MissionScenario("tpl_reputation", "Reputationsaufbau",
-                "Ruf aufbauen, NPC rekrutieren, Territorium sichern", 3, 6, false, "WEEKLY", objs);
+        return new MissionScenario("tpl_reputation", "Reputation building",
+                "Build reputation, recruit NPC, secure territory", 3, 6, false, "WEEKLY", objs);
     }
 
     public static MissionScenario mafiaAufstieg() {
@@ -971,8 +971,8 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); meeting.setNextObjectiveId("o2"); boss.setNextObjectiveId("o3");
         tribute.setNextObjectiveId("o4"); rival.setNextObjectiveId("o5"); trial.setNextObjectiveId("r0");
         objs.add(start); objs.add(meeting); objs.add(boss); objs.add(tribute); objs.add(rival); objs.add(trial); objs.add(reward);
-        return new MissionScenario("tpl_mafiarise", "Mafia-Aufstieg",
-                "Meeting, Boss-Kontakt, Tribut kassieren, Rivalen ausschalten, Tribunal", 5, 15, false, "WEEKLY", objs);
+        return new MissionScenario("tpl_mafiarise", "Mafia rise",
+                "Meeting, boss contact, collect tribute, eliminate rivals, tribunal", 5, 15, false, "WEEKLY", objs);
     }
 
     public static MissionScenario zeugenschutz() {
@@ -992,7 +992,7 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); goNPC.setNextObjectiveId("o2"); protect.setNextObjectiveId("o3");
         drive.setNextObjectiveId("o4"); evade.setNextObjectiveId("r0");
         objs.add(start); objs.add(goNPC); objs.add(protect); objs.add(drive); objs.add(evade); objs.add(reward);
-        return new MissionScenario("tpl_witness", "Zeugenschutz",
+        return new MissionScenario("tpl_witness", "Witness protection",
                 "Locate the witness, secure and escort him, and shake off pursuers", 3, 7, false, "DAILY", objs);
     }
 
@@ -1005,7 +1005,7 @@ public class ScenarioTemplates {
         ScenarioObjective tail = new ScenarioObjective("o2", ObjectiveType.TAIL_NPC, CX, y);
         tail.setParam("npc_name", ""); tail.setParam("duration", "120"); tail.setParam("max_distance", "12"); y += STEP;
         ScenarioObjective photo = new ScenarioObjective("o3", ObjectiveType.TAKE_PHOTO, CX, y);
-        photo.setParam("target", "Polizist"); photo.setParam("radius", "5"); y += STEP;
+        photo.setParam("target", "Police officer"); photo.setParam("radius", "5"); y += STEP;
         ScenarioObjective bribe = new ScenarioObjective("o4", ObjectiveType.BRIBE_NPC, CX, y);
         bribe.setParam("npc_name", ""); bribe.setParam("bribe_amount", "8000"); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
@@ -1013,7 +1013,7 @@ public class ScenarioTemplates {
         start.setNextObjectiveId("o1"); earn.setNextObjectiveId("o2"); tail.setNextObjectiveId("o3");
         photo.setNextObjectiveId("o4"); bribe.setNextObjectiveId("r0");
         objs.add(start); objs.add(earn); objs.add(tail); objs.add(photo); objs.add(bribe); objs.add(reward);
-        return new MissionScenario("tpl_copbribe", "Polizei-Bestechung",
+        return new MissionScenario("tpl_copbribe", "Police bribery",
                 "Shadow a police officer, gather material and bribe him", 3, 6, false, "DAILY", objs);
     }
 
@@ -1026,24 +1026,24 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Zeugenschutz"); info.setParam("description", "Protect the witness from attackers and get him away safely."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Witness protection"); info.setParam("description", "Protect the witness from attackers and get him away safely."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o2", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Der Zeuge ist in Gefahr. Wir brauchen dich."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "The witness is in danger. We need you."); y += STEP;
         ScenarioObjective fail = new ScenarioObjective("o3", ObjectiveType.MISSION_FAIL_COND, CX, y);
         fail.setParam("condition_key", "player_died"); fail.setParam("threshold", "1"); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "enemy_killed"); tracking.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("text", "Zeuge in Sicherheit gebracht!"); notify.setParam("color", "GRUEN"); notify.setParam("persistent", "0"); y += STEP;
+        notify.setParam("text", "Witness brought to safety!"); notify.setParam("color", "GRUEN"); notify.setParam("persistent", "0"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Du hast ihn gerettet. Wir stehen in deiner Schuld."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "You saved him. We owe you."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1100"); reward.setParam("money", "9000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); give.setNextObjectiveId("o3");
         fail.setNextObjectiveId("o4"); tracking.setNextObjectiveId("o5"); notify.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
         objs.add(start); objs.add(info); objs.add(give); objs.add(fail); objs.add(tracking); objs.add(notify); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_witness", "Zeugenschutz",
-                "Hauptmission: Zeugen schuetzen, Angreifer besiegen, FAIL-Bedingung", 3, 0, false, "STORY_MAIN", objs);
+        return new MissionScenario("ptpl_witness", "Witness protection",
+                "Main mission: protect witness, defeat attackers, FAIL condition", 3, 0, false, "STORY_MAIN", objs);
     }
 
     public static MissionScenario playerPolitikerSkandal() {
@@ -1051,23 +1051,23 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Politiker-Skandal"); info.setParam("description", "Enthuelle die Korruption des Buergermeisters."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Politician scandal"); info.setParam("description", "Expose the mayor's corruption."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective stage1 = new ScenarioObjective("o2", ObjectiveType.MISSION_STAGE, CX, y);
-        stage1.setParam("stage_name", "Phase 1: Beweise sammeln"); stage1.setParam("notify_player", "1"); y += STEP;
+        stage1.setParam("stage_name", "Phase 1: Collect evidence"); stage1.setParam("notify_player", "1"); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Sammel drei Beweise gegen den Buergermeister."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "Collect three pieces of evidence against the mayor."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "item_collected"); tracking.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective stage2 = new ScenarioObjective("o5", ObjectiveType.MISSION_STAGE, CX, y);
-        stage2.setParam("stage_name", "Phase 2: Uebergabe"); stage2.setParam("notify_player", "1"); y += STEP;
+        stage2.setParam("stage_name", "Phase 2: Handover"); stage2.setParam("notify_player", "1"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Mit diesen Beweisen bringen wir ihn zu Fall!"); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "With this evidence we will bring him down!"); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1400"); reward.setParam("money", "11000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); stage1.setNextObjectiveId("o3");
         give.setNextObjectiveId("o4"); tracking.setNextObjectiveId("o5"); stage2.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
         objs.add(start); objs.add(info); objs.add(stage1); objs.add(give); objs.add(tracking); objs.add(stage2); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_scandal", "Politiker-Skandal",
+        return new MissionScenario("ptpl_scandal", "Politician scandal",
                 "Main mission: two phases with MISSION_STAGE and collecting evidence", 3, 0, false, "STORY_MAIN", objs);
     }
 
@@ -1076,24 +1076,24 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Untergrundnetz"); info.setParam("description", "Baue ein Netzwerk aus Kontakten auf."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Underground network"); info.setParam("description", "Build a network of contacts."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o2", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Knuepf Verbindungen in der Unterwelt."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "Forge connections in the underworld."); y += STEP;
         ScenarioObjective track1 = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         track1.setParam("tracking_key", "npc_interaction_dealer"); track1.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o4", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("text", "Du hast genug Kontakte geknuepft."); notify.setParam("color", "GELB"); notify.setParam("persistent", "0"); y += STEP;
+        notify.setParam("text", "You have made enough contacts."); notify.setParam("color", "GELB"); notify.setParam("persistent", "0"); y += STEP;
         ScenarioObjective track2 = new ScenarioObjective("o5", ObjectiveType.MISSION_TRACKING, CX, y);
         track2.setParam("tracking_key", "transaction_completed"); track2.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Du bist jetzt Teil des Netzwerks."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "You are now part of the network."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1000"); reward.setParam("money", "8000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); give.setNextObjectiveId("o3");
         track1.setNextObjectiveId("o4"); notify.setNextObjectiveId("o5"); track2.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
         objs.add(start); objs.add(info); objs.add(give); objs.add(track1); objs.add(notify); objs.add(track2); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_network", "Untergrundnetz",
-                "Nebenmission: Zwei Tracking-Phasen mit Hinweis dazwischen", 2, 0, false, "STORY_SIDE", objs);
+        return new MissionScenario("ptpl_network", "Underground network",
+                "Side mission: two tracking phases with a hint in between", 2, 0, false, "STORY_SIDE", objs);
     }
 
     public static MissionScenario playerRacheMission() {
@@ -1101,24 +1101,24 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Rache"); info.setParam("description", "Sie haben jemanden getroffen, den du liebst. Jetzt bist du dran."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Revenge"); info.setParam("description", "They hit someone you love. Now it's your turn."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_grossauftrag"); prereq.setParam("fail_message", "Du musst erst beweisen, dass du es ernst meinst."); y += STEP;
+        prereq.setParam("prereq_id", "haupt_grossauftrag"); prereq.setParam("fail_message", "You must first prove you are serious."); y += STEP;
         ScenarioObjective timer = new ScenarioObjective("o3", ObjectiveType.MISSION_TIMER, CX, y);
-        timer.setParam("time_limit", "600"); timer.setParam("fail_message", "Zu langsam! Sie sind entkommen."); y += STEP;
+        timer.setParam("time_limit", "600"); timer.setParam("fail_message", "Too slow! They got away."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o4", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Ich kenne ihren Aufenthaltsort. Los."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "I know where they are. Go."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o5", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "enemy_killed"); tracking.setParam("target_amount", "1"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Es ist vollbracht."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "It is done."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "2000"); reward.setParam("money", "15000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); prereq.setNextObjectiveId("o3");
         timer.setNextObjectiveId("o4"); give.setNextObjectiveId("o5"); tracking.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
         objs.add(start); objs.add(info); objs.add(prereq); objs.add(timer); objs.add(give); objs.add(tracking); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_revenge", "Rache-Mission",
-                "Dramatische Hauptmission: Voraussetzung, Zeitlimit, ein Ziel", 4, 0, false, "STORY_MAIN", objs);
+        return new MissionScenario("ptpl_revenge", "Revenge mission",
+                "Dramatic main mission: prerequisite, time limit, one target", 4, 0, false, "STORY_MAIN", objs);
     }
 
     public static MissionScenario playerKronzeuge() {
@@ -1126,23 +1126,23 @@ public class ScenarioTemplates {
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
-        info.setParam("title", "Kronzeuge"); info.setParam("description", "Du hast die Chance auszusteigen. Kooperiere mit den Behoerden."); info.setParam("npc_giver", ""); y += STEP;
+        info.setParam("title", "Crown witness"); info.setParam("description", "You have a chance to get out. Cooperate with the authorities."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective stage = new ScenarioObjective("o2", ObjectiveType.MISSION_STAGE, CX, y);
-        stage.setParam("stage_name", "Verhandlung mit Staatsanwalt"); stage.setParam("notify_player", "1"); y += STEP;
+        stage.setParam("stage_name", "Negotiation with prosecutor"); stage.setParam("notify_player", "1"); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
-        give.setParam("npc_name", ""); give.setParam("dialog", "Erzaehl uns alles. Dann lassen wir dich gehen."); y += STEP;
+        give.setParam("npc_name", ""); give.setParam("dialog", "Tell us everything. Then we let you go."); y += STEP;
         ScenarioObjective track1 = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         track1.setParam("tracking_key", "npc_talked"); track1.setParam("target_amount", "4"); y += STEP;
         ScenarioObjective grant = new ScenarioObjective("o5", ObjectiveType.GRANT_ITEM, CX, y);
-        grant.setParam("item_id", "schedulemc:immunity_letter"); grant.setParam("amount", "1"); grant.setParam("message", "Immunitaet gewaehrt!"); y += STEP;
+        grant.setParam("item_id", "schedulemc:immunity_letter"); grant.setParam("amount", "1"); grant.setParam("message", "Immunity granted!"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
-        complete.setParam("npc_name", ""); complete.setParam("dialog", "Du bist frei. Verschwinde aus der Stadt."); y += STEP;
+        complete.setParam("npc_name", ""); complete.setParam("dialog", "You are free. Leave the city."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "1800"); reward.setParam("money", "20000");
         start.setNextObjectiveId("o1"); info.setNextObjectiveId("o2"); stage.setNextObjectiveId("o3");
         give.setNextObjectiveId("o4"); track1.setNextObjectiveId("o5"); grant.setNextObjectiveId("o6"); complete.setNextObjectiveId("r0");
         objs.add(start); objs.add(info); objs.add(stage); objs.add(give); objs.add(track1); objs.add(grant); objs.add(complete); objs.add(reward);
-        return new MissionScenario("ptpl_statewitness", "Kronzeuge",
+        return new MissionScenario("ptpl_statewitness", "Crown witness",
                 "Main mission with GRANT_ITEM and dialog phase", 3, 0, false, "STORY_MAIN", objs);
     }
 }

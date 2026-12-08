@@ -104,6 +104,11 @@ public enum CrimeType {
         return displayName;
     }
 
+    /** Display name in the language of the viewing client. */
+    public net.minecraft.network.chat.MutableComponent getDisplayComponent() {
+        return net.minecraft.network.chat.Component.translatable("enum.crime_type." + name().toLowerCase(java.util.Locale.ROOT));
+    }
+
     public int getSeverity() {
         return severity;
     }
@@ -181,13 +186,7 @@ public enum CrimeType {
     // FORMATTING (aus altem CrimeType uebernommen)
     // ═══════════════════════════════════════════════════════════
 
-    public String getFormattedInfo() {
-        String starsStr = "\u2B50".repeat(wantedStars);
-        return String.format("\u00A7c%s %s \u00A77- Strafe: \u00A7c%.2f\u20AC \u00A77/ \u00A7e%d Tage",
-            starsStr, getDisplayName(), fine, prisonDays);
-    }
-
-    public String getColorCode() {
+        public String getColorCode() {
         return switch (wantedStars) {
             case 1 -> "\u00A7e"; // Gelb
             case 2 -> "\u00A76"; // Orange

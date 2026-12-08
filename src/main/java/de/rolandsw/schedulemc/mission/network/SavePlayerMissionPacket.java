@@ -45,15 +45,13 @@ public class SavePlayerMissionPacket {
             if (player == null) return;
 
             if (!player.hasPermissions(2)) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7c[Mission-Editor] Keine Berechtigung!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission Editor] No permission!"));
                 return;
             }
 
             ScenarioManager manager = ScenarioManager.getInstance();
             if (manager == null) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7c[Mission Editor] Manager not initialized!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission Editor] Manager not initialized!"));
                 return;
             }
 
@@ -71,14 +69,10 @@ public class SavePlayerMissionPacket {
                 String catLabel = def != null
                         ? (def.getCategory() == MissionCategory.HAUPT ? "Hauptmission" : "Nebenmission")
                         : "?";
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7a[Mission-Editor] '" + scenario.getName() + "' saved! "
-                        + "(" + catLabel + ", " + scenario.getStepCount() + " Schritte, "
-                        + scenario.getDifficultyStars() + ")"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission Editor] '%s' saved! (%s, %s steps, %s)", scenario.getName(), catLabel, scenario.getStepCount(), scenario.getDifficultyStars()));
 
             } catch (Exception e) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7c[Mission-Editor] Fehler: " + e.getMessage()));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission Editor] Error: %s", e.getMessage()));
             }
         });
         ctx.get().setPacketHandled(true);

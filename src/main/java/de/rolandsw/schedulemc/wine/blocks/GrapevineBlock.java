@@ -80,8 +80,12 @@ public class GrapevineBlock extends Block {
                     if (grape.isFullyGrown()) {
                         WineQuality quality = WineQuality.determineQuality(
                             grape.getType().getQualityFactor(), new java.util.Random(level.random.nextLong()));
+                        if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
+                            quality = quality.upgrade();
+                        }
                         int yield = grape.getType().getYieldPerPlant();
                         ItemStack grapes = GrapeItem.create(grape.getType(), quality, yield);
+                        de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield);
                         player.getInventory().add(grapes);
                         if (!grapes.isEmpty()) {
                             Block.popResource(level, pos, grapes);

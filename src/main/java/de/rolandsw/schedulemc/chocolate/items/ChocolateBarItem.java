@@ -183,7 +183,7 @@ public class ChocolateBarItem extends Item {
         }
 
         double price = calculatePrice(stack);
-        tooltip.add(Component.translatable("tooltip.chocolate.value", price));
+        tooltip.add(Component.translatable("tooltip.chocolate.value", de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
     }
 
     @Override

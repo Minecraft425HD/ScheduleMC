@@ -22,7 +22,7 @@ Build, customize, and drive your own vehicles
 6. [Customization](#customization)
 7. [Driving Mechanics](#driving-mechanics)
 8. [Vehicle Systems](#vehicle-systems)
-9. [Garage System](#garage-system)
+9. [Workshop System](#workshop-system)
 10. [Best Practices](#best-practices)
 11. [Troubleshooting](#troubleshooting)
 
@@ -101,7 +101,7 @@ Vehicles are defined by their chassis part. Each chassis provides different char
 - **Acceleration:** Slower
 - **Fuel Efficiency:** Lower
 - **Seats:** 1-2 players
-- **Cargo:** Large (54 slots with container module!)
+- **Cargo:** Via container module (item container: 12 slots by default; fluid container: 100,000 mB; `vehicle.parts.item_container.slots`)
 
 **Best For:**
 - Mass transport
@@ -157,7 +157,7 @@ Vehicles are defined by their chassis part. Each chassis provides different char
 
 **Required Parts (5 minimum):**
 1. ✅ **1 Engine** (Normal, Performance, or Industrial)
-2. ✅ **1 Tank** (15L, 30L, or 50L fuel capacity)
+2. ✅ **1 Tank** (5.5L, 7.5L, or 10L fuel capacity)
 3. ✅ **1 Chassis** (Limousine, Van, Truck, Luxury, Offroad)
 4. ✅ **1 Tire Set** (Standard, Premium, Sport, etc.)
 5. ✅ **1 Fender** (Basic, Chrome, Sport bumper)
@@ -171,54 +171,38 @@ Vehicles are defined by their chassis part. Each chassis provides different char
 
 ### Engine Types
 
-**Three Engine Options:**
+**Three engine options** (values from the server config, defaults shown):
 
-| Engine | Max Speed | Acceleration | Fuel Efficiency | Sound | Best For |
-|--------|-----------|--------------|-----------------|-------|----------|
-| **Normal** | Config | Config | Config | Standard | Balanced use |
-| **Performance** | Config | Config | Config | Sport (high pitch) | Speed |
-| **Industrial** | Config | Config | Config | Truck (deep) | Power |
+| Engine | Max Speed | Acceleration | Max Reverse | Fuel Efficiency | Consumption per 10 km |
+|--------|-----------|--------------|-------------|-----------------|-----------------------|
+| **Normal Motor** | 0.55 | 0.030 | 0.15 | 0.5 | 5.5 |
+| **Performance Motor** | 0.65 | 0.035 | 0.18 | 0.25 | 7.0 |
+| **Performance 2 Motor** | 0.75 | 0.040 | 0.20 | 0.15 | 8.5 |
 
-**Configuration:**
-All values configurable in server config.
+(`vehicle.parts.<engine>.max_speed` / `acceleration` / `max_reverse_speed` / `fuel_efficiency`, `vehicle.fuel.<engine>_consumption_per_10km`.)
 
-**Speed Reference:**
-```
-Transporter 3rd gear: ~27.54 km/h
-Transporter 6th gear: ~35.8 km/h
-Sport 3rd gear: ~36 km/h
-Sport 6th gear: ~46.8 km/h
-```
+**Chassis modifiers** (`vehicle.parts.<chassis>.*`, defaults):
 
-**Engine Stats Example:**
-```
-Normal Motor:
-- Max Speed: 1.0× chassis speed
-- Acceleration: 1.0× chassis accel
-- Fuel Efficiency: 1.0× chassis efficiency
-
-Performance Motor:
-- Max Speed: 1.3× chassis speed
-- Acceleration: 1.4× chassis accel
-- Fuel Efficiency: 0.8× chassis efficiency (uses more fuel)
-
-Performance 2 Motor (Tier 2):
-- Max Speed: 1.5× chassis speed
-- Acceleration: 1.6× chassis accel
-- Fuel Efficiency: 0.7× chassis efficiency (highest performance, most fuel)
-```
+| Chassis | Max Speed | Acceleration | Fuel Efficiency | Inventory slots |
+|---------|-----------|--------------|-----------------|-----------------|
+| Limousine | 0.90 | 1.0 | 0.8 | 4 |
+| Van (Transporter) | 0.85 | 0.95 | 0.7 | 6 |
+| Truck | 0.765 | 0.8 | 0.6 | 0 (container module) |
+| Luxus (Sports) | 1.0 | 1.0 | 0.9 | 3 |
+| Offroad (SUV) | 0.7 | 0.8 | 0.6 | 6 |
 
 ---
 
 ### Tire Types
 
-**Six Tire Options:**
+**Seven Tire Options:**
 
 | Tire Type | Purpose | Properties |
 |-----------|---------|------------|
 | **Standard** | Basic tires | Normal performance |
 | **Premium** | Better quality | Improved handling |
 | **Sport** | Performance | High speed, better grip |
+| **Winter** | Winter tires | Best on snow/ice (tire-season system) |
 | **Allterrain** | All-purpose | Works on all surfaces |
 | **Offroad** | Rough terrain | Best for SUVs |
 | **Heavy Duty** | Trucks | Best for heavy vehicles |
@@ -244,16 +228,18 @@ Offroad → Offroad or Allterrain
 
 | Size | Capacity | Weight | Best For |
 |------|----------|--------|----------|
-| **Small (15L)** | ~500 mB | Light | Short trips |
-| **Medium (30L)** | ~1,500 mB | Medium | Standard use |
-| **Large (50L)** | ~5,000 mB | Heavy | Long distance |
+| **Small (5.5L)** | 5,500 mB | Light | Short trips |
+| **Medium (7.5L)** | 7,500 mB | Medium | Standard use |
+| **Large (10L)** | 10,000 mB | Heavy | Long distance |
+
+(Defaults from `vehicle.parts.*_tank.max_fuel`; part IDs `tank_15l/30l/50l` are legacy names.)
 
 **Formula:**
 ```
 1 Liter (L) = 1,000 millibuckets (mB)
-15L = 15,000 mB
-30L = 30,000 mB
-50L = 50,000 mB
+5.5L = 5,500 mB
+7.5L = 7,500 mB
+10L = 10,000 mB
 ```
 
 ---
@@ -333,21 +319,7 @@ Offroad → Offroad or Allterrain
 
 ### Fuel Consumption
 
-**Consumption Rate:**
-```
-Fuel Used per Tick = 1 / Efficiency
-
-Efficiency Calculation:
-Total Efficiency = Fuel Config × Engine × Chassis
-
-Example:
-Fuel Efficiency: 100 ticks
-Engine Efficiency: 1.2× (Industrial)
-Chassis Efficiency: 1.0×
-
-Total: 100 × 1.2 × 1.0 = 120 ticks per fuel unit
-Result: 1 mB consumed every 120 ticks (6 seconds)
-```
+Consumption is configured **per 10 km** per engine (`vehicle.fuel.<engine>_consumption_per_10km`: Normal 5.5, Performance 7.0, Performance 2 8.5 - in liters), scaled by the chassis fuel efficiency (see the chassis table). Additional config values: `vehicle.engine_start_fuel_consumption` (5 mB per start) and `vehicle.idle_fuel_consumption_interval` (600 ticks between idle consumption steps).
 
 **Consumption States:**
 - **Accelerating:** Full consumption rate
@@ -500,8 +472,26 @@ Engine: Still running
 **Recovery:**
 ```
 Option 1: Repair Kit (destroy vehicle, get parts back)
-Option 2: Garage repair (restore to working condition)
+Option 2: Workshop repair (restore to working condition)
 ```
+
+---
+
+### Aging (Odometer)
+
+With `vehicle.aging.enabled` (default true) the maximum health of a vehicle decreases with its odometer reading (`vehicle.aging.*`):
+
+| Odometer | Max health |
+|----------|-----------|
+| below 250,000 | 100% |
+| 250,000+ | 75% |
+| 500,000+ | 50% |
+| 750,000+ | 25% |
+| 1,000,000 | tier 4 limit |
+
+### Tire Seasons
+
+With `vehicle.tire_season.enabled` (default true) the tire type modifies performance depending on the weather/season: correct tires 1.0x, wrong tires 0.5x, all-season (Allterrain) 0.85x.
 
 ---
 
@@ -518,20 +508,20 @@ Option 2: Garage repair (restore to working condition)
 4. **Yellow**
 
 **Changing Color:**
-- Via garage system
+- Via workshop system
 - Or item/command (if implemented)
 
 ---
 
 ### Part Swapping
 
-**Method:** Garage system
+**Method:** Workshop system
 
 **Process:**
 ```
-1. Drive vehicle to garage
-2. Vehicle locked in garage
-3. Open garage GUI
+1. Drive vehicle to workshop
+2. Vehicle locked in workshop
+3. Open workshop GUI
 4. Remove/add parts from 15 slots
 5. Validate configuration
 6. Apply changes
@@ -541,7 +531,7 @@ Option 2: Garage repair (restore to working condition)
 **Requirements:**
 - Must have required parts (engine, tank, chassis, tires, fender)
 - Parts must be compatible
-- Garage must have space
+- A vehicle must be within range of the workshop block
 
 ---
 
@@ -721,7 +711,7 @@ Current Temp gradually moves toward optimal temp
 - Low battery = lower pitch
 
 **Charging:**
-- Via garage
+- Via workshop
 - Or battery items
 
 ---
@@ -777,25 +767,24 @@ Monsters within 15 blocks:
 
 ---
 
-## Garage System
+## Workshop System
 
-### Garage Functions
+### Workshop Functions
 
 **Features:**
 1. **Part Swapping** - Change vehicle parts
 2. **Repairs** - Fix damage
-3. **Storage** - Safe vehicle parking
-4. **Customization** - Paint, modules
+3. **Detection** - Tracks a vehicle within ~1.5 blocks and locks it while the GUI is in use
 
 ---
 
 ### Vehicle Locking
 
-**When in Garage:**
+**When in Workshop:**
 ```
 Vehicle locked = true
 Movement = disabled (Delta movement = 0)
-Position = fixed to garage
+Position = fixed to workshop
 
 Player cannot:
 ✗ Drive vehicle
@@ -803,17 +792,16 @@ Player cannot:
 ✗ Damage vehicle
 
 Player can:
-✓ Access garage GUI
+✓ Access workshop GUI
 ✓ Swap parts
 ✓ Repair
-✓ Customize
 ```
 
 ---
 
 ### Part Swapping Process
 
-**In Garage GUI:**
+**In Workshop GUI:**
 ```
 1. View 15 part slots
 2. Remove unwanted parts
@@ -890,7 +878,7 @@ Every 7 days:
 - Refuel if < 20% tank
 
 Every 30 days:
-- Full garage inspection
+- Full workshop inspection
 - Replace worn parts
 - Deep clean (roleplay)
 ```
@@ -933,7 +921,7 @@ Recommended: 1 fuel station per 250 blocks² in populated areas
 
 ---
 
-#### 2. Garage Setup
+#### 2. Workshop Setup
 
 **Placement Tips:**
 ```
@@ -941,7 +929,7 @@ Recommended: 1 fuel station per 250 blocks² in populated areas
 ✓ Near player bases
 ✓ Protected areas
 ✓ Covered/indoor spaces
-✓ Multiple garages for large servers
+✓ Multiple workshops for large servers
 ```
 
 ---
@@ -959,9 +947,9 @@ Diesel: 8-15€
 Bio-Diesel: 12-25€
 
 Example costs:
-Small tank (15L): 150-300€
-Medium tank (30L): 300-600€
-Large tank (50L): 500-1,000€
+Small tank (5.5L): 150-300€
+Medium tank (7.5L): 300-600€
+Large tank (10L): 500-1,000€
 ```
 
 ---
@@ -990,10 +978,10 @@ Large tank (50L): 500-1,000€
 
 3. Check battery:
    - Must have > 0 battery
-   - Charge in garage
+   - Charge in workshop
 
 4. Check parts:
-   - Garage GUI → Part inventory
+   - Workshop GUI → Part inventory
    - Ensure engine present
 ```
 
@@ -1015,7 +1003,7 @@ Large tank (50L): 500-1,000€
 
 2. Repair damage:
    High damage affects performance
-   Repair in garage or with kit
+   Repair in workshop or with kit
 
 3. Match tires to chassis:
    Truck → Heavy Duty
@@ -1069,7 +1057,7 @@ Large tank (50L): 500-1,000€
 If in water:
 1. Exit vehicle immediately
 2. Push vehicle out of water
-3. Repair damage in garage
+3. Repair damage in workshop
 ```
 
 ---
@@ -1080,21 +1068,20 @@ Wenn ein Spieler ein Fahrzeug faehrt, werden zusaetzliche HUD-Elemente angezeigt
 
 ### Treibstoffanzeige
 
-- **Position**: Unten links (neben der Erfahrungsleiste)
-- **Anzeige**: Treibstoff-Balken (0-100%)
-- **Fuellung**: Proportional zu aktuellem Treibstoff / maximaler Kapazitaet
+- **Sichtbar nur fuer den Fahrer**; ersetzt die Erfahrungsleiste
+- **Position**: Unten, ueber der Hotbar (Position und Breite der Erfahrungsleiste, 182 px)
+- **Anzeige**: Treibstoff-Balken (0-100%), proportional zu aktuellem Treibstoff / maximaler Kapazitaet
 
 ### Geschwindigkeitsanzeige
 
 - **Position**: Bildschirmmitte, ueber der Hotbar
-- **Anzeige**: Aktuelle Geschwindigkeit in km/h
+- **Anzeige**: Betrag der aktuellen Geschwindigkeit als Zahl in km/h (auf 2 Nachkommastellen gerundet, ohne Einheit im Text)
 - **Performance**: Geschwindigkeitstext wird gecached und nur bei Aenderung neu berechnet
 - **Lesbarkeit**: Schriftumrandung fuer bessere Sichtbarkeit bei allen Lichtverhaeltnissen
 
 ### Kamera-Zoom
 
-- **Steuerung**: Mausrad aendert Kamera-Entfernung (1-20 Bloecke)
-- Spieler-Skalierung wird beim Fahren angepasst
+> **Implementierungsstatus (Code geprueft 2026-12-05):** Der eigentliche Kamera-Zoom ist deaktiviert (API-Aenderung in 1.20.1). In der 3rd-Person-Ansicht aendert **Strg + Mausrad** nur den Config-Wert `vehicle.third_person_zoom` (1-20, Standard 6); die Kamera folgt diesem Wert derzeit nicht. Ohne Strg bleibt das Mausrad fuer die Hotbar. Eine Spieler-Skalierung beim Fahren gibt es nicht.
 
 ---
 
@@ -1131,12 +1118,13 @@ Jeder Motortyp hat eigene Sounds:
 
 | Sound-Loop | Ausloeser | Stoppt wenn |
 |-----------|-----------|------------|
-| SoundLoopIdle | Motor laeuft, Geschwindigkeit = 0 | Geschwindigkeit aendert sich ODER Motor stoppt |
-| SoundLoopStarting | Motor-Startsequenz | Startsequenz abgeschlossen |
-| SoundLoopHigh | Hohe Drehzahl/Beschleunigung | Motor kehrt zum Leerlauf zurueck |
+| SoundLoopIdle | Motor laeuft, Geschwindigkeit = 0 | Geschwindigkeit ungleich 0 ODER Motor stoppt |
+| SoundLoopStarting | Motor-Startsequenz (Tonhoehe nach Batteriezustand) | Startsequenz abgeschlossen |
+| SoundLoopStart | Motor ist gestartet | Motor stoppt |
+| SoundLoopHigh | Fahrzeug bewegt sich (Tonhoehe nach Fahrzeug-Pitch) | Geschwindigkeit = 0 ODER Motor stoppt |
 | SoundLoopTileentity | Block-basierte Schallquellen | Block zerstoert/ausgeschaltet |
 
-- **Lautstaerke**: Ueber Mod-Config steuerbar (vehicleVolume)
+- **Lautstaerke**: Client-Config `vehicle.vehicle_volume` (0-1, Standard 0.25)
 - **Tonhoehe**: Passt sich dem Fahrzeugzustand an
 - **Abschwächung**: LINEAR (realistischer Entfernungsabfall)
 - **Positionierung**: Aktualisiert sich jeden Frame mit Fahrzeugposition (3D Spatial Audio)
@@ -1163,7 +1151,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

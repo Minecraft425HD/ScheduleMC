@@ -135,6 +135,7 @@ public class EconomyController {
         if (playerUUID != null) {
             double exploitMult = AntiExploitManager.getInstance().checkAndGetMultiplier(playerUUID, amount, afterTax);
             afterTax *= exploitMult;
+            afterTax *= de.rolandsw.schedulemc.gang.GangEffects.saleMultiplier(playerUUID);
         }
 
         // Tracking & XP
@@ -147,6 +148,9 @@ public class EconomyController {
                 XPSource xpSource = category.isIllegal() ? XPSource.SELL_ILLEGAL : XPSource.SELL_LEGAL;
                 ProducerLevel.getInstance().awardSaleXP(playerUUID, xpSource, amount,
                         qualityMult, afterTax);
+                de.rolandsw.schedulemc.gang.GangEffects.onMemberSale(playerUUID, category.isIllegal());
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EARN_MONEY);
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.SELL_PRODUCT);
             } catch (Exception e) {
                 LOGGER.debug("Could not award sale XP: {}", e.getMessage(), e);
             }
@@ -187,6 +191,7 @@ public class EconomyController {
         double afterTax = price * (1.0 - taxRate);
 
         if (playerUUID != null) {
+            afterTax *= de.rolandsw.schedulemc.gang.GangEffects.saleMultiplier(playerUUID);
             GlobalEconomyTracker.getInstance().onSale(playerUUID, category, amount, afterTax);
             updateSupplyOnSale(productId, amount);
 
@@ -195,6 +200,9 @@ public class EconomyController {
                 XPSource xpSource = category.isIllegal() ? XPSource.SELL_ILLEGAL : XPSource.SELL_LEGAL;
                 ProducerLevel.getInstance().awardSaleXP(playerUUID, xpSource, amount,
                         qualityMultiplier, afterTax);
+                de.rolandsw.schedulemc.gang.GangEffects.onMemberSale(playerUUID, category.isIllegal());
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.EARN_MONEY);
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.SELL_PRODUCT);
             } catch (Exception e) {
                 LOGGER.debug("Could not award sale XP: {}", e.getMessage(), e);
             }
@@ -316,37 +324,6 @@ public class EconomyController {
     // PREIS-INFO (für UI/Tooltip-Anzeige)
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Gibt Preis-Informationen für die UI zurück.
-     *
-     * @param productId Produkt-Identifier
-     * @return Formatierter Preis-Info-String
-     */
-    public String getPriceInfo(String productId) {
-        double refPrice = getRefPrice(productId);
-        ItemCategory category = getCategory(productId);
-        double currentSellPrice = getSellPrice(productId, 1.0, 1, null);
-        double[] range = PriceBounds.getRange(refPrice, category);
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("§6Preis: §f").append(String.format("%.2f€", currentSellPrice));
-        sb.append("\n§7Bereich: ").append(String.format("%.2f€ - %.2f€", range[0], range[1]));
-
-        // Trend
-        MarketData md = marketDataMap.get(productId);
-        if (md != null) {
-            MarketData.PriceTrend trend = md.getPriceTrend();
-            sb.append("\n§7Trend: ").append(trend.getFormatted());
-        }
-
-        // Risiko
-        if (category.isIllegal()) {
-            sb.append('\n').append(RiskPremium.getFormattedRiskInfo(category, globalWantedLevel));
-        }
-
-        return sb.toString();
-    }
-
     // ═══════════════════════════════════════════════════════════
     // CYCLE & EVENT INTEGRATION
     // ═══════════════════════════════════════════════════════════
@@ -432,8 +409,8 @@ public class EconomyController {
                             referencePrices.put(productId, price);
                             applied++;
                         }
-                    } catch (NumberFormatException ignored) {
-                        // Ungültiger Wert – überspringen
+                    } catch (NumberFormatException e) {
+                        LOGGER.warn("Invalid price for {} in config: '{}'", productId, parts[1].trim());
                     }
                 }
             }
@@ -807,27 +784,4 @@ public class EconomyController {
     // UTILITY
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Gibt eine Zusammenfassung des Wirtschaftszustands zurück.
-     */
-    public String getEconomySummary() {
-        GlobalEconomyTracker tracker = GlobalEconomyTracker.getInstance();
-        return String.format(
-                "§6═══ Economy Overview ═══\n" +
-                "§7Geldmenge: §f%.0f€\n" +
-                "§7Spieler: §f%d\n" +
-                "§7Ø wealth: §f%.0f€\n" +
-                "§7Inflation: §f%.2f%%\n" +
-                "§7Zyklus-Mult.: §f%.2fx\n" +
-                "§7Tages-Volumen: §f%.0f€\n" +
-                "§7Produkte: §f%d registriert",
-                tracker.getTotalMoneySupply(),
-                tracker.getActivePlayerCount(),
-                tracker.getAveragePlayerWealth(),
-                tracker.getInflationRate() * 100,
-                cycleMultiplier,
-                tracker.getDailyTransactionVolume(),
-                referencePrices.size()
-        );
-    }
 }

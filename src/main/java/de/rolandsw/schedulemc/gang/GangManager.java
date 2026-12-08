@@ -51,7 +51,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
     private GangManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory(), "config/schedulemc_gangs.json"),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_gangs.json"),
             GsonHelper.get()
         );
         this.server = server;
@@ -125,6 +125,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             mm.generateInitialMissions(gangId);
         }
 
+        de.rolandsw.schedulemc.managers.TutorialManager.complete(founderUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.JOIN_OR_CREATE_GANG);
         return gang;
     }
 
@@ -175,6 +176,9 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             // Mission-Tracking: Mitglied rekrutiert
             de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
             if (mm != null) mm.onMemberRecruited(gangId);
+
+            awardGangXP(playerUUID, GangXPSource.MEMBER_JOINED, 1);
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(playerUUID, de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.JOIN_OR_CREATE_GANG);
         }
         return added;
     }
@@ -293,6 +297,76 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
         return leveledUp;
     }
 
+    private long lastTerritoryXpDay = -1;
+
+    /**
+     * Awards the daily territory XP (2 XP per held chunk) to every gang with territory.
+     * Called once per minute; only acts when the Minecraft day changes.
+     */
+    public void awardDailyTerritoryXP(MinecraftServer srv) {
+        long day = srv.overworld().getDayTime() / 24000L;
+        if (lastTerritoryXpDay < 0) {
+            lastTerritoryXpDay = day;
+            return;
+        }
+        if (day == lastTerritoryXpDay) return;
+        lastTerritoryXpDay = day;
+        for (Gang gang : new ArrayList<>(gangs.values())) {
+            int chunks = gang.getTerritoryCount();
+            UUID boss = gang.getBoss();
+            if (chunks > 0 && boss != null) {
+                awardGangXP(boss, GangXPSource.TERRITORY_HELD, chunks);
+            }
+        }
+    }
+
+    /** Result of a territory claim / release by a gang member. */
+    public enum TerritoryResult { OK, NO_GANG, NO_PERMISSION, ALREADY_OWNED, LIMIT_REACHED, NOT_OWNED, UNAVAILABLE }
+
+    /**
+     * A gang member with territory permission claims the chunk (chunkX/chunkZ) for the gang.
+     * Enforces the gang's territory limit ({@link Gang#getMaxTerritory()}).
+     */
+    public TerritoryResult claimTerritory(UUID playerUUID, int chunkX, int chunkZ, String name) {
+        de.rolandsw.schedulemc.territory.TerritoryManager territories =
+                de.rolandsw.schedulemc.territory.TerritoryManager.getInstance();
+        if (territories == null) return TerritoryResult.UNAVAILABLE;
+        Gang gang = getPlayerGang(playerUUID);
+        if (gang == null) return TerritoryResult.NO_GANG;
+        GangRank rank = gang.getRank(playerUUID);
+        if (rank == null || !rank.canClaimTerritory()) return TerritoryResult.NO_PERMISSION;
+        if (territories.hasTerritory(chunkX, chunkZ)) return TerritoryResult.ALREADY_OWNED;
+
+        long key = de.rolandsw.schedulemc.territory.Territory.getChunkKey(chunkX, chunkZ);
+        if (!gang.addTerritory(key)) return TerritoryResult.LIMIT_REACHED;
+
+        territories.setTerritory(chunkX, chunkZ, de.rolandsw.schedulemc.territory.TerritoryType.COLOR_RED,
+                name.isEmpty() ? gang.getName() : name, gang.getGangId());
+        markDirty();
+        awardGangXP(playerUUID, GangXPSource.TERRITORY_CAPTURED, 1);
+        return TerritoryResult.OK;
+    }
+
+    /** Releases a chunk owned by the player's gang. */
+    public TerritoryResult releaseTerritory(UUID playerUUID, int chunkX, int chunkZ) {
+        de.rolandsw.schedulemc.territory.TerritoryManager territories =
+                de.rolandsw.schedulemc.territory.TerritoryManager.getInstance();
+        if (territories == null) return TerritoryResult.UNAVAILABLE;
+        Gang gang = getPlayerGang(playerUUID);
+        if (gang == null) return TerritoryResult.NO_GANG;
+        GangRank rank = gang.getRank(playerUUID);
+        if (rank == null || !rank.canClaimTerritory()) return TerritoryResult.NO_PERMISSION;
+
+        long key = de.rolandsw.schedulemc.territory.Territory.getChunkKey(chunkX, chunkZ);
+        var territory = territories.getTerritory(chunkX, chunkZ);
+        if (territory == null || !gang.getGangId().equals(territory.getOwnerUUID())) return TerritoryResult.NOT_OWNED;
+
+        gang.removeTerritory(key);
+        territories.removeTerritory(chunkX, chunkZ);
+        markDirty();
+        return TerritoryResult.OK;
+    }
+
     private void onGangLevelUp(Gang gang) {
         LOGGER.info("Gang '{}' leveled up to {}", gang.getName(), gang.getGangLevel());
 
@@ -301,10 +375,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             for (UUID memberUUID : gang.getMembers().keySet()) {
                 ServerPlayer player = server.getPlayerList().getPlayer(memberUUID);
                 if (player != null) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "\u00A76\u00A7l\u2605 GANG LEVEL UP! \u2605 \u00A7f" + gang.getName() +
-                        " \u00A77ist jetzt \u00A76Level " + gang.getGangLevel() + "\u00A77!"
-                    ));
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ GANG LEVEL UP! ★ §f%s §7is now §6level %s§7!", gang.getName(), gang.getGangLevel()));
                 }
             }
         }
@@ -356,22 +427,18 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
                     de.rolandsw.schedulemc.gang.mission.GangMissionManager mmFee = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
                     if (mmFee != null) mmFee.onFeesCollected(gang.getGangId(), fee);
 
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                            "\u00A76[Gang] \u00A77Wochenbeitrag von \u00A7c" + fee +
-                            "\u20AC \u00A77fuer \u00A7f" + gang.getName() + " \u00A77eingezogen."));
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gang.msg.fee_collected",
+                            de.rolandsw.schedulemc.util.MoneyText.of(fee, 0), gang.getName()));
                 } else {
                     memberData.incrementMissedFeePayments();
                     markDirty();
 
                     if (memberData.getMissedFeePayments() >= 6) {
                         toKick.add(memberUUID);
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "\u00A7c[Gang] \u00A77Du wurdest aus \u00A7f" + gang.getName() +
-                                " \u00A77removed (contribution unpaid 6x)."));
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gang.msg.fee_kicked", gang.getName()));
                     } else {
-                        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                                "\u00A7c[Gang] \u00A77Not enough money for weekly contribution (" +
-                                fee + "\u20AC). Verpasst: " + memberData.getMissedFeePayments() + "/6"));
+                        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("gang.msg.fee_missed",
+                                de.rolandsw.schedulemc.util.MoneyText.of(fee, 0), memberData.getMissedFeePayments()));
                     }
                 }
             }
@@ -567,7 +634,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
     @Override
     protected String getHealthDetails() {
-        return String.format("%d Gangs, %d Spieler", gangs.size(), playerToGang.size());
+        return String.format("%d gangs, %d players", gangs.size(), playerToGang.size());
     }
 
     @Override

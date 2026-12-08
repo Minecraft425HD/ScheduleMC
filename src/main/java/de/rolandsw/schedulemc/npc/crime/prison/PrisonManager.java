@@ -47,7 +47,7 @@ public class PrisonManager {
     // SICHERHEIT: CopyOnWriteArrayList für Thread-Sicherheit
     private final List<String> prisonPlotIds = new CopyOnWriteArrayList<>();
 
-    private static final String SAVE_FILE = "config/schedulemc/prisoners.json";
+    private static final String SAVE_FILE_NAME = "prisoners.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static class PrisonerData {
@@ -333,6 +333,10 @@ public class PrisonManager {
         player.getPersistentData().remove("JailReleaseTime");
         player.getPersistentData().remove("JailCellNumber");
 
+        // Achievement: time served in prison (Minecraft days; 24000 ticks per day)
+        long servedTicks = Math.min(data.totalSentenceTicks, Math.max(0L, (System.currentTimeMillis() - data.arrestTime) / 50L));
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackPrisonTime(playerId, servedTicks / 24000.0D);
+
         switch (reason) {
             case TIME_SERVED, ADMIN_RELEASE -> CrimeManager.clearWantedLevel(playerId);
             case BAIL_PAID -> CrimeManager.setWantedLevel(playerId,
@@ -506,7 +510,7 @@ public class PrisonManager {
 
     private void savePrisonerData() {
         try {
-            File file = new File(SAVE_FILE);
+            File file = de.rolandsw.schedulemc.util.WorldPaths.file(SAVE_FILE_NAME);
             file.getParentFile().mkdirs();
 
             Map<String, PrisonerData> saveData = new HashMap<>();  // NOPMD
@@ -528,7 +532,7 @@ public class PrisonManager {
     }
 
     private void loadPrisonerData() {
-        File file = new File(SAVE_FILE);
+        File file = de.rolandsw.schedulemc.util.WorldPaths.file(SAVE_FILE_NAME);
         if (!file.exists()) return;
 
         try (Reader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
@@ -553,5 +557,10 @@ public class PrisonManager {
         } catch (Exception e) {
             LOGGER.error("Error loading prisoner data", e);
         }
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

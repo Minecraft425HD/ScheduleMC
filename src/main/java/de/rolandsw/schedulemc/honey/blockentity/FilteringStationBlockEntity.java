@@ -125,9 +125,10 @@ public class FilteringStationBlockEntity extends AbstractItemHandlerBlockEntity 
         boolean changed = false;
 
         if (!inputStack.isEmpty() && outputStack.isEmpty()) {
-            processingProgress = Math.min(processingProgress + 1, PROCESSING_TIME);
+            processingProgress = Math.min(processingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (processingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Processing complete: Raw Honey → Filtered Honey
                 ItemStack filteredHoney = new ItemStack(HoneyItems.FILTERED_HONEY_BUCKET.get(), 1);
                 CompoundTag tag = filteredHoney.getOrCreateTag();

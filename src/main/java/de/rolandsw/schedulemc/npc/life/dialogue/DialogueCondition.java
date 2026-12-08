@@ -74,7 +74,7 @@ public class DialogueCondition {
     }
 
     public static DialogueCondition npcIsSuspicious() {
-        return new DialogueCondition("npc_suspicious", "NPC ist misstrauisch",
+        return new DialogueCondition("npc_suspicious", "NPC is suspicious",
             (ctx, npc) -> {
                 NPCLifeData life = npc.getLifeData();
                 return life != null && life.getEmotions().getCurrentEmotion() == EmotionState.SUSPICIOUS;
@@ -86,7 +86,7 @@ public class DialogueCondition {
     // ═══════════════════════════════════════════════════════════
 
     public static DialogueCondition playerHasTag(String tag) {
-        return new DialogueCondition("player_tag_" + tag, "Spieler hat Tag: " + tag,
+        return new DialogueCondition("player_tag_" + tag, "Player has tag: " + tag,
             (ctx, npc) -> {
                 NPCLifeData life = npc.getLifeData();
                 return life != null && life.getMemory().playerHasTag(ctx.getPlayer().getUUID(), tag);
@@ -231,7 +231,7 @@ public class DialogueCondition {
     // ═══════════════════════════════════════════════════════════
 
     public static DialogueCondition playerHasItem(String itemId) {
-        return new DialogueCondition("player_has_" + itemId, "Spieler hat Item: " + itemId,
+        return new DialogueCondition("player_has_" + itemId, "Player has item: " + itemId,
             (ctx, npc) -> {
                 for (var stack : ctx.getPlayer().getInventory().items) {
                     if (stack.getItem().getDescriptionId().contains(itemId)) {
@@ -243,7 +243,7 @@ public class DialogueCondition {
     }
 
     public static DialogueCondition playerHasMoney(int amount) {
-        return new DialogueCondition("player_money_" + amount, "Spieler hat mindestens " + amount + " Geld",
+        return new DialogueCondition("player_money_" + amount, "Player has at least " + amount + " Geld",
             (ctx, npc) -> {
                 // Echte Geldprüfung mit WalletManager und EconomyManager
                 var player = ctx.getPlayer();
@@ -286,7 +286,7 @@ public class DialogueCondition {
     }
 
     public static DialogueCondition contextFlagSet(String flag) {
-        return new DialogueCondition("flag_" + flag, "Flag gesetzt: " + flag,
+        return new DialogueCondition("flag_" + flag, "Flag set: " + flag,
             (ctx, npc) -> ctx.hasFlag(flag));
     }
 
@@ -375,7 +375,7 @@ public class DialogueCondition {
     public static DialogueCondition hasNoActiveMission(String definitionId) {
         return new DialogueCondition(
             "no_active_mission_" + definitionId,
-            "Keine aktive/abgeschlossene Mission: " + definitionId,
+            "No active/completed mission: " + definitionId,
             (ctx, npc) -> {
                 PlayerMissionManager mgr = PlayerMissionManager.getInstance();
                 if (mgr == null) return true;

@@ -138,8 +138,8 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
         // Slot labels
         g.drawString(font, Component.translatable("gui.fermentation.input_label").getString(),
                 x + 16, y + 19, 0xAAAAAA, false);
-        g.drawString(font, "Bud",  x + 114, y + 19, 0xAAAAAA, false);
-        g.drawString(font, "Trim", x + 136, y + 19, 0xAAAAAA, false);
+        g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Bud"),  x + 114, y + 19, 0xAAAAAA, false);
+        g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Trim"), x + 136, y + 19, 0xAAAAAA, false);
 
         // Click count in arrow area (center of x+44..x+112 = x+78)
         String label = menu.getClickCount() + " / " + TrimStationBlockEntity.CLICKS_NEEDED;

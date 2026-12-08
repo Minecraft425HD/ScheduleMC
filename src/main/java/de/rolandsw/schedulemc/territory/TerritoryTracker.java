@@ -56,6 +56,7 @@ public class TerritoryTracker {
             // Andernfalls wird das letzte Territory nie gesetzt wenn der Cooldown
             // die Benachrichtigung unterdrückt, was zu wiederholtem Triggern führt.
             if (currentTerritory != null) {
+                de.rolandsw.schedulemc.gang.GangEffects.onEnterTerritory(player, currentTerritory);
                 lastTerritory.put(player.getUUID(), currentTerritory);
             } else {
                 lastTerritory.remove(player.getUUID());
@@ -169,6 +170,12 @@ public class TerritoryTracker {
      * Cleanup aller Spieler (Server Stop)
      */
     public static void cleanupAll() {
+        lastTerritory.clear();
+        lastNotificationTime.clear();
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
         lastTerritory.clear();
         lastNotificationTime.clear();
     }

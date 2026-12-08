@@ -6,6 +6,7 @@ import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
@@ -37,14 +38,14 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
 
     // Tutorial-Phasen
     public enum TutorialPhase {
-        WELCOME(0, "Willkommen"),
-        ECONOMY_BASICS(1, "Wirtschaft Grundlagen"),
-        PLOT_SYSTEM(2, "Grundstuecke"),
-        PRODUCTION_BASICS(3, "Produktion"),
-        NPC_TRADING(4, "NPC Handel"),
-        GANG_INTRODUCTION(5, "Gang-System"),
-        ADVANCED_PRODUCTION(6, "Fortgeschrittene Produktion"),
-        COMPLETED(7, "Abgeschlossen");
+        WELCOME(0, "tutorial.phase.welcome"),
+        ECONOMY_BASICS(1, "tutorial.phase.economy_basics"),
+        PLOT_SYSTEM(2, "tutorial.phase.plots"),
+        PRODUCTION_BASICS(3, "tutorial.phase.production"),
+        NPC_TRADING(4, "tutorial.phase.npc_trading"),
+        GANG_INTRODUCTION(5, "tutorial.phase.gang"),
+        ADVANCED_PRODUCTION(6, "tutorial.phase.advanced_production"),
+        COMPLETED(7, "tutorial.phase.completed");
 
         private final int order;
         private final String displayName;
@@ -55,7 +56,10 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
         }
 
         public int getOrder() { return order; }
+        /** Language key of the chapter name. */
         public String getDisplayName() { return displayName; }
+
+        public Component getDisplayComponent() { return Component.translatable(displayName); }
 
         @Nullable
         public TutorialPhase next() {
@@ -68,32 +72,32 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
     // Tutorial-Schritte innerhalb jeder Phase
     public enum TutorialStep {
         // Phase 1: Willkommen
-        CHECK_BALANCE("Pruefe dein Guthaben mit /money", TutorialPhase.WELCOME),
-        VISIT_BANK("Besuche einen Bankautomaten", TutorialPhase.WELCOME),
+        CHECK_BALANCE("tutorial.step.check_balance", TutorialPhase.WELCOME),
+        VISIT_BANK("tutorial.step.visit_bank", TutorialPhase.WELCOME),
 
         // Phase 2: Economy
-        EARN_MONEY("Verdiene dein erstes Geld", TutorialPhase.ECONOMY_BASICS),
-        MAKE_TRANSFER("Ueberweise Geld an einen Spieler", TutorialPhase.ECONOMY_BASICS),
+        EARN_MONEY("tutorial.step.earn_money", TutorialPhase.ECONOMY_BASICS),
+        MAKE_TRANSFER("tutorial.step.make_transfer", TutorialPhase.ECONOMY_BASICS),
 
         // Phase 3: Plot
-        BUY_PLOT("Kaufe dein erstes Grundstueck mit /plot buy", TutorialPhase.PLOT_SYSTEM),
-        PLACE_FURNITURE("Platziere etwas auf deinem Grundstueck", TutorialPhase.PLOT_SYSTEM),
+        BUY_PLOT("tutorial.step.buy_plot", TutorialPhase.PLOT_SYSTEM),
+        PLACE_FURNITURE("tutorial.step.place_furniture", TutorialPhase.PLOT_SYSTEM),
 
         // Phase 4: Produktion
-        START_PRODUCTION("Starte deine erste legale Produktion", TutorialPhase.PRODUCTION_BASICS),
-        SELL_PRODUCT("Verkaufe ein produziertes Item", TutorialPhase.PRODUCTION_BASICS),
+        START_PRODUCTION("tutorial.step.start_production", TutorialPhase.PRODUCTION_BASICS),
+        SELL_PRODUCT("tutorial.step.sell_product", TutorialPhase.PRODUCTION_BASICS),
 
         // Phase 5: NPCs
-        TALK_TO_NPC("Sprich mit 3 verschiedenen NPCs", TutorialPhase.NPC_TRADING),
-        TRADE_WITH_NPC("Handle mit einem NPC", TutorialPhase.NPC_TRADING),
+        TALK_TO_NPC("tutorial.step.talk_to_npc", TutorialPhase.NPC_TRADING),
+        TRADE_WITH_NPC("tutorial.step.trade_with_npc", TutorialPhase.NPC_TRADING),
 
         // Phase 6: Gangs
-        JOIN_OR_CREATE_GANG("Join a gang or found one", TutorialPhase.GANG_INTRODUCTION),
-        COMPLETE_GANG_MISSION("Schliesse eine Gang-Mission ab", TutorialPhase.GANG_INTRODUCTION),
+        JOIN_OR_CREATE_GANG("tutorial.step.join_or_create_gang", TutorialPhase.GANG_INTRODUCTION),
+        COMPLETE_GANG_MISSION("tutorial.step.complete_gang_mission", TutorialPhase.GANG_INTRODUCTION),
 
         // Phase 7: Advanced
-        START_ILLEGAL_PRODUCTION("Starte eine illegale Produktion", TutorialPhase.ADVANCED_PRODUCTION),
-        EXPLORE_MARKET("Pruefe die Marktpreise mit /market", TutorialPhase.ADVANCED_PRODUCTION);
+        START_ILLEGAL_PRODUCTION("tutorial.step.start_illegal_production", TutorialPhase.ADVANCED_PRODUCTION),
+        EXPLORE_MARKET("tutorial.step.explore_market", TutorialPhase.ADVANCED_PRODUCTION);
 
         private final String description;
         private final TutorialPhase phase;
@@ -103,7 +107,10 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
             this.phase = phase;
         }
 
+        /** Language key of the step description. */
         public String getDescription() { return description; }
+
+        public Component getDescriptionComponent() { return Component.translatable(description); }
         public TutorialPhase getPhase() { return phase; }
     }
 
@@ -133,7 +140,7 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
     // ═══════════════════════════════════════════════════════════
 
     private TutorialManager(MinecraftServer server) {
-        super(new File(server.getServerDirectory(), "config/schedulemc_tutorials.json"), GsonHelper.get());
+        super(de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_tutorials.json"), GsonHelper.get());
         load();
     }
 
@@ -164,6 +171,31 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
     // TUTORIAL LOGIC
     // ═══════════════════════════════════════════════════════════
 
+    /**
+     * Marks a tutorial step as completed for the given (online) player; does nothing if the tutorial
+     * manager is not running or the player is offline.
+     */
+    public static void complete(UUID playerUUID, TutorialStep step) {
+        TutorialManager manager = instance;
+        if (manager == null || playerUUID == null) return;
+        MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
+        if (player != null) {
+            manager.completeStep(player, step);
+        }
+    }
+
+    /** Current status text of the tutorial for the command. */
+    public void sendStatus(ServerPlayer player) {
+        PlayerTutorialData data = playerData.computeIfAbsent(player.getUUID(), k -> new PlayerTutorialData());
+        if (data.tutorialSkipped || data.currentPhase == TutorialPhase.COMPLETED) {
+            player.sendSystemMessage(Component.translatable("tutorial.status.finished"));
+            return;
+        }
+        sendTutorialMessage(player, data);
+    }
+
     public void onPlayerJoin(ServerPlayer player) {
         UUID uuid = player.getUUID();
         PlayerTutorialData data = playerData.computeIfAbsent(uuid, k -> {
@@ -186,45 +218,44 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
             data.completeStep(step);
             markDirty();
 
-            player.sendSystemMessage(Component.literal(
-                "\u00A7a\u2714 Tutorial: \u00A7f" + step.getDescription() + " \u00A7a\u2714"
-            ));
+            player.sendSystemMessage(Component.translatable("tutorial.step_done", step.getDescriptionComponent()));
 
-            // Pruefe ob Phase abgeschlossen ist
+            // Advance through every phase that is already fully completed (steps may be done out of order)
+            TutorialPhase before = data.currentPhase;
             checkPhaseCompletion(player, data);
+
+            // Phase unchanged: show the remaining steps of the current chapter
+            if (data.currentPhase == before && data.currentPhase != TutorialPhase.COMPLETED) {
+                sendNextSteps(player, data);
+            }
         }
     }
 
-    private void checkPhaseCompletion(ServerPlayer player, PlayerTutorialData data) {
-        TutorialPhase current = data.currentPhase;
-
-        // Alle Schritte der aktuellen Phase pruefen
-        boolean allComplete = true;
+    private static boolean isPhaseComplete(PlayerTutorialData data, TutorialPhase phase) {
         for (TutorialStep step : TutorialStep.values()) {
-            if (step.getPhase() == current && !data.isStepCompleted(step)) {
-                allComplete = false;
-                break;
+            if (step.getPhase() == phase && !data.isStepCompleted(step)) {
+                return false;
             }
         }
+        return true;
+    }
 
-        if (allComplete) {
-            TutorialPhase next = current.next();
-            if (next != null) {
-                data.currentPhase = next;
-                markDirty();
+    private void checkPhaseCompletion(ServerPlayer player, PlayerTutorialData data) {
+        boolean advanced = false;
+        while (data.currentPhase != TutorialPhase.COMPLETED && isPhaseComplete(data, data.currentPhase)) {
+            TutorialPhase next = data.currentPhase.next();
+            if (next == null) break;
+            data.currentPhase = next;
+            advanced = true;
+        }
+        if (!advanced) return;
+        markDirty();
 
-                if (next == TutorialPhase.COMPLETED) {
-                    player.sendSystemMessage(Component.literal(
-                        "\u00A76\u00A7l\u2B50 Tutorial abgeschlossen! \u2B50\u00A7r\n" +
-                        "\u00A77Alle Systeme sind jetzt freigeschaltet. Viel Spass!"
-                    ));
-                } else {
-                    player.sendSystemMessage(Component.literal(
-                        "\u00A76\u00A7l\u2605 Neue Phase freigeschaltet: \u00A7f" + next.getDisplayName() + " \u00A76\u00A7l\u2605"
-                    ));
-                    sendTutorialMessage(player, data);
-                }
-            }
+        if (data.currentPhase == TutorialPhase.COMPLETED) {
+            player.sendSystemMessage(Component.translatable("tutorial.completed"));
+        } else {
+            player.sendSystemMessage(Component.translatable("tutorial.chapter_unlocked", data.currentPhase.getDisplayComponent()));
+            sendTutorialMessage(player, data);
         }
     }
 
@@ -235,9 +266,7 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
         data.currentPhase = TutorialPhase.COMPLETED;
         markDirty();
 
-        player.sendSystemMessage(Component.literal(
-            "\u00A77Tutorial uebersprungen. Alle Systeme sind freigeschaltet."
-        ));
+        player.sendSystemMessage(Component.translatable("tutorial.skipped"));
     }
 
     public TutorialPhase getPlayerPhase(UUID playerUUID) {
@@ -246,20 +275,29 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
         return data.currentPhase;
     }
 
+    /** Lists only the steps of the current chapter that are still open (the finished one was already confirmed). */
+    private void sendNextSteps(ServerPlayer player, PlayerTutorialData data) {
+        MutableComponent msg = Component.translatable("tutorial.next_in", data.currentPhase.getDisplayComponent());
+        for (TutorialStep step : TutorialStep.values()) {
+            if (step.getPhase() == data.currentPhase && !data.isStepCompleted(step)) {
+                msg.append(Component.literal("\n\u00A7c\u2718 \u00A77")).append(step.getDescriptionComponent());
+            }
+        }
+        player.sendSystemMessage(msg);
+    }
+
     private void sendTutorialMessage(ServerPlayer player, PlayerTutorialData data) {
-        StringBuilder msg = new StringBuilder();
-        msg.append("\u00A76\u00A7l=== Tutorial: ").append(data.currentPhase.getDisplayName()).append(" ===\u00A7r\n");
+        MutableComponent msg = Component.translatable("tutorial.header", data.currentPhase.getDisplayComponent());
 
         for (TutorialStep step : TutorialStep.values()) {
             if (step.getPhase() == data.currentPhase) {
                 boolean done = data.isStepCompleted(step);
-                msg.append(done ? "\u00A7a\u2714 " : "\u00A7c\u2718 ");
-                msg.append("\u00A77").append(step.getDescription()).append('\n');
+                msg.append(Component.literal(done ? "\n\u00A7a\u2714 \u00A77" : "\n\u00A7c\u2718 \u00A77"))
+                   .append(step.getDescriptionComponent());
             }
         }
-        msg.append("\u00A78Ueberspringe mit /tutorial skip");
 
-        player.sendSystemMessage(Component.literal(msg.toString()));
+        player.sendSystemMessage(msg);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -292,6 +330,6 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
     }
 
     @Override protected String getComponentName() { return "TutorialManager"; }
-    @Override protected String getHealthDetails() { return playerData.size() + " Spieler"; }
+    @Override protected String getHealthDetails() { return playerData.size() + " players"; }
     @Override protected void onCriticalLoadFailure() { playerData.clear(); }
 }

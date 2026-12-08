@@ -68,7 +68,7 @@ public class CashItem extends Item {
         // Prüfe ob genug Geld vorhanden
         if (currentValue < PLACE_AMOUNT) {
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.not_enough",
-                String.format("%.0f", currentValue)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(currentValue, 0)), true);
             return InteractionResult.FAIL;
         }
 
@@ -88,7 +88,7 @@ public class CashItem extends Item {
 
             double newValue = CashBlock.getValue(level, clickedPos);
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.added_to_block",
-                String.format("%.0f", newValue)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(newValue, 0)), true);
 
             level.playSound(null, clickedPos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1.0f, 1.2f);
             return InteractionResult.SUCCESS;
@@ -175,14 +175,10 @@ public class CashItem extends Item {
         // Zeige aktuellen Wert aus ClientBankDataCache (wird vom Server synchronisiert)
         if (level != null && level.isClientSide()) {
             double value = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.getWalletBalance();
-            tooltip.add(Component.translatable("tooltip.cash.balance", String.format("%.2f", value)));
+            tooltip.add(Component.translatable("tooltip.cash.balance", de.rolandsw.schedulemc.util.MoneyText.number(value, 2)));
         } else {
             tooltip.add(Component.translatable("tooltip.cash.balance", "?.??"));
         }
-        tooltip.add(Component.translatable("tooltip.cash.capacity_unlimited"));
-        tooltip.add(Component.literal(""));
-        tooltip.add(Component.translatable("tooltip.cash.locked_slot9"));
-        tooltip.add(Component.translatable("tooltip.cash.survives_death"));
         tooltip.add(Component.literal(""));
         tooltip.add(Component.translatable("tooltip.cash.right_click"));
         tooltip.add(Component.translatable("tooltip.cash.left_click_hold"));
@@ -190,22 +186,10 @@ public class CashItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        // Zeige Wert im Item-Namen nur wenn auf Client-Seite
-        try {
-            if (net.minecraft.client.Minecraft.getInstance().level != null) {
-                double value = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.getWalletBalance();
-                if (value <= 0) {
-                    return Component.translatable("tooltip.cash.wallet_empty");
-                } else {
-                    return Component.translatable("tooltip.cash.wallet_filled", MoneyFormat.formatNoDecimal(value));
-                }
-            }
-        } catch (Exception ex) {
-            LOGGER.debug("CashItem: falling back to generic name", ex);
-        }
+        // The balance is shown in the tooltip only, so the name stays plain
         return Component.translatable("item.schedulemc.cash");
     }
-    
+
     @Override
     public boolean isBarVisible(ItemStack stack) {
         return false; // Kein Bar da unlimited

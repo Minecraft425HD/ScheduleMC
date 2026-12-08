@@ -32,7 +32,9 @@ public class NPCNameRegistry {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<String, Integer> nameToEntityId = new ConcurrentHashMap<>();
-    private static final File REGISTRY_FILE = new File("config/npc_names.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("npc_names.json");
+    }
     private static final Gson GSON = GsonHelper.get();
 
     // SICHERHEIT: volatile für Memory Visibility zwischen Threads
@@ -82,7 +84,7 @@ public class NPCNameRegistry {
         synchronized (NPCNameRegistry.class) {
             if (nameToEntityId.remove(normalizedName) != null) {
                 dirty = true;
-                LOGGER.info("NPC-Name entfernt: {}", normalizedName);
+                LOGGER.info("NPC name removed: {}", normalizedName);
             }
         }
     }
@@ -185,16 +187,16 @@ public class NPCNameRegistry {
      */
     public static void loadRegistry() {
         try {
-            if (!REGISTRY_FILE.exists()) {
+            if (!dataFile().exists()) {
                 LOGGER.info("NPC name file does not exist, creating new one");
-                REGISTRY_FILE.getParentFile().mkdirs();
+                dataFile().getParentFile().mkdirs();
                 saveRegistry();
                 return;
             }
 
             Type mapType = new TypeToken<Map<String, Integer>>(){}.getType();
 
-            try (BufferedReader reader = Files.newBufferedReader(REGISTRY_FILE.toPath(), StandardCharsets.UTF_8)) {
+            try (BufferedReader reader = Files.newBufferedReader(dataFile().toPath(), StandardCharsets.UTF_8)) {
                 Map<String, Integer> loaded = GSON.fromJson(reader, mapType);
 
                 if (loaded != null) {
@@ -218,15 +220,15 @@ public class NPCNameRegistry {
      */
     public static void saveRegistry() {
         try {
-            REGISTRY_FILE.getParentFile().mkdirs();
+            dataFile().getParentFile().mkdirs();
 
             // Atomic write: temp file + move
-            File tempFile = new File(REGISTRY_FILE.getParent(), REGISTRY_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(nameToEntityId, writer);
                 writer.flush();
             }
-            Files.move(tempFile.toPath(), REGISTRY_FILE.toPath(),
+            Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 
             dirty = false;
@@ -283,5 +285,11 @@ public class NPCNameRegistry {
      */
     public static int size() {
         return nameToEntityId.size();
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        nameToEntityId.clear();
+        dirty = false;
     }
 }

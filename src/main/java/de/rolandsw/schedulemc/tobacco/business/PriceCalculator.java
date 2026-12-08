@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.tobacco.business;
 
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 import de.rolandsw.schedulemc.economy.EconomyController;
 import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
 import de.rolandsw.schedulemc.tobacco.TobaccoType;
@@ -8,6 +10,8 @@ import de.rolandsw.schedulemc.tobacco.TobaccoType;
  * Berechnet dynamische Preise basierend auf NPC-Metriken
  */
 public class PriceCalculator {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
 
     /**
      * Berechnet Basis-Preis (ohne NPC-Modifier).
@@ -24,8 +28,9 @@ public class PriceCalculator {
                 double marketBuyPrice = ec.getBuyPrice(type.getProductId(), weight);
                 return marketBuyPrice * quality.getPriceMultiplier();
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
             // Fallback wenn EconomyController noch nicht initialisiert ist
+            LOGGER.debug("EconomyController unavailable, using legacy base price for {}", type, e);
         }
         // Legacy-Fallback: Saatgutpreis / 20 als Basiswert
         double pricePerGram = type.getBasePrice();

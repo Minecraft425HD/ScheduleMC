@@ -71,7 +71,7 @@ Detailed documentation for each major game system.
 | [NPC System](features/NPC-System.md) | AI Characters | Schedule-driven NPCs with 4 personality types, 7 NPC types (Citizen, Merchant, Police, Bank, Tow Truck Driver, Banker, Drug Dealer), custom player skins, shop and warehouse integration, relationship system, wallet and salary mechanics, pathfinding AI, and interactive dialogue |
 | [Police and Crime System](features/Police-Crime-System.md) | Law Enforcement | GTA-inspired 5-star wanted level system with auto-decay, police AI with chase and arrest mechanics, backup calling, prison system with cells and bail, raid penalties, door blocking during pursuits, and PvP crime detection |
 | [Vehicle System](features/Vehicle-System.md) | Drivable Vehicles | 5 vehicle types (Limousine, Van, Truck, SUV, Sports Car), modular parts system (engines, tires, chassis, fenders, fuel tanks), fuel stations, garage blocks, license plates, vehicle damage, OBJ model support via CoreLib, and 137 dedicated Java files |
-| [Smartphone System](features/Smartphone-System.md) | In-Game Phone | 11 functional apps (Map, Dealer, Products, Order, Contacts, Messages, Plot, Settings, Bank, Crime Stats, Chat), PvP immunity while using, configurable keybind (default: P), and extensible app framework |
+| [Smartphone System](features/Smartphone-System.md) | In-Game Phone | 15 apps (Map, Dealer, Products, Order, Contacts, Messages, Plot, Settings, Bank, Crime Stats, Achievements, Towing, Level, Gang, Missions), protection from player attacks while open, configurable keybind (default: P) |
 | [Warehouse System](features/Warehouse-System.md) | Mass Storage | 32 inventory slots each holding 1,024 items (32,768 total capacity), automatic deliveries every 3 days, shop plot linking, NPC merchant integration, state-funded delivery costs, and revenue tracking |
 | [Tutorial System](features/Tutorial-System.md) | Player Onboarding (**not implemented**) | Design doc only — 7-step tutorial covering welcome, economy basics, plot system, NPCs, production, trading, and completion rewards with progress tracking and skip options |
 | [Market System](features/Market-System.md) | Dynamic Pricing | Supply and demand-based economy with dynamic prices, trading volume effects, price history tracking, trend analysis, and time-based decay |
@@ -80,7 +80,7 @@ Detailed documentation for each major game system.
 | [Lock System](features/Lock-System.md) | Door Security | 5 lock types (Simple, Security, High-Security, Combination, Dual), key management with 3 origins, lockpicking, hacking tools, and combination code entry |
 | [Towing System](features/Towing-System.md) | Vehicle Towing | Membership-based towing service (Bronze/Silver/Gold tiers), invoice payment via NPC, distance-based pricing, revenue tracking, and smartphone integration |
 | [Achievement System](features/Achievement-System.md) | Player Achievements | ~35 achievements across 4 used categories with 5 difficulty tiers (Bronze to Platinum), automatic tracking, monetary rewards up to 50,000 EUR |
-| [Level System](features/Level-System.md) | Producer Progression | Level 0-30 progression with 53 unlockable features, XP from production and sales, unlock system for strains, machines, vehicles, and economy features |
+| [Level System](features/Level-System.md) | Producer Progression | Level 0-30 progression with 64 unlockable features, XP from production and sales, unlock system for strains, machines, vehicles, and economy features |
 | [MapView System](features/MapView-System.md) | In-Game Map | Advanced map renderer with minimap, world map, A* road navigation, NPC display, territory overlay, and configurable display settings |
 | [Messaging System](features/Messaging-System.md) | Communication | Player-to-player and player-to-NPC messaging with persistent history, reputation-based NPC responses, real-time notifications, and smartphone integration |
 | [Secret Doors System](features/Secret-Doors-System.md) | Concealed Passages | Dynamic 1×1–20×20 secret doors (pivot and hatch types), camouflage as any block, hidden switches (stone/oak), BFS floodfill elevators with station chains, and Remote Control item (20 doors, 64-block range) |
@@ -98,9 +98,9 @@ Each production chain has its own dedicated documentation page with step-by-step
 | Page | Product | Strains/Variants | Steps | Key Mechanic |
 |---|---|---|---|---|
 | [Tobacco System](production/Tobacco-System.md) | Tobacco | Virginia, Burley, Oriental, Havana | 6 | Most complex chain: planting, growing, drying, fermentation, packaging, selling. 4 pot types, 3 grow light tiers, quality system (Poor to Legendary) |
-| [Cannabis System](production/Cannabis-System.md) | Cannabis | Indica, Sativa, Hybrid, Autoflower | 8 | Full chain including drying net, trim station, curing jars, hash press, and oil extractor. Produces buds, hash, and oil |
-| [Coca System](production/Coca-System.md) | Cocaine and Crack | Bolivianisch, Kolumbianisch | 5 | Chemical extraction using diesel, 3 vat sizes, 3 refinery sizes with glowing effect, and crack cooking with baking soda |
-| [Poppy System](production/Poppy-System.md) | Opium and Heroin | Afghanisch, Turkisch, Indisch | 6 | Scoring machine, opium press, cooking station for morphine, heroin refinery |
+| [Cannabis System](production/Cannabis-System.md) | Cannabis | Indica, Sativa, Hybrid, Autoflower | 8 | Full chain including drying rack, trim station, curing jars, hash press, and oil extractor. Produces buds, hash, and oil |
+| [Coca System](production/Coca-System.md) | Cocaine and Crack | Bolivian, Colombian | 5 | Chemical extraction using diesel, 3 vat sizes, 3 refinery sizes with glowing effect, and crack cooking with baking soda |
+| [Poppy System](production/Poppy-System.md) | Opium and Heroin | Afghan, Turkisch, Indian | 6 | Scoring machine, opium press, cooking station for morphine, heroin refinery |
 | [Meth System](production/Meth-System.md) | Crystal Meth | -- | 4 | Dangerous production with explosion risk at the reduction stage. Uses ephedrine, pseudoephedrine, red phosphorus, and iodine |
 | [LSD System](production/LSD-System.md) | LSD Blotter | -- | 6 | Scientific laboratory process: fermentation, distillation (glowing apparatus), chemical synthesis, micro-dosing with GUI, perforation press |
 | [MDMA System](production/MDMA-System.md) | Ecstasy Pills | -- | 4 | Arcade-style production with a timing minigame at the pill press stage. Glowing reaction vessel, heated drying oven |
@@ -430,7 +430,7 @@ Licensed under the GNU General Public License v3
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

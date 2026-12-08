@@ -168,6 +168,15 @@ Additionally, the hygiene script now fails fast if `AbstractSecretDoorBlock.java
 - Enhanced `scripts/run_gradle_tests.sh` to automatically invoke `scripts/toolchain_check.sh` when Java 17 is not found.
 - This provides immediate contextual diagnostics (active Java binary/version + Gradle version) in the same command output.
 
+## Current status (re-checked 2026-12-04)
+
+This audit is a historical log; the sections above describe the state at that time. Re-check against the current code:
+
+- `Thread.sleep` / `new Thread` in main: **0 / 0** (still holds).
+- `quality_guard.sh`: on 2026-12-04 it reported empty catches 6, `ignored` bindings 9 and comment-only catches 12 (in 5 files); these were fixed the same day by logging the exceptions. The guard passes again at baseline 0.
+- Metrics: main Java files **1568**, test files **41**, LOC **258235** (see `docs/REPO_METRICS.md`).
+- The root-level `AbstractSecretDoorBlock.java` is gone; the CI workflow uses `scripts/toolchain_check.sh` and `scripts/run_gradle_tests.sh`.
+
 ## Suggested Next Steps (prioritized)
 
 1. Fix Java/Gradle toolchain compatibility so tests run in CI and local environments.
@@ -179,7 +188,7 @@ Additionally, the hygiene script now fails fast if `AbstractSecretDoorBlock.java
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

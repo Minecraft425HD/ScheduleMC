@@ -24,7 +24,7 @@ public class TransactionHistory {
     // SICHERHEIT: volatile für Double-Checked Locking Pattern
     private static volatile TransactionHistory instance;
 
-    private static final String FILE_NAME = "plotmod_transactions.json";
+    private static final String FILE_NAME = "schedulemc_transactions.json";
     private static final int MAX_TRANSACTIONS_PER_PLAYER = 1000; // Verhindert unbegrenztes Wachstum
     private static final long TRANSACTION_RETENTION_DAYS = 90; // 90 Tage Aufbewahrung
     private static final long ROTATION_INTERVAL_TICKS = 72000; // Alle 60 Minuten (72000 ticks)
@@ -37,7 +37,7 @@ public class TransactionHistory {
     private long lastRotationTime = System.currentTimeMillis();
 
     private TransactionHistory(MinecraftServer server) {
-        this.savePath = server.getServerDirectory().toPath().resolve("config").resolve(FILE_NAME);
+        this.savePath = de.rolandsw.schedulemc.util.WorldPaths.path(FILE_NAME);
         // PERFORMANCE: load() wird nicht im Konstruktor aufgerufen, sondern separat nach Konstruktion.
         // Dies vermeidet File-I/O während der Objekterstellung und ermöglicht paralleles Laden.
     }
@@ -272,7 +272,7 @@ public class TransactionHistory {
 
         if (totalRemoved > 0) {
             needsSave = true;
-            LOGGER.info("Rotation: {} alte Transaktionen von {} Spielern entfernt",
+            LOGGER.info("Rotation: removed {} old transactions from {} players",
                 totalRemoved, playersAffected);
         }
 
@@ -355,5 +355,10 @@ public class TransactionHistory {
     public String getStatistics() {
         return String.format("Transaction History: %d players, %d total transactions",
             transactions.size(), countTotalTransactions());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

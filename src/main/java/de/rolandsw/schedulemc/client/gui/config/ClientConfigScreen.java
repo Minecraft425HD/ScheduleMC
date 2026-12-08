@@ -23,7 +23,7 @@ public class ClientConfigScreen extends Screen {
     private ZoomSlider zoomSlider;
 
     public ClientConfigScreen(Screen parent) {
-        super(Component.literal("Client Settings"));
+        super(Component.literal(ConfigLabel.t("Client Settings")));
         this.parent = parent;
     }
 
@@ -41,12 +41,12 @@ public class ClientConfigScreen extends Screen {
 
         boolean thirdPerson = ModConfigHandler.VEHICLE_CLIENT.thirdPersonEnter.get();
         thirdPersonButton = Button.builder(
-            Component.literal("Third Person: " + (thirdPerson ? "§aON" : "§cOFF")),
+            Component.literal(ConfigLabel.t("Third Person: ") + (thirdPerson ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))),
             button -> {
                 boolean current = ModConfigHandler.VEHICLE_CLIENT.thirdPersonEnter.get();
                 ModConfigHandler.VEHICLE_CLIENT.thirdPersonEnter.set(!current);
                 ModConfigHandler.CLIENT_SPEC.save();
-                button.setMessage(Component.literal("Third Person: " + (!current ? "§aON" : "§cOFF")));
+                button.setMessage(Component.literal(ConfigLabel.t("Third Person: ") + (!current ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))));
             }
         )
         .bounds(leftColumn, startY, buttonWidth, 20)
@@ -55,12 +55,12 @@ public class ClientConfigScreen extends Screen {
 
         boolean fahrenheit = ModConfigHandler.VEHICLE_CLIENT.tempInFarenheit.get();
         tempUnitButton = Button.builder(
-            Component.literal("Temp: " + (fahrenheit ? "§e°F" : "§b°C")),
+            Component.literal(ConfigLabel.t("Temp: ") + (fahrenheit ? "§e°F" : "§b°C")),
             button -> {
                 boolean current = ModConfigHandler.VEHICLE_CLIENT.tempInFarenheit.get();
                 ModConfigHandler.VEHICLE_CLIENT.tempInFarenheit.set(!current);
                 ModConfigHandler.CLIENT_SPEC.save();
-                button.setMessage(Component.literal("Temp: " + (!current ? "§e°F" : "§b°C")));
+                button.setMessage(Component.literal(ConfigLabel.t("Temp: ") + (!current ? "§e°F" : "§b°C")));
             }
         )
         .bounds(rightColumn, startY, buttonWidth, 20)
@@ -77,12 +77,12 @@ public class ClientConfigScreen extends Screen {
 
         boolean debugEnabled = ModConfigHandler.VEHICLE_CLIENT.debugLogging.get();
         debugLoggingButton = Button.builder(
-            Component.literal("Debug Log: " + (debugEnabled ? "§aON" : "§cOFF")),
+            Component.literal(ConfigLabel.t("Debug Log: ") + (debugEnabled ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))),
             button -> {
                 boolean current = ModConfigHandler.VEHICLE_CLIENT.debugLogging.get();
                 ModConfigHandler.VEHICLE_CLIENT.debugLogging.set(!current);
                 ModConfigHandler.CLIENT_SPEC.save();
-                button.setMessage(Component.literal("Debug Log: " + (!current ? "§aON" : "§cOFF")));
+                button.setMessage(Component.literal(ConfigLabel.t("Debug Log: ") + (!current ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))));
             }
         )
         .bounds(this.width / 2 - 75, startY + spacing * 2, 150, 20)
@@ -91,7 +91,7 @@ public class ClientConfigScreen extends Screen {
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         )
         .bounds(this.width / 2 - 100, this.height - 28, 200, 20)
@@ -105,10 +105,10 @@ public class ClientConfigScreen extends Screen {
 
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-            Component.literal("§6§lVehicle Settings"),
+            Component.literal(ConfigLabel.t("§6§lVehicle Settings")),
             this.width / 2, 45, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-            Component.literal("§c§lDebug Settings"),
+            Component.literal(ConfigLabel.t("§c§lDebug Settings")),
             this.width / 2, 45 + 50, 0xFFFFFF);
     }
 
@@ -127,7 +127,7 @@ public class ClientConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int percent = (int)(this.value * 100);
-            this.setMessage(Component.literal("Volume: §e" + percent + "%"));
+            this.setMessage(Component.literal(ConfigLabel.t("Volume: §e") + percent + "%"));
         }
 
         @Override
@@ -147,7 +147,7 @@ public class ClientConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double zoom = 1.0 + (this.value * 19.0);
-            this.setMessage(Component.literal("Zoom: §e" + String.format("%.1f", zoom)));
+            this.setMessage(Component.literal(ConfigLabel.t("Zoom: §e") + String.format("%.1f", zoom)));
         }
 
         @Override

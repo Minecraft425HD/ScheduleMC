@@ -11,7 +11,8 @@ def collect_register(kind: str) -> dict:
     by_file = defaultdict(list)
     for p in JAVA.rglob("*.java"):
         t = p.read_text(encoding="utf-8", errors="replace")
-        found = re.findall(rf"{kind}\.register\(\s*\"([^\"]+)\"", t)
+        alt = {"ITEMS": "ITEM_REGISTER", "BLOCKS": "BLOCK_REGISTER"}.get(kind, kind)
+        found = re.findall(rf"(?:{kind}|{alt})\.register\(\s*\"([^\"]+)\"", t)
         if found:
             by_file[str(p.relative_to(JAVA))] = found
     return by_file

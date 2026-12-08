@@ -180,14 +180,14 @@ public class BeerBottleItem extends Item {
         tooltip.add(Component.translatable("tooltip.beer.quality", quality.getDisplayName()));
         tooltip.add(Component.translatable("tooltip.beer.age", ageLevel.getDisplayName()));
         tooltip.add(Component.translatable("tooltip.beer.method", method.getDisplayName()));
-        tooltip.add(Component.translatable("tooltip.beer.abv", abv));
+        tooltip.add(Component.translatable("tooltip.beer.abv", de.rolandsw.schedulemc.util.MoneyText.number(abv, 1)));
 
         if (daysSinceProduction > 0) {
             tooltip.add(Component.translatable("tooltip.beer.days_aged", daysSinceProduction));
         }
 
         double price = calculatePrice(stack);
-        tooltip.add(Component.translatable("tooltip.beer.value", price));
+        tooltip.add(Component.translatable("tooltip.beer.value", de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
     }
 
     @Override

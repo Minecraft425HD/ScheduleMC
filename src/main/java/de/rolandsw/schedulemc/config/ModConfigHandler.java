@@ -33,7 +33,6 @@ public class ModConfigHandler {
         // ECONOMY
         // ═══════════════════════════════════════════════════════════
         public final ForgeConfigSpec.DoubleValue START_BALANCE;
-        public final ForgeConfigSpec.IntValue SAVE_INTERVAL_MINUTES;
 
         // Savings Accounts (Sparkonten)
         public final ForgeConfigSpec.DoubleValue SAVINGS_MAX_PER_PLAYER;
@@ -196,6 +195,11 @@ public class ModConfigHandler {
         // ═══════════════════════════════════════════════════════════
         public final ForgeConfigSpec.DoubleValue BANK_DEPOSIT_LIMIT;
         public final ForgeConfigSpec.DoubleValue BANK_TRANSFER_DAILY_LIMIT;
+        public final ForgeConfigSpec.DoubleValue BANK_TRANSFER_FEE_PERCENT;
+        public final ForgeConfigSpec.DoubleValue BANK_TRANSFER_FEE_MIN;
+
+        // Achievements: unlock requirement per achievement ID (config section 'achievements')
+        public final java.util.Map<String, ForgeConfigSpec.DoubleValue> ACHIEVEMENT_REQUIREMENTS = new java.util.LinkedHashMap<>();
 
         // Stock Market (Börse)
         public final ForgeConfigSpec.DoubleValue STOCK_GOLD_BASE_PRICE;
@@ -255,6 +259,10 @@ public class ModConfigHandler {
         // ═══════════════════════════════════════════════════════════
         public final ForgeConfigSpec.DoubleValue UTILITY_ELECTRICITY_PRICE_PER_KWH;
         public final ForgeConfigSpec.DoubleValue UTILITY_WATER_PRICE_PER_LITER;
+        public final ForgeConfigSpec.BooleanValue UTILITY_ALERT_ENABLED;
+        public final ForgeConfigSpec.DoubleValue UTILITY_ALERT_ELECTRICITY_THRESHOLD;
+        public final ForgeConfigSpec.DoubleValue UTILITY_ALERT_WATER_THRESHOLD;
+        public final ForgeConfigSpec.IntValue UTILITY_ALERT_WANTED_STARS;
 
         // ═══════════════════════════════════════════════════════════
         // WORKSHOP SYSTEM
@@ -282,10 +290,6 @@ public class ModConfigHandler {
             START_BALANCE = builder
                     .comment("Starting balance for new players")
                     .defineInRange("start_balance", 1000.0, 0.0, 1000000.0);
-
-            SAVE_INTERVAL_MINUTES = builder
-                    .comment("Auto-Save Intervall in Minuten")
-                    .defineInRange("save_interval_minutes", 5, 1, 60);
 
             builder.pop();
 
@@ -415,10 +419,8 @@ public class ModConfigHandler {
                         "colombian_coca_plant", "small_extraction_vat", "medium_extraction_vat",
                         "big_extraction_vat", "small_refinery", "medium_refinery", "big_refinery",
                         "afghan_poppy_plant", "turkish_poppy_plant", "indian_poppy_plant",
-                        "climate_lamp_small", "climate_lamp_medium", "climate_lamp_large", "coffee_terracotta_pot",
-                        "coffee_ceramic_pot", "coffee_iron_pot", "coffee_golden_pot", "arabica_plant",
-                        "robusta_plant", "liberica_plant", "excelsa_plant", "small_coffee_drying_tray",
-                        "medium_coffee_drying_tray", "large_coffee_drying_tray", "small_coffee_roaster",
+                        "climate_lamp_small", "climate_lamp_medium", "climate_lamp_large", "arabica_plant",
+                        "robusta_plant", "liberica_plant", "excelsa_plant", "small_coffee_roaster",
                         "medium_coffee_roaster", "large_coffee_roaster", "small_wine_press",
                         "medium_wine_press", "large_wine_press", "small_fermentation_tank",
                         "medium_fermentation_tank", "large_fermentation_tank", "small_aging_barrel",
@@ -867,6 +869,22 @@ public class ModConfigHandler {
                     .comment("Wasserpreis pro Liter in Euro (Standard: 0.005 €/L = 0.50 €/100L)")
                     .defineInRange("water_price_per_liter", 0.005, 0.0001, 10.0);
 
+            UTILITY_ALERT_ENABLED = builder
+                    .comment("Alert operators when a plot's 7-day average consumption exceeds the thresholds (suspicious production)")
+                    .define("alert_enabled", true);
+
+            UTILITY_ALERT_ELECTRICITY_THRESHOLD = builder
+                    .comment("7-day average electricity per day (kWh) above which a plot is reported as suspicious")
+                    .defineInRange("alert_electricity_threshold", 2000.0, 1.0, 10_000_000.0);
+
+            UTILITY_ALERT_WATER_THRESHOLD = builder
+                    .comment("7-day average water per day (L) above which a plot is reported as suspicious")
+                    .defineInRange("alert_water_threshold", 1500.0, 1.0, 10_000_000.0);
+
+            UTILITY_ALERT_WANTED_STARS = builder
+                    .comment("Wanted stars added to the plot owner when the daily audit flags their plot (0 = only report to operators)")
+                    .defineInRange("alert_wanted_stars", 0, 0, 5);
+
             builder.pop();
 
             builder.comment("Workshop System Settings")
@@ -932,6 +950,14 @@ public class ModConfigHandler {
             BANK_TRANSFER_DAILY_LIMIT = builder
                     .comment("Maximum transfer amount per day")
                     .defineInRange("transfer_daily_limit", 999.0, 10.0, 100000.0);
+
+            BANK_TRANSFER_FEE_PERCENT = builder
+                    .comment("Fee for player-to-player bank transfers as a fraction of the amount (0.01 = 1%, 0 = no fee)")
+                    .defineInRange("transfer_fee_percent", 0.01, 0.0, 0.5);
+
+            BANK_TRANSFER_FEE_MIN = builder
+                    .comment("Minimum fee per bank transfer in euros (only applied when the fee percentage is above 0)")
+                    .defineInRange("transfer_fee_min", 10.0, 0.0, 10000.0);
 
             builder.pop();
 
@@ -1301,6 +1327,20 @@ public class ModConfigHandler {
                     "schedulemc:fan_tier2=500:8",
                     "schedulemc:fan_tier3=1500:16"
                 ), obj -> obj instanceof String s && s.contains("=") && s.contains(":"));
+            builder.pop();
+
+            builder.comment("Achievement unlock requirements (target value per achievement ID).",
+                    "Money achievements: euros; count achievements: number of events/items/plots;",
+                    "TRADING_GENIUS: success rate in percent (with at least 10 trades); WANTED/MOST_WANTED: stars;",
+                    "PRISON_VETERAN: Minecraft days spent in prison; CLEAN_RECORD: Minecraft days without crime.")
+                    .push("achievements");
+            for (java.util.Map.Entry<String, Double> e
+                    : de.rolandsw.schedulemc.achievement.AchievementDefaults.all().entrySet()) {
+                ACHIEVEMENT_REQUIREMENTS.put(e.getKey(), builder
+                        .comment("Requirement for achievement " + e.getKey())
+                        .defineInRange(e.getKey().toLowerCase(java.util.Locale.ROOT), e.getValue(), 1.0D,
+                                de.rolandsw.schedulemc.achievement.AchievementDefaults.getMax(e.getKey())));
+            }
             builder.pop();
         }
     }

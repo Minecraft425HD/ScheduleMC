@@ -101,15 +101,13 @@ public class RespawnHandler {
         if (actualFee > 0) {
             player.displayClientMessage(Component.translatable(
                 "event.respawn.hospital_bill",
-                String.format("%.0f€", HOSPITAL_FEE),
-                String.format("%.0f€", actualFee),
-                String.format("%.0f€", newBalance)
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(HOSPITAL_FEE, 0),
+                de.rolandsw.schedulemc.util.MoneyText.of(actualFee, 0),
+                de.rolandsw.schedulemc.util.MoneyText.of(newBalance, 0)), false);
         } else {
             player.displayClientMessage(Component.translatable(
                 "event.respawn.no_money_treatment",
-                String.format("%.0f€", HOSPITAL_FEE)
-            ), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(HOSPITAL_FEE, 0)), false);
         }
 
             player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.0f, 0.5f);

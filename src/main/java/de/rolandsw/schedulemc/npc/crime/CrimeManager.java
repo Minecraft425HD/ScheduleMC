@@ -32,7 +32,6 @@ public class CrimeManager {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = GsonHelper.get();
-    private static final File CRIME_FILE = new File("config/plotmod_crimes.json");
     private static final int MAX_WANTED_LEVEL = 5;
 
     // Escape Timer: Skaliert nach Wanted-Level (nicht mehr pauschal 30 Sek)
@@ -69,7 +68,7 @@ public class CrimeManager {
     private static long clientEscapeTime = 0;
 
     private static final CrimePersistenceManager persistence =
-        new CrimePersistenceManager(CRIME_FILE, GSON);
+        new CrimePersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_crimes.json"), GSON);
 
     public static void load() {
         persistence.load();
@@ -105,7 +104,8 @@ public class CrimeManager {
     public static void addWantedLevel(UUID playerUUID, int amount, long currentDay) {
         wantedLevels.compute(playerUUID, (key, current) -> {
             int currentLevel = current != null ? current : 0;
-            return Math.min(MAX_WANTED_LEVEL, currentLevel + amount);
+            int cap = de.rolandsw.schedulemc.gang.GangEffects.maxWantedLevel(playerUUID, MAX_WANTED_LEVEL);
+            return Math.max(currentLevel, Math.min(cap, currentLevel + amount));
         });
         lastCrimeDay.put(playerUUID, currentDay);
         markDirty();
@@ -211,7 +211,7 @@ public class CrimeManager {
         long daysPassed = currentDay - lastCrime;
         if (daysPassed > 0) {
             // Beschleunigt: 2x Decay (effektiv 1 Level pro 12h statt 24h)
-            final int decay = (int) Math.min(MAX_WANTED_LEVEL, daysPassed * 2);
+            final int decay = (int) Math.min(MAX_WANTED_LEVEL, daysPassed * 2 * de.rolandsw.schedulemc.gang.GangEffects.decayMultiplier(playerUUID));
 
             wantedLevels.compute(playerUUID, (key, current) -> {
                 if (current == null) return null;
@@ -252,7 +252,7 @@ public class CrimeManager {
             return 0;
         }
         int level = getWantedLevel(playerUUID);
-        long duration = getEscapeDuration(level);
+        long duration = (long) (getEscapeDuration(level) * de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID));
         long elapsed = currentTick - startTick;
         long remaining = duration - elapsed;
         return Math.max(0, remaining);
@@ -268,6 +268,7 @@ public class CrimeManager {
             lastCrimeDay.remove(playerUUID);
             markDirty();
             stopEscapeTimer(playerUUID);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackPoliceEscape(playerUUID);
             return true;
         }
         return false;
@@ -310,7 +311,7 @@ public class CrimeManager {
 
     private static class CrimePersistenceManager extends AbstractPersistenceManager<CrimeData> {
 
-        public CrimePersistenceManager(File dataFile, Gson gson) {
+        public CrimePersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -471,5 +472,14 @@ public class CrimeManager {
         Map<String, Long> lastCrimeDay = new HashMap<>();  // NOPMD
         Map<String, Long> escapeTimers = new HashMap<>(); // FIX 5  // NOPMD
         Map<String, List<CrimeRecord>> crimeRecords = new HashMap<>(); // FIX 8  // NOPMD
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        wantedLevels.clear();
+        lastCrimeDay.clear();
+        escapeTimers.clear();
+        crimeHistory.clear();
+        persistence.resetPersistenceState();
     }
 }

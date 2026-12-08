@@ -36,6 +36,12 @@ jobs:
     - name: Run Quality Guard (baseline regression check)
       run: ./scripts/quality_guard.sh
 
+    - name: Check world-bound data paths
+      run: bash ./scripts/check-world-paths.sh
+
+    - name: Check hard-coded user-visible text
+      run: python3 ./scripts/check_hardcoded_text.py
+
     - name: Generate Repository Metrics
       run: ./scripts/generate_repo_metrics.sh
 

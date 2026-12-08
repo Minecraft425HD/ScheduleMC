@@ -136,7 +136,7 @@ Each mood has **3 response variants** that are randomly selected to add variety.
 
 ### NPC Relationship Tracking
 
-The NPC's reputation with a player (tracked by `RelationshipSystem`) affects:
+The NPC's reputation with a player (tracked by the NPC relationship system (`NPCRelationshipManager`)) affects:
 - Message response tone
 - Shop prices (+/- relationship bonus)
 - Quest availability
@@ -248,8 +248,8 @@ The **Contacts App** shows:
 
 | Packet | Direction | Description | Key Fields |
 |--------|-----------|-------------|------------|
-| `SendMessagePacket` | Client → Server | Player sends a message | `toUUID`, `message` |
-| `ReceiveMessagePacket` | Server → Client | Deliver incoming message | `fromUUID`, `fromName`, `message`, `isNPC` |
+| `SendMessagePacket` | Client → Server | Player sends a message | `recipientUUID`, `recipientName`, `isRecipientPlayer`, `content` |
+| `ReceiveMessagePacket` | Server → Client | Deliver incoming message | `senderUUID`, `senderName`, `isSenderPlayer`, `content` |
 
 ### Packet Validation
 
@@ -424,7 +424,7 @@ public void onShopSale(ShopSaleEvent event) {
 
 ## Data Persistence
 
-**File:** `config/plotmod_messages.json`
+**File:** `<world>/schedulemc/schedulemc_messages.json`
 
 ### Stored Data per Conversation
 
@@ -432,9 +432,9 @@ public void onShopSale(ShopSaleEvent event) {
 |-------|------|-------------|
 | `participantUUID` | UUID | The other participant |
 | `participantName` | String | Display name (cached at send time) |
-| `isNPC` | boolean | Whether the participant is an NPC |
+| `isPlayerParticipant` | boolean | Whether the participant is a player (false = NPC) |
 | `messages` | List | Ordered message entries |
-| `reputation` | int | NPC reputation (0–100, NPC conversations only) |
+| `reputation` | int | NPC reputation (-100 to 100, NPC conversations only) |
 
 ### Message Entry Fields
 
@@ -461,9 +461,9 @@ On load, GSON deserialization applies:
 
 ### For Server Administrators
 
-1. **Monitor message storage size** - With many active players, `plotmod_messages.json` can grow large. The 10,000-record limit per player prevents unbounded growth.
+1. **Monitor message storage size** - With many active players, `schedulemc_messages.json` can grow large. The 10,000-record limit per player prevents unbounded growth.
 2. **System messages for announcements** - Use `sendSystemMessage()` (via API) to send in-game notifications to players without using the chat system.
-3. **NPC reputation** - NPC message responses depend on player reputation. If NPCs always respond negatively, check if player reputation is stuck low (use `/npc <name> reputation <player> <value>` to reset).
+3. **NPC reputation** - NPC message responses depend on player reputation. If NPCs always respond negatively, check if player reputation is stuck low.
 
 ### For Mod Developers
 
@@ -484,25 +484,25 @@ On load, GSON deserialization applies:
 
 ### Notifications not appearing
 
-1. **Client-side HUD** - The notification overlay renders in `MessagingNotificationRenderer`. If it's not showing, check that the client has connected to the server and received packets.
+1. **Client-side HUD** - The notification overlay renders in `MessageNotificationOverlay`. If it's not showing, check that the client has connected to the server and received packets.
 2. **Player has GUI open** - Notifications may not render while certain fullscreen GUIs are open.
 
 ### NPC not responding
 
-1. **Reputation check** - Verify the player has a reputation value with the NPC (`/npc <name> info` shows relationship data).
-2. **NPC type** - Only NPCs with `RESIDENT` or `MERCHANT` types respond to messages. `POLICE` NPCs do not engage in messaging.
+1. **Reputation check** - Verify the player has a reputation value with the NPC.
+2. **NPC type** - Only NPCs with `CITIZEN` or `MERCHANT` types respond to messages. `POLICE` NPCs do not engage in messaging.
 
 ### Data file size growing large
 
 1. **Automatic trimming** - The 10,000-entry limit should prevent runaway growth.
-2. **Manual cleanup** - The `/admin purge messages` command (if enabled) can delete old conversation data for inactive players.
-3. **Backup recovery** - If the file is corrupted, restore from `config/backups/plotmod_messages_<timestamp>.json`.
+2. **Manual cleanup** - There is no purge command; remove entries from `schedulemc_messages.json` while the server is stopped if needed.
+3. **Backup recovery** - If the file is corrupted, restore from `<world>/schedulemc/schedulemc_messages.json.backup_<timestamp>.gz`.
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.tobacco.network.ModNetworking;
 import de.rolandsw.schedulemc.tobacco.network.ReloadEconomyPricesPacket;
@@ -23,6 +25,8 @@ import java.util.Map;
  */
 @OnlyIn(Dist.CLIENT)
 public class EconomyPricesConfigScreen extends Screen {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
 
     // ── Layout ────────────────────────────────────────────────────────────────
     private static final int START_Y       = 58;
@@ -305,10 +309,12 @@ public class EconomyPricesConfigScreen extends Screen {
             try {
                 double val = Double.parseDouble(raw);
                 if (val > 0) prices.add(e.getKey() + "=" + val);
-            } catch (NumberFormatException ignored) {}
+            } catch (NumberFormatException e2) {
+                LOGGER.debug("Skipping invalid price input for {}: '{}'", e.getKey(), raw);
+            }
         }
-        ModConfigHandler.COMMON.PRODUCT_PRICES.set(prices);
-        ModConfigHandler.SPEC.save();
+        ConfigIO.set(ModConfigHandler.COMMON.PRODUCT_PRICES, prices);
+        ConfigIO.flush();
         ModNetworking.sendToServer(new ReloadEconomyPricesPacket());
         minecraft.setScreen(parent);
     }
@@ -326,15 +332,19 @@ public class EconomyPricesConfigScreen extends Screen {
     private static Map<String, Double> loadConfigPrices() {
         Map<String, Double> map = new HashMap<>();
         try {
-            for (String entry : ModConfigHandler.COMMON.PRODUCT_PRICES.get()) {
+            for (String entry : ConfigIO.get(ModConfigHandler.COMMON.PRODUCT_PRICES)) {
                 String[] parts = entry.split("=", 2);
                 if (parts.length == 2) {
                     try {
                         map.put(parts[0].trim(), Double.parseDouble(parts[1].trim()));
-                    } catch (NumberFormatException ignored) {}
+                    } catch (NumberFormatException ex) {
+                        LOGGER.warn("Invalid product price in config: '{}'", entry);
+                    }
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ex) {
+            LOGGER.warn("Could not read product prices from config", ex);
+        }
         return map;
     }
 

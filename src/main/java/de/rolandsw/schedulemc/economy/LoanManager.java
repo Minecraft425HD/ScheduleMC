@@ -31,7 +31,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
 
     private LoanManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_loans.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_loans.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -84,12 +84,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.loan.approved",
-                type.name(),
-                String.format("%.2f€", type.getAmount()),
-                String.valueOf((int)(type.getInterestRate() * 100)),
-                String.valueOf(type.getDurationDays()),
-                String.format("%.2f€", loan.getDailyPayment())
-            ));
+                type.name()));
         }
 
         save();
@@ -129,12 +124,11 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 // Prüfe ob abbezahlt
                 if (loan.isRepaid()) {
                     toRemove.add(playerUUID);
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
                     ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                     if (player != null) {
-                        player.sendSystemMessage(Component.translatable("manager.loan.repaid_complete",
-                            loan.getType().name()
-                        ));
+                        player.sendSystemMessage(Component.translatable("manager.loan.repaid_complete"));
                     }
                 }
             } else {
@@ -142,9 +136,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable("manager.loan.payment_failed",
-                        String.format("%.2f€", payment),
-                        String.format("%.2f€", EconomyManager.getBalance(playerUUID))
-                    ));
+                        de.rolandsw.schedulemc.util.MoneyText.of(payment, 2)));
                 }
             }
         }
@@ -172,12 +164,12 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
                 "Kredit-Vollauszahlung: " + loan.getType().name())) {
             loan.payOff();
             activeLoans.remove(playerUUID);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
             if (player != null) {
                 player.sendSystemMessage(Component.translatable("manager.loan.repaid_early",
-                    String.format("%.2f€", remaining)
-                ));
+                    de.rolandsw.schedulemc.util.MoneyText.of(remaining, 2)));
             }
 
             save();
@@ -276,5 +268,10 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
     @Override
     protected void onCriticalLoadFailure() {
         activeLoans.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

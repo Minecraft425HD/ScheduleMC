@@ -83,7 +83,7 @@ public class DialogueManager extends AbstractPersistenceManager<DialogueManager.
 
     private DialogueManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("npc_life_dialogues.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_dialogues.json"),
             GsonHelper.get()
         );
         load();
@@ -253,12 +253,12 @@ public class DialogueManager extends AbstractPersistenceManager<DialogueManager.
         }
 
         // Erstelle generischen Dialog
-        DialogueTree generic = new DialogueTree(genericId, "Allgemeiner Dialog")
+        DialogueTree generic = new DialogueTree(genericId, "General dialog")
             .addNode(DialogueNode.simple("start",
                 "Hello, {player}. How can I help you?",
-                DialogueOption.simple("talk", "Ich wollte nur reden.", "chat"),
+                DialogueOption.simple("talk", "I just wanted to talk.", "chat"),
                 DialogueOption.trade("I want to trade."),
-                DialogueOption.exit("Auf Wiedersehen.")
+                DialogueOption.exit("Goodbye.")
             ))
             .addNode(DialogueNode.end("chat",
                 "That's nice. Have a pleasant day."));
@@ -493,5 +493,10 @@ public class DialogueManager extends AbstractPersistenceManager<DialogueManager.
     public String toString() {
         return String.format("DialogueManager{trees=%d, active=%d}",
             registeredTrees.size(), activeDialogues.size());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

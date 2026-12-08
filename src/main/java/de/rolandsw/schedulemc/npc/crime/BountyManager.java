@@ -35,7 +35,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
     private BountyManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_bounties.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_bounties.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -95,7 +95,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
             // Benachrichtige Spieler
             ServerPlayer player = server.getPlayerList().getPlayer(criminal);
             if (player != null) {
-                player.sendSystemMessage(Component.translatable("manager.bounty.placed", String.format("%.2f€", bountyAmount)));
+                player.sendSystemMessage(Component.translatable("manager.bounty.placed", de.rolandsw.schedulemc.util.MoneyText.of(bountyAmount, 2)));
             }
         }
 
@@ -117,7 +117,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
         // Prüfe Kontostand
         if (!EconomyManager.withdraw(placerUUID, amount, TransactionType.OTHER,
-                "Kopfgeld auf: " + targetUUID)) {
+                "Bounty on: " + targetUUID)) {
             return false; // Nicht genug Geld
         }
 
@@ -135,7 +135,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         // Benachrichtige Target
         ServerPlayer target = server.getPlayerList().getPlayer(targetUUID);
         if (target != null) {
-            target.sendSystemMessage(Component.translatable("manager.bounty.increased", String.format("%.2f€", amount), reason));
+            target.sendSystemMessage(Component.translatable("manager.bounty.increased", de.rolandsw.schedulemc.util.MoneyText.of(amount, 2)));
         }
 
         LOGGER.info("Player {} placed bounty on {}: {}", placerUUID, targetUUID, amount);
@@ -172,7 +172,7 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         // Benachrichtige Hunter
         ServerPlayer hunter = server.getPlayerList().getPlayer(hunterUUID);
         if (hunter != null) {
-            hunter.sendSystemMessage(Component.translatable("manager.bounty.claimed", String.format("%.2f€", reward)));
+            hunter.sendSystemMessage(Component.translatable("manager.bounty.claimed", de.rolandsw.schedulemc.util.MoneyText.of(reward, 2)));
         }
 
         // Benachrichtige Target
@@ -246,24 +246,6 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
             LOGGER.info("Removed {} expired bounties", removed);
             save();
         }
-    }
-
-    /**
-     * Gibt Statistiken zurück
-     * OPTIMIERUNG: Single-pass statt doppelter Stream-Operation
-     */
-    public String getStatistics() {
-        int active = 0;
-        double totalAmount = 0.0;
-
-        for (BountyData bounty : activeBounties.values()) {
-            if (bounty.isActive()) {
-                active++;
-                totalAmount += bounty.getAmount();
-            }
-        }
-
-        return String.format("Active Bounties: %d, Total: %.2f€", active, totalAmount);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -343,12 +325,25 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
     @Override
     protected String getHealthDetails() {
-        return getStatistics();
+        int active = 0;
+        double totalAmount = 0.0;
+        for (BountyData bounty : activeBounties.values()) {
+            if (bounty.isActive()) {
+                active++;
+                totalAmount += bounty.getAmount();
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "Active Bounties: %d, Total: %.2f", active, totalAmount);
     }
 
     @Override
     protected void onCriticalLoadFailure() {
         activeBounties.clear();
         bountyHistory.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

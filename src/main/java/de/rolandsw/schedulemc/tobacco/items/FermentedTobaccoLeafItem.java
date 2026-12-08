@@ -102,7 +102,7 @@ public class FermentedTobaccoLeafItem extends Item {
         } catch (Exception e) {
             pricePerItem = type.calculatePrice(quality, 1);
         }
-        tooltip.add(Component.translatable("tooltip.fermented_tobacco.sale_price_per", String.format("%.2f", pricePerItem)));
+        tooltip.add(Component.translatable("tooltip.fermented_tobacco.sale_price_per", de.rolandsw.schedulemc.util.MoneyText.number(pricePerItem, 2)));
 
         if (stack.getCount() > 1) {
             double totalPrice;
@@ -111,7 +111,7 @@ public class FermentedTobaccoLeafItem extends Item {
             } catch (Exception e) {
                 totalPrice = type.calculatePrice(quality, stack.getCount());
             }
-            tooltip.add(Component.translatable("tooltip.fermented_tobacco.total", String.format("%.2f", totalPrice)));
+            tooltip.add(Component.translatable("tooltip.fermented_tobacco.total", de.rolandsw.schedulemc.util.MoneyText.number(totalPrice, 2)));
         }
     }
     

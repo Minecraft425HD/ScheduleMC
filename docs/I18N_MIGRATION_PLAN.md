@@ -18,7 +18,7 @@ Texte gehören ausschließlich als Werte in `de_de.json`.
 | npc | 261 | P1 (Dialoge, Quests, Polizei/Gefängnis — meiste Spielersichtbarkeit) |
 | config | 108 | P2 (fast nur Kommentare → inline Englisch, kein Lang-Key nötig) |
 | gang | 60 | P3 |
-| secretdoors | 45 | P3 (in docs/HARDCODED_STRING_SCAN bereits als Start empfohlen — klein und abgeschlossen, guter Pilot) |
+| secretdoors | 45 | P3 (in docs/HARDCODED_STRING_SCAN_2026-04-14.md bereits als Start empfohlen — klein und abgeschlossen, guter Pilot) |
 | mission | 41 | P3 |
 | util + economy | 60 | P2 (zentrale Helper, viele Wiederverwender) |
 | weapon, lock, vehicle | 60 | P4 |
@@ -51,7 +51,7 @@ Texte gehören ausschließlich als Werte in `de_de.json`.
    b) Dialoge/Quests/Trading, c) Screens/Sonstiges.
 6. **`gang` (60) + `mission` (41)** — Szenario-/Objective-Texte.
 7. **`weapon`/`lock`/`vehicle` (60)**, dann **Rest (~75)**.
-8. **Abschluss:** Scan-Regex aus diesem Plan als Check in `run-pmd.sh` o. ä.
+8. **Abschluss:** Scan-Regex aus diesem Plan als Check in `scripts/check-german-strings.sh`
    aufnehmen, damit keine neuen deutschen Literale einsickern;
    CLAUDE.md-Abschnitt „Noch offen" entfernen.
 

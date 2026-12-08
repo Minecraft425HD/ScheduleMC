@@ -36,7 +36,7 @@ public class TransferLimitTracker {
     private long currentDay = 0;
 
     private TransferLimitTracker(MinecraftServer server) {
-        this.saveFile = new File(server.getServerDirectory(), "config/plotmod_transfer_limits.json");
+        this.saveFile = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_transfer_limits.json");
         load();
     }
 
@@ -180,5 +180,10 @@ public class TransferLimitTracker {
             this.day = day;
             this.totalTransferred = 0.0;
         }
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

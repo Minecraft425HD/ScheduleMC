@@ -23,12 +23,11 @@ public class MessageManager {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<UUID, Map<UUID, Conversation>> playerConversations = new ConcurrentHashMap<>();
-    private static final File file = new File("config/plotmod_messages.json");
     private static final Gson gson = GsonHelper.get();
 
     // Persistence-Manager (eliminiert ~180 Zeilen Duplikation)
     private static final MessagePersistenceManager persistence =
-        new MessagePersistenceManager(file, gson);
+        new MessagePersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_messages.json"), gson);
 
     /**
      * Loads all conversations from JSON file
@@ -227,7 +226,7 @@ public class MessageManager {
      */
     private static class MessagePersistenceManager extends AbstractPersistenceManager<Map<String, Map<String, ConversationData>>> {
 
-        public MessagePersistenceManager(File dataFile, Gson gson) {
+        public MessagePersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -444,12 +443,18 @@ public class MessageManager {
             int totalConversations = playerConversations.values().stream()
                 .mapToInt(Map::size)
                 .sum();
-            return String.format("%d Spieler, %d Conversations", playerConversations.size(), totalConversations);
+            return String.format("%d players, %d conversations", playerConversations.size(), totalConversations);
         }
 
         @Override
         protected void onCriticalLoadFailure() {
             playerConversations.clear();
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        playerConversations.clear();
+        persistence.resetPersistenceState();
     }
 }

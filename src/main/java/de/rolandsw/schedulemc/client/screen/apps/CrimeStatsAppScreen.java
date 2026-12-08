@@ -101,7 +101,7 @@ public class CrimeStatsAppScreen extends Screen {
     // Kosten pro Wanted-Stern
     private static final double BAIL_COST_PER_STAR = 1000.0;
     /** Gecachte formatierte Strings (statt String.format() pro Frame) */
-    private static final String CACHED_BAIL_COST_PER_STAR = String.format("§e%.0f€", BAIL_COST_PER_STAR);
+    private static final String CACHED_BAIL_COST_PER_STAR = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(BAIL_COST_PER_STAR);
     private String cachedBailCostFormatted = "";
 
     public CrimeStatsAppScreen(Screen parent) {
@@ -214,7 +214,7 @@ public class CrimeStatsAppScreen extends Screen {
 
         // Bail Cost (1000€ pro Stern)
         bailCost = wantedLevel * BAIL_COST_PER_STAR;
-        cachedBailCostFormatted = String.format("§c§l%.0f€", bailCost);
+        cachedBailCostFormatted = "§c§l" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(bailCost);
 
         // Being chased is determined by wanted level: any wanted level means police are actively tracking
         isBeingChased = wantedLevel > 0;

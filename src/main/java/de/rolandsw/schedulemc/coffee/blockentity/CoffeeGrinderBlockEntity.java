@@ -85,7 +85,8 @@ public class CoffeeGrinderBlockEntity extends AbstractItemHandlerBlockEntity imp
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -94,6 +95,7 @@ public class CoffeeGrinderBlockEntity extends AbstractItemHandlerBlockEntity imp
             grindingProgress = (int) Math.min((long) grindingProgress + ticksPassed, 100);
 
             if (grindingProgress >= 100) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 CoffeeType type = RoastedCoffeeBeanItem.getType(inputStack);
                 CoffeeQuality quality = RoastedCoffeeBeanItem.getQuality(inputStack);
                 CoffeeRoastLevel roastLevel = RoastedCoffeeBeanItem.getRoastLevel(inputStack);

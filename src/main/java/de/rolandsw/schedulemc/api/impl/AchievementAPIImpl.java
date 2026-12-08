@@ -128,7 +128,7 @@ public class AchievementAPIImpl implements IAchievementAPI {
         double percentage = total > 0 ? (unlocked * 100.0 / total) : 0.0;
         double totalRewards = playerAch.getTotalPointsEarned();
 
-        return String.format("Achievements: %d/%d (%.1f%%) - €%.2f verdient",
+        return String.format("Achievements: %d/%d (%.1f%%) - %.2f earned",
             unlocked, total, percentage, totalRewards);
     }
 

@@ -93,7 +93,7 @@ public class CrimeRecord {
      * Gibt formatiertes Served-Datum zurück
      */
     public String getFormattedServedDate() {
-        if (!served) return "§cNicht abgesessen";
+        if (!served) return "§cNot served";
         return FORMATTER.format(Instant.ofEpochMilli(servedTimestamp));
     }
 
@@ -105,27 +105,18 @@ public class CrimeRecord {
         return String.format("§7(%d, %d, %d)", location.getX(), location.getY(), location.getZ());
     }
 
-    /**
-     * Gibt formatierte Beschreibung zurück
-     */
-    public String getFormattedDescription() {
-        String statusColor = served ? "§a" : "§c";
-        String status = served ? "✓ Served" : "✗ Open";
-
-        return String.format(
-            "§7[%s] %s%s\n" +
-            "  §7Ort: %s\n" +
-            "  §7Strafe: §c%.2f€ §7/ §e%d Tage\n" +
-            "  §7Status: %s%s",
+    /** Formatted record as a component (rendered in the viewer's language). */
+    public net.minecraft.network.chat.MutableComponent getFormattedComponent() {
+        String statusColor = served ? "\u00A7a" : "\u00A7c";
+        net.minecraft.network.chat.MutableComponent status = net.minecraft.network.chat.Component.literal(statusColor)
+            .append(net.minecraft.network.chat.Component.translatable(served ? "crime.record.status_served" : "crime.record.status_open"));
+        return net.minecraft.network.chat.Component.translatable("crime.record.entry",
             getFormattedDate(),
-            type.getColorCode(),
-            type.getDisplayName(),
-            getFormattedLocation(),
-            fineAmount,
+            net.minecraft.network.chat.Component.literal(type.getColorCode()).append(type.getDisplayComponent()),
+            (location == null ? net.minecraft.network.chat.Component.translatable("crime.record.unknown_location") : net.minecraft.network.chat.Component.literal(getFormattedLocation())),
+            de.rolandsw.schedulemc.util.MoneyText.of(fineAmount, 2),
             prisonDays,
-            statusColor,
-            status
-        );
+            status);
     }
 
     @Override

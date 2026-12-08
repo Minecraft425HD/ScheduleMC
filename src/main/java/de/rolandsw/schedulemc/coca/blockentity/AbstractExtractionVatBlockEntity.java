@@ -236,8 +236,10 @@ public abstract class AbstractExtractionVatBlockEntity extends BlockEntity imple
                     slotStartTime[i] = level.getDayTime();
                     changed = true;
                 }
+                slotStartTime[i] -= de.rolandsw.schedulemc.gang.GangEffects.bonusTicks(worldPosition);
                 long elapsed = level.getDayTime() - slotStartTime[i];
                 if (elapsed >= getExtractionTime()) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     outputs[i] = CocaPasteItem.create(cocaTypes[i], qualities[i], 1);
                     inputs[i] = ItemStack.EMPTY;
                     slotStartTime[i] = -1L;

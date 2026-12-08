@@ -109,7 +109,7 @@ public class ApplyCreditLoanPacket {
                             .withStyle(ChatFormatting.GOLD)));
                     player.sendSystemMessage(Component.translatable("gui.common.amount_label")
                         .withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(String.format("+%.2f€", loanType.getBaseAmount()))
+                        .append(Component.literal("+").append(de.rolandsw.schedulemc.util.MoneyText.of(loanType.getBaseAmount(), 2))
                             .withStyle(ChatFormatting.GREEN)));
                     player.sendSystemMessage(Component.translatable("network.credit.effective_interest")
                         .withStyle(ChatFormatting.GRAY)
@@ -123,7 +123,7 @@ public class ApplyCreditLoanPacket {
                             .withStyle(ChatFormatting.AQUA)));
                     player.sendSystemMessage(Component.translatable("message.bank.daily_rate")
                         .withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(String.format("-%.2f€", loan.getDailyPayment()))
+                        .append(Component.literal("-").append(de.rolandsw.schedulemc.util.MoneyText.of(loan.getDailyPayment(), 2))
                             .withStyle(ChatFormatting.RED)));
                     player.sendSystemMessage(Component.literal("═══════════════════════════════")
                         .withStyle(ChatFormatting.GREEN));

@@ -220,7 +220,8 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
 
         // Check if we have all required inputs and empty output
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -230,6 +231,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             bottlingProgress = Math.min(bottlingProgress + (int) ticksPassed, totalTime);
 
             if (bottlingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Bottling complete: Create final beer bottle with all NBT data
                 ItemStack filledBeer = BeerBottleItem.create(
                     beerType != null ? beerType : BeerType.PILSNER,

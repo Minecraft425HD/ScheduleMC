@@ -55,7 +55,7 @@ secretdoors/
 │   │                                    camouflage, redstone, placement/removal
 │   ├── SecretDoorBlock.java          ← PIVOT type (wall door, swings sideways)
 │   ├── HatchBlock.java               ← HATCH type (floor/ceiling trapdoor)
-│   ├── HiddenSwitchBlock.java        ← Disguised switch (stone/oak variants)
+│   ├── HiddenSwitchBlock.java        ← Disguised switch (stone variant)
 │   ├── ElevatorBlock.java            ← BFS floodfill elevator platform
 │   └── DoorFillerBlock.java          ← Internal filler (no item, no crafting)
 │
@@ -80,7 +80,7 @@ secretdoors/
 |-------|-------------|---------|
 | `secret_door` | `SecretDoorBlockEntity` | Yes (with hatch) |
 | `hatch` | `SecretDoorBlockEntity` | Yes (with secret_door) |
-| `hidden_switch_stone` / `_oak` | `HiddenSwitchBlockEntity` | No |
+| `hidden_switch_stone` | `HiddenSwitchBlockEntity` | No |
 | `elevator` | `ElevatorBlockEntity` | No |
 | `door_filler` | `DoorFillerBlockEntity` | No |
 
@@ -145,11 +145,10 @@ All interactions and camouflage behavior are identical to the Secret Door.
 
 ### Hidden Switch
 
-**Registry IDs:** `schedulemc:hidden_switch_stone`, `schedulemc:hidden_switch_oak`
-**Items:** `schedulemc:hidden_switch_stone_item`, `schedulemc:hidden_switch_oak_item`
+**Registry ID:** `schedulemc:hidden_switch_stone` (the block item uses the same ID)
 **Class:** `HiddenSwitchBlock extends BaseEntityBlock`
 
-Appears visually identical to a full stone or oak plank block. Functions as a secret toggle switch for linked doors.
+Appears visually identical to a full stone block. Functions as a secret toggle switch for linked doors. A switch can be linked to up to 8 doors (`HiddenSwitchBlockEntity.MAX_LINKED_DOORS`).
 
 **Block States:**
 
@@ -500,7 +499,7 @@ Output includes:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

@@ -65,22 +65,22 @@ public class LockCommand {
 
     private static int enterCode(CommandSourceStack src, String lockId, String code) {
         LockManager mgr = LockManager.getInstance();
-        if (mgr == null) { src.sendFailure(Component.literal("Lock system not available")); return 0; }
+        if (mgr == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("Lock system not available")); return 0; }
 
         // Schloss mit dieser ID finden
         LockData data = findLockById(mgr, lockId);
-        if (data == null) { src.sendFailure(Component.literal("\u00A7cLock not found: " + lockId)); return 0; }
-        if (!data.getType().hasCode()) { src.sendFailure(Component.literal("\u00A7cDieses Schloss hat keinen Code.")); return 0; }
+        if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found: %s", lockId)); return 0; }
+        if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cThis lock has no code.")); return 0; }
 
-        if (code.length() != 4) { src.sendFailure(Component.literal("\u00A7cCode must be 4 digits!")); return 0; }
+        if (code.length() != 4) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cCode must be 4 digits!")); return 0; }
 
         if (data.getCode() != null && data.getCode().equals(code)) {
-            src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Code korrekt! Tuer entriegelt."), false);
+            src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct! Door unlocked."), false);
             // Tuer oeffnen per Server-Logic
             openDoorForPlayer(src, data);
             return 1;
         } else {
-            src.sendFailure(Component.literal("\u00A7c\u2716 Falscher Code!"));
+            src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§c✖ Wrong code!"));
             return 0;
         }
     }
@@ -90,23 +90,23 @@ public class LockCommand {
         if (mgr == null) return 0;
 
         LockData data = findLockById(mgr, lockId);
-        if (data == null) { src.sendFailure(Component.literal("\u00A7cLock not found.")); return 0; }
-        if (!data.getType().hasCode()) { src.sendFailure(Component.literal("\u00A7cKein Zahlenschloss.")); return 0; }
+        if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
+        if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cNot a combination lock.")); return 0; }
 
         ServerPlayer player = src.getPlayer();
         if (player == null || !data.getOwnerUUID().equals(player.getUUID())) {
-            src.sendFailure(Component.literal("\u00A7cOnly the owner can change the code!"));
+            src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cOnly the owner can change the code!"));
             return 0;
         }
 
         if (code.length() != 4 || !FOUR_DIGITS.matcher(code).matches()) {
-            src.sendFailure(Component.literal("\u00A7cCode must have 4 digits!"));
+            src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cCode must have 4 digits!"));
             return 0;
         }
 
         data.setCode(code);
         mgr.markDirty();
-        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Neuer Code gesetzt: \u00A7e\u00A7l" + code), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ New code set: §e§l%s", code), false);
         return 1;
     }
 
@@ -115,21 +115,20 @@ public class LockCommand {
         if (mgr == null) return 0;
 
         LockData data = findLockById(mgr, lockId);
-        if (data == null) { src.sendFailure(Component.literal("\u00A7cLock not found.")); return 0; }
+        if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
 
         ServerPlayer owner = src.getPlayer();
         if (owner == null || !data.getOwnerUUID().equals(owner.getUUID())) {
-            src.sendFailure(Component.literal("\u00A7cOnly the owner can authorize players!"));
+            src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cOnly the owner can authorize players!"));
             return 0;
         }
 
         ServerPlayer target = src.getServer().getPlayerList().getPlayerByName(playerName);
-        if (target == null) { src.sendFailure(Component.literal("\u00A7cPlayer not found: " + playerName)); return 0; }
+        if (target == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cPlayer not found: %s", playerName)); return 0; }
 
         data.addAuthorized(target.getUUID());
         mgr.markDirty();
-        src.sendSuccess(() -> Component.literal(
-                "\u00A7a\u2714 " + playerName + " can now create keys for lock " + lockId), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ %s can now create keys for lock %s", playerName, lockId), false);
         return 1;
     }
 
@@ -138,28 +137,21 @@ public class LockCommand {
         if (mgr == null) return 0;
 
         LockData data = findLockById(mgr, lockId);
-        if (data == null) { src.sendFailure(Component.literal("\u00A7cLock not found.")); return 0; }
+        if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
 
-        src.sendSuccess(() -> Component.literal(
-                "\u00A76\u2550\u2550\u2550 Lock: " + lockId + " \u2550\u2550\u2550"), false);
-        src.sendSuccess(() -> Component.literal(
-                "\u00A77Typ: \u00A7f" + data.getType().getDisplayName()), false);
-        src.sendSuccess(() -> Component.literal(
-                "\u00A77Besitzer: \u00A7f" + data.getOwnerName()), false);
-        src.sendSuccess(() -> Component.literal(
-                "\u00A77Position: \u00A7f" + data.getPosString()), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§6═══ Lock: %s ═══", lockId), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Type: §f%s", data.getType().getDisplayName()), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Owner: §f%s", data.getOwnerName()), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Position: §f%s", data.getPosString()), false);
         if (data.getType().hasCode()) {
             ServerPlayer player = src.getPlayer();
             if (player != null && data.getOwnerUUID().equals(player.getUUID())) {
-                src.sendSuccess(() -> Component.literal(
-                        "\u00A77Code: \u00A7e\u00A7l" + data.getCode()), false);
+                src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Code: §e§l%s", data.getCode()), false);
             } else {
-                src.sendSuccess(() -> Component.literal(
-                        "\u00A77Code: \u00A78****"), false);
+                src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Code: §8****"), false);
             }
         }
-        src.sendSuccess(() -> Component.literal(
-                "\u00A77Autorisiert: \u00A7f" + data.getAuthorizedPlayers().size() + " Spieler"), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7Authorized: §f%s players", data.getAuthorizedPlayers().size()), false);
         return 1;
     }
 
@@ -168,17 +160,17 @@ public class LockCommand {
         if (mgr == null) return 0;
 
         LockData data = findLockById(mgr, lockId);
-        if (data == null) { src.sendFailure(Component.literal("\u00A7cLock not found.")); return 0; }
+        if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
 
         ServerPlayer player = src.getPlayer();
         if (player == null || !data.getOwnerUUID().equals(player.getUUID())) {
-            src.sendFailure(Component.literal("\u00A7cOnly the owner can remove the lock!"));
+            src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cOnly the owner can remove the lock!"));
             return 0;
         }
 
         String posKey = LockManager.posKey(data.getDimension(), data.getDoorX(), data.getDoorY(), data.getDoorZ());
         mgr.removeLockForce(posKey);
-        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Schloss entfernt."), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ Lock removed."), false);
         return 1;
     }
 
@@ -189,12 +181,11 @@ public class LockCommand {
 
         var locks = mgr.getPlayerLocks(player.getUUID());
         if (locks.isEmpty()) {
-            src.sendSuccess(() -> Component.literal("\u00A77You have no locks."), false);
+            src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§7You have no locks."), false);
             return 1;
         }
 
-        src.sendSuccess(() -> Component.literal(
-                "\u00A76\u2550\u2550\u2550 Deine Schloesser (" + locks.size() + ") \u2550\u2550\u2550"), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§6═══ Your locks (%s) ═══", locks.size()), false);
         for (LockData d : locks) {
             src.sendSuccess(() -> Component.literal(
                     "\u00A7e" + d.getLockId() + " \u00A78" + d.getType().getDisplayName() +
@@ -208,11 +199,11 @@ public class LockCommand {
         if (mgr == null) return 0;
 
         LockData data = findLockById(mgr, lockId);
-        if (data == null) { src.sendFailure(Component.literal("\u00A7cLock not found.")); return 0; }
+        if (data == null) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cLock not found.")); return 0; }
 
         String posKey = LockManager.posKey(data.getDimension(), data.getDoorX(), data.getDoorY(), data.getDoorZ());
         mgr.removeLockForce(posKey);
-        src.sendSuccess(() -> Component.literal("\u00A7a\u2714 Schloss entfernt (Admin)."), false);
+        src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ Lock removed (admin)."), false);
         return 1;
     }
 

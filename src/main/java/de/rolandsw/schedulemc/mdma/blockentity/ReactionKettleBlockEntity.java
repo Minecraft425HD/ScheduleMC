@@ -67,7 +67,8 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -77,6 +78,7 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
             synthesisProgress = Math.min(synthesisProgress + (int) ticksPassed, SYNTHESIS_TIME);
 
             if (synthesisProgress >= SYNTHESIS_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Synthese abgeschlossen - Qualität basiert auf Menge
                 double qualityChance = safroleCount >= 6 ? 0.4 : (safroleCount >= 4 ? 0.25 : 0.1);
                 if (level.random.nextFloat() < qualityChance) {

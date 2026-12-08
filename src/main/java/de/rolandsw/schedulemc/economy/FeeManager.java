@@ -15,8 +15,26 @@ public class FeeManager {
 
     // Konfigurierbare Gebühren
     private static final double ATM_FEE = 5.0; // 5€ pro ATM-Transaktion
-    private static final double TRANSFER_FEE_PERCENTAGE = 0.01; // 1% des Betrags
-    private static final double MIN_TRANSFER_FEE = 10.0; // Mindestens 10€
+    private static final double DEFAULT_TRANSFER_FEE_PERCENTAGE = 0.01; // 1% of the amount
+    private static final double DEFAULT_MIN_TRANSFER_FEE = 10.0;        // at least 10 EUR
+
+    /** Configured fee fraction (config bank.transfer_fee_percent), default if the config is not loaded. */
+    public static double getTransferFeePercentage() {
+        try {
+            return ModConfigHandler.COMMON.BANK_TRANSFER_FEE_PERCENT.get();
+        } catch (IllegalStateException | NullPointerException e) {
+            return DEFAULT_TRANSFER_FEE_PERCENTAGE;
+        }
+    }
+
+    /** Configured minimum fee (config bank.transfer_fee_min), default if the config is not loaded. */
+    public static double getMinTransferFee() {
+        try {
+            return ModConfigHandler.COMMON.BANK_TRANSFER_FEE_MIN.get();
+        } catch (IllegalStateException | NullPointerException e) {
+            return DEFAULT_MIN_TRANSFER_FEE;
+        }
+    }
 
     /**
      * Berechnet ATM-Gebühr
@@ -29,8 +47,11 @@ public class FeeManager {
      * Berechnet Transfer-Gebühr basierend auf Betrag
      */
     public static double getTransferFee(double amount) {
-        double fee = amount * TRANSFER_FEE_PERCENTAGE;
-        return Math.max(fee, MIN_TRANSFER_FEE);
+        double percentage = getTransferFeePercentage();
+        if (percentage <= 0.0) {
+            return 0.0; // fee disabled
+        }
+        return Math.max(amount * percentage, getMinTransferFee());
     }
 
     /**
@@ -52,8 +73,11 @@ public class FeeManager {
      */
     public static boolean chargeTransferFee(UUID playerUUID, double transferAmount, MinecraftServer server) {
         double fee = getTransferFee(transferAmount);
+        if (fee <= 0.0) {
+            return true;
+        }
         if (EconomyManager.withdraw(playerUUID, fee, TransactionType.TRANSFER_FEE,
-                String.format("Transfer fee (%.2f%%)", TRANSFER_FEE_PERCENTAGE * 100))) {
+                String.format("Transfer fee (%.2f%%)", getTransferFeePercentage() * 100))) {
             StateAccount.getInstance(server).deposit(fee, "Transfer fee");
             LOGGER.debug("Transfer fee {} € deducted from {}", fee, playerUUID);
             return true;
@@ -84,7 +108,7 @@ public class FeeManager {
         return "§e§l" + net.minecraft.network.chat.Component.translatable("ui.fees.title").getString() + "\n" +
             "§7" + net.minecraft.network.chat.Component.translatable("ui.fees.atm", String.format("§c%.2f", ATM_FEE)).getString() + "\n" +
             "§7" + net.minecraft.network.chat.Component.translatable("ui.fees.transfer",
-                String.format("§c%.1f", TRANSFER_FEE_PERCENTAGE * 100),
-                String.format("§7%.2f", MIN_TRANSFER_FEE)).getString();
+                String.format("§c%.1f", getTransferFeePercentage() * 100),
+                String.format("§7%.2f", getMinTransferFee())).getString();
     }
 }

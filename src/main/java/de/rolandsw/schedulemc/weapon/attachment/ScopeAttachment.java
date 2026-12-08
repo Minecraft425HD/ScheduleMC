@@ -21,12 +21,12 @@ public class ScopeAttachment extends BaseAttachmentItem {
         if (mainHand.getItem() instanceof GunItem gun) {
             if (!level.isClientSide) {
                 if (gun.hasAttachmentType(mainHand, Attachment.Type.SCOPE)) {
-                    player.displayClientMessage(Component.literal("§cScope already mounted!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§cScope already mounted!"), true);
                 } else if (!gun.addAttachment(mainHand, WeaponAttachments.SCOPE)) {
-                    player.displayClientMessage(Component.literal("§cAt most 2 attachments per weapon!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§cAt most 2 attachments per weapon!"), true);
                 } else {
                     attachmentStack.shrink(1);
-                    player.displayClientMessage(Component.literal("§aVisier angebracht!"), true);
+                    player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§aScope attached!"), true);
                 }
             }
             return InteractionResultHolder.success(attachmentStack);

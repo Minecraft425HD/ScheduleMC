@@ -279,10 +279,9 @@ public class PlayerMissionScenarioExecutor {
         CURRENT_OBJECTIVE.put(stateKey, nextId);
 
         // Spieler-Nachricht mit Ziel-Information
-        String label = next.getType().getDisplayName();
+        String label = de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), next.getType().getRawDisplayName());
         String summary = next.getParamSummary();
-        player.sendSystemMessage(Component.literal(
-            "§e[Mission] §fNaechstes Ziel: §b" + label + (summary.isEmpty() ? "" : " §7(" + summary + ")")));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e[Mission] §fNext objective: §b%s%s", label, (summary.isEmpty() ? "" : " §7(" + summary + ")")));
     }
 
     private static void autoComplete(ServerPlayer player, PlayerMission mission) {
@@ -291,17 +290,14 @@ public class PlayerMissionScenarioExecutor {
 
         boolean claimed = mgr.claimMission(player, mission.getMissionId());
         if (claimed) {
-            player.sendSystemMessage(Component.literal(
-                "§a§l[Mission abgeschlossen] §r§a" + mission.getDefinition().getTitle()
-                + " §f– Belohnung erhalten!"));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§l[Mission completed] §r§a%s §f– reward received!", mission.getDefinition().getTitle()));
         }
         TICK_COUNTERS.entrySet().removeIf(e -> e.getKey().startsWith(player.getUUID() + "_" + mission.getMissionId()));
         CURRENT_OBJECTIVE.remove(player.getUUID() + "_" + mission.getMissionId());
     }
 
     private static void failMission(ServerPlayer player, PlayerMission mission, String reason) {
-        player.sendSystemMessage(Component.literal(
-            "§c[Mission gescheitert] §f" + reason));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission failed] §f%s", reason));
         if (mission != null) {
             TICK_COUNTERS.entrySet().removeIf(e -> e.getKey().startsWith(player.getUUID() + "_" + mission.getMissionId()));
             CURRENT_OBJECTIVE.remove(player.getUUID() + "_" + mission.getMissionId());

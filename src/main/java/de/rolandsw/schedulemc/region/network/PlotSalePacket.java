@@ -81,7 +81,7 @@ public class PlotSalePacket {
                     plot.setForRent(false);
                     PlotManager.savePlots();
                     player.sendSystemMessage(Component.translatable("message.plot.listed_for_sale")
-                        .append(Component.literal(String.format("%.2f€", msg.price))
+                        .append(de.rolandsw.schedulemc.util.MoneyText.of(msg.price, 2)
                             .withStyle(ChatFormatting.GOLD)));
                     break;
 
@@ -94,7 +94,7 @@ public class PlotSalePacket {
                     plot.setForRent(true);
                     plot.setForSale(false);
                     PlotManager.savePlots();
-                    player.sendSystemMessage(Component.translatable("message.plot.rent_listed", msg.price));
+                    player.sendSystemMessage(Component.translatable("message.plot.rent_listed", de.rolandsw.schedulemc.util.MoneyText.number(msg.price, 2)));
                     break;
 
                 case CANCEL:

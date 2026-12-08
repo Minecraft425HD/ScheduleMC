@@ -34,7 +34,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
 
     protected static final Logger LOGGER = LogUtils.getLogger();
 
-    private final File dataFile;
+    private final java.util.function.Supplier<File> fileSupplier;
     private final Gson gson;
     private volatile boolean needsSave = false;
     private boolean isHealthy = true;
@@ -47,23 +47,53 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
      * @param gson Die Gson-Instanz für Serialisierung
      */
     protected AbstractPersistenceManager(File dataFile, Gson gson) {
-        this.dataFile = dataFile;
+        this(() -> dataFile, gson);
+    }
+
+    /**
+     * Konstruktor mit dynamisch aufgeloester Datei (z. B. Datei im Weltordner, der sich pro Welt aendert).
+     *
+     * @param fileSupplier Liefert bei jedem Zugriff die aktuelle Datei
+     * @param gson Die Gson-Instanz für Serialisierung
+     */
+    protected AbstractPersistenceManager(java.util.function.Supplier<File> fileSupplier, Gson gson) {
+        this.fileSupplier = fileSupplier;
         this.gson = gson;
+    }
+
+    /** Resets save flags and health state (called when the world changes). */
+    public void resetPersistenceState() {
+        needsSave = false;
+        isHealthy = true;
+        lastError = null;
+    }
+
+    private File dataFile() {
+        return fileSupplier.get();
+    }
+
+    /**
+     * Wird aufgerufen, wenn keine Datendatei existiert: leert die im Speicher gehaltenen Daten, damit eine
+     * neue Welt keine Daten der vorherigen Welt erbt (Standard: wie bei kritischem Ladefehler leeren).
+     */
+    protected void clearDataForMissingFile() {
+        onCriticalLoadFailure();
     }
 
     /**
      * Lädt die Daten mit Backup-Wiederherstellung
      */
     public void load() {
-        if (!dataFile.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("{}: no file found, starting with empty data", getComponentName());
             isHealthy = true;
+            clearDataForMissingFile();
             onNoDataFileFound();
             return;
         }
 
         try {
-            T data = loadFromFile(dataFile);
+            T data = loadFromFile(dataFile());
             onDataLoaded(data);
             isHealthy = true;  // NOPMD
             lastError = null;  // NOPMD – success-state; only overwritten in catch-path, not in success-path
@@ -73,10 +103,10 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
             lastError = "Failed to load: " + e.getMessage();  // NOPMD
 
             // Backup-Wiederherstellung
-            if (BackupManager.restoreFromBackup(dataFile)) {
+            if (BackupManager.restoreFromBackup(dataFile())) {
                 LOGGER.warn("{}: Datei korrupt, versuche Backup wiederherzustellen...", getComponentName());
                 try {
-                    T data = loadFromFile(dataFile);
+                    T data = loadFromFile(dataFile());
                     onDataLoaded(data);
                     LOGGER.info("{}: Erfolgreich von Backup wiederhergestellt", getComponentName());
                     isHealthy = true;
@@ -120,11 +150,11 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
         lastError = "Critical load failure - running with empty data";
 
         // Preserve corrupt file for forensics
-        if (dataFile.exists()) {
-            File corruptBackup = new File(dataFile.getParent(),
-                dataFile.getName() + ".CORRUPT_" + System.currentTimeMillis());
+        if (dataFile().exists()) {
+            File corruptBackup = new File(dataFile().getParent(),
+                dataFile().getName() + ".CORRUPT_" + System.currentTimeMillis());
             try {
-                java.nio.file.Files.copy(dataFile.toPath(), corruptBackup.toPath());
+                java.nio.file.Files.copy(dataFile().toPath(), corruptBackup.toPath());
                 LOGGER.info("{}: Korrupte Datei gesichert nach: {}", getComponentName(), corruptBackup.getName());
             } catch (IOException e) {
                 LOGGER.error("{}: could not back up corrupted file", getComponentName(), e);
@@ -137,15 +167,15 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
      */
     public void save() {
         try {
-            dataFile.getParentFile().mkdirs();
+            dataFile().getParentFile().mkdirs();
 
             // Create backup before overwriting
-            if (dataFile.exists() && dataFile.length() > 0) {
-                BackupManager.createBackup(dataFile);
+            if (dataFile().exists() && dataFile().length() > 0) {
+                BackupManager.createBackup(dataFile());
             }
 
             // Temporary file for atomic writing
-            File tempFile = new File(dataFile.getParent(), dataFile.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
 
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 T data = getCurrentData();
@@ -154,7 +184,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
             }
 
             // Atomic replace
-            java.nio.file.Files.move(tempFile.toPath(), dataFile.toPath(),
+            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING,
                 StandardCopyOption.ATOMIC_MOVE);
 
@@ -209,7 +239,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
         if (isHealthy) {
             return Component.translatable("health.persistence.healthy",
                 getHealthDetails(),
-                BackupManager.getBackupCount(dataFile)).getString();
+                BackupManager.getBackupCount(dataFile())).getString();
         } else {
             return Component.translatable("health.persistence.unhealthy",
                 lastError != null ? lastError : "Unknown",
@@ -261,7 +291,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
     // ========== Getter für Subklassen ==========
 
     protected File getDataFile() {
-        return dataFile;
+        return dataFile();
     }
 
     protected Gson getGson() {

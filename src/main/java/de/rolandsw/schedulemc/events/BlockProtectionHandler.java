@@ -405,6 +405,12 @@ public class BlockProtectionHandler {
 
             if (!checkPlotTypeBlockRestrictions(player, event, pos)) {
                 event.setCanceled(true);
+                return;
+            }
+
+            PlotRegion placedPlot = PlotManager.getPlotAt(pos);
+            if (placedPlot != null && player.getUUID().toString().equals(placedPlot.getOwnerUUID())) {
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.PLACE_FURNITURE);
             }
         });
     }
@@ -536,7 +542,7 @@ public class BlockProtectionHandler {
         PlotRegion plot = PlotManager.getPlotAt(pos);
         if (plot == null) {
             player.displayClientMessage(
-                Component.literal("§cHidden switch/door/hatch only allowed on a bought or rented plot."),
+                de.rolandsw.schedulemc.util.Tx.c("§cHidden switch/door/hatch only allowed on a bought or rented plot."),
                 true
             );
             return false;
@@ -545,7 +551,7 @@ public class BlockProtectionHandler {
         Set<PlotType> allowedTypes = getConfiguredSecretDoorPlotTypes();
         if (!allowedTypes.contains(plot.getType())) {
             player.displayClientMessage(
-                Component.literal("§cThis block is not allowed on this plot type."),
+                de.rolandsw.schedulemc.util.Tx.c("§cThis block is not allowed on this plot type."),
                 true
             );
             return false;
@@ -553,7 +559,7 @@ public class BlockProtectionHandler {
 
         if (!plot.hasOwner() && !plot.isRented()) {
             player.displayClientMessage(
-                Component.literal("§cPlot must be bought or rented."),
+                de.rolandsw.schedulemc.util.Tx.c("§cPlot must be bought or rented."),
                 true
             );
             return false;
@@ -561,7 +567,7 @@ public class BlockProtectionHandler {
 
         if (!plot.hasAccess(player.getUUID())) {
             player.displayClientMessage(
-                Component.literal("§cYou have no access to this plot."),
+                de.rolandsw.schedulemc.util.Tx.c("§cYou have no access to this plot."),
                 true
             );
             return false;
@@ -576,7 +582,7 @@ public class BlockProtectionHandler {
             if (raw == null) continue;
             try {
                 result.add(PlotType.valueOf(raw.trim().toUpperCase(Locale.ROOT)));
-            } catch (IllegalArgumentException ignored) {
+            } catch (IllegalArgumentException e) {
                 LOGGER.warn("Unknown plot type in secret_door_allowed_plot_types config: {}", raw);
             }
         }
@@ -638,11 +644,12 @@ public class BlockProtectionHandler {
         if (plot.isRented()) {
             ownerInfo = Component.translatable("event.protection.plot_rented");
         } else {
-            ownerInfo = Component.translatable("event.protection.plot_other_owner");
+            ownerInfo = Component.translatable("event.protection.plot_other_owner",
+                plot.getOwnerName() != null ? plot.getOwnerName() : "?");
         }
 
         player.displayClientMessage(
-            Component.translatable("event.protection.no_permission", action)
+            Component.translatable("event.protection.no_permission")
                 .withStyle(ChatFormatting.RED)
                 .append(Component.literal("\n"))
                 .append(ownerInfo.withStyle(ChatFormatting.DARK_GRAY)),
@@ -700,6 +707,13 @@ public class BlockProtectionHandler {
 
             // Privater Plot ohne Besitzer: Erlauben
             if (!plot.hasOwner()) {
+                return;
+            }
+
+            // Gang perk 'Shared Storage': gang members may open menu blocks on plots of fellow members
+            if (!plot.hasAccess(player.getUUID())
+                    && event.getLevel().getBlockEntity(pos) instanceof net.minecraft.world.MenuProvider
+                    && de.rolandsw.schedulemc.gang.GangEffects.hasSharedStorageAccess(player.getUUID(), plot.getOwnerUUIDAsUUID())) {
                 return;
             }
 

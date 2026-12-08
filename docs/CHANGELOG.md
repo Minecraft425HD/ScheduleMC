@@ -6,6 +6,26 @@ Format: `[version] - date — Summary of changes`
 
 ---
 
+## [Unreleased] - 2026-12-05
+
+### Added
+- **Achievements:** 35 achievements with requirements editable in the in-game config (`achievements.*` in `schedulemc-common.toml`, `AchievementConfigScreen`). Multiplayer-safe: values are read and saved on the server via `RequestAchievementConfigPacket` / `SyncAchievementConfigPacket` / `SaveAchievementConfigPacket` (permission level 2 or singleplayer owner). New event hooks for loans, savings, police escape, prison time, planting, harvest and machine output, rent income, production sites, positive ratings and clean days.
+- **Bank transfer fee:** `bank.transfer_fee_percent` (default 1%) and `bank.transfer_fee_min` (default 10) for Bank-app transfers; standing orders are free.
+- **Gang:** all 20 perks are active (see Gang-System wiki page), gang XP sources, `/gang territory claim|unclaim`, `/gang bank balance|deposit|withdraw`, daily territory XP, `MISSION_BONUS` XP. `PRODUCTION_EFFICIENCY` speeds up all timed machines on member plots; `PRODUCTION_QUALITY`/`MASTERY` apply to tobacco, cannabis, coca, poppy, coffee, grapes and mushrooms.
+- **NPC:** relationship points for purchases, drug-deal sales, quests, theft and attacks; relationship and personality modifiers apply to prices; personality free-item and police-call chances are used.
+- **Utility:** suspicious-consumption alerts (`utility.alert_*`, optional wanted stars via `utility.alert_wanted_stars`).
+- **Tutorial:** `/tutorial` and `/tutorial skip`; all steps are hooked to real game events.
+
+### Changed
+- **World-bound data and config:** all ScheduleMC data (accounts, plots, gangs, NPC data, ... 53 JSON files) now lives in `<world>/schedulemc/` (`util/WorldPaths`) instead of the global `config/` folder; files named `plotmod_*` are now `schedulemc_*`. The gameplay config (`ModConfigHandler.SPEC`, weapons) is a per-world `SERVER` config in `<world>/serverconfig/` (`schedulemc-server.toml`, `schedulemc-weapons.toml`). In-memory state of all managers is reset when a world stops (`util/WorldLifecycle`), so a world opened after another one in the same session starts empty. The in-game config screen edits the template `defaultconfigs/schedulemc-server.toml` in the main menu and the current world (operators, via `SaveConfigValuesPacket`) inside a world. Old data in `config/` is **not** migrated. Guard: `scripts/check-world-paths.sh`.
+- **i18n (follow-up):** amounts use the decimal separator of the viewer's language (`currency.number`, `MoneyText.number`; 117 call sites); 47 surplus message arguments removed, overdraft/auto-repay English texts aligned with German; the guard now also detects prose routed through `String` variables into UI/chat calls (3 found and fixed).
+- **i18n:** all chat and UI texts in code (about 380 call sites: gang, locks, weapons, missions, secret doors, admin commands, poppy/coca/cannabis screens, HUD ...) go through `Tx.c` / `Tx.s` (`util/Tx`): the English source text is the fallback and the key, `en_us`/`de_de` carry the translations. Guard `scripts/check_hardcoded_text.py` (CI) fails on new hard-coded user-visible literals in chat/UI calls and on any German text hidden in data (baseline 0). Data-embedded texts (dialogues, missions, quests, events, gang missions, scenario editor) are English source text with `en_us`/`de_de` entries; server-assembled texts are translated per player on the server (`Tx.p`, `ServerLang`, `PlayerLanguage`, `ClientLanguagePacket`).
+- Plot, Vehicle and Market wiki pages: performance numbers marked as estimates, HUD/zoom/sound sections corrected, example prices marked illustrative.
+- `CLAUDE.md`: Cannabis interaction model corrected (all four blocks open a menu; no Shift+RK).
+- All German GangPerk, GangRank and NPCPersonalityTrait identifiers translated to English.
+
+---
+
 ## [3.9.0-beta] - 2026-09-24
 
 ### Docs / accuracy
@@ -20,14 +40,14 @@ Format: `[version] - date — Summary of changes`
 ## [3.7.2-beta] - 2026-04-17
 
 ### Added
-- **Cannabis Processing Blocks — Slot-based GUI** — All 4 processing blocks (Trimm Station, Curing Jar, Hash Presse, Öl Extraktor) now display item slots directly in their GUI:
-  - **Trimm Station:** Input slot (DriedBud), TrimmedBud output slot, Trim output slot — items are stored in the machine, not taken from player inventory
+- **Cannabis Processing Blocks — Slot-based GUI** — All 4 processing blocks (Trimming Station, Curing Jar, Hash Press, Öl Extraktor) now display item slots directly in their GUI:
+  - **Trimming Station:** Input slot (DriedBud), TrimmedBud output slot, Trim output slot — items are stored in the machine, not taken from player inventory
   - **Curing Jar:** Input slot (TrimmedBud), Output slot (live quality preview of resulting CuredBud)
-  - **Hash Presse:** Input slot (Trim display), Output slot (Hash when pressing complete)
+  - **Hash Press:** Input slot (Trim display), Output slot (Hash when pressing complete)
   - **Öl Extraktor:** Input slot (material), Solvent slot, Output slot (oil)
 - **Cannabis Block Interactions:**
-  - **Trimm Station:** Right-click with DriedBud = load input slot; Shift+Right-click = collect output (or return input); Right-click empty hand = open GUI
-  - **Hash Presse:** Shift+Right-click with empty hand = collect hash (was: plain right-click); Right-click with Trim = fill (unchanged)
+  - **Trimming Station:** Right-click with DriedBud = load input slot; Shift+Right-click = collect output (or return input); Right-click empty hand = open GUI
+  - **Hash Press:** Shift+Right-click with empty hand = collect hash (was: plain right-click); Right-click with Trim = fill (unchanged)
   - **Öl Extraktor:** Shift+Right-click with empty hand = collect oil (was: plain right-click); Right-click with material/solvent = fill (unchanged)
   - **Curing Jar:** Interaction unchanged — Right-click with TrimmedBud fills; Shift+Right-click extracts CuredBud
 
@@ -158,7 +178,7 @@ Format: `[version] - date — Summary of changes`
 - `IVehicleAPI` module
 
 ### Changed
-- NPC AI expanded with `NPCDrivingGoal` for vehicle operation
+- NPC AI expanded with `driving goal (`DrivingComponent`)` for vehicle operation
 - `IMessagingAPI` expanded with `broadcastMessage`, `sendSystemMessage`, `getConversation`, `blockPlayer`, `unblockPlayer` *(v3.2.0)*
 - `IAchievementAPI` expanded with `getCompletionPercentage`, `getTotalRewardsEarned`, `getUnlockedAchievements`, `resetPlayerAchievements`, `getTopAchievers` *(v3.2.0)*
 - `IMarketAPI` expanded with `getTopPricedItems`, `getTopDemandItems`, `hasMarketData`, `getTrackedItemCount`, `resetAllMarketData` *(v3.2.0)*
@@ -238,8 +258,8 @@ Format: `[version] - date — Summary of changes`
 - **Production Systems (8 illegal chains)**:
   - Tobacco — Virginia, Burley, Oriental, Havana (6 steps, quality system)
   - Cannabis — Indica, Sativa, Hybrid, Autoflower (8 steps with hash/oil)
-  - Coca — Bolivianisch, Kolumbianisch (5 steps, chemical extraction)
-  - Poppy — Afghanisch, Türkisch, Indisch (6 steps, heroin refinery)
+  - Coca — Bolivian, Colombian (5 steps, chemical extraction)
+  - Poppy — Afghan, Türkisch, Indian (6 steps, heroin refinery)
   - Meth — (4 steps, explosion risk)
   - LSD — (6 steps, laboratory process)
   - MDMA — (4 steps, timing minigame)
@@ -320,6 +340,6 @@ Current stage: **beta** — All systems are feature-complete and tested, but bal
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

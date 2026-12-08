@@ -23,7 +23,7 @@ public class ConfigCategoryScreen extends Screen {
     private CategoryList categoryList;
 
     public ConfigCategoryScreen(Screen parent) {
-        super(Component.literal("ScheduleMC Configuration"));
+        super(Component.literal(ConfigLabel.t("ScheduleMC Configuration")));
         this.parent = parent;
     }
 
@@ -37,41 +37,41 @@ public class ConfigCategoryScreen extends Screen {
 
         // Add all categories to the list
         categoryList.addCategoryRow(
-            "§b⚙ Client Settings", () -> new ClientConfigScreen(this),
-            "§e$ Economy Settings", () -> new EconomyConfigScreen(this)
+            ConfigLabel.t("§b⚙ Client Settings"), () -> new ClientConfigScreen(this),
+            ConfigLabel.t("§e$ Economy Settings"), () -> new EconomyConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§a▣ Plot Settings", () -> new PlotConfigScreen(this),
-            "§c★ Police Settings", () -> new PoliceConfigScreen(this)
+            ConfigLabel.t("§a▣ Plot Settings"), () -> new PlotConfigScreen(this),
+            ConfigLabel.t("§c★ Police Settings"), () -> new PoliceConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§d☺ NPC Settings", () -> new NPCConfigScreen(this),
-            "§6■ Warehouse Settings", () -> new WarehouseConfigScreen(this)
+            ConfigLabel.t("§d☺ NPC Settings"), () -> new NPCConfigScreen(this),
+            ConfigLabel.t("§6■ Warehouse Settings"), () -> new WarehouseConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§9≈ Dynamic Pricing", () -> new DynamicPricingConfigScreen(this),
-            "§2⚘ Tobacco Settings", () -> new TobaccoConfigScreen(this)
+            ConfigLabel.t("§9≈ Dynamic Pricing"), () -> new DynamicPricingConfigScreen(this),
+            ConfigLabel.t("§2⚘ Tobacco Settings"), () -> new TobaccoConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§6⚒ Workshop/Workshop", () -> new WorkshopConfigScreen(this),
-            "§4⚠ Stealing/Crime", () -> new StealingConfigScreen(this)
+            ConfigLabel.t("§6⚒ Workshop/Workshop"), () -> new WorkshopConfigScreen(this),
+            ConfigLabel.t("§4⚠ Stealing/Crime"), () -> new StealingConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§e⚡ Advanced Economy", () -> new AdvancedEconomyConfigScreen(this),
-            "§3⚙ Plot Block Restrictions", () -> new PlotBlockRestrictionConfigScreen(this)
+            ConfigLabel.t("§e⚡ Advanced Economy"), () -> new AdvancedEconomyConfigScreen(this),
+            ConfigLabel.t("§3⚙ Plot Block Restrictions"), () -> new PlotBlockRestrictionConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§b⚡ Utility Consumer Blocks", () -> new UtilityBlockListConfigScreen(this),
-            "§6$ Produkt-Referenzpreise", () -> new EconomyPricesConfigScreen(this)
+            ConfigLabel.t("§b⚡ Utility Consumer Blocks"), () -> new UtilityBlockListConfigScreen(this),
+            ConfigLabel.t("§6$ Produkt-Referenzpreise"), () -> new EconomyPricesConfigScreen(this)
         );
         categoryList.addCategoryRow(
-            "§a⚙ Produktionsblock-Katalog", () -> new ProductionBlockCatalogScreen(this),
-            null, null
+            ConfigLabel.t("§a⚙ Produktionsblock-Katalog"), () -> new ProductionBlockCatalogScreen(this),
+            ConfigLabel.t("§e★ Achievements"), () -> new AchievementConfigScreen(this)
         );
 
         // Done Button (fixed at bottom)
         this.addRenderableWidget(Button.builder(
-            Component.literal("Done"),
+            Component.literal(ConfigLabel.t("Done")),
             button -> this.minecraft.setScreen(parent)
         )
         .bounds(this.width / 2 - 100, this.height - 28, 200, 20)
@@ -92,12 +92,16 @@ public class ConfigCategoryScreen extends Screen {
 
         // Subtitle
         graphics.drawCenteredString(this.font,
-            Component.literal("§7160+ Config Options - Full Control!"),
-            this.width / 2, 35, 0xFFFF55);
+            ConfigIO.isTemplateMode()
+                ? Component.translatable("gui.config.mode_template")
+                : Component.translatable("gui.config.mode_world"),
+            this.width / 2, 35, ConfigIO.isTemplateMode() ? 0x55FFFF : 0xFFFF55);
 
         // Info
         graphics.drawCenteredString(this.font,
-            Component.literal("§8All changes are saved immediately"),
+            ConfigIO.isTemplateMode()
+                ? Component.translatable("gui.config.info_template")
+                : Component.translatable("gui.config.info_world"),
             this.width / 2, this.height - 45, 0x808080);
     }
 

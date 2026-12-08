@@ -37,7 +37,7 @@
 
 ## Overview
 
-The MapView System is a fully custom in-game map renderer spanning over 120 Java files. It provides players with a real-time minimap in the corner of the screen and an interactive world map accessible via the Smartphone app. The system features A* road navigation, NPC position tracking, territory overlays from the Gang System, and dimension-aware rendering with a service-oriented architecture for clean separation of concerns.
+The MapView System is a fully custom in-game map renderer spanning 125 Java files. It provides players with a real-time minimap in the corner of the screen and an interactive world map accessible via the Smartphone app. The system features A* road navigation, NPC position tracking, territory overlays from the Gang System, and dimension-aware rendering with a service-oriented architecture for clean separation of concerns.
 
 ### Key Features
 
@@ -46,7 +46,7 @@ The MapView System is a fully custom in-game map renderer spanning over 120 Java
 - **A* Road Navigation** — Automatic route calculation along detected road blocks
 - **NPC Rendering** — NPCs displayed as icons on both minimap and world map
 - **Territory Overlay** — Gang territory visualization from the Territory System
-- **Dimension Support** — Separate map data per dimension (Overworld, Nether, End)
+- **Dimension-aware data** — The map data layer keeps data per dimension (`DimensionService`); ScheduleMC itself only uses the Overworld
 - **Async Rendering** — Multi-core chunk processing with Grid and Spiral scan strategies
 - **Persistent Cache** — Explored regions saved to disk and loaded on reconnect
 - **Configurable** — Extensive `mapview.properties` settings for display preferences
@@ -56,7 +56,7 @@ The MapView System is a fully custom in-game map renderer spanning over 120 Java
 
 | Metric | Value |
 |--------|-------|
-| Java source files | 122 |
+| Java source files | 125 |
 | Zoom levels | 5 (0–4) |
 | Navigation scan radius | 150 blocks |
 | Path update interval | 1,000 ms |
@@ -95,11 +95,13 @@ MapDataManager (Central Coordinator)
   │     ├── AsyncPersistenceManager      -- Background save/load operations
   │     └── MapDataRepository            -- Data access layer
   │
-  └── Rendering (Client-Side)
-        ├── MinimapRenderer              -- HUD minimap rendering
-        ├── WorldMapRenderer             -- Full-screen world map rendering
-        ├── NPCMapRenderer               -- NPC icon overlay
-        └── TerritoryMapRenderer         -- Territory color overlay
+  └── Rendering / UI (Client-Side, presentation/)
+        ├── MapViewRenderer              -- Minimap rendering (HUD)
+        ├── MapOverlayRenderer           -- Overlays (waypoints, NPCs, territories)
+        ├── MapLightingState             -- Lighting state for map colors
+        ├── WorldMapScreen               -- Full-screen world map
+        ├── MapOptionsScreen             -- Options screen
+        └── NPCMapRenderer               -- NPC icon overlay
 ```
 
 ---
@@ -449,7 +451,7 @@ This is disabled by default as it requires the Gang System to be active.
 
 ### Troubleshooting Rendering
 
-Use `/health mapview` to check the health status of the MapView system components.
+Check the client log for MapView errors; MapView has no `/health` subcommand.
 
 ---
 
@@ -489,7 +491,7 @@ Use `/health mapview` to check the health status of the MapView system component
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

@@ -497,7 +497,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
 
             // Warnung: KONTO ÜBERZOGEN!
             g.drawString(font, cachedOverdrawnWarning, x + 20, y + 185, 0xFF5555, false);
-            g.drawString(font, Component.translatable("gui.bank.debt_amount", String.format("%.2f", overdraft)).getString(), x + 20, y + 197, 0xFF5555, false);
+            g.drawString(font, Component.translatable("gui.bank.debt_amount", de.rolandsw.schedulemc.util.MoneyText.number(overdraft, 2)).getString(), x + 20, y + 197, 0xFF5555, false);
 
             // Phase-abhängige Anzeige
             if (daysPassed < 7) {
@@ -506,7 +506,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
             } else if (daysPassed >= 7 && daysUntilPrison > 0) {
                 // Tag 7-27: Countdown zu Gefängnis
                 g.drawString(font, Component.translatable("gui.bank.prison_countdown", daysUntilPrison).getString(), x + 20, y + 209, 0xFF0000, false);
-                g.drawString(font, Component.translatable("gui.bank.penalty_duration", String.format("%.1f", prisonMinutes)).getString(), x + 20, y + 221, 0xFF5555, false);
+                g.drawString(font, Component.translatable("gui.bank.penalty_duration", de.rolandsw.schedulemc.util.MoneyText.number(prisonMinutes, 1)).getString(), x + 20, y + 221, 0xFF5555, false);
             } else if (daysUntilPrison == 0) {
                 // Tag 28+: KRITISCH!
                 g.drawString(font, cachedGoingToPrison, x + 20, y + 209, 0xAA0000, false);

@@ -56,6 +56,8 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 | Kosten | 25.000 EUR |
 | Darf keiner anderen Gang angehoeren | Ja |
 
+> Level- und Kostenpruefung (Level 15, 25.000 EUR) erfolgen beim Gruenden ueber die Gang-GUI (`GangActionPacket`). Der Befehl `/gang create` prueft nur Name, Tag und Gang-Mitgliedschaft und bucht keine Kosten ab.
+
 ### Erstellung
 
 ```
@@ -83,10 +85,10 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 
 | Rang | Stufe | Einladen | Kicken | Territorium | Perks | Aufloesen | Gebuehr-Anteil |
 |------|-------|----------|--------|-------------|-------|-----------|----------------|
-| BOSS | 4 | Ja | Ja | Ja | Ja | Ja | 0% |
-| UNDERBOSS | 3 | Ja | Ja (niedrigere) | Ja | Nein | Nein | 10% |
-| MEMBER | 2 | Nein | Nein | Nein | Nein | Nein | 50% |
-| RECRUIT | 1 | Nein | Nein | Nein | Nein | Nein | 100% |
+| BOSS | 4 | Ja | Ja | Ja | Ja | Ja | 100% |
+| UNDERBOSS | 3 | Ja | Ja (niedrigere) | Ja | Nein | Nein | 75% |
+| MEMBER | 2 | Nein | Nein | Ja | Nein | Nein | 50% |
+| RECRUIT | 1 | Nein | Nein | Nein | Nein | Nein | 25% |
 
 ### Befoerderung
 
@@ -100,6 +102,8 @@ Das Gang-System ermoeglicht Spielern die Gruendung krimineller Organisationen mi
 ## XP und Level-System
 
 ### XP-Quellen
+
+> **Gang-XP wird vergeben fuer:** Verkaeufe von Mitgliedern (legal 3 / illegal 6 XP pro Verkauf), Gang-Missionen, neue Mitglieder (10 XP), Mitglieder-Level-Ups (20 XP), taeglich gehaltene Territorium-Chunks (2 XP pro Chunk), neu beanspruchtes Territorium (15 XP), erfolgreiche Bestechung (8 XP), taegliche Belohnung abgeholt (5 XP) und Polizei-Razzia ohne Fund (30 XP). `MISSION_BONUS` (100 XP) wird vergeben, sobald alle Missionen eines Typs eingeloest sind.
 
 | Quelle | XP |
 |---|---|
@@ -127,29 +131,33 @@ BASE_XP = 200
 | Level | Max Mitglieder | Basis-Territorien | Perk-Punkte |
 |-------|----------------|-------------------|-------------|
 | 1 | 5 | 1 | 0 |
-| 5 | 5 | 1 | 3 |
-| 8 | 8 | 4 | 6 |
-| 10 | 8 | 4 | 8 |
-| 15 | 11 | 9 | 13 |
-| 20 | 14 | 16 | 18 |
-| 25 | 17 | 16 | 23 |
+| 5 | 8 | 4 | 3 |
+| 8 | 8 | 9 | 6 |
+| 10 | 11 | 9 | 8 |
+| 15 | 14 | 16 | 13 |
+| 20 | 17 | 16 | 18 |
+| 25 | 20 | 25 | 23 |
 | 30 | 20 | 25 | 28 |
+
+(Max. Mitglieder = 5 + 3 pro 5 Level, max. 20; Basis-Territorien: <3 → 1, <8 → 4, <15 → 9, <22 → 16, danach 25.)
 
 ### Reputations-Stufen
 
 | Level-Bereich | Reputation | Farbe |
 |---------------|-----------|-------|
-| 0-4 | UNBEKANNT | Grau |
-| 5-11 | BEKANNT | Gelb |
-| 12-19 | RESPEKTIERT | Gold |
-| 20-26 | GEFUERCHTET | Rot |
-| 27-30 | LEGENDAER | Dunkelblau |
+| 0-4 | UNKNOWN | Grau |
+| 5-11 | KNOWN | Gelb |
+| 12-19 | RESPECTED | Gold |
+| 20-26 | FEARED | Rot |
+| 27-30 | LEGENDARY | Dunkelblau |
 
 Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 ## Perk-System
 
 ### Mechanik
+
+> **Wirksame Perks:** Alle 20 Perks haben eine Wirkung. Territorium: `TERRITORY_EXPAND/DOMINANCE/STRONGHOLD/EMPIRE` (Limit), `TERRITORY_FORTIFY` (Alarm an Boss/Underboss). Wirtschaft: `ECONOMY_BANK` (Gang-Konto, `/gang bank balance|deposit|withdraw`; Abheben nur Boss/Underboss), `ECONOMY_TAX` (5% des Netto-Umsatzes von Shops im eigenen Gebiet gehen ans Gang-Konto), `ECONOMY_TRADE` (-10% Warehouse-Lieferkosten im eigenen Gebiet), `ECONOMY_LAUNDERING` (-20% Einkommensteuer), `ECONOMY_MONOPOLY` (+15% Verkaufserloes im eigenen Gebiet). Kriminalitaet: `CRIME_PROTECTION` (+20% schnellerer Wanted-Abbau im eigenen Gebiet), `CRIME_BRIBERY` (-30%), `CRIME_ESCAPE` (-25% Fluchtzeit), `CRIME_INTIMIDATION` (keine Zeugen-Meldungen im Gebiet), `CRIME_UNTOUCHABLE` (max. 3 Sterne im Gebiet). Produktion: `PRODUCTION_XP_BOOST` (+15% Produzenten-XP), `PRODUCTION_QUALITY` (10% Chance auf eine Qualitaetsstufe mehr bei der Ernte von Tabak, Cannabis, Koka, Mohn, Kaffee, Wein-Trauben und Pilzen), `PRODUCTION_SHARED_STORAGE` (Mitglieder duerfen Menue-Bloecke wie Truhen, Lager und Maschinen auf Plots von Gang-Mitgliedern nutzen), `PRODUCTION_EFFICIENCY` (-15% Verarbeitungszeit bei allen zeitbasierten Maschinen auf Plots von Mitgliedern; ausgenommen sind die Minispiel-Maschinen Pillenpresse und Crack-Kocher), `PRODUCTION_MASTERY` (+25% XP und +15% Qualitaets-Chance).
 
 - **Freischaltkosten**: 1 Perk-Punkt pro Perk
 - **Punkte pro Level**: 1 Punkt (ab Level 3)
@@ -204,8 +212,8 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 - **Bereich**: 0-10.000 EUR pro Woche (vom Boss festgelegt)
 - **Erhebung**: Automatisch woechentlich bei Online-Mitgliedern
-- **Gebuehr nach Rang**: Boss 0%, Underboss 10%, Member 50%, Recruit 100%
-- **Auto-Kick**: Nach 3 verpassten Zahlungen in Folge
+- **Gebuehr nach Rang** (Anteil der Basisgebuehr): Boss 100%, Underboss 75%, Member 50%, Recruit 25%
+- **Auto-Kick**: Nach 6 verpassten Zahlungen
 
 ## Missions-System
 
@@ -260,6 +268,9 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 | `/gang list` | Alle Gangs auflisten |
 | `/gang disband` | Gang aufloesen (nur Boss) |
 | `/gang perk <perkname>` | Perk freischalten (nur Boss) |
+| `/gang territory claim [name]` | Aktuellen Chunk fuer die Gang beanspruchen (Boss/Underboss/Member, Territorium-Limit) |
+| `/gang territory unclaim` | Aktuellen Chunk der Gang freigeben |
+| `/gang bank balance\|deposit <betrag>\|withdraw <betrag>` | Gang-Konto (Perk `ECONOMY_BANK`) |
 
 ### Admin-Befehle
 
@@ -268,15 +279,14 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 | `/gang admin setlevel <gang-name> <level>` | Gang-Level setzen |
 | `/gang admin addxp <gang-name> <xp>` | XP zur Gang hinzufuegen |
 | `/gang admin info <gang-name>` | Gang-Details anzeigen |
-| `/gang admin setfee <betrag>` | Woechentliche Gebuehr festlegen |
 
 ## Datenspeicherung
 
 | Datei | Inhalt |
 |-------|--------|
-| `config/schedulemc_gangs.json` | Gang-Daten: Mitglieder, Level, XP, Perks, Wochen-Gebuehren |
-| `config/schedulemc_gang_missions.json` | Aktive und abgeschlossene Missionen |
-| `config/schedulemc_scenarios.json` | Szenario-Definitionen vom Editor |
+| `<world>/schedulemc/schedulemc_gangs.json` | Gang-Daten: Mitglieder, Level, XP, Perks, Wochen-Gebuehren |
+| `<world>/schedulemc/schedulemc_gang_missions.json` | Aktive und abgeschlossene Missionen |
+| `<world>/schedulemc/schedulemc_scenarios.json` | Szenario-Definitionen vom Editor |
 
 ---
 
@@ -285,8 +295,8 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 ### Fuer Gang-Bosse
 
 1. **Frueh in Territory investieren** — Territorien generieren 2 XP/Tag pro Chunk. Ab Level 8 mit `TERRITORY_EXPAND` koennen bis zu 9 Chunks gehalten werden — das ergibt 18 XP/Tag passiv.
-2. **Missionen aktiv nutzen** — Stuendliche Missionen (50 XP + 500 EUR Bonus) werden oft ignoriert. Teile aktiven Mitgliedern spezifische Missionen zu.
-3. **Wochenbeitrag moderat setzen** — Ein zu hoher Beitrag fuehrt zu Auto-Kicks nach 3 verpassten Zahlungen. Starte mit 500–1.000 EUR/Woche.
+2. **Missionen aktiv nutzen** — Stuendliche Missionen (10 Bonus-XP + 500 EUR Bonus) werden oft ignoriert. Teile aktiven Mitgliedern spezifische Missionen zu.
+3. **Wochenbeitrag moderat setzen** — Ein zu hoher Beitrag fuehrt zu Auto-Kicks nach 6 verpassten Zahlungen. Starte mit 500–1.000 EUR/Woche.
 4. **Perk-Prioritaeten**:
    - Level 3: `PRODUCTION_XP_BOOST` oder `TERRITORY_EXPAND`
    - Level 5: `CRIME_PROTECTION` (wichtig fuer illegale Produktion)
@@ -307,8 +317,8 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 
 ### Gang kann nicht gegruendet werden
 
-1. **Level pruefen** — Mindest-Produzentenlevel 15 erforderlich. Pruefe mit `/level` oder Smartphone-App.
-2. **Kosten pruefen** — 25.000 EUR auf dem Bankkonto benoetigt. Pruefe mit `/money balance`.
+1. **Level pruefen** — Mindest-Produzentenlevel 15 erforderlich. Pruefe in der Smartphone-App.
+2. **Kosten pruefen** — 25.000 EUR auf dem Bankkonto benoetigt. Pruefe dein Guthaben in der Smartphone-Bank-App.
 3. **Bereits in einer Gang** — Verlasse die aktuelle Gang zuerst mit `/gang leave`.
 4. **Name bereits vergeben** — Gang-Namen sind nicht case-sensitiv und muessen eindeutig sein.
 
@@ -322,19 +332,19 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 
 1. **Automatische Generierung** — Missionen werden automatisch zum Reset-Zeitpunkt generiert (stuendlich / taeglich / Montag 00:00 Uhr).
 2. **Keine Mitglieder online** — Manche Missionstypen erfordern Online-Mitglieder.
-3. **Datei pruefen** — Pruefe `config/schedulemc_gang_missions.json` auf Korruption.
+3. **Datei pruefen** — Pruefe `<world>/schedulemc/schedulemc_gang_missions.json` auf Korruption.
 
 ### Gang-Daten nach Neustart verloren
 
-1. **Datei pruefen** — `config/schedulemc_gangs.json` auf gueltiges JSON pruefen.
-2. **Backup wiederherstellen** — Aus `config/backups/schedulemc_gangs_<timestamp>.json` wiederherstellen.
+1. **Datei pruefen** — `<world>/schedulemc/schedulemc_gangs.json` auf gueltiges JSON pruefen.
+2. **Backup wiederherstellen** — Aus the backup next to the data file in `<world>/schedulemc/` wiederherstellen.
 3. **Schreibrechte** — Der Server braucht Schreibzugriff auf das `config/`-Verzeichnis.
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

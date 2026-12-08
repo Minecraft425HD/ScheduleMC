@@ -92,7 +92,8 @@ public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsum
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         if (isProcessing && lysergic_acidCount > 0) {
@@ -100,6 +101,7 @@ public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsum
             processProgress = (int) Math.min((long) processProgress + ticksPassed, PROCESS_TIME);
 
             if (processProgress >= PROCESS_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Prozess abgeschlossen
                 int micrograms = LSDDosage.getMicrogramsFromSlider(dosageSlider);
                 LSDDosage dosage = LSDDosage.fromSliderValue(dosageSlider);

@@ -147,9 +147,10 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
 
         // Need chocolate and wrapper (box is optional)
         if (!chocolateInput.isEmpty() && !wrapperInput.isEmpty() && outputStack.isEmpty()) {
-            wrappingProgress = Math.min(wrappingProgress + 1, PROCESSING_TIME);
+            wrappingProgress = Math.min(wrappingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (wrappingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Wrapping complete: Create wrapped chocolate
                 ItemStack wrappedChocolate = chocolateInput.copy();
                 wrappedChocolate.setCount(1);
@@ -179,7 +180,7 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
                 // Update display name
                 String wrapperType = isGoldWrapper ? "Premium-Wrapped" : "Wrapped";
                 String packaging = !boxInput.isEmpty() ? " (Boxed)" : "";
-                wrappedChocolate.setHoverName(Component.literal(wrapperType + " Chocolate" + packaging));
+                wrappedChocolate.setHoverName(de.rolandsw.schedulemc.util.Tx.c("%s Chocolate%s", wrapperType, packaging));
 
                 outputStack = wrappedChocolate;
 

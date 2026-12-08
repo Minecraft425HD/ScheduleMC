@@ -42,7 +42,7 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
 
     private TaxManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory().toPath().resolve("config").resolve("plotmod_taxes.json").toString()),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_taxes.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -268,7 +268,7 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
      * Zieht Steuern ab
      */
     private void chargeTax(UUID playerUUID, double balance) {
-        double incomeTax = calculateIncomeTax(balance);
+        double incomeTax = calculateIncomeTax(balance) * de.rolandsw.schedulemc.gang.GangEffects.taxMultiplier(playerUUID);
         double propertyTax = calculatePropertyTax(playerUUID);
         double totalTax = incomeTax + propertyTax;
 
@@ -285,18 +285,18 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
                 int plotCount = PlotManager.getPlotsByOwner(playerUUID).size();
                 if (incomeTax > 0 && propertyTax > 0) {
                     player.sendSystemMessage(Component.translatable("manager.tax.charged_both",
-                        String.format("%.2f", incomeTax),
-                        String.format("%.2f", propertyTax),
+                        de.rolandsw.schedulemc.util.MoneyText.number(incomeTax, 2),
+                        de.rolandsw.schedulemc.util.MoneyText.number(propertyTax, 2),
                         String.valueOf(plotCount),
-                        String.format("%.2f", totalTax)
+                        de.rolandsw.schedulemc.util.MoneyText.number(totalTax, 2)
                     ));
                 } else if (incomeTax > 0) {
                     player.sendSystemMessage(Component.translatable("manager.tax.charged_income",
-                        String.format("%.2f", incomeTax)
+                        de.rolandsw.schedulemc.util.MoneyText.number(incomeTax, 2)
                     ));
                 } else if (propertyTax > 0) {
                     player.sendSystemMessage(Component.translatable("manager.tax.charged_property",
-                        String.format("%.2f", propertyTax),
+                        de.rolandsw.schedulemc.util.MoneyText.number(propertyTax, 2),
                         String.valueOf(plotCount)
                     ));
                 }
@@ -309,8 +309,8 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
             if (player != null) {
                 player.sendSystemMessage(Component.translatable("manager.tax.payment_failed",
-                    String.format("%.2f", totalTax),
-                    String.format("%.2f", debt)
+                    de.rolandsw.schedulemc.util.MoneyText.number(totalTax, 2),
+                    de.rolandsw.schedulemc.util.MoneyText.number(debt, 2)
                 ));
             }
         }
@@ -340,5 +340,10 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
         }
 
         return false;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

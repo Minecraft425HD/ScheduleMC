@@ -90,7 +90,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
             double balance = EconomyManager.getBalance(player.getUUID());
             if (balance < cost) {
                 player.sendSystemMessage(
-                    Component.translatable("workshop.container.not_enough_money", String.format("%.0f", cost))
+                    Component.translatable("workshop.container.not_enough_money", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0))
                         .withStyle(ChatFormatting.RED)
                 );
                 return;
@@ -137,7 +137,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
         // Client re-init is triggered by setPartSerializer() via onSyncedDataUpdated(PARTS)
 
         // Success message
-        String costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", cost).getString() : Component.translatable("message.vehicle.install_free").getString();
+        String costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0)).getString() : Component.translatable("message.vehicle.install_free").getString();
         player.sendSystemMessage(
             Component.translatable("workshop.container.installed_successfully")
                 .append(Component.literal(costMsg).withStyle(ChatFormatting.GRAY))
@@ -192,7 +192,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
             double balance = EconomyManager.getBalance(player.getUUID());
             if (balance < cost) {
                 player.sendSystemMessage(
-                    Component.translatable("workshop.container.not_enough_money", String.format("%.0f", cost))
+                    Component.translatable("workshop.container.not_enough_money", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0))
                         .withStyle(ChatFormatting.RED)
                 );
                 return;
@@ -239,7 +239,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
         // Client re-init is triggered by setPartSerializer() via onSyncedDataUpdated(PARTS)
 
         // Success message
-        String costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", cost).getString() : Component.translatable("message.vehicle.install_free").getString();
+        String costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0)).getString() : Component.translatable("message.vehicle.install_free").getString();
         player.sendSystemMessage(
             Component.translatable("workshop.container.installed_successfully")
                 .append(Component.literal(costMsg).withStyle(ChatFormatting.GRAY))

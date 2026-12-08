@@ -40,6 +40,39 @@ public class AchievementNetworkHandler {
             .encoder(SyncAchievementDataPacket::encode)
             .consumerMainThread(SyncAchievementDataPacket::handle)
             .add();
+
+        // Achievement requirement config (operators): request / sync / save
+        INSTANCE.messageBuilder(RequestAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(RequestAchievementConfigPacket::decode)
+            .encoder(RequestAchievementConfigPacket::encode)
+            .consumerMainThread(RequestAchievementConfigPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(SyncAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(SyncAchievementConfigPacket::decode)
+            .encoder(SyncAchievementConfigPacket::encode)
+            .consumerMainThread(SyncAchievementConfigPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(SaveAchievementConfigPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(SaveAchievementConfigPacket::decode)
+            .encoder(SaveAchievementConfigPacket::encode)
+            .consumerMainThread(SaveAchievementConfigPacket::handle)
+            .add();
+
+        // Generic server config values (operators): save
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::decode)
+            .encoder(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.config.network.SaveConfigValuesPacket::handle)
+            .add();
+
+        // Client language (server-side translation of assembled texts)
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.config.network.ClientLanguagePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(de.rolandsw.schedulemc.config.network.ClientLanguagePacket::decode)
+            .encoder(de.rolandsw.schedulemc.config.network.ClientLanguagePacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.config.network.ClientLanguagePacket::handle)
+            .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

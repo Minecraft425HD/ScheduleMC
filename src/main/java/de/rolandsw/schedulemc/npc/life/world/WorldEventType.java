@@ -22,7 +22,7 @@ public enum WorldEventType {
      * Wirtschaftlicher Aufschwung - Preise steigen
      */
     ECONOMIC_BOOM(
-        "Wirtschaftsboom",
+        "Economic boom",
         "The economy is booming! Merchants are optimistic.",
         EventCategory.MARKET,
         MarketCondition.BOOM,
@@ -34,7 +34,7 @@ public enum WorldEventType {
      * Wirtschaftskrise - Preise fallen
      */
     ECONOMIC_CRISIS(
-        "Wirtschaftskrise",
+        "Economic crisis",
         "The economy is suffering. Merchants are worried.",
         EventCategory.MARKET,
         MarketCondition.RECESSION,
@@ -58,7 +58,7 @@ public enum WorldEventType {
      * Handelsknappheit - Wenig Waren verfügbar
      */
     TRADE_SHORTAGE(
-        "Warenknappheit",
+        "Goods shortage",
         "Goods are running low!",
         EventCategory.MARKET,
         MarketCondition.SHORTAGE,
@@ -70,8 +70,8 @@ public enum WorldEventType {
      * Markttag - Sonderangebote
      */
     MARKET_DAY(
-        "Markttag",
-        "Heute ist Markttag! Besondere Angebote!",
+        "Market day",
+        "It is market day! Special offers!",
         EventCategory.MARKET,
         MarketCondition.SALE,
         1, 1,
@@ -86,7 +86,7 @@ public enum WorldEventType {
      * Hungersnot - Lebensmittel werden teuer
      */
     FAMINE(
-        "Hungersnot",
+        "Famine",
         "A famine is looming! Food is becoming scarce.",
         EventCategory.CRISIS,
         MarketCondition.SHORTAGE,
@@ -98,8 +98,8 @@ public enum WorldEventType {
      * Seuche - NPCs werden krank
      */
     PLAGUE(
-        "Seuche",
-        "Eine Krankheit breitet sich aus!",
+        "Plague",
+        "A disease is spreading!",
         EventCategory.CRISIS,
         MarketCondition.HIGH_DEMAND,
         4, 8,
@@ -122,8 +122,8 @@ public enum WorldEventType {
      * Naturkatastrophe - Allgemeine Krise
      */
     NATURAL_DISASTER(
-        "Naturkatastrophe",
-        "Eine Naturkatastrophe hat die Region getroffen!",
+        "Natural disaster",
+        "A natural disaster has struck the region!",
         EventCategory.CRISIS,
         MarketCondition.CRISIS,
         3, 7,
@@ -150,8 +150,8 @@ public enum WorldEventType {
      * Fest - Positive Stimmung
      */
     FESTIVAL(
-        "Fest",
-        "Ein Fest findet statt! Die Stimmung ist ausgelassen.",
+        "Festival",
+        "A festival is taking place! The mood is exuberant.",
         EventCategory.SPECIAL,
         MarketCondition.SALE,
         1, 2,
@@ -162,7 +162,7 @@ public enum WorldEventType {
      * Feiertag - Geschäfte geschlossen
      */
     HOLIDAY(
-        "Feiertag",
+        "Holiday",
         "Today is a holiday. Many shops are closed.",
         EventCategory.SPECIAL,
         MarketCondition.NORMAL,
@@ -174,8 +174,8 @@ public enum WorldEventType {
      * Besonderer Besucher - VIP in der Stadt
      */
     VIP_VISIT(
-        "Hoher Besuch",
-        "Ein wichtiger Besucher ist in der Stadt!",
+        "Distinguished visitor",
+        "An important visitor is in town!",
         EventCategory.SPECIAL,
         MarketCondition.HIGH_DEMAND,
         1, 3,
@@ -186,7 +186,7 @@ public enum WorldEventType {
      * Wettkampf - Turniere und Wettbewerbe
      */
     COMPETITION(
-        "Wettkampf",
+        "Competition",
         "A big competition is taking place!",
         EventCategory.SPECIAL,
         MarketCondition.HIGH_DEMAND,

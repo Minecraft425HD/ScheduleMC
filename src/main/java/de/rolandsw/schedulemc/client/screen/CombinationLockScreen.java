@@ -35,7 +35,7 @@ public class CombinationLockScreen extends Screen {
 
     public CombinationLockScreen(String lockId, boolean isSetMode,
                                   java.util.function.Consumer<String> onSubmit) {
-        super(Component.literal("Zahlenschloss"));
+        super(de.rolandsw.schedulemc.util.Tx.c("Combination lock"));
         this.lockId = lockId;
         this.isSetMode = isSetMode;
         this.onSubmit = onSubmit;
@@ -56,7 +56,7 @@ public class CombinationLockScreen extends Screen {
         // Titel
         String title = isSetMode ? "CODE FESTLEGEN" : "CODE EINGEBEN";
         g.drawCenteredString(this.font, "\u00A7l" + title, cx, py + 8, 0xFFF39C12);
-        g.drawCenteredString(this.font, "\u00A78Lock: " + lockId, cx, py + 20, 0x888888);
+        g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Lock: %s", lockId), cx, py + 20, 0x888888);
 
         // Code-Anzeige
         int codeY = py + 36;

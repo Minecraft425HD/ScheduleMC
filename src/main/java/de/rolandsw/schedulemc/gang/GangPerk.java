@@ -4,10 +4,10 @@ package de.rolandsw.schedulemc.gang;
  * Gang-Perks im 4-Zweige Perk-Tree.
  *
  * Zweige:
- * - TERRITORY: Gebiets-Kontrolle und Verteidigung
- * - ECONOMY: Finanzielle Vorteile
- * - CRIME: Kriminelle Vorteile
- * - PRODUCTION: Produktions-Boni
+ * - TERRITORY: Territory control und Verteidigung
+ * - ECONOMY: Financial benefits
+ * - CRIME: Criminal benefits
+ * - PRODUCTION: Production bonuses
  *
  * Jeder Perk hat ein benoetigtes Gang-Level und kostet 1 Perk-Punkt.
  * Pro Gang-Level erhaelt die Gang 1 Perk-Punkt.
@@ -17,57 +17,57 @@ public enum GangPerk {
     // ═══════════════════════════════════════════════════════════
     // TERRITORY-ZWEIG
     // ═══════════════════════════════════════════════════════════
-    TERRITORY_EXPAND("Gebietserweiterung", PerkBranch.TERRITORY, 3,
-            "Erlaubt mehr Territory-Chunks (4 → 9)"),
-    TERRITORY_FORTIFY("Festung", PerkBranch.TERRITORY, 8,
-            "Warnung wenn Fremde Gang-Territory betreten"),
-    TERRITORY_DOMINANCE("Dominanz", PerkBranch.TERRITORY, 15,
-            "Max Territory-Chunks (9 → 16)"),
-    TERRITORY_STRONGHOLD("Hochburg", PerkBranch.TERRITORY, 22,
-            "Max Territory-Chunks (16 → 25), Verkaufsboni im Gebiet"),
-    TERRITORY_EMPIRE("Imperium", PerkBranch.TERRITORY, 28,
-            "Keine Territory-Limitierung"),
+    TERRITORY_EXPAND("Territory Expansion", PerkBranch.TERRITORY, 3,
+            "Allows more territory chunks (4 → 9)"),
+    TERRITORY_FORTIFY("Fortress", PerkBranch.TERRITORY, 8,
+            "Warning when strangers enter gang territory"),
+    TERRITORY_DOMINANCE("Dominance", PerkBranch.TERRITORY, 15,
+            "Max territory chunks (9 → 16)"),
+    TERRITORY_STRONGHOLD("Stronghold", PerkBranch.TERRITORY, 22,
+            "Max territory chunks (16 → 25), sales bonus in territory"),
+    TERRITORY_EMPIRE("Empire", PerkBranch.TERRITORY, 28,
+            "No territory limit"),
 
     // ═══════════════════════════════════════════════════════════
     // ECONOMY-ZWEIG
     // ═══════════════════════════════════════════════════════════
-    ECONOMY_BANK("Gang-Konto", PerkBranch.ECONOMY, 4,
-            "Gemeinsames Gang-Bankkonto"),
-    ECONOMY_TAX("Schutzgeld", PerkBranch.ECONOMY, 10,
-            "5% Einnahmen von Shops in Gang-Territory"),
-    ECONOMY_TRADE("Handelsrouten", PerkBranch.ECONOMY, 16,
-            "10% Rabatt auf Warehouse-Lieferungen"),
-    ECONOMY_LAUNDERING("Geldwaesche", PerkBranch.ECONOMY, 21,
+    ECONOMY_BANK("Gang Account", PerkBranch.ECONOMY, 4,
+            "Shared gang bank account"),
+    ECONOMY_TAX("Protection Money", PerkBranch.ECONOMY, 10,
+            "5% income from shops in gang territory"),
+    ECONOMY_TRADE("Trade Routes", PerkBranch.ECONOMY, 16,
+            "10% discount on warehouse deliveries"),
+    ECONOMY_LAUNDERING("Money Laundering", PerkBranch.ECONOMY, 21,
             "Reduced taxes for gang members"),
-    ECONOMY_MONOPOLY("Monopol", PerkBranch.ECONOMY, 27,
+    ECONOMY_MONOPOLY("Monopoly", PerkBranch.ECONOMY, 27,
             "15% price bonus when selling in own territory"),
 
     // ═══════════════════════════════════════════════════════════
     // CRIME-ZWEIG
     // ═══════════════════════════════════════════════════════════
-    CRIME_PROTECTION("Schutz", PerkBranch.CRIME, 5,
-            "Wanted-Level sinkt 20% schneller in Gang-Territory"),
-    CRIME_BRIBERY("Bestechung", PerkBranch.CRIME, 11,
-            "30% Rabatt auf Bestechungskosten"),
-    CRIME_ESCAPE("Fluchtrouten", PerkBranch.CRIME, 17,
-            "Flucht-Timer 25% kuerzer"),
-    CRIME_INTIMIDATION("Einschuechterung", PerkBranch.CRIME, 23,
+    CRIME_PROTECTION("Protection", PerkBranch.CRIME, 5,
+            "Wanted level decays 20% faster in gang territory"),
+    CRIME_BRIBERY("Bribery", PerkBranch.CRIME, 11,
+            "30% discount on bribery costs"),
+    CRIME_ESCAPE("Escape Routes", PerkBranch.CRIME, 17,
+            "Escape timer 25% shorter"),
+    CRIME_INTIMIDATION("Intimidation", PerkBranch.CRIME, 23,
             "NPCs in gang territory do not report crimes"),
-    CRIME_UNTOUCHABLE("Unberuehrbar", PerkBranch.CRIME, 29,
-            "Max Wanted-Level in eigenem Territory: 3 statt 5"),
+    CRIME_UNTOUCHABLE("Untouchable", PerkBranch.CRIME, 29,
+            "Max wanted level in own territory: 3 instead of 5"),
 
     // ═══════════════════════════════════════════════════════════
     // PRODUCTION-ZWEIG
     // ═══════════════════════════════════════════════════════════
-    PRODUCTION_XP_BOOST("XP-Boost", PerkBranch.PRODUCTION, 3,
+    PRODUCTION_XP_BOOST("XP Boost", PerkBranch.PRODUCTION, 3,
             "+15% producer level XP for all members"),
-    PRODUCTION_QUALITY("Qualitaetsboost", PerkBranch.PRODUCTION, 9,
-            "+10% Qualitaet bei Produktion"),
-    PRODUCTION_SHARED_STORAGE("Gemeinsames Lager", PerkBranch.PRODUCTION, 14,
+    PRODUCTION_QUALITY("Quality Boost", PerkBranch.PRODUCTION, 9,
+            "+10% production quality"),
+    PRODUCTION_SHARED_STORAGE("Shared Storage", PerkBranch.PRODUCTION, 14,
             "Gang warehouse for all members"),
-    PRODUCTION_EFFICIENCY("Effizienz", PerkBranch.PRODUCTION, 20,
-            "Produktionszeit -15%"),
-    PRODUCTION_MASTERY("Meisterschaft", PerkBranch.PRODUCTION, 26,
+    PRODUCTION_EFFICIENCY("Efficiency", PerkBranch.PRODUCTION, 20,
+            "Production time -15%"),
+    PRODUCTION_MASTERY("Mastery", PerkBranch.PRODUCTION, 26,
             "+25% XP and +15% quality");
 
     private final String displayName;
@@ -98,10 +98,10 @@ public enum GangPerk {
      * Perk-Zweige
      */
     public enum PerkBranch {
-        TERRITORY("Territory", "\u00A72", "Gebiets-Kontrolle"),
-        ECONOMY("Wirtschaft", "\u00A76", "Finanzielle Vorteile"),
-        CRIME("Crime", "\u00A7c", "Kriminelle Vorteile"),
-        PRODUCTION("Produktion", "\u00A7b", "Produktions-Boni");
+        TERRITORY("Territory", "\u00A72", "Territory control"),
+        ECONOMY("Economy", "\u00A76", "Financial benefits"),
+        CRIME("Crime", "\u00A7c", "Criminal benefits"),
+        PRODUCTION("Production", "\u00A7b", "Production bonuses");
 
         private final String displayName;
         private final String colorCode;

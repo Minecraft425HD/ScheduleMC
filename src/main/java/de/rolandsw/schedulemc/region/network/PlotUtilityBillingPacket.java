@@ -52,24 +52,24 @@ public class PlotUtilityBillingPacket {
                 case PAY_ALL -> {
                     double outstanding = PlotUtilityManager.getOutstandingBillsForOwner(player.getUUID());
                     if (outstanding <= 0.0) {
-                        player.sendSystemMessage(Component.literal("Keine offenen Utility-Rechnungen."));
+                        player.sendSystemMessage(Component.translatable("message.utility.no_open_bills"));
                         return;
                     }
 
                     double paid = PlotUtilityManager.payOutstandingBillsForOwner(player.getUUID());
                     if (paid > 0.0) {
-                        player.sendSystemMessage(Component.literal(String.format("Utility-Rechnungen bezahlt: %.2f€", paid))
+                        player.sendSystemMessage(Component.translatable("message.utility.bills_paid", de.rolandsw.schedulemc.util.MoneyText.of(paid, 2))
                             .withStyle(ChatFormatting.GREEN));
                     } else {
-                        player.sendSystemMessage(Component.literal(String.format("Insufficient balance (due: %.2f€)", outstanding))
+                        player.sendSystemMessage(Component.translatable("message.utility.bills_insufficient", de.rolandsw.schedulemc.util.MoneyText.of(outstanding, 2))
                             .withStyle(ChatFormatting.RED));
                     }
                 }
                 case SET_AUTOPAY -> {
                     PlotUtilityManager.setAutoPayForOwner(player.getUUID(), msg.enabled);
-                    player.sendSystemMessage(Component.literal(msg.enabled
-                            ? "AutoPay for utility bills enabled"
-                            : "AutoPay for utility bills disabled")
+                    player.sendSystemMessage(Component.translatable(msg.enabled
+                            ? "message.utility.autopay_enabled"
+                            : "message.utility.autopay_disabled")
                         .withStyle(ChatFormatting.YELLOW));
                 }
             }

@@ -27,7 +27,7 @@ public class CreditScoreManager extends AbstractPersistenceManager<Map<UUID, Cre
 
     private CreditScoreManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_credit_scores.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_credit_scores.json"),
             GsonHelper.get() // Umgebungsabhängig: kompakt in Produktion
         );
         load();
@@ -251,5 +251,10 @@ public class CreditScoreManager extends AbstractPersistenceManager<Map<UUID, Cre
     @Override
     protected void onCriticalLoadFailure() {
         creditScores.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

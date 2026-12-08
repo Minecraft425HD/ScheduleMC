@@ -4,7 +4,7 @@ Dieses Verzeichnis enthält die Icons für die Smartphone-Apps im Spiel.
 
 ## Platzhalter-Icons
 
-Die aktuellen Icons sind einfarbige Platzhalter. Sie können diese durch eigene Icons ersetzen.
+Die Standardfarben in der Tabelle gelten für die ersten sechs Icons (bei den übrigen nicht erfasst). Sie können diese durch eigene Icons ersetzen.
 
 ## Icon-Spezifikationen
 
@@ -22,6 +22,12 @@ Die aktuellen Icons sind einfarbige Platzhalter. Sie können diese durch eigene 
 | `app_order.png` | Bestellung | Gelb (#E2D44A) |
 | `app_contacts.png` | Kontakte | Lila (#9B4AE2) |
 | `app_messages.png` | Nachrichten | Türkis (#4AE2D4) |
+| `app_plot.png` | Plot | – |
+| `app_bank.png` | Bank | – |
+| `app_crime.png` | Crime | – |
+| `app_achievement.png` | Achievements | – |
+| `app_towing.png` | Towing | – |
+| `app_settings.png` | Einstellungen | – |
 | `close.png` | Schließen-Button | Rot (#FF0000) |
 
 ## Icons austauschen
@@ -42,7 +48,7 @@ Die aktuellen Icons sind einfarbige Platzhalter. Sie können diese durch eigene 
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

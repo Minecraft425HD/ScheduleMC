@@ -36,10 +36,10 @@ The Warehouse System provides centralized inventory management for NPC shops wit
 ### Key Features
 
 - **32,768 Total Capacity** - 32 slots x 1,024 items per slot
-- **Automatic Deliveries** - Restocking every 3 days
+- **Automatic Deliveries** - Restocking every 3 Minecraft days (configurable)
 - **Shop Linking** - Connect warehouse to shop plots
 - **NPC Merchant Integration** - NPCs sell directly from warehouse inventory
-- **State Payment** - Delivery costs paid by state treasury
+- **Shop / State Payment** - Delivery costs are paid by the shop account, the state treasury subsidizes the rest
 - **Revenue Tracking** - Monitor sales and income per warehouse
 - **7 Commands** - Full warehouse management via `/warehouse`
 
@@ -100,8 +100,7 @@ Example Inventory:
 
 ```bash
 # Step 1: Create shop plot (admin)
-/plot wand
-# Select area
+# Select the area with the Plot Selection Tool (ScheduleMC creative tab)
 /plot create shop "Electronics_Store"
 
 # Step 2: Place warehouse block in the plot (in-game)
@@ -129,7 +128,7 @@ Example Inventory:
 ```bash
 /warehouse add minecraft:diamond 64
 /warehouse add minecraft:gold_ingot 128
-/warehouse add schedulemc:virginia_cigar 256
+/warehouse add schedulemc:dried_virginia_leaf 256
 ```
 
 **Limits:**
@@ -336,9 +335,9 @@ Plot: shop_electronics_1
 Warehouses receive automatic deliveries to replenish stock.
 
 **Configuration:**
-- **Frequency:** Every 3 days (real-time)
-- **Payment:** State treasury pays delivery cost
-- **Restocking:** Configured items automatically refilled to capacity
+- **Frequency:** Every 3 Minecraft days by default (`warehouse.delivery_interval_days`, 1-30)
+- **Payment:** The shop's account pays first; any remainder is covered as a subsidy by the state treasury (the delivery fails and the shop is refunded if the state cannot cover it)
+- **Restocking:** Items already stocked in a slot are refilled to the slot capacity
 
 ### Manual Delivery
 
@@ -352,15 +351,12 @@ Warehouses receive automatic deliveries to replenish stock.
 
 **Cost Calculation:**
 ```
-Base Cost:              1,000
-Item Count Multiplier:  +10 per item type
-Distance Multiplier:    +1 per 100 blocks from spawn
-
-Example:
-  Items: 12 types   -> 12 x 10 = 120
-  Distance: 500 blocks -> 500 / 100 = 5
-  Total Cost: 1,000 + 120 + 5 = 1,125
+Cost = sum over restocked items of  DeliveryPriceConfig.getDynamicPrice(item, amount)
+     = base delivery price per item (config, default 5 EUR) x amount, adjusted by the economy
+       (UDPS: economy cycle and inflation, `EconomyController.getDeliveryPrice`)
 ```
+
+There is no fixed base cost, per-type surcharge or distance component.
 
 **Result:**
 ```
@@ -379,19 +375,9 @@ State Remaining: 244,475
 Next Auto-Delivery: 2024-01-21
 ```
 
-### State Payment for Delivery
+### Payment for Delivery
 
-All delivery costs are paid from the **State Treasury**, not from individual players or NPC wallets. This ensures warehouses stay stocked as long as the state has funds.
-
-```
-Delivery every 3 days = ~120 deliveries per year
-Cost per delivery: ~1,000
-Annual cost: ~120,000
-
-Ensure state treasury has:
-  Minimum: 50,000 (buffer for 50 deliveries)
-  Recommended: 200,000 (seasonal buffer)
-```
+The delivery cost is first charged to the shop's account (`ShopAccount.payDeliveryCost`); whatever the shop cannot pay is withdrawn from the **State Treasury** as a subsidy. If the treasury cannot cover the remainder, the delivery is cancelled and the shop's payment refunded.
 
 ### Delivery Timer Reset
 
@@ -445,7 +431,7 @@ External mods can access the warehouse system through the `IWarehouseAPI` interf
 
 **Access:**
 ```java
-IWarehouseAPI warehouseAPI = ScheduleMCAPI.getWarehouseAPI();
+IWarehouseAPI warehouseAPI = ScheduleMCAPI.getInstance().getWarehouseAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -477,7 +463,7 @@ IWarehouseAPI warehouseAPI = ScheduleMCAPI.getWarehouseAPI();
 ### Example Usage
 
 ```java
-IWarehouseAPI warehouseAPI = ScheduleMCAPI.getWarehouseAPI();
+IWarehouseAPI warehouseAPI = ScheduleMCAPI.getInstance().getWarehouseAPI();
 
 // Check if warehouse exists
 BlockPos pos = new BlockPos(100, 64, 200);
@@ -527,8 +513,8 @@ Set<BlockPos> warehouses = warehouseAPI.getAllWarehousePositions();
 /warehouse add minecraft:iron_ingot 1024
 
 # Production items
-/warehouse add schedulemc:virginia_cigar 500
-/warehouse add schedulemc:cannabis_bud 300
+/warehouse add schedulemc:dried_virginia_leaf 500
+/warehouse add schedulemc:dried_cannabis_bud 300
 
 # Tools
 /warehouse add minecraft:diamond_pickaxe 64
@@ -665,7 +651,7 @@ Avoid simultaneous deliveries:
 ```bash
 /health                 # Check system health
 /health backups         # Check backup status
-# Verify file: config/plotmod_warehouses.json
+# Verify file: <world>/schedulemc/schedulemc_warehouses.json
 # Restart server - data should auto-recover from backup
 ```
 
@@ -691,7 +677,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

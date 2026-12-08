@@ -432,9 +432,7 @@ class EconomyManagerTest {
         createAccountDirectly(testPlayer1, 1000.0);
         EconomyManager.saveAccounts();
 
-        Field fileField = EconomyManager.class.getDeclaredField("file");
-        fileField.setAccessible(true);
-        File file = (File) fileField.get(null);
+        File file = EconomyManager.getFile();
 
         long lastModified = file.lastModified();
         Thread.sleep(100);

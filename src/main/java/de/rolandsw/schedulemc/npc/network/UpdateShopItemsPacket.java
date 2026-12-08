@@ -79,8 +79,7 @@ public class UpdateShopItemsPacket {
             if (entity instanceof CustomNPCEntity npc) {
                 // Null-Safety: Prüfe ob NPC-Daten und Shop vorhanden sind
                 if (npc.getNpcData() == null || npc.getNpcData().getShopData().getBuyShop() == null) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "§cError: NPC data not available!"));
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cError: NPC data not available!"));
                     return;
                 }
 
@@ -199,8 +198,6 @@ public class UpdateShopItemsPacket {
         warehouse.syncToClient();
 
         int stockItemCount = allShopItems.size() - unlimitedItems.size();
-        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-            "§aWarehouse synchronisiert: " + stockItemCount + " Lager-Items, " +
-            unlimitedItems.size() + " unlimited Items."));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§aWarehouse synchronized: %s stock items, %s unlimited items.", stockItemCount, unlimitedItems.size()));
     }
 }

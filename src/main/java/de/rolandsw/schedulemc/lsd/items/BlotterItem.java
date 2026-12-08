@@ -80,7 +80,7 @@ public class BlotterItem extends Item {
 
         tooltip.add(Component.translatable("tooltip.lsd.dosage_label").append(dosage.getColoredName()));
         tooltip.add(Component.translatable("tooltip.lsd.strength_label").append(Component.literal("§f" + micrograms + "μg")));
-        tooltip.add(Component.translatable("tooltip.lsd.design_label").append(Component.literal(design.getColoredName() + " " + design.getSymbol())));
+        tooltip.add(Component.translatable("tooltip.lsd.design_label").append(design.getColoredName().copy().append(" " + design.getSymbol())));
         tooltip.add(Component.literal(""));
         tooltip.add(Component.translatable("tooltip.lsd.dosage." + dosage.name().toLowerCase() + ".description"));
         tooltip.add(Component.literal(""));

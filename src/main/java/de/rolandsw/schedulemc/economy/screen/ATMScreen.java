@@ -238,10 +238,10 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
 
         // Balance Info
         graphics.drawString(this.font, Component.translatable("gui.atm.account_label").getString(), x + 15, y + 28, 0xAAAAAA, false);
-        graphics.drawString(this.font, String.format("%.2f\u20ac", balance), x + 100, y + 28, 0xFFD700, false);
+        graphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.format(balance), x + 100, y + 28, 0xFFD700, false);
 
         graphics.drawString(this.font, Component.translatable("gui.atm.cash_label").getString(), x + 15, y + 40, 0xAAAAAA, false);
-        graphics.drawString(this.font, String.format("%.2f\u20ac", walletBalance), x + 100, y + 40, 0x00FF00, false);
+        graphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.format(walletBalance), x + 100, y + 40, 0x00FF00, false);
 
         // ATM Fee info
         graphics.drawString(this.font, Component.translatable("gui.atm.fee_info").getString(), x + 15, y + 182, 0x666666, false);

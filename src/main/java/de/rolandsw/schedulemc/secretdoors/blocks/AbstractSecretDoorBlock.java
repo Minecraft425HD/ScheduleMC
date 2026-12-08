@@ -112,8 +112,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
             Direction facing = state.getValue(FACING);
             int[] size = autoDetectSize(level, pos, facing);
             spawnFillers(level, pos, be, size[0], size[1], facing);
-            player.sendSystemMessage(Component.literal(
-                "§a[Secret] Neue lock_id: §f" + be.getLockId() + " §7| Code: §f" + be.getAccessCode()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Secret] New lock_id: §f%s §7| Code: §f%s", be.getLockId(), be.getAccessCode()));
         }
     }
 
@@ -281,7 +280,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("§7Tarnung entfernt."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 
@@ -289,8 +288,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                "§aTarnung gesetzt auf: §e" + heldItem.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§aCamouflage set to: §e%s", heldItem.getHoverName().getString()));
             return InteractionResult.SUCCESS;
         }
 

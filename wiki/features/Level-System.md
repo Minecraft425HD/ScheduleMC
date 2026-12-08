@@ -4,7 +4,7 @@
 
 **Stufenbasierte Progression mit Freischaltungen von Level 0 bis 30**
 
-53 freischaltbare Features, XP aus Produktion und Verkauf, Progression fuer Anfaenger bis Endgame
+64 freischaltbare Features, XP aus Produktion und Verkauf, Progression fuer Anfaenger bis Endgame
 
 [Back to Wiki Home](../Home.md) | [Commands Reference](../Commands.md)
 
@@ -48,12 +48,12 @@ MAX_LEVEL = 30
 | Level | Benoetigt (kumulativ) |
 |-------|----------------------|
 | 1 | 100 XP |
-| 5 | 3.373 XP |
-| 10 | 23.101 XP |
-| 15 | 77.625 XP |
-| 20 | 193.071 XP |
-| 25 | 388.235 XP |
-| 30 | 656.059 XP |
+| 5 | 1.811 XP |
+| 10 | 6.309 XP |
+| 15 | 13.090 XP |
+| 20 | 21.971 XP |
+| 25 | 32.831 XP |
+| 30 | 45.584 XP |
 
 ## XP-Quellen
 
@@ -149,7 +149,7 @@ Ergebnis = Basis-XP x Menge x Qualitaets-Multiplikator
 | Cannabis Hybrid | 13 | Produktionskette |
 | Pilze Cubensis | 13 | Produktionskette |
 | LSD-Produktion | 13 | Produktionskette |
-| Wein Spaetburgunder | 13 | Produktionskette |
+| Wein Pinot Noir | 13 | Produktionskette |
 | Kaffee Liberica | 13 | Produktionskette |
 | **Gang gruenden (25.000 EUR)** | 15 | Gang |
 | Mohn Indisch (Heroin) | 15 | Produktionskette |
@@ -161,7 +161,7 @@ Ergebnis = Basis-XP x Menge x Qualitaets-Multiplikator
 
 | Feature | Level | Kategorie |
 |---------|-------|-----------|
-| Gold-Topf (Qualitaetsboost) | 16 | Topf |
+| Kunststoff-Topf (Qualitaetsboost) | 16 | Topf |
 | Tabak Havana | 16 | Produktionskette |
 | Wein Merlot | 16 | Produktionskette |
 | Kaffee Excelsa | 16 | Produktionskette |
@@ -225,7 +225,7 @@ Die **Produzenten-Level-App** zeigt:
 
 ## Datenspeicherung
 
-**Datei**: `config/schedulemc_producer_levels.json`
+**Datei**: `<world>/schedulemc/schedulemc_producer_levels.json`
 
 ### Gespeicherte Daten pro Spieler
 
@@ -235,8 +235,9 @@ Die **Produzenten-Level-App** zeigt:
 | `level` | Aktuelles Level (0–30) |
 | `totalXP` | Gesamt-XP aller Zeiten |
 | `unlockedItems` | Set freigeschalteter Item-IDs |
-| `legalSales` | Anzahl legaler Verkauefe |
-| `illegalSales` | Anzahl illegaler Verkauefe |
+| `totalItemsSold` | Anzahl verkaufter Items insgesamt |
+| `totalLegalSold` | Anzahl legal verkaufter Items |
+| `totalIllegalSold` | Anzahl illegal verkaufter Items |
 | `totalRevenue` | Kumulativer Gesamtumsatz in EUR |
 
 ---
@@ -277,7 +278,7 @@ Die **Produzenten-Level-App** zeigt:
 
 1. **Synchronisation abwarten** — Level-Updates kommen nach dem Verkauf. Pruefe die Smartphone-App nach 1–2 Sekunden.
 2. **XP-Quelle pruefen** — Nicht alle Aktionen geben XP. Pruefe die XP-Quellen-Tabelle oben.
-3. **Datei pruefen** — Oeffne `config/schedulemc_producer_levels.json` auf korrupte Eintraege.
+3. **Datei pruefen** — Oeffne `<world>/schedulemc/schedulemc_producer_levels.json` auf korrupte Eintraege.
 
 ### Freischaltung nicht verfuegbar
 
@@ -287,15 +288,15 @@ Die **Produzenten-Level-App** zeigt:
 
 ### Daten nach Neustart verloren
 
-1. **Datei pruefen** — `config/schedulemc_producer_levels.json` auf gueltiges JSON pruefen.
-2. **Backup wiederherstellen** — Aus `config/backups/schedulemc_producer_levels_<timestamp>.json`.
+1. **Datei pruefen** — `<world>/schedulemc/schedulemc_producer_levels.json` auf gueltiges JSON pruefen.
+2. **Backup wiederherstellen** — Aus the backup next to the data file in `<world>/schedulemc/`.
 3. **Schreibrechte** — Server braucht Schreibzugriff auf das `config/`-Verzeichnis.
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

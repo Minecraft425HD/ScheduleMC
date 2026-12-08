@@ -28,7 +28,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
 
     private CreditLoanManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_credit_loans.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_credit_loans.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -130,6 +130,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                 // Prüfe ob abbezahlt
                 if (loan.isRepaid()) {
                     toRemove.add(playerUUID);
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
                     // Kredit erfolgreich abgeschlossen
                     scoreManager.recordLoanCompleted(playerUUID,
@@ -151,8 +152,8 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable(
                         "message.credit.payment_failed",
-                        String.format("%.2f", payment),
-                        String.format("%.2f", EconomyManager.getBalance(playerUUID))
+                        de.rolandsw.schedulemc.util.MoneyText.number(payment, 2),
+                        de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(playerUUID), 2)
                     ));
                 }
             }
@@ -181,6 +182,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                 "Kredit-Vollauszahlung: " + loan.getType().getDisplayName().getString())) {
             loan.payOff();
             activeLoans.remove(playerUUID);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);
 
             // Kredit erfolgreich abgeschlossen - verbessert Score
             CreditScoreManager scoreManager = CreditScoreManager.getInstance(server);
@@ -287,5 +289,10 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
     @Override
     protected void onCriticalLoadFailure() {
         activeLoans.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

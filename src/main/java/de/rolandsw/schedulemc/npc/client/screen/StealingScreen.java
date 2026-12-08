@@ -86,14 +86,14 @@ public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
             updateButtons();
         }).bounds(centerX + 5, topY, buttonWidth, buttonHeight).build();
 
-        keyButton = Button.builder(Component.literal("\u00A76Schluessel"), button -> {
+        keyButton = Button.builder(de.rolandsw.schedulemc.util.Tx.c("§6Key"), button -> {
             stealType = 2;
             choosingMode = false;
             startGame();
             updateButtons();
         }).bounds(centerX - buttonWidth - 5, topY + buttonHeight + 4, buttonWidth, buttonHeight).build();
 
-        codeButton = Button.builder(Component.literal("\u00A7dCode"), button -> {
+        codeButton = Button.builder(de.rolandsw.schedulemc.util.Tx.c("§dCode"), button -> {
             stealType = 3;
             choosingMode = false;
             startGame();

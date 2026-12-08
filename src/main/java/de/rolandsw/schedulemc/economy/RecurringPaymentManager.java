@@ -30,7 +30,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
 
     private RecurringPaymentManager(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_recurring.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_recurring.json"),
             new GsonBuilder().setPrettyPrinting().create()
         );
         this.server = server;
@@ -82,12 +82,8 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
         ServerPlayer player = server.getPlayerList().getPlayer(fromPlayer);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.recurring.created",
-                toPlayer.toString(),
-                String.format("%.2f€", amount),
-                String.valueOf(intervalDays),
-                description,
-                payment.getPaymentId().substring(0, 8)
-            ));
+                de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
+                toPlayer.toString()));
         }
 
         save();
@@ -113,9 +109,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.recurring.deleted",
-                payment.getToPlayer().toString(),
-                String.format("%.2f€", payment.getAmount())
-            ));
+                payment.getToPlayer().toString()));
         }
 
         save();
@@ -193,18 +187,14 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
 
                     if (player != null) {
                         player.sendSystemMessage(Component.translatable("manager.recurring.executed",
-                            payment.getToPlayer().toString(),
-                            String.format("%.2f€", payment.getAmount()),
-                            payment.getDescription()
-                        ));
+                            de.rolandsw.schedulemc.util.MoneyText.of(payment.getAmount(), 2),
+                            payment.getToPlayer().toString()));
                     }
 
                     if (recipient != null) {
                         recipient.sendSystemMessage(Component.translatable("manager.recurring.received",
-                            playerUUID.toString(),
-                            String.format("%.2f€", payment.getAmount()),
-                            payment.getDescription()
-                        ));
+                            de.rolandsw.schedulemc.util.MoneyText.of(payment.getAmount(), 2),
+                            playerUUID.toString()));
                     }
 
                     LOGGER.info("Recurring payment executed: {} -> {} ({}€)",
@@ -216,9 +206,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
                         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                         if (player != null) {
                             player.sendSystemMessage(Component.translatable("manager.recurring.deactivated",
-                                payment.getToPlayer().toString(),
-                                String.format("%.2f€", payment.getAmount())
-                            ));
+                                payment.getToPlayer().toString()));
                         }
 
                         LOGGER.warn("Recurring payment deactivated after 3 failures: {} -> {}",
@@ -360,5 +348,10 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
     @Override
     protected void onCriticalLoadFailure() {
         payments.clear();
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

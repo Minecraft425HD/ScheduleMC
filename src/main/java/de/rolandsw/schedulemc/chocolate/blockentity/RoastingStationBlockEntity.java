@@ -112,7 +112,8 @@ public class RoastingStationBlockEntity extends AbstractItemHandlerBlockEntity i
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -121,6 +122,7 @@ public class RoastingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             roastingProgress = Math.min(roastingProgress + (int) ticksPassed, PROCESSING_TIME);
 
             if (roastingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Roasting complete: Cocoa Beans → Roasted Cocoa Beans
                 ItemStack roastedBeans = new ItemStack(ChocolateItems.ROASTED_COCOA_BEANS.get(), inputStack.getCount());
 

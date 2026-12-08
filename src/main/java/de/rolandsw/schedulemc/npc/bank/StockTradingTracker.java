@@ -27,7 +27,7 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
 
     private StockTradingTracker(MinecraftServer server) {
         super(
-            server.getServerDirectory().toPath().resolve("config").resolve("plotmod_stock_trading.json").toFile(),
+            de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_stock_trading.json"),
             GsonHelper.get()
         );
         this.server = server;
@@ -185,9 +185,8 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
             // Erfolgsrate Achievements
             if (data.totalTrades >= 10) {
                 double successRate = (double) data.profitableTrades / data.totalTrades * 100.0;
-                if (successRate >= 80.0) {
-                    achievementManager.addProgress(playerUUID, "TRADING_GENIUS", 1.0);
-                }
+                // Progress = success rate in percent; the required rate is configurable (achievements.trading_genius)
+                achievementManager.setProgress(playerUUID, "TRADING_GENIUS", successRate);
             }
         }
 
@@ -474,5 +473,10 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
             this.pricePerUnit = pricePerUnit;
             this.timestamp = timestamp;
         }
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

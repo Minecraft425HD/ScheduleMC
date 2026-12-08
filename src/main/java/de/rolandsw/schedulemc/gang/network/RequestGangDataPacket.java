@@ -93,7 +93,7 @@ public class RequestGangDataPacket {
                     missionInfos.add(new SyncGangDataPacket.MissionInfo(
                             m.getMissionId(),
                             m.getType().ordinal(),
-                            m.getDescription(),
+                            m.getLocalizedDescription(player.getUUID()),
                             m.getCurrentProgress(),
                             m.getTargetAmount(),
                             m.getXpReward(),

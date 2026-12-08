@@ -168,7 +168,7 @@ public class PoliceWarningSystem {
 
             player.sendSystemMessage(Component.translatable("event.police.warning_complied"));
             player.sendSystemMessage(Component.translatable("event.police.warning_fine_only",
-                String.format("%.2f", fine)));
+                de.rolandsw.schedulemc.util.MoneyText.number(fine, 2)));
 
             // Wanted-Level reduzieren (nicht komplett loeschen)
             CrimeManager.setWantedLevel(playerUUID, Math.max(0, wantedLevel - 1));

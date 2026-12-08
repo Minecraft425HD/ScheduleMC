@@ -143,7 +143,7 @@ public class WineBottleItem extends Item {
         tooltip.add(Component.translatable("tooltip.wine.style", method.getDisplayName()));
 
         double price = calculatePrice(stack);
-        tooltip.add(Component.translatable("tooltip.wine.value", price));
+        tooltip.add(Component.translatable("tooltip.wine.value", de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
     }
 
     @Override

@@ -34,7 +34,9 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
     private static volatile EconomyCycle instance;
 
     // Persistenz
-    private static volatile File file = new File("config/schedulemc_economy_cycle.json");
+    private static File file() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_economy_cycle.json");
+    }
     private static final Gson gson = GsonHelper.get();
     private static volatile boolean needsSave = false;
 
@@ -276,7 +278,7 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
 
     public void loadData() {
         PersistenceHelper.LoadResult<CycleData> result =
-                PersistenceHelper.load(file, gson, CYCLE_DATA_TYPE, "EconomyCycle");
+                PersistenceHelper.load(file(), gson, CYCLE_DATA_TYPE, "EconomyCycle");
 
         if (result.isSuccess() && result.hasData()) {
             CycleData data = result.getData();
@@ -307,7 +309,7 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
         data.previousMultiplier = previousMultiplier;
         data.currentPhaseTotalDays = currentPhaseTotalDays;
 
-        PersistenceHelper.SaveResult saveResult = PersistenceHelper.save(file, gson, data, "EconomyCycle");
+        PersistenceHelper.SaveResult saveResult = PersistenceHelper.save(file(), gson, data, "EconomyCycle");
         if (saveResult.isSuccess()) {
             needsSave = false;
         }
@@ -345,5 +347,10 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
     @Override
     public int getPriority() {
         return 3;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

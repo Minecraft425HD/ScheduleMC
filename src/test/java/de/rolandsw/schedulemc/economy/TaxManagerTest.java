@@ -35,7 +35,7 @@ class TaxManagerTest {
 
         // Mock MinecraftServer - only getServerDirectory() is needed for construction
         MinecraftServer mockServer = Mockito.mock(MinecraftServer.class);
-        Mockito.when(mockServer.getServerDirectory()).thenReturn(tempDir.toFile());
+        de.rolandsw.schedulemc.util.WorldPaths.initForRoot(tempDir);
 
         taxManager = TaxManager.getInstance(mockServer);
     }

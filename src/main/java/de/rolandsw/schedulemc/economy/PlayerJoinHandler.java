@@ -58,6 +58,12 @@ public class PlayerJoinHandler {
             // ✅ MEMORY LEAK PREVENTION: Entferne Offline-Markierung bei Reconnect
             MemoryCleanupManager.markPlayerOnline(uuid);
 
+            // Tutorial: greet new players with their progress
+            de.rolandsw.schedulemc.managers.TutorialManager tutorial = de.rolandsw.schedulemc.managers.TutorialManager.getInstance();
+            if (tutorial != null) {
+                tutorial.onPlayerJoin(player);
+            }
+
             // Konto erstellen falls noch nicht vorhanden
             // createAccount setzt bereits das Startguthaben - kein zusätzlicher deposit nötig!
             boolean hadAccount = EconomyManager.hasAccount(uuid);

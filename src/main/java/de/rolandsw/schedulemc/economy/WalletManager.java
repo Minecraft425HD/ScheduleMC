@@ -23,7 +23,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WalletManager {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File WALLET_FILE = new File("config/plotmod_wallets.json");
 
     // SICHERHEIT: ConcurrentHashMap statt HashMap für Thread-Sicherheit
     // UUID -> Geldbörsen-Guthaben
@@ -31,7 +30,7 @@ public class WalletManager {
 
     // Persistence-Manager (eliminiert ~150 Zeilen Duplikation)
     private static final WalletPersistenceManager persistence =
-        new WalletPersistenceManager(WALLET_FILE, GSON);
+        new WalletPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_wallets.json"), GSON);
 
     /**
      * Lädt Geldbörsen vom Disk
@@ -135,7 +134,7 @@ public class WalletManager {
      */
     private static class WalletPersistenceManager extends AbstractPersistenceManager<Map<String, Double>> {
 
-        public WalletPersistenceManager(File dataFile, Gson gson) {
+        public WalletPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
         }
 
@@ -235,5 +234,11 @@ public class WalletManager {
         protected void onCriticalLoadFailure() {
             wallets.clear();
         }
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        wallets.clear();
+        persistence.resetPersistenceState();
     }
 }

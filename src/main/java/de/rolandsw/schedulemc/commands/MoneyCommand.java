@@ -117,12 +117,12 @@ public class MoneyCommand {
 
                 CommandExecutor.sendSuccess(source,
                     Component.translatable("command.money.set.success",
-                        target.getName().getString(), String.format("%.2f", amount)
+                        target.getName().getString(), de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                     ).getString()
                 );
 
                 target.sendSystemMessage(Component.translatable("command.money.set.notification",
-                    String.format("%.2f", amount)
+                    de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                 ));
             });
     }
@@ -151,13 +151,13 @@ public class MoneyCommand {
 
                 CommandExecutor.sendSuccess(source,
                     Component.translatable("command.money.give.success",
-                        target.getName().getString(), String.format("%.2f", amount),
-                        String.format("%.2f", EconomyManager.getBalance(target.getUUID()))
+                        target.getName().getString(), de.rolandsw.schedulemc.util.MoneyText.number(amount, 2),
+                        de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(target.getUUID()), 2)
                     ).getString()
                 );
 
                 target.sendSystemMessage(Component.translatable("command.money.give.notification",
-                    String.format("%.2f", amount)
+                    de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                 ));
             });
     }
@@ -187,13 +187,13 @@ public class MoneyCommand {
                 if (success) {
                     CommandExecutor.sendSuccess(source,
                         Component.translatable("command.money.take.success",
-                            target.getName().getString(), String.format("%.2f", amount),
-                            String.format("%.2f", EconomyManager.getBalance(target.getUUID()))
+                            target.getName().getString(), de.rolandsw.schedulemc.util.MoneyText.number(amount, 2),
+                            de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(target.getUUID()), 2)
                         ).getString()
                     );
 
                     target.sendSystemMessage(Component.translatable("command.money.take.notification",
-                        String.format("%.2f", amount)
+                        de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                     ));
                 } else {
                     CommandExecutor.sendFailure(source, Component.translatable("command.money.take.insufficient").getString());
@@ -223,7 +223,7 @@ public class MoneyCommand {
         ctx.getSource().sendSuccess(() -> Component.literal(""), false);
 
         for (Transaction transaction : transactions) {
-            ctx.getSource().sendSuccess(() -> Component.literal(transaction.getFormattedDescription()), false);
+            ctx.getSource().sendSuccess(() -> transaction.getFormattedComponent(), false);
             ctx.getSource().sendSuccess(() -> Component.literal(""), false);
         }
 
@@ -233,8 +233,8 @@ public class MoneyCommand {
         int totalCount = history.getTransactionCount(target.getUUID());
 
         ctx.getSource().sendSuccess(() -> Component.translatable("command.money.stats_header"), false);
-        ctx.getSource().sendSuccess(() -> Component.translatable("command.money.stats_income", String.format("%.2f", totalIncome)), false);
-        ctx.getSource().sendSuccess(() -> Component.translatable("command.money.stats_expenses", String.format("%.2f", totalExpenses)), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.money.stats_income", de.rolandsw.schedulemc.util.MoneyText.number(totalIncome, 2)), false);
+        ctx.getSource().sendSuccess(() -> Component.translatable("command.money.stats_expenses", de.rolandsw.schedulemc.util.MoneyText.number(totalExpenses, 2)), false);
         ctx.getSource().sendSuccess(() -> Component.translatable("command.money.stats_count", totalCount), false);
     }
 }

@@ -109,7 +109,8 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -118,6 +119,7 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
             coolingProgress = (int) Math.min((long) coolingProgress + ticksPassed, PROCESSING_TIME);
 
             if (coolingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Cooling complete: Add "Cooled" tag
                 ItemStack cooledItem = inputStack.copy();
 

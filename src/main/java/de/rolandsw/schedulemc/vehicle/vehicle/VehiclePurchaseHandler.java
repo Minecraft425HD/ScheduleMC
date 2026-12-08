@@ -70,9 +70,9 @@ public class VehiclePurchaseHandler {
             LOGGER.warn("Fahrzeugkauf fehlgeschlagen: Nicht genug Geld. Balance={}, Preis={}", playerBalance, price);
             player.sendSystemMessage(Component.translatable("message.common.not_enough_money").withStyle(ChatFormatting.RED));
             player.sendSystemMessage(Component.translatable("message.common.price_label").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(price + "€").withStyle(ChatFormatting.GOLD))
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(price, 0).withStyle(ChatFormatting.GOLD))
                 .append(Component.translatable("vehicle.purchase.your_balance").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal(String.format("%.2f€", playerBalance)).withStyle(ChatFormatting.YELLOW)));
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(playerBalance, 2).withStyle(ChatFormatting.YELLOW)));
             return false;
         }
 
@@ -135,13 +135,13 @@ public class VehiclePurchaseHandler {
         player.sendSystemMessage(Component.translatable("vehicle.purchase.model_label").withStyle(ChatFormatting.GRAY)
             .append(Component.literal(getVehicleName(vehicleItem)).withStyle(ChatFormatting.AQUA)));
         player.sendSystemMessage(Component.translatable("message.common.price_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(price + "€").withStyle(ChatFormatting.GOLD)));
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(price, 0).withStyle(ChatFormatting.GOLD)));
         player.sendSystemMessage(Component.translatable("vehicle.purchase.parking_label").withStyle(ChatFormatting.GRAY)
             .append(Component.literal(spawnPoint.getPosition().toShortString()).withStyle(ChatFormatting.AQUA)));
         player.sendSystemMessage(Component.translatable("message.vehicle.id_label").withStyle(ChatFormatting.GRAY)
             .append(Component.literal(vehicleUUID.toString().substring(0, 8) + "...").withStyle(ChatFormatting.DARK_GRAY)));
         player.sendSystemMessage(Component.translatable("message.bank.remaining_credit_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(String.format("%.2f€", EconomyManager.getBalance(player.getUUID()))).withStyle(ChatFormatting.YELLOW)));
+            .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
 
         return true;

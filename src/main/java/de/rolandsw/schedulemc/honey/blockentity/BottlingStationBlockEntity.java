@@ -183,9 +183,10 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
         boolean changed = false;
 
         if (!honeyInput.isEmpty() && !jarInput.isEmpty() && !lidInput.isEmpty() && outputStack.isEmpty()) {
-            processingProgress = Math.min(processingProgress + 1, PROCESSING_TIME);
+            processingProgress = Math.min(processingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (processingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 ItemStack honeyJar = new ItemStack(HoneyItems.HONEY_JAR.get(), 1);
 
                 // Assemble final NBT data

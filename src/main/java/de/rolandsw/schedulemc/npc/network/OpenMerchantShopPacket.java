@@ -51,6 +51,7 @@ public class OpenMerchantShopPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TALK_TO_NPC);
             Entity entity = player.level().getEntity(merchantEntityId);
             if (entity instanceof CustomNPCEntity npc) {
                 // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
@@ -213,7 +214,7 @@ public class OpenMerchantShopPacket {
                 tag.putDouble("TotalCost", totalCost);
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(Component.literal("⛽ Tankrechnung - " + stationName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Fuel invoice - %s", stationName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry (Preis ist die Rechnungssumme)
@@ -281,7 +282,7 @@ public class OpenMerchantShopPacket {
                 }
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(Component.literal("🚗 Towing invoice - " + yardName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("🚗 Towing invoice - %s", yardName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry

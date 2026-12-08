@@ -114,9 +114,10 @@ public class WinnowingMachineBlockEntity extends AbstractItemHandlerBlockEntity 
         boolean changed = false;
 
         if (!inputStack.isEmpty() && outputStack.isEmpty() && byproductStack.isEmpty()) {
-            winnowingProgress = Math.min(winnowingProgress + 1, PROCESSING_TIME);
+            winnowingProgress = Math.min(winnowingProgress + de.rolandsw.schedulemc.gang.GangEffects.scaleStep(worldPosition), PROCESSING_TIME);
 
             if (winnowingProgress >= PROCESSING_TIME) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Winnowing complete: Roasted Beans → Cocoa Nibs + Shells
                 ItemStack nibs = new ItemStack(ChocolateItems.COCOA_NIBS.get(), inputStack.getCount());
 

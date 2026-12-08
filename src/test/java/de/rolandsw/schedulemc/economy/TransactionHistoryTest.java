@@ -26,7 +26,7 @@ public class TransactionHistoryTest {
     public void setUp() {
         // Mock MinecraftServer mit temporärem Server-Verzeichnis
         mockServer = Mockito.mock(MinecraftServer.class);
-        Mockito.when(mockServer.getServerDirectory()).thenReturn(tempDir);
+        de.rolandsw.schedulemc.util.WorldPaths.initForRoot(tempDir.toPath());
 
         player1 = UUID.randomUUID();
         player2 = UUID.randomUUID();

@@ -263,7 +263,7 @@ public class BankAppScreen extends Screen {
         for (int i = 0; i < txSize; i++) {
             Transaction tx = recentTransactions.get(i);
             String amountColor = tx.getAmount() > 0 ? "§a" : "§c";
-            cachedTxAmountStrings[i] = String.format("%s%.2f€", amountColor, Math.abs(tx.getAmount()));
+            cachedTxAmountStrings[i] = amountColor + de.rolandsw.schedulemc.util.MoneyFormat.format(Math.abs(tx.getAmount()));
             String desc = tx.getDescription();
             if (desc != null && !desc.isEmpty() && desc.length() > 20) {
                 desc = desc.substring(0, 17) + "...";
@@ -272,12 +272,12 @@ public class BankAppScreen extends Screen {
         }
 
         // PERFORMANCE: Formatierte Strings einmal berechnen statt pro Frame
-        cachedBalanceStr = String.format("\u00a76\u00a7l%.2f\u20ac", balance);
-        cachedIncomeStr = String.format("\u00a7f+%.2f\u20ac", totalIncome);
-        cachedExpenseStr = String.format("\u00a7f-%.2f\u20ac", totalExpenses);
+        cachedBalanceStr = "\u00a76\u00a7l" + de.rolandsw.schedulemc.util.MoneyFormat.format(balance);
+        cachedIncomeStr = "\u00a7f+" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalIncome);
+        cachedExpenseStr = "\u00a7f-" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalExpenses);
         double bilanz = totalIncome - totalExpenses;
         cachedBilanzColor = bilanz >= 0 ? "\u00a7a" : "\u00a7c";
-        cachedBilanzStr = cachedBilanzColor + String.format("%.2f\u20ac", bilanz);
+        cachedBilanzStr = cachedBilanzColor + de.rolandsw.schedulemc.util.MoneyFormat.format(bilanz);
         cachedBalanceStatusStr = balance >= 0
             ? ("\u00a7a" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_positive").getString() : ""))
             : ("\u00a7c" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_overdraft").getString() : ""));
@@ -332,7 +332,7 @@ public class BankAppScreen extends Screen {
         NPCNetworkHandler.sendToServer(new BankTransferPacket(recipient, amount));
 
         // Lokale Bestätigung (Server sendet detaillierte Nachricht)
-        transferMessage = Component.translatable("message.bank.transfer_processing", recipient, amount).getString();
+        transferMessage = Component.translatable("message.bank.transfer_processing", recipient, de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)).getString();
         transferMessageColor = 0x55FF55;
 
         // Felder leeren
@@ -699,11 +699,11 @@ public class BankAppScreen extends Screen {
                         guiGraphics.drawString(this.font, "§f" + activeLoan.getType().getDisplayName().getString(), leftPos + 80, y + 3, 0xFFFFFF);
 
                         // Tägliche Rate
-                        String dailyStr = String.format("§e%.2f€", activeLoan.getDailyPayment());
+                        String dailyStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.getDailyPayment());
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_daily").getString() + dailyStr, leftPos + 15, y + 15, 0xFFFFFF);
 
                         // Restbetrag und Fortschritt
-                        String remainingStr = String.format("§c%.2f€", activeLoan.getRemaining());
+                        String remainingStr = "§c" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.getRemaining());
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_remaining").getString() + remainingStr, leftPos + 15, y + 27, 0xFFFFFF);
 
                         // Fortschrittsbalken
@@ -731,7 +731,7 @@ public class BankAppScreen extends Screen {
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_to").getString() + recipientStr, leftPos + 15, y + 3, 0xFFFFFF);
 
                         // Betrag
-                        String amountStr = String.format("§6%.2f€", payment.getAmount());
+                        String amountStr = "§6" + de.rolandsw.schedulemc.util.MoneyFormat.format(payment.getAmount());
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_amount").getString() + amountStr, leftPos + 15, y + 15, 0xFFFFFF);
 
                         // Intervall

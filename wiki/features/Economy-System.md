@@ -39,7 +39,7 @@ Thread-safe transaction processing with 16 manager classes and automatic backup
 
 ## Overview
 
-The Economy System is the financial backbone of ScheduleMC, providing a complete banking infrastructure with loans, savings, taxes, credit scoring, investments, and automated payment processing. It is built with 11 dedicated manager classes coordinating through thread-safe operations.
+The Economy System is the financial backbone of ScheduleMC, providing a complete banking infrastructure with loans, savings, taxes, credit scoring, investments, and automated payment processing. It is built from a set of dedicated manager classes (see *Architecture*) coordinating through thread-safe operations.
 
 ### Key Features
 
@@ -51,9 +51,9 @@ The Economy System is the financial backbone of ScheduleMC, providing a complete
 - **Tax System** -- Progressive income tax, property tax, sales tax
 - **Daily Rewards** -- Up to 340 EUR/day with streak bonuses (max 30 days)
 - **Recurring Payments** -- Up to 10 automated standing orders per player
-- **Shop Investments** -- 1,000 EUR/share in NPC shops
+- **Shop Investments** -- planned, not implemented (see *Shop Investments*)
 - **State Treasury** -- Centralized government fund with income tracking
-- **Overdraft Protection** -- Up to -5,000 EUR credit line at 25% weekly interest
+- **Overdraft (Dispo)** -- Negative balance allowed; 25% weekly interest, auto-repay from wallet/savings after 7 days, prison after 28 days
 - **Anti-Exploit** -- Rate limiting, mass-sell detection, daily volume caps
 - **Transaction History** -- Full audit trail (1,000 transactions per player)
 
@@ -61,7 +61,7 @@ The Economy System is the financial backbone of ScheduleMC, providing a complete
 
 ## Architecture
 
-The Economy System is composed of 16 manager classes, each responsible for a distinct financial subsystem.
+The Economy System is composed of several manager classes, each responsible for a distinct financial subsystem (the table lists the main ones).
 
 ### Manager Classes
 
@@ -75,7 +75,7 @@ The Economy System is composed of 16 manager classes, each responsible for a dis
 | 6 | **CreditScoreManager** | Player credit ratings and eligibility |
 | 7 | **TaxManager** | Income, property, and sales tax processing |
 | 8 | **SavingsAccountManager** | Savings accounts with compound interest |
-| 9 | **OverdraftManager** | Negative balance limits, seizure (Pfandung) |
+| 9 | **OverdraftManager** | Negative balance handling, auto-repay, prison for debt |
 | 10 | **RecurringPaymentManager** | Automated standing orders (autopay) |
 | 11 | **ShopAccountManager** | NPC shop financial accounts and profit tracking |
 
@@ -91,7 +91,7 @@ EconomyManager (Singleton)
 |-- SavingsAccountManager (5% weekly interest)
 |-- RecurringPaymentManager (Autopay system, max 10)
 |-- TaxManager (Income + Property + Sales)
-|-- OverdraftManager (Up to -5,000 EUR)
+|-- OverdraftManager (debt timeline, auto-repay, prison)
 |-- ShopAccountManager (NPC shop accounts)
 |-- StateAccount (Government treasury)
 |-- AntiExploitManager (Rate limiting + mass-sell detection)
@@ -122,17 +122,19 @@ EconomyManager (Singleton)
 ### Persistence Files
 
 ```
-config/plotmod_economy.json       -- Player balances
-config/plotmod_transactions.json  -- Transaction history
-config/plotmod_loans.json         -- Active loans
-config/plotmod_savings.json       -- Savings accounts
-config/plotmod_taxes.json         -- Tax records and debts
-config/state_account.json         -- Government treasury
+<world>/schedulemc/schedulemc_economy.json       -- Player balances
+<world>/schedulemc/schedulemc_transactions.json  -- Transaction history
+<world>/schedulemc/schedulemc_loans.json         -- Active loans
+<world>/schedulemc/schedulemc_savings.json       -- Savings accounts
+<world>/schedulemc/schedulemc_taxes.json         -- Tax records and debts
+<world>/schedulemc/schedulemc_state_account.json         -- Government treasury
 ```
 
 ---
 
 ## Money Management
+
+> **Note:** Only `/money set|give|take|history` (admin) and `/state ...` (admin) exist as chat commands (see *Commands Reference*). The player-facing examples below that use `/money`, `/pay`, `/loan`, `/savings`, `/daily` and `/autopay` illustrate the **Smartphone Bank App / NPC banker** operations; they are not chat commands.
 
 ### Checking Your Balance
 
@@ -156,7 +158,9 @@ Balance: 12,450 EUR
 /pay Alex 1000
 ```
 
-**Fee Structure:**
+> **Transfer fee:** Transfers made in the Smartphone Bank app (`BankTransferPacket`) cost a fee of `bank.transfer_fee_percent` (default 1%, minimum `bank.transfer_fee_min` = 10 EUR) on top of the amount; the sender pays it and it goes to the State Treasury. Standing orders (autopay) and batch transfers via the API are **not** charged. Setting the percentage to 0 disables the fee.
+
+**Fee Structure (`FeeManager`):**
 - Transfer Fee: 1% of amount (minimum 10 EUR)
 - Recipient receives full amount
 - Sender pays amount + fee
@@ -244,10 +248,10 @@ ScheduleMC uses two types of currency storage that work together.
 | Property | Value |
 |----------|-------|
 | Manager | EconomyManager |
-| Storage | `config/plotmod_economy.json` |
+| Storage | `<world>/schedulemc/schedulemc_economy.json` |
 | Starting Balance | 1,000 EUR |
 | Used For | Smartphone Bank App, NPC transactions, admin commands |
-| Can Go Negative | Yes (overdraft up to -5,000 EUR) |
+| Can Go Negative | Yes (see Overdraft System) |
 | Thread Safety | ConcurrentHashMap |
 
 #### 2. Wallet / Cash (Physical)
@@ -255,11 +259,11 @@ ScheduleMC uses two types of currency storage that work together.
 | Property | Value |
 |----------|-------|
 | Manager | WalletManager |
-| Storage | Player inventory (physical items) |
+| Storage | Per-player wallet balance in `<world>/schedulemc/schedulemc_wallets.json`, shown by the Cash item (hotbar slot 9, cannot be removed or dropped) |
 | Starting Balance | 0 EUR |
 | Used For | NPC/shop purchases, face-to-face trading |
 | Can Go Negative | No |
-| Dropped on Death | Configurable |
+| Dropped on Death | No (the Cash item cannot be dropped; the balance is stored on the server) |
 
 Players convert between the two systems using ATM blocks.
 
@@ -333,7 +337,7 @@ LARGE: 100,000 x 1.20  = 120,000 EUR --> 120,000 / 56 = 2,142.86 EUR/day
 **Requirements:**
 - Minimum Balance: 1,000 EUR
 - No Active Loan: Cannot have an existing loan
-- Credit score may affect eligibility (see Credit Score section)
+- No credit-score check for these basic loans (rating-gated credit loans are listed under Credit Score System)
 
 **Example:**
 ```
@@ -404,30 +408,46 @@ Displays active loan details or available loan tiers if no loan is active.
 
 ## Credit Score System
 
-The CreditScoreManager tracks player financial behavior and assigns a credit rating that can influence loan eligibility.
+The `CreditScoreManager` tracks player financial behaviour and assigns a score from 0 to 1000 (`CreditScore.calculateScore`).
 
-### How Credit Score Works
+### How the Score is Calculated
 
-| Factor | Effect |
-|--------|--------|
-| On-time loan payments | Increases score |
-| Missed loan payments | Decreases score |
-| Account age | Gradual increase over time |
-| Transaction volume | Positive indicator |
-| Overdraft usage | Negative indicator |
-| Tax debt | Negative indicator |
+| Component | Points |
+|-----------|--------|
+| Playtime (1 point per day since first login) | max. 200 |
+| Average account balance (1 point per 500 EUR) | max. 200 |
+| Completed loans (50 points each) | max. 300 |
+| Payment punctuality (share of on-time payments x 200; 100 if no history) | max. 200 |
+| Defaulted loans | -100 each (max. -1000) |
+| Missed payments | -10 each (max. -1000) |
 
-### Score Ranges
+The result is clamped to 0-1000. The interest-rate modifier is `1.5 - score/1000` (score 1000 = 0.5x interest, 500 = 1.0x, 0 = 1.5x).
 
-| Range | Rating | Loan Impact |
-|-------|--------|-------------|
-| 800-1000 | Excellent | All tiers available |
-| 600-799 | Good | All tiers available |
-| 400-599 | Fair | SMALL and MEDIUM only |
-| 200-399 | Poor | SMALL only |
-| 0-199 | Very Poor | No loans available |
+### Ratings and Maximum Loan Amount
 
-Players build credit through responsible financial behavior -- paying loans on time, avoiding overdrafts, and maintaining a positive balance.
+| Score | Rating | Stars | Max. loan amount |
+|-------|--------|-------|------------------|
+| 900+ | AAA | 5 | 500,000 EUR |
+| 800-899 | AA | 5 | 250,000 EUR |
+| 700-799 | A | 4 | 150,000 EUR |
+| 600-699 | BBB | 4 | 100,000 EUR |
+| 500-599 | BB | 3 | 75,000 EUR |
+| 400-499 | B | 3 | 50,000 EUR |
+| 300-399 | CCC | 2 | 25,000 EUR |
+| 200-299 | CC | 2 | 10,000 EUR |
+| 100-199 | C | 1 | 5,000 EUR |
+| 0-99 | D | 1 | none (no credit possible) |
+
+### Credit Loans (rating-gated)
+
+Besides the three basic loan tiers above (which only require a balance of at least 1,000 EUR and no active loan), the `CreditLoanManager` offers four rating-gated loan types:
+
+| Type | Amount | Interest | Duration | Minimum rating |
+|------|--------|----------|----------|----------------|
+| **STARTER** | 5,000 EUR | 8% | 14 days | C |
+| **STANDARD** | 25,000 EUR | 12% | 28 days | BB |
+| **PREMIUM** | 100,000 EUR | 15% | 56 days | BBB |
+| **VIP** | 500,000 EUR | 10% | 90 days | A |
 
 ---
 
@@ -628,19 +648,12 @@ Displays current streak, longest streak, total claims, and time until next claim
 | Parameter | Value |
 |-----------|-------|
 | Max per Player | 10 recurring payments |
-| Min Interval | 1 day |
+| Intervals | DAILY (1 day), WEEKLY (7 days), MONTHLY (30 days) |
 | Auto-disable | After 3 failed payments |
 
 ### Creating Autopay
 
-```
-/autopay add <player> <amount> <intervalDays> <description>
-```
-
-**Example:**
-```
-/autopay add Alex 500 7 "Weekly rent"
-```
+Standing orders are created in the Smartphone Bank app (there is no `/autopay` chat command). Choose recipient, amount, interval (daily/weekly/monthly) and description.
 
 **Use Cases:**
 - Rent payments to landlords
@@ -723,14 +736,13 @@ Total Income Tax:                  7,750 EUR
 
 | Parameter | Value |
 |-----------|-------|
-| Rate | Configurable per chunk (default: 100 EUR/chunk/period) |
-| Calculation | Plot area / 256 blocks (16x16 chunk), rounded up |
-| Period | Every 7 MC days |
+| Rate | Flat amount **per owned plot** (config `tax.property_per_chunk`, default 100 EUR) |
+| Calculation | number of owned plots x rate (no area/chunk calculation) |
+| Period | Every 7 MC days, charged together with income tax |
 
 **Example:**
 ```
-Plot size: 48 x 32 blocks = 1,536 block area
-Chunks: ceil(1,536 / 256) = 6 chunks
+Owned plots: 6
 Tax: 6 x 100 EUR = 600 EUR per period
 ```
 
@@ -738,28 +750,23 @@ Tax: 6 x 100 EUR = 600 EUR per period
 
 | Parameter | Value |
 |-----------|-------|
-| Rate | 19% |
-| Applied To | NPC shop purchases |
+| Rate | 19% (config `tax.sales_rate`) |
+| Applied To | Shop revenue (`ShopAccount.addRevenue`) and fuel station sales |
 | Recipient | State Treasury |
 
-**Example:**
+The tax is deducted from the shop's revenue, it is **not** added on top of the customer's price:
+
 ```
-Item price: 100 EUR
-Sales tax:   19 EUR
-Player pays: 119 EUR
-Shop gets:   100 EUR
-State gets:   19 EUR
+Shop revenue:   100 EUR
+Sales tax:       19 EUR -> State Treasury
+Shop receives:   81 EUR
 ```
 
 ### Tax Debt
 
 If a player cannot afford their taxes, debt accumulates.
 
-```
-/money taxdebt     -- View outstanding tax debt
-```
-
-Tax debt must be paid before certain financial operations (e.g., taking new loans).
+Outstanding tax debt is stored per player (`TaxManager.getTaxDebt` / `payTaxDebt`). There is no `/money taxdebt` command, and the debt does not currently block loans.
 
 ---
 
@@ -832,19 +839,19 @@ The State Account is the centralized government fund that collects fees, taxes, 
 |-----------|-------|
 | Starting Balance | 100,000 EUR |
 | Manager | StateAccount (singleton) |
-| Storage | `config/state_account.json` |
+| Storage | `<world>/schedulemc/schedulemc_state_account.json` |
 
 ### Income Sources
 
 | Source | Amount | Frequency |
 |--------|--------|-----------|
 | ATM Fees | 5 EUR | Per transaction |
-| Transfer Fees | 1% (min 10 EUR) | Per transfer |
+| Transfer Fees | 1% (min 10 EUR), configurable | Per Bank-app transfer |
 | Sales Tax (MwSt) | 19% | Per shop sale |
 | Income Tax | Progressive (0-20%) | Every 7 MC days |
-| Property Tax | Per chunk | Every 7 MC days |
+| Property Tax | Per owned plot | Every 7 MC days |
 | Savings Penalties | 10% | Early withdrawals |
-| Overdraft Interest | 25% weekly | Per overdraft account |
+| Overdraft Interest | 25% weekly (config) | Per overdrawn account |
 | Admin Deposits | Variable | Manual |
 
 **Example Daily Income (Active Server):**
@@ -878,33 +885,20 @@ Total Daily Income:                               ~ 22,500 EUR
 
 ## Overdraft System (Dispo)
 
-### Configuration
+A player's balance may go negative. There is no fixed credit limit; instead the `OverdraftManager` runs a debt timeline (checked once per Minecraft day):
 
-| Parameter | Value |
-|-----------|-------|
-| Max Limit | -5,000 EUR |
-| Warning Threshold | -2,500 EUR |
-| Interest Rate | 25% per week on negative balance |
-| Seizure | Triggered at limit |
+| Day of debt | What happens |
+|-------------|--------------|
+| 1 | Debt timer starts, initial warning |
+| every 7 days | Overdraft interest: `|negative balance| x rate` (config `overdraft.interest_rate`, default 25% per week) is added to the debt |
+| 7-27 | Auto-repay is attempted daily (wallet cash first, then savings accounts, largest first; locked savings are withdrawn without penalty check), plus a daily countdown warning |
+| 28 | If the balance is still negative: the player is **imprisoned** for `ceil(debt / 1000)` minutes (1,000 EUR = 1 minute; only possible while online). The debt is then cleared (balance set to 0, `PRISON_DEBT_CLEARED`) |
 
-### Overdraft Mechanics
-
-```
-Current Balance:  500 EUR
-Purchase:       3,000 EUR
-New Balance:   -2,500 EUR   (Allowed, within -5,000 EUR limit)
-
-Current Balance: -4,000 EUR
-Purchase:        2,000 EUR
-New Balance:    -6,000 EUR   (DECLINED, exceeds -5,000 EUR limit)
-```
+If the balance becomes non-negative at any time, the debt timer is reset.
 
 ### Weekly Interest on Negative Balance
 
 ```
-Formula: |Negative Balance| x 0.25
-
-Example:
 Current Balance:  -3,000 EUR
 Weekly Interest:   3,000 x 0.25 = 750 EUR
 New Balance:      -3,750 EUR
@@ -913,28 +907,6 @@ Next Week:
 Interest:          3,750 x 0.25 = 937.50 EUR
 New Balance:      -4,687.50 EUR
 ```
-
-### Warning System
-
-**At -2,500 EUR (threshold):**
-```
-OVERDRAFT WARNING
-
-Your account is at -2,500 EUR
-Interest Rate: 25% per week
-Max Limit: -5,000 EUR
-
-Please deposit funds to avoid penalties!
-```
-
-### Seizure (Pfandung)
-
-**Triggered at -5,000 EUR:**
-
-1. All physical cash removed from wallet
-2. Account balance remains at -5,000 EUR
-3. Confiscated cash sent to State Treasury
-4. Critical warning notification sent to player
 
 ---
 
@@ -968,7 +940,7 @@ All financial activity is categorized and tracked.
 |-----------|-------|
 | Max per Player | 1,000 transactions |
 | Auto-pruning | Oldest deleted when limit reached |
-| Persistence | `config/plotmod_transactions.json` |
+| Persistence | `<world>/schedulemc/schedulemc_transactions.json` |
 | Thread Safety | ConcurrentHashMap |
 
 **Transaction Data Structure:**
@@ -1011,17 +983,17 @@ The `AntiExploitManager` class detects and penalizes suspicious selling behavior
 | Mechanism | Description |
 |-----------|-------------|
 | **Daily Sell Volume** | Tracks total EUR sold per player per day |
-| **Daily Limit** | Configurable maximum daily sell volume |
-| **Mass-Sell Detection** | Detects rapid bulk selling within cooldown window |
-| **Progressive Penalties** | Price multiplier decreases the more a player exceeds limits |
-| **Warning Levels** | 0-3 levels; at level 3, a 50% penalty applies on top |
+| **Daily Limit** | `anti_exploit.daily_sell_limit` (default 5,000 EUR, 0 = unlimited) |
+| **Mass-Sell Detection** | A sale of at least `mass_sell_threshold` items (default 64) within `mass_sell_cooldown_seconds` (default 30 s) of the previous one |
+| **Progressive Penalties** | Over the daily limit the price multiplier is `max(0.3, 1 - overPercent x 0.5)`; mass-sell multiplies by `mass_sell_penalty` (default 0.8) |
+| **Warning Levels** | Each mass-sell violation raises the level (max 10); from level 3 an extra 0.5x multiplier applies |
 
 **How Penalties Work:**
 ```
 Normal sale:          1.0x price (full value)
-Approaching limit:    0.7x - 1.0x price (progressive reduction)
-Mass-sell detected:   Additional penalty multiplier applied
-Warning level 3+:    Additional 0.5x multiplier (stacks)
+Over daily limit:     0.3x - 1.0x price (progressive reduction)
+Mass-sell detected:   x0.8 (default)
+Warning level 3+:     additional x0.5 (stacks)
 ```
 
 Daily counters reset at the start of each new in-game day. Warning levels persist and can only be reset by admins.
@@ -1036,7 +1008,7 @@ External mods can access the economy system through `IEconomyAPI`. All methods a
 
 **Obtaining the API:**
 ```java
-IEconomyAPI economy = ScheduleMCAPI.getEconomyAPI();
+IEconomyAPI economy = ScheduleMCAPI.getInstance().getEconomyAPI();
 ```
 
 ### Core Methods (v3.0.0+)
@@ -1071,7 +1043,7 @@ IEconomyAPI economy = ScheduleMCAPI.getEconomyAPI();
 ### Usage Example
 
 ```java
-IEconomyAPI economy = ScheduleMCAPI.getEconomyAPI();
+IEconomyAPI economy = ScheduleMCAPI.getInstance().getEconomyAPI();
 
 // Check balance
 double balance = economy.getBalance(playerUUID);
@@ -1107,10 +1079,10 @@ economy.batchTransfer(bossUUID, recipients, "Weekly salaries");
 | `/money set <player> <amount>` | Set player balance | Admin |
 | `/money give <player> <amount>` | Add money to player | Admin |
 | `/money take <player> <amount>` | Remove money from player | Admin |
-| `/money history <player>` | View transaction history | Admin |
-| `/state balance` | View State Treasury balance | Default |
-| `/state deposit <amount>` | Deposit into State Treasury | Default |
-| `/state withdraw <amount>` | Withdraw from State Treasury | Default |
+| `/money history <player> [limit]` | View transaction history | Admin |
+| `/state balance` | View State Treasury balance | Admin (OP 2) |
+| `/state deposit <amount>` | Deposit into State Treasury | Admin (OP 2) |
+| `/state withdraw <amount>` | Withdraw from State Treasury | Admin (OP 2) |
 
 ### UI-Based Features (via Smartphone Bank App)
 
@@ -1174,7 +1146,7 @@ Income Strategy Example:
 ```
 Stay below 10,000 EUR balance on tax day for 0% income tax.
 Use savings accounts to shelter funds (not counted as balance).
-Own only plots you actively use to minimize property tax.
+Own only plots you actively use to minimize property tax (flat amount per plot).
 ```
 
 ### For Admins
@@ -1188,12 +1160,12 @@ Own only plots you actively use to minimize property tax.
 #### 2. Backup Economy Data
 ```
 Files to Backup:
-- config/plotmod_economy.json
-- config/plotmod_transactions.json
-- config/plotmod_loans.json
-- config/plotmod_savings.json
-- config/plotmod_taxes.json
-- config/state_account.json
+- <world>/schedulemc/schedulemc_economy.json
+- <world>/schedulemc/schedulemc_transactions.json
+- <world>/schedulemc/schedulemc_loans.json
+- <world>/schedulemc/schedulemc_savings.json
+- <world>/schedulemc/schedulemc_taxes.json
+- <world>/schedulemc/schedulemc_state_account.json
 
 Frequency: Daily
 Retention: 7 days minimum
@@ -1253,7 +1225,7 @@ If prices are rising across all NPC shops, consider:
 1. Early Repayment: `/loan repay` to pay remaining balance
 2. Increase income: sell products, claim daily, work for players
 3. Emergency: force-withdraw savings (10% penalty)
-4. Last resort: abandon unused plots (50% refund)
+4. Last resort: abandon unused plots (50/50 split with the state, see Plot System)
 
 ### Savings Account Locked
 
@@ -1266,7 +1238,7 @@ If prices are rising across all NPC shops, consider:
 
 ### Overdraft Warnings
 
-**Problem:** Account approaching -5,000 EUR limit.
+**Problem:** Account is overdrawn (auto-repay after 7 days of debt, prison after 28).
 
 **Priority Actions:**
 ```
@@ -1299,7 +1271,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

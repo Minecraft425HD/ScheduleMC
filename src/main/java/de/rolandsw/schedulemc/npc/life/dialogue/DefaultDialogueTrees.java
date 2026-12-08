@@ -31,22 +31,22 @@ public class DefaultDialogueTrees {
     // ═══════════════════════════════════════════════════════════
 
     private static DialogueTree buildCitizenTree() {
-        return new DialogueTree("citizen_global", "Bewohner Standard-Dialog")
+        return new DialogueTree("citizen_global", "Resident default dialog")
             .addTag("global")
             .startCondition(npcTypeIs(NPCType.CITIZEN))
             .priority(5)
             .addNodes(
                 DialogueNode.simple("start",
                     "Hello, {player_name}! Good to see you.",
-                    new DialogueOption("ask_wellbeing", "Wie geht es dir?")
+                    new DialogueOption("ask_wellbeing", "How are you?")
                         .targetNode("wellbeing")
                         .addAction(DialogueAction.modifyNPCFactionReputation(2)),
                     DialogueOption.exit("Have a nice day!")
                         .addAction(DialogueAction.modifyNPCFactionReputation(1))
                 ),
                 DialogueNode.simple("wellbeing",
-                    "Danke, mir geht es gut! Das Wetter ist herrlich heute.",
-                    new DialogueOption("nice", "Das freut mich!")
+                    "Thanks, I am fine! The weather is lovely today.",
+                    new DialogueOption("nice", "I am glad to hear that!")
                         .targetNode(null)
                         .addAction(DialogueAction.endDialogue())
                         .addAction(DialogueAction.modifyNPCFactionReputation(3)),
@@ -60,7 +60,7 @@ public class DefaultDialogueTrees {
      */
     private static DialogueTree buildCitizenMissionTree() {
         String missionId = "neben_handel_01";
-        return new DialogueTree("citizen_mission_global", "Bewohner Mission-Dialog")
+        return new DialogueTree("citizen_mission_global", "Resident mission dialog")
             .addTag("global")
             .startCondition(DialogueCondition.and(
                 npcTypeIs(NPCType.CITIZEN),
@@ -78,20 +78,20 @@ public class DefaultDialogueTrees {
             .addNodes(
                 // Default start: Mission noch nicht angenommen
                 DialogueNode.simple("start",
-                    "Hallo, {player_name}! Ich brauche dringend deine Hilfe.",
-                    new DialogueOption("ask_mission", "Was ist das Problem?")
+                    "Hello, {player_name}! I urgently need your help.",
+                    new DialogueOption("ask_mission", "What is the problem?")
                         .targetNode("offer_mission"),
                     DialogueOption.exit("Have a nice day.")
                 ),
                 // Mission läuft noch
                 DialogueNode.simple("start_active",
-                    "Bist du schon fertig? Ich warte auf dich!",
-                    DialogueOption.exit("Ich bin noch dabei.")
+                    "Are you done yet? I am waiting for you!",
+                    DialogueOption.exit("I am still working on it.")
                 ),
                 // Mission abgeschlossen → Belohnung abholen
                 DialogueNode.simple("start_claim",
                     "Oh, you're back! Did you get everything done?",
-                    new DialogueOption("claim", "Ja, ich habe alles erledigt!")
+                    new DialogueOption("claim", "Yes, I got everything done!")
                         .targetNode("reward")
                         .addAction(DialogueAction.claimMissionReward(missionId))
                         .addAction(DialogueAction.modifyNPCFactionReputation(20)),
@@ -100,7 +100,7 @@ public class DefaultDialogueTrees {
                 // Mission anbieten
                 DialogueNode.simple("offer_mission",
                     "I need help with a job. Can you take care of it for me?",
-                    new DialogueOption("accept", "Klar, ich mache das!")
+                    new DialogueOption("accept", "Sure, I will do it!")
                         .targetNode("accepted")
                         .addAction(DialogueAction.giveMission(missionId))
                         .addAction(DialogueAction.modifyNPCFactionReputation(5)),
@@ -126,20 +126,20 @@ public class DefaultDialogueTrees {
             .priority(5)
             .addNodes(
                 DialogueNode.simple("start",
-                    "Willkommen! Was darf es sein?",
+                    "Welcome! What will it be?",
                     new DialogueOption("buy", "I want to buy something.")
                         .targetNode(null)
                         .addAction(DialogueAction.openTradeMenu()),
                     new DialogueOption("sell", "I want to sell.")
                         .targetNode("sell_node"),
-                    DialogueOption.exit("Nur schauen, danke.")
+                    DialogueOption.exit("Just looking, thanks.")
                 ),
                 DialogueNode.simple("sell_node",
-                    "Was haben Sie anzubieten?",
-                    new DialogueOption("open_sell", "Hier bitte.")
+                    "What do you have to offer?",
+                    new DialogueOption("open_sell", "Here you go.")
                         .targetNode(null)
                         .addAction(DialogueAction.startNegotiation()),
-                    DialogueOption.exit("Doch nichts, danke.")
+                    DialogueOption.exit("Actually nothing, thanks.")
                 )
             );
     }
@@ -149,14 +149,14 @@ public class DefaultDialogueTrees {
     // ═══════════════════════════════════════════════════════════
 
     private static DialogueTree buildPoliceTree() {
-        return new DialogueTree("police_global", "Polizei Standard-Dialog")
+        return new DialogueTree("police_global", "Police default dialog")
             .addTag("global")
             .startCondition(npcTypeIs(NPCType.POLICE))
             .priority(5)
             .addNodes(
                 DialogueNode.simple("start",
                     "Good day, citizen. Is there a problem?",
-                    new DialogueOption("no_problem", "Alles gut, danke.")
+                    new DialogueOption("no_problem", "All good, thanks.")
                         .targetNode(null)
                         .addAction(DialogueAction.endDialogue()),
                     new DialogueOption("report", "I want to report something.")
@@ -168,8 +168,8 @@ public class DefaultDialogueTrees {
                         .targetNode("noted")
                         .addAction(DialogueAction.addMemory(
                             de.rolandsw.schedulemc.npc.life.core.MemoryType.CRIME_WITNESSED,
-                            "Spieler hat Verbrechen gemeldet", 3)),
-                    DialogueOption.exit("Vergessen Sie es.")
+                            "Player reported a crime", 3)),
+                    DialogueOption.exit("Forget it.")
                 ),
                 DialogueNode.end("noted",
                     "Thank you for the report. We will look into it."
@@ -182,7 +182,7 @@ public class DefaultDialogueTrees {
     // ═══════════════════════════════════════════════════════════
 
     private static DialogueTree buildBankTree() {
-        return new DialogueTree("bank_global", "Banker Standard-Dialog")
+        return new DialogueTree("bank_global", "Banker default dialog")
             .addTag("global")
             .startCondition(npcTypeIs(NPCType.BANK))
             .priority(5)
@@ -195,7 +195,7 @@ public class DefaultDialogueTrees {
                     new DialogueOption("withdraw", "I want to withdraw.")
                         .targetNode(null)
                         .addAction(DialogueAction.endDialogue()),
-                    DialogueOption.exit("Auf Wiedersehen.")
+                    DialogueOption.exit("Goodbye.")
                 )
             );
     }
@@ -212,10 +212,10 @@ public class DefaultDialogueTrees {
             .addNodes(
                 DialogueNode.simple("start",
                     "What can I do for you?",
-                    new DialogueOption("vehicle", "Ich brauche Hilfe mit einem Fahrzeug.")
+                    new DialogueOption("vehicle", "I need help with a vehicle.")
                         .targetNode(null)
                         .addAction(DialogueAction.openTradeMenu()),
-                    DialogueOption.exit("Nichts, danke.")
+                    DialogueOption.exit("Nothing, thanks.")
                 )
             );
     }
@@ -227,7 +227,7 @@ public class DefaultDialogueTrees {
     private static DialogueCondition npcTypeIs(NPCType type) {
         return new DialogueCondition(
             "npc_type_" + type.name().toLowerCase(),
-            "NPC-Typ ist " + type.name(),
+            "NPC type is " + type.name(),
             (ctx, npc) -> npc.getNpcType() == type
         );
     }

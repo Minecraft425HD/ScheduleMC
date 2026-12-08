@@ -2,30 +2,32 @@
 
 **Total Registered Items:** 353 `ITEMS.register("id")` entries across 29 Java files
 
+In addition, block items registered through the `registerBlockWithItem(...)` helpers and the vehicle `ITEM_REGISTER` (19 items) exist; counting every distinct item ID (including block items) gives **422 item IDs**. The weapon items are listed only in the generated registry section at the end of this page (Weapon System: see [Weapon-System](features/Weapon-System.md)).
+
 This page documents every item registered in the ScheduleMC mod, organized by module. Each item listing includes its registry name, a description of its purpose, and how players or admins can obtain it.
 
 ---
 
 ## Table of Contents
 
-- [Economy Items](#economy-items-4)
-- [NPC Tools](#npc-tools-5)
-- [Lock Items](#lock-items-13)
-- [Tobacco Items](#tobacco-items-26)
-- [Cannabis Items](#cannabis-items-10)
-- [Coca Items](#coca-items-10)
-- [Poppy Items](#poppy-items-8)
-- [Meth Items](#meth-items-8)
-- [LSD Items](#lsd-items-6)
-- [MDMA Items](#mdma-items-6)
-- [Mushroom Items](#mushroom-items-12)
-- [Beer Items](#beer-items-30)
-- [Wine Items](#wine-items-22)
-- [Coffee Items](#coffee-items-26)
-- [Cheese Items](#cheese-items-19)
-- [Chocolate Items](#chocolate-items-33)
-- [Honey Items](#honey-items-27)
-- [Vehicle Items](#vehicle-items-36)
+- [Economy Items](#economy-items-3-in-moditemsjava)
+- [NPC Tools](#npc-tools-5-in-npcitemsjava)
+- [Lock Items](#lock-items-13-in-lockitemsjava)
+- [Tobacco Items](#tobacco-items-26-in-tobaccoitemsjava)
+- [Cannabis Items](#cannabis-items-9-in-cannabisitemsjava)
+- [Coca Items](#coca-items-12-in-cocaitemsjava)
+- [Poppy Items](#poppy-items-10-in-poppyitemsjava)
+- [Meth Items](#meth-items-8-in-methitemsjava)
+- [LSD Items](#lsd-items-6-in-lsditemsjava)
+- [MDMA Items](#mdma-items-6-in-mdmaitemsjava)
+- [Mushroom Items](#mushroom-items-12-in-mushroomitemsjava)
+- [Beer Items](#beer-items-30-in-beeritemsjava)
+- [Wine Items](#wine-items-21-in-wineitemsjava)
+- [Coffee Items](#coffee-items-21-in-coffeeitemsjava)
+- [Cheese Items](#cheese-items-7-in-cheeseitemsjava)
+- [Chocolate Items](#chocolate-items-35-in-chocolateitemsjava)
+- [Honey Items](#honey-items-22-in-honeyitemsjava)
+- [Vehicle Items](#vehicle-items-19-in-vehicleitemsmoditemsjava)
 
 ---
 
@@ -35,9 +37,9 @@ Items related to the server economy, plot management, and universal packaging.
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Cash | `cash` | Physical money item with variable value stored in NBT. Can be dropped, traded, and stolen. Deposit at ATM blocks. | `/money withdraw <amount>` at an ATM block |
-| Cash Block (Item) | `cash_block` | Block item form of the Cash Block. Decorative money storage that displays as a stack of bills. | Crafting or admin command |
-| Plot Wand | `plot_selection_tool` | Plot selection tool similar to WorldEdit's wand. Left-click sets position 1, right-click sets position 2 to define a rectangular region. | `/plot wand` |
+| Wallet (Cash) | `cash` | Wallet item holding the player's cash balance in NBT (unlimited storage). It lives permanently in hotbar slot 9, cannot be removed or dropped and survives death. Right-click a block to place bundles of cash (100 per click, max 1,000 per Cash Block). | Created automatically on first join |
+| Cash Block (Item) | `cash_block` | Block item form of the Cash Block. Decorative money storage that displays as a stack of bills (max 1,000 per block). | Placed with the wallet item |
+| Plot Wand | `plot_selection_tool` | Plot selection tool similar to WorldEdit's wand. Left-click sets position 1, right-click sets position 2 to define a rectangular region. | Creative tab "ScheduleMC" or `/plot apartment wand` |
 | Packaged Drug | `packaged_drug` | Universal packaging item for all processed substances. Stores drug type, quality, weight (1g-100g), variant, and package date in NBT data. Price is calculated dynamically. | Produced at Packaging Tables |
 
 ---
@@ -48,10 +50,10 @@ Admin-only tools (OP Level 2) for spawning and configuring NPCs.
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| NPC Spawner Tool | `npc_spawner_tool` | Right-click to open the NPC spawn GUI. Configure NPC type (Resident, Merchant, Police), name, and skin before spawning. | `/npc give spawner` or admin command |
-| NPC Location Tool | `npc_location_tool` | Sets home and work locations for NPCs. Right-click an NPC to select it, then right-click a block to assign home or work positions for their daily schedule. | `/npc give location` or admin command |
-| NPC Leisure Tool | `npc_leisure_tool` | Adds leisure locations for NPCs (maximum 10 per NPC). Right-click an NPC to select, then right-click blocks to mark leisure spots that the NPC will visit randomly during free time. | `/npc give leisure` or admin command |
-| NPC Patrol Tool | `npc_patrol_tool` | Sets patrol routes for Police-type NPCs. Right-click to add sequential waypoints that the NPC will walk between during patrol duty. | `/npc give patrol` or admin command |
+| NPC Spawner Tool | `npc_spawner_tool` | Right-click to open the NPC spawn GUI. Configure NPC type (Resident, Merchant, Police), name, and skin before spawning. | Creative tab "ScheduleMC" |
+| NPC Location Tool | `npc_location_tool` | Sets home and work locations for NPCs. Right-click an NPC to select it, then right-click a block to assign home or work positions for their daily schedule. | Creative tab "ScheduleMC" |
+| NPC Leisure Tool | `npc_leisure_tool` | Adds leisure locations for NPCs (maximum 10 per NPC). Right-click an NPC to select, then right-click blocks to mark leisure spots that the NPC will visit randomly during free time. | Creative tab "ScheduleMC" |
+| NPC Patrol Tool | `npc_patrol_tool` | Sets patrol routes for Police-type NPCs. Right-click to add sequential waypoints that the NPC will walk between during patrol duty. | Creative tab "ScheduleMC" |
 | Entity Remover | `entity_remover` | Removes any custom ScheduleMC entity (NPCs, vehicles, etc.) by right-clicking on it. Admin cleanup tool. | Admin command |
 
 ---
@@ -167,23 +169,22 @@ Cannabis cultivation and processing items covering seeds, four processing stages
 |------|-------------|-------------|---------------|
 | Cannabis Seed | `cannabis_seed` | Plantable seed for cannabis (4 strains: Indica, Sativa, Hybrid, Autoflower). Stacks to 64. 12-20 min growth. | Admin command or NPC trading |
 | Fresh Cannabis Bud | `fresh_cannabis_bud` | Freshly harvested bud, requires drying. Stacks to 16. | Harvest mature cannabis plant |
-| Dried Cannabis Bud | `dried_cannabis_bud` | Dried bud ready for trimming. Stacks to 16. | Trocknungsnetz (Drying Net) |
-| Trimmed Cannabis Bud | `trimmed_cannabis_bud` | Trimmed bud ready for curing. Stacks to 16. Packageable. | Trimm Station |
-| Cured Cannabis Bud | `cured_cannabis_bud` | Fully cured bud, the primary final product. Stacks to 16. Can be used for hash or oil production. Packageable. | Curing Glas |
+| Dried Cannabis Bud | `dried_cannabis_bud` | Dried bud ready for trimming. Stacks to 16. | Drying Rack (small/medium/big) |
+| Trimmed Cannabis Bud | `trimmed_cannabis_bud` | Trimmed bud ready for curing. Stacks to 16. Packageable. | Trimming Station |
+| Cured Cannabis Bud | `cured_cannabis_bud` | Fully cured bud, the primary final product. Stacks to 16. Can be used for hash or oil production. Packageable. | Curing Jar |
 
 ### By-Products & Concentrates
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Cannabis Trim | `cannabis_trim` | Leaf trimmings from the trimming process. Stacks to 64. Used for hash production (4 trim = 1 hash). | By-product of Trimm Station |
-| Cannabis Hash | `cannabis_hash` | Pressed concentrate from trim or buds. Stacks to 16. Quality inherited from source material. | Hash Presse (4 trim or 2 cured buds) |
-| Cannabis Oil | `cannabis_oil` | Extracted oil concentrate, 3x potency of buds. Stacks to 16. | Oel Extraktor (3 cured buds + solvent) |
+| Cannabis Trim | `cannabis_trim` | Leaf trimmings from the trimming process. Stacks to 64. Used for hash production (4 trim = 1 hash). | By-product of Trimming Station |
+| Cannabis Hash | `cannabis_hash` | Pressed concentrate from trim or buds. Stacks to 16. Quality inherited from source material. | Hash Press (4 trim or 2 cured buds) |
+| Cannabis Oil | `cannabis_oil` | Extracted oil concentrate, 3x potency of buds. Stacks to 16. | Oil Extractor (3 cured buds + solvent) |
 
 ### Processing Tools
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Pollen Press Mold | `pollen_press_mold` | Required tool for the Hash Presse block. 100 uses before breaking. Does not stack. | Crafting |
 | Extraction Solvent | `extraction_solvent` | Chemical solvent consumed during oil extraction. Stacks to 16. 1 consumed per extraction cycle. | Crafting or NPC trading |
 
 ---
@@ -196,26 +197,28 @@ Three coca strains, fresh leaves, and the cocaine/crack processing chain along w
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Bolivianisch Coca Seeds | `bolivian_coca_seeds` | Seeds for Bolivianisch coca (CocaType.BOLIVIANISCH). Higher quantity yield. ~15 min growth. | Admin command or NPC trading |
-| Kolumbianisch Coca Seeds | `colombian_coca_seeds` | Seeds for Kolumbianisch coca (CocaType.KOLUMBIANISCH). Higher purity output. ~18 min growth. | Admin command or NPC trading |
-| Peruanisch Coca Seeds | `peruvian_coca_seeds` | Seeds for Peruanisch coca (CocaType.PERUANISCH). Balanced yield and quality. Uses Bolivianisch plant block internally. | Admin command or NPC trading |
+| Bolivian Coca Seeds | `bolivian_coca_seeds` | Seeds for Bolivian coca (CocaType.BOLIVIAN). Cheapest seed (20), 100 base growth ticks, water use 0.8x. | Admin command or NPC trading |
+| Colombian Coca Seeds | `colombian_coca_seeds` | Seeds for Colombian coca (CocaType.COLOMBIAN). Seed price 35, 140 base growth ticks, water use 1.0x. | Admin command or NPC trading |
+| Peruvian Coca Seeds | `peruvian_coca_seeds` | Seeds for Peruvian coca (CocaType.PERUVIAN). Seed price 27.5, 120 base growth ticks, water use 0.9x. Uses Bolivian plant block internally. | Admin command or NPC trading |
 
 ### Fresh Leaves (3 Types)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Fresh Bolivianisch Coca Leaf | `fresh_bolivian_coca_leaf` | Freshly harvested Bolivianisch coca leaf. Stacks to 16. Input for extraction. | Harvest mature Bolivianisch coca plant |
-| Fresh Kolumbianisch Coca Leaf | `fresh_colombian_coca_leaf` | Freshly harvested Kolumbianisch coca leaf. Stacks to 16. Input for extraction. | Harvest mature Kolumbianisch coca plant |
-| Fresh Peruanisch Coca Leaf | `fresh_peruvian_coca_leaf` | Freshly harvested Peruanisch coca leaf. Stacks to 16. Input for extraction. | Harvest mature Peruanisch coca plant |
+| Fresh Bolivian Coca Leaf | `fresh_bolivian_coca_leaf` | Freshly harvested Bolivian coca leaf. Stacks to 16. Input for extraction. | Harvest mature Bolivian coca plant |
+| Fresh Colombian Coca Leaf | `fresh_colombian_coca_leaf` | Freshly harvested Colombian coca leaf. Stacks to 16. Input for extraction. | Harvest mature Colombian coca plant |
+| Fresh Peruvian Coca Leaf | `fresh_peruvian_coca_leaf` | Freshly harvested Peruvian coca leaf. Stacks to 16. Input for extraction. | Harvest mature Peruvian coca plant |
 
 ### Processing Chain & Chemicals
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Coca Paste | `coca_paste` | Brown intermediate paste from leaf extraction. Stacks to 16. Requires diesel and leaves. | Extraction Vat (leaves + diesel canister) |
+| Bolivian Coca Paste | `coca_paste_bolivian` | Brown intermediate paste from Bolivian leaf extraction. Requires diesel and leaves. | Extraction Vat (leaves + diesel canister) |
+| Colombian Coca Paste | `coca_paste_colombian` | Brown intermediate paste from Colombian leaf extraction. | Extraction Vat (leaves + diesel canister) |
+| Peruvian Coca Paste | `coca_paste_peruvian` | Brown intermediate paste from Peruvian leaf extraction. | Extraction Vat (leaves + diesel canister) |
 | Cocaine | `cocaine` | White powder refined from coca paste. Stacks to 16. Purity 70-95%. Packageable. | Refinery (from coca paste) |
-| Crack Rock | `crack_rock` | Crystallized form of cocaine cooked with baking soda. Stacks to 16. Packageable. | Crack Kocher (cocaine + baking_powder) |
-| Backpulver | `baking_powder` | Baking soda, a required reagent for crack production. Stacks to 64. Ratio 1:1 with cocaine. | Crafting or NPC trading |
+| Crack Rock | `crack_rock` | Crystallized form of cocaine cooked with baking soda. Stacks to 16. Packageable. | Crack Cooker (cocaine + baking_powder) |
+| Baking Powder | `baking_powder` | Baking soda, a required reagent for crack production. Stacks to 64. Ratio 1:1 with cocaine. | Crafting or NPC trading |
 
 ---
 
@@ -227,24 +230,26 @@ Three poppy strains and the full opium-to-heroin refinement chain.
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Afghanisch Poppy Seeds | `afghan_poppy_seeds` | Seeds for Afghanisch poppy (PoppyType.AFGHANISCH). High opium yield. ~12 min growth. | Admin command or NPC trading |
-| Tuerkisch Poppy Seeds | `turkish_poppy_seeds` | Seeds for Tuerkisch poppy (PoppyType.TUERKISCH). Medium opium yield. ~15 min growth. | Admin command or NPC trading |
-| Indisch Poppy Seeds | `indian_poppy_seeds` | Seeds for Indisch poppy (PoppyType.INDISCH). Premium quality opium. ~18 min growth. | Admin command or NPC trading |
+| Afghan Poppy Seeds | `afghan_poppy_seeds` | Seeds for Afghan poppy (PoppyType.AFGHAN). Highest potency (1.5x), 160 base growth ticks, seed price 50. | Admin command or NPC trading |
+| Turkish Poppy Seeds | `turkish_poppy_seeds` | Seeds for Turkish poppy (PoppyType.TURKISH). Potency 1.0x, 120 base growth ticks, seed price 35. | Admin command or NPC trading |
+| Indian Poppy Seeds | `indian_poppy_seeds` | Seeds for Indian poppy (PoppyType.INDIAN). Fastest and cheapest (80 base growth ticks, seed price 20), lowest potency 0.8x. | Admin command or NPC trading |
 
 ### Processing Chain
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Poppy Pod | `poppy_pod` | Harvested seed pod from mature poppy plant. Stacks to 16. Must be scored to extract opium. | Harvest mature poppy plant |
-| Raw Opium | `raw_opium` | Dark brown raw opium extracted from scored pods. Stacks to 16. Intermediate product. | Ritzmaschine or Scoring Knife |
-| Morphine | `morphine` | Morphine base refined from pressed opium. Stacks to 16. Purity 60-85%. | Kochstation (cooking station) |
-| Heroin | `heroin` | White powder refined from morphine. Stacks to 16. Purity 80-99%. Packageable. | Heroin Raffinerie |
+| Afghan Poppy Pod | `afghan_poppy_pod` | Harvested seed pod from a mature Afghan poppy plant. Must be scored to extract opium. | Harvest mature Afghan poppy plant |
+| Turkish Poppy Pod | `turkish_poppy_pod` | Harvested seed pod from a mature Turkish poppy plant. | Harvest mature Turkish poppy plant |
+| Indian Poppy Pod | `indian_poppy_pod` | Harvested seed pod from a mature Indian poppy plant. | Harvest mature Indian poppy plant |
+| Raw Opium | `raw_opium` | Dark brown raw opium extracted from scored pods. Stacks to 16. Intermediate product. | Scoring Machine or Scoring Knife |
+| Morphine | `morphine` | Morphine base refined from pressed opium. Stacks to 16. Purity 60-85%. | Cooking Station (cooking station) |
+| Heroin | `heroin` | White powder refined from morphine. Stacks to 16. Purity 80-99%. Packageable. | Heroin Refinery |
 
 ### Tool
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Scoring Knife | `scoring_knife` | Hand tool for manually scoring poppy pods to extract opium. Alternative to the Ritzmaschine block. Stacks to 1 with durability. | Crafting |
+| Scoring Knife | `scoring_knife` | Hand tool for manually scoring poppy pods to extract opium. Alternative to the Scoring Machine block. Stacks to 1 with durability. | Crafting |
 
 ---
 
@@ -265,10 +270,10 @@ Chemical synthesis items for the four-step methamphetamine production process.
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Meth Paste | `meth_paste` | Wet intermediate paste from mixing base chemicals. Stacks to 16. | Chemie Mixer (step 1) |
-| Roh Meth | `raw_meth` | Raw methamphetamine from the dangerous reduction step. Stacks to 16. Explosion risk during production. | Reduktionskessel (step 2) |
-| Kristall Meth | `crystal_meth` | Crystallized methamphetamine with visible crystal structure. Stacks to 16. | Kristallisator (step 3) |
-| Meth | `meth` | Final dried methamphetamine product, 95-99% purity. Stacks to 16. Packageable. | Vakuum Trockner (step 4) |
+| Meth Paste | `meth_paste` | Wet intermediate paste from mixing base chemicals. Stacks to 16. | Chemical Mixer (step 1) |
+| Roh Meth | `raw_meth` | Raw methamphetamine from the dangerous reduction step. Stacks to 16. Explosion risk during production. | Reduction Kettle (step 2) |
+| Kristall Meth | `crystal_meth` | Crystallized methamphetamine with visible crystal structure. Stacks to 16. | Crystallizer (step 3) |
+| Meth | `meth` | Final dried methamphetamine product, 95-99% purity. Stacks to 16. Packageable. | Vacuum Dryer (step 4) |
 
 ---
 
@@ -281,9 +286,9 @@ Laboratory synthesis items for the precision LSD production process.
 | Mutterkorn | `ergot` | Ergot fungus, the raw starting material. Toxic if consumed raw. Stacks to 16. | Specialized farming or NPC trading |
 | Blotter Papier | `blotter_paper` | Absorbent blotter paper sheet (10x10 grid). Used in the final dosing step. Stacks to 64. | Crafting |
 | Ergot Kultur | `ergot_culture` | Fermented ergot culture, intermediate product from ergot fermentation. Stacks to 16. | Fermentations Tank (step 1) |
-| Lysergsaeure | `lysergic_acid` | Lysergic acid distilled from ergot culture. High-precision intermediate. Stacks to 16. | Destillations Apparat (step 2) |
+| Lysergsaeure | `lysergic_acid` | Lysergic acid distilled from ergot culture. High-precision intermediate. Stacks to 16. | Distillation Apparatus (step 2) |
 | LSD Loesung | `lsd_solution` | LSD solution at 100ug/ml concentration. Ready for blotter application. Stacks to 16. | Chemical synthesis from lysergic acid |
-| LSD Blotter | `lsd_blotter` | Finished LSD blotter tabs (100 per sheet). Final product. Stacks to 16. | Mikro Dosierer + Perforations Presse (steps 3-4) |
+| LSD Blotter | `lsd_blotter` | Finished LSD blotter tabs (100 per sheet). Final product. Stacks to 16. | Micro Doser + Perforation Press (steps 3-4) |
 
 ---
 
@@ -303,9 +308,9 @@ Chemical synthesis and pill-pressing items for ecstasy production.
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| MDMA Base | `mdma_base` | Liquid MDMA base synthesized from safrole. Stacks to 16. | Reaktions Kessel (step 1) |
-| MDMA Kristall | `mdma_crystal` | Dried MDMA crystals. Purity 80-95%. Stacks to 16. | Trocknungs Ofen (step 2) |
-| Ecstasy Pill | `ecstasy_pill` | Finished pressed ecstasy pill with custom shape and color. Stacks to 64. Produced via timing minigame. | Pillen Presse (step 3, minigame) |
+| MDMA Base | `mdma_base` | Liquid MDMA base synthesized from safrole. Stacks to 16. | Reaction Kettle (step 1) |
+| MDMA Kristall | `mdma_crystal` | Dried MDMA crystals. Purity 80-95%. Stacks to 16. | Drying Oven (step 2) |
+| Ecstasy Pill | `ecstasy_pill` | Finished pressed ecstasy pill with custom shape and color. Stacks to 64. Produced via timing minigame. | Pill Press (step 3, minigame) |
 
 ---
 
@@ -356,7 +361,6 @@ Complete brewing chain from grain to bottle, including 3 grains, malts, hops, ye
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Barley | `barley` | Raw barley grain. Edible (1 nutrition). Base grain for most beers. | Farming or NPC trading |
-| Wheat Grain | `wheat_grain` | Raw wheat grain. Edible (1 nutrition). Used for wheat beers. | Farming or NPC trading |
 | Rye | `rye` | Raw rye grain. Edible (1 nutrition). Used for rye beers and dark ales. | Farming or NPC trading |
 
 ### Malted Grains (3)
@@ -421,14 +425,14 @@ Complete brewing chain from grain to bottle, including 3 grains, malts, hops, ye
 
 ## Wine Items (21 in `WineItems.java`)
 
-Winemaking chain from grape seedling to bottled wine, covering 4 grape varieties (Riesling, Spaetburgunder, Chardonnay, Merlot).
+Winemaking chain from grape seedling to bottled wine, covering 4 grape varieties (Riesling, Pinot Noir, Chardonnay, Merlot).
 
 ### Seedlings (4)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Riesling Grape Seedling | `riesling_grape_seedling` | Seedling for Riesling white wine grapes (WineType.RIESLING). | NPC trading or admin command |
-| Spaetburgunder Grape Seedling | `spaetburgunder_grape_seedling` | Seedling for Spaetburgunder (Pinot Noir) red wine grapes (WineType.SPAETBURGUNDER). | NPC trading or admin command |
+| Pinot Noir Grape Seedling | `pinot_noir_grape_seedling` | Seedling for Pinot Noir red wine grapes (WineType.PINOT_NOIR). | NPC trading or admin command |
 | Chardonnay Grape Seedling | `chardonnay_grape_seedling` | Seedling for Chardonnay white wine grapes (WineType.CHARDONNAY). | NPC trading or admin command |
 | Merlot Grape Seedling | `merlot_grape_seedling` | Seedling for Merlot red wine grapes (WineType.MERLOT). | NPC trading or admin command |
 
@@ -437,7 +441,7 @@ Winemaking chain from grape seedling to bottled wine, covering 4 grape varieties
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Riesling Grapes | `riesling_grapes` | Harvested Riesling grapes. Edible (2 nutrition). | Harvest grapevine |
-| Spaetburgunder Grapes | `spaetburgunder_grapes` | Harvested Spaetburgunder grapes. Edible (2 nutrition). | Harvest grapevine |
+| Pinot Noir Grapes | `pinot_noir_grapes` | Harvested Pinot Noir grapes. Edible (2 nutrition). | Harvest grapevine |
 | Chardonnay Grapes | `chardonnay_grapes` | Harvested Chardonnay grapes. Edible (2 nutrition). | Harvest grapevine |
 | Merlot Grapes | `merlot_grapes` | Harvested Merlot grapes. Edible (2 nutrition). | Harvest grapevine |
 
@@ -446,32 +450,28 @@ Winemaking chain from grape seedling to bottled wine, covering 4 grape varieties
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Riesling Mash | `riesling_mash` | Crushed Riesling grape mash. | Crushing Station |
-| Spaetburgunder Mash | `spaetburgunder_mash` | Crushed Spaetburgunder grape mash. | Crushing Station |
+| Pinot Noir Mash | `pinot_noir_mash` | Crushed Pinot Noir grape mash. | Crushing Station |
 | Chardonnay Mash | `chardonnay_mash` | Crushed Chardonnay grape mash. | Crushing Station |
 | Merlot Mash | `merlot_mash` | Crushed Merlot grape mash. | Crushing Station |
 | Riesling Juice | `riesling_juice` | Pressed Riesling grape juice ready for fermentation. | Wine Press |
-| Spaetburgunder Juice | `spaetburgunder_juice` | Pressed Spaetburgunder grape juice. | Wine Press |
+| Pinot Noir Juice | `pinot_noir_juice` | Pressed Pinot Noir grape juice. | Wine Press |
 | Chardonnay Juice | `chardonnay_juice` | Pressed Chardonnay grape juice. | Wine Press |
 | Merlot Juice | `merlot_juice` | Pressed Merlot grape juice. | Wine Press |
 
-### Intermediates & Final Products (6)
+### Intermediates & Final Products (4)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Fermenting Wine | `fermenting_wine` | Wine actively undergoing fermentation. | Fermentation Tank |
 | Young Wine | `young_wine` | Unmatured wine that requires aging. | Fermentation Tank (completed) |
-| Wine Bottle 375ml | `wine_bottle_375ml` | Half-bottle of wine with NBT data. Stacks to 16. | Bottling Station |
-| Wine Bottle 750ml | `wine_bottle_750ml` | Standard bottle of wine with NBT data. Stacks to 16. | Bottling Station |
-| Wine Bottle 1500ml | `wine_bottle_1500ml` | Magnum bottle of wine with NBT data. Stacks to 8. | Bottling Station |
+| Wine Bottle | `wine_bottle` | Bottled wine with NBT data (variety, quality, age). Bottle size (default 0.75 L) is set at the Wine Bottling Station. Stacks to 16. | Wine Bottling Station |
 | Glass of Wine | `glass_of_wine` | Poured glass of wine for consumption. Provides buffs. Stacks to 1. | Pouring from bottle |
 
-### Empty Bottles (3)
+### Empty Bottles (1)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Empty Wine Bottle 375ml | `empty_wine_bottle_375ml` | Empty half-bottle for filling. | Crafting |
-| Empty Wine Bottle 750ml | `empty_wine_bottle_750ml` | Empty standard bottle for filling. | Crafting |
-| Empty Wine Bottle 1500ml | `empty_wine_bottle_1500ml` | Empty magnum bottle for filling. | Crafting |
+| Empty Wine Bottle | `empty_wine_bottle` | Empty bottle for filling at the Wine Bottling Station. | Crafting |
 
 ---
 
@@ -515,45 +515,36 @@ Full coffee production from seedling to brewed cup across 4 varieties (Arabica, 
 | Brewed Coffee | `brewed_coffee` | Hot brewed coffee. Consumable with energy/speed buffs. | Brewing (in development) |
 | Espresso | `espresso` | Concentrated espresso shot. Stronger buffs than brewed coffee. | Brewing (in development) |
 
-### Packages (3)
+### Packages (1)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Coffee Package 250g | `coffee_package_250g` | 250g packaged coffee for sale. | Coffee Packaging Table |
-| Coffee Package 500g | `coffee_package_500g` | 500g packaged coffee for sale. | Coffee Packaging Table |
-| Coffee Package 1kg | `coffee_package_1kg` | 1kg packaged coffee for sale. | Coffee Packaging Table |
+| Coffee Package | `coffee_package` | Packaged coffee for sale (package size in NBT: 250 g, 500 g or 1 kg). | Coffee Packaging Table |
 
-### Tools & Boosters (7)
+### Tools & Materials (3)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Coffee Watering Can | `coffee_watering_can` | Watering can for coffee plants. 100 durability. Stacks to 1. | Crafting |
 | Pulping Tool | `pulping_tool` | Tool for removing cherry pulp from beans. 200 durability. Stacks to 1. | Crafting |
 | Roasting Tray | `roasting_tray` | Tray used in the roasting process. Stacks to 16. | Crafting |
-| Coffee Fertilizer | `coffee_fertilizer` | Growth booster for coffee plants. Stacks to 64. | Crafting or NPC trading |
-| Growth Accelerator | `growth_accelerator` | Speeds up coffee plant growth. Stacks to 64. | Crafting or NPC trading |
-| Quality Enhancer | `quality_enhancer` | Improves coffee bean quality tier. Stacks to 64. | Crafting or NPC trading |
 | Vacuum Seal | `vacuum_seal` | Sealing material for coffee packages. Stacks to 64. | Crafting |
 
-### Packaging Bags (3)
+### Packaging Bags (1)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Small Coffee Bag | `coffee_bag_small` | Small bag for 250g coffee packages. Stacks to 64. | Crafting |
-| Medium Coffee Bag | `coffee_bag_medium` | Medium bag for 500g coffee packages. Stacks to 64. | Crafting |
-| Large Coffee Bag | `coffee_bag_large` | Large bag for 1kg coffee packages. Stacks to 64. | Crafting |
+| Coffee Bag | `coffee_bag` | Packaging bag for coffee packages. Stacks to 64. | Crafting |
 
 ---
 
 ## Cheese Items (7 in `CheeseItems.java`)
 
-Cheese production from milk to aged wheels and wedges, with 5 varieties (Standard, Gouda, Emmental, Camembert, Parmesan).
+Cheese production from milk to aged wheels. Vanilla milk buckets are used as raw material; the cheese variety (Gouda, Emmental, Camembert, Parmesan, ...) is stored in the NBT data of the single universal Cheese Wheel item.
 
-### Raw Materials (2)
+### Raw Materials (1)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Milk Bucket | `milk_bucket` | Bucket of milk for cheese production. Stacks to 16. | Milking cows or NPC trading |
 | Rennet | `rennet` | Coagulating enzyme used to curdle milk. | Crafting or NPC trading |
 
 ### Intermediates (2)
@@ -563,32 +554,16 @@ Cheese production from milk to aged wheels and wedges, with 5 varieties (Standar
 | Cheese Curd | `cheese_curd` | Curdled milk with quality tracking. Ready for pressing. | Curdling Vat (milk + rennet) |
 | Whey | `whey` | Liquid by-product of cheese curdling. | By-product of Curdling Vat |
 
-### Cheese Wheels (5)
+### Cheese Wheel (1)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Cheese Wheel | `cheese_wheel` | Standard cheese wheel. Stacks to 1. Cut into wedges for sale/consumption. | Cheese Press + Aging Cave |
-| Gouda Wheel | `gouda_wheel` | Gouda cheese wheel with mild, creamy flavor. Stacks to 1. | Cheese Press + Aging Cave |
-| Emmental Wheel | `emmental_wheel` | Emmental (Swiss) cheese wheel with characteristic holes. Stacks to 1. | Cheese Press + Aging Cave |
-| Camembert Wheel | `camembert_wheel` | Camembert soft cheese wheel with white rind. Stacks to 1. | Cheese Press + Aging Cave |
-| Parmesan Wheel | `parmesan_wheel` | Parmesan hard cheese wheel, longest aging time. Stacks to 1. | Cheese Press + Aging Cave (extended) |
+| Cheese Wheel | `cheese_wheel` | Universal cheese wheel; the variety is stored in NBT. Stacks to 1. | Cheese Press + Aging Cave |
 
-### Cheese Wedges (5) -- Consumable
+### Packaging (3)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Cheese Wedge | `cheese_wedge` | Standard cheese wedge. Edible (4 nutrition, 0.6 saturation). | Cut from Cheese Wheel |
-| Gouda Wedge | `gouda_wedge` | Gouda cheese wedge. Edible (4 nutrition, 0.6 saturation). | Cut from Gouda Wheel |
-| Emmental Wedge | `emmental_wedge` | Emmental cheese wedge. Edible (5 nutrition, 0.7 saturation). | Cut from Emmental Wheel |
-| Camembert Wedge | `camembert_wedge` | Camembert cheese wedge. Edible (4 nutrition, 0.8 saturation). | Cut from Camembert Wheel |
-| Parmesan Wedge | `parmesan_wedge` | Parmesan cheese wedge. Edible (6 nutrition, 0.8 saturation). Best stats. | Cut from Parmesan Wheel |
-
-### Specialty & Packaging (5)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Smoked Cheese | `smoked_cheese` | Smoke-flavored cheese. Edible (5 nutrition, 0.7 saturation). | Smoking process |
-| Herb Cheese | `herb_cheese` | Herb-infused cheese. Edible (5 nutrition, 0.8 saturation). | Herb infusion process |
 | Cheese Cloth | `cheese_cloth` | Cloth wrap for aging cheese. | Crafting |
 | Wax Coating | `wax_coating` | Wax coating to seal cheese wheels during aging. | Crafting |
 | Cheese Paper | `cheese_paper` | Paper wrapping for finished cheese products. | Crafting |
@@ -614,6 +589,7 @@ Bean-to-bar chocolate production with cocoa processing, additives, molds, and fi
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Cocoa Butter | `cocoa_butter` | Fat pressed from cocoa mass. Key ingredient for smooth chocolate. | Pressing Station |
+| Cocoa Shells | `cocoa_shells` | Cocoa bean shell husks (by-product material). | Cocoa processing |
 | Cocoa Powder | `cocoa_powder` | Defatted cocoa powder for baking and hot chocolate. | Pressing Station |
 | Cocoa Cake | `cocoa_cake` | Pressed cocoa cake, by-product of butter extraction. | Pressing Station |
 
@@ -659,13 +635,11 @@ Bean-to-bar chocolate production with cocoa processing, additives, molds, and fi
 | Chocolate Box | `chocolate_box` | Standard gift box for assorted chocolates. Stacks to 16. | Crafting |
 | Premium Chocolate Box | `chocolate_box_premium` | Luxury gift box for premium assortments. Stacks to 16. | Crafting |
 
-### Finished Products (3 + Specialties)
+### Finished Products
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Chocolate Bar 100g | `chocolate_bar_100g` | 100g chocolate bar with NBT data (type, quality, ingredients). Stacks to 16. | Molding Station |
-| Chocolate Bar 200g | `chocolate_bar_200g` | 200g chocolate bar with NBT data. Stacks to 16. | Molding Station |
-| Chocolate Bar 500g | `chocolate_bar_500g` | 500g chocolate bar with NBT data. Stacks to 8. | Molding Station |
+| Chocolate Bar | `chocolate_bar` | Chocolate bar with NBT data (type, quality, age level, processing method, weight in kg). Stacks to 16. | Molding Station |
 | Chocolate Truffle | `chocolate_truffle` | Handcrafted chocolate truffle. Edible (4 nutrition, 0.6 saturation). Stacks to 16. | Enrobing Machine |
 | Chocolate Praline | `chocolate_praline` | Filled chocolate praline. Edible (3 nutrition, 0.5 saturation). Stacks to 16. | Molding Station (praline mold) |
 | Hot Chocolate Mix | `hot_chocolate_mix` | Instant hot chocolate powder mix. | Grinding + mixing |
@@ -676,13 +650,11 @@ Bean-to-bar chocolate production with cocoa processing, additives, molds, and fi
 
 Beekeeping and honey production: raw materials, processing stages, by-products, packaging, and consumables.
 
-### Honey Jars (3 Sizes)
+### Honey Jar
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Honey Jar 250g | `honey_jar_250g` | 250g jar of honey with NBT data (type, quality, origin). Stacks to 16. | Bottling Station |
-| Honey Jar 500g | `honey_jar_500g` | 500g jar of honey with NBT data. Stacks to 16. | Bottling Station |
-| Honey Jar 1kg | `honey_jar_1kg` | 1kg jar of honey with NBT data. Stacks to 12. | Bottling Station |
+| Honey Jar | `honey_jar` | Jar of honey with NBT data (type, quality, age level, processing method, weight in kg). Stacks to 16. | Bottling Station |
 
 ### Raw Honeycomb (3)
 
@@ -710,13 +682,11 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 | Pollen | `pollen` | Bee pollen collected from hives. | Beehive harvest |
 | Royal Jelly | `royal_jelly` | Rare royal jelly with strong nutrition. Edible (4 nutrition, 0.8 saturation). | Advanced Beehive or Apiary |
 
-### Packaging Materials (5)
+### Packaging Materials (3)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
 | Glass Jar | `glass_jar` | Standard glass jar for honey. | Crafting |
-| Small Glass Jar | `glass_jar_small` | Small glass jar (250g). | Crafting |
-| Large Glass Jar | `glass_jar_large` | Large glass jar (1kg). | Crafting |
 | Jar Lid | `jar_lid` | Standard metal lid for jars. | Crafting |
 | Gold Jar Lid | `jar_lid_gold` | Premium gold-colored lid for jars. | Crafting |
 
@@ -744,96 +714,62 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 
 ---
 
-## Vehicle Items (36)
+## Vehicle Items (19 in `vehicle/items/ModItems.java`)
 
-Modular vehicle system with complete vehicles, individual parts, fuel, tools, and accessories.
+Vehicles are assembled from *parts*. Only tires exist as individual items; every other part (engine, chassis, fender, tank, module, license plate holder) is a **part ID in `PartRegistry`** and is represented in the inventory by the single non-creative item `internal_vehicle_part`. Parts are bought and installed through the Vehicle Workshop (`workshop` block).
 
 ### Complete Vehicles (5)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Limousine | `limousine` | Pre-built sedan with Limousine chassis. 4 seats, fast, light. | Admin command or Vehicle Spawn Tool |
-| Van | `van` | Pre-built cargo van with Van chassis. 8 seats, medium speed. | Admin command or Vehicle Spawn Tool |
-| Truck | `truck` | Pre-built heavy truck with Truck chassis. 2 seats, slow, maximum cargo. | Admin command or Vehicle Spawn Tool |
-| SUV | `suv` | Pre-built SUV with Offroad chassis. 5 seats, medium speed, all-terrain. | Admin command or Vehicle Spawn Tool |
-| Sports Car | `sports_car` | Pre-built sports car with Luxus chassis. 2 seats, very fast. | Admin command or Vehicle Spawn Tool |
+| Limousine | `limousine` | Pre-built vehicle with the Limousine chassis. | Creative tab / admin |
+| Van | `van` | Pre-built vehicle with the Van chassis. | Creative tab / admin |
+| Truck | `truck` | Pre-built vehicle with the Truck chassis. | Creative tab / admin |
+| SUV | `suv` | Pre-built vehicle with the Offroad chassis. | Creative tab / admin |
+| Sports Car | `sports_car` | Pre-built vehicle with the Luxus chassis. | Creative tab / admin |
 
-### Engines (3)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Normal Motor | `normal_motor` | Standard engine. 100 HP, standard fuel efficiency, 1.0x speed. | Crafting or NPC trading |
-| Performance Motor | `performance_motor` | Upgraded engine. 150 HP, poor fuel efficiency, 1.5x speed. | Crafting or NPC trading |
-| Performance 2 Motor | `performance_2_motor` | Top-tier engine. 200 HP, good fuel efficiency, high speed. | Crafting (expensive) |
-
-### Tires - Standard (3)
+### Tires (7)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Standard Tire | `standard_tire` | Basic road tire. Standard durability and speed. | Crafting or NPC trading |
-| Sport Tire | `sport_tire` | Performance road tire. +20% speed, reduced durability. | Crafting or NPC trading |
-| Premium Tire | `premium_tire` | All-purpose premium tire. +10% speed, +50% durability. | Crafting or NPC trading |
+| Standard Tire | `standard_tire` | Basic summer road tire. | Creative tab / Workshop |
+| Sport Tire | `sport_tire` | Performance summer road tire. | Creative tab / Workshop |
+| Premium Tire | `premium_tire` | Premium summer road tire. | Creative tab / Workshop |
+| Winter Tire | `winter_tire` | Winter tire (see Tire Season System). | Creative tab / Workshop |
+| Offroad Tire | `offroad_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
+| Allterrain Tire | `allterrain_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
+| Heavy Duty Tire | `heavyduty_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
 
-### Tires - Truck (3)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Offroad Tire | `offroad_tire` | Rugged offroad tire for dirt and rough terrain. Heavy load rated. | Crafting or NPC trading |
-| Allterrain Tire | `allterrain_tire` | Versatile tire for all surface types. Heavy load rated. | Crafting or NPC trading |
-| Heavy Duty Tire | `heavyduty_tire` | Maximum load capacity tire for trucks. Maximum durability. | Crafting or NPC trading |
-
-### Chassis (5)
+### Tools, Consumables & Blocks (8)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Limousine Chassis | `limousine_chassis` | Sedan body frame. 4 seats, 2 module slots, lightweight. | Crafting or NPC trading |
-| Van Chassis | `van_chassis` | Van body frame. 8 seats, 4 module slots, medium weight. | Crafting or NPC trading |
-| Truck Chassis | `truck_chassis` | Truck body frame. 2 seats, 6 module slots, heavy. | Crafting or NPC trading |
-| Offroad Chassis | `offroad_chassis` | SUV body frame. 5 seats, 3 module slots, medium weight, off-road capable. | Crafting or NPC trading |
-| Luxus Chassis | `luxus_chassis` | Sports car body frame. 2 seats, 2 module slots, lightweight, aerodynamic. | Crafting or NPC trading |
+| Diesel Canister | `full_diesel_can` | Portable fuel canister (max fuel `items.canister.max_fuel`, default 1,000 mB). Also used as a reagent in coca processing. | Fuel Station / crafting |
+| Maintenance Kit | `maintenance_kit` | Repair tool for damaged vehicles (`items.repair_kit.repair_amount`, default 5.0). | Creative tab / NPC trading |
+| Vehicle Key | `key` | Ignition key bound to a specific vehicle. | Created with the vehicle |
+| Starter Battery | `starter_battery` | Battery item for vehicles. | Creative tab / NPC trading |
+| Vehicle Spawn Tool | `spawn_tool` | Admin tool for spawning and configuring vehicles. | Creative tab (admin) |
+| Wagon Jack | `wagon_jack` | Car jack tool. | Creative tab |
+| Fuel Station | `fuel_station` | Item form of the Fuel Station block (2 blocks tall). | Creative tab |
+| Vehicle Workshop | `workshop` | Item form of the Vehicle Workshop block. Detects a vehicle within ~1.5 blocks and opens the workshop GUI. | Creative tab |
 
-### Fenders (3)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Basic Fender | `fender_basic` | Standard bumper with basic impact protection. | Crafting |
-| Chrome Fender | `fender_chrome` | Chrome-plated bumper. +10% durability, shiny appearance. | Crafting |
-| Sport Fender | `fender_sport` | Aerodynamic sport bumper. +5% speed bonus. | Crafting |
-
-### Modules (3)
+### Internal Part Item (1)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
-| Cargo Module | `cargo_module` | Adds 16 inventory slots to the vehicle for item storage. | Crafting or NPC trading |
-| Fluid Module | `fluid_module` | Adds 1000L liquid tank capacity to the vehicle. | Crafting or NPC trading |
-| License Plate Holder | `license_sign_mount` | Mounting bracket for displaying a license plate on the vehicle. | Crafting |
+| Internal Vehicle Part | `internal_vehicle_part` | Generic carrier item for all non-tire vehicle parts. Not shown in the creative tab. | Workshop / vehicle removal |
 
-### Fuel Tanks (3)
+### Part IDs (`PartRegistry`, not standalone items)
 
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Tank 15L | `tank_15l` | Small fuel tank, 15 liter capacity. Lightweight. | Crafting |
-| Tank 30L | `tank_30l` | Standard fuel tank, 30 liter capacity. | Crafting |
-| Tank 50L | `tank_50l` | Large fuel tank, 50 liter capacity. Heavy. | Crafting |
+| Category | Part IDs |
+|----------|----------|
+| Engines (3) | `normal_motor`, `performance_motor`, `performance_2_motor` |
+| Chassis (5) | `limousine_chassis`, `van_chassis`, `truck_chassis`, `offroad_chassis`, `luxus_chassis` |
+| Fenders (3) | `fender_basic`, `fender_chrome`, `fender_sport` |
+| Fuel tanks (3) | `tank_15l`, `tank_30l`, `tank_50l` (legacy IDs; the real capacities are configurable: `vehicle.parts.small_tank/medium_tank/large_tank.max_fuel`, default 5.5 / 7.5 / 10 L) |
+| Modules (3) | `cargo_module`, `fluid_module`, `license_sign_mount` (license plate holder) |
 
-### Tools & Accessories (7)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Empty Diesel Can | `empty_diesel_can` | Empty portable fuel canister. Refillable at Fuel Stations. | Crafting |
-| Full Diesel Can | `full_diesel_can` | Diesel canister filled with 5L of fuel. Single use, consumed on refueling. Also used as reagent in coca processing. | Fuel Station or crafting |
-| Maintenance Kit | `maintenance_kit` | Repair tool for damaged vehicles. Multiple uses before depleted. | Crafting or NPC trading |
-| Vehicle Key | `key` | Ignition key bound to a specific vehicle. Required to start and lock/unlock. | Created when vehicle is spawned |
-| Starter Battery | `starter_battery` | Jump-start battery for vehicles with dead batteries. Limited uses. | Crafting or NPC trading |
-| License Plate | `license_sign` | Customizable license plate with text. Attach to License Plate Holder. | Crafting |
-| Vehicle Spawn Tool | `spawn_tool` | Admin tool for spawning and configuring vehicles. Unlimited uses. | Admin command |
-
-### Block Items (2)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Fuel Station | `fuel_station` | Item form of the Fuel Station block. Place to create a vehicle refueling point. | Admin command or crafting |
-| Garage | `workshop` | Item form of the Garage (Werkstatt) block. Place to create a vehicle repair station. | Admin command or crafting |
+Engine, chassis and tank statistics are configurable - see [Configuration Guide](../docs/CONFIGURATION.md#63-engine-types-and-speeds).
 
 ---
 
@@ -841,26 +777,35 @@ Modular vehicle system with complete vehicles, individual parts, fuel, tools, an
 
 | Category | Count | Key Features |
 |----------|-------|--------------|
-| Economy | 4 | Cash, plot wand, universal packaging |
+| Economy | 4 | Wallet (cash), plot wand, universal packaging, cash block item |
 | NPC Tools | 5 | Admin tools for NPC spawning, scheduling, and removal |
 | Lock | 13 | 5 lock types, 3 key tiers, lock picks, 3 hacking tools |
 | Tobacco | 26 | 4 strains, fresh/dried/fermented leaves, tools, soil, packaging |
-| Cannabis | 10 | 4 strains, 4-stage processing, hash, oil, trim |
-| Coca | 10 | 3 strains, cocaine/crack chain, chemicals |
-| Poppy | 8 | 3 strains, opium/morphine/heroin chain |
+| Cannabis | 9 | 4 strains, 4-stage processing, hash, oil, trim |
+| Coca | 12 | 3 strains, cocaine/crack chain, chemicals |
+| Poppy | 10 | 3 strains, opium/morphine/heroin chain |
 | Meth | 8 | 4 chemicals, 4-step synthesis |
 | LSD | 6 | Ergot-based lab synthesis, blotter production |
 | MDMA | 6 | Safrol synthesis, pill press minigame |
 | Mushroom | 12 | 3 strains, mist bags, climate-controlled growth |
 | Beer | 30 | 3 grains, 4 yeasts, 4 hops, full brewing chain |
-| Wine | 22 | 4 grape varieties, 3 bottle sizes, aging system |
-| Coffee | 26 | 4 varieties, wet/dry processing, roasting, grinding |
-| Cheese | 19 | 5 cheese types, wheels/wedges, smoking/herb infusion |
-| Chocolate | 33 | Bean-to-bar, 6 additives, molds, 3 bar sizes |
-| Honey | 27 | Beekeeping, 3 jar sizes, by-products, tools |
-| Vehicle | 36 | 5 vehicles, modular parts, fuel system |
+| Wine | 21 | 4 grape varieties, aging system |
+| Coffee | 21 | 4 varieties, wet processing, roasting, grinding |
+| Cheese | 7 | Universal cheese wheel (variety in NBT), curd, whey, packaging |
+| Chocolate | 35 | Bean-to-bar, additives, molds, finished products |
+| Honey | 22 | Beekeeping, by-products, tools |
+| Vehicle | 19 | 5 vehicles, 7 tires, tools (parts are `PartRegistry` IDs) |
+| Weapons | 28 | Guns, magazines, ammo, melee, grenades, attachments, fire-mode upgrades |
 
-**Grand Total: 250+ Registered Items**
+### Fans (3 block items)
+
+| ID | Description |
+|----|-------------|
+| `fan_tier1` | Fan block, tier 1 (utility: 20 kWh/day constant) |
+| `fan_tier2` | Fan block, tier 2 (utility: 50 kWh/day) |
+| `fan_tier3` | Fan block, tier 3 (utility: 100 kWh/day) |
+
+**Grand Total: 422 item IDs** (including block items)
 
 ---
 
@@ -870,7 +815,7 @@ Modular vehicle system with complete vehicles, individual parts, fuel, tools, an
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

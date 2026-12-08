@@ -1,6 +1,6 @@
 # Tutorial System
 
-> **STATUS: NOT IMPLEMENTED** - The Tutorial System described on this page was planned but has not been implemented in the current codebase. No tutorial-related code, commands, or manager classes exist in ScheduleMC v3.9.0-beta. This page is retained for reference as a design document for potential future implementation.
+> **STATUS: ACTIVE (code checked 2026-12-04)** - `managers/TutorialManager` greets players on join with their phase progress, tracks 14 steps in 7 phases (WELCOME ... ADVANCED_PRODUCTION, data in `<world>/schedulemc/schedulemc_tutorials.json`) and `/tutorial` shows the status, `/tutorial skip` skips it. Steps complete automatically: opening the Bank app, using an ATM, a first sale, a bank transfer, buying a plot, placing a block on your plot, planting a plant, selling an item, opening an NPC shop, buying from an NPC, joining/founding a gang, completing a gang mission, planting an illegal plant and using `/market`. After each completed step only the steps of the current chapter that are still open are shown; when all steps of a chapter are done the next chapter is unlocked (several at once if their steps were already completed out of order). There are no tutorial rewards; the step list, rewards (e.g. 5,000 EUR total) and commands on the rest of this page are an older design proposal.
 
 <div align="center">
 
@@ -847,7 +847,7 @@ For related systems:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

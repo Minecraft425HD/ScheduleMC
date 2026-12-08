@@ -8,27 +8,27 @@ package de.rolandsw.schedulemc.gang;
 public enum GangXPSource {
 
     // Mitglieder-Verkaeufe
-    MEMBER_SALE_LEGAL("Legaler Verkauf", 3),
-    MEMBER_SALE_ILLEGAL("Illegaler Verkauf", 6),
+    MEMBER_SALE_LEGAL("Legal sale", 3),
+    MEMBER_SALE_ILLEGAL("Illegal sale", 6),
 
     // Territory
-    TERRITORY_HELD("Territory gehalten (pro Tag/Chunk)", 2),
-    TERRITORY_CAPTURED("Neues Territory beansprucht", 15),
+    TERRITORY_HELD("Territory held (per day/chunk)", 2),
+    TERRITORY_CAPTURED("New territory claimed", 15),
 
     // Missionen
-    MISSION_COMPLETED("Gang-Mission abgeschlossen", 50),
-    MISSION_BONUS("Bonus-Mission", 100),
+    MISSION_COMPLETED("Gang mission completed", 50),
+    MISSION_BONUS("Bonus mission", 100),
 
     // Mitglieder
-    MEMBER_LEVEL_UP("Mitglied Level-Up", 20),
-    MEMBER_JOINED("Neues Mitglied", 10),
+    MEMBER_LEVEL_UP("Member level-up", 20),
+    MEMBER_JOINED("New member", 10),
 
     // Crime
-    SURVIVE_POLICE_RAID("Razzia ueberlebt (Mitglied)", 30),
-    SUCCESSFUL_BRIBE("Erfolgreiche Bestechung", 8),
+    SURVIVE_POLICE_RAID("Raid survived (member)", 30),
+    SUCCESSFUL_BRIBE("Successful bribe", 8),
 
     // Sonstiges
-    DAILY_ACTIVITY("Taegliche Aktivitaet", 5);
+    DAILY_ACTIVITY("Daily activity", 5);
 
     private final String displayName;
     private final int baseXP;

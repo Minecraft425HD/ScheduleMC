@@ -110,9 +110,14 @@ public class PlayerMission {
     }
 
     public PlayerMissionDto toDto() {
+        return toDto(null);
+    }
+
+    /** DTO for the client; title, description and giver name are translated into the language of {@code player}. */
+    public PlayerMissionDto toDto(java.util.UUID player) {
         return new PlayerMissionDto(
             missionId, definitionId,
-            definition.getTitle(), definition.getDescription(),
+            de.rolandsw.schedulemc.util.Tx.p(player, definition.getTitle()), de.rolandsw.schedulemc.util.Tx.p(player, definition.getDescription()),
             definition.getCategory(), status,
             currentProgress, definition.getTargetAmount(),
             definition.getXpReward(), definition.getMoneyReward(),

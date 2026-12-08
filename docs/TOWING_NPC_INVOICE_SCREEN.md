@@ -34,7 +34,7 @@ public class TowingInvoiceData {
 In `CustomNPCEntity.java` Interaktions-Logik erweitern:
 
 ```java
-if (npcType == NPCType.ABSCHLEPPER) {
+if (npcType == NPCType.TOW_TRUCK_DRIVER) {
     // Finde offene Rechnung für Spieler
     TowingInvoiceData invoice = TowingYardManager.getUnpaidInvoice(player.getUUID());
 
@@ -313,7 +313,7 @@ Erstelle `assets/schedulemc/textures/gui/towing_invoice.png`:
 6. ⬜ PayTowingInvoicePacket erstellen
 7. ⬜ Menu Type registrieren
 8. ⬜ Screen registrieren
-9. ⬜ NPC Interaktion für ABSCHLEPPER Typ hinzufügen
+9. ⬜ NPC Interaktion für TOW_TRUCK_DRIVER Typ hinzufügen
 10. ⬜ GUI Texture erstellen
 11. ⬜ Translations hinzufügen
 
@@ -333,9 +333,9 @@ Erstelle `assets/schedulemc/textures/gui/towing_invoice.png`:
 
 ## Testing
 
-1. Spawn ABSCHLEPPER NPC
+1. Spawn TOW_TRUCK_DRIVER NPC
 2. Lass dein Fahrzeug abschleppen
-3. Rechts-Klick auf ABSCHLEPPER NPC
+3. Rechts-Klick auf TOW_TRUCK_DRIVER NPC
 4. Screen sollte sich öffnen mit:
    - Paper-Item (Rechnung) oben
    - Betrag angezeigt
@@ -348,7 +348,7 @@ Erstelle `assets/schedulemc/textures/gui/towing_invoice.png`:
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

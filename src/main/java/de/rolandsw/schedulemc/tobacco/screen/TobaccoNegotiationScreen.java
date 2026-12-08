@@ -233,7 +233,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
      */
     public void updateNegotiationState(NegotiationState state) {
         this.negotiationState = state;
-        this.npcResponse = state.getLastNPCResponse();
+        this.npcResponse = de.rolandsw.schedulemc.tobacco.business.NegotiationEngine.decodeMessage(state.getLastNPCResponse());
     }
 
     /**
@@ -375,7 +375,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
 
         // GUI bleibt offen - wird vom Server-Response geschlossen wenn Deal akzeptiert
         // Zeige "Warte auf Antwort..." Status
-        npcResponse = "Warte auf Antwort...";
+        npcResponse = de.rolandsw.schedulemc.util.Tx.s("Waiting for response...");
         offerButton.active = false;  // Verhindere mehrfaches Klicken
     }
 
@@ -511,7 +511,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
                 graphics.drawString(font, Component.translatable("gui.negotiation.selected_item",
                     weight, typeDisplay, qualityDisplay).getString(), x, y, COLOR_TEXT, false);
                 graphics.drawString(font, Component.translatable("gui.negotiation.fair_price",
-                    String.format("%.2f", fairPrice)).getString(), x, y + 11, COLOR_TEXT_SECONDARY, false);
+                    de.rolandsw.schedulemc.util.MoneyText.number(fairPrice, 2)).getString(), x, y + 11, COLOR_TEXT_SECONDARY, false);
             }
         } else {
             graphics.drawString(font, Component.translatable("gui.negotiation.select_item").getString(),
@@ -583,7 +583,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
             // NPC-Zielpreis Marker (Dreieck unten)
             int npcTargetPos = (int) ((npcTargetPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
             graphics.fill(sliderX + npcTargetPos - 1, sliderY + 12, sliderX + npcTargetPos + 1, sliderY + 16, COLOR_YELLOW);
-            graphics.drawString(font, "NPC", sliderX + npcTargetPos - 8, sliderY + 17, COLOR_YELLOW, false);
+            graphics.drawString(font,de.rolandsw.schedulemc.util.Tx.s("NPC"), sliderX + npcTargetPos - 8, sliderY + 17, COLOR_YELLOW, false);
 
             // Spieler-Preis Griff (großer Griff für Drag)
             int playerPos = (int) ((currentPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
@@ -603,15 +603,15 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
             graphics.fill(handleX + 2, handleY + 13, handleX + handleWidth - 2, handleY + 14, COLOR_BORDER);
 
             // Preis-Labels (0%, 100%, 200%)
-            graphics.drawString(font, "0€", sliderX, y + 6, COLOR_TEXT_SECONDARY, false);
-            String fairStr = String.format("%.0f€", fairPrice);
+            graphics.drawString(font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0), sliderX, y + 6, COLOR_TEXT_SECONDARY, false);
+            String fairStr = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fairPrice);
             int fairPos = (int) ((fairPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
             graphics.drawString(font, fairStr, sliderX + fairPos - font.width(fairStr) / 2, y + 6, COLOR_GREEN, false);
-            String maxStr = String.format("%.0f€", maxPrice);
+            String maxStr = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(maxPrice);
             graphics.drawString(font, maxStr, sliderX + sliderWidth - font.width(maxStr), y + 6, COLOR_TEXT_SECONDARY, false);
 
             // Aktueller Preis (zentriert, größer)
-            String priceStr = String.format("%.2f€", currentPrice);
+            String priceStr = de.rolandsw.schedulemc.util.MoneyFormat.format(currentPrice);
             int priceWidth = font.width(priceStr);
             graphics.drawString(font, priceStr, (GUI_WIDTH - priceWidth) / 2, y + 44, COLOR_TEXT, false);
 

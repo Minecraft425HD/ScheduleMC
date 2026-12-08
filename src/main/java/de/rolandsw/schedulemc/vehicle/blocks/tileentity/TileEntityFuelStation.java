@@ -294,7 +294,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                             player.sendSystemMessage(Component.translatable("message.common.current_price_prefix").withStyle(ChatFormatting.GRAY)
                                 .append(Component.literal(timeOfDay).withStyle(ChatFormatting.AQUA))
                                 .append(Component.literal("): ").withStyle(ChatFormatting.GRAY))
-                                .append(Component.literal(String.format("%.2f€", (double)pricePerUnit)).withStyle(ChatFormatting.GREEN))
+                                .append(de.rolandsw.schedulemc.util.MoneyText.of((double)pricePerUnit, 2).withStyle(ChatFormatting.GREEN))
                                 .append(Component.translatable("vehicle.fuel_station.per_10mb").withStyle(ChatFormatting.GRAY)));
                             player.sendSystemMessage(Component.translatable("message.fuel.bill_activated").withStyle(ChatFormatting.AQUA));
                             player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
@@ -379,11 +379,11 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                 .append(Component.literal(FuelStationRegistry.getDisplayName(fuelStationId)).withStyle(ChatFormatting.AQUA)));
             player.sendSystemMessage(Component.translatable("message.fuel.refueled_label").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(totalFueled + " mB").withStyle(ChatFormatting.AQUA))
-                .append(Component.literal(" Bio-Diesel").withStyle(ChatFormatting.GREEN)));
+                .append(de.rolandsw.schedulemc.util.Tx.c(" Bio-diesel").withStyle(ChatFormatting.GREEN)));
             player.sendSystemMessage(Component.translatable("vehicle.fuel_station.costs_label").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("%.2f€", totalCost)).withStyle(ChatFormatting.GOLD)));
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(totalCost, 2).withStyle(ChatFormatting.GOLD)));
             player.sendSystemMessage(Component.translatable("message.common.outstanding_amount").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(String.format("%.2f€", FuelBillManager.getTotalUnpaidAmount(playerUUID))).withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
+                .append(de.rolandsw.schedulemc.util.MoneyText.of(FuelBillManager.getTotalUnpaidAmount(playerUUID), 2).withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
             player.sendSystemMessage(Component.translatable("message.fuel.pay_at_npc").withStyle(ChatFormatting.YELLOW));
             player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
         }

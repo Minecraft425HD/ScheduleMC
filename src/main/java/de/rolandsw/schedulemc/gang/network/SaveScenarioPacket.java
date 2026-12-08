@@ -37,28 +37,22 @@ public class SaveScenarioPacket {
 
             // Nur OPs duerfen Szenarien speichern
             if (!player.hasPermissions(2)) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7c[Szenario-Editor] Keine Berechtigung!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Scenario Editor] No permission!"));
                 return;
             }
 
             ScenarioManager manager = ScenarioManager.getInstance();
             if (manager == null) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7c[Scenario Editor] Manager not initialized!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Scenario Editor] Manager not initialized!"));
                 return;
             }
 
             try {
                 MissionScenario scenario = ScenarioManager.fromJson(msg.scenarioJson);
                 manager.saveScenario(scenario);
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7a[Szenario-Editor] '" + scenario.getName() + "' saved! ("
-                        + scenario.getStepCount() + " Phasen, "
-                        + scenario.getDifficultyStars() + ")"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Scenario Editor] '%s' saved! (%s phases, %s)", scenario.getName(), scenario.getStepCount(), scenario.getDifficultyStars()));
             } catch (Exception e) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A7c[Scenario Editor] Error while saving: " + e.getMessage()));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Scenario Editor] Error while saving: %s", e.getMessage()));
             }
         });
         ctx.get().setPacketHandled(true);

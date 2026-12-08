@@ -239,6 +239,9 @@ public class CocaPlantBlock extends Block {
                             if (potType.hasQualityBoost()) {
                                 quality = quality.upgrade();
                             }
+                            if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
+                                quality = quality.upgrade();
+                            }
 
                             ItemStack items = FreshCocaLeafItem.create(
                                 harvested.getType(),
@@ -247,6 +250,7 @@ public class CocaPlantBlock extends Block {
                             );
 
                             // Droppe Item an Spieler-Position
+                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield());
                             player.getInventory().add(items);
 
                             // Falls Inventar voll, droppe auf Boden

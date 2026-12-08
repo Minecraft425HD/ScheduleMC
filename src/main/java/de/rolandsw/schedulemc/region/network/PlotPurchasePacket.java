@@ -91,7 +91,7 @@ public class PlotPurchasePacket {
                             PlotTaxService.applyBuyerCosts(playerUUID, salePrice, plot.getPlotName());
                         if (!taxResult.success) {
                             player.sendSystemMessage(Component.translatable("message.plot.insufficient_funds")
-                                .append(Component.literal(String.format("%.2f€", taxResult.totalPaid))
+                                .append(de.rolandsw.schedulemc.util.MoneyText.of(taxResult.totalPaid, 2)
                                     .withStyle(ChatFormatting.GOLD)));
                             return;
                         }
@@ -112,7 +112,7 @@ public class PlotPurchasePacket {
                                     .findFirst()
                                     .ifPresent(oldOwner -> oldOwner.sendSystemMessage(
                                         Component.translatable("message.plot.speculation_tax_charged",
-                                            plot.getPlotName(), String.format("%.2f", finalSpecTax))));
+                                            plot.getPlotName(), de.rolandsw.schedulemc.util.MoneyText.number(finalSpecTax, 2))));
                             }
                         } else {
                             // Staatseigenes Grundstück → Nettokaufpreis an Staatskasse
@@ -124,14 +124,15 @@ public class PlotPurchasePacket {
                         plot.setPurchaseTime(System.currentTimeMillis());
                         plot.setOwner(playerUUID, player.getName().getString());
                         plot.setForSale(false);
+                        de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.BUY_PLOT);
                         plot.setForRent(false);
                         PlotManager.savePlots();
 
                         // Käufer-Bestätigung mit Aufschlüsselung (Preis + MwSt. + Gesamt)
                         player.sendSystemMessage(Component.translatable("message.plot.purchased_with_tax",
-                            String.format("%.2f", salePrice),
-                            String.format("%.2f", taxResult.vatAmount),
-                            String.format("%.2f", taxResult.totalPaid)));
+                            de.rolandsw.schedulemc.util.MoneyText.number(salePrice, 2),
+                            de.rolandsw.schedulemc.util.MoneyText.number(taxResult.vatAmount, 2),
+                            de.rolandsw.schedulemc.util.MoneyText.number(taxResult.totalPaid, 2)));
                         break;
 
                     case RENT:
@@ -154,7 +155,7 @@ public class PlotPurchasePacket {
                         if (!EconomyManager.withdraw(playerUUID, rentPrice, TransactionType.PLOT_RENT,
                                 "Plot-Miete (1 Tag): " + plot.getPlotName())) {
                             player.sendSystemMessage(Component.translatable("message.plot.insufficient_funds")
-                                .append(Component.literal(String.format("%.2f€", rentPrice))
+                                .append(de.rolandsw.schedulemc.util.MoneyText.of(rentPrice, 2)
                                     .withStyle(ChatFormatting.GOLD)));
                             return;
                         }
@@ -168,7 +169,7 @@ public class PlotPurchasePacket {
                         plot.setRentEndTime(System.currentTimeMillis() + (24 * 60 * 60 * 1000));
                         PlotManager.savePlots();
 
-                        player.sendSystemMessage(Component.translatable("message.plot.rent_success", rentPrice));
+                        player.sendSystemMessage(Component.translatable("message.plot.rent_success", de.rolandsw.schedulemc.util.MoneyText.number(rentPrice, 2)));
                         break;
                 }
             }

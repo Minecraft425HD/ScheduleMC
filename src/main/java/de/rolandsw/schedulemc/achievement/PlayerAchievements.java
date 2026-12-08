@@ -24,6 +24,10 @@ public class PlayerAchievements {
     @SerializedName("totalPointsEarned")
     private double totalPointsEarned;
 
+    /** Minecraft day + 1 since which the player has been free of crime (0 = not started yet). */
+    @SerializedName("cleanSinceDay")
+    private long cleanSinceDay;
+
     public PlayerAchievements(UUID playerUUID) {
         this.playerUUID = playerUUID;
         this.unlockedAchievements = ConcurrentHashMap.newKeySet();
@@ -38,6 +42,8 @@ public class PlayerAchievements {
     public Map<String, Double> getProgress() { return new HashMap<>(progress); }
     public Map<String, Long> getUnlockTimestamps() { return new HashMap<>(unlockTimestamps); }
     public double getTotalPointsEarned() { return totalPointsEarned; }
+    public long getCleanSinceDay() { return cleanSinceDay; }
+    public void setCleanSinceDay(long day) { this.cleanSinceDay = day; }
 
     /**
      * Prüft ob Achievement freigeschaltet ist

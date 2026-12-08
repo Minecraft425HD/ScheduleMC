@@ -178,7 +178,7 @@ public final class ServiceRegistry {
         }
         services.remove(serviceClass);
         initOrder.remove(serviceClass);
-        LOGGER.debug("Service entfernt: {}", serviceClass.getSimpleName());
+        LOGGER.debug("Service removed: {}", serviceClass.getSimpleName());
     }
 
     // ═══════════════════════════════════════════════════════════

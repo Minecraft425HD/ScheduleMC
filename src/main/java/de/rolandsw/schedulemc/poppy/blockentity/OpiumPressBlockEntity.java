@@ -205,7 +205,8 @@ public class OpiumPressBlockEntity extends BlockEntity implements IUtilityConsum
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
         if (ticksPassed == 0) return;
@@ -222,6 +223,7 @@ public class OpiumPressBlockEntity extends BlockEntity implements IUtilityConsum
                 progress[i] = (int) Math.min((long) progress[i] + ticksPassed, PROCESS_TIME);
 
                 if (progress[i] >= PROCESS_TIME) {
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     TobaccoQuality quality = qualities[i] != null ? qualities[i] : TobaccoQuality.POOR;
                     int yield = switch (quality) {
                         case POOR -> 2;

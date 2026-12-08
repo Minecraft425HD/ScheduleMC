@@ -41,7 +41,9 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
     private final ConcurrentHashMap<UUID, ProducerLevelData> playerData = new ConcurrentHashMap<>();
 
     // Persistenz
-    private static volatile File file = new File("config/schedulemc_producer_levels.json");
+    private static File file() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_producer_levels.json");
+    }
     private static final Gson gson = GsonHelper.get();
     private static volatile boolean needsSave = false;
 
@@ -87,7 +89,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
     public boolean awardXP(UUID playerUUID, XPSource source, int amount, double qualityMultiplier) {
         ProducerLevelData data = getOrCreateData(playerUUID);
 
-        int xp = source.calculateXP(amount, qualityMultiplier);
+        int xp = (int) (source.calculateXP(amount, qualityMultiplier) * de.rolandsw.schedulemc.gang.GangEffects.xpMultiplier(playerUUID));
         if (xp <= 0) return false;
 
         int oldLevel = data.getLevel();
@@ -133,20 +135,19 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
      */
     private void onLevelUp(UUID playerUUID, int oldLevel, int newLevel) {
         LOGGER.info("LEVEL UP: Player {} leveled from {} to {}!", playerUUID, oldLevel, newLevel);
+        de.rolandsw.schedulemc.gang.GangEffects.award(playerUUID, de.rolandsw.schedulemc.gang.GangXPSource.MEMBER_LEVEL_UP);
 
         // Sende Nachricht an Spieler
         if (server != null) {
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
             if (player != null) {
                 // Level-Up Nachricht
-                player.sendSystemMessage(Component.literal(
-                        "§6§l★ LEVEL UP! ★ §fYou are now §6Level " + newLevel + "§f!"
-                ));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ LEVEL UP! ★ §fYou are now §6Level %s§f!", newLevel));
 
                 // Neue Unlockables anzeigen
                 List<Unlockable> newUnlocks = getNewUnlocks(oldLevel, newLevel);
                 if (!newUnlocks.isEmpty()) {
-                    player.sendSystemMessage(Component.literal("§a§lNew unlocks:"));
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§lNew unlocks:"));
                     for (Unlockable unlock : newUnlocks) {
                         player.sendSystemMessage(Component.literal(
                                 "  §a✔ " + unlock.getCategory().getColorCode() +
@@ -284,7 +285,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
 
     public void loadData() {
         PersistenceHelper.LoadResult<Map<String, SavedLevelData>> result =
-                PersistenceHelper.load(file, gson, DATA_MAP_TYPE, "ProducerLevel");
+                PersistenceHelper.load(file(), gson, DATA_MAP_TYPE, "ProducerLevel");
 
         if (result.isSuccess() && result.hasData()) {
             Map<String, SavedLevelData> loaded = result.getData();
@@ -328,7 +329,7 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
         });
 
         PersistenceHelper.SaveResult saveResult =
-                PersistenceHelper.save(file, gson, saveMap, "ProducerLevel");
+                PersistenceHelper.save(file(), gson, saveMap, "ProducerLevel");
 
         if (saveResult.isSuccess()) {
             needsSave = false;
@@ -370,5 +371,10 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
     @Override
     public int getPriority() {
         return 2;
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

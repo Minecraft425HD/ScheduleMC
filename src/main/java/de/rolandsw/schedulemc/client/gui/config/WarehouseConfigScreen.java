@@ -14,7 +14,7 @@ public class WarehouseConfigScreen extends Screen {
     private final Screen parent;
 
     public WarehouseConfigScreen(Screen parent) {
-        super(Component.literal("Warehouse Settings"));
+        super(Component.literal(ConfigLabel.t("Warehouse Settings")));
         this.parent = parent;
     }
 
@@ -42,7 +42,7 @@ public class WarehouseConfigScreen extends Screen {
             "Default Price: §e%d€",
             ModConfigHandler.COMMON.WAREHOUSE_DEFAULT_DELIVERY_PRICE, 1, 10000));
 
-        this.addRenderableWidget(Button.builder(Component.literal("« Back"),
+        this.addRenderableWidget(Button.builder(Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent))
             .bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -52,7 +52,7 @@ public class WarehouseConfigScreen extends Screen {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal("§7Warehouse & Delivery System"),
+        graphics.drawCenteredString(this.font, Component.literal(ConfigLabel.t("§7Warehouse & Delivery System")),
             this.width / 2, 50, 0x808080);
     }
 
@@ -69,7 +69,7 @@ public class WarehouseConfigScreen extends Screen {
         public IntSlider(int x, int y, int w, String format,
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -80,14 +80,14 @@ public class WarehouseConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 }

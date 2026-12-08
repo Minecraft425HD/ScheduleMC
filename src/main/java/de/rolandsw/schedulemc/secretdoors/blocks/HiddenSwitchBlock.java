@@ -83,7 +83,7 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(Component.literal("§7[Schalter] Tarnung entfernt."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7[Switch] Camouflage removed."));
             return InteractionResult.SUCCESS;
         }
 
@@ -91,15 +91,14 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(Component.literal(
-                "§a[Schalter] Tarnung gesetzt auf: §e" + heldItem.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Switch] Camouflage set to: §e%s", heldItem.getHoverName().getString()));
             return InteractionResult.SUCCESS;
         }
 
         // Shift+Rechtsklick ohne Block: Verknüpfungs-Modus
         if (player.isShiftKeyDown()) {
             if (!be.canEdit(player)) {
-                player.sendSystemMessage(Component.literal("§cKeine Berechtigung!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
                 return InteractionResult.SUCCESS;
             }
             boolean linking = !be.isLinkingMode();
@@ -218,8 +217,7 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (!level.isClientSide && placer instanceof Player player) {
             if (level.getBlockEntity(pos) instanceof HiddenSwitchBlockEntity be) {
                 be.setOwner(player);
-                player.sendSystemMessage(Component.literal(
-                    "§a[Schalter] Neue lock_id: §f" + be.getLockId() + " §7| Code: §f" + be.getAccessCode()));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Switch] New lock_id: §f%s §7| Code: §f%s", be.getLockId(), be.getAccessCode()));
             }
         }
     }

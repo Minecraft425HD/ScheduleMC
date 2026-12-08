@@ -118,7 +118,8 @@ public class MaltingStationBlockEntity extends AbstractItemHandlerBlockEntity im
         boolean changed = false;
 
         long now = level.getDayTime();
-        long ticksPassed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
+                (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
@@ -128,6 +129,7 @@ public class MaltingStationBlockEntity extends AbstractItemHandlerBlockEntity im
             maltingProgress = Math.min(maltingProgress + (int) ticksPassed, totalTime);
 
             if (maltingProgress >= totalTime) {
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Malting complete: Grain → Malted Grain
                 ItemStack maltedGrain = ItemStack.EMPTY;
 

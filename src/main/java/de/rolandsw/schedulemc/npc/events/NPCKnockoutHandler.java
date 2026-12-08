@@ -41,6 +41,12 @@ public class NPCKnockoutHandler {
             attacker = (Player) event.getSource().getEntity();
         }
 
+        if (attacker != null && npc.getNpcData() != null) {
+            de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
+                    npc.getNpcData().getNpcUUID(), attacker.getUUID(),
+                    de.rolandsw.schedulemc.npc.personality.NPCRelationship::onAttack);
+        }
+
         // Prüfe ob Schaden tödlich wäre (Knockout)
         float newHealth = npc.getHealth() - event.getAmount();
         boolean isKnockout = newHealth <= 0;

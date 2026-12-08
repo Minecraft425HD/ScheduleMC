@@ -37,11 +37,13 @@ ScheduleMC has a comprehensive test suite built with **JUnit 5**, **Mockito**, a
 
 | Metric | Value |
 |--------|-------|
-| Total test files | 38 |
-| Unit test files | 35 |
-| Integration test files | 3 |
+| Total test source files | 41 (38 test classes + 3 helper classes) |
+| Unit test classes | 35 |
+| Integration test classes | 3 |
+| Test methods (`@Test`) | 689 |
+| Last full run (2026-12-05) | 681 tests executed by Gradle, 0 failures, 71 ignored (`@Disabled`: `CommandExecutorTest` 18, `EventHelperTest` 33, `PacketHandlerTest` 20; they need a full Minecraft test environment) |
 | Minimum overall coverage | 60% |
-| Minimum utility class coverage | 80% |
+| Minimum utility class coverage | 80% (line coverage, `de.rolandsw.schedulemc.util.*`) |
 | Test framework | JUnit Jupiter 5.10.1 |
 | Mocking library | Mockito 5.8.0 |
 | Assertion library | AssertJ 3.24.2 |
@@ -56,6 +58,7 @@ ScheduleMC has a comprehensive test suite built with **JUnit 5**, **Mockito**, a
 ```groovy
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.10.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter-params:5.10.1'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.10.1'
     testImplementation 'org.mockito:mockito-core:5.8.0'
     testImplementation 'org.mockito:mockito-junit-jupiter:5.8.0'
@@ -64,7 +67,7 @@ dependencies {
 
 test {
     useJUnitPlatform()
-    jvmArgs '-Xmx2G'
+    maxHeapSize = '2G'
 }
 ```
 
@@ -74,49 +77,75 @@ Mockito's JUnit 5 extension is configured via:
 
 **File:** `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker`
 
-This enables `@MockitoSettings`, `@ExtendWith(MockitoExtension.class)`, and `@Mock` annotations.
+The file contains `mock-maker-inline`, which lets Mockito mock final classes and static methods (needed for many Minecraft/Forge classes). `@ExtendWith(MockitoExtension.class)` and `@Mock` come from the `mockito-junit-jupiter` dependency.
+
+### Test Helpers
+
+`src/test/java/de/rolandsw/schedulemc/test/` contains two helper classes (not tests):
+
+| Class | Purpose |
+|-------|---------|
+| `TestEnvironment` | Bootstraps the Vanilla registries (`Bootstrap.bootStrap()`) and loads the Forge config specs with their default values so config access works in unit tests |
+| `MinecraftTestBootstrap` | Minimal Minecraft bootstrap for tests that need real `ItemStack`s / registries |
 
 ### Test Directory Structure
 
 ```
 src/test/java/de/rolandsw/schedulemc/
+├── commands/
+│   └── CommandExecutorTest.java
 ├── economy/
-│   ├── WalletManagerTest.java
+│   ├── EconomyAPIExtendedTest.java
+│   ├── EconomyManagerTest.java
 │   ├── LoanManagerTest.java
+│   ├── MemoryCleanupManagerTest.java
 │   ├── OverdraftManagerTest.java
+│   ├── SavingsAccountTest.java
 │   ├── TaxManagerTest.java
 │   ├── TransactionHistoryTest.java
-│   ├── CreditScoreManagerTest.java
-│   ├── SavingsAccountManagerTest.java
-│   └── InterestManagerTest.java
-├── npc/
-│   ├── NPCCrimeTest.java
-│   ├── NPCEmotionTest.java
-│   └── NPCNeedsTest.java
-├── production/
-│   ├── PlantGrowthTest.java
-│   ├── ProductionSerializationTest.java
-│   └── ProductionSizesTest.java
+│   └── WalletManagerTest.java
 ├── gang/
-│   ├── GangMissionsTest.java
-│   ├── GangReputationTest.java
-│   └── GangLevelTest.java
-├── vehicle/
-│   ├── VehicleFuelTest.java
-│   ├── VehicleTireTest.java
-│   └── VehicleConstantsTest.java
-├── util/
-│   ├── ValidationUtilTest.java
-│   ├── EventBusTest.java
-│   ├── PacketHandlerTest.java
-│   ├── ConfigCacheTest.java
-│   └── ThreadPoolManagerTest.java
+│   ├── GangLevelRequirementsTest.java
+│   ├── GangMissionTest.java
+│   └── GangReputationTest.java
 ├── integration/
 │   ├── EconomyIntegrationTest.java
 │   ├── NPCIntegrationTest.java
 │   └── ProductionChainIntegrationTest.java
-└── commands/
-    └── CommandExecutorTest.java
+├── mapview/
+│   └── RoadGraphTest.java
+├── mission/
+│   └── PlayerMissionTest.java
+├── npc/
+│   ├── QuestTemplateTest.java
+│   ├── crime/CrimeManagerTest.java
+│   └── life/core/
+│       ├── NPCEmotionsTest.java
+│       └── NPCNeedsTest.java
+├── production/
+│   ├── GenericProductionSystemTest.java
+│   ├── GenericQualityLookupTest.java
+│   ├── ProductionSizeTest.java
+│   └── nbt/PlantSerializerTest.java
+├── region/
+│   ├── PlotManagerTest.java
+│   └── PlotSpatialIndexTest.java
+├── test/                      (helpers: MinecraftTestBootstrap, TestEnvironment)
+├── tobacco/
+│   └── TobaccoQualityTest.java
+├── util/
+│   ├── AbstractPersistenceManagerTest.java
+│   ├── EventHelperTest.java
+│   ├── InputValidationTest.java
+│   └── PacketHandlerTest.java
+├── vehicle/
+│   ├── FuelBillManagerTest.java
+│   ├── TireTypeTest.java
+│   ├── VehicleConstantsTest.java
+│   ├── VehicleOilTest.java
+│   └── VehicleOwnershipTrackerTest.java
+└── warehouse/
+    └── WarehouseSlotTest.java
 ```
 
 ---
@@ -197,12 +226,12 @@ Unknown flags are treated as errors to avoid silent typo-misconfiguration.
 ### Run a Specific Test Method
 
 ```bash
-./gradlew test --tests "de.rolandsw.schedulemc.economy.WalletManagerTest.testDeposit"
+./gradlew test --tests "de.rolandsw.schedulemc.economy.WalletManagerTest.testAddMoney_ToEmptyWallet"
 ```
 
-### Run Tests by Category Tag
+### Run Tests by Package
 
-JUnit 5 `@Tag` annotations organize tests by category:
+Tests are organised by package (no `@Tag` annotations are used):
 
 ```bash
 # Run all economy tests
@@ -232,66 +261,48 @@ Report output: `build/reports/jacoco/test/html/index.html`
 ./gradlew test jacocoTestCoverageVerification
 ```
 
-This fails the build if coverage drops below the configured minimums (60% overall, 80% for utilities).
+This fails if coverage drops below the configured minimums (60% overall, 80% line coverage for `de.rolandsw.schedulemc.util.*`). Note: `jacocoTestCoverageVerification` is not part of `./gradlew check`/`build` (the minimums are not met yet); run it explicitly. In CI the step runs with `continue-on-error`.
 
 ---
 
 ## Test Categories
 
+Test counts are `@Test` methods per package.
+
 ### Economy Tests
 
-**Package:** `de.rolandsw.schedulemc.economy`
-
-**8 test files** covering the financial simulation:
+**Package:** `de.rolandsw.schedulemc.economy` — 9 test files, 168 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `WalletManagerTest` | Deposit, withdraw, transfer, balance queries, insufficient funds |
-| `LoanManagerTest` | Loan issuance, repayment, interest calculation, default handling |
-| `OverdraftManagerTest` | Overdraft limit enforcement, interest accrual, auto-settlement |
-| `TaxManagerTest` | Property tax calculation, sales tax, income tax brackets |
-| `TransactionHistoryTest` | Audit trail persistence, history retrieval, 1000-entry limit |
-| `CreditScoreManagerTest` | Score calculation, impact on loan eligibility |
-| `SavingsAccountManagerTest` | Savings deposits, weekly interest, early withdrawal penalties |
-| `InterestManagerTest` | Interest calculation formulas, periodic accrual |
+| `WalletManagerTest` | Balance, set/add/remove money, negative clamping, decimal precision |
+| `EconomyManagerTest` | Account creation/deletion, deposit, withdraw, transfer |
+| `EconomyAPIExtendedTest` | Extended `IEconomyAPI` methods: `canAfford`, account count, money in circulation, all balances |
+| `LoanManagerTest` | Small/medium/large loans, interest, daily payment, early repayment |
+| `OverdraftManagerTest` | Overdraft amount, prison minutes derived from debt |
+| `SavingsAccountTest` | Savings deposit/withdraw, lock state |
+| `TaxManagerTest` | Income-tax brackets (thresholds, monotonicity) |
+| `TransactionHistoryTest` | Audit trail, filtering by type/time, income/expense sums, entry limit |
+| `MemoryCleanupManagerTest` | Offline/online player tracking for memory cleanup |
 
-**Example test:**
+**Example test** (from `WalletManagerTest` — the managers are static utility classes, no mocking needed):
 
 ```java
-@ExtendWith(MockitoExtension.class)
-class WalletManagerTest {
+public class WalletManagerTest {
 
-    @Mock
-    private EconomyManager economyManager;
+    private UUID player1;
 
-    @InjectMocks
-    private WalletManager walletManager;
-
-    @Test
-    void testDeposit_ValidAmount_IncreasesBalance() {
-        // Given
-        UUID playerUUID = UUID.randomUUID();
-        double initialBalance = 100.0;
-        double depositAmount = 50.0;
-
-        when(economyManager.getBalance(playerUUID)).thenReturn(initialBalance);
-
-        // When
-        boolean result = walletManager.deposit(playerUUID, depositAmount);
-
-        // Then
-        assertThat(result).isTrue();
-        verify(economyManager).setBalance(playerUUID, initialBalance + depositAmount);
+    @BeforeEach
+    public void setUp() {
+        player1 = UUID.randomUUID();
+        WalletManager.setBalance(player1, 0.0);
     }
 
     @Test
-    void testWithdraw_InsufficientFunds_ReturnsFalse() {
-        UUID playerUUID = UUID.randomUUID();
-        when(economyManager.getBalance(playerUUID)).thenReturn(10.0);
+    public void testSetBalance_NegativeValue_ClampsToZero() {
+        WalletManager.setBalance(player1, -500.0);
 
-        boolean result = walletManager.withdraw(playerUUID, 100.0);
-
-        assertThat(result).isFalse();
+        assertThat(WalletManager.getBalance(player1)).isEqualTo(0.0);
     }
 }
 ```
@@ -300,101 +311,103 @@ class WalletManagerTest {
 
 ### NPC Tests
 
-**Package:** `de.rolandsw.schedulemc.npc`
-
-**3 test files** covering NPC simulation:
+**Package:** `de.rolandsw.schedulemc.npc` — 4 test files, 94 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `NPCCrimeTest` | Crime detection, evidence creation, witness reporting |
-| `NPCEmotionTest` | Emotion state transitions, mood calculation |
-| `NPCNeedsTest` | Hunger, fatigue, need decay over time |
+| `CrimeManagerTest` (`npc/crime`) | Wanted levels, escape duration per level |
+| `NPCEmotionsTest` (`npc/life/core`) | Emotion triggers, intensity caps, price modifier |
+| `NPCNeedsTest` (`npc/life/core`) | Energy/safety needs, satisfy/reduce, critical/low thresholds |
+| `QuestTemplateTest` | Quest template builder defaults, reward scaling |
 
 ---
 
 ### Production Tests
 
-**Package:** `de.rolandsw.schedulemc.production`
-
-**3 test files** covering the production chain framework:
+**Package:** `de.rolandsw.schedulemc.production` (+ `tobacco`) — 5 test files, 79 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `PlantGrowthTest` | Growth state machine transitions, stage progression |
-| `ProductionSerializationTest` | NBT serialization/deserialization of plant state |
-| `ProductionSizesTest` | Small/medium/large machine capacity calculations |
+| `GenericProductionSystemTest` | Generic tier systems, quality upgrade/downgrade, plant growth, harvest yield, production registry |
+| `GenericQualityLookupTest` | Quality lookup by level/name, upgrade/downgrade chain, price multipliers |
+| `ProductionSizeTest` | Small/medium/big capacity, fuel and processing-time progression |
+| `PlantSerializerTest` (`production/nbt`) | NBT save/load of plant state, serializer selection |
+| `TobaccoQualityTest` (`tobacco`) | Tobacco quality levels, price multipliers, upgrade/downgrade |
 
 ---
 
 ### Gang Tests
 
-**Package:** `de.rolandsw.schedulemc.gang`
-
-**3 test files** covering gang mechanics:
+**Package:** `de.rolandsw.schedulemc.gang` — 3 test files, 52 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `GangMissionsTest` | Mission generation, completion, reward calculation |
-| `GangReputationTest` | Reputation tier transitions, XP thresholds |
-| `GangLevelTest` | Level-up formulas, perk point calculations, territory limits |
+| `GangMissionTest` | Mission progress, completion, claiming |
+| `GangReputationTest` | Reputation tiers per level, star counts |
+| `GangLevelRequirementsTest` | XP per level, max members, territory limits, perk points |
 
 ---
 
 ### Vehicle Tests
 
-**Package:** `de.rolandsw.schedulemc.vehicle`
-
-**3 test files** covering vehicle mechanics:
+**Package:** `de.rolandsw.schedulemc.vehicle` — 5 test files, 49 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `VehicleFuelTest` | Fuel consumption rates, refueling, tank capacity |
-| `VehicleTireTest` | Tire wear, pressure effects, replacement logic |
-| `VehicleConstantsTest` | Engine specs, chassis properties, speed limits |
+| `VehicleOilTest` | Oil level, consumption, depletion, low-oil threshold |
+| `TireTypeTest` | Tire season types and wheel sizes |
+| `VehicleConstantsTest` | Damage thresholds, temperature, tank size, constants sanity |
+| `FuelBillManagerTest` | Fuel bills: unpaid list, payment, cleanup |
+| `VehicleOwnershipTrackerTest` | License-plate number allocation per owner |
 
 ---
 
 ### Utility Tests
 
-**Package:** `de.rolandsw.schedulemc.util`
-
-**5 test files** covering shared utility classes:
+**Package:** `de.rolandsw.schedulemc.util` — 4 test files, 79 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `ValidationUtilTest` | Input validation, UUID validation, string constraints |
-| `EventBusTest` | Event dispatching, subscriber management |
-| `PacketHandlerTest` | Packet encoding/decoding, size limits |
-| `ConfigCacheTest` | Cache invalidation, config value retrieval |
-| `ThreadPoolManagerTest` | Thread pool creation, task submission, shutdown |
+| `AbstractPersistenceManagerTest` | JSON save/load, backups, corruption recovery, atomic writes, health status |
+| `EventHelperTest` | Server-side event filtering (player, tick, block events) |
+| `InputValidationTest` | Price/name/amount/percentage validation |
+| `PacketHandlerTest` | Server/client/admin packet handling, permission levels, error handling |
 
-Utility tests must achieve **80% coverage minimum** (enforced by JaCoCo verification).
+---
+
+### Other Domain Tests
+
+| Package | Test Class | Coverage Area |
+|---------|-----------|---------------|
+| `region` | `PlotManagerTest` | Plot creation, lookup, removal, types |
+| `region` | `PlotSpatialIndexTest` | Chunk-based spatial index (add/remove/update, chunk boundaries) |
+| `warehouse` | `WarehouseSlotTest` | Slot stock handling, capacity, allowed item |
+| `mission` | `PlayerMissionTest` | Mission progress, completion, claiming |
+| `mapview` | `RoadGraphTest` | Road graph lookup, A* path-finding, path simplification |
 
 ---
 
 ### Integration Tests
 
-**Package:** `de.rolandsw.schedulemc.integration`
-
-**3 integration test files** test multi-system interactions:
+**Package:** `de.rolandsw.schedulemc.integration` — 3 test files, 28 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `EconomyIntegrationTest` | Full transaction flow: deposit → tax → loan → repayment |
-| `NPCIntegrationTest` | NPC lifecycle: spawn → schedule → interact → despawn |
-| `ProductionChainIntegrationTest` | Full production chain: plant → grow → harvest → sell → XP |
+| `EconomyIntegrationTest` | Scenarios: new-player journey, trading, multi-player, save/load persistence, overdraft prevention, mass transactions, admin operations |
+| `NPCIntegrationTest` | Scenarios: merchant interaction, police chase/backup/raid, NPC salary, stealing minigame, schedule, knock-out, personality |
+| `ProductionChainIntegrationTest` | Scenarios: tobacco production, multiple plant types, quality degradation, harvest/processing, packaging sizes, NBT persistence |
 
-Integration tests use more complex mocking and test system boundaries.
+Integration tests use more complex setup and test system boundaries.
 
 ---
 
 ### Command Tests
 
-**Package:** `de.rolandsw.schedulemc.commands`
+**Package:** `de.rolandsw.schedulemc.commands` — 1 test file, 18 tests
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `CommandExecutorTest` | Command parsing, permission checking, error handling |
+| `CommandExecutorTest` | Player/source/admin command execution, permission levels, error handling |
 
 ---
 
@@ -418,10 +431,11 @@ jacocoTestCoverageVerification {
             }
         }
         rule {
-            element = 'PACKAGE'
+            element = 'CLASS'
             includes = ['de.rolandsw.schedulemc.util.*']
             limit {
-                minimum = 0.80  // 80% for utility classes
+                counter = 'LINE'
+                minimum = 0.80  // 80% line coverage for utility classes
             }
         }
     }
@@ -436,15 +450,14 @@ After running `./gradlew jacocoTestReport`:
 |--------|----------|
 | HTML report | `build/reports/jacoco/test/html/index.html` |
 | XML report | `build/reports/jacoco/test/jacocoTestReport.xml` |
-| CSV report | `build/reports/jacoco/test/jacocoTestReport.csv` |
 
 ### Coverage Exclusions
 
-Classes excluded from coverage requirements:
-- All `*Packet.java` files (network packets) — minimal logic
-- All `*BlockEntity.java` files — Forge lifecycle boilerplate
-- Data generation classes (`src/main/java/.../data/`)
-- `ScheduleMC.java` (main class) — Forge registration only
+Classes excluded from the JaCoCo report (see `jacocoTestReport` in `build.gradle`):
+- `**/generated/**` — generated code
+- `**/*Event*.class` — Minecraft event handlers
+- `**/client/gui/**` — GUI classes
+- `**/blockentity/**` — block entities
 
 ---
 
@@ -457,9 +470,9 @@ MethodName_StateUnderTest_ExpectedBehavior
 ```
 
 Examples:
-- `testDeposit_NegativeAmount_ThrowsIllegalArgument`
-- `testGetBalance_NonExistentPlayer_ReturnsZero`
-- `testWithdraw_ExactBalance_SucceedsAndLeavesZero`
+- `testGetBalance_NewWallet_ReturnsZero`
+- `testSetBalance_NegativeValue_ClampsToZero`
+- `testRemoveMoney_ExactAmount`
 
 ### Test Structure (AAA Pattern)
 
@@ -558,9 +571,6 @@ void setUp() {
 @Mock
 private ServerPlayer player;
 
-@Mock
-private PlayerData playerData;
-
 @BeforeEach
 void setUp() {
     UUID testUUID = UUID.randomUUID();
@@ -568,6 +578,8 @@ void setUp() {
     when(player.getDisplayName()).thenReturn(Component.literal("TestPlayer"));
 }
 ```
+
+For tests that need real Vanilla objects (e.g. `ItemStack`), call `TestEnvironment.init()` (or `MinecraftTestBootstrap`) in a `@BeforeAll` — see `EconomyManagerTest`, `CommandExecutorTest` and `EventHelperTest`.
 
 ### Testing Without Forge Context
 
@@ -596,48 +608,31 @@ Tests run automatically on every push via GitHub Actions.
 
 ### Pipeline Steps
 
-```yaml
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+The workflow (`CI/CD Pipeline`) runs on pushes to `main`, `master`, `develop`, `claude/**` and on pull requests to `main`, `master`, `develop`. Single job `build-and-test` on `ubuntu-latest`:
 
-  - name: Setup Java 17
-    uses: actions/setup-java@v3
-    with:
-      java-version: '17'
-      distribution: 'temurin'
+1. Checkout, set up Temurin JDK 17 with Gradle cache
+2. `scripts/toolchain_check.sh` — toolchain preflight
+3. `scripts/run_gradle_tests.sh build --no-daemon` — full build
+4. `scripts/repo_hygiene_check.sh` — repository hygiene check
+5. `scripts/quality_guard.sh` — baseline regression check
+6. `scripts/generate_repo_metrics.sh` — regenerate `docs/REPO_METRICS.md`
+7. `scripts/run_gradle_tests.sh test --no-daemon` — unit tests (must pass)
+8. Integration tests (`--tests "*.integration.*"`, `continue-on-error`)
+9. Upload test results (`build/reports/tests/test/`, 30 days)
+10. `./gradlew jacocoTestReport` (`continue-on-error`) and upload of `build/reports/jacoco/test/html/`
+11. `./gradlew jacocoTestCoverageVerification` (`continue-on-error`)
+12. Archive `build/libs/*.jar` (7 days)
 
-  - name: Cache Gradle
-    uses: actions/cache@v3
-
-  - name: Run Tests
-    run: ./gradlew test
-
-  - name: Generate Coverage Report
-    run: ./gradlew jacocoTestReport
-
-  - name: Check Coverage Thresholds
-    run: ./gradlew jacocoTestCoverageVerification
-
-  - name: Run Static Analysis
-    run: ./gradlew spotbugsMain pmdMain
-
-  - name: Upload Coverage Report
-    uses: actions/upload-artifact@v3
-    with:
-      name: coverage-report
-      path: build/reports/jacoco/
-```
+SpotBugs, PMD and Checkstyle are **not** part of the CI workflow (a commented-out `code-quality` job is a placeholder).
 
 ### Build Status
 
 | Check | Threshold | Fails Build? |
 |-------|-----------|-------------|
 | Unit tests | All must pass | Yes |
-| Coverage (overall) | ≥ 60% | Yes |
-| Coverage (util) | ≥ 80% | Yes |
-| SpotBugs | MEDIUM+ bugs | Yes |
-| PMD | Violations | Warning only |
+| Coverage (overall) | ≥ 60% | No (`continue-on-error` in CI; only run explicitly, not part of `check`) |
+| Coverage (util) | ≥ 80% line | No (`continue-on-error` in CI; only run explicitly, not part of `check`) |
+| SpotBugs / PMD | Reports only | No (`ignoreFailures = true`, not run in CI) |
 
 ---
 
@@ -645,7 +640,7 @@ steps:
 
 ### SpotBugs
 
-SpotBugs runs on every CI build and locally via:
+SpotBugs (plugin 6.0.9, tool 4.8.3) is run locally via (not part of CI; `ignoreFailures = true`):
 
 ```bash
 ./gradlew spotbugsMain
@@ -653,11 +648,11 @@ SpotBugs runs on every CI build and locally via:
 
 **Report:** `build/reports/spotbugs/main.html`
 
-Exclusion config: `spotbugs-exclude.xml` — excludes common false positives in Forge event handlers.
+Exclusion config: `spotbugs-exclude.xml`. Only the `main` source set is analysed.
 
 ### PMD
 
-PMD checks code style and common issues:
+PMD (tool 6.55.0, `ignoreFailures = true`) checks code style and common issues:
 
 ```bash
 ./gradlew pmdMain
@@ -666,12 +661,6 @@ PMD checks code style and common issues:
 **Report:** `build/reports/pmd/main.html`
 
 Rules configured in: `pmd-ruleset.xml`
-
-### Checkstyle
-
-```bash
-./gradlew checkstyleMain
-```
 
 ### Repository Quality Guard (custom)
 
@@ -775,7 +764,7 @@ handler.onPlayerJoin(mockEvent);
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

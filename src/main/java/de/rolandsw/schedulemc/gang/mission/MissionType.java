@@ -8,9 +8,9 @@ package de.rolandsw.schedulemc.gang.mission;
  * WEEKLY:  2 Auftraege, reset Montag 00:00
  */
 public enum MissionType {
-    HOURLY("Stuendlich", 3_600_000L, 2, "\u00A7e\u23F1", 10, 500),
-    DAILY("Taeglich", 86_400_000L, 3, "\u00A7a\u2600", 50, 2_000),
-    WEEKLY("Woechentlich", 604_800_000L, 2, "\u00A76\u2605", 150, 10_000);
+    HOURLY("Hourly", 3_600_000L, 2, "\u00A7e\u23F1", 10, 500),
+    DAILY("Daily", 86_400_000L, 3, "\u00A7a\u2600", 50, 2_000),
+    WEEKLY("Weekly", 604_800_000L, 2, "\u00A76\u2605", 150, 10_000);
 
     private final String displayName;
     private final long intervalMs;

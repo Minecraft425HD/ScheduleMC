@@ -103,7 +103,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
     private WitnessManager(MinecraftServer server) {
         super(
-            new File(server.getServerDirectory(), "config/npc_life_witness.json"),
+            de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_witness.json"),
             GsonHelper.get()
         );
         load();
@@ -126,6 +126,11 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     public List<WitnessReport> registerCrime(ServerPlayer criminal, CrimeType crimeType,
                                              BlockPos location, ServerLevel level,
                                              @Nullable UUID victim) {
+
+        // Gang perk 'Intimidation': NPCs inside the gang's own territory do not report crimes
+        if (de.rolandsw.schedulemc.gang.GangEffects.hasPerkAt(criminal.getUUID(), de.rolandsw.schedulemc.gang.GangPerk.CRIME_INTIMIDATION, location)) {
+            return new ArrayList<>();
+        }
 
         long currentTime = level.getGameTime();
         long currentDay = currentTime / 24000;
@@ -415,6 +420,10 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
                     // Meldungs-Chance: 90% wenn Polizei in der Nähe, sonst 10%
                     double reportChance = policeNearby ? 0.9 : 0.1;
+                    // Personality: suspicious/greedy NPCs report more often, friendly ones less (70% = baseline)
+                    reportChance = Math.min(1.0, reportChance
+                            * de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait
+                                    .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance() / 0.70);
 
                     if (ThreadLocalRandom.current().nextDouble() < reportChance) {
                         report.markAsReported();
@@ -664,5 +673,10 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         for (List<WitnessReport> reports : reportsByCriminal.values()) totalReports += reports.size();
         return String.format("WitnessManager{reports=%d, wanted=%d}",
             totalReports, wantedPlayers.size());
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

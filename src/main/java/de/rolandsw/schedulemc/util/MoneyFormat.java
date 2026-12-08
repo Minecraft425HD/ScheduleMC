@@ -23,7 +23,7 @@ public final class MoneyFormat {
      * Beispiel: 1234.5 → "$1234.50" (EN) / "1234,50€" (DE)
      */
     public static String format(double amount) {
-        return Component.translatable("currency.format", String.format("%.2f", amount)).getString();
+        return MoneyText.of(amount, 2).getString();
     }
 
     /**
@@ -39,13 +39,13 @@ public final class MoneyFormat {
      * Beispiel: 1234.7 → "$1234" (EN) / "1234€" (DE)
      */
     public static String formatNoDecimal(double amount) {
-        return Component.translatable("currency.format", String.format("%.0f", amount)).getString();
+        return MoneyText.of(amount, 0).getString();
     }
 
     /**
      * Formatiert einen Geldbetrag mit einer Nachkommastelle sprachabhängig.
      */
     public static String formatOneDecimal(double amount) {
-        return Component.translatable("currency.format", String.format("%.1f", amount)).getString();
+        return MoneyText.of(amount, 1).getString();
     }
 }

@@ -35,6 +35,7 @@ public class RequestBankDataPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.CHECK_BALANCE);
             sendBankDataToClient(player);
         });
     }

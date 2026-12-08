@@ -73,7 +73,7 @@ public abstract class HackingToolItem extends Item {
         LockData lockData = mgr.getLock(posKey);
 
         if (lockData == null) {
-            player.sendSystemMessage(Component.literal("\u00A77This door is not locked."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7This door is not locked."));
             return InteractionResult.PASS;
         }
 
@@ -81,8 +81,7 @@ public abstract class HackingToolItem extends Item {
 
         // Nur Code-basierte Schloesser
         if (!type.hasCode()) {
-            player.sendSystemMessage(Component.literal(
-                    "\u00A7cDieses Schloss hat keinen Code! Verwende einen Dietrich."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cThis lock has no code! Use a lock pick."));
             return InteractionResult.FAIL;
         }
 
@@ -106,7 +105,7 @@ public abstract class HackingToolItem extends Item {
 
         if (success) {
             // Tuer oeffnen
-            player.sendSystemMessage(Component.literal("\u00A7a\u2714 Code geknackt! Tuer entriegelt."));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code cracked! Door unlocked."));
             var state = level.getBlockState(pos);
             if (state.getBlock() instanceof DoorBlock door) {
                 door.setOpen(null, level, state, pos, true);
@@ -128,14 +127,11 @@ public abstract class HackingToolItem extends Item {
         } else {
             // Fehlschlag
             int remaining = stack.getMaxDamage() - stack.getDamageValue();
-            player.sendSystemMessage(Component.literal(
-                    "\u00A7c\u2716 Hacking fehlgeschlagen!" +
-                    (remaining > 0 ? " \u00A77(noch " + remaining + " Versuche uebrig)" : "")));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed!%s", (remaining > 0 ? " \u00A77(noch " + remaining + " Versuche uebrig)" : "")));
 
             // Alarm bei Dual-Lock
             if (type.triggersAlarm()) {
-                player.sendSystemMessage(Component.literal(
-                        "\u00A74\u26A0 ALARM AUSGELOEST! Fahndungslevel erhoecht!"));
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§4⚠ ALARM TRIGGERED! Wanted level increased!"));
                 triggerAlarm(player);
             }
         }
@@ -166,8 +162,8 @@ public abstract class HackingToolItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tips, TooltipFlag flag) {
         tips.add(Component.literal(getToolColor() + getToolName()));
-        tips.add(Component.literal("\u00A77Rechtsklick auf Code-Schloss"));
-        tips.add(Component.literal("\u00A77Erfolgschance: \u00A7a50%"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§7Right-click a code lock"));
+        tips.add(de.rolandsw.schedulemc.util.Tx.c("§7Success chance: §a50%%"));
         tips.add(Component.literal(""));
         appendSpecificTooltip(tips);
     }

@@ -26,7 +26,7 @@ public class PoliceConfigScreen extends Screen {
     private ConfigList configList;
 
     public PoliceConfigScreen(Screen parent) {
-        super(Component.literal("Police Settings"));
+        super(Component.literal(ConfigLabel.t("Police Settings")));
         this.parent = parent;
     }
 
@@ -39,7 +39,7 @@ public class PoliceConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === DETECTION & ARREST ===
-        configList.addHeader("§c👮 DETECTION & ARREST");
+        configList.addHeader(ConfigLabel.t("§c👮 DETECTION & ARREST"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Arrest Cooldown: %ds",
                 ModConfigHandler.COMMON.POLICE_ARREST_COOLDOWN_SECONDS, 1, 300),
@@ -49,12 +49,12 @@ public class PoliceConfigScreen extends Screen {
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Arrest Distance: %.1f blocks",
                 ModConfigHandler.COMMON.POLICE_ARREST_DISTANCE, 1, 10),
-            new BoolButton(0, 0, 180, "Evidence Multiplier",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Evidence Multiplier"),
                 ModConfigHandler.COMMON.POLICE_EVIDENCE_MULTIPLIER_ENABLED)
         );
 
         // === SEARCH & PURSUIT ===
-        configList.addHeader("§e🔍 SEARCH & PURSUIT");
+        configList.addHeader(ConfigLabel.t("§e🔍 SEARCH & PURSUIT"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Search Duration: %ds",
                 ModConfigHandler.COMMON.POLICE_SEARCH_DURATION_SECONDS, 10, 600),
@@ -68,19 +68,19 @@ public class PoliceConfigScreen extends Screen {
                 ModConfigHandler.COMMON.POLICE_BACKUP_SEARCH_RADIUS, 10, 500)
         );
         configList.addRow(
-            new BoolButton(0, 0, 180, "Indoor Hiding",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Indoor Hiding"),
                 ModConfigHandler.COMMON.POLICE_INDOOR_HIDING_ENABLED),
-            new BoolButton(0, 0, 180, "Block Doors",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Block Doors"),
                 ModConfigHandler.COMMON.POLICE_BLOCK_DOORS_DURING_PURSUIT)
         );
         configList.addRow(
-            new BoolButton(0, 0, 180, "Flanking AI",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Flanking AI"),
                 ModConfigHandler.COMMON.POLICE_FLANKING_ENABLED),
             null
         );
 
         // === RAIDS & SCANNING ===
-        configList.addHeader("§4🏠 RAIDS & SCANNING");
+        configList.addHeader(ConfigLabel.t("§4🏠 RAIDS & SCANNING"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Raid Radius: %d blocks",
                 ModConfigHandler.COMMON.POLICE_RAID_SCAN_RADIUS, 5, 50),
@@ -94,7 +94,7 @@ public class PoliceConfigScreen extends Screen {
                 ModConfigHandler.COMMON.POLICE_RAID_MIN_FINE, 100, 100000)
         );
         configList.addRow(
-            new BoolButton(0, 0, 180, "Room Scan",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Room Scan"),
                 ModConfigHandler.COMMON.POLICE_ROOM_SCAN_ENABLED),
             new IntSlider(0, 0, 180, "Max Room Size: %d",
                 ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_SIZE, 10, 1000)
@@ -112,7 +112,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === STATION & PATROL ===
-        configList.addHeader("§9🏢 STATION & PATROL");
+        configList.addHeader(ConfigLabel.t("§9🏢 STATION & PATROL"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Station Wait: %d min",
                 ModConfigHandler.COMMON.POLICE_STATION_WAIT_MINUTES, 1, 60),
@@ -127,24 +127,24 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === VEHICLES & PURSUIT ===
-        configList.addHeader("§b🚓 VEHICLES & PURSUIT");
+        configList.addHeader(ConfigLabel.t("§b🚓 VEHICLES & PURSUIT"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Vehicle Chase",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Vehicle Chase"),
                 ModConfigHandler.COMMON.POLICE_VEHICLE_PURSUIT_ENABLED),
             new DoubleSlider(0, 0, 180, "Speed: %.1fx",
                 ModConfigHandler.COMMON.POLICE_VEHICLE_SPEED_MULTIPLIER, 0.5, 3.0)
         );
         configList.addRow(
-            new BoolButton(0, 0, 180, "Siren Enabled",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Siren Enabled"),
                 ModConfigHandler.COMMON.POLICE_SIREN_ENABLED),
             new IntSlider(0, 0, 180, "Siren Radius: %d blocks",
                 ModConfigHandler.COMMON.POLICE_SIREN_SOUND_RADIUS, 10, 200)
         );
 
         // === ROADBLOCKS ===
-        configList.addHeader("§6🚧 ROADBLOCKS");
+        configList.addHeader(ConfigLabel.t("§6🚧 ROADBLOCKS"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Roadblocks",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Roadblocks"),
                 ModConfigHandler.COMMON.POLICE_ROADBLOCK_ENABLED),
             new IntSlider(0, 0, 180, "Max Roadblocks: %d",
                 ModConfigHandler.COMMON.POLICE_MAX_ROADBLOCKS, 1, 20)
@@ -156,18 +156,18 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === TRAFFIC & VIOLATIONS ===
-        configList.addHeader("§a🚦 TRAFFIC & VIOLATIONS");
+        configList.addHeader(ConfigLabel.t("§a🚦 TRAFFIC & VIOLATIONS"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Traffic Violations",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Traffic Violations"),
                 ModConfigHandler.COMMON.POLICE_TRAFFIC_VIOLATIONS_ENABLED),
             new DoubleSlider(0, 0, 180, "Speed Limit: %.0f",
                 ModConfigHandler.COMMON.POLICE_SPEED_LIMIT_DEFAULT, 20, 200)
         );
 
         // === WARNINGS & WANTED ===
-        configList.addHeader("§d⚠ WARNINGS & WANTED");
+        configList.addHeader(ConfigLabel.t("§d⚠ WARNINGS & WANTED"));
         configList.addRow(
-            new BoolButton(0, 0, 180, "Warnings",
+            new BoolButton(0, 0, 180, ConfigLabel.t("Warnings"),
                 ModConfigHandler.COMMON.POLICE_WARNING_ENABLED),
             new IntSlider(0, 0, 180, "Warning Timeout: %ds",
                 ModConfigHandler.COMMON.POLICE_WARNING_TIMEOUT_SECONDS, 5, 60)
@@ -180,7 +180,7 @@ public class PoliceConfigScreen extends Screen {
 
         // Back Button
         this.addRenderableWidget(Button.builder(
-            Component.literal("« Back"),
+            Component.literal(ConfigLabel.t("« Back")),
             button -> this.minecraft.setScreen(parent)
         ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
     }
@@ -199,12 +199,12 @@ public class PoliceConfigScreen extends Screen {
 
         // Subtitle
         graphics.drawCenteredString(this.font,
-            Component.literal("§c36 Police Options - Now Scrollable & Organized!"),
+            Component.literal(ConfigLabel.t("§c36 Police Options - Now Scrollable & Organized!")),
             this.width / 2, 22, 0xFFFF55);
 
         // Info
         graphics.drawCenteredString(this.font,
-            Component.literal("§8Scroll to see all police features"),
+            Component.literal(ConfigLabel.t("§8Scroll to see all police features")),
             this.width / 2, this.height - 45, 0x808080);
     }
 
@@ -359,7 +359,7 @@ public class PoliceConfigScreen extends Screen {
         public DoubleSlider(int x, int y, int w, String format,
                            net.minecraftforge.common.ForgeConfigSpec.DoubleValue config,
                            double min, double max, double multiplier) {
-            super(x, y, w, 20, Component.empty(), (config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -371,14 +371,14 @@ public class PoliceConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             double val = min + (value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val * multiplier)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val * multiplier)));
         }
 
         @Override
         protected void applyValue() {
             double val = min + (value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -390,7 +390,7 @@ public class PoliceConfigScreen extends Screen {
         public IntSlider(int x, int y, int w, String format,
                         net.minecraftforge.common.ForgeConfigSpec.IntValue config,
                         int min, int max) {
-            super(x, y, w, 20, Component.empty(), (double)(config.get() - min) / (max - min));
+            super(x, y, w, 20, Component.empty(), (double)(ConfigIO.get(config) - min) / (max - min));
             this.config = config;
             this.min = min;
             this.max = max;
@@ -401,14 +401,14 @@ public class PoliceConfigScreen extends Screen {
         @Override
         protected void updateMessage() {
             int val = min + (int)(value * (max - min));
-            this.setMessage(Component.literal(String.format(format, val)));
+            this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
             int val = min + (int)(value * (max - min));
-            config.set(val);
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, val);
+            ConfigIO.flush();
         }
     }
 
@@ -425,14 +425,14 @@ public class PoliceConfigScreen extends Screen {
         }
 
         private void updateMessage() {
-            boolean val = config.get();
-            this.setMessage(Component.literal(label + ": " + (val ? "§aON" : "§cOFF")));
+            boolean val = ConfigIO.get(config);
+            this.setMessage(Component.literal(label + ": " + (val ? ConfigLabel.t("§aON") : ConfigLabel.t("§cOFF"))));
         }
 
         @Override
         public void onPress() {
-            config.set(!config.get());
-            ModConfigHandler.SPEC.save();
+            ConfigIO.set(config, !ConfigIO.get(config));
+            ConfigIO.flush();
             updateMessage();
         }
     }

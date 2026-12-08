@@ -81,7 +81,7 @@ public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandle
         for (int i = 0; i < getCapacity(); i++) {
             ItemStack stack = itemHandler.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                agingTicks[i] += Math.round(getSpeedMultiplier());
+                agingTicks[i] += (int) de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition, Math.round(getSpeedMultiplier()));
 
                 // Update NBT every 100 ticks
                 if (agingTicks[i] % 100 == 0) {

@@ -214,42 +214,71 @@ public class NegotiationEngine {
 
     private String getAcceptMessage(int round) {
         if (round == 1) {
-            return "Sofort einverstanden! Das ist ein gutes Angebot!";
+            return msg("accept_1");
         } else if (round <= 3) {
-            return "In Ordnung, das ist fair!";
+            return msg("accept_2");
         } else {
-            return "All right, you have convinced me. Deal!";
+            return msg("accept_3");
         }
     }
 
     private String getOutrageousMessage(double counterOffer) {
-        return String.format("That is absurd! At most %.2f€!", counterOffer);
+        return msg("outrageous", de.rolandsw.schedulemc.util.MoneyText.of(counterOffer, 2));
     }
 
     private String getCounterMessage(double counterOffer, int round) {
         if (round == 1) {
-            return String.format("Hmm, das ist mir zu viel. Ich biete %.2f€.", counterOffer);
+            return msg("counter_1", de.rolandsw.schedulemc.util.MoneyText.of(counterOffer, 2));
         } else if (round == 2) {
-            return String.format("Immer noch zu hoch. Mein Angebot: %.2f€.", counterOffer);
+            return msg("counter_2", de.rolandsw.schedulemc.util.MoneyText.of(counterOffer, 2));
         } else {
-            return String.format("I will raise to %.2f€. That is my best offer!", counterOffer);
+            return msg("counter_3", de.rolandsw.schedulemc.util.MoneyText.of(counterOffer, 2));
         }
     }
 
     private String getCompromiseMessage(double compromiseOffer, int _round) {
-        return String.format("Okay, treffen wir uns in der Mitte: %.2f€?", compromiseOffer);
+        return msg("compromise", de.rolandsw.schedulemc.util.MoneyText.of(compromiseOffer, 2));
     }
 
     private String getMeetMiddleMessage(double offer, int round) {
         if (round <= 2) {
-            return String.format("Almost! How about %.2f€?", offer);
+            return msg("meet_middle_1", de.rolandsw.schedulemc.util.MoneyText.of(offer, 2));
         } else {
-            return String.format("Ich komme Ihnen entgegen: %.2f€!", offer);
+            return msg("meet_middle_2", de.rolandsw.schedulemc.util.MoneyText.of(offer, 2));
         }
     }
 
     private String getTooLowMessage(double minOffer) {
-        return String.format("Das ist zu wenig. Mindestens %.2f€!", minOffer);
+        return msg("too_low", de.rolandsw.schedulemc.util.MoneyText.of(minOffer, 2));
+    }
+
+    /**
+     * NPC lines are sent to the client as serialized translatable components, so every player reads them in their own
+     * language (the server does not know it). The client decodes them with {@link #decodeMessage(String)}.
+     */
+    private static String msg(String key, Object... args) {
+        return net.minecraft.network.chat.Component.Serializer.toJson(
+            net.minecraft.network.chat.Component.translatable("tobacco.negotiation." + key, args));
+    }
+
+    /** Appends a mood hint component to an already serialized NPC line. */
+    private static String withHint(String json, String hintKey) {
+        net.minecraft.network.chat.MutableComponent base = net.minecraft.network.chat.Component.Serializer.fromJson(json);
+        if (base == null) {
+            return json;
+        }
+        return net.minecraft.network.chat.Component.Serializer.toJson(
+            base.append(net.minecraft.network.chat.Component.translatable("tobacco.negotiation." + hintKey)));
+    }
+
+    /** Client side: turns a serialized NPC line back into text in the player's language. */
+    public static String decodeMessage(String json) {
+        try {
+            net.minecraft.network.chat.Component c = net.minecraft.network.chat.Component.Serializer.fromJson(json);
+            return c != null ? c.getString() : json;
+        } catch (RuntimeException e) {
+            return json;
+        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -400,7 +429,7 @@ public class NegotiationEngine {
             return new NPCResponse(
                 false,
                 0.0,
-                String.format("I do not want to trade with you anymore! Come back in %d minutes.", remainingMinutes),
+                msg("blocked", remainingMinutes),
                 0
             );
         }
@@ -553,17 +582,17 @@ public class NegotiationEngine {
         updateNegotiationState(npc, playerUUID, round, response.getCounterOffer(), offeredPrice, newMood);
 
         // Erstelle neue Response mit Mood und Round
-        String moodHint = "";
+        String hintKey = null;
         if (newMood < 30) {
-            moodHint = " [NPC is getting impatient!]";
+            hintKey = "hint_impatient";
         } else if (newMood < 50) {
-            moodHint = " [NPC wirkt genervt]";
+            hintKey = "hint_annoyed";
         }
 
         return new NPCResponse(
             response.isAccepted(),
             response.getCounterOffer(),
-            response.getMessage() + moodHint,
+            hintKey != null ? withHint(response.getMessage(), hintKey) : response.getMessage(),
             response.getReputationChange(),
             newMood,
             round
@@ -574,13 +603,6 @@ public class NegotiationEngine {
      * Gibt eine zufällige Abbruch-Nachricht zurück wenn NPC zu sauer ist
      */
     private static String getMoodAbortMessage() {
-        String[] messages = {
-            "That is enough! I am done with this game!",
-            "Vergiss es! Du verschwendest meine Zeit!",
-            "Conversation over! Come back when you have serious offers!",
-            "I am out! This is ridiculous!",
-            "No! I am not trading with you anymore!"
-        };
-        return messages[ThreadLocalRandom.current().nextInt(messages.length)];
+        return msg("mood_abort_" + (1 + ThreadLocalRandom.current().nextInt(5)));
     }
 }

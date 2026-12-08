@@ -91,7 +91,7 @@ public class CannabisOilItem extends Item {
         tooltip.add(Component.translatable("tooltip.cannabis.thc_label").append(Component.translatable("tooltip.cannabis.thc_value", "~" + (strain.getThcContent() * 3))));
         tooltip.add(Component.translatable("tooltip.cannabis.amount_label").append(Component.literal("§f" + (ml * stack.getCount()) + "ml")));
         tooltip.add(Component.empty());
-        tooltip.add(Component.translatable("tooltip.cannabis.value_label").append(Component.translatable("tooltip.cannabis.value", String.format("%.2f", price))));
+        tooltip.add(Component.translatable("tooltip.cannabis.value_label").append(Component.translatable("tooltip.cannabis.value", de.rolandsw.schedulemc.util.MoneyText.number(price, 2))));
         tooltip.add(Component.empty());
         tooltip.add(Component.translatable("tooltip.oil.highly_concentrated"));
         tooltip.add(Component.translatable("tooltip.oil.extracted_from_buds"));

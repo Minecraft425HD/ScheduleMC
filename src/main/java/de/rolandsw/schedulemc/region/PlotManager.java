@@ -53,7 +53,9 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
     private static final int MAX_PLOTS = ModConstants.MAX_PLOTS;
 
     private static final Map<String, PlotRegion> plots = new ConcurrentHashMap<>();
-    private static final File PLOTS_FILE = new File("config/plotmod_plots.json");
+    private static File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_plots.json");
+    }
     private static final Gson GSON = GsonHelper.get();
 
     // THREAD-SAFETY: Lock für atomare Multi-Step-Operationen
@@ -430,16 +432,16 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      * Lädt alle Plots aus der Datei mit Backup-Wiederherstellung
      */
     public static void loadPlots() {
-        if (!PLOTS_FILE.exists()) {
+        if (!dataFile().exists()) {
             LOGGER.info("Plots file does not exist, creating new");
-            PLOTS_FILE.getParentFile().mkdirs();
+            dataFile().getParentFile().mkdirs();
             savePlots();
             isHealthy = true;
             return;
         }
 
         try {
-            loadPlotsFromFile(PLOTS_FILE);
+            loadPlotsFromFile(dataFile());
             isHealthy = true;
             lastError = null;
             dirty.set(false);
@@ -450,10 +452,10 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             lastError = "Failed to load: " + e.getMessage();
 
             // Versuch Backup wiederherzustellen
-            if (BackupManager.restoreFromBackup(PLOTS_FILE)) {
+            if (BackupManager.restoreFromBackup(dataFile())) {
                 LOGGER.warn("Plots file corrupt, attempting to restore from backup...");
                 try {
-                    loadPlotsFromFile(PLOTS_FILE);
+                    loadPlotsFromFile(dataFile());
                     LOGGER.info("Plots successfully restored from backup: {} plots", plots.size());
                     isHealthy = true;
                     lastError = "Recovered from backup";
@@ -526,11 +528,11 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         }
 
         // Erstelle Notfall-Backup der korrupten Datei (außerhalb Lock - I/O Operation)
-        if (PLOTS_FILE.exists()) {
-            File corruptBackup = new File(PLOTS_FILE.getParent(),
-                PLOTS_FILE.getName() + ".CORRUPT_" + System.currentTimeMillis());
+        if (dataFile().exists()) {
+            File corruptBackup = new File(dataFile().getParent(),
+                dataFile().getName() + ".CORRUPT_" + System.currentTimeMillis());
             try {
-                java.nio.file.Files.copy(PLOTS_FILE.toPath(), corruptBackup.toPath());
+                java.nio.file.Files.copy(dataFile().toPath(), corruptBackup.toPath());
                 LOGGER.info("Corrupt file backed up to: {}", corruptBackup.getName());
             } catch (IOException e) {
                 LOGGER.error("Could not backup corrupt file", e);
@@ -543,15 +545,15 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static void savePlots() {
         try {
-            PLOTS_FILE.getParentFile().mkdirs();
+            dataFile().getParentFile().mkdirs();
 
             // Erstelle Backup vor dem Speichern (falls Datei existiert)
-            if (PLOTS_FILE.exists() && PLOTS_FILE.length() > 0) {
-                BackupManager.createBackup(PLOTS_FILE);
+            if (dataFile().exists() && dataFile().length() > 0) {
+                BackupManager.createBackup(dataFile());
             }
 
             // Temporäre Datei für atomares Schreiben
-            File tempFile = new File(PLOTS_FILE.getParent(), PLOTS_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
 
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(plots, writer);
@@ -559,7 +561,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             }
 
             // Atomares Ersetzen
-            java.nio.file.Files.move(tempFile.toPath(), PLOTS_FILE.toPath(),
+            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
                 java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                 java.nio.file.StandardCopyOption.ATOMIC_MOVE);
 
@@ -585,14 +587,14 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
     private static void retrySavePlots() {
         LOGGER.warn("Attempting to save plots again...");
         try {
-            File tempFile = new File(PLOTS_FILE.getParent(), PLOTS_FILE.getName() + ".tmp");
+            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
 
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
                 GSON.toJson(plots, writer);
                 writer.flush();
             }
 
-            java.nio.file.Files.move(tempFile.toPath(), PLOTS_FILE.toPath(),
+            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
                 java.nio.file.StandardCopyOption.REPLACE_EXISTING,
                 java.nio.file.StandardCopyOption.ATOMIC_MOVE);
 
@@ -727,7 +729,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         LOGGER.info("Total plots: {}", plots.size());
         LOGGER.info("Dirty flag: {}", dirty.get());
         LOGGER.info("Plot counter: {}", plotCounter);
-        LOGGER.info("File: {}", PLOTS_FILE.getAbsolutePath());
+        LOGGER.info("File: {}", dataFile().getAbsolutePath());
 
         PlotStatistics stats = getStatistics();
         LOGGER.info("Statistics:");
@@ -762,8 +764,8 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             PlotCache.CacheStatistics cacheStats = plotCache.getStatistics();
             return Component.translatable("health.plot_manager.healthy",
                 plots.size(),
-                BackupManager.getBackupCount(PLOTS_FILE),
-                String.format("%.1f", cacheStats.hitRate)).getString();
+                BackupManager.getBackupCount(dataFile()),
+                de.rolandsw.schedulemc.util.MoneyText.number(cacheStats.hitRate, 1)).getString();
         } else {
             return Component.translatable("health.plot_manager.unhealthy",
                 lastError != null ? lastError : "Unknown",
@@ -824,5 +826,16 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             }
         }
         return localRef;
+    }
+
+    /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
+    public static void resetForNewWorld() {
+        synchronized (PLOT_LOCK) {
+            plots.clear();
+            spatialIndex.clear();
+            plotCache.clear();
+            dirty.set(false);
+            plotCounter.set(1);
+        }
     }
 }

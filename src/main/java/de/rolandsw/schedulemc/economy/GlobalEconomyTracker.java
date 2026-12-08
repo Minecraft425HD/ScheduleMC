@@ -37,7 +37,9 @@ public class GlobalEconomyTracker implements IncrementalSaveManager.ISaveable {
     private static volatile GlobalEconomyTracker instance;
 
     // Persistenz
-    private static volatile File file = new File("config/schedulemc_economy_tracker.json");
+    private static File file() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_economy_tracker.json");
+    }
     private static final Gson gson = GsonHelper.get();
     private static volatile boolean needsSave = false;
 
@@ -265,7 +267,7 @@ public class GlobalEconomyTracker implements IncrementalSaveManager.ISaveable {
 
     public void loadData() {
         PersistenceHelper.LoadResult<TrackerData> result =
-                PersistenceHelper.load(file, gson, TRACKER_DATA_TYPE, "GlobalEconomyTracker");
+                PersistenceHelper.load(file(), gson, TRACKER_DATA_TYPE, "GlobalEconomyTracker");
 
         if (result.isSuccess() && result.hasData()) {
             TrackerData data = result.getData();
@@ -325,7 +327,7 @@ public class GlobalEconomyTracker implements IncrementalSaveManager.ISaveable {
         data.categoryRevenue = new ConcurrentHashMap<>();
         this.categoryRevenue.forEach((k, v) -> data.categoryRevenue.put(k.name(), v));
 
-        PersistenceHelper.SaveResult result = PersistenceHelper.save(file, gson, data, "GlobalEconomyTracker");
+        PersistenceHelper.SaveResult result = PersistenceHelper.save(file(), gson, data, "GlobalEconomyTracker");
         if (result.isSuccess()) {
             needsSave = false;
         }
@@ -367,5 +369,10 @@ public class GlobalEconomyTracker implements IncrementalSaveManager.ISaveable {
     @Override
     public int getPriority() {
         return 5; // Weniger kritisch als EconomyManager
+    }
+
+    /** Drops the singleton so that the next world starts with fresh state and its own data files. */
+    public static synchronized void resetInstance() {
+        instance = null;
     }
 }

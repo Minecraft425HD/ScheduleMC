@@ -51,6 +51,7 @@ public class RentManager {
         UUID ownerUUID = plot.getOwnerUUIDAsUUID();
         if (ownerUUID != null) {
             EconomyManager.deposit(ownerUUID, totalPrice);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
         }
         
         // Miete setzen
@@ -92,6 +93,7 @@ public class RentManager {
         UUID ownerUUID = plot.getOwnerUUIDAsUUID();
         if (ownerUUID != null) {
             EconomyManager.deposit(ownerUUID, totalPrice);
+            de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
         }
         
         // Miete verlängern

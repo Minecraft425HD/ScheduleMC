@@ -20,7 +20,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_erster_kontakt",
-            "Erster Kontakt",
+            "First contact",
             "Meet the local merchant and build a business relationship.",
             MissionCategory.HAUPT,
             500, 2000,
@@ -29,8 +29,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_lieferung_01",
-            "Die erste Lieferung",
-            "Liefere 5 Pakete an die angegebenen Adressen. Sei diskret.",
+            "The first delivery",
+            "Deliver 5 packages to the given addresses. Be discreet.",
             MissionCategory.HAUPT,
             800, 5000,
             5, "package_delivered"
@@ -38,7 +38,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_territorium",
-            "Territorium sichern",
+            "Secure territory",
             "Control 3 areas of the city for at least one hour.",
             MissionCategory.HAUPT,
             1200, 8000,
@@ -58,7 +58,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_unterwelt",
-            "Tief in der Unterwelt",
+            "Deep in the underworld",
             "Sell 10 goods to underworld contacts and prove your worth.",
             MissionCategory.HAUPT,
             1500, 10000,
@@ -69,7 +69,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_der_coup",
-            "Der Coup",
+            "The heist",
             "Successfully complete 5 robberies and become a feared criminal.",
             MissionCategory.HAUPT,
             2500, 20000,
@@ -80,7 +80,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_stadtboss",
-            "Stadtboss",
+            "City boss",
             "Control 5 districts simultaneously and consolidate your rule.",
             MissionCategory.HAUPT,
             3000, 30000,
@@ -104,8 +104,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_fahrzeuge_01",
-            "Stadtfahrer",
-            "Fahre 10 km in Fahrzeugen durch die Stadt.",
+            "City driver",
+            "Drive 10 km through the city in vehicles.",
             MissionCategory.NEBEN,
             200, 500,
             10, "km_driven"
@@ -113,8 +113,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_handel_01",
-            "Small-time Dealer",
-            "Verkaufe 20 Waren an NPCs.",
+            "Small-time dealer",
+            "Sell 20 goods to NPCs.",
             MissionCategory.NEBEN,
             300, 800,
             20, "item_sold_to_npc"
@@ -122,8 +122,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_erkunder",
-            "Stadterkunder",
-            "Besuche 5 verschiedene Stadtteile.",
+            "City explorer",
+            "Visit 5 different districts.",
             MissionCategory.NEBEN,
             150, 400,
             5, "district_visited"
@@ -131,8 +131,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_banker",
-            "Thrifty Citizen",
-            "Zahle 3-mal Geld auf dein Bankkonto ein.",
+            "Thrifty citizen",
+            "Deposit money into your bank account 3 times.",
             MissionCategory.NEBEN,
             250, 600,
             3, "bank_deposit"
@@ -140,8 +140,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_killer",
-            "Street Fighter",
-            "Besiege 25 Gegner in der Stadt.",
+            "Street fighter",
+            "Defeat 25 opponents in the city.",
             MissionCategory.NEBEN,
             400, 1000,
             25, "enemy_killed"
@@ -149,8 +149,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_schmuggler",
-            "Kurierdienst",
-            "Liefere 10 Pakete an verschiedene Adressen.",
+            "Courier service",
+            "Deliver 10 packages to different addresses.",
             MissionCategory.NEBEN,
             350, 900,
             10, "package_delivered"
@@ -158,7 +158,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_gangmissionar",
-            "Gangmissionar",
+            "Gang missionary",
             "Successfully complete 5 gang missions.",
             MissionCategory.NEBEN,
             500, 1500,
@@ -167,8 +167,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_millionaer",
-            "Auf dem Weg nach oben",
-            "Verdiene insgesamt 10.000 Coins.",
+            "On the way up",
+            "Earn a total of 10,000 coins.",
             MissionCategory.NEBEN,
             300, 1000,
             10000, "money_earned"
@@ -176,7 +176,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_handwerker",
-            "Handwerker",
+            "Craftsman",
             "Craft 10 items.",
             MissionCategory.NEBEN,
             200, 600,
@@ -185,8 +185,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_vielbereist",
-            "Vielgereister",
-            "Fahre insgesamt 50 km in Fahrzeugen.",
+            "Frequent traveler",
+            "Drive a total of 50 km in vehicles.",
             MissionCategory.NEBEN,
             450, 1200,
             50, "km_driven"
@@ -194,7 +194,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_polizeiflucht",
-            "Entkommen!",
+            "Escaped!",
             "Successfully escape the police 5 times.",
             MissionCategory.NEBEN,
             380, 1100,
@@ -203,8 +203,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_sozial",
-            "Stadtbekannter",
-            "Sprich mit 20 verschiedenen NPCs.",
+            "Known around town",
+            "Talk to 20 different NPCs.",
             MissionCategory.NEBEN,
             180, 500,
             20, "npc_talked"
@@ -212,8 +212,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_geldwaescher",
-            "Money Launderer",
-            "Zahle 5-mal Geld auf dein Bankkonto ein.",
+            "Money launderer",
+            "Deposit money into your bank account 5 times.",
             MissionCategory.NEBEN,
             280, 700,
             5, "bank_deposit"
@@ -233,7 +233,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_korruption",
-            "Korruption aufdecken",
+            "Expose corruption",
             "Collect 5 pieces of evidence against corrupt officials and hand them to your contact.",
             MissionCategory.HAUPT,
             2400, 18000,
@@ -244,7 +244,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_kronzeuge",
-            "Kronzeuge",
+            "Crown witness",
             "Cooperate with 4 different informants and secure immunity.",
             MissionCategory.HAUPT,
             2800, 22000,
@@ -255,7 +255,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "haupt_rache",
-            "Die Abrechnung",
+            "The reckoning",
             "Take out your archenemy and end the feud once and for all.",
             MissionCategory.HAUPT,
             3500, 35000,
@@ -278,7 +278,7 @@ public class MissionRegistry {
         // ── Weitere Nebenmissionen ───────────────────────────────────────
         register(new MissionDefinition(
             "neben_safeknacker",
-            "Safeknacker",
+            "Safecracker",
             "Successfully crack 3 safes.",
             MissionCategory.NEBEN,
             420, 1200,
@@ -296,8 +296,8 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_gebietskontrolle",
-            "Gebietskontrolle",
-            "Sichere 8 Territorien.",
+            "Territory control",
+            "Secure 8 territories.",
             MissionCategory.NEBEN,
             550, 1600,
             8, "territory_captured"
@@ -306,7 +306,7 @@ public class MissionRegistry {
         register(new MissionDefinition(
             "neben_traders",
             "Wholesaler",
-            "Verkaufe 50 Waren an NPCs.",
+            "Sell 50 goods to NPCs.",
             MissionCategory.NEBEN,
             480, 1400,
             50, "item_sold_to_npc"
@@ -314,7 +314,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_gangchef",
-            "Gangchef",
+            "Gang leader",
             "Successfully complete 15 gang missions.",
             MissionCategory.NEBEN,
             700, 2200,
@@ -323,7 +323,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_strassenrennen",
-            "Street Racer",
+            "Street racer",
             "Travel 100 km in vehicles.",
             MissionCategory.NEBEN,
             600, 1800,
@@ -333,7 +333,7 @@ public class MissionRegistry {
         register(new MissionDefinition(
             "neben_bankier",
             "Millionaire",
-            "Verdiene insgesamt 100.000 Coins.",
+            "Earn a total of 100,000 coins.",
             MissionCategory.NEBEN,
             900, 3000,
             100000, "money_earned"
@@ -341,7 +341,7 @@ public class MissionRegistry {
 
         register(new MissionDefinition(
             "neben_legende",
-            "Lebende Legende",
+            "Living legend",
             "Complete 25 missions of any kind.",
             MissionCategory.NEBEN,
             1000, 5000,

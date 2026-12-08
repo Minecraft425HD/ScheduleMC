@@ -15,7 +15,7 @@ The Weapon System adds a complete combat overhaul to ScheduleMC, including firea
 | Attachments | Scope, Silencer, Laser | 3 |
 | Fire-mode upgrades | Single Precision, Burst Fire, Auto Fire | 3 |
 | Legacy ammo | ammo_pistol, ammo_rifle, ammo_shotgun, ammo_sniper, ammo_smg, ammo_heavy | 6 |
-| **Total registered items** | | **29** |
+| **Total registered items** | | **28** |
 
 ---
 
@@ -163,16 +163,16 @@ All sounds are registered under the `schedulemc` namespace and declared in `asse
 
 ## Configuration
 
-Weapon ranges are configurable in `schedulemc-weapons.toml` (placed in the server's `config/` directory).
+Weapon ranges (in blocks, defaults shown) are configurable in `<world>/serverconfig/schedulemc-weapons.toml` (`WeaponConfig`).
 
 ```toml
 [weapon_ranges]
-  ak47_range = 64
-  pistol_range = 32
-  revolver_range = 48
-  shotgun_range = 16
-  sniper_range = 128
-  mp5_range = 40
+  pistol_range = 60
+  revolver_range = 80
+  ak47_range = 120
+  mp5_range = 80
+  sniper_range = 400
+  shotgun_range = 30
 ```
 
 Bullets are discarded (`entity.discard()`) when they exceed the configured range.
@@ -191,7 +191,7 @@ weapon/
 ├── gun/                 GunProperties builder, GunItem base, 6 concrete gun classes
 ├── handler/             WeaponServerEventHandler (auto-fire, left-click cancel)
 │                        WeaponClientEventHandler (HUD, scope, input handling)
-├── item/                WeaponItems — DeferredRegister with all 29 items
+├── item/                WeaponItems — DeferredRegister with all 28 items
 ├── melee/               MeleeWeaponItem base, Baseball Bat, Machete, Combat Knife
 ├── network/             WeaponPackets channel, 5 packet classes
 ├── particle/            WeaponParticles — muzzle flash + blood particle types
@@ -204,14 +204,14 @@ weapon/
 
 ## Creative Tab
 
-All 29 weapon items appear in the **Weapons** creative tab (`schedulemc.weapon_tab`), ordered as:
+All 28 weapon items appear in the **Weapons** creative tab (`schedulemc.weapon_tab`), ordered as:
 magazines → guns → melee weapons → grenades → attachments → upgrades → legacy ammo items.
 
 ---
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-04-13**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 

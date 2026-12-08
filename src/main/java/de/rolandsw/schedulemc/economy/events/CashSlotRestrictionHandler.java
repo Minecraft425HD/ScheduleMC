@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.WalletManager;
 import de.rolandsw.schedulemc.economy.items.CashItem;
 import de.rolandsw.schedulemc.util.EventHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -48,17 +47,6 @@ public class CashSlotRestrictionHandler {
             double savedBalance = WalletManager.getBalance(player.getUUID());
             ItemStack wallet = CashItem.create(savedBalance);
             player.getInventory().setItem(CASH_SLOT, wallet);
-
-            if (savedBalance > 0) {
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.wallet_loaded",
-                    String.format("%.2f€", savedBalance)
-                ), false);
-            } else {
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.wallet_received"
-                ), false);
-            }
         }
         });
     }
@@ -78,9 +66,6 @@ public class CashSlotRestrictionHandler {
 
                 if (slot != CASH_SLOT) {
                     event.setCanceled(true);
-                    player.displayClientMessage(Component.translatable(
-                        "event.cash_slot.wrong_slot"
-                    ), true);
                 }
             }
         });
@@ -116,9 +101,6 @@ public class CashSlotRestrictionHandler {
                 player.getInventory().setItem(CASH_SLOT, foundWallet.copy());
                 player.getInventory().setItem(foundSlot, ItemStack.EMPTY);
 
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.moved_back"
-                ), true);
             } else {
                 // Erstelle neue Geldbörse wenn komplett verschwunden
                 // WICHTIG: Lade gespeichertes Guthaben aus WalletManager!
@@ -126,10 +108,6 @@ public class CashSlotRestrictionHandler {
                 ItemStack newWallet = CashItem.create(savedBalance);
                 player.getInventory().setItem(CASH_SLOT, newWallet);
 
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.restored",
-                    String.format("%.2f€", savedBalance)
-                ), true);
 
                 // Log für Monitoring
                 LOGGER.info("[WALLET] Restored wallet for player {} with balance {}€",
@@ -155,10 +133,6 @@ public class CashSlotRestrictionHandler {
                     double value = CashItem.getValue(stack);
                     CashItem.addValue(slot8, value);
 
-                    player.displayClientMessage(Component.translatable(
-                        "event.cash_slot.added_to_wallet",
-                        String.format("%.2f€", value)
-                    ), true);
 
                     event.setCanceled(true);
                     event.getItem().discard();
@@ -182,9 +156,6 @@ public class CashSlotRestrictionHandler {
                 // Gebe Item zurück zum Spieler (in Slot 8)
                 player.getInventory().setItem(CASH_SLOT, stack);
 
-                player.displayClientMessage(Component.translatable(
-                    "event.cash_slot.cannot_drop"
-                ), true);
 
                 // Log für Anti-Cheat Monitoring
                 LOGGER.info("[ANTI-CHEAT] Prevented wallet toss for player: {}",
