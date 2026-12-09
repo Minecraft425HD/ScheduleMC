@@ -34,6 +34,7 @@ public class ComparisonRegionCache {
     private final ClientLevel world;
     private final String subworldName;
     private final String worldNamePathPart;
+    private final java.io.File storageRoot;
     private String subworldNamePathPart;
     private final String dimensionNamePathPart;
     private final boolean underground;
@@ -52,6 +53,7 @@ public class ComparisonRegionCache {
         this.world = world;
         this.subworldName = subworldName;
         this.worldNamePathPart = TextUtils.scrubNameFile(worldName);
+        this.storageRoot = de.rolandsw.schedulemc.mapview.data.persistence.MapStorage.resolveRoot(worldName);
         if (!Objects.equals(subworldName, "")) {
             this.subworldNamePathPart = TextUtils.scrubNameFile(subworldName) + "/";
         }
@@ -93,7 +95,7 @@ public class ComparisonRegionCache {
 
     public void loadStored() {
         try {
-            File cachedRegionFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart);
+            File cachedRegionFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart);
             cachedRegionFileDir.mkdirs();
             File cachedRegionFile = new File(cachedRegionFileDir, "/" + this.key + ".zip");
             if (cachedRegionFile.exists()) {

@@ -33,7 +33,7 @@ public class MapViewConfiguration implements SettingsManager {
     public static final boolean heightmap = true;
     public static final boolean slopemap = true;
     public static final boolean filtering = true;
-    public static final boolean waterTransparency = true;
+    public static final boolean waterTransparency = false;
     public static final boolean blockTransparency = true;
     public static final boolean biomes = true;
     public static final int biomeOverlay = 0;

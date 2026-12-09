@@ -67,6 +67,7 @@ public class RegionCache {
     private BlockableEventLoop<RefreshRunnable> executor;
     private String subworldName;
     private String worldNamePathPart;
+    private final java.io.File storageRoot;
     private String subworldNamePathPart = "";
     private String dimensionNamePathPart;
     private boolean underground;
@@ -110,6 +111,7 @@ public class RegionCache {
         this.world = world;
         this.subworldName = subworldName;
         this.worldNamePathPart = TextUtils.scrubNameFile(worldName);
+        this.storageRoot = de.rolandsw.schedulemc.mapview.data.persistence.MapStorage.resolveRoot(worldName);
         if (!Objects.equals(subworldName, "")) {
             this.subworldNamePathPart = TextUtils.scrubNameFile(subworldName) + "/";
         }
@@ -469,7 +471,7 @@ public class RegionCache {
 
     private void loadCachedData() {
         try {
-            File cachedRegionFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart);
+            File cachedRegionFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart);
             cachedRegionFileDir.mkdirs();
             File cachedRegionFile = new File(cachedRegionFileDir, "/" + this.key + ".zip");
             if (cachedRegionFile.exists()) {
@@ -583,7 +585,7 @@ public class RegionCache {
         BiMap<Biome, Integer> biomeToInt = this.data.getBiomeToInt();
         byte[] byteArray = this.data.getData();
         if (byteArray.length == this.data.getExpectedDataLength(CompressedMapData.DATA_VERSION)) {
-            File cachedRegionFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart);
+            File cachedRegionFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart);
             cachedRegionFileDir.mkdirs();
             File cachedRegionFile = new File(cachedRegionFileDir, "/" + this.key + ".zip");
             try (FileOutputStream fos = new FileOutputStream(cachedRegionFile);
@@ -654,7 +656,7 @@ public class RegionCache {
 
     private void saveImage() {
         if (!this.empty) {
-            File imageFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart + "/images/z1");
+            File imageFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart + "/images/z1");
             imageFileDir.mkdirs();
             final File imageFile = new File(imageFileDir, this.key + ".png");
             if (this.liveChunksUpdated || !imageFile.exists()) {

@@ -129,19 +129,6 @@ public class WorldMapData implements MapChangeListener {
     }
 
     private void newWorldStuff() {
-        String worldName = TextUtils.scrubNameFile(MapViewConstants.getLightMapInstance().getCurrentWorldName());
-        File oldCacheDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mods/mapview/cache/" + worldName + "/");
-        if (oldCacheDir.exists() && oldCacheDir.isDirectory()) {
-            File newCacheDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + worldName + "/");
-            newCacheDir.getParentFile().mkdirs();
-            boolean success = oldCacheDir.renameTo(newCacheDir);
-            if (!success) {
-                MapViewConstants.getLogger().warn("Failed moving MapDataManager cache files.  Please move " + oldCacheDir.getPath() + " to " + newCacheDir.getPath());
-            } else {
-                MapViewConstants.getLogger().warn("Moved MapDataManager cache files from " + oldCacheDir.getPath() + " to " + newCacheDir.getPath());
-            }
-        }
-
         // Multiworld detection removed with waypoint system
 
         this.chunkCache = new ChunkCache(33, 33, this);
