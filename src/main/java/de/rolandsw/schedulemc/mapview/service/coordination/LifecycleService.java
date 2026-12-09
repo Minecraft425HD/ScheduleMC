@@ -39,6 +39,12 @@ public class LifecycleService {
      * Clears server-specific settings.
      */
     public void onDisconnect() {
+        // Persist all explored regions of this world before leaving it
+        try {
+            MapViewConstants.getLightMapInstance().getWorldMapData().purgeRegionCaches();
+        } catch (Exception e) {
+            MapViewConstants.getLogger().warn("Failed to save maps on disconnect", e);
+        }
         clearServerSettings();
     }
 

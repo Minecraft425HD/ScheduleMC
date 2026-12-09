@@ -304,6 +304,11 @@ public class ColorCalculationService {
             }
 
             Block block = state.getBlock();
+            if (block == BlockDatabase.water) {
+                // Neutral base with fixed alpha: the blue tint (0x3F76E4) is multiplied on top, so water is
+                // always blue and the seabed only shines through slightly instead of turning it brown.
+                color = 0xD0FFFFFF;
+            }
             if (block == BlockDatabase.cobweb) {
                 color |= -16777216;
             }

@@ -97,6 +97,9 @@ public class WorldMapData implements MapChangeListener {
     private long lastPeriodicRefresh = 0;
     private static final long PERIODIC_REFRESH_INTERVAL_MS = 2000; // Alle 2 Sekunden
 
+    private static final long AUTOSAVE_INTERVAL_MS = 60_000L;
+    private long lastAutoSave = System.currentTimeMillis();
+
     public WorldMapData() {
         this.colorManager = MapViewConstants.getLightMapInstance().getColorManager();
         mapOptions = MapViewConstants.getLightMapInstance().getMapOptions();
@@ -166,6 +169,12 @@ public class WorldMapData implements MapChangeListener {
 
             // Periodischer Refresh um Block-Änderungen zu erkennen
             long now = System.currentTimeMillis();
+            if (now - lastAutoSave >= AUTOSAVE_INTERVAL_MS) {
+                lastAutoSave = now;
+                for (RegionCache region : this.cachedRegionsPool) {
+                    region.autoSave();
+                }
+            }
             if (now - lastPeriodicRefresh >= PERIODIC_REFRESH_INTERVAL_MS) {
                 lastPeriodicRefresh = now;
                 refreshNearbyChunks();

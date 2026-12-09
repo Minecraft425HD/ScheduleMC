@@ -536,6 +536,13 @@ public class RegionCache {
 
     }
 
+    /** Periodic autosave: writes the region asynchronously if it has unsaved changes. */
+    public void autoSave() {
+        if (!this.closed) {
+            this.saveData(true);
+        }
+    }
+
     private void saveData(boolean newThread) {
         if (this.liveChunksUpdated && !this.worldNamePathPart.isEmpty()) {
             // SAFETY: Check if executor is still running, otherwise save synchronously
