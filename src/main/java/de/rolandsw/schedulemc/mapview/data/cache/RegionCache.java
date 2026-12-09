@@ -67,6 +67,7 @@ public class RegionCache {
     private BlockableEventLoop<RefreshRunnable> executor;
     private String subworldName;
     private String worldNamePathPart;
+    private final java.io.File storageRoot;
     private String subworldNamePathPart = "";
     private String dimensionNamePathPart;
     private boolean underground;
@@ -101,6 +102,7 @@ public class RegionCache {
 
     public RegionCache() {
         this.world = null;
+        this.storageRoot = null;
     }
 
     @SuppressWarnings("unchecked")
@@ -110,6 +112,7 @@ public class RegionCache {
         this.world = world;
         this.subworldName = subworldName;
         this.worldNamePathPart = TextUtils.scrubNameFile(worldName);
+        this.storageRoot = de.rolandsw.schedulemc.mapview.data.persistence.MapStorage.resolveRoot(worldName);
         if (!Objects.equals(subworldName, "")) {
             this.subworldNamePathPart = TextUtils.scrubNameFile(subworldName) + "/";
         }
@@ -469,7 +472,7 @@ public class RegionCache {
 
     private void loadCachedData() {
         try {
-            File cachedRegionFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart);
+            File cachedRegionFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart);
             cachedRegionFileDir.mkdirs();
             File cachedRegionFile = new File(cachedRegionFileDir, "/" + this.key + ".zip");
             if (cachedRegionFile.exists()) {
@@ -536,6 +539,13 @@ public class RegionCache {
 
     }
 
+    /** Periodic autosave: writes the region asynchronously if it has unsaved changes. */
+    public void autoSave() {
+        if (!this.closed) {
+            this.saveData(true);
+        }
+    }
+
     private void saveData(boolean newThread) {
         if (this.liveChunksUpdated && !this.worldNamePathPart.isEmpty()) {
             // SAFETY: Check if executor is still running, otherwise save synchronously
@@ -576,7 +586,7 @@ public class RegionCache {
         BiMap<Biome, Integer> biomeToInt = this.data.getBiomeToInt();
         byte[] byteArray = this.data.getData();
         if (byteArray.length == this.data.getExpectedDataLength(CompressedMapData.DATA_VERSION)) {
-            File cachedRegionFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart);
+            File cachedRegionFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart);
             cachedRegionFileDir.mkdirs();
             File cachedRegionFile = new File(cachedRegionFileDir, "/" + this.key + ".zip");
             try (FileOutputStream fos = new FileOutputStream(cachedRegionFile);
@@ -647,7 +657,7 @@ public class RegionCache {
 
     private void saveImage() {
         if (!this.empty) {
-            File imageFileDir = new File(MapViewConstants.getMinecraft().gameDirectory, "/mapview/cache/" + this.worldNamePathPart + "/" + this.subworldNamePathPart + this.dimensionNamePathPart + "/images/z1");
+            File imageFileDir = new File(this.storageRoot, ""+ this.subworldNamePathPart + this.dimensionNamePathPart + "/images/z1");
             imageFileDir.mkdirs();
             final File imageFile = new File(imageFileDir, this.key + ".png");
             if (this.liveChunksUpdated || !imageFile.exists()) {
@@ -708,6 +718,24 @@ public class RegionCache {
             return this.image.getTextureLocation();
         } else {
             return null;
+        }
+    }
+
+    /** Pixel color computed from the stored map data; 0 when this block was never explored. */
+    public int getPersistedPixelColor(int blockX, int blockZ) {
+        if (!this.loaded || this.empty || this.closed || this.data == null || this.world == null) {
+            return 0;
+        }
+        int localX = blockX - this.x * 256;
+        int localZ = blockZ - this.z * 256;
+        if (localX < 0 || localX >= 256 || localZ < 0 || localZ >= 256) {
+            return 0;
+        }
+        try {
+            return this.persistentMap.getPixelColor(this.data, this.world, new MutableBlockPos(0, 0, 0), new MutableBlockPos(0, 0, 0),
+                    this.underground, 8, this.x * 256, this.z * 256, localX, localZ);
+        } catch (RuntimeException e) {
+            return 0;
         }
     }
 

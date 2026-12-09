@@ -41,12 +41,22 @@ public class WorldStateService {
      */
     public String getCurrentWorldName() {
         if (MapViewConstants.isSinglePlayer()) {
+            // Key by save folder name (unique per save), not the editable display name
             return MapViewConstants.getIntegratedServer()
-                    .map(server -> server.getWorldData().getLevelName())
+                    .map(server -> {
+                        java.nio.file.Path root = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                                .toAbsolutePath().normalize();
+                        java.nio.file.Path folder = root.getFileName();
+                        return folder != null ? folder.toString() : server.getWorldData().getLevelName();
+                    })
                     .filter(name -> name != null && !name.isBlank())
                     .orElse("Singleplayer World");
         } else {
             ServerData info = MapViewConstants.getMinecraft().getCurrentServer();
+            // Key by server address so renaming the list entry doesn't lose the map
+            if (info != null && info.ip != null && !info.ip.isBlank()) {
+                return info.ip;
+            }
             if (info != null && info.name != null && !info.name.isBlank()) {
                 return info.name;
             }

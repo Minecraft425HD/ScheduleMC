@@ -304,6 +304,11 @@ public class ColorCalculationService {
             }
 
             Block block = state.getBlock();
+            if (block == BlockDatabase.water) {
+                // Neutral base and fully opaque: the blue tint (0x3F76E4) is multiplied on top, so water is
+                // always solid blue and the seabed is never shown.
+                color = 0xFFFFFFFF;
+            }
             if (block == BlockDatabase.cobweb) {
                 color |= -16777216;
             }
