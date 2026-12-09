@@ -102,6 +102,7 @@ public class RegionCache {
 
     public RegionCache() {
         this.world = null;
+        this.storageRoot = null;
     }
 
     @SuppressWarnings("unchecked")
