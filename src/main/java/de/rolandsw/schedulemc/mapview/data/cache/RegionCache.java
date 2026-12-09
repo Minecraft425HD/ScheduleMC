@@ -721,6 +721,24 @@ public class RegionCache {
         }
     }
 
+    /** Pixel color computed from the stored map data; 0 when this block was never explored. */
+    public int getPersistedPixelColor(int blockX, int blockZ) {
+        if (!this.loaded || this.empty || this.closed || this.data == null || this.world == null) {
+            return 0;
+        }
+        int localX = blockX - this.x * 256;
+        int localZ = blockZ - this.z * 256;
+        if (localX < 0 || localX >= 256 || localZ < 0 || localZ >= 256) {
+            return 0;
+        }
+        try {
+            return this.persistentMap.getPixelColor(this.data, this.world, new MutableBlockPos(0, 0, 0), new MutableBlockPos(0, 0, 0),
+                    this.underground, 8, this.x * 256, this.z * 256, localX, localZ);
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
     public CompressedMapData getMapData() {
         return this.data;
     }

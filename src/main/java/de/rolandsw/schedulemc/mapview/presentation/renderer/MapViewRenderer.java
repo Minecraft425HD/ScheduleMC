@@ -341,6 +341,9 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         if (this.timer % 20 == 0) {
             this.checkForChanges();
         }
+        if (this.timer % 40 == 0 && MapViewConstants.getLightMapInstance().getWorldMapData().consumePersistedPending()) {
+            this.forceFullRender(true);
+        }
 
         // Periodic chunk refresh for minimap to detect block changes
         long now = System.currentTimeMillis();
@@ -830,6 +833,15 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         int transparentBlockStateID;
         int foliageBlockStateID;
         int seafloorBlockStateID;
+        // Chunk not loaded (outside render distance): show the persisted, previously explored map instead of black
+        if (!nether && !caves && this.options.biomeOverlay != 1) {
+            int worldBlockX = startX + imageX;
+            int worldBlockZ = startZ + imageY;
+            if (!world.hasChunk(worldBlockX >> 4, worldBlockZ >> 4)) {
+                return MapViewConstants.getLightMapInstance().getWorldMapData().getPersistedPixelColor(worldBlockX, worldBlockZ);
+            }
+        }
+
         MutableBlockPos blockPos = BlockPositionCache.get();
         MutableBlockPos tempBlockPos = BlockPositionCache.get();
         blockPos.withXYZ(startX + imageX, 64, startZ + imageY);

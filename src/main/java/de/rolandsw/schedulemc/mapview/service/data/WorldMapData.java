@@ -757,6 +757,48 @@ public class WorldMapData implements MapChangeListener {
         return this.lightmapColors[light];
     }
 
+    private volatile boolean persistedPending;
+
+    /** True (once) if the minimap hit regions that were still loading from disk and should redraw. */
+    public boolean consumePersistedPending() {
+        if (this.persistedPending) {
+            this.persistedPending = false;
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Color of an already explored (persisted) block column, for places whose chunk is not currently loaded.
+     * Returns 0 if nothing is known there.
+     */
+    public int getPersistedPixelColor(int blockX, int blockZ) {
+        ClientLevel level = this.world;
+        if (level == null) {
+            return 0;
+        }
+        int regionX = Math.floorDiv(blockX, 256);
+        int regionZ = Math.floorDiv(blockZ, 256);
+        String key = regionX + "," + regionZ;
+        RegionCache region = this.cachedRegions.get(key);
+        if (region == null) {
+            region = this.cachedRegions.computeIfAbsent(key, k -> {
+                RegionCache newRegion = new RegionCache(this, k, level, MapViewConstants.getLightMapInstance().getCurrentWorldName(), "", regionX, regionZ);
+                this.cachedRegionsPool.add(newRegion);
+                return newRegion;
+            });
+            region.refresh(false);
+        }
+        if (region == RegionCache.emptyRegion) {
+            return 0;
+        }
+        if (!region.isLoaded()) {
+            this.persistedPending = true;
+            return 0;
+        }
+        return region.getPersistedPixelColor(blockX, blockZ);
+    }
+
     public RegionCache[] getRegions(int left, int right, int top, int bottom) {
         if (left == this.lastLeft && right == this.lastRight && top == this.lastTop && bottom == this.lastBottom) {
             return this.lastRegionsArray.get();
@@ -806,7 +848,7 @@ public class WorldMapData implements MapChangeListener {
     private void prunePool() {
         // OPTIMIZATION: CopyOnWriteArrayList doesn't support iterator.remove(), use removeIf()
         this.cachedRegionsPool.removeIf(region -> {
-            if (region.isLoaded() && region.isEmpty()) {
+            if (region.isLoaded() && region.isEmpty() && System.currentTimeMillis() - region.getMostRecentChange() > 15000L) {
                 this.cachedRegions.put(region.getKey(), RegionCache.emptyRegion);
                 region.cleanup();
                 return true;
@@ -876,7 +918,10 @@ public class WorldMapData implements MapChangeListener {
             int regionZ = (int) Math.floor(chunkZ / 16.0);
             String key = regionX + "," + regionZ;
             // OPTIMIZATION: ConcurrentHashMap.computeIfAbsent is atomic and lock-free
-            RegionCache cachedRegion = this.cachedRegions.computeIfAbsent(key, k -> {
+            RegionCache cachedRegion = this.cachedRegions.compute(key, (k, existing) -> {
+                if (existing != null && existing != RegionCache.emptyRegion) {
+                    return existing;
+                }
                 String worldName = MapViewConstants.getLightMapInstance().getCurrentWorldName();
                 String subWorldName = "";
                 RegionCache newRegion = new RegionCache(this, k, this.world, worldName, subWorldName, regionX, regionZ);
