@@ -241,6 +241,13 @@ public class DialogueCondition {
             });
     }
 
+    /** Player can start or continue a redemption quest with this NPC's faction. */
+    public static DialogueCondition redemptionAvailable() {
+        return new DialogueCondition("redemption_available", "Redemption quest available",
+            (ctx, npc) -> ctx.getPlayer() != null && de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager
+                .getInstance().isAvailableAt(ctx.getPlayer().getUUID(), Faction.forNPCType(npc.getNpcType())));
+    }
+
     public static DialogueCondition playerHasMoney(int amount) {
         return new DialogueCondition("player_money_" + amount, "Player has at least " + amount + " Geld",
             (ctx, npc) -> {

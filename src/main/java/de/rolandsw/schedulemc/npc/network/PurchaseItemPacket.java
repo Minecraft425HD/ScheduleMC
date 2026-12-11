@@ -39,6 +39,10 @@ import java.util.function.Supplier;
 public class PurchaseItemPacket {
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    /** Bounds for the combined NPC price modifier (personality, relationship, NPC life system). */
+    private static final float MIN_TOTAL_PRICE_MODIFIER = 0.4f;
+    private static final float MAX_TOTAL_PRICE_MODIFIER = 4.0f;
+
     private final int merchantEntityId;
     private final int itemIndex;
     private final int quantity;
@@ -156,6 +160,20 @@ public class PurchaseItemPacket {
         priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager
                 .getPriceModifier(merchantUUID, player.getUUID());
         priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getPriceMultiplier();
+        // NPC life system: mood, faction standing, personal history (tags, regular customer) and market conditions.
+        // Bounded together with the factors above so stacked modifiers can never produce extreme prices.
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            priceModifier *= de.rolandsw.schedulemc.npc.life.economy.PriceModifier.calculateModifier(
+                    merchant, player, serverLevel, true);
+        }
+        priceModifier = Math.max(MIN_TOTAL_PRICE_MODIFIER, Math.min(MAX_TOTAL_PRICE_MODIFIER, priceModifier));
+        // Discount negotiated in dialogue (not for fuel bills / vehicles); consumed after successful payment
+        boolean discountApplicable = merchantUUID != null
+                && merchant.getMerchantCategory() != MerchantCategory.GAS_STATION
+                && merchant.getMerchantCategory() != MerchantCategory.CAR_DEALER;
+        if (discountApplicable) {
+            priceModifier *= 1.0f - de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.peek(merchantUUID, player.getUUID());
+        }
 
         // UDPS: Dynamischen Shop-Preis berechnen
         double dynamicUnitPrice;
@@ -258,6 +276,9 @@ public class PurchaseItemPacket {
         // Transaktion durchführen - EconomyManager.withdraw() ist atomar und prüft Balance
         if (EconomyManager.withdraw(player.getUUID(), totalPrice)) {
             player.getInventory().add(itemToGive);
+            if (discountApplicable) {
+                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.consume(merchantUUID, player.getUUID());
+            }
 
             // Reduziere Lagerbestand (nutze Warehouse-Integration)
             merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);

@@ -3,6 +3,7 @@ package de.rolandsw.schedulemc.npc.life.dialogue;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
+import de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem;
 import de.rolandsw.schedulemc.npc.life.social.Faction;
 import net.minecraft.server.level.ServerLevel;
 
@@ -61,6 +62,35 @@ public class NPCDialogueProvider {
     // MERCHANT DIALOGUES
     // ═══════════════════════════════════════════════════════════
 
+    /** "Make amends" option: only visible while a redemption quest can be started or continued with this NPC's faction. */
+    private static DialogueOption redemptionOption() {
+        return DialogueOption.builder("redemption")
+            .setText("I want to make amends for my reputation.")
+            .setTargetNode("redemption")
+            .addCondition(DialogueCondition.redemptionAvailable())
+            .build();
+    }
+
+    private static DialogueNode redemptionNode() {
+        return DialogueNode.builder("redemption")
+            .addText("Hm. Actions speak louder than words. Let us see what you can do.")
+            .addEntryAction(DialogueAction.redemptionStep())
+            .addOption(DialogueOption.simple("back", "Understood.", "start"))
+            .build();
+    }
+
+    /** Bribery offer option: only shown while there is a crime this NPC could look away from. */
+    private static DialogueOption bribeOption(int amount) {
+        return DialogueOption.builder("bribe_" + amount)
+            .setText("[Offer " + amount + "]")
+            .setTargetNode("bribe_offer")
+            .addCondition(DialogueCondition.and(
+                DialogueCondition.not(DialogueCondition.contextFlagSet("bribery_accepted")),
+                DialogueCondition.not(DialogueCondition.contextFlagSet("bribery_nothing_to_hide"))))
+            .addAction(DialogueAction.attemptBribe(amount))
+            .build();
+    }
+
     private static void registerMerchantDialogues() {
         // Allgemeiner Händler-Dialog
         DialogueTree merchantGeneral = new DialogueTree("merchant_general", "Merchant dialog")
@@ -68,6 +98,7 @@ public class NPCDialogueProvider {
             .addTag("merchant")
 
             // Start-Node
+            .addNode(redemptionNode())
             .addNode(DialogueNode.builder("start")
                 .addText("Welcome to my shop, {player}! What can I do for you?")
                 .addConditionalText(
@@ -86,6 +117,7 @@ public class NPCDialogueProvider {
                     .setTargetNode("negotiate_start")
                     .addCondition(DialogueCondition.factionStanding(Faction.TRADERS, 20))
                     .build())
+                .addOption(redemptionOption())
                 .addOption(DialogueOption.exit("Goodbye."))
                 .build())
 
@@ -120,24 +152,58 @@ public class NPCDialogueProvider {
             // Verhandlung starten
             .addNode(DialogueNode.builder("negotiate_start")
                 .addText("Negotiate? Well, for a good customer like you... what do you have in mind?")
+                .addEntryAction(DialogueAction.startNegotiation())
                 .addOption(DialogueOption.builder("negotiate_friendly")
                     .setText("We have known each other for a long time. A small discount?")
-                    .setTargetNode("negotiate_result")
-                    .addAction(DialogueAction.setVariable("negotiate_tactic", "friendly"))
+                    .setTargetNode("negotiate_round")
+                    .addCondition(DialogueCondition.not(DialogueCondition.contextFlagSet("negotiation_refused")))
+                    .addAction(DialogueAction.negotiate(NegotiationSystem.NegotiationTactic.SYMPATHY))
+                    .build())
+                .addOption(DialogueOption.builder("negotiate_flattery")
+                    .setText("Everyone says your wares are the best in town.")
+                    .setTargetNode("negotiate_round")
+                    .addCondition(DialogueCondition.not(DialogueCondition.contextFlagSet("negotiation_refused")))
+                    .addAction(DialogueAction.negotiate(NegotiationSystem.NegotiationTactic.FLATTERY))
+                    .build())
+                .addOption(DialogueOption.builder("negotiate_logic")
+                    .setText("Buying more often should be worth something, don't you think?")
+                    .setTargetNode("negotiate_round")
+                    .addCondition(DialogueCondition.not(DialogueCondition.contextFlagSet("negotiation_refused")))
+                    .addAction(DialogueAction.negotiate(NegotiationSystem.NegotiationTactic.LOGICAL))
                     .build())
                 .addOption(DialogueOption.builder("negotiate_pressure")
                     .setText("I could also shop elsewhere...")
-                    .setTargetNode("negotiate_result")
-                    .addAction(DialogueAction.setVariable("negotiate_tactic", "pressure"))
+                    .setTargetNode("negotiate_round")
+                    .addCondition(DialogueCondition.not(DialogueCondition.contextFlagSet("negotiation_refused")))
+                    .addAction(DialogueAction.negotiate(NegotiationSystem.NegotiationTactic.AGGRESSIVE))
                     .build())
-                .addOption(DialogueOption.simple("back", "Forget it.", "start"))
+                .addOption(DialogueOption.builder("negotiate_cancel")
+                    .setText("Forget it.")
+                    .setTargetNode("start")
+                    .addAction(DialogueAction.cancelNegotiation())
+                    .build())
                 .build())
 
-            // Verhandlungsergebnis
-            .addNode(DialogueNode.builder("negotiate_result")
+            // Verhandlungsrunde (Ergebnis wird per Systemnachricht gemeldet)
+            .addNode(DialogueNode.builder("negotiate_round")
                 .addText("Hmm... Let me think about it.")
-                .addEntryAction(DialogueAction.startNegotiation())
-                .addOption(DialogueOption.simple("back", "So, what do you say?", "start"))
+                .addConditionalText(DialogueCondition.contextFlagSet("negotiation_finished"),
+                    "That is my final offer. Take it or leave it.")
+                .addOption(DialogueOption.builder("negotiate_again")
+                    .setText("Let me try something else.")
+                    .setTargetNode("negotiate_start")
+                    .addCondition(DialogueCondition.not(DialogueCondition.contextFlagSet("negotiation_finished")))
+                    .build())
+                .addOption(DialogueOption.builder("negotiate_accept")
+                    .setText("Deal. I will take it at that price.")
+                    .setTargetNode("start")
+                    .addAction(DialogueAction.acceptNegotiatedPrice())
+                    .build())
+                .addOption(DialogueOption.builder("negotiate_leave")
+                    .setText("Not good enough.")
+                    .setTargetNode("start")
+                    .addAction(DialogueAction.cancelNegotiation())
+                    .build())
                 .build());
 
         TYPE_DIALOGUES.put(NPCType.MERCHANT, merchantGeneral);
@@ -153,6 +219,7 @@ public class NPCDialogueProvider {
             .addTag("police")
 
             // Start - Normal
+            .addNode(redemptionNode())
             .addNode(DialogueNode.builder("start")
                 .addText("Good day, citizen. Can I help you?")
                 .addConditionalText(
@@ -176,6 +243,7 @@ public class NPCDialogueProvider {
                 .addOption(DialogueOption.simple("report", "I want to report a crime.", "report_crime"))
                 .addOption(DialogueOption.simple("info", "What is new in the city?", "police_info"))
                 .addOption(DialogueOption.simple("bribe", "Maybe I can... help you?", "bribe_attempt"))
+                .addOption(redemptionOption())
                 .addOption(DialogueOption.exit("Goodbye, officer."))
                 .build())
 
@@ -258,7 +326,19 @@ public class NPCDialogueProvider {
             .addNode(DialogueNode.builder("bribe_offer")
                 .addText("Keep your voice down... How much?")
                 .addEntryAction(DialogueAction.startBribery())
-                .addOption(DialogueOption.simple("back", "[Start negotiating]", "start"))
+                .addConditionalText(DialogueCondition.contextFlagSet("bribery_nothing_to_hide"),
+                    "Bribe me for what? I have nothing on you. Now get lost.")
+                .addConditionalText(DialogueCondition.contextFlagSet("bribery_wants_more"),
+                    "That is not enough. Try again.")
+                .addConditionalText(DialogueCondition.contextFlagSet("bribery_accepted"),
+                    "Hm. I did not see anything. Now disappear.")
+                .addConditionalText(DialogueCondition.contextFlagSet("bribery_refused"),
+                    "I do not take bribes!")
+                .addOption(bribeOption(100))
+                .addOption(bribeOption(250))
+                .addOption(bribeOption(500))
+                .addOption(bribeOption(1000))
+                .addOption(DialogueOption.simple("back", "Forget it.", "start"))
                 .build())
 
             // Bestechung abgelehnt
@@ -283,6 +363,7 @@ public class NPCDialogueProvider {
             .addTag("global")
 
             // Start
+            .addNode(redemptionNode())
             .addNode(DialogueNode.builder("start")
                 .addText("Oh, hello! Can I help you in any way?")
                 .addConditionalText(
@@ -305,6 +386,7 @@ public class NPCDialogueProvider {
                     .setTargetNode("offer_help")
                     .addAction(DialogueAction.triggerEmotion(EmotionState.HAPPY, 15))
                     .build())
+                .addOption(redemptionOption())
                 .addOption(DialogueOption.exit("Goodbye."))
                 .build())
 

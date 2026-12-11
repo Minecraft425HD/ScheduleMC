@@ -30,11 +30,9 @@ Methode: paketbewusste Referenzauflösung (Import / gleiches Paket / Wildcard / 
 | `messaging/NPCMessageTemplates.java` | 60 |  |
 | `npc/crime/CrimeRecordCommand.java` | 127 |  |
 | `npc/life/companion/CompanionBehavior.java` | 393 |  |
-| `npc/life/dialogue/DialogueConsequenceSystem.java` | 237 |  |
 | `npc/life/economy/NegotiationSystem.java` | 320 |  |
 | `npc/life/economy/PriceModifier.java` | 193 |  |
 | `npc/life/quest/RedemptionQuestManager.java` | 193 |  |
-| `npc/life/social/NPCSocialInteractionManager.java` | 193 |  |
 | `npc/life/witness/BriberySystem.java` | 312 |  |
 | `npc/network/WantedListSyncPacket.java` | 84 |  |
 | `npc/pathfinding/NPCNodeEvaluator.java` | 80 |  |
@@ -335,8 +333,21 @@ Gelöscht (alle ohne Referenz, jeweils ersetzt oder ohne Anschluss): `MilkBucket
 
 Verifikation: `clean compileJava compileTestJava processResources test` (662 Tests, 0 Fehler), en/de-Parität (7118), kein neuer fehlender Key, beide I18N-Guards sauber.
 
-**Bewusst NICHT gelöscht – Entscheidung nötig (Feature-Ebene):**
-- `WarehouseStockLevel` + `WarehouseMarketBridge` (Preise nach Lagerfüllstand) und `BatchTransactionManager`: unfertige Economy-Features.
-- NPC-Life: `CompanionBehavior`, `DialogueConsequenceSystem`, `NegotiationSystem`, `PriceModifier`, `RedemptionQuestManager`, `NPCSocialInteractionManager`, `BriberySystem`.
-- Generisches Production-System (nur von Tests genutzt) inkl. `ProductionEventManager`.
-- `WantedListSyncPacket` (Fahndungsplakate-App) und `CrimeRecordCommand` (nie registriert).
+## 13. Einbindung statt Löschen (Stand nach „alles einbinden“)
+
+| Feature | Ergebnis |
+|---|---|
+| `CrimeRecordCommand` | in `ScheduleMC.onRegisterCommands` registriert |
+| `WantedListSyncPacket` | umgebaut + registriert, `WantedListBroadcaster` (Server), 4. Tab „Wanted“ in `CrimeStatsAppScreen` |
+| `WarehouseStockLevel`/`WarehouseMarketBridge` | Lagerfüllstand → Angebot/Nachfrage-Faktor im Shop-Preis (`EconomyController`), `/warehouse market`, Reset in `WorldLifecycle` |
+| `BatchTransactionManager` | **gelöscht**: `markDirty()` ist nur ein Flag, der behauptete Batch-Gewinn existiert nicht; Rate-Limit hätte Einzahlungen verworfen |
+| `PriceModifier` | Faktor in `PurchaseItemPacket` (Emotion/Fraktion/Markt/Tags), gemeinsam begrenzt auf 0,4–4,0 |
+| `NegotiationSystem` | Händler-Dialog (Taktiken, Runden); Rabatt über neuen `NegotiatedDiscounts`-Speicher (10 min, max. 30 %), verbraucht nach erfolgreichem Kauf |
+| `giveTempDiscount` | nutzt denselben Speicher (vorher nur Stub) |
+| `BriberySystem` | Polizei-Dialog `bribe_offer` (100/250/500/1000), Geld wird vorab abgebucht und bei Nicht-Annahme erstattet; Ablehnung durch Polizei registriert `CrimeType.BRIBERY` |
+| `RedemptionQuestManager` | Option „Wiedergutmachung“ bei Händler/Polizei/Bürger; Fortschrittsquellen: Spende (500), Hilfe/Lieferung je verschiedenem NPC, Patrouille ≥ 5 min; Reset in `WorldLifecycle` (nicht persistiert) |
+| `CompanionBehavior` | `CompanionFollowGoal` wird beim `summon` am Entity registriert; `CompanionManager.tick` tickt Daten nur noch für Begleiter ohne Goal |
+| `NPCSocialInteractionManager`, `DialogueConsequenceSystem` | **gelöscht**: Duplikate der lebenden `NPCInteractionManager` bzw. `DialogueAction`/`NPCMemory` |
+| Generisches Production-System + `ProductionEventManager` | **unverändert gelassen**: Einbindung hieße, alle produktspezifischen Maschinen/Pflanzen umzuschreiben; Events ohne Wirkung auf Ertrag/Tempo/Qualität wären irreführend. Entscheidung offen |
+
+Verifikation: Build + 671 Tests (0 Fehler), beide I18N-Guards sauber, keine neuen fehlenden Keys. Nichts davon wurde im Spiel getestet.

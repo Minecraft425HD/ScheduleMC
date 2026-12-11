@@ -37,6 +37,8 @@ public final class WorldLifecycle {
         run("FuelStationRegistry", de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry::resetForNewWorld);
         run("VehicleSpawnRegistry", de.rolandsw.schedulemc.vehicle.vehicle.VehicleSpawnRegistry::resetForNewWorld);
         run("TowingYardManager", de.rolandsw.schedulemc.towing.TowingYardManager::resetForNewWorld);
+        run("RedemptionQuestManager", () -> de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.getInstance().resetForNewWorld());
+        run("NegotiatedDiscounts", de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts::resetForNewWorld);
         run("WarehouseMarketBridge", de.rolandsw.schedulemc.economy.WarehouseMarketBridge::resetForNewWorld);
         run("MembershipManager", de.rolandsw.schedulemc.towing.MembershipManager::resetForNewWorld);
         run("DynamicMarketManager", de.rolandsw.schedulemc.market.DynamicMarketManager::resetForNewWorld);

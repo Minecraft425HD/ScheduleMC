@@ -213,6 +213,8 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
             entity.setCustomName(net.minecraft.network.chat.Component.literal(data.getName()));
             entity.setCustomNameVisible(true);
         }
+        // Behavior driver: follows the owner and executes commands (also ticks the companion data)
+        entity.goalSelector.addGoal(1, new CompanionBehavior.CompanionFollowGoal(entity, new CompanionBehavior(entity, data)));
         level.addFreshEntity(entity);
         activeCompanionEntities.put(companionUUID, entity);
         return entity;
@@ -375,8 +377,15 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
      */
     public void tick() {
         // Alle Begleiter-Daten ticken
-        for (CompanionData data : allCompanions.values()) {
-            data.tick();
+        // (summoned, active companions are ticked by their CompanionBehavior goal instead)
+        for (java.util.Map.Entry<UUID, CompanionData> e : allCompanions.entrySet()) {
+            CompanionData data = e.getValue();
+            CustomNPCEntity active = activeCompanionEntities.get(e.getKey());
+            boolean drivenByGoal = active != null && !active.isRemoved() && data.hasOwner()
+                && data.getState() != CompanionData.CompanionState.INCAPACITATED;
+            if (!drivenByGoal) {
+                data.tick();
+            }
         }
 
         // Tote Entity-Referenzen entfernen

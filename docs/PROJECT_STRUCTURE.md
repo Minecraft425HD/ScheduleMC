@@ -1207,7 +1207,6 @@ ScheduleMC/
 │   │   │   │   │   │   ├── DefaultDialogueTrees.java
 │   │   │   │   │   │   ├── DialogueAction.java
 │   │   │   │   │   │   ├── DialogueCondition.java
-│   │   │   │   │   │   ├── DialogueConsequenceSystem.java
 │   │   │   │   │   │   ├── DialogueContext.java
 │   │   │   │   │   │   ├── DialogueManager.java
 │   │   │   │   │   │   ├── DialogueNode.java
@@ -1234,7 +1233,6 @@ ScheduleMC/
 │   │   │   │   │   │   ├── FactionManager.java
 │   │   │   │   │   │   ├── FactionRelation.java
 │   │   │   │   │   │   ├── NPCInteractionManager.java
-│   │   │   │   │   │   ├── NPCSocialInteractionManager.java
 │   │   │   │   │   │   ├── Rumor.java
 │   │   │   │   │   │   ├── RumorNetwork.java
 │   │   │   │   │   │   └── RumorType.java

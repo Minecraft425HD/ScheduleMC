@@ -11,6 +11,7 @@ import de.rolandsw.schedulemc.npc.life.social.Faction;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.npc.life.social.RumorNetwork;
 import de.rolandsw.schedulemc.npc.life.social.RumorType;
+import de.rolandsw.schedulemc.util.Tx;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.function.BiConsumer;
@@ -249,17 +250,112 @@ public class DialogueAction {
         );
     }
 
+    private static final String NEGOTIATION_SESSION = "negotiation_session";
+    /** Reference price used for the negotiation; only the resulting percentage is applied to real prices. */
+    private static final int NEGOTIATION_REFERENCE_PRICE = 1000;
+
     /**
-     * Startet eine Preisverhandlung
+     * Startet eine Preisverhandlung (legt die Session im Dialogkontext ab).
+     * Setzt "negotiation_started" oder "negotiation_refused" (NPC verhandelt nicht).
      */
     public static DialogueAction startNegotiation() {
         return new DialogueAction(
             "start_negotiation",
             "Verhandlung starten",
             (ctx, npc) -> {
-                ctx.setFlag("negotiation_started");
-                ctx.setVariable("base_price", npc.getNpcData() != null ?
-                    npc.getNpcData().getWallet() * 0.1 : 100);
+                if (ctx.getVariable(NEGOTIATION_SESSION) != null) {
+                    return;
+                }
+                var session = de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem
+                    .startNegotiation(npc, ctx.getPlayer(), NEGOTIATION_REFERENCE_PRICE, true);
+                if (session == null) {
+                    ctx.setFlag("negotiation_refused");
+                    ctx.setFlag("negotiation_finished");
+                } else {
+                    ctx.setVariable(NEGOTIATION_SESSION, session);
+                    ctx.setFlag("negotiation_started");
+                }
+            }
+        );
+    }
+
+    /**
+     * Eine Verhandlungsrunde mit der gegebenen Taktik. Der bisher erreichte Rabatt wird sofort als
+     * zeitlich begrenzter Rabatt beim NPC hinterlegt (greift beim nächsten Kauf).
+     */
+    public static DialogueAction negotiate(de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.NegotiationTactic tactic) {
+        return new DialogueAction(
+            "negotiate_" + tactic.name().toLowerCase(java.util.Locale.ROOT),
+            "Verhandeln: " + tactic.getDisplayName(),
+            (ctx, npc) -> {
+                if (!(ctx.getVariable(NEGOTIATION_SESSION)
+                        instanceof de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.NegotiationSession session)
+                        || npc.getNpcData() == null) {
+                    return;
+                }
+                var result = de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.negotiate(session, tactic);
+                var player = ctx.getPlayer();
+                float total = Math.min(session.getTotalDiscount(),
+                    de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.MAX_DISCOUNT);
+                if (total > 0f && player != null) {
+                    de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.set(
+                        npc.getNpcData().getNpcUUID(), player.getUUID(), total,
+                        de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.DEFAULT_MINUTES);
+                }
+                if (session.isFinished()) {
+                    ctx.setFlag("negotiation_finished");
+                }
+                if (player != null) {
+                    switch (result.type()) {
+                        case SUCCESS -> player.sendSystemMessage(Tx.c("The merchant gives in: %s%% discount in total.",
+                            Math.round(total * 100)));
+                        case NPC_REFUSED -> player.sendSystemMessage(Tx.c("The merchant has lost patience and ends the negotiation."));
+                        case FAILED -> player.sendSystemMessage(Tx.c(session.isFinished()
+                            ? "The merchant will not budge any further."
+                            : "The merchant shakes their head. Try something else."));
+                        default -> { }
+                    }
+                }
+            }
+        );
+    }
+
+    /** Beendet die Verhandlung und merkt sich den ausgehandelten Rabatt (inkl. Erinnerung des NPCs). */
+    public static DialogueAction acceptNegotiatedPrice() {
+        return new DialogueAction(
+            "accept_negotiated_price",
+            "Verhandelten Preis akzeptieren",
+            (ctx, npc) -> {
+                if (ctx.getVariable(NEGOTIATION_SESSION)
+                        instanceof de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.NegotiationSession session) {
+                    de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.acceptPrice(session);
+                    ctx.clearVariable(NEGOTIATION_SESSION);
+                    ctx.setFlag("negotiation_finished");
+                    var player = ctx.getPlayer();
+                    if (player != null && session.getTotalDiscount() > 0f) {
+                        player.sendSystemMessage(Tx.c("Deal! Your next purchase here is %s%% cheaper.",
+                            Math.round(Math.min(session.getTotalDiscount(),
+                                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.MAX_DISCOUNT) * 100)));
+                    }
+                }
+            }
+        );
+    }
+
+    /** Bricht die Verhandlung ab (bereits ausgehandelter Rabatt bleibt bestehen). */
+    public static DialogueAction cancelNegotiation() {
+        return new DialogueAction(
+            "cancel_negotiation",
+            "Verhandlung abbrechen",
+            (ctx, npc) -> {
+                if (ctx.getVariable(NEGOTIATION_SESSION)
+                        instanceof de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.NegotiationSession session) {
+                    de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem.cancelNegotiation(session);
+                    ctx.clearVariable(NEGOTIATION_SESSION);
+                }
+                ctx.clearFlag("negotiation_started");
+                ctx.clearFlag("negotiation_finished");
+                ctx.clearFlag("negotiation_refused");
             }
         );
     }
@@ -304,22 +400,129 @@ public class DialogueAction {
         );
     }
 
+    /** Findet den Zeugenbericht, den dieser NPC unterdrücken könnte (Zeuge selbst, sonst bei Polizei das schwerste Verbrechen). */
+    @javax.annotation.Nullable
+    private static de.rolandsw.schedulemc.npc.life.witness.WitnessReport findBribableReport(
+            DialogueContext ctx, CustomNPCEntity npc) {
+        var player = ctx.getPlayer();
+        if (player == null || npc.getNpcData() == null || !(player.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        var manager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(level);
+        var report = manager.getReportByWitness(player.getUUID(), npc.getNpcData().getNpcUUID());
+        if (report == null && npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE) {
+            report = manager.getMostSevereCrime(player.getUUID());
+        }
+        return report;
+    }
+
+    /** Bedingung: Es gibt etwas, das dieser NPC für Geld "vergessen" könnte. */
+    public static DialogueCondition hasBribableReport() {
+        return new DialogueCondition("has_bribable_report", "NPC could be bribed about a crime",
+            (ctx, npc) -> findBribableReport(ctx, npc) != null);
+    }
+
     /**
-     * Startet einen Bestechungsversuch
+     * Startet einen Bestechungsversuch: ermittelt den relevanten Bericht und einen Richtwert für
+     * den Preis (Variable "bribe_amount"). Setzt "bribery_started" bzw. "bribery_nothing_to_hide".
      */
     public static DialogueAction startBribery() {
         return new DialogueAction(
             "start_bribery",
             "Bestechung starten",
             (ctx, npc) -> {
-                ctx.setFlag("bribery_started");
-                NPCLifeData life = npc.getLifeData();
-                if (life != null) {
-                    // Bestechungspreis basiert auf Gier
-                    int basePrice = 100;
-                    int greedBonus = life.getTraits().getGreed() * 5;
-                    ctx.setVariable("bribe_amount", basePrice + greedBonus);
+                if (ctx.hasFlag("bribery_accepted")) {
+                    return;
                 }
+                var report = findBribableReport(ctx, npc);
+                if (report == null) {
+                    ctx.setFlag("bribery_nothing_to_hide");
+                    return;
+                }
+                ctx.setFlag("bribery_started");
+                ctx.setVariable("bribe_amount",
+                    de.rolandsw.schedulemc.npc.life.witness.BriberySystem.calculateMinimumBribe(npc, report));
+                var player = ctx.getPlayer();
+                if (player != null) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        de.rolandsw.schedulemc.npc.life.witness.BriberySystem.getBribeHint(npc, report)));
+                }
+            }
+        );
+    }
+
+    /**
+     * Bietet dem NPC Geld an. Das Geld wird vorab aus dem Wallet genommen und bei allem außer
+     * einer akzeptierten Bestechung zurückerstattet. Bei Ablehnung durch die Polizei wird
+     * zusätzlich "Bribery" als Verbrechen registriert.
+     */
+    public static DialogueAction attemptBribe(int amount) {
+        return new DialogueAction(
+            "attempt_bribe_" + amount,
+            "Bestechen: " + amount,
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                var report = findBribableReport(ctx, npc);
+                if (player == null || !(player.level() instanceof ServerLevel level)) {
+                    return;
+                }
+                if (report == null) {
+                    ctx.setFlag("bribery_nothing_to_hide");
+                    return;
+                }
+                if (de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID()) < amount) {
+                    ctx.setFlag("payment_failed");
+                    player.sendSystemMessage(Tx.c("You do not have enough cash on you."));
+                    return;
+                }
+                de.rolandsw.schedulemc.economy.WalletManager.removeMoney(player.getUUID(), amount);
+                var result = de.rolandsw.schedulemc.npc.life.witness.BriberySystem.attemptBribe(player, npc, report, amount);
+                ctx.clearFlag("bribery_accepted");
+                ctx.clearFlag("bribery_wants_more");
+                ctx.clearFlag("bribery_refused");
+                if (result.isSuccess()) {
+                    ctx.setFlag("bribery_accepted");
+                    player.sendSystemMessage(Tx.c("The money disappears into a pocket. Nobody saw anything."));
+                    return;
+                }
+                // Not accepted: the money comes back
+                de.rolandsw.schedulemc.economy.WalletManager.addMoney(player.getUUID(), amount);
+                switch (result) {
+                    case WANTS_MORE -> {
+                        ctx.setFlag("bribery_wants_more");
+                        player.sendSystemMessage(Tx.c("\"That is not enough.\""));
+                    }
+                    case UNBRIBEABLE -> {
+                        ctx.setFlag("bribery_refused");
+                        player.sendSystemMessage(Tx.c("This person cannot be bought."));
+                    }
+                    case REFUSED_AND_REPORTED -> {
+                        ctx.setFlag("bribery_refused");
+                        player.sendSystemMessage(Tx.c("The officer rejects your offer and reports the bribery attempt!"));
+                        de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(level).registerCrime(
+                            player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BRIBERY,
+                            player.blockPosition(), level, null);
+                    }
+                    default -> {
+                        ctx.setFlag("bribery_refused");
+                        player.sendSystemMessage(Tx.c("Your offer is rejected."));
+                    }
+                }
+            }
+        );
+    }
+
+    /** Redemption quest step with an NPC of the quest's faction (start quest or perform its task). */
+    public static DialogueAction redemptionStep() {
+        return new DialogueAction(
+            "redemption_step",
+            "Wiedergutmachung",
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player == null || npc.getNpcData() == null) return;
+                var faction = Faction.forNPCType(npc.getNpcType());
+                de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.getInstance()
+                    .interact(player, npc.getNpcData().getNpcUUID(), faction);
             }
         );
     }
@@ -401,13 +604,20 @@ public class DialogueAction {
         );
     }
 
+    /** Gewährt dem Spieler einen zeitlich begrenzten Rabatt bei diesem NPC (greift beim nächsten Kauf). */
     public static DialogueAction giveTempDiscount(float discount, int durationMinutes) {
         return new DialogueAction(
             "temp_discount_" + (int)(discount * 100),
             "Temporary discount: " + (int)(discount * 100) + "%",
             (ctx, npc) -> {
-                ctx.setVariable("temp_discount", discount);
-                ctx.setVariable("temp_discount_duration", durationMinutes);
+                var player = ctx.getPlayer();
+                if (player == null || npc.getNpcData() == null) {
+                    return;
+                }
+                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.set(
+                    npc.getNpcData().getNpcUUID(), player.getUUID(), discount, durationMinutes);
+                player.sendSystemMessage(Tx.c("You get %s%% off your next purchase here (%s min).",
+                    Math.round(discount * 100), durationMinutes));
             }
         );
     }
