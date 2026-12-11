@@ -535,7 +535,7 @@ if (manager != null) {
 
 ---
 
-*Part of the ScheduleMC documentation. For API integration, see the [API Reference](../../docs/API_REFERENCE.md).*
+*Part of the ScheduleMC documentation.*
 
 ---
 

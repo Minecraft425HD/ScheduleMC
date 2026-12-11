@@ -125,7 +125,6 @@ Technical documentation for mod developers and server plugin authors.
 
 | Document | Location | Description |
 |---|---|---|
-| API Reference | [docs/API_REFERENCE.md](../docs/API_REFERENCE.md) | Complete API documentation for all 11 public I*API modules |
 | Architecture | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) | System design, patterns, and mod lifecycle |
 | Developer Guide | [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) | Setup, extending, and contributing to ScheduleMC |
 | Configuration | [docs/CONFIGURATION.md](../docs/CONFIGURATION.md) | Complete reference for all config options |

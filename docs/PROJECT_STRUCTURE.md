@@ -18,7 +18,6 @@ ScheduleMC/
 │   ├── ci.yml
 │   └── restore-full-docs.yml
 ├── docs/
-│   ├── API_REFERENCE.md
 │   ├── ARCHITECTURE.md
 │   ├── CHANGELOG.md
 │   ├── CLAUDE_IMPLEMENTATION_BRIEF.md
@@ -49,7 +48,6 @@ ScheduleMC/
 │   ├── quality_baseline.env
 │   ├── quality_guard.sh
 │   ├── repo_hygiene_check.sh
-│   ├── restore_full_docs.py
 │   ├── run_gradle_tests.sh
 │   ├── sync_catalogs.py
 │   └── toolchain_check.sh
