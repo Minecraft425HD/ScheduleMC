@@ -569,7 +569,6 @@ ScheduleMC/
 │   │   │   │   ├── screen/
 │   │   │   │   │   └── ATMScreen.java
 │   │   │   │   ├── AntiExploitManager.java
-│   │   │   │   ├── BatchTransactionManager.java
 │   │   │   │   ├── BlockShopCatalog.java
 │   │   │   │   ├── CreditLoan.java
 │   │   │   │   ├── CreditLoanManager.java

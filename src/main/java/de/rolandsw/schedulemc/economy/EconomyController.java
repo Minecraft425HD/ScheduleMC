@@ -243,7 +243,21 @@ public class EconomyController {
      * @return Dynamischer Einkaufspreis
      */
     public double getDynamicShopPrice(double baseShopPrice, ItemCategory category, int amount) {
-        double sdMult = 1.0; // Shop-Items haben kein eigenes S&D
+        return getDynamicShopPrice(baseShopPrice, category, amount, null);
+    }
+
+    /**
+     * Like {@link #getDynamicShopPrice(double, ItemCategory, int)}, additionally taking the warehouse
+     * stock level of the item into account: scarce items get more expensive, oversupplied items cheaper.
+     *
+     * @param itemKey description id of the item ({@code Item#getDescriptionId()}), or null for no stock influence
+     */
+    public double getDynamicShopPrice(double baseShopPrice, ItemCategory category, int amount,
+                                      @Nullable String itemKey) {
+        // Shop items have no own S&D data; the warehouse stock level acts as supply signal
+        double sdMult = itemKey != null
+                ? WarehouseMarketBridge.getInstance().getWarehousePriceMultiplier(itemKey)
+                : 1.0;
         double inflationAdj = GlobalEconomyTracker.getInstance().getInflationAdjustment();
 
         double unitPrice = UnifiedPriceCalculator.calculateBuyPrice(

@@ -165,7 +165,6 @@ The most complex manager system, implementing a full banking/financial ecosystem
 - `UnifiedPriceCalculator`, `PriceManager`, `PriceBounds` -- dynamic pricing
 - `EconomyCycle`, `EconomyCyclePhase`, `EconomicEvent` -- economy simulation
 - `GlobalEconomyTracker`, `DailyRevenueRecord` -- economic tracking
-- `BatchTransactionManager` -- bulk transaction optimization
 - `AntiExploitManager` -- exploit prevention (daily volume limits, mass-sell detection)
 - `MemoryCleanupManager` -- offline player data cleanup
 - `RateLimiter` -- request throttling
@@ -799,22 +798,6 @@ Player disconnects --> markPlayerOffline(uuid)
   |     Player reconnected? --> Cancel cleanup
 ```
 
-### BatchTransactionManager -- Batch Economy Operations
-
-Fluent API for batching multiple economy transactions:
-
-```java
-BatchTransactionManager.create()
-    .deposit(uuid1, 100.0)
-    .deposit(uuid2, 50.0)
-    .withdraw(uuid3, 75.0)
-    .transfer(uuid4, uuid5, 200.0)
-    .execute();
-// markDirty() called once instead of per-transaction
-```
-
-**Performance gain:** 66-90% improvement for bulk transactions.
-
 ---
 
 ## 6. Design Patterns
@@ -846,7 +829,6 @@ public static AntiExploitManager getInstance() {
 
 - **`PlantSerializerFactory`** -- Creates plant-type-specific NBT serializers
 - **`PlantGrowthHandlerFactory`** -- Creates growth handlers per plant species
-- **`BatchTransactionManager.create()`** -- Static factory for batch builders
 - **Entity factories** -- NPC entity creation through Forge entity type registration
 
 ### Template Method
@@ -885,7 +867,6 @@ public static AntiExploitManager getInstance() {
 ### Builder
 
 - **`ProductionConfig.Builder`** -- Fluent builder for production type definitions
-- **`BatchTransactionManager`** -- Fluent builder for batch economy transactions
 
 ---
 

@@ -42,6 +42,8 @@ public class WarehouseManager {
     // SICHERHEIT: volatile für Memory Visibility zwischen Threads
     private static volatile boolean dirty = false;
     private static final AtomicInteger tickCounter = new AtomicInteger(0);
+    private static final int MARKET_UPDATE_INTERVAL = 6000; // 5 minutes: refresh stock levels for the price system
+    private static int marketTicks = MARKET_UPDATE_INTERVAL - 200; // first update ~10s after the first player joined
     private static final int CHECK_INTERVAL = 20; // Prüfe jede Sekunde (20 ticks) für schnelle Reaktion
 
     // OPTIMIERUNG: Cache für letzte Delivery-Tage (vermeidet Block-Entity-Lookups jeden Tick)
@@ -85,6 +87,15 @@ public class WarehouseManager {
         EventHelper.handleServerTickEnd(event, server -> {
             // Überspringe wenn keine Spieler online sind
             if (server.getPlayerCount() == 0) return;
+
+            // Warehouse stock levels feed the shop price calculation (WarehouseMarketBridge)
+            if (++marketTicks >= MARKET_UPDATE_INTERVAL) {
+                marketTicks = 0;
+                de.rolandsw.schedulemc.economy.WarehouseMarketBridge bridge =
+                        de.rolandsw.schedulemc.economy.WarehouseMarketBridge.getInstance();
+                bridge.setServer(server);
+                bridge.updateWarehouseData();
+            }
 
             // Prüfe nur jede Sekunde (20 ticks) statt jeden Tick
             if (tickCounter.incrementAndGet() < CHECK_INTERVAL) return;

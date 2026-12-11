@@ -163,7 +163,7 @@ public class PurchaseItemPacket {
             de.rolandsw.schedulemc.economy.ItemCategory shopCategory =
                     de.rolandsw.schedulemc.economy.ItemCategory.fromMerchantCategory(merchant.getMerchantCategory());
             dynamicUnitPrice = de.rolandsw.schedulemc.economy.EconomyController.getInstance()
-                    .getDynamicShopPrice(entry.getPrice(), shopCategory, 1);
+                    .getDynamicShopPrice(entry.getPrice(), shopCategory, 1, entry.getItem().getItem().getDescriptionId());
         } catch (Exception e) {
             dynamicUnitPrice = entry.getPrice();
         }

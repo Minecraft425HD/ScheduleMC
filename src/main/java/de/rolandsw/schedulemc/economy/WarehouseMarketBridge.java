@@ -75,6 +75,16 @@ public class WarehouseMarketBridge {
         this.server = server;
     }
 
+    /** Drops the singleton so no data of a previous world leaks into the next one. */
+    public static synchronized void resetForNewWorld() {
+        instance = null;
+    }
+
+    /** Item keys (description ids) for which warehouse data is currently tracked. */
+    public java.util.Set<String> getTrackedItems() {
+        return java.util.Set.copyOf(itemFillRates.keySet());
+    }
+
     // ═══════════════════════════════════════════════════════════
     // DATEN-SAMMLUNG
     // ═══════════════════════════════════════════════════════════
