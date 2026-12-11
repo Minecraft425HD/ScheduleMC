@@ -18,7 +18,7 @@
 
 ## Project Overview
 
-**ScheduleMC** is a professional-grade Minecraft Forge mod for version 1.20.1 that implements a full-featured roleplay and economy server system. Designed for dedicated Minecraft servers, it provides interconnected game systems ranging from banking and real estate to NPC AI, law enforcement, vehicle simulation, and multi-step production chains. The mod is built with a modular architecture, a public API for third-party developers, and comprehensive test coverage.
+**ScheduleMC** is a professional-grade Minecraft Forge mod for version 1.20.1 that implements a full-featured roleplay and economy server system. Designed for dedicated Minecraft servers, it provides interconnected game systems ranging from banking and real estate to NPC AI, law enforcement, vehicle simulation, and multi-step production chains. The mod is built with a modular architecture, and comprehensive test coverage.
 
 ### At a Glance
 
@@ -35,7 +35,6 @@
 | **Available Commands** | 25 root / 132 literals |
 | **Production Chains** | 14 (8 illegal + 6 legal) |
 | **Weapon Types** | 13 (6 guns + 4 melee + 3 grenades) |
-| **API Modules** | 11 |
 | **Unit Tests** | 681 in 41 files |
 | **GUI Screens** | 147 |
 | **Manager Classes** | 62 |
@@ -119,7 +118,7 @@ Each production chain has its own dedicated documentation page with step-by-step
 
 ---
 
-### API and Developer Documentation
+### Developer Documentation
 
 Technical documentation for mod developers and server plugin authors.
 
@@ -133,34 +132,6 @@ Technical documentation for mod developers and server plugin authors.
 | Towing System Setup | [docs/TOWING_SYSTEM_SETUP.md](../docs/TOWING_SYSTEM_SETUP.md) | Setup guide for the vehicle towing and impound system |
 | Towing NPC Invoice Screen | [docs/TOWING_NPC_INVOICE_SCREEN.md](../docs/TOWING_NPC_INVOICE_SCREEN.md) | Technical documentation for the towing NPC invoice GUI |
 | Project Structure | [docs/PROJECT_STRUCTURE.md](../docs/PROJECT_STRUCTURE.md) | Complete source tree with all 1,610 Java files |
-
-#### Public API Modules
-
-ScheduleMC exposes 11 public I*API modules through the `ScheduleMCAPI` singleton and 1 legacy static utility class. All API interfaces are located in the `de.rolandsw.schedulemc.api` package.
-
-| # | Module | Interface | Purpose |
-|---|--------|-----------|---------|
-| 1 | Economy | `IEconomyAPI` | Account management, deposits, withdrawals, balance queries, transactions |
-| 2 | Plot | `IPlotAPI` | Plot creation, lookup, ownership, region queries |
-| 3 | Production | `IProductionAPI` | Custom plant registration, production chain hooks |
-| 4 | NPC | `INPCAPI` | NPC spawning, configuration, schedule management |
-| 5 | Police | `IPoliceAPI` | Wanted level management, crime records, arrest triggers |
-| 6 | Vehicle | `IVehicleAPI` | Vehicle spawning, part management, fuel operations |
-| 7 | Warehouse | `IWarehouseAPI` | Item storage, delivery scheduling, shop linking |
-| 8 | Messaging | `IMessagingAPI` | Player-to-player and system messaging, block/unblock |
-| 9 | Smartphone | `ISmartphoneAPI` | Custom app registration, notification system |
-| 10 | Achievement | `IAchievementAPI` | Achievement granting, progress tracking, leaderboards |
-| 11 | Market | `IMarketAPI` | Price queries, supply/demand data, market manipulation |
-| 12 | PlotModAPI | Static utility | Legacy static utility class for common operations |
-
-**API usage example:**
-
-```java
-ScheduleMCAPI api = ScheduleMCAPI.getInstance();
-IEconomyAPI economy = api.getEconomyAPI();
-economy.deposit(playerUUID, 1000.0);
-double balance = economy.getBalance(playerUUID);
-```
 
 ---
 
@@ -261,14 +232,13 @@ These mods are not required but provide enhanced functionality when installed:
 
 | Pattern | Application |
 |---|---|
-| Singleton | `ScheduleMCAPI.getInstance()`, manager classes |
+| Singleton | Manager classes |
 | Template Method | `AbstractPersistenceManager` for data storage |
 | Strategy | Interchangeable production system behaviors |
 | Observer | Forge event bus integration |
 | Factory | Entity and item creation |
 | Registry | Deferred Register for items and blocks |
 | Command | Command pattern for 25 root commands |
-| Facade | Simplified public API interfaces |
 
 ---
 
@@ -339,7 +309,6 @@ ScheduleMC/
 |-- src/main/java/de/rolandsw/schedulemc/
 |   |-- ScheduleMC.java            Main mod entry point
 |   |-- ModCreativeTabs.java        Creative mode tab registration
-|   |-- api/                        Public API (11 I*API modules)
 |   |-- commands/                   Command implementations (139)
 |   |-- economy/                    Economy system (16 manager classes)
 |   |-- region/                     Plot management and spatial indexing

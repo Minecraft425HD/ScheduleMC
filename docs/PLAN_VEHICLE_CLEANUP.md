@@ -1,5 +1,7 @@
 # Aufräumplan: Fahrzeugsystem (`vehicle/`)
 
+> **Hinweis (2026-12-11):** Die Mixin-Klassen, `MixinConnector`, `schedulemc.mixins.json` und die Mixin-Gradle-Abhängigkeiten wurden entfernt. Aussagen zu Mixins in diesem Dokument sind historisch.
+
 Stand: 2026-12-07 · Status: **Plan, nichts umgesetzt.**
 Ergänzt `docs/PLAN_VEHICLE_BODIES.md` (neue Modelle). Dieser Plan macht das System erst sauber, damit neue Modelle danach leicht gehen.
 

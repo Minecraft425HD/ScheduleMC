@@ -1,5 +1,7 @@
 # Analyse des gesamten Fahrzeugsystems (Fahrzeuge, Händler/Markt, Modelle, Texturen, Code)
 
+> **Hinweis (2026-12-11):** Die Mixin-Klassen, `MixinConnector`, `schedulemc.mixins.json` und die Mixin-Gradle-Abhängigkeiten wurden entfernt. Aussagen zu Mixins in diesem Dokument sind historisch.
+
 Stand: 2026-12-08 · **Nur Analyse, es wurde nichts am Spiel geändert.**
 Die Vorgängerpläne (`PLAN_VEHICLE_*.md`) waren Aufräumpläne. Dieses Dokument ist die **Bestandsaufnahme dahinter**: Was gibt es wirklich, wie sieht es aus, wie hängt es zusammen, wo ist es kaputt, schwach oder unfertig. Erst auf dieser Grundlage lässt sich sinnvoll planen.
 

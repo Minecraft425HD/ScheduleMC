@@ -29,8 +29,7 @@ universal `PackagedDrugItem` packaging system.
    - [12. Honey](#12-honey-system) ([Detailed Wiki Page](production/Honey-System.md))
    - [13. Chocolate](#13-chocolate-system) ([Detailed Wiki Page](production/Chocolate-System.md))
    - [14. Beer](#14-beer-system) ([Detailed Wiki Page](production/Beer-System.md))
-7. [Production API](#production-api)
-8. [Production Systems Comparison](#production-systems-comparison)
+7. [Production Systems Comparison](#production-systems-comparison)
 
 ---
 
@@ -1300,104 +1299,6 @@ Grain / Hops
 
 ---
 
-## Production API
-
-The `IProductionAPI` interface (package `de.rolandsw.schedulemc.api.production`) provides external
-mod integration with the production system, implemented by `ProductionAPIImpl`.
-
-### API Methods
-
-```java
-public interface IProductionAPI {
-
-    // --- Lookup ---
-    ProductionConfig getProduction(String productionId);
-    boolean hasProduction(String productionId);
-    Collection<ProductionConfig> getAllProductions();
-    List<ProductionConfig> getProductionsByCategory(ProductionCategory category);
-    int getProductionCount();
-
-    // --- Registration ---
-    void registerProduction(ProductionConfig config);
-    boolean unregisterProduction(String productionId);
-
-    // --- Runtime Control ---
-    boolean startProduction(BlockPos position, String productionId);
-    boolean stopProduction(BlockPos position);
-    double getProductionProgress(BlockPos position);  // 0.0 - 100.0, -1 if inactive
-
-    // --- Extended API (v3.2.0) ---
-    Set<String> getAllProductionIds();
-    ProductionCategory[] getCategories();
-    boolean setProductionBasePrice(String productionId, double newBasePrice);
-    String getProductionStatistics();
-}
-```
-
-### Usage Example
-
-```java
-IProductionAPI api = ScheduleMCAPI.getProductionAPI();
-
-// List all productions
-Collection<ProductionConfig> all = api.getAllProductions();
-
-// Filter by category
-List<ProductionConfig> plants = api.getProductionsByCategory(ProductionCategory.PLANT);
-
-// Lookup specific production
-ProductionConfig indica = api.getProduction("cannabis_indica");
-
-// Register a custom production
-ProductionConfig custom = new ProductionConfig.Builder("my_herb", "My Custom Herb")
-    .basePrice(15.0)
-    .growthTicks(2400)
-    .category(ProductionCategory.PLANT)
-    .addProcessingStage("drying", new ProcessingStageConfig(
-        "Drying", 1200, "fresh_herb", "dried_herb", true
-    ))
-    .build();
-api.registerProduction(custom);
-
-// Modify price at runtime
-api.setProductionBasePrice("cannabis_indica", 30.0);
-
-// Unregister
-api.unregisterProduction("my_herb");
-```
-
-### Thread Safety
-
-The `ProductionRegistry` uses `ConcurrentHashMap` internally. All `IProductionAPI` methods are
-thread-safe. Production lookups are O(1).
-
-### Default Registered Productions
-
-The registry auto-registers these productions on initialization:
-
-| ID | Display Name | Category | Base Price | Growth Ticks |
-|----|-------------|----------|-----------|-------------|
-| `tobacco_virginia` | Virginia Tabak | PLANT | 15.0 | 3600 |
-| `tobacco_burley` | Burley Tabak | PLANT | 18.0 | 4200 |
-| `tobacco_oriental` | Oriental Tabak | PLANT | 25.0 | 4800 |
-| `tobacco_havana` | Havana Tabak | PLANT | 35.0 | 6000 |
-| `cannabis_indica` | Indica | PLANT | 25.0 | 2400 |
-| `cannabis_sativa` | Sativa | PLANT | 30.0 | 3200 |
-| `cannabis_hybrid` | Hybrid | PLANT | 35.0 | 2800 |
-| `cannabis_autoflower` | Autoflower | PLANT | 20.0 | 1400 |
-| `coca_colombian` | Colombian Coca | PLANT | 30.0 | 3000 |
-| `coca_bolivian` | Bolivian Coca | PLANT | 35.0 | 3600 |
-| `poppy_afghan` | Afghan Poppy | PLANT | 40.0 | 4000 |
-| `poppy_turkish` | Turkish Poppy | PLANT | 45.0 | 4800 |
-| `poppy_indian` | Indian Poppy | PLANT | 38.0 | 3600 |
-| `mushroom_cubensis` | Psilocybe Cubensis | MUSHROOM | 50.0 | 2400 |
-| `mushroom_golden_teacher` | Golden Teacher | MUSHROOM | 60.0 | 2800 |
-| `mdma_standard` | MDMA | CHEMICAL | 80.0 | 0 |
-| `lsd_standard` | LSD | CHEMICAL | 100.0 | 0 |
-| `meth_standard` | Methamphetamine | CHEMICAL | 120.0 | 0 |
-
----
-
 ## Production Systems Comparison
 
 ### Illegal Productions
@@ -1440,8 +1341,6 @@ The registry auto-registers these productions on initialization:
 | System | Source Path |
 |--------|-----------|
 | Production Framework | `src/main/java/de/rolandsw/schedulemc/production/` |
-| Production API | `src/main/java/de/rolandsw/schedulemc/api/production/IProductionAPI.java` |
-| Production API Impl | `src/main/java/de/rolandsw/schedulemc/api/impl/ProductionAPIImpl.java` |
 | Tobacco | `src/main/java/de/rolandsw/schedulemc/tobacco/` |
 | Cannabis | `src/main/java/de/rolandsw/schedulemc/cannabis/` |
 | Coca/Cocaine | `src/main/java/de/rolandsw/schedulemc/coca/` |

@@ -68,43 +68,6 @@ ScheduleMC/
 │   │   │   │   ├── AchievementTier.java
 │   │   │   │   ├── AchievementTracker.java
 │   │   │   │   └── PlayerAchievements.java
-│   │   │   ├── api/
-│   │   │   │   ├── achievement/
-│   │   │   │   │   └── IAchievementAPI.java
-│   │   │   │   ├── economy/
-│   │   │   │   │   └── IEconomyAPI.java
-│   │   │   │   ├── impl/
-│   │   │   │   │   ├── AchievementAPIImpl.java
-│   │   │   │   │   ├── EconomyAPIImpl.java
-│   │   │   │   │   ├── MarketAPIImpl.java
-│   │   │   │   │   ├── MessagingAPIImpl.java
-│   │   │   │   │   ├── NPCAPIImpl.java
-│   │   │   │   │   ├── PlotAPIImpl.java
-│   │   │   │   │   ├── PoliceAPIImpl.java
-│   │   │   │   │   ├── ProductionAPIImpl.java
-│   │   │   │   │   ├── SmartphoneAPIImpl.java
-│   │   │   │   │   ├── VehicleAPIImpl.java
-│   │   │   │   │   └── WarehouseAPIImpl.java
-│   │   │   │   ├── market/
-│   │   │   │   │   └── IMarketAPI.java
-│   │   │   │   ├── messaging/
-│   │   │   │   │   └── IMessagingAPI.java
-│   │   │   │   ├── npc/
-│   │   │   │   │   └── INPCAPI.java
-│   │   │   │   ├── plot/
-│   │   │   │   │   └── IPlotAPI.java
-│   │   │   │   ├── police/
-│   │   │   │   │   └── IPoliceAPI.java
-│   │   │   │   ├── production/
-│   │   │   │   │   └── IProductionAPI.java
-│   │   │   │   ├── smartphone/
-│   │   │   │   │   └── ISmartphoneAPI.java
-│   │   │   │   ├── vehicle/
-│   │   │   │   │   └── IVehicleAPI.java
-│   │   │   │   ├── warehouse/
-│   │   │   │   │   └── IWarehouseAPI.java
-│   │   │   │   ├── PlotModAPI.java
-│   │   │   │   └── ScheduleMCAPI.java
 │   │   │   ├── beer/
 │   │   │   │   ├── blockentity/
 │   │   │   │   │   ├── AbstractBeerFermentationTankBlockEntity.java
@@ -837,22 +800,12 @@ ScheduleMC/
 │   │   │   │   │   └── EntityVariantDataFactory.java
 │   │   │   │   ├── integration/
 │   │   │   │   │   ├── forge/forge/
-│   │   │   │   │   │   ├── mixins/
-│   │   │   │   │   │   │   └── MixinRenderPipelines.java
 │   │   │   │   │   │   ├── ForgeEvents.java
 │   │   │   │   │   │   ├── ForgeModApiBridge.java
 │   │   │   │   │   │   ├── ForgePacketBridge.java
 │   │   │   │   │   │   ├── MapViewSettingsChannelHandlerForge.java
 │   │   │   │   │   │   └── MapViewWorldIdChannelHandlerForge.java
 │   │   │   │   │   ├── minecraft/
-│   │   │   │   │   │   ├── mixins/
-│   │   │   │   │   │   │   ├── AccessorEnderDragonRenderer.java
-│   │   │   │   │   │   │   ├── APIMixinChatListenerHud.java
-│   │   │   │   │   │   │   ├── APIMixinMinecraftClient.java
-│   │   │   │   │   │   │   ├── APIMixinNetHandlerPlayClient.java
-│   │   │   │   │   │   │   ├── MixinChatHud.java
-│   │   │   │   │   │   │   ├── MixinInGameHud.java
-│   │   │   │   │   │   │   └── MixinWorldRenderer.java
 │   │   │   │   │   │   └── MinecraftAccessor.java
 │   │   │   │   │   ├── network/
 │   │   │   │   │   │   ├── MapViewSettingsS2C.java
@@ -1722,9 +1675,6 @@ ScheduleMC/
 │   │   │   │   │   ├── IVehiclePart.java
 │   │   │   │   │   ├── ModItems.java
 │   │   │   │   │   └── VehicleSpawnTool.java
-│   │   │   │   ├── mixins/
-│   │   │   │   │   ├── GuiMixin.java
-│   │   │   │   │   └── SoundOptionsScreenMixin.java
 │   │   │   │   ├── net/
 │   │   │   │   │   ├── MessageCenterVehicle.java
 │   │   │   │   │   ├── MessageCenterVehicleClient.java
@@ -1760,7 +1710,6 @@ ScheduleMC/
 │   │   │   │   │   ├── VehiclePurchaseHandler.java
 │   │   │   │   │   └── VehicleSpawnRegistry.java
 │   │   │   │   ├── Main.java
-│   │   │   │   ├── MixinConnector.java
 │   │   │   │   └── VehicleConstants.java
 │   │   │   ├── warehouse/
 │   │   │   │   ├── client/
@@ -1940,14 +1889,12 @@ ScheduleMC/
 │   │       ├── META-INF/
 │   │       │   └── mods.toml
 │   │       ├── log4j2.xml
-│   │       ├── pack.mcmeta
-│   │       └── schedulemc.mixins.json
+│   │       └── pack.mcmeta
 │   └── test/
 │       ├── java/de/rolandsw/schedulemc/
 │       │   ├── commands/
 │       │   │   └── CommandExecutorTest.java
 │       │   ├── economy/
-│       │   │   ├── EconomyAPIExtendedTest.java
 │       │   │   ├── EconomyManagerTest.java
 │       │   │   ├── LoanManagerTest.java
 │       │   │   ├── MemoryCleanupManagerTest.java

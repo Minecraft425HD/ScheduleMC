@@ -251,7 +251,7 @@ gradle compileJava erfolgreich
 ## 10. Weitere Code-Erkenntnisse (nicht dieser PR, Docs nicht zurückdrehen)
 
 - Version **4.0.0-beta**. CHANGELOG `## [3.8.0-beta]` ist Historie.
-- **11** I*API, kein ITutorialAPI. Tutorial nicht implementiert.
+- Die öffentliche API (`api/`, I*API) wurde entfernt. Tutorial nicht implementiert.
 - **8** PlotTypes inkl. INDUSTRIAL.
 - **7** NPCType: CITIZEN, MERCHANT, POLICE, BANK, TOW_TRUCK_DRIVER, BANKER, DRUG_DEALER.
 - WeaponItems **28**. Attachments: scope, silencer — kein Laser.

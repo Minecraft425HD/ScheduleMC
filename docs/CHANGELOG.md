@@ -31,6 +31,11 @@ Format: `[version] - date — Summary of changes`
 ### Changed
 - Version bumped from 3.9.0-beta to 4.0.0-beta.
 
+### Removed
+- Public API (`api/` package: `ScheduleMCAPI`, `PlotModAPI`, 11 `I*API` interfaces, `*APIImpl`) and `EconomyAPIExtendedTest`.
+- All Mixin code (11 classes, `MixinConnector`, `schedulemc.mixins.json`) and the `mixin`/`mixinextras` Gradle dependencies. The Mixin config was never registered, so the Mixins had no effect.
+- `docs/API_REFERENCE.md`, `scripts/restore_full_docs.py` and all API/Mixin sections in README, docs and wiki.
+
 ---
 
 ## [3.9.0-beta] - 2026-09-24
