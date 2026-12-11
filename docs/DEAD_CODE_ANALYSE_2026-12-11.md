@@ -327,4 +327,16 @@ Unreferenzierte Texturen:
 - 120 weitere unreferenzierte `command.plot.*`-Keys aus `en_us.json`/`de_de.json` entfernt (7254 -> 7134 Einträge, Dateien deckungsgleich).
 - Prüfung: Key in keiner Datei des Repos (ohne Lang-Dateien) gefunden, keine Präfix-/Konkatenations-Literale, jeder im Code benutzte `command.plot`-Key existiert weiterhin, Vorher/Nachher-Vergleich aller `translatable`-Keys ohne neue Lücke.
 - Verifikation: `clean compileJava compileTestJava processResources test` (662 Tests, 0 Fehler), beide I18N-Guards sauber.
-- **Beobachtung (vorbestehend):** 18 `translatable`-Keys werden im Code benutzt, fehlen aber in den Lang-Dateien (siehe Chat/nächster Schritt).
+- **Hinweis:** 18 `translatable("…")`-Literale enden auf einen Punkt (z. B. `enum.quality.`, `lock.tier.`) – das sind Präfixe dynamisch zusammengesetzter Keys, keine fehlenden Einträge. Lang-Keys dieser Familien dürfen nicht anhand wörtlicher Suche als tot eingestuft werden.
+
+## 12. Weitere tote Einzelklassen entfernt
+
+Gelöscht (alle ohne Referenz, jeweils ersetzt oder ohne Anschluss): `MilkBucketItem`, `CoffeeProcessingMethod`, `UniqueBlockPosList`, `NPCMessageTemplates`, `NPCNodeEvaluator` (NPCs nutzen `NPCPathNavigation`), `PlotMenuGUI` (ersetzt durch Plot-App), `PlotChunkCache` (ersetzt durch `PlotCache` in `PlotManager`) sowie die nach der MapView-Bereinigung verwaisten `BackgroundImageInfo`, `LayoutVariables`, `MapViewCachedOrthoProjectionMatrixBuffer`. Dazu 16 Lang-Keys (`coffee.process.*`, `npc.message.*`) in en/de.
+
+Verifikation: `clean compileJava compileTestJava processResources test` (662 Tests, 0 Fehler), en/de-Parität (7118), kein neuer fehlender Key, beide I18N-Guards sauber.
+
+**Bewusst NICHT gelöscht – Entscheidung nötig (Feature-Ebene):**
+- `WarehouseStockLevel` + `WarehouseMarketBridge` (Preise nach Lagerfüllstand) und `BatchTransactionManager`: unfertige Economy-Features.
+- NPC-Life: `CompanionBehavior`, `DialogueConsequenceSystem`, `NegotiationSystem`, `PriceModifier`, `RedemptionQuestManager`, `NPCSocialInteractionManager`, `BriberySystem`.
+- Generisches Production-System (nur von Tests genutzt) inkl. `ProductionEventManager`.
+- `WantedListSyncPacket` (Fahndungsplakate-App) und `CrimeRecordCommand` (nie registriert).
