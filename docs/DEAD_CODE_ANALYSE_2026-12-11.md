@@ -239,3 +239,69 @@ Unreferenzierte Texturen:
 - `textures/entity/vehicle_suv_black.png`
 - `textures/entity/vehicle_big_wood_blue.png`
 - `textures/entity/vehicle_transporter_blue.png`
+
+---
+
+## 6. Status / Nachlauf (Stand 2026-12-11)
+
+**Erledigt**
+- 414 ungenutzte Imports entfernt (Commit `1ffa9d1`), Build + Tests grün.
+- 13 nicht registrierte `PlotCommand`-Handler + 2 verwaiste Helfer entfernt (Commit `bcfd553`), Build + Tests grün. Die Befehle `/plot buy|sell|unsell|rent|extend|cancelrent|transfer|abandon|list|trusted|description` sind seitdem nicht mehr im Code.
+
+**Nachlauf (offen): verwaiste Lang-Keys aus `PlotCommand`** – 36 Keys in `en_us.json` und `de_de.json` werden nach dem Löschen nirgends mehr wörtlich referenziert und können entfernt werden (vorher prüfen, ob Keys dynamisch zusammengesetzt werden):
+
+- `command.plot.abandon.error`
+- `command.plot.abandon.success`
+- `command.plot.buy.already_owned`
+- `command.plot.buy.error`
+- `command.plot.buy.error_id`
+- `command.plot.buy.not_enough_money`
+- `command.plot.buy.success`
+- `command.plot.description.error`
+- `command.plot.description.success`
+- `command.plot.list.blocks`
+- `command.plot.list.for_sale`
+- `command.plot.list.free`
+- `command.plot.list.header`
+- `command.plot.list.none`
+- `command.plot.list.occupied`
+- `command.plot.not_found`
+- `command.plot.rentcancel.error`
+- `command.plot.rentcancel.success`
+- `command.plot.rentextend.error`
+- `command.plot.rentextend.not_enough_money`
+- `command.plot.rentextend.not_renting`
+- `command.plot.rentextend.success`
+- `command.plot.rentplot.error`
+- `command.plot.rentplot.error_id`
+- `command.plot.rentplot.not_available`
+- `command.plot.rentplot.not_enough_money`
+- `command.plot.rentplot.success`
+- `command.plot.sell.error`
+- `command.plot.sell.success`
+- `command.plot.transfer.error`
+- `command.plot.transfer.success`
+- `command.plot.trustlist.error`
+- `command.plot.trustlist.header`
+- `command.plot.trustlist.none`
+- `command.plot.unsell.error`
+- `command.plot.unsell.success`
+
+## 7. Bewertung Gruppe 2 – brauchen wir die Klassen? Wären sie integriert nützlich?
+
+| Klasse | Bewertung | Begründung |
+|---|---|---|
+| `LocaleHelper` | **löschen** | Widerspricht der Sprachkonvention (`selectLocalized(locale, textDE, textEN)` = hartkodierte DE/EN-Strings). Ersatz existiert: `ServerLang`, `PlayerLanguage`, Lang-Keys. |
+| `TickThrottler` | **löschen** | Es gibt ~60 Stellen mit einfachem Modulo-Muster (`tick % N == 0`), die ohne Objekt auskommen. Der Throttler hält pro Instanz einen Zähler – kein Vorteil, nur ein Zusatzobjekt. |
+| `VersionedData` | **löschen** | Zweck ist Migration alter Spielstände. CLAUDE.md: „Keine Rückwärtskompatibilität nötig“. Persistenz läuft über `AbstractPersistenceManager` (47 Nutzer). |
+| `ServiceRegistry` | **löschen** | Überschneidung mit `WorldLifecycle` (zentraler Reset aller Manager); 54 Singletons per `getInstance`. Eine zweite Registry würde nur eine parallele Wahrheit erzeugen. |
+| `HotReloadableConfig` | **löschen** | Konfiguration läuft über Forge-`ForgeConfigSpec` (`ServerConfig`, `TobaccoConfig`, `WeaponConfig`) mit `ConfigCache`. Ein eigener WatchService-Thread bringt Risiko ohne Gewinn. |
+| `CircuitBreaker` | **löschen (oder bewusst zurückstellen)** | Schützt vor ausfallenden externen Systemen. ScheduleMC hat keine (alles In-Process); `HealthCheckManager` deckt die Überwachung ab. |
+| `PerformanceMonitor` | **einzige mit Potenzial** | Es gibt ~190 verstreute `System.nanoTime()`-Messungen (z. B. `IncrementalSaveManager`) und keinen Admin-Befehl dafür. Integriert (Save-Dauer, Tick-Hotspots, Perf-Befehl) wäre es nützlich. Nur behalten, wenn dieser Befehl gebaut wird – sonst löschen. |
+| `ForgeModApiBridge` (+ `ModApiBridge`, `MapViewConstants.get/setModApiBridge`) | **löschen (3 Teile)** | Die Bridge wird nirgends gesetzt, `getModApiBridge()` wird nirgends gelesen. Das gesamte Feature ist doppelt tot. |
+| `entityrender/*` (`EntityVariantData*`, `Default*`, `Horse*`, `TropicalFish*`) | **löschen** | VoxelMap-Port für Mob-Icons im Radar. MapView hat keinen Radar und keinen Aufrufer. Integration wäre ein neues Feature, kein Wiederanschluss. |
+| `OptionSlider`, `TextButton` | **löschen** | `OptionButton`/`PopupButton` werden genutzt; diese beiden nirgends. |
+| `ComparisonRegionCache` | **löschen** | Nur `RegionCache` wird vom WorldMap benutzt; der Vergleichs-Cache wird nicht gebraucht. |
+| `AllocatedTexture`, `FloatBlitRenderState`, `FourColoredRectangleRenderState` | **löschen** | Leere bzw. ungenutzte Render-Hüllen aus dem Port (`AllocatedTexture` hat leeren Konstruktor und leeres `load`). |
+
+**Zusammenfassung:** Nur `PerformanceMonitor` ist als Integration sinnvoll. `ARCHITECTURE.md` und `DEVELOPER_GUIDE.md` beschreiben `TickThrottler`, `VersionedData`, `PerformanceMonitor` als „Used by …“, obwohl nichts sie nutzt – diese Doku-Abschnitte müssen beim Löschen mit korrigiert werden.
