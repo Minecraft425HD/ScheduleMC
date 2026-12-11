@@ -315,3 +315,9 @@ Unreferenzierte Texturen:
 ## 9. Neu entdeckt
 
 - `npc/crime/CrimeRecordCommand` enthält ein vollständiges `dispatcher.register(...)`, wird aber in `ScheduleMC.onRegisterCommands` nie aufgerufen. Wahrscheinlich eine vergessene Registrierung (kein toter Code im eigentlichen Sinn) – klären, ob der Befehl gewollt ist.
+
+## 10. Lang-Keys bereinigt (Stand 2026-12-11)
+
+- Die 36 verwaisten `command.plot.*`-Keys aus Abschnitt 6 sind in `en_us.json` und `de_de.json` entfernt (je 7290 -> 7254 Einträge, beide Dateien weiterhin deckungsgleich). Vorher geprüft: keine wörtliche und keine dynamische Referenz in `src`, `scripts`, `docs`, `wiki`.
+- Verifikation: `compileJava`, `compileTestJava`, `processResources`, `test` (662 Tests, 0 Fehler), Guard `check_hardcoded_text.py` sauber.
+- **Offen:** Weitere ca. 110 `command.plot.*`-Keys (z. B. `command.plot.created`, `command.plot.header`, `command.plot.apartment.*.not_found`) sind ebenfalls nirgends mehr referenziert – Altbestand aus der Zeit vor der `Tx`-Umstellung. Nicht entfernt, weil nicht Teil der gelöschten Handler.
