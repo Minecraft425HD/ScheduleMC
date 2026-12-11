@@ -218,6 +218,7 @@ public class IncrementalSaveManager {
 
             long endTime = System.nanoTime();
             double durationMs = (endTime - startTime) / 1_000_000.0;
+            PerformanceMonitor.recordOperation("save." + saveable.getName(), endTime - startTime);
 
             totalSaves.incrementAndGet();
 
@@ -259,6 +260,7 @@ public class IncrementalSaveManager {
 
         long endTime = System.nanoTime();
         double durationMs = (endTime - startTime) / 1_000_000.0;
+        PerformanceMonitor.recordOperation("save_all", endTime - startTime);
 
         fullSaves.incrementAndGet();
 

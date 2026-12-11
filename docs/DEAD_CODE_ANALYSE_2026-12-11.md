@@ -305,3 +305,13 @@ Unreferenzierte Texturen:
 | `AllocatedTexture`, `FloatBlitRenderState`, `FourColoredRectangleRenderState` | **löschen** | Leere bzw. ungenutzte Render-Hüllen aus dem Port (`AllocatedTexture` hat leeren Konstruktor und leeres `load`). |
 
 **Zusammenfassung:** Nur `PerformanceMonitor` ist als Integration sinnvoll. `ARCHITECTURE.md` und `DEVELOPER_GUIDE.md` beschreiben `TickThrottler`, `VersionedData`, `PerformanceMonitor` als „Used by …“, obwohl nichts sie nutzt – diese Doku-Abschnitte müssen beim Löschen mit korrigiert werden.
+
+## 8. Umsetzung Gruppe 2 (Stand 2026-12-11)
+
+- **Gelöscht:** `LocaleHelper`, `TickThrottler`, `VersionedData`, `ServiceRegistry`, `HotReloadableConfig`, `CircuitBreaker`, `ModApiBridge` + `ForgeModApiBridge` + Getter/Setter in `MapViewConstants`, `mapview/entityrender/*`, `OptionSlider`, `TextButton`, `ComparisonRegionCache`, `AllocatedTexture`, `FloatBlitRenderState`, `FourColoredRectangleRenderState`. Doku (`ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `PROJECT_STRUCTURE.md`, `util/package-info.java`) angepasst.
+- **`PerformanceMonitor` integriert:** neuer Befehl `/perf` (OP 2; `/perf`, `/perf reset`, `/perf on|off`), `ServerTickProfiler` (Operation `server_tick`), Messung in `IncrementalSaveManager` (`save.<name>`, `save_all`), Lang-Einträge en/de, Unit-Test `PerformanceMonitorTest`.
+- **Verifikation:** `compileJava`, `compileTestJava`, `test` (662 Tests, 0 Fehler), Guards `check_hardcoded_text.py` und `check-german-strings.sh` sauber.
+
+## 9. Neu entdeckt
+
+- `npc/crime/CrimeRecordCommand` enthält ein vollständiges `dispatcher.register(...)`, wird aber in `ScheduleMC.onRegisterCommands` nie aufgerufen. Wahrscheinlich eine vergessene Registrierung (kein toter Code im eigentlichen Sinn) – klären, ob der Befehl gewollt ist.
