@@ -1,7 +1,7 @@
 # ScheduleMC Architecture Documentation
 
 > Minecraft 1.20.1 Forge mod implementing a complete roleplay/economy server ecosystem.
-> **Version 4.0.0-beta** | **~258k LOC** across **1,568 main Java files (+41 test files)** organized into **47 top-level packages**.
+> **Version 4.0.0-beta** | **~254k LOC** across **1,552 main Java files (+40 test files)** organized into **46 top-level packages**.
 
 ---
 
@@ -137,7 +137,7 @@ Each load is wrapped with `exceptionally()` to prevent a single failure from blo
 
 ## 2. Module Architecture
 
-### 2.1 economy/ -- Economy System (64 files)
+### 2.1 economy/ -- Economy System (67 files)
 
 The most complex manager system, implementing a full banking/financial ecosystem.
 
@@ -184,7 +184,7 @@ The most complex manager system, implementing a full banking/financial ecosystem
 
 **Tick-driven systems:** All time-based economy managers (Interest, Loan, Tax, Savings, Overdraft, RecurringPayment, CreditScore, CreditLoan) implement a `tick(dayTime)` method called every server tick to detect Minecraft day boundaries for daily processing.
 
-### 2.2 region/ -- Plot/Land System (19 files)
+### 2.2 region/ -- Plot/Land System (20 files)
 
 Land ownership, protection, and spatial management.
 
@@ -205,7 +205,7 @@ Land ownership, protection, and spatial management.
 - `region/blocks/` -- PlotBlocks, PlotInfoBlock
 - `region/network/` -- PlotNetworkHandler + 7 packet types (purchase, sale, rename, description, trust, rating, abandon)
 
-### 2.3 npc/ -- NPC System (173 files)
+### 2.3 npc/ -- NPC System (201 files)
 
 The largest module, implementing autonomous NPCs with advanced AI, dialogue, quests, crime, and social systems.
 
@@ -256,7 +256,7 @@ npc/
 8. `WorldEventManager` -- World-scale events affecting NPCs
 9. `DynamicPriceManager` -- NPC shop pricing influenced by supply/demand
 
-### 2.4 vehicle/ -- Vehicle System (137 files)
+### 2.4 vehicle/ -- Vehicle System (111 files)
 
 A complete vehicle ecosystem integrated through a separate `Main` class that manages its own Forge event bus registration.
 
@@ -278,7 +278,7 @@ vehicle/
 
 **Dependencies:** CoreLib (`de.maxhenkel.corelib:corelib:1.20.1-1.1.1`) for networking, OBJ models, and GUI system.
 
-### 2.5 production/ -- Generic Production Framework (29 files)
+### 2.5 production/ -- Generic Production Framework (39 files)
 
 A reusable framework that all 14 production modules build upon.
 
@@ -413,7 +413,7 @@ return CommandExecutor.executePlayerCommand(ctx, "Error message",
 - `gang/` -- GangCommand
 - `lock/` -- LockCommand
 
-### 2.9 client/ -- Client-Side Systems (38 files)
+### 2.9 client/ -- Client-Side Systems (64 files)
 
 **Smartphone System:**
 
@@ -456,7 +456,7 @@ client/
 - `UpdateNotificationHandler` -- Mod update notifications
 - `InventoryBlockHandler` -- Client inventory management
 
-### 2.10 mapview/ -- Map Rendering Engine (122 files)
+### 2.10 mapview/ -- Map Rendering Engine (118 files)
 
 A comprehensive in-game map system.
 
@@ -1228,39 +1228,39 @@ This example traces a typical operation through the architecture:
 
 | Module | Java Files |
 |--------|-----------|
-| economy/ | 64 |
-| npc/ | 173 |
-| vehicle/ | 137 |
-| mapview/ | 122 |
-| tobacco/ | 82 |
+| economy/ | 67 |
+| npc/ | 201 |
+| vehicle/ | 111 |
+| mapview/ | 118 |
+| tobacco/ | 90 |
 | chocolate/ | 69 |
 | wine/ | 63 |
 | beer/ | 62 |
-| coffee/ | 60 |
+| coffee/ | 48 |
 | honey/ | 60 |
-| cheese/ | 53 |
-| gang/ | 32 |
-| production/ | 29 |
-| coca/ | 29 |
-| cannabis/ | 28 |
+| cheese/ | 52 |
+| gang/ | 33 |
+| production/ | 39 |
+| coca/ | 36 |
+| cannabis/ | 32 |
 | meth/ | 23 |
 | lsd/ | 22 |
 | mdma/ | 21 |
 | warehouse/ | 20 |
-| poppy/ | 20 |
-| region/ | 19 |
-| util/ | 19 |
+| poppy/ | 29 |
+| region/ | 20 |
+| util/ | 32 |
 | lock/ | 17 |
 | mushroom/ | 15 |
 | towing/ | 15 |
-| client/ | 38 |
+| client/ | 64 |
 | level/ | 12 |
-| achievement/ | 11 |
+| achievement/ | 15 |
 | territory/ | 11 |
-| messaging/ | 9 |
+| messaging/ | 10 |
 | utility/ | 8 |
 | commands/ | 5 |
-| market/ | 3 |
+| market/ | 4 |
 | Other (events, managers, items, config, data, gui, network, player) | ~50 |
 | **Total** | **1,407** |
 

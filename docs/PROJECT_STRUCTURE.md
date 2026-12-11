@@ -1,11 +1,11 @@
 # ScheduleMC - Vollstaendige Projektstruktur
 
-> Aktualisiert am 2026-12-04 | Version 4.0.0-beta | automatisch erzeugt mit `python3 scripts/generate_project_tree.py full`
+> Aktualisiert am 2026-12-11 | Version 4.0.0-beta | automatisch erzeugt mit `python3 scripts/generate_project_tree.py full`
 >
 > **Gesamtstatistik (Stand Quellcode):**
-> - Java-Quelldateien (main): 1.568
-> - Java-Testdateien: 41
-> - Ressourcen-Dateien (`src/main/resources`): 1.855
+> - Java-Quelldateien (main): 1.552
+> - Java-Testdateien: 40
+> - Ressourcen-Dateien (`src/main/resources`): 1.864
 > - Verzeichnisse unter `assets/` und `data/` sind zu Dateizahlen zusammengefasst.
 
 ---
@@ -18,6 +18,18 @@ ScheduleMC/
 │   ├── ci.yml
 │   └── restore-full-docs.yml
 ├── docs/
+│   ├── vehicle-analysis/
+│   │   ├── body_textures.png
+│   │   ├── colors.png
+│   │   ├── items.png
+│   │   ├── limousine_views.png
+│   │   ├── part_textures.png
+│   │   ├── sports_car_views.png
+│   │   ├── suv_sides.png
+│   │   ├── suv_views.png
+│   │   ├── truck_views.png
+│   │   └── van_views.png
+│   ├── ANALYSE_FAHRZEUGSYSTEM.md
 │   ├── ARCHITECTURE.md
 │   ├── CHANGELOG.md
 │   ├── CLAUDE_IMPLEMENTATION_BRIEF.md
@@ -28,11 +40,17 @@ ScheduleMC/
 │   ├── DEVELOPER_GUIDE.md
 │   ├── HARDCODED_STRING_SCAN_2026-04-14.md
 │   ├── I18N_MIGRATION_PLAN.md
+│   ├── PLAN_DOOR_LOCKS.md
+│   ├── PLAN_VEHICLE_BODIES.md
+│   ├── PLAN_VEHICLE_CLEANUP.md
+│   ├── PLAN_VEHICLE_NAMING_DUPLICATES_DEADCODE.md
+│   ├── PLAN_WORLD_BOUND_DATA.md
 │   ├── PROJECT_STRUCTURE.md
 │   ├── README_ERRATA.md
 │   ├── REPO_METRICS.md
 │   ├── TASK_VORSCHLAEGE_2026-04-14.md
 │   ├── TESTING.md
+│   ├── TODO_USER_VERIFICATION.md
 │   ├── TOWING_NPC_INVOICE_SCREEN.md
 │   ├── TOWING_SYSTEM_SETUP.md
 │   └── VERSION.md
@@ -40,10 +58,25 @@ ScheduleMC/
 │   ├── gradle-wrapper.jar
 │   └── gradle-wrapper.properties
 ├── scripts/
+│   ├── __pycache__/
+│   │   └── check_hardcoded_text.cpython-313.pyc
+│   ├── vehicle_analysis/
+│   │   ├── __pycache__/
+│   │   │   ├── bodies.cpython-313.pyc
+│   │   │   ├── objlib.cpython-313.pyc
+│   │   │   └── scene.cpython-313.pyc
+│   │   ├── bodies.py
+│   │   ├── facecov.py
+│   │   ├── objlib.py
+│   │   ├── README.md
+│   │   └── scene.py
 │   ├── check-german-strings.sh
 │   ├── check-world-paths.sh
+│   ├── check_hardcoded_text.py
 │   ├── generate_project_tree.py
 │   ├── generate_repo_metrics.sh
+│   ├── german_data_baseline.txt
+│   ├── hardcoded_text_baseline.txt
 │   ├── local_quality_pipeline.sh
 │   ├── quality_baseline.env
 │   ├── quality_guard.sh
@@ -60,10 +93,14 @@ ScheduleMC/
 │   │   │   │   ├── network/
 │   │   │   │   │   ├── AchievementData.java
 │   │   │   │   │   ├── AchievementNetworkHandler.java
+│   │   │   │   │   ├── RequestAchievementConfigPacket.java
 │   │   │   │   │   ├── RequestAchievementDataPacket.java
+│   │   │   │   │   ├── SaveAchievementConfigPacket.java
+│   │   │   │   │   ├── SyncAchievementConfigPacket.java
 │   │   │   │   │   └── SyncAchievementDataPacket.java
 │   │   │   │   ├── Achievement.java
 │   │   │   │   ├── AchievementCategory.java
+│   │   │   │   ├── AchievementDefaults.java
 │   │   │   │   ├── AchievementManager.java
 │   │   │   │   ├── AchievementTier.java
 │   │   │   │   ├── AchievementTracker.java
@@ -314,9 +351,12 @@ ScheduleMC/
 │   │   │   ├── client/
 │   │   │   │   ├── gui/
 │   │   │   │   │   ├── config/
+│   │   │   │   │   │   ├── AchievementConfigScreen.java
 │   │   │   │   │   │   ├── AdvancedEconomyConfigScreen.java
 │   │   │   │   │   │   ├── ClientConfigScreen.java
 │   │   │   │   │   │   ├── ConfigCategoryScreen.java
+│   │   │   │   │   │   ├── ConfigIO.java
+│   │   │   │   │   │   ├── ConfigLabel.java
 │   │   │   │   │   │   ├── DynamicPricingConfigScreen.java
 │   │   │   │   │   │   ├── EconomyConfigScreen.java
 │   │   │   │   │   │   ├── EconomyPricesConfigScreen.java
@@ -360,6 +400,7 @@ ScheduleMC/
 │   │   │   │   │   ├── ConfirmDialogScreen.java
 │   │   │   │   │   ├── InputDialogScreen.java
 │   │   │   │   │   └── SmartphoneScreen.java
+│   │   │   │   ├── ClientLanguageSync.java
 │   │   │   │   ├── ClientModEvents.java
 │   │   │   │   ├── HotbarTooltipOverlay.java
 │   │   │   │   ├── InventoryBlockHandler.java
@@ -483,7 +524,11 @@ ScheduleMC/
 │   │   │   │   ├── MoneyCommand.java
 │   │   │   │   └── PlotCommand.java
 │   │   │   ├── config/
+│   │   │   │   ├── network/
+│   │   │   │   │   ├── ClientLanguagePacket.java
+│   │   │   │   │   └── SaveConfigValuesPacket.java
 │   │   │   │   ├── ClientConfig.java
+│   │   │   │   ├── ConfigHooks.java
 │   │   │   │   ├── DeliveryPriceConfig.java
 │   │   │   │   ├── Fuel.java
 │   │   │   │   ├── FuelConfig.java
@@ -609,6 +654,7 @@ ScheduleMC/
 │   │   │   │   │   └── ScenarioTemplates.java
 │   │   │   │   ├── Gang.java
 │   │   │   │   ├── GangCommand.java
+│   │   │   │   ├── GangEffects.java
 │   │   │   │   ├── GangLevelRequirements.java
 │   │   │   │   ├── GangManager.java
 │   │   │   │   ├── GangMemberData.java
@@ -756,6 +802,7 @@ ScheduleMC/
 │   │   │   │   ├── NPCEntityRegistry.java
 │   │   │   │   ├── NPCNameRegistry.java
 │   │   │   │   ├── RentManager.java
+│   │   │   │   ├── TutorialCommand.java
 │   │   │   │   └── TutorialManager.java
 │   │   │   ├── mapview/
 │   │   │   │   ├── config/
@@ -787,7 +834,8 @@ ScheduleMC/
 │   │   │   │   │   │   ├── AsyncPersistenceManager.java
 │   │   │   │   │   │   ├── CompressedImageData.java
 │   │   │   │   │   │   ├── CompressedMapData.java
-│   │   │   │   │   │   └── CompressionUtils.java
+│   │   │   │   │   │   ├── CompressionUtils.java
+│   │   │   │   │   │   └── MapStorage.java
 │   │   │   │   │   └── repository/
 │   │   │   │   │       └── MapDataRepository.java
 │   │   │   │   ├── entityrender/
@@ -1162,7 +1210,6 @@ ScheduleMC/
 │   │   │   │   │   │   ├── DialogueCondition.java
 │   │   │   │   │   │   ├── DialogueConsequenceSystem.java
 │   │   │   │   │   │   ├── DialogueContext.java
-│   │   │   │   │   │   ├── DialogueHelper.java
 │   │   │   │   │   │   ├── DialogueManager.java
 │   │   │   │   │   │   ├── DialogueNode.java
 │   │   │   │   │   │   ├── DialogueOption.java
@@ -1558,19 +1605,25 @@ ScheduleMC/
 │   │   │   │   ├── LocaleHelper.java
 │   │   │   │   ├── ModConstants.java
 │   │   │   │   ├── MoneyFormat.java
+│   │   │   │   ├── MoneyText.java
 │   │   │   │   ├── package-info.java
 │   │   │   │   ├── PacketHandler.java
 │   │   │   │   ├── PerformanceMonitor.java
 │   │   │   │   ├── PersistenceHelper.java
+│   │   │   │   ├── PlayerLanguage.java
 │   │   │   │   ├── RateLimiter.java
 │   │   │   │   ├── SaveableWrapper.java
+│   │   │   │   ├── ServerLang.java
 │   │   │   │   ├── ServiceRegistry.java
 │   │   │   │   ├── SmokeEmitter.java
 │   │   │   │   ├── ThreadPoolManager.java
 │   │   │   │   ├── TickThrottler.java
+│   │   │   │   ├── Tx.java
 │   │   │   │   ├── UUIDHelper.java
 │   │   │   │   ├── VersionChecker.java
-│   │   │   │   └── VersionedData.java
+│   │   │   │   ├── VersionedData.java
+│   │   │   │   ├── WorldLifecycle.java
+│   │   │   │   └── WorldPaths.java
 │   │   │   ├── utility/
 │   │   │   │   ├── commands/
 │   │   │   │   │   └── UtilityCommand.java
@@ -1877,13 +1930,13 @@ ScheduleMC/
 │   │       ├── assets/schedulemc/
 │   │       │   ├── blockstates  (166 files)
 │   │       │   ├── lang  (2 files)
-│   │       │   ├── mapview  (7 files)
+│   │       │   ├── mapview  (6 files)
 │   │       │   ├── models  (868 files)
 │   │       │   ├── particles  (3 files)
 │   │       │   ├── skins  (2 files)
 │   │       │   ├── sounds  (30 files)
 │   │       │   ├── sounds.json
-│   │       │   └── textures  (765 files)
+│   │       │   └── textures  (776 files)
 │   │       ├── data/
 │   │       │   └── schedulemc  (7 files)
 │   │       ├── META-INF/
@@ -2018,6 +2071,6 @@ ScheduleMC/
 
 ## Dokumentationsstatus
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
+- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-11**.
 - Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
 - Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

@@ -74,7 +74,7 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib fo
 
 ### Key Highlights
 
-- **~260k LOC (main + tests)** and **1,610 Java files** in the current repository snapshot
+- **~254k LOC (main + tests)** and **1,592 Java files** in the current repository snapshot
 - **16 major interconnected systems** with dozens of supporting subsystems
 - **14 production chains** (8 illegal, 6 legal) each with multi-step crafting processes
 - **114 vehicle system files** with 5 chassis types, 3 engines, 7 tire types
@@ -90,10 +90,10 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib fo
 
 | Metric | Current value |
 |---|---|
-| Main Java files | 1,568 |
-| Test Java files | 41 |
-| LOC (main + test Java) | 258,235 |
-| Largest Java file | `MapViewRenderer.java` (~1696 LOC) |
+| Main Java files | 1,552 |
+| Test Java files | 40 |
+| LOC (main + test Java) | 254,280 |
+| Largest Java file | `MapViewRenderer.java` (~1687 LOC) |
 | Auto-generated timestamp | siehe Kopfzeile in `docs/REPO_METRICS.md` |
 
 Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` verwenden.
@@ -1188,7 +1188,7 @@ cd ScheduleMC
 
 ### Project Structure
 
-> Package overview of **1,568 main Java files**, **41 test files** and **1,855 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+> Package overview of **1,552 main Java files**, **40 test files** and **1,864 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
 
 ```
 ScheduleMC/
@@ -1196,6 +1196,18 @@ ScheduleMC/
 │   ├── ci.yml
 │   └── restore-full-docs.yml
 ├── docs/
+│   ├── vehicle-analysis/
+│   │   ├── body_textures.png
+│   │   ├── colors.png
+│   │   ├── items.png
+│   │   ├── limousine_views.png
+│   │   ├── part_textures.png
+│   │   ├── sports_car_views.png
+│   │   ├── suv_sides.png
+│   │   ├── suv_views.png
+│   │   ├── truck_views.png
+│   │   └── van_views.png
+│   ├── ANALYSE_FAHRZEUGSYSTEM.md
 │   ├── ARCHITECTURE.md
 │   ├── CHANGELOG.md
 │   ├── CLAUDE_IMPLEMENTATION_BRIEF.md
@@ -1206,11 +1218,17 @@ ScheduleMC/
 │   ├── DEVELOPER_GUIDE.md
 │   ├── HARDCODED_STRING_SCAN_2026-04-14.md
 │   ├── I18N_MIGRATION_PLAN.md
+│   ├── PLAN_DOOR_LOCKS.md
+│   ├── PLAN_VEHICLE_BODIES.md
+│   ├── PLAN_VEHICLE_CLEANUP.md
+│   ├── PLAN_VEHICLE_NAMING_DUPLICATES_DEADCODE.md
+│   ├── PLAN_WORLD_BOUND_DATA.md
 │   ├── PROJECT_STRUCTURE.md
 │   ├── README_ERRATA.md
 │   ├── REPO_METRICS.md
 │   ├── TASK_VORSCHLAEGE_2026-04-14.md
 │   ├── TESTING.md
+│   ├── TODO_USER_VERIFICATION.md
 │   ├── TOWING_NPC_INVOICE_SCREEN.md
 │   ├── TOWING_SYSTEM_SETUP.md
 │   └── VERSION.md
@@ -1218,9 +1236,25 @@ ScheduleMC/
 │   ├── gradle-wrapper.jar
 │   └── gradle-wrapper.properties
 ├── scripts/
+│   ├── __pycache__/
+│   │   └── check_hardcoded_text.cpython-313.pyc
+│   ├── vehicle_analysis/
+│   │   ├── __pycache__/
+│   │   │   ├── bodies.cpython-313.pyc
+│   │   │   ├── objlib.cpython-313.pyc
+│   │   │   └── scene.cpython-313.pyc
+│   │   ├── bodies.py
+│   │   ├── facecov.py
+│   │   ├── objlib.py
+│   │   ├── README.md
+│   │   └── scene.py
 │   ├── check-german-strings.sh
+│   ├── check-world-paths.sh
+│   ├── check_hardcoded_text.py
 │   ├── generate_project_tree.py
 │   ├── generate_repo_metrics.sh
+│   ├── german_data_baseline.txt
+│   ├── hardcoded_text_baseline.txt
 │   ├── local_quality_pipeline.sh
 │   ├── quality_baseline.env
 │   ├── quality_guard.sh
@@ -1231,30 +1265,29 @@ ScheduleMC/
 ├── src/
 │   ├── main/
 │   │   ├── java/de/rolandsw/schedulemc/
-│   │   │   ├── achievement  (11 files)
-│   │   │   ├── api  (24 files)
+│   │   │   ├── achievement  (15 files)
 │   │   │   ├── beer  (62 files)
 │   │   │   ├── cannabis  (32 files)
 │   │   │   ├── cheese  (52 files)
 │   │   │   ├── chocolate  (69 files)
-│   │   │   ├── client  (60 files)
+│   │   │   ├── client  (64 files)
 │   │   │   ├── coca  (36 files)
 │   │   │   ├── coffee  (48 files)
 │   │   │   ├── commands  (5 files)
-│   │   │   ├── config  (7 files)
+│   │   │   ├── config  (10 files)
 │   │   │   ├── data  (1 file)
 │   │   │   ├── economy  (67 files)
 │   │   │   ├── events  (4 files)
 │   │   │   ├── fan  (4 files)
-│   │   │   ├── gang  (32 files)
+│   │   │   ├── gang  (33 files)
 │   │   │   ├── gui  (1 file)
 │   │   │   ├── honey  (60 files)
 │   │   │   ├── items  (2 files)
 │   │   │   ├── level  (12 files)
 │   │   │   ├── lock  (17 files)
 │   │   │   ├── lsd  (22 files)
-│   │   │   ├── managers  (5 files)
-│   │   │   ├── mapview  (125 files)
+│   │   │   ├── managers  (6 files)
+│   │   │   ├── mapview  (118 files)
 │   │   │   ├── market  (4 files)
 │   │   │   ├── mdma  (21 files)
 │   │   │   ├── messaging  (10 files)
@@ -1264,7 +1297,7 @@ ScheduleMC/
 │   │   │   ├── multiblock  (2 files)
 │   │   │   ├── mushroom  (15 files)
 │   │   │   ├── network  (1 file)
-│   │   │   ├── npc  (202 files)
+│   │   │   ├── npc  (201 files)
 │   │   │   ├── package-info.java
 │   │   │   ├── player  (8 files)
 │   │   │   ├── poppy  (29 files)
@@ -1275,14 +1308,14 @@ ScheduleMC/
 │   │   │   ├── territory  (11 files)
 │   │   │   ├── tobacco  (90 files)
 │   │   │   ├── towing  (15 files)
-│   │   │   ├── util  (26 files)
+│   │   │   ├── util  (32 files)
 │   │   │   ├── utility  (8 files)
-│   │   │   ├── vehicle  (114 files)
+│   │   │   ├── vehicle  (111 files)
 │   │   │   ├── warehouse  (20 files)
 │   │   │   ├── weapon  (45 files)
 │   │   │   └── wine  (63 files)
 │   │   └── resources/
-│   │       ├── assets  (1844 files)
+│   │       ├── assets  (1854 files)
 │   │       ├── data  (7 files)
 │   │       ├── log4j2.xml  (1 file)
 │   │       ├── META-INF  (1 file)
@@ -1290,7 +1323,7 @@ ScheduleMC/
 │   └── test/
 │       ├── java/de/rolandsw/schedulemc/
 │       │   ├── commands  (1 file)
-│       │   ├── economy  (9 files)
+│       │   ├── economy  (8 files)
 │       │   ├── gang  (3 files)
 │       │   ├── integration  (3 files)
 │       │   ├── mapview  (1 file)
