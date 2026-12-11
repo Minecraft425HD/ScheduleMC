@@ -245,8 +245,7 @@ src/main/java/de/rolandsw/schedulemc/
 │   ├── GsonHelper.java                  Gson utilities
 │   ├── ConfigCache.java                 Configuration caching
 │   ├── PerformanceMonitor.java          Performance tracking
-│   ├── RateLimiter.java                 Rate limiting
-│   └── TickThrottler.java               Tick-based throttling
+│   └── RateLimiter.java                 Rate limiting
 │
 ├── config/                      Configuration
 │   └── ModConfigHandler.java    Forge config (COMMON + CLIENT specs)
@@ -1897,7 +1896,7 @@ Follow the established pattern for DeferredRegister usage:
 
 ### Performance Conventions
 
-- Use `TickThrottler` or manual tick counters for periodic operations
+- Use manual tick counters (`tick % N == 0`) for periodic operations
 - Use `RateLimiter` for player-triggered actions
 - Cache expensive computations (e.g., `ConfigCache`, `SmartphoneScreen` label caching)
 - Use `ThreadPoolManager.getIOPool()` for async file I/O

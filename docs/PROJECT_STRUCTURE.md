@@ -1594,15 +1594,12 @@ ScheduleMC/
 │   │   │   ├── util/
 │   │   │   │   ├── AbstractPersistenceManager.java
 │   │   │   │   ├── BackupManager.java
-│   │   │   │   ├── CircuitBreaker.java
 │   │   │   │   ├── ConfigCache.java
 │   │   │   │   ├── EventHelper.java
 │   │   │   │   ├── GsonHelper.java
 │   │   │   │   ├── HealthCheckManager.java
-│   │   │   │   ├── HotReloadableConfig.java
 │   │   │   │   ├── IncrementalSaveManager.java
 │   │   │   │   ├── InputValidation.java
-│   │   │   │   ├── LocaleHelper.java
 │   │   │   │   ├── ModConstants.java
 │   │   │   │   ├── MoneyFormat.java
 │   │   │   │   ├── MoneyText.java
@@ -1614,14 +1611,11 @@ ScheduleMC/
 │   │   │   │   ├── RateLimiter.java
 │   │   │   │   ├── SaveableWrapper.java
 │   │   │   │   ├── ServerLang.java
-│   │   │   │   ├── ServiceRegistry.java
 │   │   │   │   ├── SmokeEmitter.java
 │   │   │   │   ├── ThreadPoolManager.java
-│   │   │   │   ├── TickThrottler.java
 │   │   │   │   ├── Tx.java
 │   │   │   │   ├── UUIDHelper.java
 │   │   │   │   ├── VersionChecker.java
-│   │   │   │   ├── VersionedData.java
 │   │   │   │   ├── WorldLifecycle.java
 │   │   │   │   └── WorldPaths.java
 │   │   │   ├── utility/

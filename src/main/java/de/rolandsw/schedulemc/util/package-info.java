@@ -21,8 +21,6 @@
  *       Shared Gson instance with custom serializers</li>
  *   <li>{@link de.rolandsw.schedulemc.util.HealthCheckManager} -
  *       System health monitoring</li>
- *   <li>{@link de.rolandsw.schedulemc.util.LocaleHelper} -
- *       Client locale detection for multilingual support</li>
  * </ul>
  *
  * <h2>Design Patterns</h2>

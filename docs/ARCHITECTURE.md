@@ -622,25 +622,6 @@ Centralized backup system used by all persistence managers.
 - **Cleanup:** Automatically removes oldest backups beyond limit
 - **Recovery:** `restoreFromBackup()` finds the most recent backup by modification date
 
-### VersionedData
-
-Enables data format migration between mod versions.
-
-```java
-// Saving: wrap data with version
-JsonObject wrapper = VersionedData.wrap(dataJson, 2);
-// Result: { "dataVersion": 2, "data": { ... } }
-
-// Loading: unwrap with automatic migration
-VersionedData.Result result = VersionedData.unwrap(reader, 2, migrator);
-```
-
-**Migration flow:**
-- Version matches current: return data as-is
-- Version older: invoke migrator function with `MigrationContext(data, fromVersion, toVersion)`
-- No version field: treat as legacy (version 0), apply migrator if available
-- Version newer than current: return error (downgrade not supported)
-
 ---
 
 ## 4. Networking Architecture
@@ -799,21 +780,6 @@ Replaces 47 ad-hoc thread creations across the codebase with 5 managed pools:
 - All threads are daemon threads with uncaught exception handlers
 - Double-checked locking with volatile fields for lazy initialization
 - Graceful shutdown with 10s timeout then force shutdown
-
-### TickThrottler -- TPS Protection
-
-Simple counter-based throttle that reduces tick processing frequency:
-
-```java
-private final TickThrottler throttler = new TickThrottler(20); // 1x/second
-
-public void tick() {
-    if (!throttler.shouldTick()) return;  // Skip 19 out of 20 ticks
-    // Expensive logic runs only 1x/second
-}
-```
-
-**Performance impact:** PlantPotBlockEntity calls reduced from 200,000/sec to 10,000/sec (-95%).
 
 ### RateLimiter -- Request Throttling
 
@@ -1163,10 +1129,6 @@ util/
   |
   InputValidation             --> Used by: npc/ (names), region/ (plot names),
   |                               territory/ (names), lock/ (codes), commands
-  TickThrottler               --> Used by: production block entities, npc tick logic
-  |
-  VersionedData               --> Used by: any manager needing data migration
-  |
   HealthCheckManager          --> Used by: ScheduleMC (startup health check)
   |
   ConfigCache                 --> Used by: config/ (cached config reads)
@@ -1180,8 +1142,6 @@ util/
   VersionChecker              --> Used by: client/ (update notifications)
   |
   PersistenceHelper           --> Used by: persistence utilities
-  |
-  LocaleHelper                --> Used by: i18n text formatting
 ```
 
 ### Data Flow: Player Sells Item to NPC Shop
