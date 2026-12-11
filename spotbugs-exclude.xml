@@ -6,11 +6,6 @@
 -->
 <FindBugsFilter>
 
-    <!-- Generierter Forge/Minecraft-Code (Datagen, Mixin) -->
-    <Match>
-        <Class name="~de\.rolandsw\.schedulemc\..*Mixin.*"/>
-    </Match>
-
     <!-- Client-GUI-Klassen: Zustand läuft auf dem Render-Thread, andere Threading-Regeln -->
     <Match>
         <Package name="~de\.rolandsw\.schedulemc\.client\..*"/>

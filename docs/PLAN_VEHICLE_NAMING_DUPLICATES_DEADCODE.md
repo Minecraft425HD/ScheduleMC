@@ -1,5 +1,7 @@
 # Plan: Fahrzeug-Namen vereinheitlichen, Doppelcode entfernen, toten Code und Fehler beseitigen
 
+> **Hinweis (2026-12-11):** Die Mixin-Klassen, `MixinConnector`, `schedulemc.mixins.json` und die Mixin-Gradle-Abhängigkeiten wurden entfernt. Aussagen zu Mixins in diesem Dokument sind historisch.
+
 Stand: 2026-12-07 · Status: **Plan, nichts umgesetzt.**
 Gehört zu `docs/PLAN_VEHICLE_CLEANUP.md` (Rahmen) und `docs/PLAN_VEHICLE_BODIES.md` (neue Modelle) und vertieft dort **Phase 1 bis 3**.
 Alle Befunde wurden im Code nachgeprüft (Dateien/Zeilen jeweils genannt). Was ich nicht im Spiel prüfen konnte, ist als **„im Spiel prüfen“** markiert.

@@ -19,10 +19,8 @@ Your pocket-sized ScheduleMC companion
 3. [Available Apps](#available-apps)
 4. [PvP Protection](#pvp-protection)
 5. [Network Sync](#network-sync)
-6. [App Registry API](#app-registry-api)
-7. [Developer API](#developer-api)
-8. [Best Practices](#best-practices)
-9. [Troubleshooting](#troubleshooting)
+6. [Best Practices](#best-practices)
+7. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -38,7 +36,6 @@ The Smartphone System provides a professional in-game GUI interface for accessin
 - **Attacker Penalty** - Anyone who attacks a smartphone user gets +1 wanted star
 - **Professional GUI** - Clean, intuitive interface design
 - **Network Sync** - Real-time data synchronization between client and server
-- **App registry API** - `ISmartphoneAPI.registerApp` stores app IDs (custom apps are not yet rendered on the home screen)
 
 ---
 
@@ -318,90 +315,6 @@ Apps request their data from the server through their own network packets (bank,
 
 ---
 
-## App Registry API
-
-`ISmartphoneAPI` offers `registerApp`, `unregisterApp`, `getRegisteredApps` and `sendNotification`. These store/query app IDs on the server; the smartphone GUI currently only renders the 15 built-in apps, so registered custom apps do not appear on the home screen.
-
-```java
-ISmartphoneAPI api = ScheduleMCAPI.getInstance().getSmartphoneAPI();
-boolean success = api.registerApp("my_custom_app", "My App", "a");
-Set<String> apps = api.getRegisteredApps();
-api.unregisterApp("my_custom_app");
-```
-
----
-
-## Developer API
-
-### ISmartphoneAPI Interface
-
-External mods can access the smartphone system through the `ISmartphoneAPI` interface.
-
-**Access:**
-```java
-ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getInstance().getSmartphoneAPI();
-```
-
-### Core Methods (v3.0.0+)
-
-| Method | Description |
-|--------|-------------|
-| `setSmartphoneOpen(UUID, boolean)` | Set whether a player has the smartphone open (activates/deactivates protection) |
-| `hasSmartphoneOpen(UUID)` | Check if a player's smartphone is currently open |
-| `removePlayer(UUID)` | Remove player from tracking (call on disconnect) |
-| `getPlayersWithSmartphoneOpen()` | Get set of all UUIDs with smartphone open |
-| `clearAllTracking()` | Clear all tracking data (server shutdown/tests only) |
-| `getOpenSmartphoneCount()` | Count of players with smartphone currently open |
-
-### Extended Methods (v3.2.0+)
-
-| Method | Description |
-|--------|-------------|
-| `registerApp(String, String, String)` | Register a custom app (id, name, color) |
-| `unregisterApp(String)` | Unregister a custom app by ID |
-| `getRegisteredApps()` | Get set of all registered app IDs |
-| `sendNotification(UUID, String, String)` | Send notification to player (playerUUID, appId, message) |
-| `hasSmartphone(UUID)` | Check if player has the smartphone item |
-
-### Example Usage
-
-```java
-ISmartphoneAPI smartphoneAPI = ScheduleMCAPI.getInstance().getSmartphoneAPI();
-
-// Open smartphone and activate protection
-smartphoneAPI.setSmartphoneOpen(playerUUID, true);
-
-// Check if smartphone is open (protection active)
-if (smartphoneAPI.hasSmartphoneOpen(playerUUID)) {
-    // Player is protected - do not deal damage
-}
-
-// Close smartphone and deactivate protection
-smartphoneAPI.setSmartphoneOpen(playerUUID, false);
-
-// Get all players currently using smartphones
-Set<UUID> users = smartphoneAPI.getPlayersWithSmartphoneOpen();
-int count = smartphoneAPI.getOpenSmartphoneCount();
-
-// Register a custom app
-smartphoneAPI.registerApp("auction_house", "Auction House", "6"); // gold color
-
-// Send notification
-smartphoneAPI.sendNotification(playerUUID, "auction_house", "Your item sold for 5,000!");
-
-// Check if player has smartphone item
-if (smartphoneAPI.hasSmartphone(playerUUID)) {
-    // Player can use smartphone features
-}
-
-// Clean up on disconnect
-smartphoneAPI.removePlayer(playerUUID);
-```
-
-**Thread Safety:** All methods are thread-safe through ConcurrentHashMap.newKeySet()-based tracking.
-
----
-
 ## Best Practices
 
 ### For Players
@@ -557,7 +470,7 @@ For related systems:
 
 [Back to Wiki Home](../Home.md) | [All Commands](../Commands.md)
 
-**Last Updated:** 2026-09-24 | **ScheduleMC v3.9.0-beta**
+**Last Updated:** 2026-09-24 | **ScheduleMC v4.0.0-beta**
 
 </div>
 

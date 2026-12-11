@@ -1,7 +1,7 @@
 # ScheduleMC Architecture Documentation
 
 > Minecraft 1.20.1 Forge mod implementing a complete roleplay/economy server ecosystem.
-> **Version 3.9.0-beta** | **~258k LOC** across **1,568 main Java files (+41 test files)** organized into **47 top-level packages**.
+> **Version 4.0.0-beta** | **~254k LOC** across **1,552 main Java files (+40 test files)** organized into **46 top-level packages**.
 
 ---
 
@@ -13,10 +13,9 @@
 4. [Networking Architecture](#4-networking-architecture)
 5. [Performance Architecture](#5-performance-architecture)
 6. [Design Patterns](#6-design-patterns)
-7. [API Architecture](#7-api-architecture)
-8. [Security and Validation](#8-security-and-validation)
-9. [CI/CD Pipeline](#9-cicd-pipeline)
-10. [Dependency Graph](#10-dependency-graph)
+7. [Security and Validation](#7-security-and-validation)
+8. [CI/CD Pipeline](#8-cicd-pipeline)
+9. [Dependency Graph](#9-dependency-graph)
 
 ---
 
@@ -104,7 +103,6 @@ FMLCommonSetupEvent -----> Network handler registration (20+ handlers)
 ServerStartedEvent ------> Parallel data loading (16 managers via CompletableFuture)
     |                      Sequential initialization (economy, NPC, gang, lock, etc.)
     |                      IncrementalSaveManager setup (40+ registered saveables)
-    |                      ScheduleMCAPI initialization (11 subsystems)
     |                      Health check
     v
 ServerTickEvent ---------> Economy ticks (every tick: interest, loans, taxes, etc.)
@@ -139,55 +137,7 @@ Each load is wrapped with `exceptionally()` to prevent a single failure from blo
 
 ## 2. Module Architecture
 
-### 2.1 api/ -- Public API (24 files)
-
-The external-facing API for other mods to interact with ScheduleMC.
-
-**Structure:**
-
-```
-api/
-  ScheduleMCAPI.java              -- Singleton entry point (v3.0.0)
-  PlotModAPI.java                 -- Legacy facade (Economy, Plots, Daily, Util inner classes)
-  economy/IEconomyAPI.java        -- Economy interface
-  plot/IPlotAPI.java              -- Plot management interface
-  production/IProductionAPI.java  -- Production system interface
-  npc/INPCAPI.java                -- NPC management interface
-  police/IPoliceAPI.java          -- Crime/wanted system interface
-  warehouse/IWarehouseAPI.java    -- Warehouse interface
-  messaging/IMessagingAPI.java    -- Message system interface
-  smartphone/ISmartphoneAPI.java  -- Smartphone apps interface
-  vehicle/IVehicleAPI.java        -- Vehicle system interface
-  achievement/IAchievementAPI.java -- Achievement interface
-  market/IMarketAPI.java          -- Dynamic market interface
-  impl/
-    EconomyAPIImpl.java           -- 11 implementation classes
-    PlotAPIImpl.java
-    ProductionAPIImpl.java
-    NPCAPIImpl.java
-    PoliceAPIImpl.java
-    WarehouseAPIImpl.java
-    MessagingAPIImpl.java
-    SmartphoneAPIImpl.java
-    VehicleAPIImpl.java
-    AchievementAPIImpl.java
-    MarketAPIImpl.java
-```
-
-**Initialization:** All 11 interface-implementation pairs are injected during `ServerStartedEvent`:
-
-```java
-ScheduleMCAPI.getInstance().initialize(
-    new EconomyAPIImpl(),      new PlotAPIImpl(),
-    new ProductionAPIImpl(),   new NPCAPIImpl(),
-    new PoliceAPIImpl(),       new WarehouseAPIImpl(),
-    new MessagingAPIImpl(),    new SmartphoneAPIImpl(),
-    new VehicleAPIImpl(),      new AchievementAPIImpl(),
-    new MarketAPIImpl()
-);
-```
-
-### 2.2 economy/ -- Economy System (64 files)
+### 2.1 economy/ -- Economy System (67 files)
 
 The most complex manager system, implementing a full banking/financial ecosystem.
 
@@ -234,7 +184,7 @@ The most complex manager system, implementing a full banking/financial ecosystem
 
 **Tick-driven systems:** All time-based economy managers (Interest, Loan, Tax, Savings, Overdraft, RecurringPayment, CreditScore, CreditLoan) implement a `tick(dayTime)` method called every server tick to detect Minecraft day boundaries for daily processing.
 
-### 2.3 region/ -- Plot/Land System (19 files)
+### 2.2 region/ -- Plot/Land System (20 files)
 
 Land ownership, protection, and spatial management.
 
@@ -255,7 +205,7 @@ Land ownership, protection, and spatial management.
 - `region/blocks/` -- PlotBlocks, PlotInfoBlock
 - `region/network/` -- PlotNetworkHandler + 7 packet types (purchase, sale, rename, description, trust, rating, abandon)
 
-### 2.4 npc/ -- NPC System (173 files)
+### 2.3 npc/ -- NPC System (201 files)
 
 The largest module, implementing autonomous NPCs with advanced AI, dialogue, quests, crime, and social systems.
 
@@ -306,7 +256,7 @@ npc/
 8. `WorldEventManager` -- World-scale events affecting NPCs
 9. `DynamicPriceManager` -- NPC shop pricing influenced by supply/demand
 
-### 2.5 vehicle/ -- Vehicle System (137 files)
+### 2.4 vehicle/ -- Vehicle System (111 files)
 
 A complete vehicle ecosystem integrated through a separate `Main` class that manages its own Forge event bus registration.
 
@@ -321,7 +271,6 @@ vehicle/
   fuel/                  -- FuelStationRegistry, FuelBillManager
   gui/                   -- Vehicle GUI screens
   items/                 -- VehicleSpawnTool, vehicle items
-  mixins/                -- Mixin support
   net/                   -- Vehicle networking
   sounds/                -- Vehicle sound system
   util/                  -- Vehicle utilities
@@ -329,7 +278,7 @@ vehicle/
 
 **Dependencies:** CoreLib (`de.maxhenkel.corelib:corelib:1.20.1-1.1.1`) for networking, OBJ models, and GUI system.
 
-### 2.6 production/ -- Generic Production Framework (29 files)
+### 2.5 production/ -- Generic Production Framework (39 files)
 
 A reusable framework that all 14 production modules build upon.
 
@@ -381,7 +330,7 @@ new ProductionConfig.Builder("tobacco_virginia", "Virginia Tobacco")
     .build();
 ```
 
-### 2.7 Individual Production Modules (14 modules, 622 files total)
+### 2.6 Individual Production Modules (14 modules, 622 files total)
 
 Production modules follow a similar internal structure (exact file names vary per module):
 
@@ -398,22 +347,22 @@ Production modules follow a similar internal structure (exact file names vary pe
 
 | Module | Files | Category | Key Content |
 |--------|-------|----------|-------------|
-| `tobacco/` | 82 | Plant | Virginia, Burley varieties; drying, curing, rolling |
-| `cannabis/` | 28 | Plant | Growth strains; drying, processing |
-| `coca/` | 29 | Plant/Extract | Coca leaf cultivation; cocaine extraction |
-| `poppy/` | 20 | Plant/Extract | Poppy cultivation; opium/heroin extraction |
+| `tobacco/` | 90 | Plant | Virginia, Burley varieties; drying, curing, rolling |
+| `cannabis/` | 32 | Plant | Growth strains; drying, processing |
+| `coca/` | 36 | Plant/Extract | Coca leaf cultivation; cocaine extraction |
+| `poppy/` | 29 | Plant/Extract | Poppy cultivation; opium/heroin extraction |
 | `meth/` | 23 | Chemical | Chemical synthesis process chain |
 | `lsd/` | 22 | Chemical | Synthesis, blotter creation |
 | `mdma/` | 21 | Chemical | Synthesis, pressing |
 | `mushroom/` | 15 | Mushroom | Spore cultivation, special growth |
-| `coffee/` | 60 | Plant | Bean cultivation, roasting, brewing |
+| `coffee/` | 48 | Plant | Bean cultivation, roasting, brewing |
 | `wine/` | 63 | Plant | Grape cultivation, fermentation, aging |
-| `cheese/` | 53 | Processed | Milk processing, aging caves |
+| `cheese/` | 52 | Processed | Milk processing, aging caves |
 | `honey/` | 60 | Processed | Beekeeping, honey extraction |
 | `chocolate/` | 69 | Processed | Cacao cultivation, tempering, molding |
 | `beer/` | 62 | Processed | Brewing, fermentation, kegging |
 
-### 2.8 warehouse/ -- Warehouse System (20 files)
+### 2.7 warehouse/ -- Warehouse System (20 files)
 
 Centralized storage and delivery management.
 
@@ -430,7 +379,7 @@ warehouse/
 
 **Dependencies:** Economy system (delivery fees), Region system (plot-based access).
 
-### 2.9 commands/ -- Command System (5 core files + distributed commands)
+### 2.8 commands/ -- Command System (5 core files + distributed commands)
 
 ```
 commands/
@@ -464,7 +413,7 @@ return CommandExecutor.executePlayerCommand(ctx, "Error message",
 - `gang/` -- GangCommand
 - `lock/` -- LockCommand
 
-### 2.10 client/ -- Client-Side Systems (38 files)
+### 2.9 client/ -- Client-Side Systems (64 files)
 
 **Smartphone System:**
 
@@ -507,7 +456,7 @@ client/
 - `UpdateNotificationHandler` -- Mod update notifications
 - `InventoryBlockHandler` -- Client inventory management
 
-### 2.11 mapview/ -- Map Rendering Engine (122 files)
+### 2.10 mapview/ -- Map Rendering Engine (118 files)
 
 A comprehensive in-game map system.
 
@@ -527,7 +476,7 @@ mapview/
   util/            -- Rendering utilities
 ```
 
-### 2.12 Supplementary Modules
+### 2.11 Supplementary Modules
 
 | Module | Files | Purpose |
 |--------|-------|---------|
@@ -925,7 +874,7 @@ public static AntiExploitManager getInstance() {
 }
 ```
 
-**Singleton managers:** ScheduleMCAPI, EconomyManager, PlotManager, AntiExploitManager, WarehouseManager, AchievementManager, GangManager, TerritoryManager, BountyManager, LockManager, DynamicMarketManager, all 9 NPC Life System managers.
+**Singleton managers:** EconomyManager, PlotManager, AntiExploitManager, WarehouseManager, AchievementManager, GangManager, TerritoryManager, BountyManager, LockManager, DynamicMarketManager, all 9 NPC Life System managers.
 
 ### Factory
 
@@ -962,11 +911,6 @@ public static AntiExploitManager getInstance() {
 - **Brigadier Commands** -- All commands registered via `RegisterCommandsEvent`
 - **`CommandExecutor`** -- Encapsulates command execution with consistent error handling, providing `PlayerCommand` and `SourceCommand` functional interfaces
 
-### Facade
-
-- **`ScheduleMCAPI`** -- Unified entry point to 11 subsystem APIs
-- **`PlotModAPI`** -- Legacy simplified facade with `Economy`, `Plots`, `Daily`, `Util` inner classes
-
 ### Adapter
 
 - **Production adapters** -- Each production module (coffee, wine, etc.) adapts the generic production framework to its specific item/block types
@@ -979,75 +923,7 @@ public static AntiExploitManager getInstance() {
 
 ---
 
-## 7. API Architecture
-
-### ScheduleMCAPI -- Singleton Entry Point
-
-```java
-ScheduleMCAPI api = ScheduleMCAPI.getInstance();
-
-// Economy operations
-IEconomyAPI economy = api.getEconomyAPI();
-economy.deposit(playerUUID, 1000.0);
-
-// Plot queries
-IPlotAPI plots = api.getPlotAPI();
-Optional<PlotRegion> plot = plots.getPlotAt(blockPos);
-
-// Production system
-IProductionAPI production = api.getProductionAPI();
-production.registerCustomPlant(...);
-```
-
-### 11 Interface-Implementation Pairs
-
-| Interface | Implementation | Module |
-|-----------|---------------|--------|
-| `IEconomyAPI` | `EconomyAPIImpl` | Bank accounts, transactions |
-| `IPlotAPI` | `PlotAPIImpl` | Plot management |
-| `IProductionAPI` | `ProductionAPIImpl` | Production system |
-| `INPCAPI` | `NPCAPIImpl` | NPC management |
-| `IPoliceAPI` | `PoliceAPIImpl` | Crime/wanted system |
-| `IWarehouseAPI` | `WarehouseAPIImpl` | Warehouse management |
-| `IMessagingAPI` | `MessagingAPIImpl` | Player messaging |
-| `ISmartphoneAPI` | `SmartphoneAPIImpl` | Smartphone apps |
-| `IVehicleAPI` | `VehicleAPIImpl` | Vehicle system |
-| `IAchievementAPI` | `AchievementAPIImpl` | Achievement tracking |
-| `IMarketAPI` | `MarketAPIImpl` | Dynamic market pricing |
-
-### Thread Safety
-
-- `ScheduleMCAPI.instance` is `volatile` with double-checked locking
-- All economy operations use `ConcurrentHashMap` for thread-safe account access
-- API getter methods throw `IllegalStateException` if called before initialization
-- `isInitialized()` checks all 11 fields for null
-
-### Initialization Guard
-
-Every API getter validates initialization:
-
-```java
-public IEconomyAPI getEconomyAPI() {
-    if (economyAPI == null) {
-        throw new IllegalStateException(
-            "EconomyAPI not initialized! Call ScheduleMCAPI.initialize() first.");
-    }
-    return economyAPI;
-}
-```
-
-### Legacy API -- PlotModAPI
-
-`PlotModAPI` provides a simpler static API predating `ScheduleMCAPI`:
-
-- `PlotModAPI.Economy.getBalance(player)`, `giveMoney()`, `takeMoney()`, `transferMoney()`
-- `PlotModAPI.Plots.getPlotAt(pos)`, `hasPlotAccess()`, `getPlayerPlots()`
-- `PlotModAPI.Daily.hasClaimedToday()`, `getStreak()`
-- `PlotModAPI.Util.formatMoney()`, `isPlotModLoaded()`, `getVersion()`
-
----
-
-## 8. Security and Validation
+## 7. Security and Validation
 
 ### InputValidation Utility
 
@@ -1115,7 +991,7 @@ This prevents any single event handler exception from crashing the server or bre
 
 ---
 
-## 9. CI/CD Pipeline
+## 8. CI/CD Pipeline
 
 ### GitHub Actions Configuration
 
@@ -1189,10 +1065,6 @@ This prevents any single event handler exception from crashing the server or bre
 - Jade 11.8.0
 - The One Probe 1.20.1-10.0.2
 
-**MapView dependencies:**
-- Mixin 0.8.5
-- MixinExtras 0.5.0
-
 **Testing:**
 - JUnit Jupiter 5.10.1
 - Mockito 5.8.0
@@ -1200,25 +1072,24 @@ This prevents any single event handler exception from crashing the server or bre
 
 ---
 
-## 10. Dependency Graph
+## 9. Dependency Graph
 
 ### Module Dependency Overview
 
 ```
                               ScheduleMC.java (Entry Point)
                                      |
-                 +-------------------+-------------------+
-                 |                   |                   |
-              config/             util/              api/
-           ModConfigHandler    (19 utilities)     ScheduleMCAPI
-                 |                   |                   |
-     +-----------+-----------+       |         +---------+---------+
-     |           |           |       |         |                   |
-  economy/   region/      npc/      |      PlotModAPI        impl/ (11)
-  (64 files) (19 files) (173 files) |         |                   |
-     |           |           |       |         +---delegates-to----+
-     |           |           |       |                   |
-     +-----+----+-----+-----+-------+         (all internal modules)
+                 +-------------------+
+                 |                   |
+              config/             util/
+           ModConfigHandler    (19 utilities)
+                 |                   |
+     +-----------+-----------+       |
+     |           |           |       |
+  economy/   region/      npc/      |
+  (64 files) (19 files) (173 files) |
+     |           |           |       |
+     +-----+----+-----+-----+-------+
            |          |
      production/    vehicle/
      (29 files)    (137 files)
@@ -1268,8 +1139,6 @@ territory/       -> util/, config/, region/
 towing/          -> util/, config/, economy/ (fees), vehicle/
 utility/         -> util/, config/, region/ (plot utilities)
 market/          -> util/, config/, economy/ (price system)
-api/             -> economy/, region/, production/, npc/, warehouse/,
-                    messaging/, vehicle/, achievement/, market/
 ```
 
 ### Cross-Cutting Concerns
@@ -1357,42 +1226,93 @@ This example traces a typical operation through the architecture:
 
 ## Appendix: File Count Summary
 
+Java files under `src/main/java/de/rolandsw/schedulemc/` (generated by counting `*.java`; test files excluded).
+
 | Module | Java Files |
 |--------|-----------|
-| economy/ | 64 |
-| npc/ | 173 |
-| vehicle/ | 137 |
-| mapview/ | 122 |
-| tobacco/ | 82 |
+| npc/ | 201 |
+| mapview/ | 118 |
+| vehicle/ | 111 |
+| tobacco/ | 90 |
+| chocolate/ | 69 |
+| economy/ | 67 |
+| client/ | 64 |
+| wine/ | 63 |
+| beer/ | 62 |
+| honey/ | 60 |
+| cheese/ | 52 |
+| coffee/ | 48 |
+| weapon/ | 45 |
+| production/ | 39 |
+| coca/ | 36 |
+| gang/ | 33 |
+| cannabis/ | 32 |
+| util/ | 32 |
+| poppy/ | 29 |
+| meth/ | 23 |
+| lsd/ | 22 |
+| secretdoors/ | 22 |
+| mdma/ | 21 |
+| region/ | 20 |
+| warehouse/ | 20 |
+| mission/ | 19 |
+| lock/ | 17 |
+| achievement/ | 15 |
+| mushroom/ | 15 |
+| towing/ | 15 |
+| level/ | 12 |
+| territory/ | 11 |
+| config/ | 10 |
+| messaging/ | 10 |
+| player/ | 8 |
+| utility/ | 8 |
+| managers/ | 6 |
+| commands/ | 5 |
+| events/ | 4 |
+| fan/ | 4 |
+| market/ | 4 |
+| items/ | 2 |
+| multiblock/ | 2 |
+| data/ | 1 |
+| gui/ | 1 |
+| network/ | 1 |
+| (root package files) | 3 |
+| **Total** | **1552** |
+
+--------|-----------|
+| economy/ | 67 |
+| npc/ | 201 |
+| vehicle/ | 111 |
+| mapview/ | 118 |
+| tobacco/ | 90 |
 | chocolate/ | 69 |
 | wine/ | 63 |
 | beer/ | 62 |
-| coffee/ | 60 |
+| coffee/ | 48 |
 | honey/ | 60 |
-| cheese/ | 53 |
-| gang/ | 32 |
-| production/ | 29 |
-| coca/ | 29 |
-| cannabis/ | 28 |
+| cheese/ | 52 |
+| gang/ | 33 |
+| production/ | 39 |
+| coca/ | 36 |
+| cannabis/ | 32 |
 | meth/ | 23 |
 | lsd/ | 22 |
 | mdma/ | 21 |
 | warehouse/ | 20 |
-| poppy/ | 20 |
-| region/ | 19 |
-| util/ | 19 |
+| poppy/ | 29 |
+| region/ | 20 |
+| util/ | 32 |
 | lock/ | 17 |
 | mushroom/ | 15 |
 | towing/ | 15 |
-| api/ | 24 |
-| client/ | 38 |
+| client/ | 64 |
 | level/ | 12 |
-| achievement/ | 11 |
+| achievement/ | 15 |
 | territory/ | 11 |
-| messaging/ | 9 |
+| messaging/ | 10 |
 | utility/ | 8 |
 | commands/ | 5 |
-| market/ | 3 |
+| market/ | 4 |
 | Other (events, managers, items, config, data, gui, network, player) | ~50 |
 | **Total** | **1,407** |
 

@@ -26,10 +26,9 @@
 6. [Automatic Tracking System](#automatic-tracking-system)
 7. [Smartphone App](#smartphone-app)
 8. [Network Synchronization](#network-synchronization)
-9. [Developer API](#developer-api)
-10. [Data Persistence](#data-persistence)
-11. [Best Practices](#best-practices)
-12. [Troubleshooting](#troubleshooting)
+9. [Data Persistence](#data-persistence)
+10. [Best Practices](#best-practices)
+11. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -46,7 +45,6 @@ The Achievement System provides 35 achievements across 4 used categories (an unu
 - **Hidden Achievements** - `BIG_LOSER` is flagged hidden
 - **Smartphone Integration** - dedicated Achievements app with progress visualization
 - **Thread-Safe** - ConcurrentHashMap-based data store
-- **Developer API** - full `IAchievementAPI` for external mod integration
 
 ### Statistics
 
@@ -285,222 +283,6 @@ When an achievement is unlocked, the player receives:
 
 ---
 
-## Developer API
-
-The `IAchievementAPI` provides full external mod access to the achievement system.
-
-**Access:**
-```java
-IAchievementAPI achievementAPI = ScheduleMCAPI.getInstance().getAchievementAPI();
-```
-
-### Method Reference
-
----
-
-#### `getPlayerAchievements(UUID playerUUID)` → `PlayerAchievements`
-
-Returns the full achievement state object for a player. Creates it if it doesn't exist yet.
-
-```java
-PlayerAchievements pa = achievementAPI.getPlayerAchievements(playerUUID);
-int unlockedCount = pa.getUnlockedCount();
-```
-
----
-
-#### `addProgress(UUID playerUUID, String achievementId, double amount)` → `void`
-
-Adds incremental progress towards an achievement. Auto-unlocks and pays reward if requirement is met.
-
-```java
-// Record 10 harvested items
-achievementAPI.addProgress(playerUUID, "FARMER", 10.0);
-```
-
----
-
-#### `setProgress(UUID playerUUID, String achievementId, double value)` → `void`
-
-Sets absolute progress. Useful for syncing balance-based achievements.
-
-```java
-// Sync current balance for MILLIONAIRE
-achievementAPI.setProgress(playerUUID, "MILLIONAIRE", currentBalance);
-```
-
----
-
-#### `unlockAchievement(UUID playerUUID, String achievementId)` → `boolean`
-
-Manually unlock an achievement and pay the reward. Returns `false` if already unlocked.
-
-```java
-boolean wasNew = achievementAPI.unlockAchievement(playerUUID, "FIRST_TRADE");
-```
-
----
-
-#### `isUnlocked(UUID playerUUID, String achievementId)` → `boolean`
-
-Check if a specific achievement is unlocked.
-
-```java
-if (!achievementAPI.isUnlocked(playerUUID, "EMPIRE_BUILDER")) {
-    // Player hasn't reached endgame yet
-}
-```
-
----
-
-#### `getProgress(UUID playerUUID, String achievementId)` → `double`
-
-Get current progress towards an achievement.
-
-```java
-double progress = achievementAPI.getProgress(playerUUID, "DRUG_LORD");
-double required = 10000.0; // default: 10,000 items (configurable)
-double pct = (progress / required) * 100;
-```
-
----
-
-#### `getAchievement(String achievementId)` → `Achievement` (nullable)
-
-Look up an achievement's metadata by ID.
-
-```java
-Achievement a = achievementAPI.getAchievement("MILLIONAIRE");
-if (a != null) {
-    AchievementTier tier = a.getTier();
-    double reward = tier.getRewardMoney();
-}
-```
-
----
-
-#### `getAllAchievements()` → `Collection<Achievement>`
-
-Get all 35 registered achievements.
-
-```java
-for (Achievement a : achievementAPI.getAllAchievements()) {
-    System.out.println(a.getId() + ": " + a.getName());
-}
-```
-
----
-
-#### `getAchievementsByCategory(AchievementCategory category)` → `List<Achievement>`
-
-Get all achievements for a specific category.
-
-```java
-List<Achievement> crimeAch = achievementAPI.getAchievementsByCategory(
-    AchievementCategory.CRIME
-);
-```
-
----
-
-#### `getStatistics(UUID playerUUID)` → `String`
-
-Returns a formatted statistics string for display.
-
-```java
-String stats = achievementAPI.getStatistics(playerUUID);
-// Output: "Achievements: 14/35 (40.0%) - 87600.00€ verdient"
-```
-
----
-
-#### `getCompletionPercentage(UUID playerUUID)` → `double` *(since 3.2.0)*
-
-Returns completion percentage from 0.0 to 100.0.
-
-```java
-double pct = achievementAPI.getCompletionPercentage(playerUUID);
-```
-
----
-
-#### `getTotalRewardsEarned(UUID playerUUID)` → `double` *(since 3.2.0)*
-
-Returns total EUR earned from achievements.
-
-```java
-double totalEarned = achievementAPI.getTotalRewardsEarned(playerUUID);
-```
-
----
-
-#### `getUnlockedAchievements(UUID playerUUID)` → `List<Achievement>` *(since 3.2.0)*
-
-Get the list of all achievements a player has unlocked.
-
-```java
-List<Achievement> unlocked = achievementAPI.getUnlockedAchievements(playerUUID);
-```
-
----
-
-#### `resetPlayerAchievements(UUID playerUUID)` → `void` *(since 3.2.0)*
-
-Reset all achievement progress for a player (admin/debug use).
-
-```java
-achievementAPI.resetPlayerAchievements(playerUUID);
-```
-
----
-
-#### `getTopAchievers(int limit)` → `List<Map.Entry<UUID, Integer>>` *(since 3.2.0)*
-
-Returns the top N players sorted by achievement count (descending).
-
-```java
-List<Map.Entry<UUID, Integer>> top10 = achievementAPI.getTopAchievers(10);
-for (Map.Entry<UUID, Integer> entry : top10) {
-    UUID player = entry.getKey();
-    int count = entry.getValue();
-    System.out.println(player + ": " + count + " achievements");
-}
-```
-
----
-
-#### `getUnlockedCount(UUID playerUUID)` → `int`
-
-Returns the number of unlocked achievements for a player.
-
----
-
-#### `getTotalAchievementCount()` → `int`
-
-Returns the total number of registered achievements (currently 24).
-
----
-
-### Integration Example
-
-```java
-// Award a custom achievement when a player completes a special event
-@SubscribeEvent
-public void onSpecialEventComplete(SpecialEventCompleteEvent event) {
-    IAchievementAPI achievements = ScheduleMCAPI.getInstance().getAchievementAPI();
-    UUID playerUUID = event.getPlayer().getUUID();
-
-    // Check if not already done this milestone
-    if (!achievements.isUnlocked(playerUUID, "EMPIRE_BUILDER")) {
-        // Update production site count
-        int siteCount = getPlayerProductionSiteCount(playerUUID);
-        achievements.setProgress(playerUUID, "EMPIRE_BUILDER", siteCount);
-    }
-}
-```
-
----
-
 ## Data Persistence
 
 **File:** `<world>/schedulemc/schedulemc_achievements.json`
@@ -529,14 +311,8 @@ Data saved per player:
 
 1. **Don't reset achievements lightly** - Players value their progress. Use `/achievement reset` only for testing or at player request.
 2. **Reward balance** - The default reward tier values (Bronze 100 EUR to Platinum 50,000 EUR) are designed to be meaningful but not game-breaking relative to the starting balance of 1,000 EUR.
-3. **EMPIRE_BUILDER** - This achievement requires 10 active production sites. On small servers, consider whether this is achievable. You can grant it manually with the API if needed.
+3. **EMPIRE_BUILDER** - This achievement requires 10 active production sites. On small servers, consider whether this is achievable.
 
-### For Mod Developers
-
-1. **Track incrementally** - Use `addProgress()` rather than `setProgress()` for actions that accumulate over time (e.g., harvests, sales).
-2. **Use `setProgress()` for balance syncs** - When syncing account balance to `MILLIONAIRE`, use `setProgress()` since the balance can go up or down.
-3. **Check before awarding** - Use `isUnlocked()` before calling `unlockAchievement()` to avoid redundant calls.
-4. **Thread safety** - All API methods are safe to call from any thread, including networking threads.
 
 ---
 
@@ -545,7 +321,7 @@ Data saved per player:
 ### Achievement not unlocking
 
 1. **Check the tracker interval** - The 60-second periodic tracker may not have run yet. Wait 60 seconds after meeting the condition.
-2. **Check if already unlocked** - Use `achievementAPI.isUnlocked(playerUUID, id)` to verify.
+2. **Check if already unlocked** - Open the Achievements app on the smartphone to verify.
 3. **Check log output** - Enable `DEBUG` logging for `de.rolandsw.schedulemc.achievement` to see tracker activity.
 
 ### Rewards not received

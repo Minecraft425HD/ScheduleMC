@@ -1,6 +1,6 @@
 # ScheduleMC Testing Guide
 
-**Version:** 3.9.0-beta | **Minecraft:** 1.20.1 | **Forge:** 47.4.0 | **Java:** 17
+**Version:** 4.0.0-beta | **Minecraft:** 1.20.1 | **Forge:** 47.4.0 | **Java:** 17
 
 Complete guide to testing the ScheduleMC mod — running tests, understanding coverage, writing new tests, and using the CI/CD pipeline.
 
@@ -277,7 +277,6 @@ Test counts are `@Test` methods per package.
 |-----------|---------------|
 | `WalletManagerTest` | Balance, set/add/remove money, negative clamping, decimal precision |
 | `EconomyManagerTest` | Account creation/deletion, deposit, withdraw, transfer |
-| `EconomyAPIExtendedTest` | Extended `IEconomyAPI` methods: `canAfford`, account count, money in circulation, all balances |
 | `LoanManagerTest` | Small/medium/large loans, interest, daily payment, early repayment |
 | `OverdraftManagerTest` | Overdraft amount, prison minutes derived from debt |
 | `SavingsAccountTest` | Savings deposit/withdraw, lock state |
@@ -714,21 +713,6 @@ new ServerPlayer(...) // requires full Minecraft bootstrap
 
 // Right
 @Mock ServerPlayer player;
-```
-
-### Tests fail with `NullPointerException` in static manager
-
-**Cause:** A static singleton (like `ScheduleMCAPI.getInstance()`) is not initialized in test context.
-
-**Fix:** Use `@Mock` for the API and inject it, or use Mockito's static mocking:
-
-```java
-try (MockedStatic<ScheduleMCAPI> mocked = mockStatic(ScheduleMCAPI.class)) {
-    ScheduleMCAPI mockAPI = mock(ScheduleMCAPI.class);
-    mocked.when(ScheduleMCAPI::getInstance).thenReturn(mockAPI);
-
-    // ... test code that uses ScheduleMCAPI.getInstance()
-}
 ```
 
 ### Coverage verification fails

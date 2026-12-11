@@ -1,12 +1,13 @@
 {
   "homepage": "https://github.com/Minecraft425HD/ScheduleMC",
   "1.20.1": {
+    "4.0.0-beta": "§6Update 4.0.0-beta§r\n§e• Versionssprung auf 4.0.0-beta§r",
     "3.9.0-beta": "§6Update 3.9.0-beta§r\n§e• Aktueller Stand der 3.9.0-beta Codebasis§r\n§e• Plot-Typ INDUSTRIAL, JSON-Persistenz, 11 API-Module§r\n§e• Weapon-/Economy-/NPC-Systeme wie im aktuellen Code§r",
     "3.8.0-beta": "§6Update 3.8.0-beta§r\n§e• Weapon System Integration§r\n§e• NPC Dialogue/Life-System NPE-Fixes§r",
     "3.7.2-beta": "§6Update 3.7.2-beta§r\n§e• Cannabis Processing Slot-GUIs§r\n§e• Economy Interest Rounding / Property Tax Fix§r"
   },
   "promos": {
-    "1.20.1-latest": "3.9.0-beta",
-    "1.20.1-recommended": "3.9.0-beta"
+    "1.20.1-latest": "4.0.0-beta",
+    "1.20.1-recommended": "4.0.0-beta"
   }
 }

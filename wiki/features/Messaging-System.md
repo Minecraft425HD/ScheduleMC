@@ -23,10 +23,9 @@ Persistent messaging with real-time notifications, NPC reputation responses, and
 7. [Smartphone Integration](#smartphone-integration)
 8. [Message Limits and Constraints](#message-limits-and-constraints)
 9. [Network Packets](#network-packets)
-10. [Developer API](#developer-api)
-11. [Data Persistence](#data-persistence)
-12. [Best Practices](#best-practices)
-13. [Troubleshooting](#troubleshooting)
+10. [Data Persistence](#data-persistence)
+11. [Best Practices](#best-practices)
+12. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -177,8 +176,6 @@ The Smartphone HUD shows an unread count badge when there are unread messages. T
 
 ## Block and Unblock
 
-*(Available since API version 3.2.0)*
-
 Players can block other players from sending them messages.
 
 ### Behavior When Blocked
@@ -187,21 +184,6 @@ Players can block other players from sending them messages.
 - No error is shown to the blocked player (prevents confirmation that block exists)
 - The blocking player does not receive the message
 - Block status is persisted across restarts
-
-### API Methods
-
-```java
-IMessagingAPI messaging = ScheduleMCAPI.getInstance().getMessagingAPI();
-
-// Block a player
-messaging.blockPlayer(myUUID, annoyingPlayerUUID);
-
-// Check block status
-boolean isBlocked = messaging.isBlocked(myUUID, annoyingPlayerUUID);
-
-// Unblock
-messaging.unblockPlayer(myUUID, annoyingPlayerUUID);
-```
 
 ---
 
@@ -260,168 +242,6 @@ All incoming `SendMessagePacket` data is validated server-side:
 
 ---
 
-## Developer API
-
-Access the Messaging API through the ScheduleMC singleton:
-
-```java
-IMessagingAPI messaging = ScheduleMCAPI.getInstance().getMessagingAPI();
-```
-
-### Core Methods
-
----
-
-#### `sendMessage(UUID fromUUID, UUID toUUID, String message)` → `boolean`
-
-Send a direct message from one player to another. Returns `false` if the recipient has blocked the sender.
-
-```java
-boolean sent = messaging.sendMessage(senderUUID, recipientUUID, "Hello!");
-if (!sent) {
-    // Recipient may have blocked the sender
-    sender.sendSystemMessage(Component.literal("Message could not be delivered."));
-}
-```
-
-**Throws:** `IllegalArgumentException` if any parameter is `null` or `message` is empty.
-
----
-
-#### `getUnreadMessageCount(UUID playerUUID)` → `int`
-
-Get the number of unread messages for a player. Useful for displaying a badge or notification.
-
-```java
-int unread = messaging.getUnreadMessageCount(playerUUID);
-if (unread > 0) {
-    player.sendSystemMessage(Component.literal("You have " + unread + " unread messages!"));
-}
-```
-
----
-
-#### `getMessages(UUID playerUUID, int limit)` → `List<String>`
-
-Retrieve the most recent N messages for a player. Returns messages newest-first.
-
-```java
-List<String> recent = messaging.getMessages(playerUUID, 10);
-for (String msg : recent) {
-    player.sendSystemMessage(Component.literal(msg));
-}
-```
-
----
-
-#### `markAllAsRead(UUID playerUUID)` → `void`
-
-Mark all messages as read. Called automatically when the player opens the Messages app.
-
-```java
-messaging.markAllAsRead(playerUUID);
-```
-
----
-
-#### `deleteMessage(UUID playerUUID, String messageId)` → `boolean`
-
-Delete a specific message by ID.
-
-```java
-boolean deleted = messaging.deleteMessage(playerUUID, messageId);
-```
-
----
-
-#### `deleteAllMessages(UUID playerUUID)` → `void`
-
-Delete all messages for a player.
-
-```java
-messaging.deleteAllMessages(playerUUID);
-```
-
----
-
-#### `getTotalMessageCount(UUID playerUUID)` → `int`
-
-Get total number of messages stored for a player.
-
----
-
-#### `broadcastMessage(UUID fromUUID, String message)` → `int` *(since 3.2.0)*
-
-Send a message to all currently online players. Returns the count of players who received it.
-
-```java
-// System-wide announcement from admin
-int delivered = messaging.broadcastMessage(adminUUID, "Server restarts in 5 minutes!");
-```
-
----
-
-#### `sendSystemMessage(UUID toUUID, String message)` → `boolean` *(since 3.2.0)*
-
-Send a system notification without a sender UUID. Appears as a system message in the Messages app.
-
-```java
-// Notification from a custom system event
-messaging.sendSystemMessage(playerUUID, "Your production batch is ready!");
-```
-
----
-
-#### `getConversation(UUID playerA, UUID playerB, int limit)` → `List<String>` *(since 3.2.0)*
-
-Get the conversation history between two specific players.
-
-```java
-List<String> history = messaging.getConversation(playerA, playerB, 20);
-```
-
----
-
-#### `isBlocked(UUID playerUUID, UUID blockedUUID)` → `boolean` *(since 3.2.0)*
-
-Check if `playerUUID` has blocked `blockedUUID`.
-
----
-
-#### `blockPlayer(UUID playerUUID, UUID blockedUUID)` → `void` *(since 3.2.0)*
-
-Block a player from sending messages to `playerUUID`.
-
----
-
-#### `unblockPlayer(UUID playerUUID, UUID blockedUUID)` → `void` *(since 3.2.0)*
-
-Remove a block between two players.
-
----
-
-### Complete Integration Example
-
-```java
-// Custom event handler: notify players when their shop makes a sale
-@SubscribeEvent
-public void onShopSale(ShopSaleEvent event) {
-    IMessagingAPI messaging = ScheduleMCAPI.getInstance().getMessagingAPI();
-
-    UUID shopOwner = event.getShopOwnerUUID();
-    double amount = event.getSaleAmount();
-    String itemName = event.getItemName();
-
-    // Send a system notification to the shop owner
-    messaging.sendSystemMessage(shopOwner,
-        "Dein Shop hat " + itemName + " für " +
-        String.format("%.2f", amount) + " EUR verkauft!"
-    );
-}
-```
-
----
-
 ## Data Persistence
 
 **File:** `<world>/schedulemc/schedulemc_messages.json`
@@ -462,15 +282,9 @@ On load, GSON deserialization applies:
 ### For Server Administrators
 
 1. **Monitor message storage size** - With many active players, `schedulemc_messages.json` can grow large. The 10,000-record limit per player prevents unbounded growth.
-2. **System messages for announcements** - Use `sendSystemMessage()` (via API) to send in-game notifications to players without using the chat system.
+2. **System messages for announcements** - Use system messages to send in-game notifications to players without using the chat system.
 3. **NPC reputation** - NPC message responses depend on player reputation. If NPCs always respond negatively, check if player reputation is stuck low.
 
-### For Mod Developers
-
-1. **Use `sendSystemMessage()` over `sendMessage()`** - For automated notifications (production complete, auction won, etc.), use the system message variant to avoid flooding player-to-player conversation histories.
-2. **Check block status before sending** - If implementing a custom notification system, call `isBlocked()` first if messages should respect user preferences.
-3. **Respect message limits** - Trim your messages to 500 characters before calling `sendMessage()` to avoid validation failures.
-4. **Thread safety** - All messaging API calls are safe from any thread.
 
 ---
 

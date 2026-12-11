@@ -27,11 +27,10 @@
 11. [Keyboard Controls](#keyboard-controls)
 12. [Service Architecture](#service-architecture)
 13. [Data Layer](#data-layer)
-14. [Minecraft Integration (Mixins)](#minecraft-integration-mixins)
-15. [Dimension Support](#dimension-support)
-16. [Performance](#performance)
-17. [Admin Guide](#admin-guide)
-18. [Troubleshooting](#troubleshooting)
+14. [Dimension Support](#dimension-support)
+15. [Performance](#performance)
+16. [Admin Guide](#admin-guide)
+17. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -50,7 +49,6 @@ The MapView System is a fully custom in-game map renderer spanning 125 Java file
 - **Async Rendering** — Multi-core chunk processing with Grid and Spiral scan strategies
 - **Persistent Cache** — Explored regions saved to disk and loaded on reconnect
 - **Configurable** — Extensive `mapview.properties` settings for display preferences
-- **Mixin Integration** — Hooks into Minecraft's WorldRenderer and HUD for seamless rendering
 
 ### Statistics
 
@@ -366,20 +364,6 @@ Provides a clean data access layer above the raw file storage:
 - Caches recently accessed chunks in memory (LRU)
 - Lazy-loads chunk data on first access
 - Handles format versioning for backwards compatibility
-
----
-
-## Minecraft Integration (Mixins)
-
-The MapView system uses Minecraft Forge Mixins to hook into the rendering pipeline:
-
-| Mixin | Target | Purpose |
-|-------|--------|---------|
-| `MixinWorldRenderer` | WorldRenderer | Hook into world rendering to capture chunk updates |
-| `MixinChatHud` | ChatHud | Ensure minimap renders correctly when chat is open |
-| `MixinInGameHud` | InGameHud | Inject minimap rendering into the main HUD layer |
-
-Mixins are declared in `schedulemc.mixins.json` and loaded by Forge at startup.
 
 ---
 

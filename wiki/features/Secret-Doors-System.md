@@ -493,7 +493,7 @@ Output includes:
 
 ---
 
-*Part of the ScheduleMC v3.9.0-beta documentation. For API integration, see the [API Reference](../../docs/API_REFERENCE.md).*
+*Part of the ScheduleMC v4.0.0-beta documentation.*
 
 ---
 

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-3.9.0--beta-blue?style=for-the-badge" />
+  <img alt="Version" src="https://img.shields.io/badge/version-4.0.0--beta-blue?style=for-the-badge" />
   <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.20.1-green?style=for-the-badge&logo=mojangstudios" />
   <img alt="Forge" src="https://img.shields.io/badge/Forge-47.4.0-orange?style=for-the-badge" />
   <img alt="Java" src="https://img.shields.io/badge/Java-17-red?style=for-the-badge&logo=openjdk" />
@@ -52,9 +52,6 @@
 - [Commands Reference](#commands-reference)
 - [Items Reference](#items-reference)
 - [Blocks Reference](#blocks-reference)
-- [API Overview](#api-overview)
-  - [API Modules](#api-modules)
-  - [Code Examples](#code-examples)
 - [Development Guide](#development-guide)
   - [Prerequisites](#prerequisites)
   - [Building from Source](#building-from-source)
@@ -73,12 +70,11 @@
 
 **ScheduleMC** is a large-scale Minecraft Forge mod that transforms a vanilla Minecraft server into a fully-featured roleplay and economy experience. It covers every aspect of city life simulation: owning and managing property, running businesses through complex production chains, interacting with AI-driven NPCs that follow daily schedules, driving vehicles, managing finances through a realistic banking system, and navigating a GTA-inspired police and crime system.
 
-The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib for OBJ model rendering, GUI systems, and networking utilities. It exposes a comprehensive public API with 11 I*API modules, enabling third-party mods to integrate with any subsystem.
+The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib for OBJ model rendering, GUI systems, and networking utilities.
 
 ### Key Highlights
 
-- **~260k LOC (main + tests)** and **1,610 Java files** in the current repository snapshot
-- **11 API modules** with full external integration support
+- **~254k LOC (main + tests)** and **1,592 Java files** in the current repository snapshot
 - **16 major interconnected systems** with dozens of supporting subsystems
 - **14 production chains** (8 illegal, 6 legal) each with multi-step crafting processes
 - **114 vehicle system files** with 5 chassis types, 3 engines, 7 tire types
@@ -94,10 +90,10 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib fo
 
 | Metric | Current value |
 |---|---|
-| Main Java files | 1,568 |
-| Test Java files | 41 |
-| LOC (main + test Java) | 258,235 |
-| Largest Java file | `MapViewRenderer.java` (~1696 LOC) |
+| Main Java files | 1,552 |
+| Test Java files | 40 |
+| LOC (main + test Java) | 254,280 |
+| Largest Java file | `MapViewRenderer.java` (~1687 LOC) |
 | Auto-generated timestamp | siehe Kopfzeile in `docs/REPO_METRICS.md` |
 
 Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` verwenden.
@@ -109,9 +105,9 @@ Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` ve
 ### Server Installation
 
 1. Download and install [Minecraft Forge 47.4.0](https://files.minecraftforge.net/) for Minecraft 1.20.1.
-2. Download the latest `schedulemc-3.9.0-beta.jar` release from [GitHub Releases](https://github.com/Minecraft425HD/ScheduleMC/releases).
+2. Download the latest `schedulemc-4.0.0-beta.jar` release from [GitHub Releases](https://github.com/Minecraft425HD/ScheduleMC/releases).
 3. Download [CoreLib 1.20.1-1.1.1](https://maven.maxhenkel.de/repository/public/de/maxhenkel/corelib/) and place it in your `mods/` folder.
-4. Place `schedulemc-3.9.0-beta.jar` into the server's `mods/` folder.
+4. Place `schedulemc-4.0.0-beta.jar` into the server's `mods/` folder.
 5. Start the server once to generate default configuration files.
 6. Gameplay settings are **per world** (`<world>/serverconfig/schedulemc-server.toml`, `schedulemc-weapons.toml`). Put your standard values into `defaultconfigs/` of the server directory; Forge copies them into every new world. Client settings stay in `config/schedulemc-client.toml`.
 7. Restart the server.
@@ -121,13 +117,13 @@ Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` ve
 ### Client Installation
 
 1. Install Minecraft Forge 47.4.0 for your Minecraft 1.20.1 client.
-2. Place `schedulemc-3.9.0-beta.jar` and `corelib-1.20.1-1.1.1.jar` into your `.minecraft/mods/` folder.
+2. Place `schedulemc-4.0.0-beta.jar` and `corelib-1.20.1-1.1.1.jar` into your `.minecraft/mods/` folder.
 3. Launch Minecraft with the Forge profile.
 
 ```
 .minecraft/
   mods/
-    schedulemc-3.9.0-beta.jar
+    schedulemc-4.0.0-beta.jar
     corelib-1.20.1-1.1.1.jar
 ```
 
@@ -799,7 +795,6 @@ A complete vehicle system spanning 114 files, covering chassis types, engines, t
 - **Physics-based movement** with speed, acceleration, braking, and handling varying by component configuration
 - **Vehicle creative tab** (`ModCreativeTabs`) for easy access in creative mode
 - **Vehicle constants** (`VehicleConstants`) for centralized configuration values
-- **Mixin integration** (`MixinConnector`) for rendering pipeline modifications
 
 **Package Structure:**
 
@@ -816,7 +811,6 @@ A complete vehicle system spanning 114 files, covering chassis types, engines, t
 | `vehicle/events/` | Vehicle event handlers |
 | `vehicle/util/` | Vehicle utility classes |
 | `vehicle/fluids/` | Fluid types for fuel |
-| `vehicle/mixins/` | Rendering mixins |
 
 ---
 
@@ -914,7 +908,7 @@ A supply-and-demand pricing system that adjusts item prices based on market acti
 
 ### MapView System
 
-A comprehensive minimap and world map system spanning **122 files**, providing players with real-time navigation, plot boundary visualization, NPC location markers, and territory overlays. Uses Mixin (`MixinConnector`, Mixin 0.8.5 + MixinExtras 0.5.0) for deep integration with Minecraft's rendering pipeline.
+A comprehensive minimap and world map system spanning **122 files**, providing players with real-time navigation, plot boundary visualization, NPC location markers, and territory overlays.
 
 ### Gang System
 
@@ -1138,150 +1132,6 @@ ScheduleMC adds **148 registered blocks** across all systems.
 
 ---
 
-## API Overview
-
-ScheduleMC exposes a comprehensive public API through the `ScheduleMCAPI` singleton class, providing 12 modules for external mod integration. The API uses a double-checked locking singleton pattern for thread-safe initialization and interface-based abstractions for clean separation between API contracts and internal implementations.
-
-**API Entry Point:** `de.rolandsw.schedulemc.api.ScheduleMCAPI`
-
-### API Modules
-
-| # | Module | Interface | Package | Description |
-|---|---|---|---|---|
-| 1 | Economy | `IEconomyAPI` | `api.economy` | Account management, deposits, withdrawals, transfers, balance queries |
-| 2 | Plot | `IPlotAPI` | `api.plot` | Plot queries, ownership checks, protection status |
-| 3 | Production | `IProductionAPI` | `api.production` | Production chain access, custom plant registration |
-| 4 | NPC | `INPCAPI` | `api.npc` | NPC spawning, schedule management, dialogue, quests |
-| 5 | Police | `IPoliceAPI` | `api.police` | Wanted level management, crime detection, prison |
-| 6 | Warehouse | `IWarehouseAPI` | `api.warehouse` | Warehouse inventory, deliveries, stock queries |
-| 7 | Messaging | `IMessagingAPI` | `api.messaging` | Player-to-player and system message sending |
-| 8 | Smartphone | `ISmartphoneAPI` | `api.smartphone` | Custom app registration, push notifications |
-| 9 | Vehicle | `IVehicleAPI` | `api.vehicle` | Vehicle spawning, fuel management, damage, customization |
-| 10 | Achievement | `IAchievementAPI` | `api.achievement` | Achievement registration, progress tracking, rewards |
-| 11 | Market | `IMarketAPI` | `api.market` | Price queries, supply/demand data, market events |
-| 12 | PlotModAPI (legacy) | `PlotModAPI` | `api` | Legacy plot API for backward compatibility |
-
-All API implementations reside in the `api.impl` package and are registered during mod initialization.
-
-### Code Examples
-
-**Getting the API Instance and Checking Status:**
-
-```java
-import de.rolandsw.schedulemc.api.ScheduleMCAPI;
-
-ScheduleMCAPI api = ScheduleMCAPI.getInstance();
-
-// Check if all subsystems are initialized
-if (api.isInitialized()) {
-    System.out.println("ScheduleMC API v" + api.getVersion() + " is ready!");
-    System.out.println(api.getStatus());  // Prints status of each subsystem
-}
-```
-
-**Economy API -- Managing Player Funds:**
-
-```java
-import de.rolandsw.schedulemc.api.economy.IEconomyAPI;
-import java.util.UUID;
-
-IEconomyAPI economy = ScheduleMCAPI.getInstance().getEconomyAPI();
-UUID playerUUID = player.getUUID();
-
-// Deposit 1000 Euro into a player's bank account
-economy.deposit(playerUUID, 1000.0);
-
-// Check balance
-double balance = economy.getBalance(playerUUID);
-
-// Transfer between players
-economy.transfer(senderUUID, receiverUUID, 500.0);
-```
-
-**Plot API -- Querying Plot Information:**
-
-```java
-import de.rolandsw.schedulemc.api.plot.IPlotAPI;
-import de.rolandsw.schedulemc.region.PlotRegion;
-import net.minecraft.core.BlockPos;
-import java.util.Optional;
-
-IPlotAPI plots = ScheduleMCAPI.getInstance().getPlotAPI();
-
-// Get the plot at a specific world position
-Optional<PlotRegion> plot = plots.getPlotAt(new BlockPos(100, 64, 200));
-
-plot.ifPresent(p -> {
-    System.out.println("Plot: " + p.getName());
-    System.out.println("Type: " + p.getType());
-    System.out.println("Owner: " + p.getOwner());
-});
-```
-
-**Production API -- Registering a Custom Plant:**
-
-```java
-import de.rolandsw.schedulemc.api.production.IProductionAPI;
-
-IProductionAPI production = ScheduleMCAPI.getInstance().getProductionAPI();
-
-// Register a custom plant type for your addon mod
-production.registerCustomPlant(/* your plant definition */);
-```
-
-**Police API -- Managing Wanted Levels:**
-
-```java
-import de.rolandsw.schedulemc.api.police.IPoliceAPI;
-
-IPoliceAPI police = ScheduleMCAPI.getInstance().getPoliceAPI();
-
-// Get a player's current wanted level (0-5 stars)
-int stars = police.getWantedLevel(playerUUID);
-
-// Add wanted stars for a crime
-police.addWantedLevel(playerUUID, 2);
-
-// Clear wanted level (admin action)
-police.clearWantedLevel(playerUUID);
-```
-
-**Market API -- Querying Dynamic Prices:**
-
-```java
-import de.rolandsw.schedulemc.api.market.IMarketAPI;
-
-IMarketAPI market = ScheduleMCAPI.getInstance().getMarketAPI();
-
-// Get the current market price for an item
-// Price includes supply/demand multiplier (0.5x to 2.0x base)
-double price = market.getCurrentPrice(item);
-```
-
-**Smartphone API -- Registering a Custom App:**
-
-```java
-import de.rolandsw.schedulemc.api.smartphone.ISmartphoneAPI;
-
-ISmartphoneAPI smartphone = ScheduleMCAPI.getInstance().getSmartphoneAPI();
-
-// Register a custom smartphone app from your addon mod
-smartphone.registerApp(myCustomApp);
-```
-
-**NPC API -- Spawning and Configuring NPCs:**
-
-```java
-import de.rolandsw.schedulemc.api.npc.INPCAPI;
-
-INPCAPI npcs = ScheduleMCAPI.getInstance().getNPCAPI();
-
-// Spawn a merchant NPC at a location
-npcs.spawnNPC(worldPosition, NPCType.MERCHANT, "Shop Owner Hans");
-```
-
----
-
 ## Development Guide
 
 ### Prerequisites
@@ -1303,7 +1153,7 @@ cd ScheduleMC
 ./gradlew build
 
 # The compiled JAR will be located at:
-# build/libs/schedulemc-3.9.0-beta.jar
+# build/libs/schedulemc-4.0.0-beta.jar
 ```
 
 ### Running in Development
@@ -1338,7 +1188,7 @@ cd ScheduleMC
 
 ### Project Structure
 
-> Package overview of **1,568 main Java files**, **41 test files** and **1,855 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
+> Package overview of **1,552 main Java files**, **40 test files** and **1,864 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
 
 ```
 ScheduleMC/
@@ -1346,7 +1196,18 @@ ScheduleMC/
 │   ├── ci.yml
 │   └── restore-full-docs.yml
 ├── docs/
-│   ├── API_REFERENCE.md
+│   ├── vehicle-analysis/
+│   │   ├── body_textures.png
+│   │   ├── colors.png
+│   │   ├── items.png
+│   │   ├── limousine_views.png
+│   │   ├── part_textures.png
+│   │   ├── sports_car_views.png
+│   │   ├── suv_sides.png
+│   │   ├── suv_views.png
+│   │   ├── truck_views.png
+│   │   └── van_views.png
+│   ├── ANALYSE_FAHRZEUGSYSTEM.md
 │   ├── ARCHITECTURE.md
 │   ├── CHANGELOG.md
 │   ├── CLAUDE_IMPLEMENTATION_BRIEF.md
@@ -1357,11 +1218,17 @@ ScheduleMC/
 │   ├── DEVELOPER_GUIDE.md
 │   ├── HARDCODED_STRING_SCAN_2026-04-14.md
 │   ├── I18N_MIGRATION_PLAN.md
+│   ├── PLAN_DOOR_LOCKS.md
+│   ├── PLAN_VEHICLE_BODIES.md
+│   ├── PLAN_VEHICLE_CLEANUP.md
+│   ├── PLAN_VEHICLE_NAMING_DUPLICATES_DEADCODE.md
+│   ├── PLAN_WORLD_BOUND_DATA.md
 │   ├── PROJECT_STRUCTURE.md
 │   ├── README_ERRATA.md
 │   ├── REPO_METRICS.md
 │   ├── TASK_VORSCHLAEGE_2026-04-14.md
 │   ├── TESTING.md
+│   ├── TODO_USER_VERIFICATION.md
 │   ├── TOWING_NPC_INVOICE_SCREEN.md
 │   ├── TOWING_SYSTEM_SETUP.md
 │   └── VERSION.md
@@ -1369,44 +1236,58 @@ ScheduleMC/
 │   ├── gradle-wrapper.jar
 │   └── gradle-wrapper.properties
 ├── scripts/
+│   ├── __pycache__/
+│   │   └── check_hardcoded_text.cpython-313.pyc
+│   ├── vehicle_analysis/
+│   │   ├── __pycache__/
+│   │   │   ├── bodies.cpython-313.pyc
+│   │   │   ├── objlib.cpython-313.pyc
+│   │   │   └── scene.cpython-313.pyc
+│   │   ├── bodies.py
+│   │   ├── facecov.py
+│   │   ├── objlib.py
+│   │   ├── README.md
+│   │   └── scene.py
 │   ├── check-german-strings.sh
+│   ├── check-world-paths.sh
+│   ├── check_hardcoded_text.py
 │   ├── generate_project_tree.py
 │   ├── generate_repo_metrics.sh
+│   ├── german_data_baseline.txt
+│   ├── hardcoded_text_baseline.txt
 │   ├── local_quality_pipeline.sh
 │   ├── quality_baseline.env
 │   ├── quality_guard.sh
 │   ├── repo_hygiene_check.sh
-│   ├── restore_full_docs.py
 │   ├── run_gradle_tests.sh
 │   ├── sync_catalogs.py
 │   └── toolchain_check.sh
 ├── src/
 │   ├── main/
 │   │   ├── java/de/rolandsw/schedulemc/
-│   │   │   ├── achievement  (11 files)
-│   │   │   ├── api  (24 files)
+│   │   │   ├── achievement  (15 files)
 │   │   │   ├── beer  (62 files)
 │   │   │   ├── cannabis  (32 files)
 │   │   │   ├── cheese  (52 files)
 │   │   │   ├── chocolate  (69 files)
-│   │   │   ├── client  (60 files)
+│   │   │   ├── client  (64 files)
 │   │   │   ├── coca  (36 files)
 │   │   │   ├── coffee  (48 files)
 │   │   │   ├── commands  (5 files)
-│   │   │   ├── config  (7 files)
+│   │   │   ├── config  (10 files)
 │   │   │   ├── data  (1 file)
 │   │   │   ├── economy  (67 files)
 │   │   │   ├── events  (4 files)
 │   │   │   ├── fan  (4 files)
-│   │   │   ├── gang  (32 files)
+│   │   │   ├── gang  (33 files)
 │   │   │   ├── gui  (1 file)
 │   │   │   ├── honey  (60 files)
 │   │   │   ├── items  (2 files)
 │   │   │   ├── level  (12 files)
 │   │   │   ├── lock  (17 files)
 │   │   │   ├── lsd  (22 files)
-│   │   │   ├── managers  (5 files)
-│   │   │   ├── mapview  (125 files)
+│   │   │   ├── managers  (6 files)
+│   │   │   ├── mapview  (118 files)
 │   │   │   ├── market  (4 files)
 │   │   │   ├── mdma  (21 files)
 │   │   │   ├── messaging  (10 files)
@@ -1416,7 +1297,7 @@ ScheduleMC/
 │   │   │   ├── multiblock  (2 files)
 │   │   │   ├── mushroom  (15 files)
 │   │   │   ├── network  (1 file)
-│   │   │   ├── npc  (202 files)
+│   │   │   ├── npc  (201 files)
 │   │   │   ├── package-info.java
 │   │   │   ├── player  (8 files)
 │   │   │   ├── poppy  (29 files)
@@ -1427,23 +1308,22 @@ ScheduleMC/
 │   │   │   ├── territory  (11 files)
 │   │   │   ├── tobacco  (90 files)
 │   │   │   ├── towing  (15 files)
-│   │   │   ├── util  (26 files)
+│   │   │   ├── util  (32 files)
 │   │   │   ├── utility  (8 files)
-│   │   │   ├── vehicle  (114 files)
+│   │   │   ├── vehicle  (111 files)
 │   │   │   ├── warehouse  (20 files)
 │   │   │   ├── weapon  (45 files)
 │   │   │   └── wine  (63 files)
 │   │   └── resources/
-│   │       ├── assets  (1844 files)
+│   │       ├── assets  (1854 files)
 │   │       ├── data  (7 files)
 │   │       ├── log4j2.xml  (1 file)
 │   │       ├── META-INF  (1 file)
-│   │       ├── pack.mcmeta  (1 file)
-│   │       └── schedulemc.mixins.json  (1 file)
+│   │       └── pack.mcmeta  (1 file)
 │   └── test/
 │       ├── java/de/rolandsw/schedulemc/
 │       │   ├── commands  (1 file)
-│       │   ├── economy  (9 files)
+│       │   ├── economy  (8 files)
 │       │   ├── gang  (3 files)
 │       │   ├── integration  (3 files)
 │       │   ├── mapview  (1 file)
@@ -1530,8 +1410,6 @@ ScheduleMC/
 | Minecraft | 1.20.1 | Target game version |
 | CoreLib | 1.20.1-1.1.1 | OBJ model rendering, GUI utilities, networking helpers |
 | Gson | 2.10.1 | JSON serialization/deserialization for data persistence |
-| Mixin | 0.8.5 | Bytecode modification for MapView rendering integration |
-| MixinExtras | 0.5.0 | Enhanced Mixin features (expression targets, wrappers) |
 | JUnit 5 (Jupiter) | 5.10.1 | Unit testing framework with parameterized tests |
 | Mockito | 5.8.0 | Mocking framework with JUnit 5 extension |
 | AssertJ | 3.24.2 | Fluent assertion library for readable test assertions |
@@ -1545,7 +1423,7 @@ The codebase employs the following design patterns consistently across all syste
 
 | Pattern | Usage | Examples |
 |---|---|---|
-| **Singleton** | Thread-safe single instances for central managers | `ScheduleMCAPI` (double-checked locking), `EconomyManager`, `PlotManager`, `CrimeManager` |
+| **Singleton** | Thread-safe single instances for central managers | `EconomyManager`, `PlotManager`, `CrimeManager` |
 | **Observer / Event Bus** | Decoupled cross-system communication via Forge events | `PlayerJoinHandler`, `BlockProtectionHandler`, `UtilityEventHandler`, `RespawnHandler`, `NPCStealingHandler`, `BusinessMetricsUpdateHandler` |
 | **Strategy** | Interchangeable algorithms for NPC behavior and economy | 9 NPC AI goal strategies (`MoveToHomeGoal`, `PolicePatrolGoal`, etc.) + 5 behavior actions, `EconomyCyclePhase` strategies |
 | **Factory** | Object creation for entities, items, and vehicles | NPC entity creation, vehicle component assembly, lock creation by type |
@@ -1555,7 +1433,6 @@ The codebase employs the following design patterns consistently across all syste
 | **State** | State machine transitions | NPC schedule states, `EconomyCycle` phases, wanted level states, production growth stages |
 | **Spatial Index** | Efficient geometric queries | `PlotSpatialIndex` for O(1) chunk-based plot containment lookups |
 | **Cache (LRU)** | High-frequency data access optimization | `PlotCache` (plot-level), `PlotChunkCache` (chunk-level) |
-| **Facade** | Unified interface over complex subsystems | `ScheduleMCAPI` exposing 12 subsystem APIs through a single entry point |
 | **Bridge** | Connecting independent system hierarchies | `WarehouseMarketBridge` linking warehouse stock to market pricing |
 | **Rate Limiter** | Throttling to prevent abuse | `RateLimiter` in economy preventing transaction spam |
 | **Template Method** | Shared base logic with customizable steps | Production system base classes with chain-specific overrides |
@@ -1692,9 +1569,6 @@ A: High Security locks have only a 10% pick success chance, and Dual Locks are e
 **Q: The Gradle build fails with OutOfMemoryError.**
 A: Increase Gradle's JVM memory allocation in `gradle.properties`. The default is `-Xmx3G`. For machines with limited RAM, ensure at least 3 GB is available for the build process. Tests allocate up to 2 GB (`maxHeapSize = '2G'`). You may need `-Xmx4G` or higher if building alongside other memory-intensive processes.
 
-**Q: How do I integrate my own mod with the ScheduleMC API?**
-A: Add ScheduleMC as a `compileOnly` dependency in your `build.gradle`, then access the API at runtime via `ScheduleMCAPI.getInstance()`. Always check `isInitialized()` before calling any subsystem API, as ScheduleMC may initialize after your mod depending on load order. See the [API Overview](#api-overview) section for detailed code examples covering all 12 modules.
-
 **Q: JEI/Jade/The One Probe integration features are not appearing.**
 A: These mods are optional dependencies (`compileOnly` in the build). Ensure you have the correct compatible versions installed: JEI 15.2.0.27, Jade 11.8.0, or The One Probe 1.20.1-10.0.2. Integration is automatic when these mods are detected at runtime. Check that both ScheduleMC and the integration mod are loaded (visible in the Forge mod list).
 
@@ -1740,8 +1614,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - The [Minecraft Forge](https://minecraftforge.net/) team for the modding framework and toolchain
 - [Max Henkel](https://github.com/henkelmax) for [CoreLib](https://github.com/henkelmax/corelib), providing OBJ model rendering, GUI systems, and networking utilities
 - The [Mojang](https://www.mojang.com/) team for Minecraft and the official mapping files
-- The [SpongePowered Mixin](https://github.com/SpongePowered/Mixin) project for bytecode modification technology
-- The [LlamaLad7 MixinExtras](https://github.com/LlamaLad7/MixinExtras) project for enhanced Mixin features
 - The [JUnit 5](https://junit.org/junit5/) team for the unit testing framework
 - The [Mockito](https://site.mockito.org/) team for the mocking framework
 - The [AssertJ](https://assertj.github.io/doc/) team for the fluent assertion library
@@ -1754,7 +1626,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <p align="center">
   Built for the Minecraft roleplay community.
   <br />
-  <strong>ScheduleMC 3.9.0-beta</strong> -- Minecraft 1.20.1 -- Forge 47.4.0
+  <strong>ScheduleMC 4.0.0-beta</strong> -- Minecraft 1.20.1 -- Forge 47.4.0
   <br />
   <br />
   <a href="https://github.com/Minecraft425HD/ScheduleMC">GitHub</a>

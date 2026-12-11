@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**Complete Command Reference for ScheduleMC v3.9.0-beta**
+**Complete Command Reference for ScheduleMC v4.0.0-beta**
 
 All registered commands organized by system, with syntax, permissions, and examples.
 **Source sync:** 163 `### /command` headings in this page; 22 root commands (25 `dispatcher.register` calls). Largest groups: /health 41, /plot 26, /npc 21, /gang 14.
@@ -2788,7 +2788,7 @@ As of ScheduleMC 3.0, the following plot management features have been moved fro
 
 <div align="center">
 
-**ScheduleMC v3.9.0-beta** -- Minecraft 1.20.1 -- Forge 47.4.0
+**ScheduleMC v4.0.0-beta** -- Minecraft 1.20.1 -- Forge 47.4.0
 
 [Back to Wiki Home](Home.md) -- [Getting Started](Getting-Started.md) -- [Items](Items.md) -- [Blocks](Blocks.md) -- [FAQ](FAQ.md)
 
