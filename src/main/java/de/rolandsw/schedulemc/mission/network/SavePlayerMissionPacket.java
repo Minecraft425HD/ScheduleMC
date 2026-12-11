@@ -1,14 +1,12 @@
 package de.rolandsw.schedulemc.mission.network;
 
 import de.rolandsw.schedulemc.gang.scenario.MissionScenario;
-import de.rolandsw.schedulemc.gang.scenario.ObjectiveType;
 import de.rolandsw.schedulemc.gang.scenario.ScenarioManager;
 import de.rolandsw.schedulemc.gang.scenario.ScenarioObjective;
 import de.rolandsw.schedulemc.mission.MissionCategory;
 import de.rolandsw.schedulemc.mission.MissionDefinition;
 import de.rolandsw.schedulemc.mission.MissionRegistry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 

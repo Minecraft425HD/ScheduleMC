@@ -3,7 +3,6 @@ package de.rolandsw.schedulemc.npc.life.quest;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.npc.life.social.Faction;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
