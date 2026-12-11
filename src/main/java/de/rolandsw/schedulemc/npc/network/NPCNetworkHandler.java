@@ -91,6 +91,12 @@ public class NPCNetworkHandler {
             .consumerMainThread(WantedLevelSyncPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(WantedListSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(WantedListSyncPacket::decode)
+            .encoder(WantedListSyncPacket::encode)
+            .consumerMainThread(WantedListSyncPacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(SyncNPCNamesPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
             .decoder(SyncNPCNamesPacket::decode)
             .encoder(SyncNPCNamesPacket::encode)

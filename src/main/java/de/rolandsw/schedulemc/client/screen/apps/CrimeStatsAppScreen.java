@@ -1,6 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
 import de.rolandsw.schedulemc.npc.crime.CrimeManager;
+import de.rolandsw.schedulemc.npc.network.WantedListSyncPacket;
+import de.rolandsw.schedulemc.npc.network.WantedListSyncPacket.WantedPlayerInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -9,6 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -33,7 +37,7 @@ public class CrimeStatsAppScreen extends Screen {
     // Tab-System
     private int currentTab = 0;
     private static final int TAB_HEIGHT = 22;
-    private static final int TAB_WIDTH = 62;
+    private static final int TAB_WIDTH = 46;
 
     // Scrolling
     private int scrollOffset = 0;
@@ -94,6 +98,10 @@ public class CrimeStatsAppScreen extends Screen {
     private String cachedEscapeTitle;
     private String cachedEscapeHide;
     private String cachedEscapeDistance;
+    // Wanted posters tab
+    private String cachedWantedEmpty;
+    private String cachedWantedListTitle;
+    private List<WantedPlayerInfo> wantedPosters = List.of();
     // Pre-computed wanted level display (updated in refreshData when wantedLevel changes)
     private String cachedStarDisplay;
     private String cachedLevelText;
@@ -122,8 +130,11 @@ public class CrimeStatsAppScreen extends Screen {
         this.cachedTabNames = new String[]{
             Component.translatable("app.crime_stats.tab_status").getString(),
             Component.translatable("app.crime_stats.tab_bail").getString(),
-            Component.translatable("app.crime_stats.tab_info").getString()
+            Component.translatable("app.crime_stats.tab_info").getString(),
+            Component.translatable("app.crime_stats.tab_wanted").getString()
         };
+        this.cachedWantedEmpty = Component.translatable("app.crime_stats.wanted_list_empty").getString();
+        this.cachedWantedListTitle = Component.translatable("app.crime_stats.wanted_list_title").getString();
         this.cachedHeaderStr = Component.translatable("app.crime_stats.header").getString();
         // Status tab strings
         this.cachedWantedLevelTitle = Component.translatable("app.crime_stats.wanted_level_title").getString();
@@ -223,6 +234,12 @@ public class CrimeStatsAppScreen extends Screen {
         cachedStarDisplay = getStarDisplay(wantedLevel);
         cachedLevelText = getLevelText(wantedLevel);
         cachedLevelNumeric = Component.translatable("app.crime_stats.level_text", wantedLevel).getString();
+
+        // Wanted posters: most wanted first, then highest bounty
+        wantedPosters = WantedListSyncPacket.WantedListClientCache.getCache().values().stream()
+            .sorted(Comparator.comparingInt(WantedPlayerInfo::wantedLevel).reversed()
+                .thenComparing(Comparator.comparingDouble(WantedPlayerInfo::bountyAmount).reversed()))
+            .toList();
     }
 
     @Override
@@ -238,7 +255,7 @@ public class CrimeStatsAppScreen extends Screen {
         guiGraphics.drawCenteredString(this.font, cachedHeaderStr, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
 
         // Tab-Hintergrund (aktiver Tab hervorheben)
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < getTabNames().length; i++) {
             int tabX = leftPos + 5 + (i * TAB_WIDTH);
             int tabY = topPos + 30;
             if (i == currentTab) {
@@ -255,6 +272,7 @@ public class CrimeStatsAppScreen extends Screen {
             case 0 -> renderStatusTab(guiGraphics, contentY, contentEndY);
             case 1 -> renderBailTab(guiGraphics, contentY, contentEndY);
             case 2 -> renderInfoTab(guiGraphics, contentY, contentEndY);
+            case 3 -> renderWantedTab(guiGraphics, contentY, contentEndY);
             default -> {}
         }
 
@@ -545,6 +563,47 @@ public class CrimeStatsAppScreen extends Screen {
         }
         y += 11;  // NOPMD
         contentHeight += 11;
+
+        maxScroll = Math.max(0, contentHeight - CONTENT_HEIGHT);
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // TAB 4: WANTED POSTERS
+    // ═══════════════════════════════════════════════════════════
+
+    private static final int POSTER_HEIGHT = 34;
+
+    private void renderWantedTab(GuiGraphics guiGraphics, int startY, int endY) {
+        int y = startY - scrollOffset;
+        int contentHeight = 0;
+
+        if (y >= startY - 20 && y < endY) {
+            guiGraphics.drawCenteredString(this.font, cachedWantedListTitle, leftPos + WIDTH / 2, y, 0xFFAA00);
+        }
+        y += 16;
+        contentHeight += 16;
+
+        if (wantedPosters.isEmpty()) {
+            if (y >= startY - 20 && y < endY) {
+                guiGraphics.drawCenteredString(this.font, cachedWantedEmpty, leftPos + WIDTH / 2, y + 6, 0x55FF55);
+            }
+            contentHeight += 24;
+        }
+
+        for (WantedPlayerInfo info : wantedPosters) {
+            if (y >= startY - POSTER_HEIGHT && y < endY) {
+                guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + POSTER_HEIGHT - 4, 0x66AA0000);
+                guiGraphics.drawString(this.font, "§f§l" + info.playerName(), leftPos + 15, y + 3, 0xFFFFFF);
+                guiGraphics.drawString(this.font, getStarDisplay(info.wantedLevel()), leftPos + 15, y + 15, 0xFFFFFF);
+                if (info.bountyAmount() > 0) {
+                    String bounty = Component.translatable("app.crime_stats.wanted_bounty",
+                        de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(info.bountyAmount())).getString();
+                    guiGraphics.drawString(this.font, bounty, leftPos + WIDTH - 15 - this.font.width(bounty), y + 3, 0xFFAA00);
+                }
+            }
+            y += POSTER_HEIGHT;
+            contentHeight += POSTER_HEIGHT;
+        }
 
         maxScroll = Math.max(0, contentHeight - CONTENT_HEIGHT);
     }
