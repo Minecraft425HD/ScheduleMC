@@ -1,6 +1,6 @@
 # ScheduleMC - Vollstaendige Projektstruktur
 
-> Aktualisiert am 2026-12-04 | Version 3.9.0-beta | automatisch erzeugt mit `python3 scripts/generate_project_tree.py full`
+> Aktualisiert am 2026-12-04 | Version 4.0.0-beta | automatisch erzeugt mit `python3 scripts/generate_project_tree.py full`
 >
 > **Gesamtstatistik (Stand Quellcode):**
 > - Java-Quelldateien (main): 1.568

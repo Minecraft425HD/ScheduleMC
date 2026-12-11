@@ -980,7 +980,7 @@ For related systems:
 
 [Back to Wiki Home](../Home.md) | [All Commands](../Commands.md)
 
-**Last Updated:** 2026-09-24 | **ScheduleMC v3.9.0-beta**
+**Last Updated:** 2026-09-24 | **ScheduleMC v4.0.0-beta**
 
 </div>
 

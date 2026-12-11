@@ -9,7 +9,7 @@
 **Branch-Ziel:** eigener PR, nicht direkt auf `main` squash-mischen ohne Diff-Check  
 **Autor der Analyse:** Grok (Docs-Sync-Runden + Quellscan 2026-09-24)  
 **Mod:** Minecraft Forge 1.20.1, Java 17, Forge 47.4.0  
-**Aktuelle Version laut Build:** `3.9.0-beta` (`gradle.properties` / `mods.toml`)
+**Aktuelle Version laut Build:** `4.0.0-beta` (`gradle.properties` / `mods.toml`)
 
 Dieses Dokument ist eine **Umsetzungsanweisung**. Keine neue Feature-Arbeit. Keine Gameplay-Änderung. IDs, Blockklassen, Properties, BlockEntities und Items müssen nach dem Refactor **identisch** registriert sein.
 
@@ -250,7 +250,7 @@ gradle compileJava erfolgreich
 
 ## 10. Weitere Code-Erkenntnisse (nicht dieser PR, Docs nicht zurückdrehen)
 
-- Version **3.9.0-beta**. CHANGELOG `## [3.8.0-beta]` ist Historie.
+- Version **4.0.0-beta**. CHANGELOG `## [3.8.0-beta]` ist Historie.
 - **11** I*API, kein ITutorialAPI. Tutorial nicht implementiert.
 - **8** PlotTypes inkl. INDUSTRIAL.
 - **7** NPCType: CITIZEN, MERCHANT, POLICE, BANK, TOW_TRUCK_DRIVER, BANKER, DRUG_DEALER.

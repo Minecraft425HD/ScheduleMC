@@ -26,6 +26,13 @@ Format: `[version] - date — Summary of changes`
 
 ---
 
+## [4.0.0-beta] - 2026-12-11
+
+### Changed
+- Version bumped from 3.9.0-beta to 4.0.0-beta.
+
+---
+
 ## [3.9.0-beta] - 2026-09-24
 
 ### Docs / accuracy
