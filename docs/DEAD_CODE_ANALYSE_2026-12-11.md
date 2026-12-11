@@ -1,0 +1,241 @@
+# Dead-Code-Analyse (2026-12-11)
+
+Statische, skriptgestützte Analyse über alle 1592 Java-Dateien (`src/main` + `src/test`). **Kandidatenliste, nicht automatisch löschen** – Reflection, Gson, Forge-Registrierung und dynamisch gebaute Namen werden nicht erkannt. Nach jedem Löschen kompilieren.
+
+## 1. Tote Klassen (keine Referenz aus lebendem Code) – 49 Dateien
+
+Methode: paketbewusste Referenzauflösung (Import / gleiches Paket / Wildcard / FQN), iterativ: Klassen, die nur von toten Klassen referenziert werden, gelten ebenfalls als tot. `@EventBusSubscriber`/`@Mod`/`@Mixin`-Klassen gelten als lebendig.
+
+| Datei | Zeilen | Hinweis |
+|---|---|---|
+| `cheese/items/MilkBucketItem.java` | 10 |  |
+| `coffee/CoffeeProcessingMethod.java` | 42 |  |
+| `economy/BatchTransactionManager.java` | 319 |  |
+| `economy/WarehouseMarketBridge.java` | 264 |  |
+| `economy/WarehouseStockLevel.java` | 56 |  |
+| `gui/PlotMenuGUI.java` | 203 |  |
+| `mapview/data/cache/ComparisonRegionCache.java` | 245 |  |
+| `mapview/entityrender/EntityVariantData.java` | 13 |  |
+| `mapview/entityrender/EntityVariantDataFactory.java` | 12 |  |
+| `mapview/entityrender/variants/DefaultEntityVariantData.java` | 59 |  |
+| `mapview/entityrender/variants/DefaultEntityVariantDataFactory.java` | 49 |  |
+| `mapview/entityrender/variants/HorseVariantDataFactory.java` | 42 |  |
+| `mapview/entityrender/variants/TropicalFishVariantDataFactory.java` | 12 |  |
+| `mapview/integration/forge/forge/ForgeModApiBridge.java` | 11 |  |
+| `mapview/presentation/component/OptionSlider.java` | 33 |  |
+| `mapview/presentation/component/TextButton.java` | 75 |  |
+| `mapview/util/AllocatedTexture.java` | 13 |  |
+| `mapview/util/FloatBlitRenderState.java` | 56 |  |
+| `mapview/util/FourColoredRectangleRenderState.java` | 53 |  |
+| `messaging/NPCMessageTemplates.java` | 60 |  |
+| `npc/crime/CrimeRecordCommand.java` | 127 |  |
+| `npc/life/companion/CompanionBehavior.java` | 393 |  |
+| `npc/life/dialogue/DialogueConsequenceSystem.java` | 237 |  |
+| `npc/life/economy/NegotiationSystem.java` | 320 |  |
+| `npc/life/economy/PriceModifier.java` | 193 |  |
+| `npc/life/quest/RedemptionQuestManager.java` | 193 |  |
+| `npc/life/social/NPCSocialInteractionManager.java` | 193 |  |
+| `npc/life/witness/BriberySystem.java` | 312 |  |
+| `npc/network/WantedListSyncPacket.java` | 84 |  |
+| `npc/pathfinding/NPCNodeEvaluator.java` | 80 |  |
+| `production/blockentity/AbstractProcessingBlockEntity.java` | 271 |  |
+| `production/blockentity/UnifiedProcessingBlockEntity.java` | 510 |  |
+| `production/blocks/AbstractPlantBlock.java` | 188 |  |
+| `production/blocks/AbstractProcessingBlock.java` | 67 |  |
+| `production/config/ProductionConfig.java` | 315 | TEST-ONLY:GenericProductionSystemTest.java |
+| `production/config/ProductionRegistry.java` | 489 | TEST-ONLY:GenericProductionSystemTest.java |
+| `production/core/GenericPlantData.java` | 271 | TEST-ONLY:GenericProductionSystemTest.java |
+| `production/core/GenericQuality.java` | 354 | TEST-ONLY:GenericProductionSystemTest.java,GenericQualityLookupTest.java |
+| `production/core/ProductionStage.java` | 34 |  |
+| `production/events/ProductionEventManager.java` | 362 |  |
+| `region/PlotChunkCache.java` | 345 |  |
+| `util/CircuitBreaker.java` | 295 |  |
+| `util/HotReloadableConfig.java` | 306 |  |
+| `util/LocaleHelper.java` | 52 |  |
+| `util/PerformanceMonitor.java` | 201 |  |
+| `util/ServiceRegistry.java` | 195 |  |
+| `util/TickThrottler.java` | 46 |  |
+| `util/VersionedData.java` | 142 |  |
+| `vehicle/util/UniqueBlockPosList.java` | 30 |  |
+
+Summe: ca. **8232 Zeilen**.
+
+### Gruppen
+- **Generisches Production-System** (`production/config/*`, `production/core/Generic*`, `ProductionStage`, `blockentity/AbstractProcessing*`, `UnifiedProcessingBlockEntity`, `blocks/AbstractPlant*`, `AbstractProcessingBlock`, `events/ProductionEventManager`): nur von Tests (`GenericProductionSystemTest`, `GenericQualityLookupTest`) genutzt. Entweder fertig verdrahten oder samt Tests entfernen.
+- **NPC-Life-Subsysteme** (`CompanionBehavior`, `DialogueConsequenceSystem`, `NegotiationSystem`, `PriceModifier`, `RedemptionQuestManager`, `NPCSocialInteractionManager`, `BriberySystem`, `NPCNodeEvaluator`): ~2.200 Zeilen ohne Aufrufer.
+- **MapView-Reste**: `EntityVariantData*`, `*VariantDataFactory`, `OptionSlider`, `TextButton`, `ComparisonRegionCache`, `AllocatedTexture`, `FloatBlitRenderState`, `FourColoredRectangleRenderState`, `ForgeModApiBridge`.
+- **Util-Infrastruktur** (`CircuitBreaker`, `HotReloadableConfig`, `PerformanceMonitor`, `ServiceRegistry`, `TickThrottler`, `VersionedData`, `LocaleHelper`) – in `docs/` beschrieben, aber nie benutzt.
+- **Economy/Region/GUI**: `BatchTransactionManager`, `WarehouseMarketBridge`, `WarehouseStockLevel`, `PlotChunkCache`, `PlotMenuGUI`, `WantedListSyncPacket`, `CrimeRecordCommand` (Befehl wird nirgends registriert), `NPCMessageTemplates`, `CoffeeProcessingMethod`, `MilkBucketItem`, `UniqueBlockPosList`.
+
+Hinweis: `ProcessingMethodPacket`, `BottlingStation*` und `ModItems` existieren mehrfach in verschiedenen Paketen und sind **lebendig** (frühere Namensabgleiche meldeten sie fälschlich).
+
+## 2. Ungenutzte private Member (nur Deklaration) – 55
+
+| Datei | Member | Art |
+|---|---|---|
+| `warehouse/screen/WarehouseScreen.java` | `slotCapacityInput` | field |
+| `warehouse/screen/WarehouseScreen.java` | `deliveryIntervalInput` | field |
+| `warehouse/screen/WarehouseScreen.java` | `ITEM_SELECTION_VISIBLE_ROWS` | field |
+| `economy/RecurringPaymentEventHandler.java` | `LOGGER` | field |
+| `economy/items/CashItem.java` | `LOGGER` | field |
+| `npc/client/screen/ShopEditorScreen.java` | `TEXTURE` | field |
+| `npc/client/screen/StealingScreen.java` | `TEXTURE` | field |
+| `npc/client/screen/MerchantShopScreen.java` | `C_BTN_BUY` | field |
+| `npc/client/screen/MerchantShopScreen.java` | `C_BTN_BUY_HOV` | field |
+| `npc/client/screen/MerchantShopScreen.java` | `C_BTN_BUY_DIS` | field |
+| `production/nbt/GrapePlantSerializer.java` | `LOGGER` | field |
+| `client/TobaccoPotHudOverlay.java` | `SEGMENT_WIDTH` | field |
+| `client/gui/config/UtilityBlockListConfigScreen.java` | `ROW_HEIGHT` | field |
+| `client/gui/config/UtilityBlockListConfigScreen.java` | `LIST_BOTTOM_PADDING` | field |
+| `client/gui/config/PlotBlockRestrictionConfigScreen.java` | `replaceCurrentToken` | method |
+| `client/screen/SmartphoneScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/SmartphoneScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/SmartphoneScreen.java` | `CLOSE_ICON` | field |
+| `client/screen/apps/BankAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/BankAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/MessagesAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/MessagesAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/ProductsAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/ProductsAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/PlotAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/PlotAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/SettingsAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/SettingsAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/AchievementAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/AchievementAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/DealerAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/DealerAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/ScenarioEditorScreen.java` | `MISSION_TYPES` | field |
+| `client/screen/apps/OrderAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/OrderAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/ContactsAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/ContactsAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/CrimeStatsAppScreen.java` | `BORDER_SIZE` | field |
+| `client/screen/apps/CrimeStatsAppScreen.java` | `MARGIN_BOTTOM` | field |
+| `client/screen/apps/ProducerLevelAppScreen.java` | `LOGGER` | field |
+| `mapview/presentation/renderer/MapLightingState.java` | `lastLightmapValues` | field |
+| `commands/PlotCommand.java` | `buyPlot` | method |
+| `commands/PlotCommand.java` | `buyPlotById` | method |
+| `commands/PlotCommand.java` | `listPlots` | method |
+| `commands/PlotCommand.java` | `setPlotDescription` | method |
+| `commands/PlotCommand.java` | `listTrusted` | method |
+| `commands/PlotCommand.java` | `sellPlot` | method |
+| `commands/PlotCommand.java` | `unsellPlot` | method |
+| `commands/PlotCommand.java` | `transferPlot` | method |
+| `commands/PlotCommand.java` | `abandonPlot` | method |
+| `commands/PlotCommand.java` | `cancelRent` | method |
+| `commands/PlotCommand.java` | `rentPlot` | method |
+| `commands/PlotCommand.java` | `rentPlotById` | method |
+| `commands/PlotCommand.java` | `extendRent` | method |
+| `market/DynamicMarketManager.java` | `getItemDisplayName` | method |
+
+Besonders auffällig: 13 private Command-Handler in `commands/PlotCommand.java` (`buyPlot`, `sellPlot`, `rentPlot`, …) – dort ist offenbar eine Registrierung entfallen; prüfen ob Befehle fehlen oder die Methoden obsolet sind. Außerdem `BORDER_SIZE`/`MARGIN_BOTTOM` in allen Smartphone-App-Screens (Copy-Paste-Konstanten).
+
+## 3. Ungenutzte Imports – 404 in 221 Dateien
+
+Top-Dateien:
+
+- `mapview/presentation/renderer/MapViewRenderer.java`: 15
+- `production/blockentity/PlantPotBlockEntity.java`: 11
+- `warehouse/screen/WarehouseScreen.java`: 8
+- `mapview/presentation/screen/WorldMapScreen.java`: 8
+- `tobacco/blocks/TobaccoPlantBlock.java`: 7
+- `npc/commands/NPCCommand.java`: 6
+- `mapview/data/persistence/AsyncPersistenceManager.java`: 6
+- `vehicle/Main.java`: 5
+- `npc/life/dialogue/DialogueManager.java`: 4
+- `npc/life/quest/QuestManager.java`: 4
+- `npc/life/world/WorldEventManager.java`: 4
+- `npc/life/economy/DynamicPriceManager.java`: 4
+- `npc/life/behavior/StandardActions.java`: 4
+- `cannabis/blocks/TrimStationBlock.java`: 4
+- `cannabis/blocks/OilExtractorBlock.java`: 4
+
+Vollständig per Formatter/IDE „Optimize Imports“ bereinigbar.
+
+## 4. Öffentliche Methoden, deren Name im gesamten Repo nur einmal vorkommt – 854
+
+Niedrige Konfidenz (Getter für Gson/Reflection/API-Vollständigkeit möglich). Verteilung nach Paket:
+
+- `npc`: 324
+- `mapview`: 125
+- `economy`: 87
+- `tobacco`: 47
+- `region`: 32
+- `util`: 24
+- `vehicle`: 20
+- `towing`: 19
+- `gang`: 15
+- `market`: 12
+- `beer`: 10
+- `coffee`: 9
+- `managers`: 9
+- `events`: 9
+- `chocolate`: 9
+
+Dateien mit den meisten Kandidaten:
+
+- `mapview/util/EasingUtils.java` (23): easeInSine, easeOutSine, easeInOutSine, easeInQuad, easeOutQuad, easeInOutQuad, easeInCubic, easeOutCubic …
+- `npc/life/core/NPCMemory.java` (16): getTotalInteractions, getPositiveInteractions, getNegativeInteractions, getTotalTradeValue, getHighlights, getTotalTradeVolume, getCrimeCount, getHelpCount …
+- `npc/life/dialogue/DialogueCondition.java` (15): npcIsHappy, npcIsAngry, npcIsFearful, npcIsSuspicious, playerDoesNotHaveTag, factionStandingAtLeast, npcCourageAtLeast, npcHonestyAtLeast …
+- `npc/life/NPCLifeSystemIntegration.java` (14): getFactionManager, getRumorNetwork, getInteractionManager, getWitnessManager, getPriceManager, getDialogueManager, getCompanionManager, getWorldEventManager …
+- `economy/GlobalEconomyTracker.java` (12): getTotalMoneySupply, getInflationRate, getAveragePlayerWealth, getDailyTransactionVolume, getTotalTransactionVolume, getActivePlayerCount, getCategorySalesVolume, getCategoryPurchaseVolume …
+- `tobacco/business/NegotiationState.java` (12): nextRound, calculatePriceZone, completeDeal, setNPCResponse, canContinue, isLastRound, hasEnded, getHeat …
+- `region/PlotRegion.java` (12): setPublic, setPlotId, removeRating, getCreationTime, setCreationTime, getLastVisited, setLastVisited, getVisitCount …
+- `npc/life/dialogue/DialogueOption.java` (11): enabledWhen, addActions, getProcessedText, getProcessedDisabledReason, getProcessedTooltip, getVisibilityCondition, getEnabledCondition, getDisabledReason …
+- `mapview/textures/TextureAtlas.java` (11): stitchNew, getIconAt, getAtlasSpriteIncludingYetToBeStitched, registerIconForResource, registerEmptyIcon, getMissingImage, getFailedImage, registerFailedIcon …
+- `npc/bank/StockTradingTracker.java` (10): getTotalProfit, getTotalLoss, getTotalTrades, getProfitableTrades, getLosingTrades, getTotalTaxPaid, getTaxFreeTrades, getNetProfit …
+- `towing/TowingYardManager.java` (9): removeParkingSpot, getSpotsAtYard, countTotalSpots, getPlayerVehicles, getSpot, getTowingCount, getAverageRevenue, cleanupOldTransactions …
+- `events/ModEvents.java` (9): getOldBalance, getNewBalance, getDelta, getPreviousOwner, getNewOwner, getOldLevel, getNewLevel, isIncreased …
+- `npc/life/dialogue/DialogueTree.java` (9): setStartNode, addTags, getNode, hasNode, getNodeIds, getStartNodeId, getStartCondition, getTags …
+- `npc/life/behavior/NPCBehaviorEngine.java` (9): unregisterAction, forceState, resetToIdle, getActionHistory, getCurrentAction, isInEmergency, getEmergencyTicksRemaining, getLastInteractingPlayer …
+- `mapview/util/ImageHelper.java` (9): validateImage, createNativeImageFromIdentifier, addCharacter, eraseArea, flipHorizontal, into128, intoSquare, trimCentered …
+- `npc/data/NPCData.java` (8): setNpcType, setMerchantCategory, setMissionIds, getDialogEntries, getCurrentDialog, getResponse, setResponse, setLookAtPlayer
+- `npc/life/economy/DynamicPriceManager.java` (8): setCategoryCondition, resetCategoryCondition, removeTemporaryModifier, calculatePriceWithNPC, triggerMarketCrisis, triggerSurplus, triggerShortage, getMarketReport
+- `npc/life/witness/CrimeEventHandler.java` (8): registerTheft, registerRobbery, registerDrugUse, registerDrugDealing, registerVandalism, registerTrespassing, registerFraud, registerEvadingPolice
+- `mapview/MapViewConstants.java` (8): isSystemMacOS, isFabulousGraphicsOrBetter, onChat, onSendChatMessage, moveScoreboard, getEvents, setModApiBride, getModApiBridge
+- `region/PlotManager.java` (8): hasPlot, getAvailablePlots, getPlotsForSale, getPlotsForRent, getTopRatedPlots, removePlotAt, getTotalPlotVolume, resetCacheStatistics
+- `market/DynamicMarketManager.java` (8): setBasePrice, unregisterItem, onItemSoldToNPC, onItemBoughtFromNPC, setSupplyDemandFactor, setMinPriceMultiplier, setMaxPriceMultiplier, setDecayRates
+- `util/IncrementalSaveManager.java` (7): forceSaveAll, setSaveInterval, setBatchSize, getTotalSaves, getIncrementalSaves, getFullSaves, getCurrentlySaving
+- `economy/CreditScore.java` (7): getTotalLoansCompleted, getTotalLoansDefaulted, getMissedPayments, getOnTimePayments, getFirstLoginDay, getTotalAmountRepaid, getAverageBalance
+- `tobacco/business/NPCPurchaseDecision.java` (7): getMoodScore, getDemandScore, getReputationScore, getSatisfactionScore, getDealHistoryScore, getTimeScore, getRandomBonus
+- `npc/personality/NPCRelationshipManager.java` (7): getNPCRelationships, removeRelationship, removePlayerRelationships, removeNPCRelationships, getTotalRelationships, getTopFriendlyRelationships, getTopHostileRelationships
+- `npc/entity/CustomNPCEntity.java` (7): setPersonality, getComponents, setLifeSystemEnabled, getEmotionIntensity, setMissionVulnerable, isMissionVulnerable, getCaptiveFollower
+- `npc/life/dialogue/DialogueNode.java` (7): addOptions, speaker, getConditionalTexts, getEntryActions, getEntryCondition, getAutoNextDelay, getImageId
+- `npc/life/dialogue/DialogueAction.java` (7): makeHappy, makeAngry, makeSuspicious, makeFearful, giveTempDiscount, jumpToNode, trackMissionEvent
+- `npc/life/social/RumorNetwork.java` (7): removeNetwork, getRumorsOfType, calculateReputationFromRumors, getRumorsKnownByNPC, hasNegativeRumors, hasCrimeRumors, getMostSevereRumor
+- `npc/life/social/Rumor.java` (7): recordSpread, getDaysRemaining, getExpirationDay, setExpirationDay, getSourceNPC, getSpreadCount, getCredibility
+
+## 5. Ressourcen
+- **Texturen:** 27 von 779 PNGs sind nirgends namentlich referenziert (Liste unten). Die `vehicle_*_<farbe>.png` werden evtl. dynamisch zusammengesetzt – dann nicht tot.
+- **Lang-Keys:** 3839 von 7283 Keys kommen nicht wörtlich im Code vor; die meisten (`item.schedulemc.*`, `block.*`) werden aus Registry-Namen abgeleitet. Nicht belastbar ohne Laufzeitprüfung; `command.plot.*`, `config.label.*`, `gui.npc.*` wären die ersten Kandidaten.
+
+Unreferenzierte Texturen:
+
+- `textures/gui/gui_generator.png`
+- `textures/item/spaetburgunder_grapes.png`
+- `textures/item/mdma_kristall.png`
+- `textures/item/fresh_peruanisch_coca_leaf.png`
+- `textures/item/indisch_poppy_pod.png`
+- `textures/item/fresh_kolumbianisch_coca_leaf.png`
+- `textures/item/fermentations_tank.png`
+- `textures/item/lsd_loesung.png`
+- `textures/item/tuerkisch_poppy_pod.png`
+- `textures/item/fresh_bolivianisch_coca_leaf.png`
+- `textures/item/New Piskel.png`
+- `textures/entity/vehicle_transporter_red.png`
+- `textures/entity/vehicle_big_wood_black.png`
+- `textures/entity/vehicle_transporter_black.png`
+- `textures/entity/vehicle_suv_red.png`
+- `textures/entity/vehicle_suv_yellow.png`
+- `textures/entity/vehicle_suv_blue.png`
+- `textures/entity/vehicle_transporter_yellow.png`
+- `textures/entity/vehicle_sport_black.png`
+- `textures/entity/vehicle_big_wood_red.png`
+- `textures/entity/vehicle_big_wood_yellow.png`
+- `textures/entity/vehicle_sport_blue.png`
+- `textures/entity/vehicle_sport_red.png`
+- `textures/entity/vehicle_sport_yellow.png`
+- `textures/entity/vehicle_suv_black.png`
+- `textures/entity/vehicle_big_wood_blue.png`
+- `textures/entity/vehicle_transporter_blue.png`
