@@ -321,3 +321,10 @@ Unreferenzierte Texturen:
 - Die 36 verwaisten `command.plot.*`-Keys aus Abschnitt 6 sind in `en_us.json` und `de_de.json` entfernt (je 7290 -> 7254 Einträge, beide Dateien weiterhin deckungsgleich). Vorher geprüft: keine wörtliche und keine dynamische Referenz in `src`, `scripts`, `docs`, `wiki`.
 - Verifikation: `compileJava`, `compileTestJava`, `processResources`, `test` (662 Tests, 0 Fehler), Guard `check_hardcoded_text.py` sauber.
 - **Offen:** Weitere ca. 110 `command.plot.*`-Keys (z. B. `command.plot.created`, `command.plot.header`, `command.plot.apartment.*.not_found`) sind ebenfalls nirgends mehr referenziert – Altbestand aus der Zeit vor der `Tx`-Umstellung. Nicht entfernt, weil nicht Teil der gelöschten Handler.
+
+## 11. Restliche `command.plot.*`-Keys bereinigt
+
+- 120 weitere unreferenzierte `command.plot.*`-Keys aus `en_us.json`/`de_de.json` entfernt (7254 -> 7134 Einträge, Dateien deckungsgleich).
+- Prüfung: Key in keiner Datei des Repos (ohne Lang-Dateien) gefunden, keine Präfix-/Konkatenations-Literale, jeder im Code benutzte `command.plot`-Key existiert weiterhin, Vorher/Nachher-Vergleich aller `translatable`-Keys ohne neue Lücke.
+- Verifikation: `clean compileJava compileTestJava processResources test` (662 Tests, 0 Fehler), beide I18N-Guards sauber.
+- **Beobachtung (vorbestehend):** 18 `translatable`-Keys werden im Code benutzt, fehlen aber in den Lang-Dateien (siehe Chat/nächster Schritt).
