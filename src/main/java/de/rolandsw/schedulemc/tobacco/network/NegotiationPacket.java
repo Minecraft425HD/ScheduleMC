@@ -280,6 +280,16 @@ public class NegotiationPacket {
                 // Quest-System: Melde erfolgreiche Verhandlung
                 QuestEventHandler.reportSuccessfulNegotiation(player, npc);
 
+                // Missionen: Verkauf an NPC zaehlen
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireItemSoldToNpc(player, 1);
+
+                // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)
+                if (player.level() instanceof ServerLevel saleLevel) {
+                    de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processSale(
+                            npc, player, soldItem, (int) price,
+                            Math.max(1, (int) Math.round(adjustedOfferedPrice)), saleLevel);
+                }
+
                 // Life-System: Koordiniere Manager-Updates
                 if (player.level() instanceof ServerLevel serverLevel) {
                     NPCLifeSystemIntegration integration = NPCLifeSystemIntegration.get(serverLevel);

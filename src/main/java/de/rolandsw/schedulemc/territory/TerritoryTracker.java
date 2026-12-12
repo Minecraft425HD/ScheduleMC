@@ -57,6 +57,7 @@ public class TerritoryTracker {
             // die Benachrichtigung unterdrückt, was zu wiederholtem Triggern führt.
             if (currentTerritory != null) {
                 de.rolandsw.schedulemc.gang.GangEffects.onEnterTerritory(player, currentTerritory);
+                de.rolandsw.schedulemc.mission.MissionEventBridge.onDistrictEntered(player, currentTerritory.getName());
                 lastTerritory.put(player.getUUID(), currentTerritory);
             } else {
                 lastTerritory.remove(player.getUUID());

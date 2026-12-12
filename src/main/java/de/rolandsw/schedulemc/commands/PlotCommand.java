@@ -202,6 +202,21 @@ public class PlotCommand {
                         .then(Commands.literal("info")
                                 .executes(PlotCommand::warehouseInfo)))
 
+                // /plot rental offer <pricePerDay> | rent <days> | extend <days> | cancel | list | income
+                .then(Commands.literal("rental")
+                        .then(Commands.literal("offer")
+                                .then(Commands.argument("pricePerDay", DoubleArgumentType.doubleArg(0.01))
+                                        .executes(PlotCommand::setForRent)))
+                        .then(Commands.literal("rent")
+                                .then(Commands.argument("days", IntegerArgumentType.integer(1, 365))
+                                        .executes(ctx -> rentalAction(ctx, false))))
+                        .then(Commands.literal("extend")
+                                .then(Commands.argument("days", IntegerArgumentType.integer(1, 365))
+                                        .executes(ctx -> rentalAction(ctx, true))))
+                        .then(Commands.literal("cancel").executes(PlotCommand::rentalCancel))
+                        .then(Commands.literal("list").executes(PlotCommand::rentalList))
+                        .then(Commands.literal("income").executes(PlotCommand::rentalIncome)))
+
                 // /plot setpurchasable <true|false>
                 .then(Commands.literal("setpurchasable")
                         .requires(source -> source.hasPermission(2))
@@ -451,6 +466,14 @@ public class PlotCommand {
                     return;
                 }
 
+                double minRent = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.MIN_RENT_PRICE.get();
+                if (pricePerDay < minRent) {
+                    CommandExecutor.sendFailure(ctx.getSource(), de.rolandsw.schedulemc.util.Tx.c(
+                        "The daily rent must be at least $%s.",
+                        de.rolandsw.schedulemc.util.MoneyText.number(minRent, 2)).getString());
+                    return;
+                }
+
                 plot.setForRent(true);
                 plot.setRentPricePerDay(pricePerDay);
                 PlotManager.markDirty();
@@ -458,6 +481,85 @@ public class PlotCommand {
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rent.success",
                     de.rolandsw.schedulemc.util.MoneyText.number(pricePerDay, 2)
                 ), false);
+            });
+    }
+
+    private static int rentalAction(CommandContext<CommandSourceStack> ctx, boolean extend) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
+            player -> {
+                int days = IntegerArgumentType.getInteger(ctx, "days");
+                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
+                if (plot == null) {
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    return;
+                }
+                de.rolandsw.schedulemc.managers.RentManager.RentResult result = extend
+                    ? de.rolandsw.schedulemc.managers.RentManager.extendRent(plot, player.getUUID(), days)
+                    : de.rolandsw.schedulemc.managers.RentManager.rentPlot(plot, player.getUUID(), days);
+                if (result != de.rolandsw.schedulemc.managers.RentManager.RentResult.OK) {
+                    CommandExecutor.sendFailure(ctx.getSource(), result.message().getString());
+                    return;
+                }
+                if (extend) {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§aRent extended by %s day(s) for plot %s.", days, plot.getPlotName()), false);
+                } else {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§aPlot %s rented for %s day(s).", plot.getPlotName(), days), false);
+                }
+            });
+    }
+
+    private static int rentalCancel(CommandContext<CommandSourceStack> ctx) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
+            player -> {
+                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
+                if (plot == null) {
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    return;
+                }
+                if (!plot.isRented()) {
+                    CommandExecutor.sendFailure(ctx.getSource(),
+                        de.rolandsw.schedulemc.managers.RentManager.RentResult.NOT_RENTED.message().getString());
+                    return;
+                }
+                // Besitzer oder Admin beenden die Miete (keine Rueckerstattung)
+                if (!plot.isOwnedBy(player.getUUID()) && !player.hasPermissions(2)) {
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    return;
+                }
+                de.rolandsw.schedulemc.managers.RentManager.cancelRent(plot);
+                ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                    "§eThe rental of plot %s has ended.", plot.getPlotName()), false);
+            });
+    }
+
+    private static int rentalList(CommandContext<CommandSourceStack> ctx) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
+            player -> {
+                var mine = de.rolandsw.schedulemc.managers.RentManager.getPlayerRentedPlots(player.getUUID());
+                var available = de.rolandsw.schedulemc.managers.RentManager.getAvailableRentPlots();
+                ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                    "§6Rented by you: %s | Available for rent: %s", mine.size(), available.size()), false);
+                for (PlotRegion p : mine) {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§7- §e%s §7(%s h left)", p.getPlotName(), p.getRentHoursLeft()), false);
+                }
+                for (PlotRegion p : available) {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§7- §a%s §7($%s/day)", p.getPlotName(),
+                        de.rolandsw.schedulemc.util.MoneyText.number(p.getRentPricePerDay(), 2)), false);
+                }
+            });
+    }
+
+    private static int rentalIncome(CommandContext<CommandSourceStack> ctx) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
+            player -> {
+                double income = de.rolandsw.schedulemc.managers.RentManager.calculateRentIncome(player.getUUID());
+                ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                    "§6Outstanding rent income from your plots: $%s",
+                    de.rolandsw.schedulemc.util.MoneyText.number(income, 2)), false);
             });
     }
 

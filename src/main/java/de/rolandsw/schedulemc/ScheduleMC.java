@@ -586,6 +586,7 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.initialize(server);
             de.rolandsw.schedulemc.economy.AntiExploitManager.initialize(server);
+            de.rolandsw.schedulemc.mission.MissionTrackingStore.initialize(server);
             de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(server);
             de.rolandsw.schedulemc.npc.bank.StockTradingTracker.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.initialize(server);
@@ -670,6 +671,7 @@ public class ScheduleMC {
             saveManager.register(de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.getInstance());
             saveManager.register(de.rolandsw.schedulemc.economy.AntiExploitManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.mission.MissionTrackingStore.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.bank.StockTradingTracker.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
@@ -975,6 +977,9 @@ public class ScheduleMC {
             if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                 // Automatische Daily-Belohnung beim Login
                 DailyRewardManager.claimOnLogin(serverPlayer);
+
+                // Hinweis auf bald ablaufende Mieten
+                de.rolandsw.schedulemc.managers.RentManager.notifyExpiringRents(serverPlayer);
 
                 // Gang-Sync: Sende alle Gang-Infos an den neuen Spieler
                 de.rolandsw.schedulemc.gang.network.GangSyncHelper.sendAllPlayerInfosToPlayer(

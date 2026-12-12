@@ -256,12 +256,26 @@ public class StealingAttemptPacket {
                         if (!stolenItem.isEmpty()) {
                             player.sendSystemMessage(Component.translatable("message.stealing.item_stolen", stolenItem.getHoverName().getString(), stolenItem.getCount()));
                         }
+
+                        if (stolenMoney > 0 || !stolenItem.isEmpty()) {
+                            de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
+                        }
                     } else {
                         // ═══════════════════════════════════════════
                         // FEHLGESCHLAGENER DIEBSTAHL
                         // ═══════════════════════════════════════════
                         if (LOGGER.isDebugEnabled()) {
                             LOGGER.debug("[STEALING] Fehlgeschlagen - Player: {}", player.getName().getString());
+                        }
+
+                        if (player.level() instanceof ServerLevel failLevel) {
+                            ItemStack attempted = stealType == 0
+                                    ? new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET)
+                                    : player.getMainHandItem().isEmpty()
+                                            ? new ItemStack(net.minecraft.world.item.Items.PAPER)
+                                            : player.getMainHandItem().copy();
+                            de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processFailedTheft(
+                                    npc, player, attempted, failLevel);
                         }
 
                         // 33% Chance: NPC attackiert Spieler

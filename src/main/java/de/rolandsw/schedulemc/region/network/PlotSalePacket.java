@@ -90,6 +90,13 @@ public class PlotSalePacket {
                         player.sendSystemMessage(Component.translatable("message.plot.price_invalid"));
                         return;
                     }
+                    double minRent = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.MIN_RENT_PRICE.get();
+                    if (msg.price < minRent) {
+                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                            "§cThe daily rent must be at least $%s.",
+                            de.rolandsw.schedulemc.util.MoneyText.number(minRent, 2)));
+                        return;
+                    }
                     plot.setRentPricePerDay(msg.price);
                     plot.setForRent(true);
                     plot.setForSale(false);

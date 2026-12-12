@@ -342,6 +342,10 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
                 name.isEmpty() ? gang.getName() : name, gang.getGangId());
         markDirty();
         awardGangXP(playerUUID, GangXPSource.TERRITORY_CAPTURED, 1);
+        ServerPlayer claimer = server != null ? server.getPlayerList().getPlayer(playerUUID) : null;
+        if (claimer != null) {
+            de.rolandsw.schedulemc.mission.MissionEventBridge.fireTerritoryCapture(claimer);
+        }
         return TerritoryResult.OK;
     }
 

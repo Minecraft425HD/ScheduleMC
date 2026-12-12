@@ -23,7 +23,8 @@ public class PlotPurchasePacket {
 
     public enum PurchaseType {
         BUY,    // Plot kaufen
-        RENT    // Plot mieten
+        RENT,   // Plot mieten
+        EXTEND  // Bestehende Miete verlaengern
     }
 
     private final String plotId;
@@ -135,42 +136,32 @@ public class PlotPurchasePacket {
                             de.rolandsw.schedulemc.util.MoneyText.number(taxResult.totalPaid, 2)));
                         break;
 
-                    case RENT:
-                        if (!plot.isForRent() || plot.isRented()) {
-                            player.sendSystemMessage(Component.translatable("message.plot.not_for_rent"));
+                    case RENT: {
+                        int days = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.MIN_RENT_DAYS.get();
+                        de.rolandsw.schedulemc.managers.RentManager.RentResult result =
+                            de.rolandsw.schedulemc.managers.RentManager.rentPlot(plot, playerUUID, days);
+                        if (result != de.rolandsw.schedulemc.managers.RentManager.RentResult.OK) {
+                            player.sendSystemMessage(result.message());
                             return;
                         }
-
-                        // Sicherheitscheck: Besitzer muss existieren (verhindert Geldverlust bei
-                        // korrupten Daten, wo ownerUUID leer/null ist aber forRent=true gesetzt ist)
-                        UUID ownerUUID = plot.getOwnerUUIDAsUUID();
-                        if (ownerUUID == null) {
-                            player.sendSystemMessage(Component.translatable("message.plot.not_for_rent"));
-                            return;
-                        }
-
-                        double rentPrice = plot.getRentPricePerDay();
-
-                        // SICHERHEIT: Atomare Transaktion
-                        if (!EconomyManager.withdraw(playerUUID, rentPrice, TransactionType.PLOT_RENT,
-                                "Plot-Miete (1 Tag): " + plot.getPlotName())) {
-                            player.sendSystemMessage(Component.translatable("message.plot.insufficient_funds")
-                                .append(de.rolandsw.schedulemc.util.MoneyText.of(rentPrice, 2)
-                                    .withStyle(ChatFormatting.GOLD)));
-                            return;
-                        }
-
-                        // Zahle Miete an Besitzer (ownerUUID bereits oben validiert)
-                        EconomyManager.deposit(ownerUUID, rentPrice, TransactionType.PLOT_RENT,
-                            "Mieteinnahme: " + plot.getPlotName());
-
-                        // Setze Mieter und Mietzeit (1 Tag = 24 Stunden)
-                        plot.setRenterUUID(playerUUID.toString());
-                        plot.setRentEndTime(System.currentTimeMillis() + (24 * 60 * 60 * 1000));
-                        PlotManager.savePlots();
-
-                        player.sendSystemMessage(Component.translatable("message.plot.rent_success", de.rolandsw.schedulemc.util.MoneyText.number(rentPrice, 2)));
+                        player.sendSystemMessage(Component.translatable("message.plot.rent_success",
+                            de.rolandsw.schedulemc.util.MoneyText.number(plot.getRentPricePerDay(), 2)));
                         break;
+                    }
+
+                    case EXTEND: {
+                        int days = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.MIN_RENT_DAYS.get();
+                        de.rolandsw.schedulemc.managers.RentManager.RentResult result =
+                            de.rolandsw.schedulemc.managers.RentManager.extendRent(plot, playerUUID, days);
+                        if (result != de.rolandsw.schedulemc.managers.RentManager.RentResult.OK) {
+                            player.sendSystemMessage(result.message());
+                            return;
+                        }
+                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                            "§aRent extended by %s day(s) for $%s.", days,
+                            de.rolandsw.schedulemc.util.MoneyText.number(plot.getRentPricePerDay() * days, 2)));
+                        break;
+                    }
                 }
             }
         });

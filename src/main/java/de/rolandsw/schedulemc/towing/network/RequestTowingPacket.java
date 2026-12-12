@@ -137,6 +137,9 @@ public class RequestTowingPacket {
                 physics.setStarted(true, false, false); // Start without playing sound
             }
 
+            // Membership statistics: count this tow
+            de.rolandsw.schedulemc.towing.MembershipManager.recordTow(sender.getUUID());
+
             // Record transaction for revenue tracking
             TowingYardManager.recordTransaction(
                 level.getGameTime(),

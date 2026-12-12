@@ -84,6 +84,7 @@ public class LockPickItem extends Item {
             door.setOpen(null, level, level.getBlockState(pos), pos, !level.getBlockState(pos).getValue(DoorBlock.OPEN));
 
             player.sendSystemMessage(Component.translatable("lock.pick.success", (int)(chance * 100)));
+            de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
         } else {
             player.sendSystemMessage(Component.translatable("lock.pick.failed", (int)(chance * 100)));
 
