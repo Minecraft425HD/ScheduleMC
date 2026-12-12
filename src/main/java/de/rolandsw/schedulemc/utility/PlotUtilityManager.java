@@ -673,6 +673,33 @@ public class PlotUtilityManager {
         StateAccount.deposit(rounded, "Utility payment by " + ownerUUID);
     }
 
+    /** Serializes the utility data of the given plots for the client sync. */
+    public static String toSnapshotJson(Collection<String> plotIds) {
+        com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+        for (String id : plotIds) {
+            PlotUtilityData data = plotData.get(id);
+            if (data != null) {
+                array.add(data.toJson());
+            }
+        }
+        return array.toString();
+    }
+
+    /**
+     * Client side (dedicated server): replaces the local utility data with the snapshot from the server.
+     * Never call this on a logical server - it would overwrite the real data.
+     */
+    public static void applyClientSnapshot(String json) {
+        com.google.gson.JsonArray array = com.google.gson.JsonParser.parseString(json).getAsJsonArray();
+        Map<String, PlotUtilityData> received = new java.util.HashMap<>();
+        for (com.google.gson.JsonElement element : array) {
+            PlotUtilityData data = PlotUtilityData.fromJson(element.getAsJsonObject());
+            received.put(data.getPlotId(), data);
+        }
+        plotData.clear();
+        plotData.putAll(received);
+    }
+
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
     public static void resetForNewWorld() {
         plotData.clear();

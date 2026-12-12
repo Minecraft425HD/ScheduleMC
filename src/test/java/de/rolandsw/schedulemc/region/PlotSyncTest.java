@@ -52,4 +52,28 @@ class PlotSyncTest {
         assertNull(PlotManager.getPlotAt(new BlockPos(105, 5, 105)));
         assertNotNull(PlotManager.getPlotAt(new BlockPos(1, 1, 1)));
     }
+
+    @Test
+    void utilityBillsAndAutoPaySurviveTheSync() {
+        UUID owner = UUID.randomUUID();
+        PlotRegion plot = new PlotRegion("plot_util_1", new BlockPos(0, 0, 0), new BlockPos(10, 10, 10), 100);
+        plot.setOwner(owner, "Owner");
+        PlotManager.addPlot(plot);
+        de.rolandsw.schedulemc.utility.PlotUtilityManager.setAutoPayForOwner(owner, true);
+        var data = de.rolandsw.schedulemc.utility.PlotUtilityManager.getPlotData("plot_util_1").orElseThrow();
+        data.accrueDailyBill(42.5, 10.0, 200.0, 2);
+
+        String json = de.rolandsw.schedulemc.utility.PlotUtilityManager.toSnapshotJson(List.of("plot_util_1", "unknown"));
+        de.rolandsw.schedulemc.utility.PlotUtilityManager.resetForNewWorld();
+        assertTrue(de.rolandsw.schedulemc.utility.PlotUtilityManager.getPlotData("plot_util_1").isEmpty());
+
+        de.rolandsw.schedulemc.utility.PlotUtilityManager.applyClientSnapshot(json);
+        var received = de.rolandsw.schedulemc.utility.PlotUtilityManager.getPlotData("plot_util_1").orElseThrow();
+        assertEquals(42.5, received.getOutstandingBill(), 1e-9);
+        assertEquals(2, received.getUnpaidDays());
+        assertTrue(received.isAutoPayEnabled());
+        assertTrue(de.rolandsw.schedulemc.utility.PlotUtilityManager.getPlotData("unknown").isEmpty());
+        assertTrue(de.rolandsw.schedulemc.utility.PlotUtilityManager.isAutoPayEnabledForOwner(owner));
+        de.rolandsw.schedulemc.utility.PlotUtilityManager.resetForNewWorld();
+    }
 }

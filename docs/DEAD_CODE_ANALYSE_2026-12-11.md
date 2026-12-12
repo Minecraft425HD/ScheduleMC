@@ -436,5 +436,7 @@ jede der oben genannten Methoden hat nun mindestens einen Aufrufer. Nicht im Spi
   Umkreis, alle 3 s bei Änderung, sofort nach Plot-Aktionen). In Singleplayer/LAN-Host wird nichts überschrieben.
 - **Bewusst belassen:** BANK-NPCs ohne Dialogbaum (kann keine Quests vergeben) — in `QuestType`,
   `NPCDialogueProvider` und `CLAUDE.md` gekennzeichnet.
-- **Weiterhin offen:** `PlotUtilityManager`-Daten (Rechnungen/Verbrauch im Plot-App-Tab) werden ebenfalls
-  clientseitig gelesen und noch nicht synchronisiert.
+- **Utility-Daten (nachgezogen):** `PlotSyncPacket` überträgt zusätzlich die Utility-Daten (Verbrauch, offene
+  Rechnungen, AutoPay) der Plots, auf die der Spieler Zugriff hat; `PlotUtilityManager.toSnapshotJson/applyClientSnapshot`.
+  Rechnung bezahlen / AutoPay lösen sofort eine Neu-Synchronisation aus. Damit funktionieren Plot-App-Tabs und
+  Settings-App auch auf Dedicated Servern.

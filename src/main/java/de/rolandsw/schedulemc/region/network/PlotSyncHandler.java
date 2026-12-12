@@ -88,9 +88,19 @@ public class PlotSyncHandler {
         }
         if (data == null || data.length > PlotSyncPacket.MAX_COMPRESSED_BYTES) return;
 
-        int hash = java.util.Arrays.hashCode(data);
+        // Utility data (bills, consumption) only for plots the player owns, rents or may access
+        UUID id = player.getUUID();
+        List<String> accessible = new ArrayList<>();
+        for (PlotRegion plot : relevantPlots(player, 0)) {
+            if (plot.isOwnedBy(id) || plot.hasAccess(id)) accessible.add(plot.getPlotId());
+        }
+        byte[] utilities = PlotSyncPacket.compress(
+            de.rolandsw.schedulemc.utility.PlotUtilityManager.toSnapshotJson(accessible));
+        if (utilities.length > PlotSyncPacket.MAX_COMPRESSED_BYTES) return;
+
+        int hash = 31 * java.util.Arrays.hashCode(data) + java.util.Arrays.hashCode(utilities);
         Integer previous = LAST_HASH.put(player.getUUID(), hash);
         if (previous != null && previous == hash) return;
-        PlotNetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new PlotSyncPacket(data));
+        PlotNetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new PlotSyncPacket(data, utilities));
     }
 }
