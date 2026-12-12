@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -37,6 +36,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
     private final java.util.function.Supplier<File> fileSupplier;
     private final Gson gson;
     private volatile boolean needsSave = false;
+    private volatile byte[] lastSavedDigest;
     private boolean isHealthy = true;
     private String lastError = null;
 
@@ -64,6 +64,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
     /** Resets save flags and health state (called when the world changes). */
     public void resetPersistenceState() {
         needsSave = false;
+        lastSavedDigest = null;
         isHealthy = true;
         lastError = null;
     }
@@ -167,6 +168,20 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
      */
     public void save() {
         try {
+            // Clear the flag BEFORE serializing: a change made while writing re-sets it and is saved next time
+            needsSave = false;
+
+            String json = gson.toJson(getCurrentData());
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+
+            // Forced/periodic saves of unchanged data: no rewrite and no new backup
+            if (lastSavedDigest != null && java.util.Arrays.equals(lastSavedDigest, digest) && dataFile().exists()) {
+                isHealthy = true;
+                lastError = null;
+                return;
+            }
+
             dataFile().getParentFile().mkdirs();
 
             // Create backup before overwriting
@@ -176,19 +191,14 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
 
             // Temporary file for atomic writing
             File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                T data = getCurrentData();
-                gson.toJson(data, writer);
-                writer.flush();
-            }
+            Files.write(tempFile.toPath(), bytes);
 
             // Atomic replace
             java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
                 StandardCopyOption.REPLACE_EXISTING,
                 StandardCopyOption.ATOMIC_MOVE);
 
-            needsSave = false;  // NOPMD
+            lastSavedDigest = digest;
             isHealthy = true;  // NOPMD
             lastError = null;  // NOPMD – success-state; only overwritten in catch-path, not in success-path
             LOGGER.info("{}: data saved successfully", getComponentName());

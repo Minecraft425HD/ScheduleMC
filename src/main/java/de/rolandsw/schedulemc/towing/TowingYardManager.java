@@ -398,10 +398,17 @@ public class TowingYardManager {
         boolean engineWasRunning;
     }
 
+    /** Complete persisted state of the towing system. */
+    static class TowingSaveData {
+        Map<String, ParkingSpotSaveData> parkingSpots = new HashMap<>();
+        List<TowingInvoiceData> invoices = new ArrayList<>();
+        Map<String, List<TowingTransaction>> transactions = new HashMap<>();
+    }
+
     /**
      * Persistence manager
      */
-    private static class ParkingSpotPersistenceManager extends AbstractPersistenceManager<Map<String, ParkingSpotSaveData>> {
+    private static class ParkingSpotPersistenceManager extends AbstractPersistenceManager<TowingSaveData> {
 
         public ParkingSpotPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
@@ -409,11 +416,31 @@ public class TowingYardManager {
 
         @Override
         protected Type getDataType() {
-            return new TypeToken<Map<String, ParkingSpotSaveData>>(){}.getType();
+            return new TypeToken<TowingSaveData>(){}.getType();
         }
 
         @Override
-        protected void onDataLoaded(Map<String, ParkingSpotSaveData> data) {
+        protected void onDataLoaded(TowingSaveData saved) {
+            // Player-bound data: unpaid invoices and the transaction log of every yard
+            unpaidInvoices.clear();
+            towingTransactions.clear();
+            if (saved != null) {
+                if (saved.invoices != null) {
+                    for (TowingInvoiceData invoice : saved.invoices) {
+                        if (invoice != null && invoice.getInvoiceId() != null && invoice.getPlayerId() != null && !invoice.isPaid()) {
+                            unpaidInvoices.put(invoice.getInvoiceId(), invoice);
+                        }
+                    }
+                }
+                if (saved.transactions != null) {
+                    saved.transactions.forEach((yard, list) -> {
+                        if (yard != null && list != null) {
+                            towingTransactions.put(yard, new ArrayList<>(list));
+                        }
+                    });
+                }
+            }
+            Map<String, ParkingSpotSaveData> data = saved == null ? null : saved.parkingSpots;
             int invalidCount = 0;
             int correctedCount = 0;
 
@@ -541,7 +568,7 @@ public class TowingYardManager {
         }
 
         @Override
-        protected Map<String, ParkingSpotSaveData> getCurrentData() {
+        protected TowingSaveData getCurrentData() {
             Map<String, ParkingSpotSaveData> saveMap = new HashMap<>();  // NOPMD
 
             parkingSpots.forEach((spotId, spot) -> {
@@ -564,7 +591,15 @@ public class TowingYardManager {
                 saveMap.put(spotId.toString(), saveData);
             });
 
-            return saveMap;
+            TowingSaveData result = new TowingSaveData();
+            result.parkingSpots = saveMap;
+            result.invoices = new ArrayList<>(unpaidInvoices.values());
+            towingTransactions.forEach((yard, list) -> {
+                synchronized (list) {
+                    result.transactions.put(yard, new ArrayList<>(list));
+                }
+            });
+            return result;
         }
 
         @Override
@@ -583,6 +618,8 @@ public class TowingYardManager {
         @Override
         protected void onCriticalLoadFailure() {
             parkingSpots.clear();
+            unpaidInvoices.clear();
+            towingTransactions.clear();
         }
     }
 

@@ -585,6 +585,9 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.npc.life.quest.QuestManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.initialize(server);
+            de.rolandsw.schedulemc.economy.AntiExploitManager.initialize(server);
+            de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(server);
+            de.rolandsw.schedulemc.npc.bank.StockTradingTracker.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DefaultDialogueTrees.registerAll(
                 de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
@@ -666,6 +669,9 @@ public class ScheduleMC {
             saveManager.register(de.rolandsw.schedulemc.npc.life.quest.QuestManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.economy.AntiExploitManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.bank.StockTradingTracker.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.social.NPCInteractionManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.world.WorldEventManager.getInstance());
@@ -908,6 +914,14 @@ public class ScheduleMC {
         de.rolandsw.schedulemc.util.WorldPaths.clear();
     }
 
+    /** Player-bound data is written out in full whenever a player leaves (independent of dirty flags). */
+    @SubscribeEvent
+    public void onPlayerLoggedOutSave(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (saveManager != null && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer) {
+            saveManager.forceSaveAll();
+        }
+    }
+
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         EventHelper.handleEvent(() -> {
@@ -938,7 +952,7 @@ public class ScheduleMC {
 
             if (saveManager != null) {
                 LOGGER.info("Stopping IncrementalSaveManager and performing final save...");
-                saveManager.saveAll(); // Finaler Save aller registrierten Manager
+                saveManager.forceSaveAll(); // Finaler Save ALLER Manager (unabhängig vom Dirty-Flag, damit kein Spielerwert verloren geht)
                 saveManager.stop();
                 LOGGER.info("IncrementalSaveManager stopped successfully");
             }

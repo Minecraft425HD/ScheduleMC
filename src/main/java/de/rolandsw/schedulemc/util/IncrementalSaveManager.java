@@ -83,6 +83,9 @@ public class IncrementalSaveManager {
     /**
      * Statistiken
      */
+    /** Interval of the unconditional full save. */
+    private static final long FORCE_SAVE_INTERVAL_MS = 5 * 60 * 1000L;
+    private volatile long lastForcedSaveMs = System.currentTimeMillis();
     private final AtomicLong totalSaves = new AtomicLong(0);
     private final AtomicLong incrementalSaves = new AtomicLong(0);
     private final AtomicLong fullSaves = new AtomicLong(0);
@@ -185,6 +188,17 @@ public class IncrementalSaveManager {
             return;
         }
 
+        // Safety net: even without a dirty flag every component is written out regularly, so a mutator
+        // that forgot markDirty() can never lose player data for longer than FORCE_SAVE_INTERVAL_MS.
+        long nowMs = System.currentTimeMillis();
+        if (nowMs - lastForcedSaveMs >= FORCE_SAVE_INTERVAL_MS) {
+            lastForcedSaveMs = nowMs;
+            for (ISaveable saveable : saveables) {
+                saveSingleComponent(saveable);
+            }
+            return;
+        }
+
         int saved = 0;
         for (ISaveable saveable : saveables) {
             if (saved >= batchSize) {
@@ -272,7 +286,7 @@ public class IncrementalSaveManager {
      * Force Save (speichert ALLES, auch nicht-dirty)
      */
     public void forceSaveAll() {
-        LOGGER.warn("Performing FORCE save of ALL components (ignoring dirty flags)...");
+        LOGGER.info("Performing FORCE save of ALL components (ignoring dirty flags)...");
 
         long startTime = System.nanoTime();
 
@@ -285,7 +299,7 @@ public class IncrementalSaveManager {
 
         fullSaves.incrementAndGet();
 
-        LOGGER.warn("Force save completed: {} components in {}ms",
+        LOGGER.info("Force save completed: {} components in {}ms",
             saveables.size(), String.format("%.2f", durationMs));
     }
 

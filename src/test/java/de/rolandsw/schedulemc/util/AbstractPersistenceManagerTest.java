@@ -170,8 +170,9 @@ class AbstractPersistenceManagerTest {
         manager.markDirty();
         manager.save();
 
-        // Zweiter Save erzeugt ein Backup der validen Datei
-        // (das erste save() hat noch keine Vorgängerdatei zu sichern)
+        // Zweiter Save mit geänderten Daten erzeugt ein Backup der validen Datei
+        // (unveränderte Daten werden bewusst weder neu geschrieben noch gesichert)
+        manager.data.put("other", "value2");
         manager.markDirty();
         manager.save();
 
@@ -452,5 +453,21 @@ class AbstractPersistenceManagerTest {
             // Simulate failure by returning null
             throw new RuntimeException("Simulated save failure");
         }
+    }
+
+    @Test
+    @DisplayName("Unchanged data is saved without rewriting the file or creating another backup")
+    void testUnchangedSaveIsSkipped() {
+        manager.data.put("key", "value");
+        manager.markDirty();
+        manager.save();
+        long modified = testFile.lastModified();
+        File[] before = testFile.getParentFile().listFiles((dir, name) -> name.startsWith(testFile.getName() + ".backup_"));
+
+        manager.save();
+
+        File[] after = testFile.getParentFile().listFiles((dir, name) -> name.startsWith(testFile.getName() + ".backup_"));
+        assertThat(testFile.lastModified()).isEqualTo(modified);
+        assertThat(after == null ? 0 : after.length).isEqualTo(before == null ? 0 : before.length);
     }
 }

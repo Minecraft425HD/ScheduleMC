@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * Verwaltet Kopfgelder (Bounties) auf Spieler
  * Extends AbstractPersistenceManager
  */
-public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyData>> {
+public class BountyManager extends AbstractPersistenceManager<BountyManager.BountySaveData> {
     // SICHERHEIT: volatile für Double-Checked Locking Pattern
     private static volatile BountyManager instance;
     private static final Object INSTANCE_LOCK = new Object();
@@ -252,12 +252,21 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
     @Override
     protected Type getDataType() {
-        return new TypeToken<Map<UUID, BountyData>>(){}.getType();
+        return new TypeToken<BountySaveData>(){}.getType();
     }
 
     @Override
-    protected void onDataLoaded(Map<UUID, BountyData> data) {
+    protected void onDataLoaded(BountySaveData saved) {
         activeBounties.clear();
+        bountyHistory.clear();
+        if (saved != null && saved.history != null) {
+            saved.history.forEach((player, list) -> {
+                if (player != null && list != null) {
+                    bountyHistory.put(player, new ArrayList<>(list));
+                }
+            });
+        }
+        Map<UUID, BountyData> data = saved == null ? null : saved.active;
 
         int invalidCount = 0;
         int correctedCount = 0;
@@ -312,8 +321,17 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
     }
 
     @Override
-    protected Map<UUID, BountyData> getCurrentData() {
-        return new HashMap<>(activeBounties);
+    protected BountySaveData getCurrentData() {
+        BountySaveData data = new BountySaveData();
+        data.active = new HashMap<>(activeBounties);
+        bountyHistory.forEach((player, list) -> data.history.put(player, new ArrayList<>(list)));
+        return data;
+    }
+
+    /** Persisted state: open bounties and the per-player bounty history. */
+    public static class BountySaveData {
+        public Map<UUID, BountyData> active = new HashMap<>();
+        public Map<UUID, List<BountyData>> history = new HashMap<>();
     }
 
     @Override
