@@ -546,7 +546,7 @@ public class DialogueAction {
             quest.updateStatus(day);
             if (!wasReady && quest.isReadyToComplete()) {
                 player.sendSystemMessage(Tx.c("§6Quest objectives done: §e%s §6- report back to the quest giver.",
-                    quest.getTitle()));
+                    Tx.p(player.getUUID(), quest.getTitle())));
             }
         }
     }
@@ -608,10 +608,10 @@ public class DialogueAction {
                 for (var quest : availableQuestOffers(ctx, npc)) {
                     if (manager.acceptQuest(player, quest)) {
                         ctx.setFlag("quest_offered");
-                        player.sendSystemMessage(Tx.c("§6New quest: §e%s", quest.getTitle()));
-                        player.sendSystemMessage(Tx.c("§7%s", quest.getDescription()));
+                        player.sendSystemMessage(Tx.c("§6New quest: §e%s", Tx.p(player.getUUID(), quest.getTitle())));
+                        player.sendSystemMessage(Tx.c("§7%s", Tx.p(player.getUUID(), quest.getDescription())));
                         for (var obj : quest.getObjectives()) {
-                            player.sendSystemMessage(Tx.c("§8- %s", obj.getDescription()));
+                            player.sendSystemMessage(Tx.c("§8- %s", Tx.p(player.getUUID(), obj.getDescription())));
                         }
                         return;
                     }
@@ -657,7 +657,7 @@ public class DialogueAction {
                 if (player == null) return;
                 int done = 0;
                 for (var quest : de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.getCompletableQuests(player, npc)) {
-                    String title = quest.getTitle();
+                    String title = Tx.p(player.getUUID(), quest.getTitle());
                     if (de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.turnInQuest(player, quest.getId())) {
                         player.sendSystemMessage(Tx.c("§aQuest completed: §e%s", title));
                         done++;
@@ -682,10 +682,10 @@ public class DialogueAction {
                         .getProgress(player).getActiveQuests().values()) {
                     if (!quest.getQuestGiverNPC().equals(giver)) continue;
                     any = true;
-                    player.sendSystemMessage(Tx.c("§6Quest: §e%s §7(%s%%)", quest.getTitle(),
+                    player.sendSystemMessage(Tx.c("§6Quest: §e%s §7(%s%%)", Tx.p(player.getUUID(), quest.getTitle()),
                         Math.round(quest.getTotalProgress() * 100)));
                     for (var obj : quest.getObjectives()) {
-                        player.sendSystemMessage(Tx.c("§8- %s §7(%s/%s)", obj.getDescription(),
+                        player.sendSystemMessage(Tx.c("§8- %s §7(%s/%s)", Tx.p(player.getUUID(), obj.getDescription()),
                             obj.getCurrentProgress(), obj.getRequiredProgress()));
                     }
                 }

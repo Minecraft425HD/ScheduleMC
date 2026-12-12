@@ -111,6 +111,8 @@ public enum QuestType {
                                npcType == de.rolandsw.schedulemc.npc.data.NPCType.CITIZEN;
             case INVESTIGATION -> npcType == de.rolandsw.schedulemc.npc.data.NPCType.POLICE ||
                                  npcType == de.rolandsw.schedulemc.npc.data.NPCType.MERCHANT;
+            // HINWEIS: BANK-NPCs haben bewusst keinen Dialogbaum (siehe NPCDialogueProvider) und koennen
+            // daher in der Praxis keine Quests vergeben. Absichtlich so gelassen (Entscheidung 2026-12-12).
             case NEGOTIATION -> npcType == de.rolandsw.schedulemc.npc.data.NPCType.MERCHANT ||
                                npcType == de.rolandsw.schedulemc.npc.data.NPCType.BANK;
         };

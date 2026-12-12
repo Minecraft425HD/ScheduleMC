@@ -189,7 +189,13 @@ public class NPCDialogueProvider {
 
     private static DialogueOption bribeOption(int amount) {
         return DialogueOption.builder("bribe_" + amount)
-            .setText("[Offer " + amount + "]")
+            .setText(switch (amount) {
+                case 100 -> "[Offer 100]";
+                case 250 -> "[Offer 250]";
+                case 500 -> "[Offer 500]";
+                case 1000 -> "[Offer 1000]";
+                default -> "[Offer]";
+            })
             .setTargetNode("bribe_offer")
             .addCondition(DialogueCondition.and(
                 DialogueCondition.not(DialogueCondition.contextFlagSet("bribery_accepted")),
@@ -198,6 +204,9 @@ public class NPCDialogueProvider {
             .build();
     }
 
+    // HINWEIS (bewusst so gelassen, 2026-12-12): Nur MERCHANT, POLICE, CITIZEN und DRUG_DEALER haben einen
+    // Dialogbaum. BANK-NPCs haben keinen und koennen deshalb keine Quests vergeben, obwohl
+    // QuestType.canBeGivenBy() sie fuer NEGOTIATION vorsieht. Nicht ergaenzen, ohne es zu entscheiden.
     private static void registerMerchantDialogues() {
         // Allgemeiner Händler-Dialog
         DialogueTree merchantGeneral = new DialogueTree("merchant_general", "Merchant dialog")
@@ -373,7 +382,7 @@ public class NPCDialogueProvider {
                     .addCondition(DialogueCondition.hasPlayerTag("Gesucht"))
                     .build())
                 .addOption(DialogueOption.builder("wanted_flee")
-                    .setText("[Fliehen]")
+                    .setText("[Flee]")
                     .setTargetNode("wanted_flee")
                     .addCondition(DialogueCondition.hasPlayerTag("Gesucht"))
                     .build())
@@ -395,7 +404,7 @@ public class NPCDialogueProvider {
             .addNode(DialogueNode.builder("wanted_explain")
                 .addText("Explain? You can do that in court. Hands up!")
                 .addOption(DialogueOption.builder("surrender")
-                    .setText("[Ergeben]")
+                    .setText("[Surrender]")
                     .addAction(DialogueAction.triggerEmotion(EmotionState.FEARFUL, 40))
                     .addAction(DialogueAction.modifyFaction(Faction.LAW, 5))
                     .addAction(DialogueAction.removePlayerTag("Gesucht"))

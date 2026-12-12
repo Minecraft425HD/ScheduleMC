@@ -53,6 +53,16 @@ Alle 29 Call-Site-Dateien migriert. NBT-Keys identisch — Spielstände bleiben 
 
 ---
 
+## Quest-Geber Bank (2026-12-12)
+
+**Status:** BEWUSST SO GELASSEN — nicht erneut vorschlagen
+
+BANK-NPCs haben keinen Dialogbaum (nur MERCHANT, POLICE, CITIZEN, DRUG_DEALER) und können deshalb
+keine Quests vergeben, obwohl `QuestType.canBeGivenBy()` sie für NEGOTIATION vorsieht. Das bleibt so;
+im Code ist es bei `QuestType` und `NPCDialogueProvider` gekennzeichnet.
+
+---
+
 ## Dimension-System
 
 **ScheduleMC nutzt genau eine Dimension (Overworld).**

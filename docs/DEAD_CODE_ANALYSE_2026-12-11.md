@@ -422,3 +422,19 @@ in den Dialogbäumen verwendet (`trackMissionEvent` feuert jetzt den übergebene
 **Verifikation:** Build + 650 Tests, 0 Fehler (vorher 642; +8 neue); `check_hardcoded_text.py` und
 `check-german-strings.sh` sauber; Lang-Dateien für alle neuen Tx-Schlüssel in en_us/de_de; `dead3.py` = 0 tote Klassen;
 jede der oben genannten Methoden hat nun mindestens einen Aufrufer. Nicht im Spiel getestet.
+
+## 16. Nacharbeit zu Abschnitt 15 (2026-12-12)
+
+- **Quest-Texte** (Titel, Beschreibungen, Ziele) sind jetzt über Lang-Keys übersetzt: die Texte bleiben englischer
+  Quelltext, werden bei der Anzeige mit `Tx.p(playerUUID, text)` in die Sprache des Spielers übersetzt. Dynamische
+  Texte ("Collect %d materials") wurden durch feste Texte ersetzt (Zähler steht im Fortschritt "x/y").
+- **Dialog-Texte:** alle neuen Dialogzeilen haben en/de-Einträge; deutsche Literale `[Fliehen]`/`[Ergeben]` im Code
+  durch englische Quelltexte ersetzt; `[Offer N]` als feste Literale (vorher zur Laufzeit zusammengesetzt, daher nie übersetzt).
+- **Plot-Daten auf dem Client:** Auf einem Dedicated Server hatte der Client keine Plot-Daten (`PlotManager` ist
+  ein reines Server-Singleton; Plot-App, HUD und Kaufen/Mieten-Buttons liefen nur in Singleplayer). Neu:
+  `PlotSyncPacket` (gzip-JSON, Server → Client) + `PlotSyncHandler` (eigene/gemietete/vertraute Plots + Plots im
+  Umkreis, alle 3 s bei Änderung, sofort nach Plot-Aktionen). In Singleplayer/LAN-Host wird nichts überschrieben.
+- **Bewusst belassen:** BANK-NPCs ohne Dialogbaum (kann keine Quests vergeben) — in `QuestType`,
+  `NPCDialogueProvider` und `CLAUDE.md` gekennzeichnet.
+- **Weiterhin offen:** `PlotUtilityManager`-Daten (Rechnungen/Verbrauch im Plot-App-Tab) werden ebenfalls
+  clientseitig gelesen und noch nicht synchronisiert.

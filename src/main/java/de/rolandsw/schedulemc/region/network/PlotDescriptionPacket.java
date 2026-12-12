@@ -45,6 +45,7 @@ public class PlotDescriptionPacket {
      */
     public static void handle(PlotDescriptionPacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             PlotRegion plot = PlotManager.getPlot(msg.plotId);
 
             if (plot == null) {

@@ -54,6 +54,7 @@ public class PlotTrustPacket {
      */
     public static void handle(PlotTrustPacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             PlotRegion plot = PlotManager.getPlot(msg.plotId);
 
             if (plot == null) {

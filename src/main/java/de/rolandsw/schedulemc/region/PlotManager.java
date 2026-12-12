@@ -699,6 +699,31 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
     // UTILITY
     // ═══════════════════════════════════════════════════════════
     
+    /** Serializes the given plots for the client sync (same format as the save file). */
+    public static String toSnapshotJson(java.util.Collection<PlotRegion> snapshot) {
+        Map<String, PlotRegion> map = new java.util.LinkedHashMap<>();
+        for (PlotRegion plot : snapshot) {
+            map.put(plot.getPlotId(), plot);
+        }
+        return GSON.toJson(map);
+    }
+
+    /**
+     * Client side (dedicated server): replaces the local plot data with the snapshot received from the server.
+     * Never call this on a logical server - it would overwrite the real data.
+     */
+    public static void applyClientSnapshot(String json) {
+        Type mapType = new TypeToken<Map<String, PlotRegion>>(){}.getType();
+        Map<String, PlotRegion> received = GSON.fromJson(json, mapType);
+        if (received == null) return;
+        synchronized (PLOT_LOCK) {
+            plots.clear();
+            plots.putAll(received);
+            spatialIndex.rebuild(plots.values());
+            plotCache.clear();
+        }
+    }
+
     /**
      * Löscht alle Plots (für Tests/Reset)
      * THREAD-SAFETY: Synchronized um Atomizität zu gewährleisten

@@ -135,7 +135,7 @@ public class QuestEventHandler {
                     quest.updateStatus(level.getDayTime() / 24000);
                     if (quest.isReadyToComplete()) {
                         player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
-                            "§6Quest objectives done: §e%s §6- report back to the quest giver.", quest.getTitle()));
+                            "§6Quest objectives done: §e%s §6- report back to the quest giver.", de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), quest.getTitle())));
                     }
                 }
             }

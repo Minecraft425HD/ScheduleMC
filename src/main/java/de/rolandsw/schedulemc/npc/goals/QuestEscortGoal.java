@@ -89,7 +89,7 @@ public class QuestEscortGoal extends Goal {
             q.updateStatus(day);
             if (q.isReadyToComplete()) {
                 escortedPlayer.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
-                    "§6Quest objectives done: §e%s §6- report back to the quest giver.", q.getTitle()));
+                    "§6Quest objectives done: §e%s §6- report back to the quest giver.", de.rolandsw.schedulemc.util.Tx.p(escortedPlayer.getUUID(), q.getTitle())));
             }
         }
     }

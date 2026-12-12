@@ -256,7 +256,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                 net.minecraft.world.item.Item deliveryItem = getDeliveryItemForNPC(questGiver);
                 // Find a different nearby NPC as delivery target, fall back to questGiver
                 UUID deliveryTargetUUID = findNearbyDifferentNPC(questGiver, player);
-                String targetDesc = deliveryTargetUUID != null ? "the recipient" : "the delivery point";
+                String deliveryText = deliveryTargetUUID != null ? "Deliver the package to the recipient" : "Deliver the package to the delivery point";
                 quest.addObjective(QuestObjective.collectItems(
                     "collect_package",
                     deliveryItem,
@@ -268,7 +268,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     deliveryItem,
                     1,
                     deliveryTargetUUID != null ? deliveryTargetUUID : questGiver.getNpcData().getNpcUUID(),
-                    String.format("Deliver the package to %s", targetDesc)
+                    deliveryText
                 ));
             }
 
@@ -280,7 +280,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     "collect_materials",
                     collectionItem,
                     amount,
-                    String.format("Collect %d materials", amount)
+                    "Collect the materials"
                 ));
             }
 
@@ -307,7 +307,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     "eliminate_threats",
                     entityType,
                     kills,
-                    String.format("Eliminate %d threats", kills)
+                    "Eliminate the threats"
                 ));
             }
 
