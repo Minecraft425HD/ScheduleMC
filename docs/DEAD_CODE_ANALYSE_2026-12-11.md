@@ -383,3 +383,42 @@ Methodik wie zuvor (paketbewusst, Kommentare entfernt, Tests getrennt), zusätzl
 
 Alle Punkte sind nur analysiert, nichts davon wurde geändert.
 
+
+## 15. Einbindung der offenen Punkte aus Abschnitt 14 (2026-12-12)
+
+Alle in der erneuten Analyse gefundenen "Features ohne Auslöser" wurden angebunden (nicht gelöscht).
+
+**Missionen** – alle 14 Tracking-Keys aus `MissionRegistry` haben jetzt einen Auslöser:
+`robbery_completed` (erfolgreicher Diebstahl in `StealingAttemptPacket`, Dietrich in `LockPickItem`),
+`item_sold_to_npc` + `money_earned` (`NegotiationPacket`, Diebstahl-Beute), `territory_captured`
+(`GangManager.claimTerritory`), `district_visited` (`TerritoryTracker` → `MissionEventBridge.onDistrictEntered`),
+`item_crafted` (`PlayerEvent.ItemCraftedEvent`), `km_driven` (Fahrer-Strecke pro Tick), `npc_interaction_dealer`
+(Interaktion mit `DRUG_DEALER`), `package_delivered` (Lieferquest-Übergabe).
+Neuer persistenter Speicher `MissionTrackingStore` (`schedulemc_mission_tracking.json`): besuchte Stadtteile pro Spieler
+(zählen nur einmal) und Rest-Kilometer; registriert in `ScheduleMC`, Reset in `WorldLifecycle`.
+
+**Miet-System** – `RentManager` ist jetzt der einzige Weg zum Mieten: `PlotPurchasePacket` (RENT + neu EXTEND) ruft
+`rentPlot`/`extendRent` auf (Konfig `RENT_ENABLED`, `MIN_RENT_DAYS`, `MAX_RENT_DAYS`, `MIN_RENT_PRICE` greifen jetzt);
+neuer Button "Miete verlängern" im Plot-App; Befehle `/plot rental offer|rent|extend|cancel|list|income`;
+Ablauf-Hinweis beim Login (`notifyExpiringRents`).
+
+**Quests** – Annehmen, Fortschritt und Abgabe sind über Dialoge erreichbar (`quest_offer`, `quest_status`,
+`quest_turn_in` bei Händler, Polizei, Bürger, Untergrund). Auslöser: Lieferung (Items bei Annahme, Übergabe durch
+Rechtsklick auf den Ziel-NPC), Eskorte (`QuestEscortGoal`: NPC folgt dem Spieler, Ankunft wird gemeldet),
+Information ("Gerüchte" im Dialog), Verhandlung (Preisverhandlung im Dialog + Tabak-Verkauf).
+Korrekturen: Liefer-/Eskort-/Verhandlungsziele wurden vorher fälschlich durch Aufheben, Ortsbesuch bzw. bloßes
+Ansprechen erfüllt; Quest-Geld ging in einen nie gelesenen NBT-Wert (`wallet`) und wird jetzt über `EconomyManager`
+ausgezahlt. Das Chat-Fenster zeigte nur 3 Dialogoptionen – jetzt 3 + "Mehr Optionen"-Seitenumschalter.
+
+**NPC-Handel** – `processSale` (Tabak-Verkauf), `processIllegalPurchase` (Kauf illegaler Items im Shop),
+`processFailedTheft` (misslungener Diebstahl), `processGift` (neue Dialogoption "Geschenk", Item in der Hand).
+
+**Kleinere Fälle** – `MembershipManager.recordTow` beim Abschleppen; `/economyadmin event|phase|exploit`
+(Preisereignisse, Wirtschaftszyklus, Warnstufen-Reset); `/companion list|summon|dismiss|heal|feed|order`;
+Begleiter-Benachrichtigungen (vorher auskommentierte Stubs), Heilkosten über `EconomyManager` statt NBT-Wert,
+Begleiter-XP bei Kills des Besitzers; Dialog-Emotionsaktionen/-bedingungen und `jumpToNode`/`trackMissionEvent`
+in den Dialogbäumen verwendet (`trackMissionEvent` feuert jetzt den übergebenen Schlüssel).
+
+**Verifikation:** Build + 650 Tests, 0 Fehler (vorher 642; +8 neue); `check_hardcoded_text.py` und
+`check-german-strings.sh` sauber; Lang-Dateien für alle neuen Tx-Schlüssel in en_us/de_de; `dead3.py` = 0 tote Klassen;
+jede der oben genannten Methoden hat nun mindestens einen Aufrufer. Nicht im Spiel getestet.

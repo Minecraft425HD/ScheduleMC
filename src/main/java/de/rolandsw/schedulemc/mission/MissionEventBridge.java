@@ -170,6 +170,12 @@ public class MissionEventBridge {
         track(player, "km_driven", km);
     }
 
+    /** Beliebiger Tracking-Schluessel (z.B. aus Dialog-Aktionen). */
+    public static void fireCustom(ServerPlayer player, String trackingKey, int amount) {
+        if (trackingKey == null || trackingKey.isBlank() || amount <= 0) return;
+        track(player, trackingKey, amount);
+    }
+
     /** Allgemeiner Mission-Abschluss (bei claimMission). */
     public static void fireMissionCompleted(ServerPlayer player) {
         track(player, "mission_completed", 1);

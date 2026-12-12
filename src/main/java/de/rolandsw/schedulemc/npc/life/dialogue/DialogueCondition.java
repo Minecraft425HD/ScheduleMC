@@ -241,6 +241,26 @@ public class DialogueCondition {
             });
     }
 
+    /** The player has finished quests that can be handed in at this NPC. */
+    public static DialogueCondition questReadyToTurnIn() {
+        return new DialogueCondition("quest_ready", "Quest ready to turn in",
+            (ctx, npc) -> ctx.getPlayer() != null && npc.getNpcData() != null
+                && !de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.getCompletableQuests(ctx.getPlayer(), npc).isEmpty());
+    }
+
+    /** The player has an unfinished quest from this NPC. */
+    public static DialogueCondition hasActiveQuestFromNpc() {
+        return new DialogueCondition("quest_active", "Active quest from this NPC",
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player == null || npc.getNpcData() == null
+                    || !(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+                java.util.UUID giver = npc.getNpcData().getNpcUUID();
+                return de.rolandsw.schedulemc.npc.life.quest.QuestManager.getManager(level).getProgress(player)
+                    .getActiveQuests().values().stream().anyMatch(q -> q.getQuestGiverNPC().equals(giver));
+            });
+    }
+
     /** Player can start or continue a redemption quest with this NPC's faction. */
     public static DialogueCondition redemptionAvailable() {
         return new DialogueCondition("redemption_available", "Redemption quest available",

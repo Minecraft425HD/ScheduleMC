@@ -100,6 +100,22 @@ public class CompanionEventHandler {
         npc.discard();
     }
 
+    /**
+     * Kills by the owner give the active companions a little experience.
+     */
+    @SubscribeEvent
+    public static void onOwnerKill(LivingDeathEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        if (event.getEntity() instanceof CustomNPCEntity || event.getEntity() instanceof ServerPlayer) return;
+        if (!(player.level() instanceof ServerLevel level)) return;
+        CompanionManager manager = CompanionManager.getManager(level);
+        for (CompanionData companion : manager.getCompanions(player.getUUID())) {
+            if (manager.isActive(companion.getCompanionUUID())) {
+                grantExperience(companion.getCompanionUUID(), level, 2);
+            }
+        }
+    }
+
     // ═══════════════════════════════════════════════════════════
     // PLAYER EVENTS
     // ═══════════════════════════════════════════════════════════
@@ -175,9 +191,9 @@ public class CompanionEventHandler {
         if (ownerUUID == null) return;
 
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-        if (owner != null) {  // NOPMD - intentionaler Stub
-            // Hier könnte eine Nachricht gesendet werden
-            // owner.displayClientMessage(Component.literal("Dein Begleiter ist schwer verletzt!"), true);
+        if (owner != null) {
+            owner.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c(
+                "§c%s is badly wounded!", companionData.getName()), true);
         }
     }
 
@@ -189,11 +205,9 @@ public class CompanionEventHandler {
         if (ownerUUID == null) return;
 
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-        if (owner != null) {  // NOPMD - intentionaler Stub
-            // owner.displayClientMessage(
-            //     Component.literal(companionData.getName() + " was defeated!"),
-            //     false
-            // );
+        if (owner != null) {
+            owner.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                "§c%s was defeated and needs healing.", companionData.getName()));
         }
     }
 
@@ -210,11 +224,9 @@ public class CompanionEventHandler {
 
         // Besitzer benachrichtigen
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-        if (owner != null) {  // NOPMD - intentionaler Stub
-            // owner.displayClientMessage(
-            //     Component.literal(companionData.getName() + " hat dich verlassen!"),
-            //     false
-            // );
+        if (owner != null) {
+            owner.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                "§c%s has left you - their loyalty is gone.", companionData.getName()));
         }
 
         // Entity wird zu normalem NPC
@@ -280,14 +292,11 @@ public class CompanionEventHandler {
             return false;
         }
 
-        // Kosten prüfen und abziehen
-        net.minecraft.nbt.CompoundTag playerData = player.getPersistentData().getCompound("ScheduleMC");
-        long money = playerData.getLong("wallet");
-
-        if (money < cost) return false;
-
-        playerData.putLong("wallet", money - cost);
-        player.getPersistentData().put("ScheduleMC", playerData);
+        // Kosten abbuchen (Konto)
+        if (!de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(), cost,
+                de.rolandsw.schedulemc.economy.TransactionType.OTHER, "Companion healing")) {
+            return false;
+        }
 
         // Heilen
         data.heal(data.getMaxHealth());

@@ -21,6 +21,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "schedulemc", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class QuestEventHandler {
 
+    /** Information key for "asked around for rumors" (investigation quests). */
+    public static final String INFO_RUMORS = "rumors";
+
     // ═══════════════════════════════════════════════════════════
     // ITEM EVENTS
     // ═══════════════════════════════════════════════════════════
@@ -89,6 +92,75 @@ public class QuestEventHandler {
         QuestManager manager = QuestManager.getManager(level);
         QuestProgress progress = manager.getProgress(player);
         progress.reportNPCInteraction(npc.getNpcData().getNpcUUID());
+
+        // Lieferungen: mitgefuehrte Items an den Ziel-NPC uebergeben
+        handInDeliveries(player, npc);
+    }
+
+    /**
+     * Uebergibt die benoetigten Items aus dem Inventar an den NPC, sofern der Spieler eine
+     * aktive Lieferquest mit diesem NPC als Ziel hat. Die Items werden verbraucht.
+     *
+     * @return Anzahl uebergebener Items
+     */
+    public static int handInDeliveries(ServerPlayer player, CustomNPCEntity npc) {
+        if (!(player.level() instanceof ServerLevel level)) return 0;
+        QuestProgress progress = QuestManager.getManager(level).getProgress(player);
+        java.util.UUID npcId = npc.getNpcData().getNpcUUID();
+        int total = 0;
+        for (Quest quest : progress.getActiveQuests().values()) {
+            for (QuestObjective obj : quest.getObjectives()) {
+                if (obj.getType() != QuestObjective.ObjectiveType.DELIVER_TO_NPC
+                    || obj.isCompleted() || obj.getTargetItem() == null
+                    || !npcId.equals(obj.getTargetNPC())) {
+                    continue;
+                }
+                int needed = obj.getRequiredProgress() - obj.getCurrentProgress();
+                int taken = 0;
+                var inv = player.getInventory();
+                for (int i = 0; i < inv.getContainerSize() && taken < needed; i++) {
+                    ItemStack slot = inv.getItem(i);
+                    if (slot.getItem() == obj.getTargetItem()) {
+                        int take = Math.min(slot.getCount(), needed - taken);
+                        slot.shrink(take);
+                        taken += take;
+                    }
+                }
+                if (taken > 0) {
+                    reportDelivery(player, npc, new ItemStack(obj.getTargetItem(), taken));
+                    de.rolandsw.schedulemc.mission.MissionEventBridge.firePackageDelivered(player);
+                    total += taken;
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                        "§aDelivered: %s x%s", obj.getTargetItem().getDescription(), taken));
+                    quest.updateStatus(level.getDayTime() / 24000);
+                    if (quest.isReadyToComplete()) {
+                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                            "§6Quest objectives done: §e%s §6- report back to the quest giver.", quest.getTitle()));
+                    }
+                }
+            }
+        }
+        return total;
+    }
+
+    /**
+     * Aktive, noch nicht erfuellte Eskort-Ziele fuer den gegebenen NPC (Spieler -> Ziel).
+     */
+    public static java.util.Map<ServerPlayer, QuestObjective> getActiveEscorts(ServerLevel level, CustomNPCEntity npc) {
+        java.util.Map<ServerPlayer, QuestObjective> result = new java.util.HashMap<>();
+        java.util.UUID npcId = npc.getNpcData().getNpcUUID();
+        QuestManager manager = QuestManager.getManager(level);
+        for (ServerPlayer player : level.players()) {
+            for (Quest quest : manager.getProgress(player).getActiveQuests().values()) {
+                for (QuestObjective obj : quest.getObjectives()) {
+                    if (obj.getType() == QuestObjective.ObjectiveType.ESCORT_NPC
+                        && !obj.isCompleted() && npcId.equals(obj.getTargetNPC())) {
+                        result.put(player, obj);
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     // ═══════════════════════════════════════════════════════════

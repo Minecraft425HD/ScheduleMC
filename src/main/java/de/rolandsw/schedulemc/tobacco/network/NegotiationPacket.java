@@ -282,6 +282,7 @@ public class NegotiationPacket {
 
                 // Missionen: Verkauf an NPC zaehlen
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireItemSoldToNpc(player, 1);
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
 
                 // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)
                 if (player.level() instanceof ServerLevel saleLevel) {

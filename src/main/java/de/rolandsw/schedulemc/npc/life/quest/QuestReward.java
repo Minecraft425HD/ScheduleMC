@@ -123,13 +123,8 @@ public class QuestReward {
      * Gewährt Geld an den Spieler
      */
     private void grantMoney(ServerPlayer player, int amount) {
-        // Hier Integration mit dem Währungssystem
-        // Für jetzt: Speichere in Player's persistent data
-        CompoundTag playerData = player.getPersistentData();
-        CompoundTag walletTag = playerData.getCompound("ScheduleMC");
-        long currentMoney = walletTag.getLong("wallet");
-        walletTag.putLong("wallet", currentMoney + amount);
-        playerData.put("ScheduleMC", walletTag);
+        de.rolandsw.schedulemc.economy.EconomyManager.deposit(player.getUUID(), amount,
+            de.rolandsw.schedulemc.economy.TransactionType.OTHER, "Quest reward");
     }
 
     /**

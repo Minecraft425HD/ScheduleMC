@@ -298,6 +298,10 @@ public class PurchaseItemPacket {
                 // NPC Life System: Transaktion verarbeiten
                 TradeEventHelper.processPurchase(merchant, player, entry.getItem(),
                     totalPrice, entry.getPrice() * safeQuantity, serverLevel);
+                if (TradeEventHelper.isIllegalItem(entry.getItem())) {
+                    TradeEventHelper.processIllegalPurchase(merchant, player, entry.getItem(),
+                        totalPrice, serverLevel);
+                }
 
                 // WorldEventManager Preismodifikator
                 de.rolandsw.schedulemc.npc.life.world.WorldEventManager worldEventManager =

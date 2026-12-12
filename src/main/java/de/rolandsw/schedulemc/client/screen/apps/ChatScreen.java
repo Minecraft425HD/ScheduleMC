@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   0 – 40  : green header  (← clickable for back)
  *  45 – 154 : scrollable message history (110px)
  * 155 – 156 : teal divider
- * 157 – 238 : dark overlay with ≤3 dialogue-option buttons
+ * 157 – 238 : dark overlay with ≤4 dialogue-option buttons (3 + "more" page button when there are more)
  *
  * Player layout:
  *   0 – 40  : green header
@@ -56,7 +56,7 @@ public class ChatScreen extends Screen {
     private static final int MESSAGES_TOP         = 45;   // = HEADER_H + 5
     private static final int MESSAGES_H           = 110;  // NPC and player share same area
     private static final int OVERLAY_START        = 155;  // = MESSAGES_TOP + MESSAGES_H
-    private static final int MAX_DIALOGUE_BUTTONS = 3;
+    private static final int MAX_DIALOGUE_BUTTONS = 4;
     private static final int BTN_HEIGHT           = 16;
     private static final int BTN_SPACING          = 19;   // BTN_HEIGHT + 3px gap
     /** Minimum gap (px) between consecutive message bubbles. */
@@ -80,6 +80,10 @@ public class ChatScreen extends Screen {
      * toggle) can restore button state without a server round-trip.
      */
     private List<DialogueStatePacket.OptionEntry> lastDialogueOptions = new ArrayList<>();
+    /** Current page when there are more options than buttons (3 options + "more" button per page). */
+    private int dialoguePage = 0;
+    /** True while the last button slot acts as the "more options" page switcher. */
+    private boolean dialoguePaged = false;
 
     // ── Per-frame caches ──────────────────────────────────────
     private String cachedOnlineStr;
@@ -130,6 +134,11 @@ public class ChatScreen extends Screen {
             for (int i = 0; i < MAX_DIALOGUE_BUTTONS; i++) {
                 final int idx = i;
                 Button btn = Button.builder(Component.literal(""), b -> {
+                    if (dialoguePaged && idx == MAX_DIALOGUE_BUTTONS - 1) {
+                        dialoguePage++;
+                        applyDialogueOptions(lastDialogueOptions);
+                        return;
+                    }
                     if (dialogueOptionIds[idx] != null && npcEntityId != -1) {
                         NPCNetworkHandler.sendToServer(new SelectDialogueOptionPacket(
                             npcEntityId, dialogueOptionIds[idx], dialogueOptionTexts[idx]));
@@ -174,6 +183,7 @@ public class ChatScreen extends Screen {
 
     public void handleDialogueState(List<DialogueStatePacket.OptionEntry> options) {
         lastDialogueOptions = new ArrayList<>(options); // persist for resize
+        dialoguePage = 0;
         applyDialogueOptions(options);
     }
 
@@ -183,14 +193,24 @@ public class ChatScreen extends Screen {
             dialogueOptionIds[i]   = null;
             dialogueOptionTexts[i] = null;
         }
-        int count = Math.min(options.size(), MAX_DIALOGUE_BUTTONS);
+        dialoguePaged = options.size() > MAX_DIALOGUE_BUTTONS;
+        int perPage = dialoguePaged ? MAX_DIALOGUE_BUTTONS - 1 : MAX_DIALOGUE_BUTTONS;
+        int pages = Math.max(1, (options.size() + perPage - 1) / perPage);
+        if (dialoguePage >= pages) dialoguePage = 0;
+        int first = dialoguePage * perPage;
+        int count = Math.min(perPage, options.size() - first);
         for (int i = 0; i < count; i++) {
-            DialogueStatePacket.OptionEntry e = options.get(i);
+            DialogueStatePacket.OptionEntry e = options.get(first + i);
             dialogueOptionIds[i]   = e.id();
             dialogueOptionTexts[i] = e.text();
             Button btn = dialogueButtons.get(i);
             btn.setMessage(Component.literal(truncate(e.text(), 26)));
             btn.visible = true;
+        }
+        if (dialoguePaged) {
+            Button more = dialogueButtons.get(MAX_DIALOGUE_BUTTONS - 1);
+            more.setMessage(Component.translatable("gui.app.chat.more_options", dialoguePage + 1, pages));
+            more.visible = true;
         }
     }
 

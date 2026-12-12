@@ -245,6 +245,13 @@ public class DialogueAction {
                     // Gebe dem NPC bekannte Gerüchte an den Spieler weiter
                     ctx.setFlag("rumors_shared");
                     // Die tatsächliche Anzeige der Gerüchte wird vom Dialogue-System behandelt
+                    // Ermittlungs-Quests: "Umhoeren" zaehlt als gefundene Information
+                    var asker = ctx.getPlayer();
+                    if (asker != null) {
+                        de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.reportInformationFound(
+                            asker, de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.INFO_RUMORS);
+                        refreshQuestStatus(asker);
+                    }
                 }
             }
         );
@@ -333,6 +340,8 @@ public class DialogueAction {
                     ctx.setFlag("negotiation_finished");
                     var player = ctx.getPlayer();
                     if (player != null && session.getTotalDiscount() > 0f) {
+                        de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.reportSuccessfulNegotiation(player, npc);
+                        refreshQuestStatus(player);
                         player.sendSystemMessage(Tx.c("Deal! Your next purchase here is %s%% cheaper.",
                             Math.round(Math.min(session.getTotalDiscount(),
                                 de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.MAX_DISCOUNT) * 100)));
@@ -527,31 +536,160 @@ public class DialogueAction {
         );
     }
 
+    /** Updates quest states right after a progress report so "ready" shows up immediately. */
+    private static void refreshQuestStatus(net.minecraft.server.level.ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+        long day = level.getDayTime() / 24000;
+        for (var quest : de.rolandsw.schedulemc.npc.life.quest.QuestManager.getManager(level)
+                .getProgress(player).getActiveQuests().values()) {
+            boolean wasReady = quest.isReadyToComplete();
+            quest.updateStatus(day);
+            if (!wasReady && quest.isReadyToComplete()) {
+                player.sendSystemMessage(Tx.c("§6Quest objectives done: §e%s §6- report back to the quest giver.",
+                    quest.getTitle()));
+            }
+        }
+    }
+
+    /** Offers available for this player at this NPC (not yet active / accepted). */
+    private static java.util.List<de.rolandsw.schedulemc.npc.life.quest.Quest> availableQuestOffers(
+            de.rolandsw.schedulemc.npc.life.dialogue.DialogueContext ctx,
+            de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc) {
+        var player = ctx.getPlayer();
+        if (player == null || npc.getNpcData() == null || !(player.level() instanceof ServerLevel level)) {
+            return java.util.List.of();
+        }
+        var manager = de.rolandsw.schedulemc.npc.life.quest.QuestManager.getManager(level);
+        var progress = manager.getProgress(player);
+        java.util.UUID giver = npc.getNpcData().getNpcUUID();
+        // Pro Quest-Geber nur eine aktive Quest gleichzeitig
+        for (var q : progress.getActiveQuests().values()) {
+            if (q.getQuestGiverNPC().equals(giver)) return java.util.List.of();
+        }
+        long day = level.getDayTime() / 24000;
+        java.util.List<de.rolandsw.schedulemc.npc.life.quest.Quest> result = new java.util.ArrayList<>();
+        for (var q : manager.getQuestOffers(npc, player)) {
+            if (progress.canAcceptQuest(q, day)) result.add(q);
+        }
+        return result;
+    }
+
     /**
-     * Prüft ob NPC eine Quest hat
+     * Prüft ob NPC eine Quest hat (setzt "quest_available" bzw. "quest_none_available")
      */
     public static DialogueAction checkForQuest() {
         return new DialogueAction(
             "check_quest",
             "Check quest",
             (ctx, npc) -> {
-                // Setze Flag wenn Quest verfügbar
-                // Die tatsächliche Quest-Logik wird vom Quest-System behandelt
-                ctx.setFlag("quest_available");
+                ctx.clearFlag("quest_none_available");
+                ctx.clearFlag("quest_available");
+                if (availableQuestOffers(ctx, npc).isEmpty()) {
+                    ctx.setFlag("quest_none_available");
+                } else {
+                    ctx.setFlag("quest_available");
+                }
             }
         );
     }
 
     /**
-     * Bietet eine Quest an
+     * Bietet eine Quest an und nimmt sie fuer den Spieler an
+     * (setzt "quest_offered"; "quest_none_available" falls es nichts zu vergeben gibt).
      */
     public static DialogueAction offerQuest() {
         return new DialogueAction(
             "offer_quest",
-            "Quest anbieten",
+            "Offer quest",
             (ctx, npc) -> {
-                ctx.setFlag("quest_offered");
-                // Die Quest-Daten werden vom Quest-System bereitgestellt
+                var player = ctx.getPlayer();
+                if (player == null || !(player.level() instanceof ServerLevel level)) return;
+                var manager = de.rolandsw.schedulemc.npc.life.quest.QuestManager.getManager(level);
+                for (var quest : availableQuestOffers(ctx, npc)) {
+                    if (manager.acceptQuest(player, quest)) {
+                        ctx.setFlag("quest_offered");
+                        player.sendSystemMessage(Tx.c("§6New quest: §e%s", quest.getTitle()));
+                        player.sendSystemMessage(Tx.c("§7%s", quest.getDescription()));
+                        for (var obj : quest.getObjectives()) {
+                            player.sendSystemMessage(Tx.c("§8- %s", obj.getDescription()));
+                        }
+                        return;
+                    }
+                }
+                ctx.setFlag("quest_none_available");
+                player.sendSystemMessage(Tx.c("§7I have no task for you right now."));
+            }
+        );
+    }
+
+    /** Gives the held item to the NPC as a gift (relationship, memory, rumor, faction goodwill). */
+    public static DialogueAction giveGift() {
+        return new DialogueAction(
+            "give_gift",
+            "Give gift",
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player == null || !(player.level() instanceof ServerLevel level)) return;
+                var held = player.getMainHandItem();
+                if (held.isEmpty()) {
+                    ctx.setFlag("gift_failed");
+                    player.sendSystemMessage(Tx.c("§7Hold the item you want to give in your hand."));
+                    return;
+                }
+                var gift = held.copy();
+                gift.setCount(1);
+                held.shrink(1);
+                int value = de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.estimateItemValue(gift);
+                de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processGift(npc, player, gift, value, level);
+                ctx.setFlag("gift_given");
+                player.sendSystemMessage(Tx.c("§aYou gave %s to %s.", gift.getHoverName(), npc.getNpcName()));
+            }
+        );
+    }
+
+    /** Hands in all finished quests of this quest giver and pays out the rewards. */
+    public static DialogueAction turnInQuests() {
+        return new DialogueAction(
+            "turn_in_quests",
+            "Turn in quests",
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player == null) return;
+                int done = 0;
+                for (var quest : de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.getCompletableQuests(player, npc)) {
+                    String title = quest.getTitle();
+                    if (de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.turnInQuest(player, quest.getId())) {
+                        player.sendSystemMessage(Tx.c("§aQuest completed: §e%s", title));
+                        done++;
+                    }
+                }
+                if (done > 0) ctx.setFlag("quest_turned_in");
+            }
+        );
+    }
+
+    /** Lists the active quests this NPC gave to the player. */
+    public static DialogueAction questStatus() {
+        return new DialogueAction(
+            "quest_status",
+            "Quest status",
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player == null || npc.getNpcData() == null || !(player.level() instanceof ServerLevel level)) return;
+                java.util.UUID giver = npc.getNpcData().getNpcUUID();
+                boolean any = false;
+                for (var quest : de.rolandsw.schedulemc.npc.life.quest.QuestManager.getManager(level)
+                        .getProgress(player).getActiveQuests().values()) {
+                    if (!quest.getQuestGiverNPC().equals(giver)) continue;
+                    any = true;
+                    player.sendSystemMessage(Tx.c("§6Quest: §e%s §7(%s%%)", quest.getTitle(),
+                        Math.round(quest.getTotalProgress() * 100)));
+                    for (var obj : quest.getObjectives()) {
+                        player.sendSystemMessage(Tx.c("§8- %s §7(%s/%s)", obj.getDescription(),
+                            obj.getCurrentProgress(), obj.getRequiredProgress()));
+                    }
+                }
+                if (!any) player.sendSystemMessage(Tx.c("§7I have not given you any task."));
             }
         );
     }
@@ -749,7 +887,12 @@ public class DialogueAction {
         return new DialogueAction(
             "track_event_" + trackingKey,
             "Event tracken: " + trackingKey,
-            (ctx, npc) -> MissionEventBridge.fireTransactionCompleted(ctx.getPlayer())
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player != null) {
+                    MissionEventBridge.fireCustom(player, trackingKey, 1);
+                }
+            }
         );
     }
 

@@ -259,6 +259,9 @@ public class StealingAttemptPacket {
 
                         if (stolenMoney > 0 || !stolenItem.isEmpty()) {
                             de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
+                            if (stolenMoney > 0) {
+                                de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) stolenMoney);
+                            }
                         }
                     } else {
                         // ═══════════════════════════════════════════

@@ -288,7 +288,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                 // Eskorte: NPC zu einem Ort bringen
                 // Use NPC's home/work location if available, else use offset destination
                 BlockPos destination = questGiver.getNpcData().getLocationData().getHomeLocation();
-                if (destination == null || destination.equals(questGiver.blockPosition())) {
+                if (destination == null || destination.distSqr(questGiver.blockPosition()) < 30 * 30) {
                     destination = questGiver.blockPosition().offset(50, 0, 50);
                 }
                 quest.addObjective(QuestObjective.escortNPC(
@@ -324,6 +324,11 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     questGiver.blockPosition().offset(20, 0, 20),
                     5,
                     "Examine the crime scene"
+                ));
+                quest.addObjective(QuestObjective.findInformation(
+                    "investigate_3",
+                    QuestEventHandler.INFO_RUMORS,
+                    "Ask around for rumors"
                 ));
             }
 
@@ -443,9 +448,30 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
 
         boolean result = progress.acceptQuest(quest, currentDay);
         if (result) {
+            grantStartItems(player, quest);
             markDirty();
         }
         return result;
+    }
+
+    /**
+     * Gibt beim Annehmen die Items aus, die der Spieler fuer die Quest erhaelt
+     * (z.B. das Paket einer Lieferquest). Das zugehoerige Sammelziel gilt damit als erfuellt.
+     */
+    private void grantStartItems(ServerPlayer player, Quest quest) {
+        if (quest.getType() != QuestType.DELIVERY) return;
+        for (QuestObjective obj : quest.getObjectives()) {
+            if (obj.getType() == QuestObjective.ObjectiveType.COLLECT_ITEMS
+                && "collect_package".equals(obj.getId()) && obj.getTargetItem() != null) {
+                net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(obj.getTargetItem(), obj.getRequiredProgress());
+                if (!player.getInventory().add(stack)) {
+                    player.drop(stack, false);
+                }
+                // getObjectives() liefert eine Kopie der Liste, die Objekte sind aber dieselben
+                obj.setProgress(obj.getRequiredProgress());
+            }
+        }
     }
 
     /**
