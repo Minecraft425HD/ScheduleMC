@@ -583,6 +583,8 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.companion.CompanionManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.quest.QuestManager.initialize(server);
+            de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.initialize(server);
+            de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DefaultDialogueTrees.registerAll(
                 de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
@@ -662,6 +664,8 @@ public class ScheduleMC {
             saveManager.register(de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.companion.CompanionManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.quest.QuestManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.social.NPCInteractionManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.world.WorldEventManager.getInstance());

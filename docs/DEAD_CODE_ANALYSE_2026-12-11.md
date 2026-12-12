@@ -342,12 +342,14 @@ Verifikation: `clean compileJava compileTestJava processResources test` (662 Tes
 | `WarehouseStockLevel`/`WarehouseMarketBridge` | Lagerfüllstand → Angebot/Nachfrage-Faktor im Shop-Preis (`EconomyController`), `/warehouse market`, Reset in `WorldLifecycle` |
 | `BatchTransactionManager` | **gelöscht**: `markDirty()` ist nur ein Flag, der behauptete Batch-Gewinn existiert nicht; Rate-Limit hätte Einzahlungen verworfen |
 | `PriceModifier` | Faktor in `PurchaseItemPacket` (Emotion/Fraktion/Markt/Tags), gemeinsam begrenzt auf 0,4–4,0 |
-| `NegotiationSystem` | Händler-Dialog (Taktiken, Runden); Rabatt über neuen `NegotiatedDiscounts`-Speicher (10 min, max. 30 %), verbraucht nach erfolgreichem Kauf |
+| `NegotiationSystem` | Händler-Dialog (Taktiken, Runden); Rabatt über neuen `NegotiatedDiscounts`-Speicher (10 min Echtzeit, max. 30 %, persistiert in `npc_life_discounts.json`), verbraucht nach erfolgreichem Kauf |
 | `giveTempDiscount` | nutzt denselben Speicher (vorher nur Stub) |
 | `BriberySystem` | Polizei-Dialog `bribe_offer` (100/250/500/1000), Geld wird vorab abgebucht und bei Nicht-Annahme erstattet; Ablehnung durch Polizei registriert `CrimeType.BRIBERY` |
-| `RedemptionQuestManager` | Option „Wiedergutmachung“ bei Händler/Polizei/Bürger; Fortschrittsquellen: Spende (500), Hilfe/Lieferung je verschiedenem NPC, Patrouille ≥ 5 min; Reset in `WorldLifecycle` (nicht persistiert) |
+| `RedemptionQuestManager` | Option „Wiedergutmachung“ bei Händler/Polizei/Bürger; Fortschrittsquellen: Spende (500), Hilfe/Lieferung je verschiedenem NPC, Patrouille ≥ 5 min; Persistiert in `npc_life_redemption.json` (Quests, Fortschritt, Cooldowns), Reset über `WorldLifecycle` |
 | `CompanionBehavior` | `CompanionFollowGoal` wird beim `summon` am Entity registriert; `CompanionManager.tick` tickt Daten nur noch für Begleiter ohne Goal |
 | `NPCSocialInteractionManager`, `DialogueConsequenceSystem` | **gelöscht**: Duplikate der lebenden `NPCInteractionManager` bzw. `DialogueAction`/`NPCMemory` |
 | Generisches Production-System + `ProductionEventManager` | **unverändert gelassen**: Einbindung hieße, alle produktspezifischen Maschinen/Pflanzen umzuschreiben; Events ohne Wirkung auf Ertrag/Tempo/Qualität wären irreführend. Entscheidung offen |
 
-Verifikation: Build + 671 Tests (0 Fehler), beide I18N-Guards sauber, keine neuen fehlenden Keys. Nichts davon wurde im Spiel getestet.
+**Shop-Preis:** `ShopPricing` ist die einzige Preisberechnung; `OpenMerchantShopPacket` (Anzeige) und `PurchaseItemPacket` (Abbuchung) nutzen denselben Code (dynamischer Preis, alle Modifikatoren, Weltereignisse, Rabatt), der angezeigte Stückpreis ist exakt der abgebuchte. Vorher zeigte die GUI nur Basispreis × Personal-×-Weltereignis-Faktor.
+
+Verifikation: Build + 673 Tests (0 Fehler), beide I18N-Guards sauber, keine neuen fehlenden Keys. Nichts davon wurde im Spiel getestet.

@@ -9,13 +9,11 @@ import de.rolandsw.schedulemc.npc.data.ShopEntry;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
-import de.rolandsw.schedulemc.npc.life.world.WorldEventManager;
 import de.rolandsw.schedulemc.npc.menu.MerchantShopMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -91,20 +89,8 @@ public class OpenMerchantShopPacket {
                         return;
                     }
 
-                    // ═══════════════════════════════════════════════════════════
-                    // NPC LIFE SYSTEM INTEGRATION: Price Modifiers
-                    // ═══════════════════════════════════════════════════════════
-                    float npcPriceModifier = npc.getPersonalPriceModifier();
-
-                    // WorldEventManager Preismodifikator
-                    float worldEventModifier = 1.0f;
-                    if (player.level() instanceof ServerLevel serverLevel) {
-                        WorldEventManager worldEventManager = WorldEventManager.getManager(serverLevel);
-                        worldEventModifier = worldEventManager.getCombinedPriceModifier(player.blockPosition());
-                    }
-
-                    // Kombinierter Modifikator für Preise
-                    float combinedPriceModifier = npcPriceModifier * worldEventModifier;
+                    // Prices shown = prices charged (shared ShopPricing)
+                    float combinedPriceModifier = de.rolandsw.schedulemc.npc.shop.ShopPricing.priceModifier(npc, player);
 
                     // Öffne Shop-GUI und sende Shop-Items zum Client
                     // Null-Safety: Prüfe ob BuyShop vorhanden ist
@@ -146,7 +132,7 @@ public class OpenMerchantShopPacket {
                         for (var entry : shopItems) {
                             buf.writeItem(entry.getItem());
                             // Wende kombinierte Preismodifikatoren an
-                            int adjustedPrice = Math.round(entry.getPrice() * combinedPriceModifier);
+                            int adjustedPrice = de.rolandsw.schedulemc.npc.shop.ShopPricing.unitPrice(npc, entry, combinedPriceModifier);
                             buf.writeInt(adjustedPrice);
                             buf.writeBoolean(entry.isUnlimited());
 

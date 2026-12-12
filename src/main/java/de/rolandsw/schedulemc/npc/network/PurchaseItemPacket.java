@@ -40,8 +40,6 @@ public class PurchaseItemPacket {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** Bounds for the combined NPC price modifier (personality, relationship, NPC life system). */
-    private static final float MIN_TOTAL_PRICE_MODIFIER = 0.4f;
-    private static final float MAX_TOTAL_PRICE_MODIFIER = 4.0f;
 
     private final int merchantEntityId;
     private final int itemIndex;
@@ -152,43 +150,12 @@ public class PurchaseItemPacket {
             }
         }
 
-        // ═══════════════════════════════════════════════════════════
-        // NPC LIFE SYSTEM INTEGRATION: Dynamische Preisanpassung
-        // ═══════════════════════════════════════════════════════════
-        float priceModifier = merchant.getPersonalPriceModifier();
+        // Price = exactly what the shop GUI showed (same ShopPricing code path)
         java.util.UUID merchantUUID = merchant.getNpcData() != null ? merchant.getNpcData().getNpcUUID() : null;
-        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager
-                .getPriceModifier(merchantUUID, player.getUUID());
-        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getPriceMultiplier();
-        // NPC life system: mood, faction standing, personal history (tags, regular customer) and market conditions.
-        // Bounded together with the factors above so stacked modifiers can never produce extreme prices.
-        if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            priceModifier *= de.rolandsw.schedulemc.npc.life.economy.PriceModifier.calculateModifier(
-                    merchant, player, serverLevel, true);
-        }
-        priceModifier = Math.max(MIN_TOTAL_PRICE_MODIFIER, Math.min(MAX_TOTAL_PRICE_MODIFIER, priceModifier));
-        // Discount negotiated in dialogue (not for fuel bills / vehicles); consumed after successful payment
-        boolean discountApplicable = merchantUUID != null
-                && merchant.getMerchantCategory() != MerchantCategory.GAS_STATION
-                && merchant.getMerchantCategory() != MerchantCategory.CAR_DEALER;
-        if (discountApplicable) {
-            priceModifier *= 1.0f - de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.peek(merchantUUID, player.getUUID());
-        }
-
-        // UDPS: Dynamischen Shop-Preis berechnen
-        double dynamicUnitPrice;
-        try {
-            de.rolandsw.schedulemc.economy.ItemCategory shopCategory =
-                    de.rolandsw.schedulemc.economy.ItemCategory.fromMerchantCategory(merchant.getMerchantCategory());
-            dynamicUnitPrice = de.rolandsw.schedulemc.economy.EconomyController.getInstance()
-                    .getDynamicShopPrice(entry.getPrice(), shopCategory, 1, entry.getItem().getItem().getDescriptionId());
-        } catch (Exception e) {
-            dynamicUnitPrice = entry.getPrice();
-        }
+        boolean discountApplicable = de.rolandsw.schedulemc.npc.shop.ShopPricing.discountApplicable(merchant);
 
         // SICHERHEIT: Berechne mit long um Overflow zu erkennen
-        long basePriceLong = (long) Math.ceil(dynamicUnitPrice) * safeQuantity;
-        long totalPriceLong = (long) (basePriceLong * priceModifier);
+        long totalPriceLong = (long) de.rolandsw.schedulemc.npc.shop.ShopPricing.unitPrice(merchant, player, entry) * safeQuantity;
         if (totalPriceLong > Integer.MAX_VALUE) {
             player.sendSystemMessage(Component.translatable("message.shop.total_too_high"));
             return;
