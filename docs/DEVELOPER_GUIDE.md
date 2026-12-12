@@ -177,11 +177,10 @@ src/main/java/de/rolandsw/schedulemc/
 ├── vehicle/                     Vehicle system (137 files)
 │   └── Main.java                Vehicle mod integration entry point
 │
-├── production/                  Generic production framework
-│   ├── config/                  ProductionConfig (Builder pattern)
-│   ├── blocks/                  AbstractPlantBlock, AbstractProcessingBlock
-│   ├── blockentity/             Processing block entities
-│   ├── core/                    ProductionType, GenericQuality, PotType
+├── production/                  Shared production building blocks
+│   ├── blockentity/             PlantPotBlockEntity
+│   ├── blocks/                  PlantPotBlock
+│   ├── core/                    ProductionType, ProductionQuality, PotType
 │   ├── items/                   PackagedDrugItem
 │   ├── growth/                  Growth stage logic
 │   ├── data/                    Production data persistence
@@ -498,111 +497,12 @@ public enum MyProductType implements ProductionType {
 }
 ```
 
-### Step 2: Create a ProductionConfig
+### Step 2: Create the Plant and Processing Blocks
 
-Use the `ProductionConfig.Builder` to define production parameters:
-
-```java
-import de.rolandsw.schedulemc.production.config.ProductionConfig;
-import de.rolandsw.schedulemc.production.config.ProductionConfig.ProductionCategory;
-import de.rolandsw.schedulemc.production.config.ProductionConfig.ProcessingStageConfig;
-
-ProductionConfig myConfig = new ProductionConfig.Builder("my_product_a", "My Product A")
-    .colorCode("§a")                           // Minecraft color code
-    .basePrice(25.0)                           // Base price per unit in Euro
-    .growthTicks(4800)                         // Ticks to fully grow (0 to 7)
-    .baseYield(4)                              // Base harvest yield
-    .category(ProductionCategory.PLANT)        // PLANT, MUSHROOM, CHEMICAL, EXTRACT, PROCESSED
-    .requiresLight(true)                       // Needs light to grow
-    .minLightLevel(10)                         // Minimum light level
-    .requiresWater(true)                       // Needs water nearby
-    .requiresTemperature(false)                // Temperature check
-    .addProcessingStage("drying",              // Processing stage definition
-        new ProcessingStageConfig(
-            "Drying",                          // Stage name
-            2400,                              // Processing time in ticks
-            "schedulemc:fresh_my_product",     // Input item
-            "schedulemc:dried_my_product",     // Output item
-            true                               // Quality carries over
-        ))
-    .addProcessingStage("refining",
-        new ProcessingStageConfig(
-            "Refining",                        // Stage name
-            3600,                              // Processing time in ticks
-            "schedulemc:dried_my_product",     // Input item
-            "schedulemc:refined_my_product",   // Output item
-            true,                              // Quality carries over
-            "diesel",                          // Required resource
-            10                                 // Resource amount per process
-        ))
-    .build();
-```
-
-### Step 3: Create the Plant Block
-
-Extend `AbstractPlantBlock` for your crop:
-
-```java
-package de.rolandsw.schedulemc.myproduct.blocks;
-
-import de.rolandsw.schedulemc.myproduct.MyProductType;
-import de.rolandsw.schedulemc.production.blocks.AbstractPlantBlock;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
-
-public class MyProductPlantBlock extends AbstractPlantBlock<MyProductType> {
-
-    public MyProductPlantBlock(MyProductType type) {
-        super(type);
-        // AbstractPlantBlock provides:
-        // - AGE property (0-7 growth stages)
-        // - HALF property (LOWER/UPPER for two-block-tall plants at stage 4+)
-        // - VoxelShape definitions for each stage
-        // - Automatic randomTick-based growth
-    }
-
-    @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos,
-                           RandomSource random) {
-        // Call super for default growth behavior, or override for custom logic
-        super.randomTick(state, level, pos, random);
-    }
-
-    // Override getGrowthChance() to customize growth speed
-    // Override getHarvestDrops() to customize harvest results
-}
-```
-
-### Step 4: Create Processing Blocks
-
-Extend `AbstractProcessingBlock` for processing machinery:
-
-```java
-package de.rolandsw.schedulemc.myproduct.blocks;
-
-import de.rolandsw.schedulemc.production.blocks.AbstractProcessingBlock;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
-
-public class MyProcessingBlock extends AbstractProcessingBlock {
-
-    public MyProcessingBlock(Properties properties) {
-        super(properties);
-        // AbstractProcessingBlock provides:
-        // - Right-click to open GUI (MenuProvider)
-        // - Inventory drop on block break
-        // - BlockEntity support via EntityBlock
-    }
-
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new MyProcessingBlockEntity(pos, state);
-    }
-}
-```
+Each product is its own module (see `tobacco/`, `coffee/` or `wine/` as a template): a plant block with
+its own growth stages, one block + block entity per processing step, and the matching menus/screens.
+There is no generic config/registry layer; shared code lives in `production/` (plant pot, growth handlers,
+NBT serializers, `PackagedDrugItem`).
 
 ### Step 5: Register Items, Blocks, and BlockEntities
 
@@ -622,28 +522,9 @@ create network packets and register them in `commonSetup`. See Section 8 for det
 
 ### Quality System
 
-The production framework includes a built-in quality system with tiers defined by
-`GenericQuality`. The default 4-tier system provides Bronze, Silver, Gold, and Diamond
-quality levels. Quality affects:
-
-- Sale price multiplier
-- Visual indicators (color codes)
-- Processing outcomes
-
-You can define custom quality tiers:
-
-```java
-GenericQuality[] customTiers = {
-    new GenericQuality("Common", "§7", 1.0),
-    new GenericQuality("Rare", "§9", 1.5),
-    new GenericQuality("Epic", "§5", 2.5),
-    new GenericQuality("Legendary", "§6", 4.0)
-};
-
-ProductionConfig config = new ProductionConfig.Builder("my_product", "My Product")
-    .qualityTiers(customTiers)
-    .build();
-```
+Each product defines its own quality enum (e.g. `TobaccoQuality`, `WineQuality`) implementing
+`ProductionQuality`. Quality affects the sale price multiplier, visual indicators (color codes) and
+processing outcomes.
 
 ---
 

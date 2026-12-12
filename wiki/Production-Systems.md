@@ -1,8 +1,8 @@
 # Production Systems Overview
 
 ScheduleMC features **14 complete production systems** -- 8 illegal and 6 legal -- each with unique
-mechanics, processing chains, quality tiers, and market integration. All productions share a common
-framework built on `AbstractPlantBlock`, `AbstractProcessingBlock`, `ProductionRegistry`, and the
+mechanics, processing chains, quality tiers, and market integration. All productions share common
+building blocks (plant pot, growth handlers, NBT serializers) and the
 universal `PackagedDrugItem` packaging system.
 
 ---
@@ -35,33 +35,15 @@ universal `PackagedDrugItem` packaging system.
 
 ## Architecture Overview
 
-```
-                    +---------------------------+
-                    |    ProductionRegistry      |
-                    |  (Singleton, Thread-Safe)  |
-                    +---------------------------+
-                               |
-              +----------------+----------------+
-              |                |                |
-       +------+------+ +------+------+ +-------+------+
-       | PLANT       | | MUSHROOM    | | CHEMICAL     |
-       | Category    | | Category    | | Category     |
-       +------+------+ +------+------+ +-------+------+
-              |                |                |
-     Tobacco, Cannabis   Psilocybin      Meth, LSD, MDMA
-     Coca, Poppy         Mushrooms
-     Coffee, Wine                        EXTRACT Category
-                                         +--------------+
-                                         | Cocaine,     |
-                                         | Heroin       |
-                                         +--------------+
+Every production is its own module (`tobacco/`, `cannabis/`, `coffee/`, ...) with its own plant block,
+processing blocks, block entities, menus and quality enum. Shared pieces live in `production/`.
 
-                                         PROCESSED Category
-                                         +--------------+
-                                         | Fermented,   |
-                                         | Dried, etc.  |
-                                         +--------------+
-```
+| Group | Productions |
+|-------|-------------|
+| Plants | Tobacco, Cannabis, Coca, Poppy, Mushrooms, Coffee, Wine |
+| Chemical | Meth, LSD, MDMA |
+| Extracts | Cocaine, Heroin |
+| Processed | Beer, Cheese, Honey, Chocolate |
 
 Every production type implements the `ProductionType` interface, which provides:
 - `getProductId()` -- unique identifier for the economy system (e.g. `"CANNABIS_INDICA"`)
@@ -80,59 +62,7 @@ Every quality tier implements the `ProductionQuality` interface, which provides:
 
 ---
 
-## Generic Production Framework
-
-### Core Classes
-
-| Class | Package | Purpose |
-|-------|---------|---------|
-| `AbstractPlantBlock<T>` | `production.blocks` | Base for all plant blocks. 8 growth stages (AGE 0-7), double-block height at stage 4, randomTick-driven growth, parameterized by `ProductionType`. |
-| `AbstractProcessingBlock` | `production.blocks` | Base for all processing blocks. EntityBlock with MenuProvider integration, automatic GUI opening, inventory drop on destroy. |
-| `AbstractProcessingBlockEntity` | `production.blockentity` | Base block entity for processing. Tick-driven progress, fuel system, item handler capability. |
-| `PlantPotBlock` / `PlantPotBlockEntity` | `production.blocks` / `production.blockentity` | Universal plant pot with soil/water capacity, pot-type modifiers. |
-| `ProductionConfig` | `production.config` | Data-driven production definition. Builder pattern, processing stage configs, quality tiers. |
-| `ProductionRegistry` | `production.config` | Singleton registry with `ConcurrentHashMap`. Runtime registration/unregistration. Thread-safe. |
-| `ProductionSize` | `production` | SMALL (cap 6, 1.0x speed), MEDIUM (cap 12, 1.5x speed), BIG (cap 24, 2.0x speed). |
-| `PackagedDrugItem` | `production.items` | Universal packaged item. All data in NBT: DrugType, Weight, Quality, Variant, PackageDate, ItemType. |
-| `GenericQuality` | `production.core` | Configurable quality system. Factory methods for standard 4-tier, cannabis 5-tier, and custom N-tier systems. |
-| `PotType` | `production.core` | TERRACOTTA (3 plants), CERAMIC (4), IRON (5), GOLDEN (5 + quality boost). 33 soil per plant. |
-| `DrugType` | `production.core` | Enum: TOBACCO, COCAINE, HEROIN, METH, MUSHROOM, CANNABIS. Used by packaging system. |
-
-### ProductionConfig.Builder
-
-New production types can be defined entirely through configuration at runtime:
-
-```java
-ProductionConfig custom = new ProductionConfig.Builder("custom_plant", "Custom Plant")
-    .colorCode("&a")
-    .basePrice(20.0)
-    .growthTicks(3600)
-    .baseYield(3)
-    .category(ProductionCategory.PLANT)
-    .requiresLight(true)
-    .minLightLevel(8)
-    .requiresWater(true)
-    .addProcessingStage("drying", new ProcessingStageConfig(
-        "Trocknung", 1200, "fresh_leaf", "dried_leaf", true
-    ))
-    .addProcessingStage("extraction", new ProcessingStageConfig(
-        "Extraktion", 2400, "dried_leaf", "extract", true, "diesel", 100
-    ))
-    .qualityTiers(GenericQuality.createStandard4TierSystem())
-    .build();
-
-ProductionRegistry.getInstance().register(custom);
-```
-
-### ProductionConfig.ProductionCategory
-
-| Category | Code | Description | Systems |
-|----------|------|-------------|---------|
-| `PLANT` | `&a` | Plant-based growth in pots | Tobacco, Cannabis, Coca, Poppy, Coffee, Wine |
-| `MUSHROOM` | `&d` | Special growth with climate control | Psilocybin Mushrooms |
-| `CHEMICAL` | `&b` | Chemical synthesis in lab equipment | Meth, LSD, MDMA |
-| `EXTRACT` | `&e` | Extracted from raw materials | Cocaine, Heroin |
-| `PROCESSED` | `&6` | Fermented, dried, aged products | Cheese, Honey, Chocolate, Beer |
+## Shared Production Building Blocks
 
 ### Growth Handler Architecture
 
@@ -190,26 +120,6 @@ Note: Meth Legendaer uses `&b&l` (aqua bold, "Blue Sky" reference). Crack uses `
 
 LSD dosage is determined by a GUI slider (0-100), interpolating between 50 and 300 ug.
 
-### GenericQuality Custom Tier Builder
-
-For addon developers, fully custom quality systems can be created:
-
-```java
-GenericQuality[] tiers = new GenericQuality.Builder(6)
-    .names("Trash", "Low", "Mid", "High", "Premium", "Godlike")
-    .colorCodes("&8", "&c", "&e", "&a", "&b", "&d")
-    .priceMultipliers(0.3, 0.7, 1.0, 1.5, 2.5, 5.0)
-    .descriptions("Worthless", "Below average", "Standard", "Good", "Excellent", "Perfect")
-    .build();
-```
-
-Or using factory interpolation:
-
-```java
-GenericQuality[] tiers = GenericQuality.createCustomTierSystem(8, 0.5, 5.0);
-// Creates 8 tiers with linearly interpolated multipliers from 0.5x to 5.0x
-```
-
 ### Quality Factors
 
 Quality is determined by multiple factors depending on the production system:
@@ -230,7 +140,7 @@ Quality is determined by multiple factors depending on the production system:
 | Biome Temperature | Wine, Beer, Honey, Chocolate | Temperature bonus/penalty based on biome |
 | Altitude | Coffee | Y-level proximity to optimal altitude affects quality |
 
-Quality is preserved through the entire processing chain via `ProcessingStageConfig.preservesQuality`.
+Quality is carried through the processing chain of each module.
 
 ---
 
@@ -391,7 +301,7 @@ Dynamic pricing delegates to `EconomyController.getSellPrice()` when available.
 | Packaging Tables (3 sizes) | Block | Small/Medium/Large, creates packaged products |
 | SinkBlock | Block | Water source for WateringCanItem |
 
-#### Processing Stages (Registry Config)
+#### Processing Stages
 
 | Stage | Input | Output | Time (ticks) | Quality Preserved |
 |-------|-------|--------|-------------|-------------------|

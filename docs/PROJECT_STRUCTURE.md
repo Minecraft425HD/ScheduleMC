@@ -1354,28 +1354,18 @@ ScheduleMC/
 │   │   │   ├── production/
 │   │   │   │   ├── blockentity/
 │   │   │   │   │   ├── AbstractItemHandlerBlockEntity.java
-│   │   │   │   │   ├── AbstractProcessingBlockEntity.java
 │   │   │   │   │   ├── PlantPotBlockEntity.java
-│   │   │   │   │   └── UnifiedProcessingBlockEntity.java
 │   │   │   │   ├── blocks/
-│   │   │   │   │   ├── AbstractPlantBlock.java
-│   │   │   │   │   ├── AbstractProcessingBlock.java
 │   │   │   │   │   └── PlantPotBlock.java
 │   │   │   │   ├── config/
-│   │   │   │   │   ├── ProductionConfig.java
-│   │   │   │   │   └── ProductionRegistry.java
 │   │   │   │   ├── core/
 │   │   │   │   │   ├── DrugType.java
-│   │   │   │   │   ├── GenericPlantData.java
-│   │   │   │   │   ├── GenericQuality.java
 │   │   │   │   │   ├── PotType.java
 │   │   │   │   │   ├── ProductionQuality.java
-│   │   │   │   │   ├── ProductionStage.java
 │   │   │   │   │   └── ProductionType.java
 │   │   │   │   ├── data/
 │   │   │   │   │   └── PlantPotData.java
 │   │   │   │   ├── events/
-│   │   │   │   │   └── ProductionEventManager.java
 │   │   │   │   ├── growth/
 │   │   │   │   │   ├── AbstractPlantGrowthHandler.java
 │   │   │   │   │   ├── CannabisGrowthHandler.java
@@ -1969,8 +1959,6 @@ ScheduleMC/
 │       │   ├── production/
 │       │   │   ├── nbt/
 │       │   │   │   └── PlantSerializerTest.java
-│       │   │   ├── GenericProductionSystemTest.java
-│       │   │   ├── GenericQualityLookupTest.java
 │       │   │   └── ProductionSizeTest.java
 │       │   ├── region/
 │       │   │   ├── PlotManagerTest.java

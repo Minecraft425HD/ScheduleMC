@@ -123,8 +123,6 @@ src/test/java/de/rolandsw/schedulemc/
 │       ├── NPCEmotionsTest.java
 │       └── NPCNeedsTest.java
 ├── production/
-│   ├── GenericProductionSystemTest.java
-│   ├── GenericQualityLookupTest.java
 │   ├── ProductionSizeTest.java
 │   └── nbt/PlantSerializerTest.java
 ├── region/
@@ -327,8 +325,6 @@ public class WalletManagerTest {
 
 | Test Class | Coverage Area |
 |-----------|---------------|
-| `GenericProductionSystemTest` | Generic tier systems, quality upgrade/downgrade, plant growth, harvest yield, production registry |
-| `GenericQualityLookupTest` | Quality lookup by level/name, upgrade/downgrade chain, price multipliers |
 | `ProductionSizeTest` | Small/medium/big capacity, fuel and processing-time progression |
 | `PlantSerializerTest` (`production/nbt`) | NBT save/load of plant state, serializer selection |
 | `TobaccoQualityTest` (`tobacco`) | Tobacco quality levels, price multipliers, upgrade/downgrade |

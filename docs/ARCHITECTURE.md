@@ -277,27 +277,17 @@ vehicle/
 
 **Dependencies:** CoreLib (`de.maxhenkel.corelib:corelib:1.20.1-1.1.1`) for networking, OBJ models, and GUI system.
 
-### 2.5 production/ -- Generic Production Framework (39 files)
+### 2.5 production/ -- Shared Production Building Blocks
 
-A reusable framework that all 14 production modules build upon.
+Shared pieces (plant pot, growth handlers, NBT serializers, packaging) used by the production modules.
 
 ```
 production/
   ProductionSize.java
   blockentity/
-    AbstractProcessingBlockEntity.java  -- Template method for processing
     PlantPotBlockEntity.java            -- Plant pot logic
-    UnifiedProcessingBlockEntity.java   -- Unified processing system
   blocks/
-    AbstractPlantBlock.java             -- Base plant growth block
-    AbstractProcessingBlock.java        -- Base processing block
     PlantPotBlock.java                  -- Plant pot block
-  config/
-    ProductionConfig.java               -- Builder-pattern configuration
-    ProductionRegistry.java             -- Central production type registry
-  core/
-    DrugType.java, GenericPlantData.java, GenericQuality.java,
-    PotType.java, ProductionQuality.java, ProductionStage.java, ProductionType.java
   data/
     PlantPotData.java
   growth/
@@ -312,21 +302,6 @@ production/
     PlantSerializer.java                -- NBT serialization interface
     PlantSerializerFactory.java         -- Factory for serializers
     TobaccoPlantSerializer.java
-```
-
-**ProductionConfig.Builder** enables declarative production type definition:
-
-```java
-new ProductionConfig.Builder("tobacco_virginia", "Virginia Tobacco")
-    .category(ProductionCategory.PLANT)
-    .basePrice(15.0)
-    .growthTicks(4800)
-    .baseYield(4)
-    .requiresLight(true)
-    .minLightLevel(10)
-    .addProcessingStage("drying", new ProcessingStageConfig(...))
-    .qualityTiers(GenericQuality.createStandard4TierSystem())
-    .build();
 ```
 
 ### 2.6 Individual Production Modules (14 modules, 622 files total)
@@ -834,14 +809,11 @@ public static AntiExploitManager getInstance() {
 ### Template Method
 
 - **`AbstractPersistenceManager<T>`** -- Defines save/load skeleton; subclasses implement `getDataType()`, `onDataLoaded()`, `getCurrentData()`, `onCriticalLoadFailure()`
-- **`AbstractProcessingBlockEntity`** -- Defines processing tick skeleton; subclasses implement specific processing logic
-- **`AbstractPlantBlock`** -- Defines growth tick skeleton; subclasses define growth stages
 - **`AbstractPlantGrowthHandler`** -- Defines growth calculation skeleton
 
 ### Strategy
 
 - **Production growth handlers** -- Different `PlantGrowthHandler` implementations per crop (tobacco, cannabis, coca, poppy, mushroom) selected at runtime
-- **Processing stage configs** -- `ProcessingStageConfig` defines per-stage behavior, composed via `ProductionConfig.Builder`
 
 ### Observer
 
@@ -851,7 +823,6 @@ public static AntiExploitManager getInstance() {
 ### Registry
 
 - **Forge `DeferredRegister`** -- Used for all Minecraft registrations (items, blocks, entities, menus, creative tabs)
-- **`ProductionRegistry`** -- Custom registry for production configurations
 - **`UtilityRegistry`** -- Registers default utility types and resolves block references
 
 ### Command
@@ -861,12 +832,8 @@ public static AntiExploitManager getInstance() {
 
 ### Adapter
 
-- **Production adapters** -- Each production module (coffee, wine, etc.) adapts the generic production framework to its specific item/block types
+- **Production adapters** -- Each production module (coffee, wine, etc.) builds on the shared `production/` pieces for its specific item/block types
 - **`SaveableWrapper`** -- Adapts any `Runnable` save function into the `ISaveable` interface for IncrementalSaveManager registration
-
-### Builder
-
-- **`ProductionConfig.Builder`** -- Fluent builder for production type definitions
 
 ---
 

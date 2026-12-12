@@ -348,7 +348,7 @@ Verifikation: `clean compileJava compileTestJava processResources test` (662 Tes
 | `RedemptionQuestManager` | Option „Wiedergutmachung“ bei Händler/Polizei/Bürger; Fortschrittsquellen: Spende (500), Hilfe/Lieferung je verschiedenem NPC, Patrouille ≥ 5 min; Persistiert in `npc_life_redemption.json` (Quests, Fortschritt, Cooldowns), Reset über `WorldLifecycle` |
 | `CompanionBehavior` | `CompanionFollowGoal` wird beim `summon` am Entity registriert; `CompanionManager.tick` tickt Daten nur noch für Begleiter ohne Goal |
 | `NPCSocialInteractionManager`, `DialogueConsequenceSystem` | **gelöscht**: Duplikate der lebenden `NPCInteractionManager` bzw. `DialogueAction`/`NPCMemory` |
-| Generisches Production-System + `ProductionEventManager` | **unverändert gelassen**: Einbindung hieße, alle produktspezifischen Maschinen/Pflanzen umzuschreiben; Events ohne Wirkung auf Ertrag/Tempo/Qualität wären irreführend. Entscheidung offen |
+| Generisches Production-System + `ProductionEventManager` | **gelöscht** (10 Klassen, ~3.150 Zeilen, 34 Tests, 25 Lang-Keys): von keiner Spiel-Klasse genutzt, Einbindung hieße alle Module umzuschreiben. Die geplanten Preis-Events gibt es bereits produktiv: `PriceManager` (12 Zufallsevents, 10 %/Tag) → `EconomyController.getEventMultiplier` → Verkaufspreis. Ein zweites Eventsystem hätte die Preise doppelt beeinflusst |
 
 **Shop-Preis:** `ShopPricing` ist die einzige Preisberechnung; `OpenMerchantShopPacket` (Anzeige) und `PurchaseItemPacket` (Abbuchung) nutzen denselben Code (dynamischer Preis, alle Modifikatoren, Weltereignisse, Rabatt), der angezeigte Stückpreis ist exakt der abgebuchte. Vorher zeigte die GUI nur Basispreis × Personal-×-Weltereignis-Faktor.
 
