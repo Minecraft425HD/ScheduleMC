@@ -353,3 +353,33 @@ Verifikation: `clean compileJava compileTestJava processResources test` (662 Tes
 **Shop-Preis:** `ShopPricing` ist die einzige Preisberechnung; `OpenMerchantShopPacket` (Anzeige) und `PurchaseItemPacket` (Abbuchung) nutzen denselben Code (dynamischer Preis, alle Modifikatoren, Weltereignisse, Rabatt), der angezeigte Stückpreis ist exakt der abgebuchte. Vorher zeigte die GUI nur Basispreis × Personal-×-Weltereignis-Faktor.
 
 Verifikation: Build + 673 Tests (0 Fehler), beide I18N-Guards sauber, keine neuen fehlenden Keys. Nichts davon wurde im Spiel getestet.
+
+## 14. Erneute Gesamtanalyse (nach den Einbindungen)
+
+Methodik wie zuvor (paketbewusst, Kommentare entfernt, Tests getrennt), zusätzlich Funktions- und Asset-Prüfungen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Tote Top-Level-Klassen (transitiv) | **0** |
+| Ungenutzte Imports | **0** |
+| Nicht registrierte Befehle / Packets / Event-Handler | **0** (Treffer bei „Packets“ sind reine Daten-DTOs, die in anderen Packets benutzt werden) |
+| TODO / FIXME | 0 / 0 (13 `@Deprecated`) |
+| Ungenutzte private Member | 38 (siehe unten) |
+| Öffentliche Methoden ohne Aufrufer (Name kommt nur 1× im Code vor) | 271 Nicht-Getter, 553 Getter/Setter (vorher > 1.000) |
+| Lang-Keys en/de | Parität ok (7.122); ~2.000 Nicht-`t.`-Keys ohne wörtlichen Treffer, davon ein großer Teil dynamisch (`enum.*`, `config.label.*`, Präfix-Keys) – nicht automatisch löschbar |
+| Texturen | 27 ohne Verweis (u. a. 21 `vehicle_*_<farbe>.png`, vermutlich dynamisch; `New Piskel.png`, `gui_generator.png`, einige Item-Texturen mit alten deutschen Namen) |
+| Modelle | 4 ohne Verweis: `block_big`, `bio_diesel`, `worker_spawn_egg_model`, `path_staff_model` |
+
+**Ungenutzte private Member (Kandidaten zum Löschen, gefahrlos):** `WarehouseScreen` (`slotCapacityInput`, `deliveryIntervalInput`, `ITEM_SELECTION_VISIBLE_ROWS`), `MerchantShopScreen` (`C_BTN_BUY*`), `ShopEditorScreen/StealingScreen.TEXTURE`, `SmartphoneScreen` und alle App-Screens (`BORDER_SIZE`, `MARGIN_BOTTOM`), `TobaccoPotHudOverlay.SEGMENT_WIDTH`, `UtilityBlockListConfigScreen` (2 Konstanten), `PlotBlockRestrictionConfigScreen.replaceCurrentToken`, `ScenarioEditorScreen.MISSION_TYPES`, `MapLightingState.lastLightmapValues`, `DynamicMarketManager.getItemDisplayName`.
+
+### Wichtigste Funde: Funktionslücken statt toter Code
+
+1. **Missionen, die nie abschließbar sind.** `MissionRegistry` nutzt Tracking-Keys, die nirgends ausgelöst werden (`MissionEventBridge.fireRobberyCompleted`, `fireItemSoldToNpc`, `fireTerritoryCapture`, `fireDistrictVisited`, `fireItemCrafted`, `fireKmDriven` haben keine Aufrufer). Betroffen: `robbery_completed`, `item_sold_to_npc`, `territory_captured`, `district_visited`, `item_crafted`, `km_driven` – zusammen 13 Missions-Definitionen (u. a. Zeilen 45, 65, 76, 87, 111, 120, 129, 183, 192, 285, 303, 312, 330).
+2. **Miet-System ohne Einstieg.** `RentManager.rentPlot/extendRent/cancelRent/notifyExpiringRents/calculateRentIncome` werden nirgends aufgerufen (die Plot-Befehle dafür wurden in Abschnitt 4 entfernt, weil sie nie registriert waren). Nur `checkExpiredRents()` läuft – ohne dass je etwas vermietet werden kann.
+3. **Quest-Fortschrittsquellen fehlen.** `QuestEventHandler.reportManualProgress/reportDelivery/reportInformationFound/reportEscortArrival/turnInQuest` ohne Aufrufer; Quests mit Liefer-/Eskorten-/Informations-Zielen können nicht erfüllt werden.
+4. **NPC-Handelsereignisse nur teilweise.** `TradeEventHelper.processPurchase` wird benutzt, `processSale`, `processIllegalPurchase`, `processGift`, `processFailedTheft` nicht (Erinnerung/Emotion des NPC bei Verkauf an NPC, Geschenk, Diebstahl).
+5. **Weitere Einzelfälle:** `MembershipManager.recordTow` (Abschlepp-Statistik zählt nie), `CompanionEventHandler`-Befehle (`summonCompanion`, `dismissCompanion`, `healCompanion`, `feedCompanion` …) ohne Aufrufer, `DialogueAction.makeHappy/makeAngry/…`, `jumpToNode`, `trackMissionEvent` ohne Dialog-Nutzung, `MessageManager.markAllAsRead/deleteMessage`, `EvidenceManager.addWitnessTestimony/addPoliceReport`, `PrisonManager.addCellToPrison`, `PriceManager.triggerEventManually/removeEvent` (kein Admin-Befehl), `AntiExploitManager.resetWarnings*`, `EconomyCycle.forcePhase` (kein Admin-Befehl).
+6. **Mapview-Hilfsklassen:** `EasingUtils` (23 Funktionen), `ImageHelper`, `TextUtils`, `RoadSegment/RoadNode`-Geometrie ohne Aufrufer – reine Bibliothekscode-Reste.
+
+Alle Punkte sind nur analysiert, nichts davon wurde geändert.
+
