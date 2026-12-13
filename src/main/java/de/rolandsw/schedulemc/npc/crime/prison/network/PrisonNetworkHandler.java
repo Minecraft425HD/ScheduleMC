@@ -35,11 +35,6 @@ public class PrisonNetworkHandler {
             .add();
 
         // Client-bound packets that don't reference Screen classes
-        INSTANCE.messageBuilder(UpdatePrisonBalancePacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-            .decoder(UpdatePrisonBalancePacket::decode)
-            .encoder(UpdatePrisonBalancePacket::encode)
-            .consumerMainThread(UpdatePrisonBalancePacket::handle)
-            .add();
     }
 
     /**

@@ -493,3 +493,15 @@ Gelöscht (je 0 Aufrufer, per Suche über src/main + src/test belegt): `Incremen
 `IllegalActivityScanner.scanArea` entfernt: Razzia scannt jetzt immer raumbasiert (`scanRoomBased`); die dadurch
 funktionslosen Configs `police.raid_scan_radius` und `police.room_scan_enabled` samt GUI-Elementen/Lang-Keys/Doku entfernt.
 Einziges verbleibendes `@Deprecated`: `QualityFrameHidingModel.getQuads` (Override der Forge-Schnittstelle, muss bleiben).
+
+## 20. Toter Code gelöscht (2026-12-13, aus docs/CODE_ANALYSE_2026-12-13_LISTEN.md)
+
+Verfahren je Kandidat (zweifach geprüft): (1) Bezeichner kommt in allen Quellen inkl. Tests/Ressourcen genau einmal vor;
+(2) Reflection-Check: Methode überschreibt/implementiert keine Super-/Interface-Methode (Forge/MC/JDK);
+(3) Compile + alle Tests; (4) nach dem Löschen taucht der Name nirgends mehr auf (auch nicht als String).
+Kaskaden wurden bis zum Fixpunkt wiederholt. Gelöscht: ~880 Methoden, 42 private Member, ~290 Konstanten/Felder
+(Registry-registrierende Felder bleiben), 2 Klassen, 9 nie gesendete Pakete (Pause/Resume/DeleteRecurringPayment,
+PayFuelBill, OpenStealingMenu, SyncBankData, UpdatePrisonBalance, MessageWorkshopPayment/-Upgrade), 11 Texturen,
+5 Modelle, ~1835 unreferenzierte Lang-Schlüssel (en/de identisch, 5371 Einträge).
+Bewusst behalten: 49 Methoden, die nur Tests aufrufen (getestete API/Test-Hooks), `vehicle_*`-Texturen (dynamisch
+nach Farbe gebildet), `grenade_smoke_puff` (in particles/*.json referenziert), 13 Registry-Felder.

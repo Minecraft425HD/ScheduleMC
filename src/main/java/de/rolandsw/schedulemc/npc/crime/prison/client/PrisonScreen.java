@@ -288,11 +288,6 @@ public class PrisonScreen extends Screen {
         }
     }
 
-    public void updateBalance(double newBalance) {
-        this.playerBalance = newBalance;
-        updateBailButton();
-    }
-
     private long getCurrentGameTime() {
         if (minecraft != null && minecraft.level != null) {
             return minecraft.level.getGameTime();

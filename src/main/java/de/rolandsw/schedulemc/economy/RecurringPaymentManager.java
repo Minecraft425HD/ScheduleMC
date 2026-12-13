@@ -8,7 +8,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -91,74 +90,6 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
     }
 
     /**
-     * Löscht Dauerauftrag
-     */
-    public boolean deleteRecurringPayment(UUID playerUUID, String paymentId) {
-        RecurringPayment payment = findPayment(playerUUID, paymentId);
-        if (payment == null) {
-            return false;
-        }
-
-        List<RecurringPayment> playerPayments = payments.get(playerUUID);
-        if (playerPayments != null) {
-            playerPayments.remove(payment);
-        }
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            player.sendSystemMessage(Component.translatable("manager.recurring.deleted",
-                payment.getToPlayer().toString()));
-        }
-
-        save();
-        return true;
-    }
-
-    /**
-     * Pausiert Dauerauftrag
-     */
-    public boolean pauseRecurringPayment(UUID playerUUID, String paymentId) {
-        RecurringPayment payment = findPayment(playerUUID, paymentId);
-        if (payment == null) {
-            return false;
-        }
-
-        payment.pause();
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            player.sendSystemMessage(Component.translatable("manager.recurring.paused",
-                paymentId
-            ));
-        }
-
-        save();
-        return true;
-    }
-
-    /**
-     * Aktiviert Dauerauftrag wieder
-     */
-    public boolean resumeRecurringPayment(UUID playerUUID, String paymentId) {
-        RecurringPayment payment = findPayment(playerUUID, paymentId);
-        if (payment == null) {
-            return false;
-        }
-
-        payment.resume(currentDay);
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            player.sendSystemMessage(Component.translatable("manager.recurring.resumed",
-                paymentId
-            ));
-        }
-
-        save();
-        return true;
-    }
-
-    /**
      * Tick-Methode
      */
     public void tick(long dayTime) {
@@ -222,22 +153,6 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
      */
     public List<RecurringPayment> getPayments(UUID playerUUID) {
         return payments.getOrDefault(playerUUID, Collections.emptyList());
-    }
-
-    /**
-     * Findet Dauerauftrag
-     */
-    @Nullable
-    private RecurringPayment findPayment(UUID playerUUID, String paymentId) {
-        List<RecurringPayment> playerPayments = payments.get(playerUUID);
-        if (playerPayments == null) {
-            return null;
-        }
-
-        return playerPayments.stream()
-            .filter(p -> p.getPaymentId().startsWith(paymentId))
-            .findFirst()
-            .orElse(null);
     }
 
     // ========== AbstractPersistenceManager Implementation ==========

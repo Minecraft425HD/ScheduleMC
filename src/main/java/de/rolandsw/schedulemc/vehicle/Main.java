@@ -120,8 +120,6 @@ public class Main {
             CommonRegistry.registerMessage(SIMPLE_CHANNEL, 10, MessageVehicleHorn.class);
             CommonRegistry.registerMessage(SIMPLE_CHANNEL, 13, MessageCenterVehicle.class);
             CommonRegistry.registerMessage(SIMPLE_CHANNEL, 14, MessageCenterVehicleClient.class);
-            CommonRegistry.registerMessage(SIMPLE_CHANNEL, 16, MessageWorkshopPayment.class);
-            CommonRegistry.registerMessage(SIMPLE_CHANNEL, 17, MessageWorkshopUpgrade.class);
             CommonRegistry.registerMessage(SIMPLE_CHANNEL, 18, MessageContainerOperation.class);
             CommonRegistry.registerMessage(SIMPLE_CHANNEL, 19, MessageWorkshopCheckout.class);
             CommonRegistry.registerMessage(SIMPLE_CHANNEL, 20, MessageOpenTireChange.class);

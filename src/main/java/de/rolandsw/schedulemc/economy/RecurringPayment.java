@@ -93,22 +93,6 @@ public class RecurringPayment {
     }
 
     /**
-     * Pausiert Dauerauftrag
-     */
-    public void pause() {
-        active = false;
-    }
-
-    /**
-     * Aktiviert Dauerauftrag
-     */
-    public void resume(long currentDay) {
-        active = true;
-        failureCount = 0;
-        nextExecutionDay = currentDay + intervalDays;
-    }
-
-    /**
      * Gibt Tage bis nächster Ausführung zurück
      */
     public int getDaysUntilNext(long currentDay) {

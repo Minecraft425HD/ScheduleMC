@@ -73,12 +73,6 @@ public class NPCNetworkHandler {
             .consumerMainThread(UpdateShopItemsPacket::handle)
             .add();
 
-        INSTANCE.messageBuilder(OpenStealingMenuPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(OpenStealingMenuPacket::decode)
-            .encoder(OpenStealingMenuPacket::encode)
-            .consumerMainThread(OpenStealingMenuPacket::handle)
-            .add();
-
         INSTANCE.messageBuilder(StealingAttemptPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(StealingAttemptPacket::decode)
             .encoder(StealingAttemptPacket::encode)
@@ -108,12 +102,6 @@ public class NPCNetworkHandler {
             .decoder(DeltaSyncNPCNamesPacket::decode)
             .encoder(DeltaSyncNPCNamesPacket::encode)
             .consumerMainThread(DeltaSyncNPCNamesPacket::handle)
-            .add();
-
-        INSTANCE.messageBuilder(PayFuelBillPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(PayFuelBillPacket::decode)
-            .encoder(PayFuelBillPacket::encode)
-            .consumerMainThread(PayFuelBillPacket::handle)
             .add();
 
         INSTANCE.messageBuilder(BankDepositPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
@@ -170,24 +158,6 @@ public class NPCNetworkHandler {
             .consumerMainThread(CreateRecurringPaymentPacket::handle)
             .add();
 
-        INSTANCE.messageBuilder(DeleteRecurringPaymentPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(DeleteRecurringPaymentPacket::decode)
-            .encoder(DeleteRecurringPaymentPacket::encode)
-            .consumerMainThread(DeleteRecurringPaymentPacket::handle)
-            .add();
-
-        INSTANCE.messageBuilder(PauseRecurringPaymentPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(PauseRecurringPaymentPacket::decode)
-            .encoder(PauseRecurringPaymentPacket::encode)
-            .consumerMainThread(PauseRecurringPaymentPacket::handle)
-            .add();
-
-        INSTANCE.messageBuilder(ResumeRecurringPaymentPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(ResumeRecurringPaymentPacket::decode)
-            .encoder(ResumeRecurringPaymentPacket::encode)
-            .consumerMainThread(ResumeRecurringPaymentPacket::handle)
-            .add();
-
         // Credit Advisor Packets
         INSTANCE.messageBuilder(OpenCreditAdvisorMenuPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(OpenCreditAdvisorMenuPacket::decode)
@@ -237,12 +207,6 @@ public class NPCNetworkHandler {
             .decoder(de.rolandsw.schedulemc.economy.network.RequestBankDataPacket::decode)
             .encoder(de.rolandsw.schedulemc.economy.network.RequestBankDataPacket::encode)
             .consumerMainThread(de.rolandsw.schedulemc.economy.network.RequestBankDataPacket::handle)
-            .add();
-
-        INSTANCE.messageBuilder(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-            .decoder(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket::decode)
-            .encoder(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket::encode)
-            .consumerMainThread(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket::handle)
             .add();
 
         INSTANCE.messageBuilder(de.rolandsw.schedulemc.economy.network.SyncFullBankDataPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
