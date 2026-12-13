@@ -34,8 +34,10 @@ public class MembershipManager {
         com.google.gson.JsonObject o = new com.google.gson.JsonObject();
         o.addProperty("tier", d.getTier().name());
         o.addProperty("active", d.isActive());
-        o.addProperty("start", d.getSubscriptionStartDate());
-        o.addProperty("next", d.getNextPaymentDate());
+        // Relative to the server clock so the client clock does not matter
+        long now = System.currentTimeMillis();
+        o.addProperty("sinceStart", now - d.getSubscriptionStartDate());
+        o.addProperty("untilNext", d.getNextPaymentDate() == 0 ? 0 : d.getNextPaymentDate() - now);
         o.addProperty("tows", d.getTowsThisPeriod());
         return o.toString();
     }
@@ -44,8 +46,10 @@ public class MembershipManager {
     public static void applyClientSnapshot(UUID playerId, String json) {
         com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
         MembershipData d = new MembershipData(playerId, MembershipTier.valueOf(o.get("tier").getAsString()));
-        d.restore(o.get("active").getAsBoolean(), o.get("start").getAsLong(),
-            o.get("next").getAsLong(), o.get("tows").getAsInt());
+        long now = System.currentTimeMillis();
+        long untilNext = o.get("untilNext").getAsLong();
+        d.restore(o.get("active").getAsBoolean(), now - o.get("sinceStart").getAsLong(),
+            untilNext == 0 ? 0 : now + untilNext, o.get("tows").getAsInt());
         memberships.put(playerId, d);
     }
 

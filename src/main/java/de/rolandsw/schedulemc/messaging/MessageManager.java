@@ -54,6 +54,66 @@ public class MessageManager {
         persistence.markDirty();
     }
 
+    /** Messages per conversation / conversations per player that go into a client sync. */
+    private static final int SYNC_MAX_MESSAGES = 100;
+    private static final int SYNC_MAX_CONVERSATIONS = 50;
+
+    /** Server side: the player's conversations for the client sync (newest conversations first). */
+    public static String toSnapshotJson(UUID playerUUID) {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        List<Conversation> list = getConversations(playerUUID);
+        for (Conversation c : list.subList(0, Math.min(list.size(), SYNC_MAX_CONVERSATIONS))) {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("id", c.getParticipantUUID().toString());
+            o.addProperty("name", c.getParticipantName());
+            o.addProperty("player", c.isPlayerParticipant());
+            o.addProperty("rep", c.getReputation());
+            o.addProperty("last", c.getLastMessageTime());
+            com.google.gson.JsonArray msgs = new com.google.gson.JsonArray();
+            List<Message> all = c.getMessages();
+            for (Message m : all.subList(Math.max(0, all.size() - SYNC_MAX_MESSAGES), all.size())) {
+                com.google.gson.JsonObject mo = new com.google.gson.JsonObject();
+                mo.addProperty("from", m.getSenderUUID().toString());
+                mo.addProperty("n", m.getSenderName());
+                mo.addProperty("c", m.getContent());
+                mo.addProperty("t", m.getTimestamp());
+                mo.addProperty("p", m.isPlayerSender());
+                msgs.add(mo);
+            }
+            o.add("msgs", msgs);
+            arr.add(o);
+        }
+        return arr.toString();
+    }
+
+    /**
+     * Client side: merges the synced conversations into the local ones. Existing {@link Conversation}
+     * objects are updated in place (an open chat keeps its reference); synced conversations that
+     * disappeared on the server are removed, empty local ones are kept.
+     */
+    public static void applyClientSnapshot(UUID playerUUID, String json) {
+        Map<UUID, Conversation> local = playerConversations.computeIfAbsent(playerUUID, k -> new ConcurrentHashMap<>());
+        Set<UUID> seen = new HashSet<>();
+        for (com.google.gson.JsonElement el : com.google.gson.JsonParser.parseString(json).getAsJsonArray()) {
+            com.google.gson.JsonObject o = el.getAsJsonObject();
+            UUID id = UUID.fromString(o.get("id").getAsString());
+            seen.add(id);
+            List<Message> msgs = new ArrayList<>();
+            for (com.google.gson.JsonElement me : o.getAsJsonArray("msgs")) {
+                com.google.gson.JsonObject mo = me.getAsJsonObject();
+                msgs.add(new Message(UUID.fromString(mo.get("from").getAsString()), mo.get("n").getAsString(),
+                    mo.get("c").getAsString(), mo.get("t").getAsLong(), mo.get("p").getAsBoolean()));
+            }
+            Conversation conv = local.get(id);
+            if (conv == null) {
+                conv = new Conversation(id, o.get("name").getAsString(), o.get("player").getAsBoolean());
+                local.put(id, conv);
+            }
+            conv.replaceMessages(msgs, o.get("last").getAsLong(), o.get("rep").getAsInt());
+        }
+        local.entrySet().removeIf(e -> !seen.contains(e.getKey()) && e.getValue().getMessageCount() > 0);
+    }
+
     /**
      * Sends a message from one entity to another
      * OPTIMIERT: Wiederverwendung des Message-Objekts statt Duplikation
@@ -72,6 +132,8 @@ public class MessageManager {
         addMessageToConversation(toUUID, fromUUID, fromName, isFromPlayer, message);
 
         markDirty();
+        de.rolandsw.schedulemc.messaging.network.PhoneSyncHandler.requestSync(fromUUID);
+        de.rolandsw.schedulemc.messaging.network.PhoneSyncHandler.requestSync(toUUID);
         LOGGER.debug("Message sent from {} to {}", fromName, toName);
     }
 

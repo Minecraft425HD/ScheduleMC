@@ -88,6 +88,35 @@ public class PlayerTracker {
             .collect(Collectors.toList());
     }
 
+    private static final int SYNC_MAX_CONTACTS = 1000;
+
+    /** Server side: the contact list for the client sync. */
+    public static String toSnapshotJson() {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        List<PlayerContact> all = getAllContacts();
+        for (PlayerContact c : all.subList(0, Math.min(all.size(), SYNC_MAX_CONTACTS))) {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("id", c.getUuid().toString());
+            o.addProperty("name", c.getName());
+            o.addProperty("seen", c.getLastSeen());
+            arr.add(o);
+        }
+        return arr.toString();
+    }
+
+    /** Client side: replaces the local contact list with the synced one. */
+    public static void applyClientSnapshot(String json) {
+        Map<UUID, PlayerContact> fresh = new HashMap<>();
+        for (com.google.gson.JsonElement el : com.google.gson.JsonParser.parseString(json).getAsJsonArray()) {
+            com.google.gson.JsonObject o = el.getAsJsonObject();
+            PlayerContact c = new PlayerContact(UUID.fromString(o.get("id").getAsString()), o.get("name").getAsString());
+            c.setLastSeen(o.get("seen").getAsLong());
+            fresh.put(c.getUuid(), c);
+        }
+        playerContacts.keySet().retainAll(fresh.keySet());
+        playerContacts.putAll(fresh);
+    }
+
     /**
      * Gets a specific player contact
      */

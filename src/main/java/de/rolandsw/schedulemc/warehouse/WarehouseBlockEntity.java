@@ -40,6 +40,27 @@ public class WarehouseBlockEntity extends BlockEntity {
     private long lastDeliveryDay = -1; // Tag der letzten Lieferung (nicht absolute ticks!)
     @Nullable
     private String shopId; // Referenz zum Shop-Konto
+
+    /** Marker: no shop account known (never persisted; the value is synced to the client for the screen). */
+    public static final int NO_ACCOUNT = Integer.MIN_VALUE;
+    private int netRevenue7Days = NO_ACCOUNT;
+
+    /** 7-day net revenue of the linked shop account (server: refreshed by the tick; client: synced). */
+    public int getNetRevenue7Days() {
+        return netRevenue7Days;
+    }
+
+    private void refreshNetRevenue() {
+        int value = NO_ACCOUNT;
+        if (shopId != null) {
+            ShopAccount account = ShopAccountManager.getAccount(shopId);
+            if (account != null) value = account.get7DayNetRevenue();
+        }
+        if (value != netRevenue7Days) {
+            netRevenue7Days = value;
+            needsSync = true;
+        }
+    }
     final private List<ExpenseEntry> expenses = new ArrayList<>(); // Ausgaben-Historie
 
     // Settings
@@ -192,6 +213,7 @@ public class WarehouseBlockEntity extends BlockEntity {
         be.syncCounter++;
         if (be.syncCounter >= SYNC_INTERVAL) {
             be.syncCounter = 0;
+            be.refreshNetRevenue();
             if (be.needsSync) {
                 level.sendBlockUpdated(pos, state, state, 3);
                 be.needsSync = false;
@@ -613,6 +635,9 @@ public class WarehouseBlockEntity extends BlockEntity {
         if (tag.contains("ShopId")) {
             shopId = tag.getString("ShopId");
         }
+        if (tag.contains("NetRevenue7")) {
+            netRevenue7Days = tag.getInt("NetRevenue7");
+        }
 
         // Lade Settings
         if (tag.contains("AutoDelivery")) autoDeliveryEnabled = tag.getBoolean("AutoDelivery");
@@ -651,6 +676,8 @@ public class WarehouseBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
+        refreshNetRevenue();
+        tag.putInt("NetRevenue7", netRevenue7Days);
         return tag;
     }
 

@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.vehicle.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.*;
@@ -950,7 +949,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
             // Balance info
             if (minecraft != null && minecraft.player != null) {
-                double balance = EconomyManager.getBalance(minecraft.player.getUUID());
+                double balance = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID());
                 double afterPayment = balance - total;
 
                 g.drawString(font, tr("workshop.gui.cart.balance"), cartX, y, COL_TEXT_LIGHT, false);

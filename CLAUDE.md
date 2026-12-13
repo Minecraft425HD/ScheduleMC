@@ -94,6 +94,15 @@ im Code ist es bei `QuestType` und `NPCDialogueProvider` gekennzeichnet.
 
 ---
 
+## Plot-Sync: Auswahl nicht unit-getestet (2026-12-13)
+
+**Status:** BEWUSST SO GELASSEN — nicht erneut vorschlagen
+
+`PlotSyncHandler.relevantPlots` (welche Plots ein Spieler synchronisiert bekommt) ist nicht per Unit-Test
+abgedeckt, weil es einen `ServerPlayer` braucht. Snapshot/Kompression/Apply sind getestet (`PlotSyncTest`).
+
+---
+
 ## Dokumentationsstatus
 
 - Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-05**.

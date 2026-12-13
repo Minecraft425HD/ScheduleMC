@@ -221,7 +221,7 @@ public class CrimeStatsAppScreen extends Screen {
         UUID playerUUID = mc.player.getUUID();
 
         // Wanted Level
-        wantedLevel = CrimeManager.getWantedLevel(playerUUID);
+        wantedLevel = CrimeManager.getClientWantedLevel();
 
         // Bail Cost (1000€ pro Stern)
         bailCost = wantedLevel * BAIL_COST_PER_STAR;

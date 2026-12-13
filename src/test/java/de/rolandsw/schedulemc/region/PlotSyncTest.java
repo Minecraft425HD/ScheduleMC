@@ -101,7 +101,44 @@ class PlotSyncTest {
         assertEquals(de.rolandsw.schedulemc.towing.MembershipTier.values()[1], received.getTier());
         assertEquals(2, received.getTowsThisPeriod());
         assertEquals(membership.isActive(), received.isActive());
-        assertEquals(membership.getNextPaymentDate(), received.getNextPaymentDate());
+        assertEquals(membership.getNextPaymentDate(), received.getNextPaymentDate(), 2000);
         de.rolandsw.schedulemc.towing.MembershipManager.resetForNewWorld();
+    }
+
+    @Test
+    void messagesAndContactsSurviveTheSyncAndUpdateOpenChatsInPlace() throws IOException {
+        UUID me = UUID.randomUUID();
+        UUID friend = UUID.randomUUID();
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(me, "Me", true, friend, "Friend", true, "hello");
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(friend, "Friend", true, me, "Me", true, "hi back");
+        de.rolandsw.schedulemc.player.PlayerTracker.registerPlayer(friend, "Friend");
+        String messages = de.rolandsw.schedulemc.messaging.MessageManager.toSnapshotJson(me);
+        String contacts = de.rolandsw.schedulemc.player.PlayerTracker.toSnapshotJson();
+        long expectedTime = de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, friend).getLastMessageTime();
+
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+        de.rolandsw.schedulemc.player.PlayerTracker.resetForNewWorld();
+        // an open chat screen holds this (still empty) local conversation
+        var open = de.rolandsw.schedulemc.messaging.MessageManager.getOrCreateConversation(me, friend, "Friend", true);
+
+        de.rolandsw.schedulemc.messaging.MessageManager.applyClientSnapshot(me,
+            PlotSyncPacket.decompress(PlotSyncPacket.compress(messages)));
+        de.rolandsw.schedulemc.player.PlayerTracker.applyClientSnapshot(contacts);
+
+        assertSame(open, de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, friend));
+        assertEquals(2, open.getMessageCount());
+        assertEquals("hi back", open.getLastMessage().getContent());
+        assertEquals(expectedTime, open.getLastMessageTime());
+        assertEquals(1, de.rolandsw.schedulemc.player.PlayerTracker.getAllContacts().size());
+        assertEquals("Friend", de.rolandsw.schedulemc.player.PlayerTracker.getContact(friend).getName());
+
+        // a conversation removed on the server disappears, a newly empty local one stays
+        var empty = de.rolandsw.schedulemc.messaging.MessageManager.getOrCreateConversation(me, UUID.randomUUID(), "New", true);
+        de.rolandsw.schedulemc.messaging.MessageManager.applyClientSnapshot(me, "[]");
+        assertNull(de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, friend));
+        assertSame(empty, de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, empty.getParticipantUUID()));
+
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+        de.rolandsw.schedulemc.player.PlayerTracker.resetForNewWorld();
     }
 }

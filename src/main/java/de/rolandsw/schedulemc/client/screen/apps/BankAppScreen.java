@@ -2,10 +2,7 @@ package de.rolandsw.schedulemc.client.screen.apps;
 
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.CreditLoan;
-import de.rolandsw.schedulemc.economy.CreditLoanManager;
-import de.rolandsw.schedulemc.economy.RecurringPayment;
 import de.rolandsw.schedulemc.economy.RecurringPaymentInterval;
-import de.rolandsw.schedulemc.economy.RecurringPaymentManager;
 import de.rolandsw.schedulemc.economy.Transaction;
 import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
 import de.rolandsw.schedulemc.economy.network.RequestBankDataPacket;
@@ -611,15 +608,13 @@ public class BankAppScreen extends Screen {
 
         // Limit-Anzeige (10er-Limit prüfen)
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.level != null && mc.level.getServer() != null) {
-            RecurringPaymentManager manager = RecurringPaymentManager.getInstance(mc.level.getServer());
-            java.util.List<RecurringPayment> payments = manager.getPayments(mc.player.getUUID());
+        if (mc.player != null) {
+            // Data comes from the server through ClientBankDataCache (works on dedicated servers, too)
             int maxPerPlayer = ModConfigHandler.COMMON.RECURRING_MAX_PER_PLAYER.get();
 
             // Kredit zählt auch als Dauerauftrag
-            CreditLoanManager loanManager = CreditLoanManager.getInstance(mc.level.getServer());
-            int creditCount = loanManager.hasActiveLoan(mc.player.getUUID()) ? 1 : 0;
-            int totalCount = payments.size() + creditCount;
+            int creditCount = ClientBankDataCache.getActiveLoan() != null ? 1 : 0;
+            int totalCount = ClientBankDataCache.getRecurringPayments().size() + creditCount;
 
             String limitStr = totalCount + "/" + maxPerPlayer;
             int limitColor = totalCount >= maxPerPlayer ? 0xFF5555 : 0x00AA00;
@@ -667,13 +662,9 @@ public class BankAppScreen extends Screen {
 
         // Liste anzeigen (wenn Server verfügbar)
         Minecraft mcList = Minecraft.getInstance();
-        if (mcList.player != null && mcList.level != null && mcList.level.getServer() != null) {
-            RecurringPaymentManager manager = RecurringPaymentManager.getInstance(mcList.level.getServer());
-            java.util.List<RecurringPayment> payments = manager.getPayments(mcList.player.getUUID());
-
-            // Kredit-Dauerauftrag anzeigen (wenn vorhanden)
-            CreditLoanManager loanManager = CreditLoanManager.getInstance(mcList.level.getServer());
-            CreditLoan activeLoan = loanManager.getLoan(mcList.player.getUUID());
+        if (mcList.player != null) {
+            java.util.List<ClientBankDataCache.RecurringPaymentData> payments = ClientBankDataCache.getRecurringPayments();
+            ClientBankDataCache.CreditLoanData activeLoan = ClientBankDataCache.getActiveLoan();
 
             boolean hasAnyPayments = !payments.isEmpty() || activeLoan != null;
 
@@ -693,18 +684,19 @@ public class BankAppScreen extends Screen {
 
                         // Kredit-Symbol und Typ
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_title").getString(), leftPos + 15, y + 3, 0xFFAA00);
-                        guiGraphics.drawString(this.font, "§f" + activeLoan.getType().getDisplayName().getString(), leftPos + 80, y + 3, 0xFFFFFF);
+                        guiGraphics.drawString(this.font, "§f" + CreditLoan.CreditLoanType.valueOf(activeLoan.loanType).getDisplayName().getString(), leftPos + 80, y + 3, 0xFFFFFF);
 
                         // Tägliche Rate
-                        String dailyStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.getDailyPayment());
+                        String dailyStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.dailyPayment);
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_daily").getString() + dailyStr, leftPos + 15, y + 15, 0xFFFFFF);
 
                         // Restbetrag und Fortschritt
-                        String remainingStr = "§c" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.getRemaining());
+                        String remainingStr = "§c" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.remainingAmount);
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_remaining").getString() + remainingStr, leftPos + 15, y + 27, 0xFFFFFF);
 
                         // Fortschrittsbalken
-                        int progress = activeLoan.getProgressPercent();
+                        int progress = activeLoan.totalAmount <= 0 ? 100
+                            : (int) Math.max(0, Math.min(100, Math.round((1.0 - activeLoan.remainingAmount / activeLoan.totalAmount) * 100)));
                         int barWidth = 60;
                         int filledWidth = (barWidth * progress) / 100;
                         guiGraphics.fill(leftPos + 145, y + 28, leftPos + 145 + barWidth, y + 34, 0xFF333333);
@@ -715,28 +707,28 @@ public class BankAppScreen extends Screen {
                     contentHeight += 50;
                 }
                 // Zeige ALLE Daueraufträge mit vollständigen Informationen
-                for (RecurringPayment payment : payments) {
+                for (ClientBankDataCache.RecurringPaymentData payment : payments) {
                     if (y >= listStartY - 50 && y < endY) {
                         // Box für jeden Eintrag
                         guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 45, 0x44333333);
 
                         // Empfänger (voller Name wenn möglich)
-                        String recipientStr = payment.getToPlayer().toString();
+                        String recipientStr = payment.recipientName;
                         if (recipientStr.length() > 30) {
                             recipientStr = recipientStr.substring(0, 27) + "...";
                         }
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_to").getString() + recipientStr, leftPos + 15, y + 3, 0xFFFFFF);
 
                         // Betrag
-                        String amountStr = "§6" + de.rolandsw.schedulemc.util.MoneyFormat.format(payment.getAmount());
+                        String amountStr = "§6" + de.rolandsw.schedulemc.util.MoneyFormat.format(payment.amount);
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_amount").getString() + amountStr, leftPos + 15, y + 15, 0xFFFFFF);
 
                         // Intervall
-                        String intervalName = RecurringPaymentInterval.fromDays(payment.getIntervalDays()).getDisplayName();
+                        String intervalName = RecurringPaymentInterval.fromDays(payment.intervalDays).getDisplayName();
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_interval").getString() + intervalName, leftPos + 15, y + 27, 0xFFFFFF);
 
                         // Status
-                        String statusStr = payment.isActive() ?
+                        String statusStr = payment.isActive ?
                             Component.translatable("gui.app.bank.payment_status_active").getString() :
                             Component.translatable("gui.app.bank.payment_status_paused").getString();
                         guiGraphics.drawString(this.font, statusStr, leftPos + 145, y + 27, 0xFFFFFF);

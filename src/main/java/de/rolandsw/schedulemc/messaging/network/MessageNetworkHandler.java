@@ -40,6 +40,13 @@ public class MessageNetworkHandler {
             .encoder(ReceiveMessagePacket::encode)
             .consumerMainThread(ReceiveMessagePacket::handle)
             .add();
+
+        // Server -> Client: conversations and contacts for the phone apps
+        INSTANCE.messageBuilder(PhoneSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(PhoneSyncPacket::decode)
+            .encoder(PhoneSyncPacket::encode)
+            .consumerMainThread(PhoneSyncPacket::handle)
+            .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

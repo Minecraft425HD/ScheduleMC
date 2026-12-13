@@ -461,3 +461,20 @@ Lücken auf einem dedizierten Server:
 **Offen / Hinweis:** Die Auswahl der Plots (`relevantPlots`) ist nicht unit-getestet (braucht `ServerPlayer`).
 Tage bis zur nächsten Zahlung nutzen die Client-Uhr gegenüber dem Server-Zeitstempel.
 Weitere Client-Leser statischer Server-Daten (nicht Teil dieser Aufgabe): `EconomyManager.getBalance` (Settings/Workshop), `ShopAccountManager` (WarehouseScreen), Bank-App-Manager über `mc.level.getServer()`, `CrimeStatsAppScreen`, `ContactsAppScreen`.
+
+## 18. Weitere Client-Bildschirme mit Server-Daten (2026-12-13)
+
+Auf einem dedizierten Server sind die statischen Manager des Clients leer. Alle Client-Leser wurden durchgesehen:
+
+| Bildschirm | Vorher | Jetzt |
+|---|---|---|
+| Bank-App Daueraufträge/Kredit | `RecurringPaymentManager`/`CreditLoanManager` über `mc.level.getServer()` (auf dem Client null → leer) | `ClientBankDataCache` (bestehender `RequestBankDataPacket`-Sync) |
+| Einstellungen, Werkstatt (Kontostand) | `EconomyManager.getBalance` | `ClientBankDataCache.currentBalance` (Einzelspieler live, sonst Sync; `RequestBankDataPacket(silent)` zählt nicht als Tutorial-Schritt, max. alle 3 s) |
+| Nachrichten, Chat, Kontakte | `MessageManager`/`PlayerTracker` leer | neuer `PhoneSyncPacket` + `PhoneSyncHandler` (alle 2 s bei Änderung, sofort nach Nachrichten); bestehende `Conversation`-Objekte werden in place aktualisiert |
+| Verbrechens-App (Fahndungsstufe) | `CrimeManager.getWantedLevel` | `getClientWantedLevel` (bestehender `WantedLevelSyncPacket`) |
+| Lagerhaus (7-Tage-Umsatz) | `ShopAccountManager.getAccount` | mit dem Block-Entity-Update synchronisiert (`NetRevenue7`) |
+| Abschlepp-Mitgliedschaft | Client-Uhr gegen Server-Zeitstempel | Server sendet relative Zeiten (`sinceStart`, `untilNext`); Client rechnet mit eigener Uhr |
+
+Geprüft und unproblematisch: Konfiguration (`ModConfig.Type.SERVER`, wird von Forge synchronisiert), Kraftstoff-/NPC-Namen-Registries (nur Server-Pakete), `WantedListSyncPacket`.
+Test: `PlotSyncTest.messagesAndContactsSurviveTheSyncAndUpdateOpenChatsInPlace`.
+Nicht im Spiel getestet.

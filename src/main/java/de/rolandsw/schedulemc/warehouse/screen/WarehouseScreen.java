@@ -1,8 +1,6 @@
 package de.rolandsw.schedulemc.warehouse.screen;
 
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.economy.ShopAccountManager;
-import de.rolandsw.schedulemc.economy.ShopAccount;
 import de.rolandsw.schedulemc.util.MoneyFormat;
 import de.rolandsw.schedulemc.util.ThreadPoolManager;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
@@ -793,9 +791,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         String shopId = warehouse.getShopId();
         if (shopId != null) {
-            ShopAccount account = ShopAccountManager.getAccount(shopId);
-            if (account != null) {
-                int netRevenue7Days = account.get7DayNetRevenue();
+            // The account lives on the server; its 7-day net revenue is synced with the block entity
+            if (warehouse.getNetRevenue7Days() != WarehouseBlockEntity.NO_ACCOUNT) {
+                int netRevenue7Days = warehouse.getNetRevenue7Days();
                 graphics.drawString(this.font, Component.translatable("gui.warehouse.net_revenue_7days").getString() + MoneyFormat.format(netRevenue7Days),
                     x + 15, contentY, netRevenue7Days >= 0 ? COLOR_SUCCESS : COLOR_DANGER, false);
                 contentY += 12;

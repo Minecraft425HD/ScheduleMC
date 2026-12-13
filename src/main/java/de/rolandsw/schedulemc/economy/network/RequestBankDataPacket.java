@@ -20,20 +20,30 @@ import java.util.function.Supplier;
  */
 public class RequestBankDataPacket {
 
+    /** Silent requests (e.g. just to show the balance) do not count as "checked the balance" for the tutorial. */
+    private final boolean silent;
+
     public RequestBankDataPacket() {
+        this(false);
+    }
+
+    public RequestBankDataPacket(boolean silent) {
+        this.silent = silent;
     }
 
     public void encode(FriendlyByteBuf buf) {
-        // No data to encode
+        buf.writeBoolean(silent);
     }
 
     public static RequestBankDataPacket decode(FriendlyByteBuf buf) {
-        return new RequestBankDataPacket();
+        return new RequestBankDataPacket(buf.readBoolean());
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
-            de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.CHECK_BALANCE);
+            if (!silent) {
+                de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.CHECK_BALANCE);
+            }
             sendBankDataToClient(player);
         });
     }

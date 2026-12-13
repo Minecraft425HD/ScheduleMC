@@ -35,6 +35,14 @@ public class Conversation {
         }
     }
 
+    /** Client sync: replaces the content in place so open chat screens keep their reference. */
+    public void replaceMessages(List<Message> newMessages, long lastMessageTime, int reputation) {
+        messages.clear();
+        messages.addAll(newMessages);
+        this.lastMessageTime = lastMessageTime;
+        this.reputation = Math.max(-100, Math.min(100, reputation));
+    }
+
     public UUID getParticipantUUID() {
         return participantUUID;
     }
