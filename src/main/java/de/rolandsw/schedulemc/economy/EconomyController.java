@@ -765,7 +765,7 @@ public class EconomyController {
     public void onServerShutdown() {
         GlobalEconomyTracker.getInstance().saveData();
         EconomyCycle.getInstance().save();
-        PriceManager.clearAllEvents();
+        PriceManager.save();
         LOGGER.info("EconomyController shutdown - data saved");
     }
 

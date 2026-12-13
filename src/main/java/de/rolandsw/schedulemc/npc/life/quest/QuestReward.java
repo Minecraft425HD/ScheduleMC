@@ -123,8 +123,19 @@ public class QuestReward {
      * Gewährt Geld an den Spieler
      */
     private void grantMoney(ServerPlayer player, int amount) {
-        de.rolandsw.schedulemc.economy.EconomyManager.deposit(player.getUUID(), amount,
-            de.rolandsw.schedulemc.economy.TransactionType.OTHER, "Quest reward");
+        payCash(player.getUUID(), amount);
+        // Update the client's wallet display right away
+        de.rolandsw.schedulemc.economy.network.EconomyNetworkHandler.INSTANCE.send(
+            net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+            new de.rolandsw.schedulemc.economy.network.SyncATMDataPacket(
+                de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()),
+                de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID()), true, ""));
+    }
+
+    /** Cash payout: quest rewards go to the wallet, not to the bank account. */
+    static void payCash(java.util.UUID playerId, int amount) {
+        de.rolandsw.schedulemc.economy.WalletManager.addMoney(playerId, amount);
+        de.rolandsw.schedulemc.economy.WalletManager.saveIfNeeded();
     }
 
     /**

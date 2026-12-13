@@ -485,7 +485,7 @@ public class ScheduleMC {
                 "CrimeManager", "NPCNameRegistry", "MessageManager", "PlayerTracker",
                 "PlayerSettingsManager", "MembershipManager", "TowingYardManager",
                 "StateAccount", "VehicleSpawnRegistry", "FuelStationRegistry",
-                "FuelBillManager", "PlotUtilityManager"
+                "FuelBillManager", "PlotUtilityManager", "PriceManager"
             };
             Runnable[] loadTasks = {
                 PlotManager::loadPlots, EconomyManager::loadAccounts,
@@ -500,6 +500,7 @@ public class ScheduleMC {
                 de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry::load,
                 de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager::load,
                 PlotUtilityManager::load,
+                de.rolandsw.schedulemc.economy.PriceManager::load,
             };
 
             CompletableFuture<?>[] parallelLoads = new CompletableFuture[loadTasks.length];
@@ -714,6 +715,13 @@ public class ScheduleMC {
                 6
             ));
 
+            // Price events (Priority 6)
+            saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
+                "PriceManager",
+                de.rolandsw.schedulemc.economy.PriceManager::saveIfNeeded,
+                6
+            ));
+
             // State Account (Priority 7)
             saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
                 "StateAccount",
@@ -824,6 +832,7 @@ public class ScheduleMC {
             // Economy Systems - Tick every server tick for day tracking
             if (server.overworld() != null) {
                 long dayTime = server.overworld().getDayTime();
+                de.rolandsw.schedulemc.economy.PriceManager.setWorldTime(dayTime);
                 InterestManager.getInstance(server).tick(dayTime);
                 LoanManager.getInstance(server).tick(dayTime);
                 TaxManager.getInstance(server).tick(dayTime);

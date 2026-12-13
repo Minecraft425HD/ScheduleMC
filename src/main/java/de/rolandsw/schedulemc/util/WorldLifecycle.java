@@ -31,6 +31,7 @@ public final class WorldLifecycle {
         run("PlayerTracker", de.rolandsw.schedulemc.player.PlayerTracker::resetForNewWorld);
         run("PlayerSettingsManager", de.rolandsw.schedulemc.player.PlayerSettingsManager::resetForNewWorld);
         run("CrimeManager", de.rolandsw.schedulemc.npc.crime.CrimeManager::resetForNewWorld);
+        run("PriceManager", de.rolandsw.schedulemc.economy.PriceManager::resetForNewWorld);
         run("PlotUtilityManager", de.rolandsw.schedulemc.utility.PlotUtilityManager::resetForNewWorld);
         run("TerritoryTracker", de.rolandsw.schedulemc.territory.TerritoryTracker::resetForNewWorld);
         run("FuelBillManager", de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager::resetForNewWorld);
