@@ -5,6 +5,7 @@ import de.rolandsw.schedulemc.util.ConfigCache;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.npc.crime.CrimeManager;
 import de.rolandsw.schedulemc.npc.crime.PoliceBalance;
+import de.rolandsw.schedulemc.npc.crime.SearchModel;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
@@ -80,6 +81,9 @@ public class PoliceAIHandler {
             }
         }
     );
+
+    // Suchkreis-Sync Cache (Radius/Mittelpunkt, 0 = keine Suche)
+    private static final Map<UUID, Long> lastSyncedSearch = new java.util.concurrent.ConcurrentHashMap<>();
 
     // Escape-Time Sync Cache (verhindert unnötige Netzwerk-Pakete) - LRU Cache
     // SICHERHEIT: Collections.synchronizedMap wrapper, da LinkedHashMap nicht thread-safe ist
@@ -665,15 +669,26 @@ public class PoliceAIHandler {
                 }
             }
 
+            if (!canHide) {
+                // Polizei sieht den Spieler: Position merken (Mittelpunkt des Suchkreises)
+                CrimeManager.setLastKnownPosition(player.getUUID(), player.getX(), player.getZ());
+            }
+
             if (canHide) {
-                // Spieler kann sich verstecken → Start Escape-Timer
+                // Spieler ist außer Sicht → Suche läuft (Sterne blinken)
                 if (!CrimeManager.isHiding(player.getUUID())) {
                     CrimeManager.startEscapeTimer(player.getUUID(), currentTick);
+                    if (CrimeManager.getLastKnownPosition(player.getUUID()) == null) {
+                        CrimeManager.setLastKnownPosition(player.getUUID(), player.getX(), player.getZ());
+                    }
                     player.sendSystemMessage(Component.translatable("event.police.hiding"));
                 }
 
-                // Prüfe ob Escape erfolgreich
-                if (CrimeManager.checkEscapeSuccess(player.getUUID(), currentTick)) {
+                // GTA-Entkommen: genug Zeit außer Sicht UND außerhalb des Suchradius (oder Suche aufgegeben)
+                double[] known = CrimeManager.getLastKnownPosition(player.getUUID());
+                double distToKnown = known == null ? 0.0
+                        : Math.hypot(player.getX() - known[0], player.getZ() - known[1]);
+                if (CrimeManager.checkEscapeSuccess(player.getUUID(), currentTick, distToKnown)) {
                     player.sendSystemMessage(Component.translatable("event.police.escaped_star"));
                 }
             } else {
@@ -695,24 +710,39 @@ public class PoliceAIHandler {
                 }
             }
 
-            // Sync zu Client (für HUD Overlay) - NUR wenn sich Wert geändert hat!
+            // Sync zu Client (HUD + Karte) - NUR wenn sich etwas geändert hat!
             long escapeTime = CrimeManager.getEscapeTimeRemaining(player.getUUID(), currentTick);
+            boolean searching = CrimeManager.isHiding(player.getUUID());
+            double[] center = CrimeManager.getLastKnownPosition(player.getUUID());
+            int searchX = 0;
+            int searchZ = 0;
+            int searchRadius = 0;
+            if (searching && center != null) {
+                searchX = (int) center[0];
+                searchZ = (int) center[1];
+                searchRadius = (int) Math.round(SearchModel.radius(wantedLevel,
+                        CrimeManager.secondsOutOfSight(player.getUUID(), currentTick)));
+            }
             int lastSyncedLevel = lastSyncedWantedLevel.getOrDefault(player.getUUID(), -1);
             long lastSyncedTime = lastSyncedEscapeTime.getOrDefault(player.getUUID(), -1L);
+            long searchKey = searching ? (((long) searchRadius << 40) ^ ((long) searchX << 20) ^ (searchZ & 0xFFFFFL)) | 1L : 0L;
+            long lastSearchKey = lastSyncedSearch.getOrDefault(player.getUUID(), -1L);
 
-            // Sync wenn sich Wanted-Level ODER Escape-Time geändert hat
-            if (wantedLevel != lastSyncedLevel || escapeTime != lastSyncedTime) {
-                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(wantedLevel, escapeTime), player);
+            if (wantedLevel != lastSyncedLevel || escapeTime != lastSyncedTime || searchKey != lastSearchKey) {
+                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(wantedLevel, escapeTime,
+                        searching, searchX, searchZ, searchRadius), player);
                 lastSyncedWantedLevel.put(player.getUUID(), wantedLevel);
                 lastSyncedEscapeTime.put(player.getUUID(), escapeTime);
+                lastSyncedSearch.put(player.getUUID(), searchKey);
             }
         } else {
             // Kein Wanted-Level → cleanup und sync 0 zum Client (nur einmal)
             if (lastSyncedWantedLevel.getOrDefault(player.getUUID(), -1) != 0) {
                 arrestTimers.remove(player.getUUID());
-                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0), player);
+                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0, false, 0, 0, 0), player);
                 lastSyncedWantedLevel.put(player.getUUID(), 0);
                 lastSyncedEscapeTime.put(player.getUUID(), 0L);
+                lastSyncedSearch.put(player.getUUID(), 0L);
             }
         }
         });
@@ -730,6 +760,7 @@ public class PoliceAIHandler {
         arrestTimers.remove(playerUUID);
         lastSyncedWantedLevel.remove(playerUUID);
         lastSyncedEscapeTime.remove(playerUUID);
+        lastSyncedSearch.remove(playerUUID);
         // lastPursuitTarget verwendet NPC-UUIDs als Key, nicht Spieler-UUIDs
         // Daher hier kein Cleanup nötig
         LOGGER.debug("[POLICE] Cleaned up caches for player {}", playerUUID);

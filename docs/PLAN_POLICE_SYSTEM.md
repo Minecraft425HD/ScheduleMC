@@ -1,5 +1,7 @@
 # Plan v2: Polizeisystem nach dem Vorbild von GTA 5
 
+> **Offene Punkte & Einschränkungen aller Phasen:** siehe [`POLICE_OPEN_ITEMS.md`](POLICE_OPEN_ITEMS.md).
+
 Stand: 2026-12-13 · Status: **Analyse und Plan, noch nichts umgesetzt.** Ersetzt die erste Fassung (Commit `b7423a8`).
 Ergänzt `docs/PLAN_CRIME_TRIGGERS.md` (Einzelanalyse der 14 Verbrechens-Typen).
 Befunde sind gegen den Code geprüft. Was ich hier nicht im Spiel testen kann, ist als „im Spiel prüfen“ markiert.

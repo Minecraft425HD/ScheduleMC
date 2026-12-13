@@ -32,24 +32,8 @@ public class CrimeManager {
     private static final Gson GSON = GsonHelper.get();
     private static final int MAX_WANTED_LEVEL = 5;
 
-    // Escape Timer: Skaliert nach Wanted-Level (nicht mehr pauschal 30 Sek)
-    public static final long BASE_ESCAPE_DURATION = 20 * 20; // 20 Sekunden in Ticks (Level 1)
-    public static final double ESCAPE_DISTANCE = 40.0; // Mindestabstand zur Polizei
-
-    /** Zusätzliche Versteckzeit pro Wanted-Stern (15 Sekunden) */
-    public static final long ESCAPE_SECONDS_PER_STAR = 15;
-
-    /**
-     * Berechnet Fluchtdauer basierend auf Wanted-Level:
-     * 15 Sekunden pro Stern (Level 1: 15s ... Level 5: 75s).
-     * Erfolgreiches Verstecken entfernt ALLE Sterne.
-     */
-    public static long getEscapeDuration(int wantedLevel) {
-        if (wantedLevel <= 0) {
-            return BASE_ESCAPE_DURATION;
-        }
-        return wantedLevel * ESCAPE_SECONDS_PER_STAR * 20L;
-    }
+    /** Abstand zur Polizei, ab dem "zu nah" gemeldet wird (Nachricht). */
+    public static final double ESCAPE_DISTANCE = 40.0;
 
     // SICHERHEIT: ConcurrentHashMap fuer Thread-Sicherheit
     private static final Map<UUID, Integer> wantedLevels = new ConcurrentHashMap<>();
@@ -64,6 +48,13 @@ public class CrimeManager {
     // Client-side data (nur fuer HUD Overlay)
     private static int clientWantedLevel = 0;
     private static long clientEscapeTime = 0;
+    private static boolean clientSearching = false;
+    private static int clientSearchX = 0;
+    private static int clientSearchZ = 0;
+    private static int clientSearchRadius = 0;
+
+    // Letzte bekannte Position pro Spieler (nur im Speicher; nach Neustart = aktuelle Position)
+    private static final Map<UUID, double[]> lastKnownPositions = new ConcurrentHashMap<>();
 
     private static final CrimePersistenceManager persistence =
         new CrimePersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_crimes.json"), GSON);
@@ -185,6 +176,7 @@ public class CrimeManager {
     public static void clearWantedLevel(UUID playerUUID) {
         wantedLevels.remove(playerUUID);
         lastCrimeDay.remove(playerUUID);
+        lastKnownPositions.remove(playerUUID);
         markAllCrimesServed(playerUUID);
         markDirty();
     }
@@ -246,26 +238,52 @@ public class CrimeManager {
         return escapeTimers.containsKey(playerUUID);
     }
 
-    public static long getEscapeTimeRemaining(UUID playerUUID, long currentTick) {
+    /** Vergangene Sekunden seit dem Verlust der Sichtung (0 wenn nicht versteckt). */
+    public static double secondsOutOfSight(UUID playerUUID, long currentTick) {
         Long startTick = escapeTimers.get(playerUUID);
         if (startTick == null) {
             return 0;
         }
-        int level = getWantedLevel(playerUUID);
-        long duration = (long) (getEscapeDuration(level) * de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID));
-        long elapsed = currentTick - startTick;
-        long remaining = duration - elapsed;
-        return Math.max(0, remaining);
+        return Math.max(0, currentTick - startTick) / 20.0;
     }
 
-    public static boolean checkEscapeSuccess(UUID playerUUID, long currentTick) {
+    /** Merkt die Position, an der die Polizei den Spieler zuletzt gesehen hat. */
+    public static void setLastKnownPosition(UUID playerUUID, double x, double z) {
+        lastKnownPositions.put(playerUUID, new double[]{x, z});
+    }
+
+    /** Letzte bekannte Position {x, z} oder {@code null}. */
+    @Nullable
+    public static double[] getLastKnownPosition(UUID playerUUID) {
+        return lastKnownPositions.get(playerUUID);
+    }
+
+    /** Verbleibende Ticks bis die Mindestzeit außer Sicht erreicht ist (für die HUD-Anzeige). */
+    public static long getEscapeTimeRemaining(UUID playerUUID, long currentTick) {
+        if (!escapeTimers.containsKey(playerUUID)) {
+            return 0;
+        }
+        int level = getWantedLevel(playerUUID);
+        double mult = de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID);
+        double seconds = SearchModel.secondsUntilEligible(level, secondsOutOfSight(playerUUID, currentTick), mult);
+        return (long) Math.ceil(seconds * 20.0);
+    }
+
+    /**
+     * Prüft die GTA-Entkommen-Bedingung (siehe {@link SearchModel#escaped}).
+     *
+     * @param distanceToLastKnown Abstand des Spielers zur letzten bekannten Position
+     */
+    public static boolean checkEscapeSuccess(UUID playerUUID, long currentTick, double distanceToLastKnown) {
         if (!isHiding(playerUUID)) return false;
 
-        long remaining = getEscapeTimeRemaining(playerUUID, currentTick);
-        if (remaining <= 0) {
+        int level = getWantedLevel(playerUUID);
+        double mult = de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID);
+        if (SearchModel.escaped(level, secondsOutOfSight(playerUUID, currentTick), distanceToLastKnown, mult)) {
             // Erfolgreich abgeschüttelt: ALLE Sterne entfernen
             wantedLevels.remove(playerUUID);
             lastCrimeDay.remove(playerUUID);
+            lastKnownPositions.remove(playerUUID);
             markAllCrimesServed(playerUUID);
             markDirty();
             stopEscapeTimer(playerUUID);
@@ -306,6 +324,30 @@ public class CrimeManager {
 
     public static long getClientEscapeTime() {
         return clientEscapeTime;
+    }
+
+    public static void setClientSearch(boolean searching, int x, int z, int radius) {
+        clientSearching = searching;
+        clientSearchX = x;
+        clientSearchZ = z;
+        clientSearchRadius = radius;
+    }
+
+    /** {@code true} solange die Polizei nach dem Spieler sucht (Sterne blinken). */
+    public static boolean isClientSearching() {
+        return clientSearching;
+    }
+
+    public static int getClientSearchX() {
+        return clientSearchX;
+    }
+
+    public static int getClientSearchZ() {
+        return clientSearchZ;
+    }
+
+    public static int getClientSearchRadius() {
+        return clientSearchRadius;
     }
 
     // ========== PERSISTENCE ==========

@@ -1974,6 +1974,7 @@
   "hud.plot.right_click_details": "Rechtsklick für Details",
   "hud.plot.right_click_options": "Rechtsklick für Optionen",
   "hud.plot.size": "§7Größe: §e%s",
+  "hud.wanted.leave_area": "§cGesucht: Gebiet verlassen",
   "hud.wanted.hidden": "§eVersteckt: %ss",
   "hud.wanted.wanted": "§cGesucht: %s",
   "interval.daily": "Täglich",

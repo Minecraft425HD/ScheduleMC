@@ -1,0 +1,86 @@
+# Polizei-System — Offene Punkte, Einschränkungen, ehrliche Hinweise
+
+Stand: nach Phase 4 (Suchmodell). Zugehöriger Plan: `docs/PLAN_POLICE_SYSTEM.md`,
+Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
+
+**Legende:** ⏳ offen (geplant) · 🚫 bewusst zurückgestellt (Entscheidung des Besitzers) ·
+❓ Entscheidung nötig · ⚠️ bekannte Einschränkung (gebaut, aber mit Lücke) · ✅ erledigt (zur Doku)
+
+## 0. Allgemein — gilt für ALLE Phasen
+
+- ⚠️ **Nichts davon wurde im Spiel oder auf einem dedicated Server getestet.** Geprüft wurde nur per
+  Build, Unit-Tests (reine Logikklassen) und die Guard-Skripte. Besonders ungetestet: Sichtkegel,
+  Zeugenanrufe, Ladenraub, Director-Spawn/-Despawn, zielbasierte Verfolgung über weite Strecken,
+  Sucherlebnis (Sektoren/Kreis/Blinken), Sucht-Wachstum, Config-Screen-Zeilen.
+- ⚠️ Werte (Radien, Zeiten, Preise, Einheitenzahlen) sind auf dem Papier balanciert, nicht im Spiel.
+
+## 1. Phase 1 (Auslöser, Drogengesetz, Beweise)
+
+- ❓ `CrimeType.SHOPLIFTING` hat **keinen Auslöser** (Ladendiebstahl existiert nicht im Spiel). Entscheidung:
+  Enum-Wert löschen (wie FRAUD/BLACK_MARKET/DRUG_USE) oder Ladendiebstahl bauen. **Nicht ungefragt löschen.**
+- 🚫 `GANG_VIOLENCE` (E5, PvP) — zurückgestellt.
+- 🚫 `TRAFFIC_VIOLATION` — hängt an den Fahrzeugen, zurückgestellt.
+- ⚠️ Ladenraub: Beute wird **neu erzeugt**, nicht aus `ShopAccount`/Besitzer abgebucht (❓ ändern?).
+  Shift+Waffe+Klick auf Händler bedeutet jetzt Raub statt Taschendiebstahl.
+- ⚠️ Zwischenprodukt-Liste (`DrugLaw.INTERMEDIATES`) wurde von mir festgelegt; nicht gegengeprüft mit dem Besitzer.
+  Zwischenprodukte werden nur bei Inventar-Scans gezählt (nicht in Containern/Räumen).
+- ⚠️ Auspacken von LSD/MDMA verliert das Löschblatt-/Pillen-Design (Standard SKULL / TESLA+PINK).
+- ⚠️ `NegotiationEngine` / `TobaccoNegotiationScreen` haben noch Tabak-Sonderfälle, nicht auf LSD/MDMA geprüft.
+- ⚠️ Raid-Scanner-Eigenheiten unverändert: `hasIllegalActivity()` ist auch bei Gold-/Diamantblöcken,
+  Waffen und jedem Shulker-Inhalt wahr.
+- ⚠️ Beweis-Multiplikator ist jetzt aktiv (Spanne 0,5–2,0; ohne Beweise neutral 1,0) — Haftzeiten ändern sich spürbar.
+
+## 2. Phase 2 (Wahrnehmung, Zeugen)
+
+- ⏳ **Fahrzeug-Erkennung (Kennzeichen/Lack)** nicht gebaut (hängt an den zurückgestellten Fahrzeugphasen).
+- ⏳ **Polizei ermittelt Geräusche nicht** („Ermitteln am Ort“): nur Zivilisten reagieren (FEARFUL). Braucht Director/Investigate-Zustand.
+- ⚠️ Polizisten sehen im 120°-Kegel: wer wegschaut, sieht nur auf ≤ 8 Blöcke.
+- ⚠️ Ein laufender Zeugenanruf startet nach Server-Neustart wieder bei 3 s.
+
+## 3. Phase 3 (Director, Zustandsautomat, Verfolgung)
+
+- ⚠️ Temporäre Streifen nur zu Fuß und ohne Rollen (Blocker/Flanker/Sucher).
+- ⚠️ Skin temporärer Polizisten fällt auf `default.png` zurück, wenn keine Stations-Polizei in der Nähe ist.
+- ⚠️ Altes `callBackup` (Limits 2/4) läuft nach Festnahmen weiter neben dem Director; `PoliceBackupSystem`-Limits nicht abgeglichen
+  (❓ `callBackup` zugunsten des Directors entfernen?).
+- ⏳ SWAT/gepanzerte Einheiten (Phase 5).
+- 🚫 Fahrzeug-Config-Optionen (`vehicle_pursuit_enabled`, `vehicle_speed_multiplier`, `siren_*`, `roadblock_*`,
+  `traffic_violations_enabled`, `speed_limit_default`) und `flanking_enabled` werden **noch nicht gelesen**
+  (in `PoliceConfigCoverageTest.DEFERRED` gelistet).
+- ⏳ Gelöscht und wiederherstellbar via `git show 846448b^:<Pfad>`: `PoliceBackupSystem` Flanking-Methoden und
+  `NPCPoliceData.removePatrolPoint/clearPatrolPoints` (Phase 5), `PoliceRoadblock.createRoadblock` und
+  `PoliceVehiclePursuit.POLICE_SPEED_MULTIPLIER` (Phase 7).
+
+## 4. Phase 4 (Suchmodell) — dieser Stand
+
+- ✅ `SearchModel` (Tabellen 20/30/45/60/90 s · 40/60/80/100/120 Blöcke · 60/90/120/150/180 s), wachsender Radius ab 15 Blöcken,
+  Entkommen = (außer Sicht ≥ Mindestzeit **und** ≥ Radius von letzter bekannter Position) **oder** Suchhöchstdauer erreicht.
+- ✅ Raster-/Sektorsuche (`SearchGrid`), blinkende Sterne (Suche) vs. dauerhaft (Sichtkontakt), Suchkreis auf der Vollbild-Weltkarte.
+- ⚠️ Suchkreis nur auf der **Vollbildkarte**, nicht auf der Minimap; bei rotierter Karte ungeprüft.
+- ⚠️ Die Mindestzeit außer Sicht und der Radius sind **Konstanten**, keine Config-Optionen.
+- ⚠️ Letzte bekannte Position liegt nur im Speicher: nach Neustart gilt die aktuelle Position als Mittelpunkt
+  (Entkommen dann praktisch nur über die Suchhöchstdauer).
+- ⚠️ Der Escape-Timer (persistiert) bedeutet jetzt „Sichtung verloren seit“. Alte Spielstände mit laufendem Timer
+  werden mit den neuen Zeiten interpretiert (keine Migration nötig, laut Projektregel).
+- ⚠️ `POLICE_SEARCH_DURATION_SECONDS` begrenzt weiterhin die Such**einheit**; das Sterne-Entkommen folgt dem Suchmodell.
+  Beide laufen unabhängig (eine Einheit kann früher aufgeben als der Stern verfällt).
+- ⚠️ `POLICE_SEARCH_RADIUS` gilt nur noch als Rückfall, wenn kein Suchkreis aktiv ist. Die frühere
+  Bewegungsrichtungs-Suche wurde durch die Sektorsuche ersetzt (Richtung des Spielers wird nicht mehr genutzt).
+- ⚠️ Sperrzonen (Regierung/Gefängnis/Wache) → sofort 5★ gehört zu Phase 9, nicht umgesetzt.
+- ⚠️ Gebäude ohne Sichtlinie zählen weiter als Versteck (wie zuvor); kein „Polizei betritt Gebäude“.
+
+## 5. Noch nicht begonnene Phasen
+
+- ⏳ Phase 5 Kampf (inkl. Flanking-Wiederherstellung, Patrouillenpunkt-Methoden).
+- ⏳ Phase 9 Festnahme/Kopfgeld/Gefängnis (Sperrzonen-5★, Aufgeben-Taste).
+- ⏳ Phase 10 HUD/Handy-App/Karte (u. a. Minimap-Suchkreis).
+- 🚫 Phasen 6–8 Fahrzeuge/Helikopter.
+
+## 6. Sonstiges aus früheren Arbeiten
+
+- ⚠️ 49 rein testgenutzte Methoden bewusst behalten.
+- ⏳ Optional: C1 (alle Tankrechnungen auf einmal zahlen), C2 (Admin-Befehle für gelöschte Methoden),
+  C3 (hartkodierte englische Quest-Texte in `QuestManager`).
+- ⏳ `docs/PLAN_DOOR_LOCKS.md` nicht umgesetzt; README-Verbrechensliste/Plan-Dokumente evtl. veraltet.
+- ✅ Bewusst so gelassen (siehe `CLAUDE.md`): Bank-NPC ohne Quests, `PlotSyncHandler.relevantPlots` ungetestet,
+  Nachrichten-Sync-Limit 50×100, nur Overworld.

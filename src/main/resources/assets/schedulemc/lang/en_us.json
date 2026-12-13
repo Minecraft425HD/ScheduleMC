@@ -2016,6 +2016,7 @@
   "hud.plot.right_click_details": "Right-click for details",
   "hud.plot.right_click_options": "Right-click for options",
   "hud.plot.size": "§7Size: §e%s",
+  "hud.wanted.leave_area": "§cSearching: leave the area",
   "hud.wanted.hidden": "§eHidden: %ss",
   "hud.wanted.wanted": "§cWanted: %s",
   "interval.daily": "Daily",

@@ -936,6 +936,8 @@ public class WorldMapScreen extends PopupScreen {
 
         // Render NPCs auf der Worldmap (gefiltert nach Typ und Status)
         renderNPCsOnWorldmap(guiGraphics, (int) this.mapCenterX, (int) this.mapCenterZ, this.zoom);
+        de.rolandsw.schedulemc.mapview.npc.SearchCircleRenderer.renderOnWorldmap(guiGraphics,
+                this.centerX, this.top + this.centerY, this.mapCenterX, this.mapCenterZ, this.mapToGui);
 
         // Render Navigations-Overlay auf der Worldmap
         renderNavigationOverlay(guiGraphics, (int) this.mapCenterX, (int) this.mapCenterZ, this.zoom);

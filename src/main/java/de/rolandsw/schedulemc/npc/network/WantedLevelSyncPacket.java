@@ -8,26 +8,43 @@ import net.minecraftforge.network.NetworkEvent;
 import java.util.function.Supplier;
 
 /**
- * Synchronisiert Wanted-Level und Escape-Timer vom Server zum Client
+ * Synchronisiert Wanted-Level, Suchstatus und Suchkreis vom Server zum Client.
  */
 public class WantedLevelSyncPacket {
     private final int wantedLevel;
-    private final long escapeTimeRemaining; // in Ticks
+    private final long escapeTimeRemaining; // in Ticks bis die Mindestzeit außer Sicht erreicht ist
+    private final boolean searching;
+    private final int searchX;
+    private final int searchZ;
+    private final int searchRadius;
 
-    public WantedLevelSyncPacket(int wantedLevel, long escapeTimeRemaining) {
+    public WantedLevelSyncPacket(int wantedLevel, long escapeTimeRemaining,
+                                 boolean searching, int searchX, int searchZ, int searchRadius) {
         this.wantedLevel = wantedLevel;
         this.escapeTimeRemaining = escapeTimeRemaining;
+        this.searching = searching;
+        this.searchX = searchX;
+        this.searchZ = searchZ;
+        this.searchRadius = searchRadius;
     }
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeInt(wantedLevel);
         buf.writeLong(escapeTimeRemaining);
+        buf.writeBoolean(searching);
+        buf.writeInt(searchX);
+        buf.writeInt(searchZ);
+        buf.writeInt(searchRadius);
     }
 
     public static WantedLevelSyncPacket decode(FriendlyByteBuf buf) {
         return new WantedLevelSyncPacket(
             buf.readInt(),
-            buf.readLong()
+            buf.readLong(),
+            buf.readBoolean(),
+            buf.readInt(),
+            buf.readInt(),
+            buf.readInt()
         );
     }
 
@@ -35,6 +52,7 @@ public class WantedLevelSyncPacket {
         PacketHandler.handleClientPacket(ctx, () -> {
             CrimeManager.setClientWantedLevel(wantedLevel);
             CrimeManager.setClientEscapeTime(escapeTimeRemaining);
+            CrimeManager.setClientSearch(searching, searchX, searchZ, searchRadius);
         });
     }
 }
