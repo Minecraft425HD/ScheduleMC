@@ -54,6 +54,18 @@ public class MessageManager {
         persistence.markDirty();
     }
 
+    private static volatile long serverClockOffset;
+
+    /** Client side: server time minus client time, so "5m ago" labels do not depend on the client clock. */
+    public static void setServerClockOffset(long offsetMs) {
+        serverClockOffset = offsetMs;
+    }
+
+    /** Current time on the server's clock as far as the client knows it (message timestamps are server time). */
+    public static long serverNow() {
+        return System.currentTimeMillis() + serverClockOffset;
+    }
+
     /** Messages per conversation / conversations per player that go into a client sync. */
     private static final int SYNC_MAX_MESSAGES = 100;
     private static final int SYNC_MAX_CONVERSATIONS = 50;
@@ -69,6 +81,7 @@ public class MessageManager {
             o.addProperty("player", c.isPlayerParticipant());
             o.addProperty("rep", c.getReputation());
             o.addProperty("last", c.getLastMessageTime());
+            o.addProperty("read", c.getLastReadTime());
             com.google.gson.JsonArray msgs = new com.google.gson.JsonArray();
             List<Message> all = c.getMessages();
             for (Message m : all.subList(Math.max(0, all.size() - SYNC_MAX_MESSAGES), all.size())) {
@@ -109,7 +122,7 @@ public class MessageManager {
                 conv = new Conversation(id, o.get("name").getAsString(), o.get("player").getAsBoolean());
                 local.put(id, conv);
             }
-            conv.replaceMessages(msgs, o.get("last").getAsLong(), o.get("rep").getAsInt());
+            conv.replaceMessages(msgs, o.get("last").getAsLong(), o.get("rep").getAsInt(), o.get("read").getAsLong());
         }
         local.entrySet().removeIf(e -> !seen.contains(e.getKey()) && e.getValue().getMessageCount() > 0);
     }
@@ -147,6 +160,19 @@ public class MessageManager {
                 k -> new Conversation(participantUUID, participantName, isPlayerParticipant));
 
         conv.addMessage(message);
+        // What you write yourself is read
+        if (message.getSenderUUID().equals(ownerUUID)) {
+            conv.markAsRead();
+        }
+    }
+
+    /** Marks the conversation of the player with the participant as read (persisted). */
+    public static void markConversationRead(UUID playerUUID, UUID participantUUID) {
+        Conversation conv = getConversation(playerUUID, participantUUID);
+        if (conv != null && conv.getUnreadCount() > 0) {
+            conv.markAsRead();
+            markDirty();
+        }
     }
 
     /**
@@ -272,6 +298,7 @@ public class MessageManager {
         String participantName;
         boolean isPlayerParticipant;
         int reputation;
+        Long lastReadTime; // null in old saves
         List<MessageData> messages;
     }
 
@@ -440,6 +467,12 @@ public class MessageManager {
                                 });
                             }
 
+                            if (convData.lastReadTime != null) {
+                                conv.setLastReadTime(Math.max(0, convData.lastReadTime));
+                            } else {
+                                conv.markAsRead(); // old save without read state: nothing is unread
+                            }
+
                             convMap.put(participantUUID, conv);
                         } catch (IllegalArgumentException e) {
                             LOGGER.error("Invalid participant UUID: {}", participantKey, e);
@@ -474,6 +507,7 @@ public class MessageManager {
                     data.participantName = conv.getParticipantName();
                     data.isPlayerParticipant = conv.isPlayerParticipant();
                     data.reputation = conv.getReputation();
+                    data.lastReadTime = conv.getLastReadTime();
                     data.messages = new ArrayList<>();
 
                     conv.getMessages().forEach(msg -> {

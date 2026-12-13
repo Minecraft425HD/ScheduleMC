@@ -34,6 +34,13 @@ public class MessageNetworkHandler {
             .consumerMainThread(SendMessagePacket::handle)
             .add();
 
+        // Client -> Server: conversation read
+        INSTANCE.messageBuilder(MarkConversationReadPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(MarkConversationReadPacket::decode)
+            .encoder(MarkConversationReadPacket::encode)
+            .consumerMainThread(MarkConversationReadPacket::handle)
+            .add();
+
         // Server -> Client: Receive message notification
         INSTANCE.messageBuilder(ReceiveMessagePacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
             .decoder(ReceiveMessagePacket::decode)

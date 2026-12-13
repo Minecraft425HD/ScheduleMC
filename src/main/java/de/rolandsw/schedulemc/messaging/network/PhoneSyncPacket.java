@@ -22,20 +22,23 @@ public class PhoneSyncPacket {
 
     private final byte[] compressedMessages;
     private final byte[] compressedContacts;
+    private final long serverTime;
 
-    public PhoneSyncPacket(byte[] compressedMessages, byte[] compressedContacts) {
+    public PhoneSyncPacket(byte[] compressedMessages, byte[] compressedContacts, long serverTime) {
         this.compressedMessages = compressedMessages;
         this.compressedContacts = compressedContacts;
+        this.serverTime = serverTime;
     }
 
     public static void encode(PhoneSyncPacket msg, FriendlyByteBuf buf) {
         buf.writeByteArray(msg.compressedMessages);
         buf.writeByteArray(msg.compressedContacts);
+        buf.writeLong(msg.serverTime);
     }
 
     public static PhoneSyncPacket decode(FriendlyByteBuf buf) {
         int max = PlotSyncPacket.MAX_COMPRESSED_BYTES + 1024;
-        return new PhoneSyncPacket(buf.readByteArray(max), buf.readByteArray(max));
+        return new PhoneSyncPacket(buf.readByteArray(max), buf.readByteArray(max), buf.readLong());
     }
 
     public static void handle(PhoneSyncPacket msg, Supplier<NetworkEvent.Context> ctx) {
@@ -50,6 +53,7 @@ public class PhoneSyncPacket {
             // Single player / LAN host: client and server share the managers - never overwrite them
             if (mc.getSingleplayerServer() != null || mc.player == null) return;
             UUID self = mc.player.getUUID();
+            MessageManager.setServerClockOffset(msg.serverTime - System.currentTimeMillis());
             try {
                 MessageManager.applyClientSnapshot(self, PlotSyncPacket.decompress(msg.compressedMessages));
                 PlayerTracker.applyClientSnapshot(PlotSyncPacket.decompress(msg.compressedContacts));

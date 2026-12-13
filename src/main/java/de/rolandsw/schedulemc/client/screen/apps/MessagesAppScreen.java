@@ -95,7 +95,7 @@ public class MessagesAppScreen extends Screen {
         int contentHeight = HEIGHT - 80;
 
         // PERFORMANCE: Single timestamp per frame instead of per conversation
-        renderFrameTime = System.currentTimeMillis();
+        renderFrameTime = de.rolandsw.schedulemc.messaging.MessageManager.serverNow();
 
         if (conversations == null || conversations.isEmpty()) {
             // Empty state
@@ -165,6 +165,17 @@ public class MessagesAppScreen extends Screen {
         String timeStr = getTimeString(conversation.getLastMessageTime());
         int timeWidth = this.font.width(timeStr);
         guiGraphics.drawString(this.font, timeStr, x + itemWidth - timeWidth - 10, timeY, 0xFF667781, false);
+
+        // Unread badge (bottom right)
+        int unread = conversation.getUnreadCount();
+        if (unread > 0) {
+            String badge = unread > 99 ? "99+" : String.valueOf(unread);
+            int badgeWidth = Math.max(12, this.font.width(badge) + 8);
+            int badgeX = x + itemWidth - badgeWidth - 10;
+            int badgeY = y + 24;
+            guiGraphics.fill(badgeX, badgeY, badgeX + badgeWidth, badgeY + 12, 0xFF25D366);
+            guiGraphics.drawCenteredString(this.font, badge, badgeX + badgeWidth / 2, badgeY + 2, 0xFFFFFFFF);
+        }
     }
 
     private String getTimeString(long timestamp) {

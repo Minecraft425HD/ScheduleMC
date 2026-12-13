@@ -103,6 +103,16 @@ abgedeckt, weil es einen `ServerPlayer` braucht. Snapshot/Kompression/Apply sind
 
 ---
 
+## Nachrichten-Sync: Mengenlimit (2026-12-13)
+
+**Status:** BEWUSST SO GELASSEN — nicht erneut vorschlagen
+
+`PhoneSyncPacket` überträgt pro Spieler höchstens 50 Chats mit je 100 Nachrichten
+(`MessageManager.SYNC_MAX_CONVERSATIONS` / `SYNC_MAX_MESSAGES`). Ältere Nachrichten bleiben auf dem Server
+gespeichert, sind auf einem dedizierten Server aber im Client nicht sichtbar.
+
+---
+
 ## Dokumentationsstatus
 
 - Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-05**.

@@ -36,11 +36,13 @@ public class Conversation {
     }
 
     /** Client sync: replaces the content in place so open chat screens keep their reference. */
-    public void replaceMessages(List<Message> newMessages, long lastMessageTime, int reputation) {
+    public void replaceMessages(List<Message> newMessages, long lastMessageTime, int reputation, long serverLastRead) {
         messages.clear();
         messages.addAll(newMessages);
         this.lastMessageTime = lastMessageTime;
         this.reputation = Math.max(-100, Math.min(100, reputation));
+        // keep a local "read" that the server has not confirmed yet
+        lastReadTime.accumulateAndGet(serverLastRead, Math::max);
     }
 
     public UUID getParticipantUUID() {
@@ -89,8 +91,20 @@ public class Conversation {
         return (int) messages.stream().filter(m -> m.getTimestamp() > readTime).count();
     }
 
+    /** Marks everything up to the newest message as read (message timestamps are server time). */
     public void markAsRead() {
-        lastReadTime.set(System.currentTimeMillis());
+        Message last = getLastMessage();
+        if (last != null) {
+            lastReadTime.accumulateAndGet(last.getTimestamp(), Math::max);
+        }
+    }
+
+    public long getLastReadTime() {
+        return lastReadTime.get();
+    }
+
+    public void setLastReadTime(long time) {
+        lastReadTime.set(time);
     }
 
     public boolean removeMessage(long timestamp) {

@@ -243,7 +243,7 @@ public class ChatScreen extends Screen {
         g.drawString(this.font, cachedOnlineStr,
             headX + 36, topPos + 24, 0xFFCCCCCC, false);
 
-        this.renderFrameTime = System.currentTimeMillis();
+        this.renderFrameTime = de.rolandsw.schedulemc.messaging.MessageManager.serverNow();
 
         // Messages
         renderMessages(g, topPos + MESSAGES_TOP, MESSAGES_H);
@@ -388,6 +388,21 @@ public class ChatScreen extends Screen {
         }
 
         return keyCode == 69 || super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        markRead();
+    }
+
+    /** The open chat counts as read; the server stores it so it survives restarts. */
+    private void markRead() {
+        if (conversation.getUnreadCount() > 0) {
+            conversation.markAsRead();
+            MessageNetworkHandler.sendToServer(
+                new de.rolandsw.schedulemc.messaging.network.MarkConversationReadPacket(conversation.getParticipantUUID()));
+        }
     }
 
     @Override

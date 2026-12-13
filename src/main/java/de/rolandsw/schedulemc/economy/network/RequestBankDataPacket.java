@@ -48,6 +48,22 @@ public class RequestBankDataPacket {
         });
     }
 
+    /** Player name for a UUID: online player, known contact, profile cache - the short UUID as the last resort. */
+    private static String resolveName(MinecraftServer server, UUID id) {
+        if (id == null) return "?";
+        if (server != null) {
+            ServerPlayer online = server.getPlayerList().getPlayer(id);
+            if (online != null) return online.getName().getString();
+        }
+        var contact = de.rolandsw.schedulemc.player.PlayerTracker.getContact(id);
+        if (contact != null && contact.getName() != null && !contact.getName().isEmpty()) return contact.getName();
+        if (server != null && server.getProfileCache() != null) {
+            var profile = server.getProfileCache().get(id);
+            if (profile.isPresent()) return profile.get().getName();
+        }
+        return id.toString().substring(0, 8) + "...";
+    }
+
     private void sendBankDataToClient(ServerPlayer player) {
         UUID playerUUID = player.getUUID();
         MinecraftServer server = player.getServer();
@@ -104,7 +120,7 @@ public class RequestBankDataPacket {
                 for (RecurringPayment payment : payments) {
                     // Get recipient name
                     UUID toPlayer = payment.getToPlayer();
-                    String recipientName = toPlayer != null ? toPlayer.toString().substring(0, 8) + "..." : "Unknown";
+                    String recipientName = resolveName(server, toPlayer);
                     recurringPayments.add(new ClientBankDataCache.RecurringPaymentData(
                         payment.getPaymentId(),
                         recipientName,

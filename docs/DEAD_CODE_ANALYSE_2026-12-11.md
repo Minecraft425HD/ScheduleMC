@@ -478,3 +478,9 @@ Auf einem dedizierten Server sind die statischen Manager des Clients leer. Alle 
 Geprüft und unproblematisch: Konfiguration (`ModConfig.Type.SERVER`, wird von Forge synchronisiert), Kraftstoff-/NPC-Namen-Registries (nur Server-Pakete), `WantedListSyncPacket`.
 Test: `PlotSyncTest.messagesAndContactsSurviveTheSyncAndUpdateOpenChatsInPlace`.
 Nicht im Spiel getestet.
+
+**Nachtrag (2026-12-13):**
+- Gelesen-Status: `Conversation.lastReadTime` wird gespeichert (`ConversationData.lastReadTime`, alte Spielstände: alles gelesen), mit dem Sync übertragen und über `MarkConversationReadPacket` vom Client gesetzt (offener Chat markiert beim Tick als gelesen; eigene Nachrichten gelten als gelesen). Die Nachrichten-App zeigt ein Ungelesen-Abzeichen (vorher wurde der Status nirgends genutzt).
+- Nachrichtenzeiten ("vor 5m") rechnen mit der Serverzeit (`MessageManager.serverNow()`, Offset aus `PhoneSyncPacket`).
+- Daueraufträge: Empfängername wird serverseitig aufgelöst (online → Kontakt → Profil-Cache → gekürzte UUID).
+- Das Mengenlimit des Nachrichten-Syncs (50 Chats x 100 Nachrichten) ist in `CLAUDE.md` als bewusst festgehalten.

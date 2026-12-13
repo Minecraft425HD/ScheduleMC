@@ -61,6 +61,6 @@ public class PhoneSyncHandler {
         int hash = 31 * Arrays.hashCode(messages) + Arrays.hashCode(contacts);
         Integer previous = LAST_HASH.put(player.getUUID(), hash);
         if (previous != null && previous == hash) return;
-        MessageNetworkHandler.sendToClient(new PhoneSyncPacket(messages, contacts), player);
+        MessageNetworkHandler.sendToClient(new PhoneSyncPacket(messages, contacts, System.currentTimeMillis()), player);
     }
 }

@@ -141,4 +141,27 @@ class PlotSyncTest {
         de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
         de.rolandsw.schedulemc.player.PlayerTracker.resetForNewWorld();
     }
+
+    @Test
+    void readStateIsPersistedSyncedAndOwnMessagesCountAsRead() throws InterruptedException {
+        UUID me = UUID.randomUUID();
+        UUID friend = UUID.randomUUID();
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(friend, "Friend", true, me, "Me", true, "ping");
+        // own reply is read, the incoming message before it as well (everything up to the newest message)
+        var conv = de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, friend);
+        assertEquals(1, conv.getUnreadCount());
+        de.rolandsw.schedulemc.messaging.MessageManager.markConversationRead(me, friend);
+        assertEquals(0, conv.getUnreadCount());
+
+        String json = de.rolandsw.schedulemc.messaging.MessageManager.toSnapshotJson(me);
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+        de.rolandsw.schedulemc.messaging.MessageManager.applyClientSnapshot(me, json);
+        assertEquals(0, de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, friend).getUnreadCount());
+
+        // a new incoming message after the sync is unread again (timestamps are millisecond based)
+        Thread.sleep(5);
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(friend, "Friend", true, me, "Me", true, "ping 2");
+        assertEquals(1, de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, friend).getUnreadCount());
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+    }
 }
