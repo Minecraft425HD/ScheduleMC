@@ -6,10 +6,9 @@ package de.rolandsw.schedulemc.production.core;
  * <ul>
  *   <li>Tabak: ab 50 g</li>
  *   <li>Cannabis: ab 5 g</li>
- *   <li>Kokain, Heroin, Pilze: jede Menge</li>
- *   <li>Meth: legal (laut Vorgabe; nur Tabak, Cannabis, LSD, Kokain, Pilze, MDMA und Heroin sind illegal)</li>
+ *   <li>Kokain, Heroin, Pilze, Meth, LSD, MDMA: jede Menge</li>
  * </ul>
- * LSD und MDMA haben keinen {@link DrugType}; sie werden beim Raid ueber ihre Items erkannt (jede Menge).
+ * LSD-Blotter und MDMA-Pillen zaehlen je Stueck als 1 g.
  * Alle uebrigen Produktionen (Kaffee, Wein, Bier, Kaese, Schokolade, Honig ...) sind legal.
  */
 public final class DrugLaw {
@@ -22,8 +21,7 @@ public final class DrugLaw {
         return switch (drug) {
             case TOBACCO -> 50.0;
             case CANNABIS -> 5.0;
-            case COCAINE, HEROIN, MUSHROOM -> 0.0;
-            case METH -> Double.POSITIVE_INFINITY;
+            case COCAINE, HEROIN, MUSHROOM, METH, LSD, MDMA -> 0.0;
         };
     }
 

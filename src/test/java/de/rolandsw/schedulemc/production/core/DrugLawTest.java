@@ -35,9 +35,12 @@ class DrugLawTest {
     }
 
     @Test
-    void methIsLegalAccordingToTheCurrentList() {
-        assertFalse(DrugLaw.isIllegal(DrugType.METH, 10_000));
-        assertFalse(DrugLaw.isLarge(DrugType.METH, 10_000));
+    void methLsdAndMdmaAreIllegalInAnyAmount() {
+        for (DrugType t : new DrugType[]{DrugType.METH, DrugType.LSD, DrugType.MDMA}) {
+            assertTrue(DrugLaw.isIllegal(t, 1), t.name());
+            assertFalse(DrugLaw.isLarge(t, 49), t.name());
+            assertTrue(DrugLaw.isLarge(t, 50), t.name());
+        }
     }
 
     @Test

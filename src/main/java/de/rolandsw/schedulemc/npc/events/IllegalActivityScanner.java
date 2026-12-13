@@ -289,11 +289,13 @@ public class IllegalActivityScanner {
                 de.rolandsw.schedulemc.production.items.PackagedDrugItem.getDrugType(stack);
             double grams = (double) de.rolandsw.schedulemc.production.items.PackagedDrugItem.getWeight(stack) * stack.getCount();
             result.drugGrams.merge(drug, grams, Double::sum);
-        } else if (path.equals("lsd_blotter") || path.equals("ecstasy_pill")) {
-            // LSD und MDMA: jede Menge strafbar
-            result.illegalItemCount += stack.getCount();
-            result.largeDrugFound |= stack.getCount() >= 50;
-            result.foundIllegalItems.add(stack.getCount() + "x " + itemName);
+        } else if (path.equals("lsd_blotter")) {
+            // Blotter: 1 Stueck = 1 g, jede Menge strafbar
+            result.drugGrams.merge(de.rolandsw.schedulemc.production.core.DrugType.LSD, (double) stack.getCount(), Double::sum);
+        } else if (path.equals("ecstasy_pill")) {
+            result.drugGrams.merge(de.rolandsw.schedulemc.production.core.DrugType.MDMA, (double) stack.getCount(), Double::sum);
+        } else if (path.equals("meth")) {
+            result.drugGrams.merge(de.rolandsw.schedulemc.production.core.DrugType.METH, (double) stack.getCount(), Double::sum);
         }
 
         // Feature 6: Waffen werden jetzt per Tag-System in scanPlayerInventory gescannt

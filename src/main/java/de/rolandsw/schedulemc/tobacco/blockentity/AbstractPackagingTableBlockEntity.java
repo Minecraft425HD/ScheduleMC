@@ -4,6 +4,8 @@ import de.rolandsw.schedulemc.cannabis.items.CuredBudItem;
 import de.rolandsw.schedulemc.cannabis.items.TrimmedBudItem;
 import de.rolandsw.schedulemc.coca.items.CocaineItem;
 import de.rolandsw.schedulemc.coca.items.CrackRockItem;
+import de.rolandsw.schedulemc.lsd.items.BlotterItem;
+import de.rolandsw.schedulemc.mdma.items.EcstasyPillItem;
 import de.rolandsw.schedulemc.meth.items.MethItem;
 import de.rolandsw.schedulemc.mushroom.items.DriedMushroomItem;
 import de.rolandsw.schedulemc.poppy.items.HeroinItem;
@@ -192,6 +194,20 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
                 }
                 break;
 
+            case "BLOTTER": {
+                de.rolandsw.schedulemc.lsd.LSDDosage dosage = quality instanceof de.rolandsw.schedulemc.lsd.LSDDosage d
+                    ? d : de.rolandsw.schedulemc.lsd.LSDDosage.GOOD;
+                result = BlotterItem.create(dosage, dosage.getMicrograms(), de.rolandsw.schedulemc.lsd.BlotterDesign.SKULL, count);
+                break;
+            }
+
+            case "ECSTASY": {
+                de.rolandsw.schedulemc.mdma.MDMAQuality mq = quality instanceof de.rolandsw.schedulemc.mdma.MDMAQuality m
+                    ? m : de.rolandsw.schedulemc.mdma.MDMAQuality.GOOD;
+                result = EcstasyPillItem.create(mq, de.rolandsw.schedulemc.mdma.PillDesign.TESLA, de.rolandsw.schedulemc.mdma.PillColor.PINK, count);
+                break;
+            }
+
             case "MUSHROOM":
                 if (variant instanceof de.rolandsw.schedulemc.mushroom.MushroomType mushroomType &&
                     quality instanceof de.rolandsw.schedulemc.tobacco.TobaccoQuality tobaccoQuality) {
@@ -285,6 +301,20 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
                 MethItem.getQuality(input),
                 null, // Meth has no variant/type
                 "METH"
+            );
+        } else if (item instanceof BlotterItem) {
+            return new PackagingData(
+                DrugType.LSD,
+                BlotterItem.getDosage(input),
+                null,
+                "BLOTTER"
+            );
+        } else if (item instanceof EcstasyPillItem) {
+            return new PackagingData(
+                DrugType.MDMA,
+                EcstasyPillItem.getQuality(input),
+                null,
+                "ECSTASY"
             );
         } else if (item instanceof DriedMushroomItem driedMushroom) {
             return new PackagingData(
