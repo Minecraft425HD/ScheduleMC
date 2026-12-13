@@ -611,24 +611,25 @@ public class PoliceAIHandler {
             LOGGER.warn("[RAID] Jail time doubled due to unpaid raid fine");
         }
 
-        // Geld aus Wallet-Item abziehen
+        // Strafe aus dem Bargeld (WalletManager) bezahlen
         ItemStack wallet = player.getInventory().getItem(8);
         if (wallet.getItem() instanceof CashItem) {
-            double currentMoney = CashItem.getValue(wallet);
-
-            if (currentMoney >= fine) {
-                // Strafe bezahlen
-                CashItem.removeValue(wallet, fine);
+            if (PoliceCash.payFineOrConfiscate(player.getUUID(), fine)) {
+                // Strafe bezahlt
                 player.sendSystemMessage(Component.translatable("event.police.arrested"));
                 player.sendSystemMessage(Component.translatable("event.police.fine", fine));
             } else {
                 // Nicht genug Geld → Gefängnis länger + alles konfisziert
                 jailTimeSeconds *= 2;
-                CashItem.setValue(wallet, 0);
                 player.sendSystemMessage(Component.translatable("event.police.arrested"));
                 player.sendSystemMessage(Component.translatable("event.police.cash_confiscated"));
                 player.sendSystemMessage(Component.translatable("event.police.double_jail_time"));
             }
+            de.rolandsw.schedulemc.economy.network.EconomyNetworkHandler.INSTANCE.send(
+                net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+                new de.rolandsw.schedulemc.economy.network.SyncATMDataPacket(
+                    de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()),
+                    de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID()), true, ""));
         }
 
         // Nutze PrisonManager für Inhaftierung

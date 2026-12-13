@@ -43,8 +43,7 @@ public class CashSlotRestrictionHandler {
 
         if (!(slot8.getItem() instanceof CashItem)) {
             // Lade gespeichertes Guthaben aus WalletManager
-            double savedBalance = WalletManager.getBalance(player.getUUID());
-            ItemStack wallet = CashItem.create(savedBalance);
+            ItemStack wallet = new ItemStack(de.rolandsw.schedulemc.items.ModItems.CASH.get());
             player.getInventory().setItem(CASH_SLOT, wallet);
         }
         });
@@ -104,7 +103,7 @@ public class CashSlotRestrictionHandler {
                 // Erstelle neue Geldbörse wenn komplett verschwunden
                 // WICHTIG: Lade gespeichertes Guthaben aus WalletManager!
                 double savedBalance = WalletManager.getBalance(player.getUUID());
-                ItemStack newWallet = CashItem.create(savedBalance);
+                ItemStack newWallet = new ItemStack(de.rolandsw.schedulemc.items.ModItems.CASH.get());
                 player.getInventory().setItem(CASH_SLOT, newWallet);
 
 
@@ -128,10 +127,7 @@ public class CashSlotRestrictionHandler {
                 ItemStack slot8 = player.getInventory().getItem(CASH_SLOT);
 
                 if (slot8.getItem() instanceof CashItem) {
-                    // Merge mit existierender Geldbörse
-                    double value = CashItem.getValue(stack);
-                    CashItem.addValue(slot8, value);
-
+                    // Der Wert liegt im WalletManager - das zweite Item wird nur verworfen
 
                     event.setCanceled(true);
                     event.getItem().discard();

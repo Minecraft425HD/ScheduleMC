@@ -227,7 +227,7 @@ public class IllegalActivityScanner {
         // Scanne Bargeld in Slot 9 (Wallet)
         ItemStack wallet = player.getInventory().getItem(8); // Slot 9 = Index 8
         if (wallet.getItem() instanceof CashItem) {
-            double cashAmount = CashItem.getValue(wallet);
+            double cashAmount = PoliceCash.cashOnHand(player.getUUID());
             if (cashAmount > ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD.get()) {
                 result.totalCashFound += cashAmount;
                 result.foundIllegalItems.add(Component.translatable("police.scan.cash_found", String.valueOf(cashAmount)).getString());
