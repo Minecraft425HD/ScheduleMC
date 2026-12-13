@@ -219,6 +219,8 @@ public class CrimeManager {
 
             if (!wantedLevels.containsKey(playerUUID)) {
                 lastCrimeDay.remove(playerUUID);
+                // Verjaehrt: sonst wuerden alte Taten bei der naechsten Festnahme mitbestraft
+                markAllCrimesServed(playerUUID);
             } else {
                 lastCrimeDay.put(playerUUID, currentDay);
             }
@@ -264,6 +266,7 @@ public class CrimeManager {
             // Erfolgreich abgeschüttelt: ALLE Sterne entfernen
             wantedLevels.remove(playerUUID);
             lastCrimeDay.remove(playerUUID);
+            markAllCrimesServed(playerUUID);
             markDirty();
             stopEscapeTimer(playerUUID);
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPoliceEscape(playerUUID);

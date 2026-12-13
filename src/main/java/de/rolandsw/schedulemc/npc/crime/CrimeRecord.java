@@ -66,6 +66,7 @@ public class CrimeRecord {
     public CrimeType getType() { return type; }
     public long getTimestamp() { return timestamp; }
     public int getPrisonDays() { return prisonDays; }
+    public double getFineAmount() { return fineAmount; }
     public boolean isServed() { return served; }
 
     /**

@@ -199,30 +199,14 @@ public class StandardActions {
 
             // 2. Wenn Polizei in der Nähe und Ziel ist ein Spieler
             if (targetEntity instanceof ServerPlayer serverPlayer) {
-                // Wanted-Level erhöhen
-                de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(
-                    serverPlayer.getUUID(), 1, serverLevel.getDayTime() / 24000);
-
                 // Polizei-NPCs zum Spieler schicken
                 for (CustomNPCEntity police : policeNPCs) {
-                    // Setze Ziel auf den Spieler
                     police.setTarget(serverPlayer);
                 }
 
-                // WitnessManager: Registriere das Verbrechen
-                var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                witnessManager.registerCrime(
-                    serverPlayer,
-                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
-                    npc.blockPosition(),
-                    serverLevel,
-                    null  // kein explizites Opfer
-                );
-
-                // NPCLifeSystemIntegration: onCrimeWitnessed
-                var integration = de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration.get(serverLevel);
-                integration.onCrimeWitnessed(serverPlayer,
-                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT, npc);
+                // Verbrechen melden (Record, 1 Stern, Zeugen, Ruf je einmal)
+                de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(serverPlayer, de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
+                    npc.blockPosition(), null, 1);
 
                 // Erinnerung speichern dass alarmiert wurde
                 if (npc.getLifeData() != null) {

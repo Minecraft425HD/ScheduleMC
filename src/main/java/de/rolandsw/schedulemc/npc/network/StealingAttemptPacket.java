@@ -324,27 +324,12 @@ public class StealingAttemptPacket {
 
                         if (ThreadLocalRandom.current().nextDouble() < detectionChance) {
                             // Verbrechen wurde gesehen!
-                            CrimeManager.addWantedLevel(player.getUUID(), 2, currentDay);
                             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
                                     npc.getNpcData().getNpcUUID(), player.getUUID(),
                                     de.rolandsw.schedulemc.npc.personality.NPCRelationship::onTheftCaught);
 
-                            // WitnessManager: Verbrechen registrieren
-                            if (player.level() instanceof ServerLevel serverLevel) {
-                                var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                                witnessManager.registerCrime(
-                                    player,
-                                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
-                                    npc.blockPosition(),
-                                    serverLevel,
-                                    npc.getNpcData().getNpcUUID()
-                                );
-
-                                // NPCLifeSystemIntegration: onCrimeWitnessed aufrufen
-                                var integration = de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration.get(serverLevel);
-                                integration.onCrimeWitnessed(player,
-                                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT, npc);
-                            }
+                            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
+                                npc.blockPosition(), npc.getNpcData().getNpcUUID(), 2);
 
                             int currentWantedLevel = CrimeManager.getWantedLevel(player.getUUID());
                             String stars = "⭐".repeat(currentWantedLevel);

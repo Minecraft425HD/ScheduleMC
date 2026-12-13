@@ -3,13 +3,10 @@ package de.rolandsw.schedulemc.npc.events;
 import de.rolandsw.schedulemc.util.EventHelper;
 import de.rolandsw.schedulemc.util.ConfigCache;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.economy.EconomyController;
-import de.rolandsw.schedulemc.economy.items.CashItem;
 import de.rolandsw.schedulemc.npc.crime.CrimeManager;
+import de.rolandsw.schedulemc.npc.crime.PoliceBalance;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
-import de.rolandsw.schedulemc.npc.life.witness.CrimeType;
-import de.rolandsw.schedulemc.npc.life.witness.WitnessManager;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import de.rolandsw.schedulemc.npc.network.WantedLevelSyncPacket;
 import net.minecraft.core.BlockPos;
@@ -18,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -499,7 +495,7 @@ public class PoliceAIHandler {
             de.rolandsw.schedulemc.npc.crime.BountyManager bountyManager =
                 de.rolandsw.schedulemc.npc.crime.BountyManager.getInstance();
             if (bountyManager != null) {
-                bountyManager.claimBounty(police.getUUID(), player.getUUID());
+                bountyManager.settleByArrest(player.getUUID());
             }
         } catch (Exception e) {
             LOGGER.debug("BountyManager claim failed: {}", e.getMessage(), e);
@@ -511,36 +507,10 @@ public class PoliceAIHandler {
         }
 
         // ═══════════════════════════════════════════════════════════
-        // NPC LIFE SYSTEM INTEGRATION: WitnessManager informieren
-        // ═══════════════════════════════════════════════════════════
-        if (player.level() instanceof ServerLevel serverLevel) {
-            WitnessManager witnessManager = WitnessManager.getManager(serverLevel);
-            // Registriere die Verhaftung als offiziellen Bericht
-            // CrimeType basierend auf Wanted-Level auswählen
-            CrimeType arrestCrimeType = switch (wantedLevel) {
-                case 1 -> CrimeType.PETTY_THEFT;
-                case 2 -> CrimeType.SHOPLIFTING;
-                case 3 -> CrimeType.ASSAULT;
-                case 4 -> CrimeType.ROBBERY;
-                default -> CrimeType.ARMED_VIOLENCE;
-            };
-            witnessManager.registerCrime(
-                player,
-                arrestCrimeType,
-                player.blockPosition(),
-                serverLevel,
-                null  // kein spezifisches Opfer bei Verhaftung
-            );
-
-            // NPCLifeSystemIntegration: onCrimeWitnessed
-            var integration = de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration.get(serverLevel);
-            integration.onCrimeWitnessed(player, arrestCrimeType, police);
-        }
-
-        // ═══════════════════════════════════════════════════════════
         // POLICE RAID - Scanne nach illegalen Items (raumbasiert):
         // Nur der Raum der Festnahme; bei Konterband werden weitere Räume durchsucht.
         // ═══════════════════════════════════════════════════════════
+        double raidFinePaid = 0.0;
         IllegalActivityScanner.ScanResult scanResult = IllegalActivityScanner.scanRoomBased(
             player.level(),
             player.blockPosition(),
@@ -556,7 +526,7 @@ public class PoliceAIHandler {
             }
 
             // Wende Strafen an (Geldstrafe, Fahndungslevel-Erhöhung)
-            PoliceRaidPenalty.applyPenalties(player, scanResult);
+            raidFinePaid = PoliceRaidPenalty.applyPenalties(player, scanResult);
 
             // Upgrade zu Raid (max 4 Polizisten statt 2)
             PoliceBackupSystem.upgradeToRaid(player.getUUID());
@@ -570,57 +540,41 @@ public class PoliceAIHandler {
             PoliceBackupSystem.registerPolice(player.getUUID(), police.getUUID(), false);
         }
 
-        // ═══════════════════════════════════════════════════════════
-        // UDPS INTEGRATION: Update EconomyController with global wanted level
-        // Arrests influence the global risk assessment for illegal goods pricing
-        // ═══════════════════════════════════════════════════════════
-        EconomyController.getInstance().setGlobalWantedLevel(wantedLevel);
+        // Strafe aus den Taten (CrimeRecords), nicht aus einer Sternformel
+        var unserved = CrimeManager.getCrimeHistory(player.getUUID()).stream()
+            .filter(r -> !r.isServed()).toList();
+        double cash = PoliceCash.cashOnHand(player.getUUID());
+        double bank = de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID());
+        PoliceBalance.Sentence sentence = PoliceBalance.sentence(
+            unserved.stream().map(r -> r.getFineAmount()).toList(),
+            unserved.stream().map(r -> r.getPrisonDays()).toList(),
+            wantedLevel, cash + bank);
+        double fine = Math.max(0.0, sentence.fine() - raidFinePaid);
+        int jailTimeSeconds = sentence.jailSeconds();
 
-        // If illegal activity was found during the raid, also notify RiskPremium
-        // (PoliceRaidPenalty.applyPenalties already sends specific reason-based notifications,
-        //  but we also send a general arrest-level notification here for completeness)
-        if (scanResult.hasIllegalActivity()) {
-            LOGGER.info("[ARREST-UDPS] Arrest with illegal activity - global wanted level: {}", wantedLevel);
+        double paidFine = PoliceCash.payFine(player.getUUID(), fine);
+        player.sendSystemMessage(Component.translatable("event.police.arrested"));
+        if (paidFine > 0) {
+            player.sendSystemMessage(Component.translatable("event.police.fine",
+                de.rolandsw.schedulemc.util.MoneyText.number(paidFine, 2)));
+            de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(paidFine), "Police fine");
         }
-
-        // Strafe berechnen
-        int fine = wantedLevel * 500; // 500€ pro Stern
-        int jailTimeSeconds = wantedLevel * 60; // 60 Sekunden pro Stern
-
-        // Prüfe ob Raid-Strafe nicht bezahlt werden konnte (aus PoliceRaidPenalty)
-        if (player.getPersistentData().getBoolean("DoublePenalty")) {
-            jailTimeSeconds *= 2;
-            player.getPersistentData().remove("DoublePenalty");
-            LOGGER.warn("[RAID] Jail time doubled due to unpaid raid fine");
+        if (paidFine + 0.005 < fine) {
+            player.sendSystemMessage(Component.translatable("event.police.cash_confiscated"));
+            player.sendSystemMessage(Component.translatable("event.police.double_jail_time"));
         }
-
-        // Strafe aus dem Bargeld (WalletManager) bezahlen
-        ItemStack wallet = player.getInventory().getItem(8);
-        if (wallet.getItem() instanceof CashItem) {
-            if (PoliceCash.payFineOrConfiscate(player.getUUID(), fine)) {
-                // Strafe bezahlt
-                player.sendSystemMessage(Component.translatable("event.police.arrested"));
-                player.sendSystemMessage(Component.translatable("event.police.fine", fine));
-            } else {
-                // Nicht genug Geld → Gefängnis länger + alles konfisziert
-                jailTimeSeconds *= 2;
-                player.sendSystemMessage(Component.translatable("event.police.arrested"));
-                player.sendSystemMessage(Component.translatable("event.police.cash_confiscated"));
-                player.sendSystemMessage(Component.translatable("event.police.double_jail_time"));
-            }
-            de.rolandsw.schedulemc.economy.network.EconomyNetworkHandler.INSTANCE.send(
-                net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
-                new de.rolandsw.schedulemc.economy.network.SyncATMDataPacket(
-                    de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()),
-                    de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID()), true, ""));
-        }
+        de.rolandsw.schedulemc.economy.network.EconomyNetworkHandler.INSTANCE.send(
+            net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+            new de.rolandsw.schedulemc.economy.network.SyncATMDataPacket(
+                de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()),
+                de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID()), true, ""));
 
         // Nutze PrisonManager für Inhaftierung
         de.rolandsw.schedulemc.npc.crime.prison.PrisonManager prisonManager =
             de.rolandsw.schedulemc.npc.crime.prison.PrisonManager.getInstance();
 
         // Versuche Spieler ins Gefängnis zu bringen
-        boolean imprisoned = prisonManager.imprisonPlayer(player, wantedLevel);
+        boolean imprisoned = prisonManager.imprisonPlayer(player, wantedLevel, jailTimeSeconds, sentence.bail());
 
         if (!imprisoned) {
             // Fallback: Alte Logik wenn kein Gefängnis verfügbar
@@ -650,6 +604,9 @@ public class PoliceAIHandler {
 
         // Cleanup Backup-System
         PoliceBackupSystem.cleanup(player.getUUID());
+
+        // Marktwirkung neu berechnen (hoechste Stufe aller online Spieler)
+        PoliceRaidPenalty.updateGlobalWantedLevel(player.getServer());
 
         LOGGER.info("[POLICE] {} arrested {} - Jail time: {}s",
             police.getNpcName(), player.getName().getString(), jailTimeSeconds);

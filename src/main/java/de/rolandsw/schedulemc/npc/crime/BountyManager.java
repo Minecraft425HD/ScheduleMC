@@ -185,6 +185,34 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
     }
 
     /**
+     * Schliesst ein Kopfgeld nach einer Festnahme durch die Polizei ab.
+     * Ein von einem Spieler ausgesetztes Kopfgeld fliesst in die Staatskasse (der Aussetzer hat es bereits bezahlt);
+     * ein automatisches Kopfgeld wird ohne Auszahlung beendet. Der Polizei-NPC bekommt nichts.
+     *
+     * @return true, wenn ein aktives Kopfgeld abgeschlossen wurde
+     */
+    public boolean settleByArrest(UUID targetUUID) {
+        BountyData bounty = activeBounties.get(targetUUID);
+        if (bounty == null || !bounty.isActive()) {
+            return false;
+        }
+        if (!bounty.claim(targetUUID)) {
+            return false;
+        }
+        if (bounty.getPlacedBy() != null) {
+            de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(bounty.getAmount()), "Bounty settled by arrest");
+        }
+        bountyHistory.computeIfAbsent(targetUUID, k -> new ArrayList<>()).add(bounty);
+        activeBounties.remove(targetUUID);
+        ServerPlayer target = server.getPlayerList().getPlayer(targetUUID);
+        if (target != null) {
+            target.sendSystemMessage(Component.translatable("manager.bounty.claimed.target"));
+        }
+        save();
+        return true;
+    }
+
+    /**
      * Gibt aktives Bounty für Spieler zurück
      */
     @Nullable

@@ -172,6 +172,12 @@ public class PrisonManager {
     }
 
     public boolean imprisonPlayer(ServerPlayer player, int wantedLevel) {
+        return imprisonPlayer(player, wantedLevel, wantedLevel * JAIL_SECONDS_PER_WANTED_LEVEL,
+            wantedLevel * BAIL_MULTIPLIER);
+    }
+
+    /** Inhaftiert mit berechneter Haftzeit und Kaution (aus den Taten, siehe PoliceBalance). */
+    public boolean imprisonPlayer(ServerPlayer player, int wantedLevel, int jailSeconds, double bail) {
         UUID playerId = player.getUUID();
 
         if (isPrisoner(playerId)) {
@@ -186,13 +192,11 @@ public class PrisonManager {
             return false;
         }
 
-        int jailSeconds = wantedLevel * JAIL_SECONDS_PER_WANTED_LEVEL;
         long jailTicks = jailSeconds * 20L;
         long currentTick = player.level().getGameTime();
         long releaseTime = currentTick + jailTicks;
         long bailAvailableAtTick = currentTick + (long)(jailTicks * BAIL_AVAILABLE_AFTER);
 
-        double bail = wantedLevel * BAIL_MULTIPLIER;
         double playerBalance = EconomyManager.getBalance(playerId);
 
         PrisonerData data = new PrisonerData();

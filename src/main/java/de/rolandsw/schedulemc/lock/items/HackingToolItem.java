@@ -127,7 +127,9 @@ public abstract class HackingToolItem extends Item {
         } else {
             // Fehlschlag
             int remaining = stack.getMaxDamage() - stack.getDamageValue();
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed!%s", (remaining > 0 ? " \u00A77(noch " + remaining + " Versuche uebrig)" : "")));
+            player.sendSystemMessage(remaining > 0
+                    ? de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed! §7(%s attempts left)", remaining)
+                    : de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed!"));
 
             // Alarm bei Dual-Lock
             if (type.triggersAlarm()) {
@@ -140,23 +142,8 @@ public abstract class HackingToolItem extends Item {
     }
 
     private void triggerAlarm(ServerPlayer player) {
-        try {
-            long currentDay = player.level().getDayTime() / 24000;
-            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(player.getUUID(), 2, currentDay);
-
-            if (player.level() instanceof ServerLevel serverLevel) {
-                var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                witnessManager.registerCrime(
-                        player,
-                        de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
-                        player.blockPosition(),
-                        serverLevel,
-                        null
-                );
-            }
-        } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().debug("Hacking tool interaction failed: {}", e.getMessage());
-        }
+        // Alarm beim Hacking = versuchter Einbruch (vorher faelschlich Diebstahl)
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 2);
     }
 
     @Override

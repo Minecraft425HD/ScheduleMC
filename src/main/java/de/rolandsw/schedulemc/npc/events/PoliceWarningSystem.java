@@ -149,9 +149,8 @@ public class PoliceWarningSystem {
             player.sendSystemMessage(Component.translatable("event.police.warning_fled"));
 
             // Extra Stern fuer Flucht
-            long currentDay = player.level().getDayTime() / 24000;
-            CrimeManager.addWantedLevel(playerUUID, 1, currentDay,
-                CrimeType.EVADING_POLICE, player.blockPosition());
+            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(
+                player, CrimeType.EVADING_POLICE, player.blockPosition(), null);
 
             LOGGER.info("[WARNING] {} ist geflohen - extra Stern", player.getName().getString());
             return WarningStatus.FLED;
@@ -164,17 +163,21 @@ public class PoliceWarningSystem {
 
             // Nur Geldstrafe, kein Gefaengnis
             int wantedLevel = CrimeManager.getWantedLevel(playerUUID);
-            double fine = wantedLevel * 500.0;
+            double fine = wantedLevel * de.rolandsw.schedulemc.npc.crime.PoliceBalance.FINE_FLOOR_PER_STAR;
+            double paid = PoliceCash.payFine(playerUUID, fine);
+            if (paid > 0) {
+                de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(paid), "Police warning fine");
+            }
 
             player.sendSystemMessage(Component.translatable("event.police.warning_complied"));
             player.sendSystemMessage(Component.translatable("event.police.warning_fine_only",
-                de.rolandsw.schedulemc.util.MoneyText.number(fine, 2)));
+                de.rolandsw.schedulemc.util.MoneyText.number(paid, 2)));
 
             // Wanted-Level reduzieren (nicht komplett loeschen)
             CrimeManager.setWantedLevel(playerUUID, Math.max(0, wantedLevel - 1));
 
-            LOGGER.info("[WARNING] {} hat sich ergeben - nur Geldstrafe ({}€)",
-                player.getName().getString(), fine);
+            LOGGER.info("[WARNING] {} complied - fine only ({})",
+                player.getName().getString(), paid);
             return WarningStatus.COMPLIED;
         }
 

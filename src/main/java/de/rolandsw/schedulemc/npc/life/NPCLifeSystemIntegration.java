@@ -18,6 +18,7 @@ import de.rolandsw.schedulemc.npc.life.witness.CrimeType;
 import de.rolandsw.schedulemc.npc.life.witness.WitnessManager;
 import de.rolandsw.schedulemc.npc.life.world.WorldEventManager;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -209,35 +210,17 @@ public class NPCLifeSystemIntegration {
     }
 
     /**
-     * Koordiniert Event: Verbrechen beobachtet
-     * - WitnessManager bereits informiert durch reactToCrime
-     * - Verbreitet Gerüchte über den Täter
-     * - Aktualisiert Fraktions-Reputation
+     * Verbreitet ein Geruecht ueber ein beobachtetes Verbrechen.
+     * Die Ruf-Strafen (Fraktionen) kommen aus {@link WitnessManager#registerCrime} und werden hier nicht noch einmal abgezogen.
      */
-    public void onCrimeWitnessed(ServerPlayer criminal, CrimeType crimeType, CustomNPCEntity witness) {
-        UUID criminalUUID = criminal.getUUID();
-
-        // Severity-skalierte Reputations-Strafen basierend auf Wanted-Stars
-        // Petty Theft (1 Star): -2 LAW, -1 CITIZENS
-        // Murder (3 Stars): -6 LAW, -3 CITIZENS
-        // Terrorism (5 Stars): -10 LAW, -5 CITIZENS
-        int reputationPenalty = crimeType.getWantedStars() * 2;
-        factionManager.modifyReputation(criminalUUID, Faction.LAW, -reputationPenalty);
-        factionManager.modifyReputation(criminalUUID, Faction.CITIZENS, -reputationPenalty / 2);
-
-        // Gerücht über das Verbrechen verbreiten
+    public void onCrimeWitnessed(ServerPlayer criminal, CrimeType crimeType, BlockPos location) {
         Rumor rumor = Rumor.createPlayer(
-            criminalUUID,
-            "was at " + getCrimeDescription(crimeType) + " beobachtet",
+            criminal.getUUID(),
+            "was seen at " + getCrimeDescription(crimeType),
             crimeType.getSeverity() + 2,
             crimeType.getSeverity() * 3
         );
-        rumorNetwork.spreadRumor(rumor, witness.blockPosition());
-
-        // Bei schwerem Verbrechen: Auch Untergrund informieren
-        if (crimeType.getSeverity() >= 4) {
-            factionManager.modifyReputation(criminalUUID, Faction.UNDERWORLD, 2);
-        }
+        rumorNetwork.spreadRumor(rumor, location);
     }
 
     /**
@@ -245,28 +228,28 @@ public class NPCLifeSystemIntegration {
      */
     private String getCrimeDescription(CrimeType crimeType) {
         return switch (crimeType) {
-            case PETTY_THEFT, SHOPLIFTING -> "einem Diebstahl";
-            case ASSAULT, AGGRAVATED_ASSAULT -> "einem Angriff";
-            case ARMED_VIOLENCE -> "bewaffneter Gewalt";
-            case BURGLARY -> "einem Einbruch";
-            case ROBBERY -> "einem Raub";
-            case VANDALISM -> "Vandalismus";
-            case TRESPASSING -> "Hausfriedensbruch";
-            case DRUG_USE, DRUG_DEALING_SMALL, DRUG_DEALING_LARGE -> "Drogenhandel";
-            case BRIBERY -> "Bestechung";
-            case FRAUD -> "Betrug";
-            case THREAT -> "einer Bedrohung";
+            case PETTY_THEFT, SHOPLIFTING -> "a theft";
+            case ASSAULT, AGGRAVATED_ASSAULT -> "an assault";
+            case ARMED_VIOLENCE -> "armed violence";
+            case BURGLARY -> "a burglary";
+            case ROBBERY -> "a robbery";
+            case VANDALISM -> "vandalism";
+            case TRESPASSING -> "trespassing";
+            case DRUG_USE, DRUG_DEALING_SMALL, DRUG_DEALING_LARGE -> "drug dealing";
+            case BRIBERY -> "bribery";
+            case FRAUD -> "fraud";
+            case THREAT -> "a threat";
             case EVADING_POLICE -> "fleeing from the police";
-            case MURDER -> "einem Mord";
-            case GANG_VIOLENCE -> "Bandengewalt";
-            case ARSON -> "Brandstiftung";
-            case BLACK_MARKET -> "Schwarzmarkthandel";
-            case PRISON_ESCAPE -> "einem Gefaengnisausbruch";
+            case MURDER -> "a murder";
+            case GANG_VIOLENCE -> "gang violence";
+            case ARSON -> "arson";
+            case BLACK_MARKET -> "black market trading";
+            case PRISON_ESCAPE -> "a prison break";
             case POLICE_ASSAULT -> "an attack on the police";
-            case TERRORISM -> "Terrorismus";
-            case TRAFFIC_VIOLATION -> "einem Verkehrsdelikt";
-            case RECKLESS_DRIVING -> "ruecksichtslosem Fahren";
-            case HIT_AND_RUN -> "Fahrerflucht";
+            case TERRORISM -> "terrorism";
+            case TRAFFIC_VIOLATION -> "a traffic violation";
+            case RECKLESS_DRIVING -> "reckless driving";
+            case HIT_AND_RUN -> "a hit and run";
         };
     }
 

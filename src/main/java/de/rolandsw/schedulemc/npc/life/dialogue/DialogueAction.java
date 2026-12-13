@@ -502,9 +502,9 @@ public class DialogueAction {
                     case REFUSED_AND_REPORTED -> {
                         ctx.setFlag("bribery_refused");
                         player.sendSystemMessage(Tx.c("The officer rejects your offer and reports the bribery attempt!"));
-                        de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(level).registerCrime(
+                        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(
                             player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BRIBERY,
-                            player.blockPosition(), level, null);
+                            player.blockPosition(), null);
                     }
                     default -> {
                         ctx.setFlag("bribery_refused");

@@ -66,7 +66,7 @@ public enum CrimeType {
     // ═══════════════════════════════════════════════════════════
 
     PRISON_ESCAPE("Prison escape", 9, 5000, RumorType.WANTED_BY_POLICE, 4, 20000.0, 10),
-    POLICE_ASSAULT("Police assault", 10, 10000, RumorType.WANTED_BY_POLICE, 5, 50000.0, 14),
+    POLICE_ASSAULT("Police assault", 10, 10000, RumorType.WANTED_BY_POLICE, 4, 50000.0, 14),
     TERRORISM("Terrorism", 10, 20000, RumorType.WANTED_BY_POLICE, 5, 100000.0, 20),
 
     // ═══════════════════════════════════════════════════════════
@@ -75,7 +75,7 @@ public enum CrimeType {
 
     TRAFFIC_VIOLATION("Traffic violation", 1, 25, RumorType.UNRELIABLE, 1, 200.0, 0),
     RECKLESS_DRIVING("Reckless driving", 3, 100, RumorType.UNRELIABLE, 1, 500.0, 1),
-    HIT_AND_RUN("Fahrerflucht", 6, 500, RumorType.ASSAULT, 2, 3000.0, 3);
+    HIT_AND_RUN("Hit and run", 6, 500, RumorType.ASSAULT, 2, 3000.0, 3);
 
     private final String displayName;
     private final int severity;        // 1-10 (NPC-Reaktionen)

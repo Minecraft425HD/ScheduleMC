@@ -87,12 +87,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     /** Alle Zeugenberichte, nach Täter-UUID gruppiert */
     private final Map<UUID, List<WitnessReport>> reportsByCriminal = new ConcurrentHashMap<>();
 
-    /** Gesuchte Spieler mit aktivem Haftbefehl */
-    private final Set<UUID> wantedPlayers = ConcurrentHashMap.newKeySet();
-
-    /** Kopfgelder: Spieler UUID -> Betrag */
-    private final Map<UUID, Integer> bounties = new ConcurrentHashMap<>();
-
     /** Tick-Counter für periodische Prüfungen */
     private int tickCounter = 0;
 
@@ -179,7 +173,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         network.createRumor(
             criminal.getUUID(),
             crimeType.getAssociatedRumor(),
-            crimeType.getDisplayName() + " bei " + location.toShortString(),
+            crimeType.getDisplayName() + " at " + location.toShortString(),
             currentDay,
             potentialWitnesses.isEmpty() ? null : potentialWitnesses.get(0).getNpcData().getNpcUUID()
         );
@@ -190,11 +184,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             crimeType.name(),
             crimeType.getSeverity()
         );
-
-        // Bei schweren Verbrechen: Sofort auf Fahndungsliste
-        if (crimeType.getSeverity() >= 7 && !newReports.isEmpty()) {
-            addToWantedList(criminal.getUUID(), crimeType);
-        }
 
         return newReports;
     }
@@ -229,7 +218,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         lifeData.getMemory().addMemory(
             criminal.getUUID(),
             MemoryType.CRIME_WITNESSED,
-            "Zeuge: " + crimeType.getDisplayName(),
+            "Witnessed: " + crimeType.getDisplayName(),
             crimeType.getSeverity() + 2
         );
 
@@ -320,22 +309,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     }
 
     // ═══════════════════════════════════════════════════════════
-    // WANTED SYSTEM
-    // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Fügt einen Spieler zur Fahndungsliste hinzu
-     */
-    public void addToWantedList(UUID playerUUID, CrimeType crimeType) {
-        wantedPlayers.add(playerUUID);
-
-        // Kopfgeld erhöhen
-        int currentBounty = bounties.getOrDefault(playerUUID, 0);
-        bounties.put(playerUUID, currentBounty + crimeType.getBaseBounty());
-        markDirty();
-    }
-
-    // ═══════════════════════════════════════════════════════════
     // TICK / UPDATE
     // ═══════════════════════════════════════════════════════════
 
@@ -386,14 +359,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                                     .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance() / 0.70);
 
                     if (ThreadLocalRandom.current().nextDouble() < reportChance) {
+                        // Sterne vergibt allein der CrimeReporter (einmal pro Tat); die Meldung markiert nur den Bericht
                         report.markAsReported();
-                        addToWantedList(report.getCriminalUUID(), report.getCrimeType());
-
-                        // Wenn Polizei in der Nähe, sofort Wanted-Level erhöhen
-                        if (policeNearby) {
-                            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(
-                                report.getCriminalUUID(), 1, currentDay);
-                        }
                     }
                 }
             }
@@ -440,8 +407,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     @Override
     protected void onDataLoaded(WitnessData data) {
         reportsByCriminal.clear();
-        wantedPlayers.clear();
-        bounties.clear();
 
         int invalidCount = 0;
         int correctedCount = 0;
@@ -498,69 +463,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             }
         }
 
-        // Validate and load wantedPlayers
-        if (data.wantedPlayers != null) {
-            // Check collection size
-            if (data.wantedPlayers.size() > 10000) {
-                LOGGER.warn("Wanted players set size ({}) exceeds limit, potential corruption",
-                    data.wantedPlayers.size());
-                correctedCount++;
-            }
-
-            for (UUID playerUUID : data.wantedPlayers) {
-                try {
-                    // NULL CHECK
-                    if (playerUUID == null) {
-                        LOGGER.warn("Null UUID in wanted players set, skipping");
-                        invalidCount++;
-                        continue;
-                    }
-
-                    wantedPlayers.add(playerUUID);
-                } catch (Exception e) {
-                    LOGGER.error("Error loading wanted player UUID", e);
-                    invalidCount++;
-                }
-            }
-        }
-
-        // Validate and load bounties
-        if (data.bounties != null) {
-            // Check collection size
-            if (data.bounties.size() > 10000) {
-                LOGGER.warn("Bounties map size ({}) exceeds limit, potential corruption",
-                    data.bounties.size());
-                correctedCount++;
-            }
-
-            for (Map.Entry<UUID, Integer> entry : data.bounties.entrySet()) {
-                try {
-                    UUID playerUUID = entry.getKey();
-                    Integer bountyAmount = entry.getValue();
-
-                    // NULL CHECK
-                    if (bountyAmount == null) {
-                        LOGGER.warn("Null bounty amount for player {}, skipping", playerUUID);
-                        invalidCount++;
-                        continue;
-                    }
-
-                    // VALIDATE BOUNTY AMOUNT (>= 0)
-                    if (bountyAmount < 0) {
-                        LOGGER.warn("Player {} has negative bounty {}, resetting to 0",
-                            playerUUID, bountyAmount);
-                        bountyAmount = 0;
-                        correctedCount++;
-                    }
-
-                    bounties.put(playerUUID, bountyAmount);
-                } catch (Exception e) {
-                    LOGGER.error("Error loading bounty for player {}", entry.getKey(), e);
-                    invalidCount++;
-                }
-            }
-        }
-
         // SUMMARY
         if (invalidCount > 0 || correctedCount > 0) {
             LOGGER.warn("Data validation: {} invalid entries, {} corrected entries",
@@ -575,8 +477,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     protected WitnessData getCurrentData() {
         WitnessData data = new WitnessData();
         data.reports = new HashMap<>(reportsByCriminal);
-        data.wantedPlayers = new HashSet<>(wantedPlayers);
-        data.bounties = new HashMap<>(bounties);
         return data;
     }
 
@@ -589,14 +489,12 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     protected String getHealthDetails() {
         int totalReports = 0;
         for (List<WitnessReport> reports : reportsByCriminal.values()) totalReports += reports.size();
-        return String.format("%d Berichte, %d Gesuchte", totalReports, wantedPlayers.size());
+        return String.format("%d reports", totalReports);
     }
 
     @Override
     protected void onCriticalLoadFailure() {
         reportsByCriminal.clear();
-        wantedPlayers.clear();
-        bounties.clear();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -605,8 +503,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
     public static class WitnessData {
         public Map<UUID, List<WitnessReport>> reports;
-        public Set<UUID> wantedPlayers;
-        public Map<UUID, Integer> bounties;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -617,8 +513,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     public String toString() {
         int totalReports = 0;
         for (List<WitnessReport> reports : reportsByCriminal.values()) totalReports += reports.size();
-        return String.format("WitnessManager{reports=%d, wanted=%d}",
-            totalReports, wantedPlayers.size());
+        return String.format("WitnessManager{reports=%d}", totalReports);
     }
 
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */
