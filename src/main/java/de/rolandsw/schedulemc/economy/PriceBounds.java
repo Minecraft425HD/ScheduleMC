@@ -59,26 +59,6 @@ public class PriceBounds {
     }
 
     /**
-     * Begrenzt mit temporärer Event-Erweiterung der Grenzen.
-     *
-     * @param calculatedPrice der berechnete Rohpreis
-     * @param basePrice       der Basis-Referenzpreis
-     * @param category        die Item-Kategorie
-     * @param eventExpansion  um wie viel die Grenzen erweitert werden (z.B. 0.2 = 20% mehr Spielraum)
-     * @return begrenzter Preis
-     */
-    public static double clampWithEvent(double calculatedPrice, double basePrice,
-                                         ItemCategory category, double eventExpansion) {
-        double minMult = category.getMinPriceMultiplier() * (1.0 - eventExpansion);
-        double maxMult = category.getMaxPriceMultiplier() * (1.0 + eventExpansion);
-
-        double minPrice = Math.max(ABSOLUTE_MINIMUM, basePrice * minMult);
-        double maxPrice = Math.min(ABSOLUTE_MAXIMUM, basePrice * maxMult);
-
-        return Math.max(minPrice, Math.min(maxPrice, calculatedPrice));
-    }
-
-    /**
      * Berechnet den aktuell erlaubten Preisbereich.
      *
      * @param basePrice der Basis-Referenzpreis
@@ -104,18 +84,4 @@ public class PriceBounds {
         return price >= range[0] && price <= range[1];
     }
 
-    /**
-     * Berechnet wie weit der aktuelle Preis von der Obergrenze entfernt ist (0.0-1.0).
-     * Nützlich für UI-Anzeigen (Preis-Barometer).
-     *
-     * @param currentPrice aktueller Preis
-     * @param basePrice    Basis-Referenzpreis
-     * @param category     Item-Kategorie
-     * @return 0.0 = am Minimum, 1.0 = am Maximum
-     */
-    public static double getPricePosition(double currentPrice, double basePrice, ItemCategory category) {
-        double[] range = getRange(basePrice, category);
-        if (range[1] - range[0] <= 0) return 0.5;
-        return Math.max(0.0, Math.min(1.0, (currentPrice - range[0]) / (range[1] - range[0])));
-    }
 }

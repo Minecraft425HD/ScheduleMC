@@ -185,60 +185,6 @@ public class GlobalEconomyTracker implements IncrementalSaveManager.ISaveable {
     // GETTERS
     // ═══════════════════════════════════════════════════════════
 
-    public double getTotalMoneySupply() {
-        return totalMoneySupply;
-    }
-
-    public double getInflationRate() {
-        return inflationRate;
-    }
-
-    public double getAveragePlayerWealth() {
-        return activePlayerCount > 0 ? totalMoneySupply / activePlayerCount : 0.0;
-    }
-
-    public double getDailyTransactionVolume() {
-        return dailyTransactionVolume;
-    }
-
-    public double getTotalTransactionVolume() {
-        return totalTransactionVolume;
-    }
-
-    public int getActivePlayerCount() {
-        return activePlayerCount;
-    }
-
-    public long getCategorySalesVolume(ItemCategory category) {
-        return categorySalesVolume.getOrDefault(category, 0L);
-    }
-
-    public long getCategoryPurchaseVolume(ItemCategory category) {
-        return categoryPurchaseVolume.getOrDefault(category, 0L);
-    }
-
-    public double getCategoryRevenue(ItemCategory category) {
-        return categoryRevenue.getOrDefault(category, 0.0);
-    }
-
-    public double getDailyPlayerEarnings(UUID playerUUID) {
-        return dailyPlayerEarnings.getOrDefault(playerUUID, 0.0);
-    }
-
-    /**
-     * @return true wenn Inflation über dem Zielkorridor liegt
-     */
-    public boolean isInflationHigh() {
-        return inflationRate > TARGET_INFLATION_MAX;
-    }
-
-    /**
-     * @return true wenn Deflation unter dem Zielkorridor liegt
-     */
-    public boolean isDeflationHigh() {
-        return inflationRate < TARGET_INFLATION_MIN;
-    }
-
     /**
      * Berechnet einen Inflations-Anpassungsmultiplikator.
      * Bei hoher Inflation werden Verkaufspreise leicht gesenkt.

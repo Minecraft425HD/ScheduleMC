@@ -75,24 +75,6 @@ public class NavigationPathOverlay {
     }
 
     /**
-     * Aktualisiert den Fortschritt auf dem Pfad
-     * Entfernt bereits abgelaufene Positionen
-     */
-    public void updateProgress(int newIndex) {
-        if (currentPath == null || newIndex <= currentPathIndex) {
-            return;
-        }
-
-        // Entferne Positionen die der Spieler bereits passiert hat
-        for (int i = currentPathIndex; i < newIndex && i < currentPath.size(); i++) {
-            BlockPos pos = currentPath.get(i);
-            pathPositions.remove(posToKey(pos.getX(), pos.getZ()));
-        }
-
-        currentPathIndex = newIndex;
-    }
-
-    /**
      * Löscht den Pfad komplett
      */
     public void clearPath() {
@@ -115,16 +97,6 @@ public class NavigationPathOverlay {
      */
     public boolean isOnPath(int worldX, int worldZ) {
         return pathPositions.contains(posToKey(worldX, worldZ));
-    }
-
-    /**
-     * Gibt die Pfadfarbe zurück, oder 0 wenn nicht auf Pfad
-     */
-    public int getPathColor(int worldX, int worldZ) {
-        if (isOnPath(worldX, worldZ)) {
-            return PATH_COLOR;
-        }
-        return 0;
     }
 
     /**
@@ -176,13 +148,6 @@ public class NavigationPathOverlay {
      */
     private long posToKey(int x, int z) {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
-    }
-
-    /**
-     * Gibt zurück ob ein Pfad aktiv ist
-     */
-    public boolean hasActivePath() {
-        return !pathPositions.isEmpty();
     }
 
     /**

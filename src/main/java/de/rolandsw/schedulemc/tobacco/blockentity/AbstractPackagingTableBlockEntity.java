@@ -383,7 +383,4 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
     // UTILITY CONSUMER INTERFACE
     // ═══════════════════════════════════════════════════════════
 
-    public BlockPos getConsumerPos() {
-        return this.worldPosition;
-    }
 }

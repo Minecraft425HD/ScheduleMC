@@ -148,10 +148,6 @@ public enum CrimeType {
         return bounty;
     }
 
-    public float getBaseReportChance() {
-        return Math.min(0.95f, 0.2f + (severity * 0.08f));
-    }
-
     public int getWantedDuration() {
         return severity * 2;
     }
@@ -164,22 +160,6 @@ public enum CrimeType {
         return this == THREAT || this == ASSAULT ||
                this == AGGRAVATED_ASSAULT || this == ARMED_VIOLENCE ||
                this == ROBBERY || this == MURDER || this == GANG_VIOLENCE;
-    }
-
-    public boolean isPropertyCrime() {
-        return this == PETTY_THEFT || this == SHOPLIFTING ||
-               this == BURGLARY || this == ROBBERY ||
-               this == VANDALISM || this == FRAUD || this == ARSON;
-    }
-
-    public boolean isDrugRelated() {
-        return this == DRUG_USE || this == DRUG_DEALING_SMALL ||
-               this == DRUG_DEALING_LARGE;
-    }
-
-    public boolean isTrafficRelated() {
-        return this == TRAFFIC_VIOLATION || this == RECKLESS_DRIVING ||
-               this == HIT_AND_RUN;
     }
 
     // ═══════════════════════════════════════════════════════════

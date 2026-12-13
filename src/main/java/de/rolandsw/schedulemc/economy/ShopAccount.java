@@ -149,13 +149,6 @@ public class ShopAccount {
         LOGGER.info("Shop {}: +{}€ refund ({}), balance: {}€", shopId, amount, reason, shopBalance);
     }
 
-    /**
-     * Gibt den aktuellen Shop-Kontostand zurück.
-     */
-    public int getShopBalance() {
-        return shopBalance;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // 7-TAGE-NETTOUMSATZ
     // ═══════════════════════════════════════════════════════════
@@ -180,33 +173,6 @@ public class ShopAccount {
         }
 
         return Math.max(0, totalRevenue - totalExpenses);
-    }
-
-    public int get7DayRevenue() {
-        int total = 0;
-        for (DailyRevenueRecord record : revenueHistory) {
-            total += record.getRevenue();
-        }
-        if (todayRecord != null) total += todayRecord.getRevenue();
-        return total;
-    }
-
-    public int get7DayExpenses() {
-        int total = 0;
-        for (DailyRevenueRecord record : revenueHistory) {
-            total += record.getExpenses();
-        }
-        if (todayRecord != null) total += todayRecord.getExpenses();
-        return total;
-    }
-
-    public List<DailyRevenueRecord> getRevenueHistory() {
-        return Collections.unmodifiableList(new ArrayList<>(revenueHistory));
-    }
-
-    @Nullable
-    public DailyRevenueRecord getTodayRecord() {
-        return todayRecord;
     }
 
     // ═══════════════════════════════════════════════════════════

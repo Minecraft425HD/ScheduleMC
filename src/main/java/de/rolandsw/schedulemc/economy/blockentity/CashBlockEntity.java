@@ -30,9 +30,6 @@ public class CashBlockEntity extends BlockEntity {
         setValue(value + amount);
     }
     
-    public boolean canAddValue(double amount) {
-        return value + amount <= MAX_VALUE;
-    }
     
     @Override
     protected void saveAdditional(CompoundTag tag) {

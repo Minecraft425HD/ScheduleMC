@@ -81,7 +81,6 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] EVENT_TYPES = {"POLIZEI_KONTROLLE", "ROBBERY", "UNFALL", "BRAND",
             "STROMAUSFALL", "UNWETTER"};
     private static final String[] COLOR_TYPES = {"WHITE", "RED", "GREEN", "BLUE", "YELLOW", "PURPLE", "ORANGE", "GRAY"};
-    private static final String[] MISSION_TYPES = {"HOURLY", "DAILY", "WEEKLY"};
 
     // Separierte Gang- und Story-Typen fuer den zweigeteilten Selektor
     private static final String[] GANG_MISSION_TYPES = {"HOURLY", "DAILY", "WEEKLY"};

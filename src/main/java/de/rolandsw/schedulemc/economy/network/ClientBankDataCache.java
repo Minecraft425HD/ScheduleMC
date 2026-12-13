@@ -175,19 +175,6 @@ public class ClientBankDataCache {
     }
 
     /**
-     * Update stock market data (legacy method - ohne Historie)
-     */
-    public static void updateStockData(double gold, int goldT, double diamond, int diamondT, double emerald, int emeraldT) {
-        goldPrice = gold;
-        goldTrend = goldT;
-        diamondPrice = diamond;
-        diamondTrend = diamondT;
-        emeraldPrice = emerald;
-        emeraldTrend = emeraldT;
-        lastUpdateTime = System.currentTimeMillis();
-    }
-
-    /**
      * Update stock market data with full statistics
      */
     public static void updateStockDataFull(
@@ -264,10 +251,6 @@ public class ClientBankDataCache {
 
     public static double getRemainingTransferLimit() {
         return remainingTransferLimit;
-    }
-
-    public static double getMaxTransferLimit() {
-        return maxTransferLimit;
     }
 
     public static List<Transaction> getTransactions() {
@@ -396,13 +379,6 @@ public class ClientBankDataCache {
 
     public static long getLastUpdateTime() {
         return lastUpdateTime;
-    }
-
-    /**
-     * Check if data is stale (older than 5 seconds)
-     */
-    public static boolean isDataStale() {
-        return System.currentTimeMillis() - lastUpdateTime > 5000;
     }
 
     /**

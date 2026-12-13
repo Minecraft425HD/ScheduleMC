@@ -101,31 +101,4 @@ public enum HoneyType implements ProductionType {
         return 0.8; // Schlechte Bedingungen: -20%
     }
 
-    /**
-     * Prüft ob dieser Honigtyp von Akazienbäumen stammt
-     */
-    public boolean isAcaciaHoney() {
-        return this == ACACIA;
-    }
-
-    /**
-     * Prüft ob dieser Honigtyp von Wildblumen stammt
-     */
-    public boolean isWildflowerHoney() {
-        return this == WILDFLOWER;
-    }
-
-    /**
-     * Prüft ob dieser Honigtyp aus dem Wald stammt
-     */
-    public boolean isForestHoney() {
-        return this == FOREST;
-    }
-
-    /**
-     * Prüft ob dieser Honigtyp Manuka ist (selten & wertvoll)
-     */
-    public boolean isManukaHoney() {
-        return this == MANUKA;
-    }
 }

@@ -663,14 +663,6 @@ public class CustomNPCEntity extends PathfinderMob {
         }
     }
 
-    /**
-     * Setzt die Persönlichkeit des NPCs
-     */
-    public void setPersonality(NPCPersonality personality) {
-        npcData.getCustomData().putString("personality", personality.name());
-        this.entityData.set(PERSONALITY, personality.name());
-    }
-
     // Gecachtes enum-Array um wiederholte Allokation durch .values() zu vermeiden
     private static final NPCActivityStatus[] ACTIVITY_STATUS_VALUES = NPCActivityStatus.values();
 
@@ -689,14 +681,6 @@ public class CustomNPCEntity extends PathfinderMob {
     // ═══════════════════════════════════════════════════════════
     // COMPONENT SYSTEM
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Gibt den Component-Holder zurueck fuer Zugriff auf modulare Komponenten.
-     * Beispiel: entity.getComponents().getComponent(DrivingComponent.class)
-     */
-    public NPCComponentHolder getComponents() {
-        return components;
-    }
 
     /**
      * Shortcut: Holt eine bestimmte Komponente nach Typ.
@@ -752,28 +736,11 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     /**
-     * Aktiviert/Deaktiviert das Life-System
-     */
-    public void setLifeSystemEnabled(boolean enabled) {
-        this.lifeSystemEnabled = enabled;
-        if (lifeData != null) {
-            lifeData.setEnabled(enabled);
-        }
-    }
-
-    /**
      * Gibt die aktuelle Emotion zurück (Client-safe via synced data)
      */
     public EmotionState getCurrentEmotion() {
         int ordinal = this.entityData.get(EMOTION_STATE);
         return EmotionState.fromOrdinal(ordinal);
-    }
-
-    /**
-     * Gibt die Emotions-Intensität zurück (Client-safe via synced data)
-     */
-    public float getEmotionIntensity() {
-        return this.entityData.get(EMOTION_INTENSITY);
     }
 
     /**
@@ -936,23 +903,9 @@ public class CustomNPCEntity extends PathfinderMob {
         return !missionVulnerable;
     }
 
-    /** Aktiviert oder deaktiviert die Verwundbarkeit fuer Missionsszenarien. */
-    public void setMissionVulnerable(boolean vulnerable) {
-        this.missionVulnerable = vulnerable;
-    }
-
-    public boolean isMissionVulnerable() {
-        return missionVulnerable;
-    }
-
     /** Setzt den Spieler, dem dieser NPC als Captive folgt (null = normaler Zustand). */
     public void setCaptiveFollower(@Nullable java.util.UUID playerUUID) {
         this.captiveFollower = playerUUID;
-    }
-
-    @Nullable
-    public java.util.UUID getCaptiveFollower() {
-        return captiveFollower;
     }
 
     // Cleanup bei Entity-Removal

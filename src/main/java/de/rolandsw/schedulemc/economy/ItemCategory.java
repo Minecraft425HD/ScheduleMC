@@ -112,39 +112,10 @@ public enum ItemCategory {
     }
 
     /**
-     * @return Wie stark Angebot/Nachfrage den Preis beeinflusst (0.0-1.0)
-     *         Höher = volatiler, niedriger = stabiler
-     */
-    public double getSupplyDemandSensitivity() {
-        return supplyDemandSensitivity;
-    }
-
-    /**
      * @return Steuersatz für Verkäufe (0.0-1.0, z.B. 0.19 = 19% MwSt)
      */
     public double getTaxRate() {
         return taxRate;
-    }
-
-    /**
-     * @return true wenn dies ein fertiges Endprodukt ist (Cannabis, Wein, etc.)
-     */
-    public boolean isFinishedProduct() {
-        return switch (this) {
-            case CANNABIS, TOBACCO_PRODUCT, COCAINE, HEROIN, METH, MDMA, LSD, MUSHROOM,
-                 WINE, BEER, COFFEE, CHEESE, CHOCOLATE, HONEY -> true;
-            default -> false;
-        };
-    }
-
-    /**
-     * @return true wenn dies ein Produktionsmittel ist (Maschine, Topf, etc.)
-     */
-    public boolean isProductionEquipment() {
-        return switch (this) {
-            case MACHINE_ILLEGAL, MACHINE_LEGAL, POT -> true;
-            default -> false;
-        };
     }
 
     /**

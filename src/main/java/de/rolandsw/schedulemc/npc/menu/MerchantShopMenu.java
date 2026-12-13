@@ -64,10 +64,6 @@ public class MerchantShopMenu extends AbstractContainerMenu {
         return merchant != null && merchant.isAlive() && merchant.distanceTo(player) < 8.0;
     }
 
-    public CustomNPCEntity getMerchant() {
-        return merchant;
-    }
-
     public int getEntityId() {
         return entityId;
     }

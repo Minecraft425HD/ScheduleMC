@@ -169,13 +169,6 @@ public class PlantPotData {
         this.soilLevel = Math.min(soilLevel + targetMist, potType.getSoilCapacity());
     }
 
-    public void setSoil(boolean hasSoil) {
-        this.hasSoil = hasSoil;
-        if (!hasSoil) {
-            this.soilLevel = 0;
-        }
-    }
-
     /**
      * Fügt 33 Erde aus einem Erdsack hinzu (genug für 1 Pflanze)
      * @return true wenn erfolgreich, false wenn nicht genug Platz
@@ -518,11 +511,4 @@ public class PlantPotData {
         return (double) PotType.SOIL_PER_PLANT / 7.0;
     }
 
-    public float getWaterPercentage() {
-        return (float) waterLevel / getMaxWater();
-    }
-
-    public float getSoilPercentage() {
-        return (float) soilLevel / getMaxSoil();
-    }
 }

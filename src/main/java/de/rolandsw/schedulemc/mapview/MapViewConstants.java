@@ -4,16 +4,13 @@ import de.rolandsw.schedulemc.mapview.service.data.MapDataManager;
 import de.rolandsw.schedulemc.mapview.integration.Events;
 import de.rolandsw.schedulemc.mapview.integration.PacketBridge;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
-import de.rolandsw.schedulemc.mapview.presentation.renderer.MapViewRenderer;
 import de.rolandsw.schedulemc.mapview.util.BiomeColors;
 import java.util.Optional;
-import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -21,7 +18,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Locale;
 
 public final class MapViewConstants {
     private static final Logger LOGGER = LogManager.getLogger("MapDataManager");
@@ -37,10 +33,6 @@ public final class MapViewConstants {
 
     @NotNull
     public static Minecraft getMinecraft() { return Minecraft.getInstance(); }
-
-    public static boolean isSystemMacOS() { return System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("mac"); }
-
-    public static boolean isFabulousGraphicsOrBetter() { return Minecraft.useShaderTransparency(); }
 
     public static boolean isSinglePlayer() { return getMinecraft().isLocalServer(); }
     public static boolean isRealmServer() {
@@ -118,14 +110,6 @@ public final class MapViewConstants {
         }
     }
 
-    public static boolean onChat(Component chat, GuiMessageTag indicator) {
-        return true;
-    }
-
-    public static boolean onSendChatMessage(String message) {
-        return true;
-    }
-
     public static void onShutDown() {
         MapViewConstants.getLogger().info("Saving all world maps");
         MapViewConstants.getLightMapInstance().getWorldMapData().purgeRegionCaches();
@@ -145,28 +129,8 @@ public final class MapViewConstants {
         MapViewConstants.getPlayer().connection.sendCommand(cmd);
     }
 
-    public static int moveScoreboard(int bottomX, int entriesHeight) {
-        double unscaledHeight = MapViewRenderer.getMinTablistOffset(); // / scaleFactor;
-        if (!MapDataManager.mapOptions.minimapAllowed || MapDataManager.mapOptions.mapCorner != 1 || !MapDataManager.mapOptions.moveScoreBoardDown || !Double.isFinite(unscaledHeight)) {
-            return bottomX;
-        }
-        double scaleFactor = Minecraft.getInstance().getWindow().getGuiScale(); // 1x 2x 3x, ...
-        double mapHeightScaled = unscaledHeight * 1.37 / scaleFactor; // * 1.37 because unscaledHeight is just the map without the text around it
-
-        int fontHeight = Minecraft.getInstance().font.lineHeight; // height of the title line
-        float statusIconOffset = MapViewRenderer.getStatusIconOffset();
-        int statusIconOffsetInt = Float.isFinite(statusIconOffset) ? (int) statusIconOffset : 0;
-        int minBottom = (int) (mapHeightScaled + entriesHeight + fontHeight + statusIconOffsetInt);
-
-        return Math.max(bottomX, minBottom);
-    }
-
     public static void setEvents(Events events) {
         MapViewConstants.events = events;
-    }
-
-    public static Events getEvents() {
-        return events;
     }
 
     public static PacketBridge getPacketBridge() {

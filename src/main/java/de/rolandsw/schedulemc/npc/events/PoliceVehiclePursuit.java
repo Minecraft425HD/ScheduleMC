@@ -32,9 +32,6 @@ public class PoliceVehiclePursuit {
     /** Letzte bekannte Spieler-Position fuer Pfad-Update */
     private static final Map<UUID, BlockPos> lastKnownTargetPos = new ConcurrentHashMap<>();
 
-    /** Geschwindigkeits-Multiplikator fuer Polizei-Fahrzeuge */
-    public static final double POLICE_SPEED_MULTIPLIER = 1.3;
-
     /** Mindestabstand fuer Fahrzeugverfolgung (Bloecke) */
     private static final double MIN_PURSUIT_DISTANCE = 30.0;
 

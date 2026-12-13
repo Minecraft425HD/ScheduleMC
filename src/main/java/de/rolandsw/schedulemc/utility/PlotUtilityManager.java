@@ -320,15 +320,6 @@ public class PlotUtilityManager {
     }
 
     /**
-     * Holt Utility-Daten für einen Plot via Position
-     */
-    public static Optional<PlotUtilityData> getPlotDataAt(BlockPos pos) {
-        PlotRegion plot = PlotManager.getPlotAt(pos);
-        if (plot == null) return Optional.empty();
-        return getPlotData(plot.getPlotId());
-    }
-
-    /**
      * Prüft ob die Utilities für den Plot an der gegebenen Position aktiv sind.
      *
      * Gibt {@code true} zurück wenn:
@@ -512,29 +503,6 @@ public class PlotUtilityManager {
             dirty = true;
             LOGGER.info("Plot {} scanned: {} consumers found", plotId, found);
         }
-    }
-
-    /**
-     * Scannt mehrere Plots parallel
-     * OPTIMIERT: Batch-Verarbeitung für viele Plots
-     */
-    public static void scanPlotsForConsumers(ServerLevel level, Collection<PlotRegion> plots) {
-        if (plots.isEmpty()) return;
-
-        LOGGER.info("Starting batch scan for {} plots", plots.size());
-        long startTime = System.currentTimeMillis();
-
-        int totalFound = 0;
-        for (PlotRegion plot : plots) {
-            int before = plotData.getOrDefault(plot.getPlotId(), new PlotUtilityData(plot.getPlotId())).getConsumerCount();
-            scanPlotForConsumers(level, plot);
-            int after = plotData.getOrDefault(plot.getPlotId(), new PlotUtilityData(plot.getPlotId())).getConsumerCount();
-            totalFound += (after - before);
-        }
-
-        long duration = System.currentTimeMillis() - startTime;
-        LOGGER.info("Batch scan completed: {} consumers found in {} plots ({}ms)",
-            totalFound, plots.size(), duration);
     }
 
     /**

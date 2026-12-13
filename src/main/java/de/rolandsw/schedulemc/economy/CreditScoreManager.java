@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.server.MinecraftServer;
 
-import javax.annotation.Nullable;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,14 +58,6 @@ public class CreditScoreManager extends AbstractPersistenceManager<Map<UUID, Cre
             save();
             return newScore;
         });
-    }
-
-    /**
-     * Gibt den CreditScore für einen Spieler zurück (null wenn nicht vorhanden)
-     */
-    @Nullable
-    public CreditScore getScore(UUID playerUUID) {
-        return creditScores.get(playerUUID);
     }
 
     /**

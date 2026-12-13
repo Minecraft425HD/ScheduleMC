@@ -240,12 +240,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         return plots.get(plotId);
     }
     
-    /**
-     * Prüft ob ein Plot mit dieser ID existiert
-     */
-    public static boolean hasPlot(String plotId) {
-        return plots.containsKey(plotId);
-    }
     
     /**
      * Gibt alle Plots zurück
@@ -268,71 +262,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         return result;
     }
 
-    /**
-     * Gibt alle verfügbaren (kaufbaren) Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static List<PlotRegion> getAvailablePlots() {
-        List<PlotRegion> result = new ArrayList<>();
-        for (PlotRegion p : plots.values()) {
-            if (!p.hasOwner()) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Gibt alle zum Verkauf stehenden Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static List<PlotRegion> getPlotsForSale() {
-        List<PlotRegion> result = new ArrayList<>();
-        for (PlotRegion p : plots.values()) {
-            if (p.isForSale()) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Gibt alle zur Miete stehenden Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static List<PlotRegion> getPlotsForRent() {
-        List<PlotRegion> result = new ArrayList<>();
-        for (PlotRegion p : plots.values()) {
-            if (p.isForRent() && !p.isRented()) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Gibt Top X Plots nach Rating zurück
-     * OPTIMIERT: PriorityQueue für O(n log k) statt O(n log n) Full-Sort
-     */
-    public static List<PlotRegion> getTopRatedPlots(int limit) {
-        // Min-Heap: das schlechteste Element liegt oben, sodass wir es schnell ersetzen können
-        PriorityQueue<PlotRegion> topK = new PriorityQueue<>(limit + 1,
-            Comparator.comparingDouble(PlotRegion::getAverageRating));
-
-        for (PlotRegion p : plots.values()) {
-            if (p.getRatingCount() > 0) {
-                topK.offer(p);
-                if (topK.size() > limit) {
-                    topK.poll(); // Entferne schlechtestes
-                }
-            }
-        }
-
-        // Ergebnis in absteigender Reihenfolge
-        List<PlotRegion> result = new ArrayList<>(topK);
-        result.sort((p1, p2) -> Double.compare(p2.getAverageRating(), p1.getAverageRating()));
-        return result;
-    }
     
     // ═══════════════════════════════════════════════════════════
     // PLOT VERWALTUNG
@@ -382,13 +311,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         }
     }
     
-    /**
-     * Entfernt einen Plot an einer Position
-     */
-    public static boolean removePlotAt(BlockPos pos) {
-        PlotRegion plot = getPlotAt(pos);
-        return plot != null && removePlot(plot.getPlotId());
-    }
     
     /**
      * Gibt die Anzahl aller Plots zurück
@@ -397,17 +319,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         return plots.size();
     }
     
-    /**
-     * Gibt die Gesamtfläche aller Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static long getTotalPlotVolume() {
-        long total = 0;
-        for (PlotRegion p : plots.values()) {
-            total += p.getVolume();
-        }
-        return total;
-    }
     
     /**
      * Markiert Daten als geändert
@@ -803,13 +714,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static PlotCache.CacheStatistics getCacheStatistics() {
         return plotCache.getStatistics();
-    }
-
-    /**
-     * Setzt Cache-Statistiken zurück
-     */
-    public static void resetCacheStatistics() {
-        plotCache.resetStatistics();
     }
 
     // ═══════════════════════════════════════════════════════════

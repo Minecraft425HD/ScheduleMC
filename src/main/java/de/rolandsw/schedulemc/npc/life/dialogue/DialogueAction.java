@@ -425,12 +425,6 @@ public class DialogueAction {
         return report;
     }
 
-    /** Bedingung: Es gibt etwas, das dieser NPC für Geld "vergessen" könnte. */
-    public static DialogueCondition hasBribableReport() {
-        return new DialogueCondition("has_bribable_report", "NPC could be bribed about a crime",
-            (ctx, npc) -> findBribableReport(ctx, npc) != null);
-    }
-
     /**
      * Startet einen Bestechungsversuch: ermittelt den relevanten Bericht und einen Richtwert für
      * den Preis (Variable "bribe_amount"). Setzt "bribery_started" bzw. "bribery_nothing_to_hide".
@@ -739,24 +733,6 @@ public class DialogueAction {
             "set_var_" + key,
             "Variable: " + key + " = " + value,
             (ctx, npc) -> ctx.setVariable(key, value)
-        );
-    }
-
-    /** Gewährt dem Spieler einen zeitlich begrenzten Rabatt bei diesem NPC (greift beim nächsten Kauf). */
-    public static DialogueAction giveTempDiscount(float discount, int durationMinutes) {
-        return new DialogueAction(
-            "temp_discount_" + (int)(discount * 100),
-            "Temporary discount: " + (int)(discount * 100) + "%",
-            (ctx, npc) -> {
-                var player = ctx.getPlayer();
-                if (player == null || npc.getNpcData() == null) {
-                    return;
-                }
-                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.set(
-                    npc.getNpcData().getNpcUUID(), player.getUUID(), discount, durationMinutes);
-                player.sendSystemMessage(Tx.c("You get %s%% off your next purchase here (%s min).",
-                    Math.round(discount * 100), durationMinutes));
-            }
         );
     }
 

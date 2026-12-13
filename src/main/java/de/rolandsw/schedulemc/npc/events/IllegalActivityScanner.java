@@ -273,32 +273,4 @@ public class IllegalActivityScanner {
         // Feature 6: Waffen werden jetzt per Tag-System in scanPlayerInventory gescannt
     }
 
-    /**
-     * Gibt detaillierten Bericht über gefundene illegale Items
-     */
-    public static String generateReport(ScanResult result) {
-        StringBuilder report = new StringBuilder();
-        report.append(Component.translatable("police.report.header").getString());
-        report.append(Component.translatable("police.report.illegal_found").getString());
-
-        if (result.illegalPlantCount > 0) {
-            report.append(Component.translatable("police.report.plants", result.illegalPlantCount).getString());
-        }
-
-        if (result.totalCashFound > 10000.0) {
-            report.append(Component.translatable("police.report.cash", de.rolandsw.schedulemc.util.MoneyText.number(result.totalCashFound, 0)).getString());
-        }
-
-        if (result.illegalItemCount > 0) {
-            report.append(Component.translatable("police.report.items", result.illegalItemCount).getString());
-        }
-
-        if (result.illegalBlockCount > 0) {
-            report.append(Component.translatable("police.report.blocks", result.illegalBlockCount).getString());
-        }
-
-        report.append(Component.translatable("police.report.severity", result.calculateSeverity()).getString());
-
-        return report.toString();
-    }
 }

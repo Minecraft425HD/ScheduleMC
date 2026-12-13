@@ -99,15 +99,6 @@ public class MarketData {
     }
 
     /**
-     * Item wurde gekauft (erhöht Demand)
-     */
-    public void onItemBought(int amount) {
-        demand += amount;
-        updatePrice();
-        LOGGER.debug("Item {} bought: {} units, new demand: {}", getItemName(), amount, demand);
-    }
-
-    /**
      * Reduziert Supply (natürlicher Decay)
      */
     public void decaySupply(double rate) {
@@ -228,9 +219,6 @@ public class MarketData {
             return symbol;
         }
 
-        public String getFormatted() {
-            return colorCode + symbol + " " + displayName + "§r";
-        }
     }
 
     /**
@@ -268,10 +256,6 @@ public class MarketData {
 
     public int getDemand() {
         return demand;
-    }
-
-    public double getSupplyDemandRatio() {
-        return (double) demand / Math.max(1, supply);
     }
 
     public double getPriceMultiplier() {

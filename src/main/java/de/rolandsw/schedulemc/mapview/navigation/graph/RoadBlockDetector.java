@@ -195,50 +195,6 @@ public class RoadBlockDetector {
     }
 
     /**
-     * Gibt die Anzahl der konfigurierten Straßenblöcke zurück
-     *
-     * @return Anzahl der Straßenblöcke
-     */
-    public static int getRoadBlockCount() {
-        if (!initialized) {
-            initialize();
-        }
-        return roadBlocks.size();
-    }
-
-    /**
-     * Fügt einen Straßenblock manuell hinzu (für Tests/Runtime)
-     *
-     * @param block Der hinzuzufügende Block
-     */
-    public static void addRoadBlock(Block block) {
-        if (block != null) {
-            roadBlocks.add(block);
-        }
-    }
-
-    /**
-     * Entfernt einen Straßenblock (für Tests/Runtime)
-     *
-     * @param block Der zu entfernende Block
-     */
-    public static void removeRoadBlock(Block block) {
-        roadBlocks.remove(block);
-    }
-
-    /**
-     * Gibt alle konfigurierten Straßenblöcke zurück
-     *
-     * @return Set der Straßenblöcke (unmodifiable)
-     */
-    public static Set<Block> getRoadBlocks() {
-        if (!initialized) {
-            initialize();
-        }
-        return Set.copyOf(roadBlocks);
-    }
-
-    /**
      * Setzt den Detector zurück (für Reload)
      */
     public static void reset() {

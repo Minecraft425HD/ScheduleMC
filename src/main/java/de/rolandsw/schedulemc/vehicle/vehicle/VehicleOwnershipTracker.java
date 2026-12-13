@@ -109,13 +109,6 @@ public class VehicleOwnershipTracker extends SavedData {
     }
 
     /**
-     * Gibt die Anzahl der Fahrzeuge eines Spielers zurück
-     */
-    public int getVehicleCount(UUID playerUUID) {
-        return vehicleCounts.getOrDefault(playerUUID, 0);
-    }
-
-    /**
      * Lädt Daten aus NBT
      */
     private void load(CompoundTag tag) {

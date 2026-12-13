@@ -209,24 +209,6 @@ public class InterestManager extends AbstractPersistenceManager<Map<UUID, Long>>
         }
     }
 
-    /**
-     * Gibt nächsten Auszahlungstag zurück
-     */
-    public long getDaysUntilNextPayout(UUID playerUUID) {
-        long lastPayout = lastInterestPayout.getOrDefault(playerUUID, 0L);
-        long daysSince = currentDay - lastPayout;
-        return Math.max(0, WEEK_IN_DAYS - daysSince);
-    }
-
-    /**
-     * Berechnet voraussichtliche Zinsen
-     */
-    public double calculateNextInterest(UUID playerUUID) {
-        double balance = EconomyManager.getBalance(playerUUID);
-        double interest = balance * INTEREST_RATE;
-        return Math.min(interest, MAX_INTEREST_PER_WEEK);
-    }
-
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */
     public static synchronized void resetInstance() {
         instance = null;

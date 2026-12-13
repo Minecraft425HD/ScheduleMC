@@ -236,14 +236,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         MapViewConstants.getLightMapInstance().getSettingsAndLightingChangeNotifier().notifyOfChanges();
     }
 
-    public float getPercentX() {
-        return this.percentX;
-    }
-
-    public float getPercentY() {
-        return this.percentY;
-    }
-
     @Override
     public void run() {
         if (minecraft != null) {
@@ -288,11 +280,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         this.mapData[this.zoom].blank();
         this.doFullRender = true;
         MapViewConstants.getLightMapInstance().getSettingsAndLightingChangeNotifier().notifyOfChanges();
-    }
-
-    public void newWorldName() {
-        // Waypoints removed - no subworld name display
-        this.error = "";
     }
 
     public void onTickInGame(GuiGraphics drawContext) {
@@ -1662,11 +1649,4 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         drawContext.drawString(minecraft.font, text, (int) x, (int) y, color);
     }
 
-    public static double getMinTablistOffset() {
-        return minTablistOffset;
-    }
-
-    public static float getStatusIconOffset() {
-        return statusIconOffset;
-    }
 }

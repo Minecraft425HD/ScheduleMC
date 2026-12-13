@@ -190,29 +190,6 @@ public class MembershipManager {
     }
 
     /**
-     * Sends warning to player if payment is due soon
-     */
-    public static void sendPaymentWarnings(ServerPlayer player) {
-        MembershipData data = getMembership(player.getUUID());
-        if (!data.isActive() || data.getTier() == MembershipTier.NONE) {
-            return;
-        }
-
-        int daysLeft = data.getDaysUntilPayment();
-        double fee = data.getTier().getMonthlyFee();
-
-        if (daysLeft == 3) {
-            player.sendSystemMessage(Component.translatable("towing.membership.warning.3days",
-                Component.translatable(data.getTier().getTranslationKey()),
-                de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
-        } else if (daysLeft == 1) {
-            player.sendSystemMessage(Component.translatable("towing.membership.warning.1day",
-                Component.translatable(data.getTier().getTranslationKey()),
-                de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
-        }
-    }
-
-    /**
      * Calculates towing cost after membership discount
      */
     public static double calculateTowingCost(UUID playerId, double baseCost) {

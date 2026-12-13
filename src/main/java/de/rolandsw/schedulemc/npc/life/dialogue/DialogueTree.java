@@ -65,14 +65,6 @@ public class DialogueTree {
     }
 
     /**
-     * Setzt den Start-Node
-     */
-    public DialogueTree setStartNode(String nodeId) {
-        this.startNodeId = nodeId;
-        return this;
-    }
-
-    /**
      * Fügt einen bedingten Start hinzu
      */
     public DialogueTree addConditionalStart(DialogueCondition condition, String nodeId) {
@@ -93,14 +85,6 @@ public class DialogueTree {
      */
     public DialogueTree priority(int priority) {
         this.priority = priority;
-        return this;
-    }
-
-    /**
-     * Fügt Tags hinzu
-     */
-    public DialogueTree addTags(String... tags) {
-        this.tags.addAll(Arrays.asList(tags));
         return this;
     }
 
@@ -147,21 +131,6 @@ public class DialogueTree {
     }
 
     /**
-     * Holt einen Node nach ID
-     */
-    @Nullable
-    public DialogueNode getNode(String nodeId) {
-        return nodes.get(nodeId);
-    }
-
-    /**
-     * Prüft ob ein Node existiert
-     */
-    public boolean hasNode(String nodeId) {
-        return nodes.containsKey(nodeId);
-    }
-
-    /**
      * Findet den nächsten gültigen Node (mit Entry-Bedingungen geprüft)
      */
     @Nullable
@@ -184,13 +153,6 @@ public class DialogueTree {
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Gibt alle Node-IDs zurück
-     */
-    public Set<String> getNodeIds() {
-        return Collections.unmodifiableSet(nodes.keySet());
-    }
 
     /**
      * Gibt alle Nodes zurück
@@ -225,20 +187,8 @@ public class DialogueTree {
         return name;
     }
 
-    public String getStartNodeId() {
-        return startNodeId;
-    }
-
-    public DialogueCondition getStartCondition() {
-        return startCondition;
-    }
-
     public int getPriority() {
         return priority;
-    }
-
-    public Set<String> getTags() {
-        return Collections.unmodifiableSet(tags);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -318,36 +268,4 @@ public class DialogueTree {
             id, name, nodes.size(), priority);
     }
 
-    /**
-     * Gibt eine grafische Darstellung des Baums zurück
-     */
-    public String toTreeString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("DialogueTree: ").append(name).append('\n');
-        sb.append("Start: ").append(startNodeId).append("\n\n");
-
-        for (DialogueNode node : nodes.values()) {
-            sb.append('[').append(node.getId()).append("]\n");
-            sb.append("  Text: ").append(node.getText().length() > 50 ?
-                node.getText().substring(0, 50) + "..." : node.getText()).append('\n');
-
-            if (node.hasAutoNext()) {
-                sb.append("  -> Auto: ").append(node.getAutoNextNodeId()).append('\n');
-            }
-
-            for (DialogueOption opt : node.getOptions()) {
-                sb.append("  [").append(opt.getId()).append("] ")
-                  .append(opt.getText());
-                if (opt.getTargetNodeId() != null) {
-                    sb.append(" -> ").append(opt.getTargetNodeId());
-                } else {
-                    sb.append(" -> END");
-                }
-                sb.append('\n');
-            }
-            sb.append('\n');
-        }
-
-        return sb.toString();
-    }
 }

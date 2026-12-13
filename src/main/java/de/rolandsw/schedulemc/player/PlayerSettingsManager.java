@@ -90,15 +90,6 @@ public class PlayerSettingsManager {
     }
 
     /**
-     * Aktualisiert die Einstellungen für einen Spieler
-     */
-    public static void updateSettings(UUID playerUUID, PlayerSettings settings) {
-        settings.setPlayerUUID(playerUUID.toString());
-        settingsMap.put(playerUUID.toString(), settings);
-        needsSave = true;
-    }
-
-    /**
      * Setzt eine spezifische Einstellung
      * OPTIMIERUNG: Setzt nur needsSave statt sofortigem save() - IncrementalSaveManager speichert periodisch
      */

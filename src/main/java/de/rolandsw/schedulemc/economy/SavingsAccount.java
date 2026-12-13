@@ -140,7 +140,4 @@ public class SavingsAccount {
         return ModConfigHandler.COMMON.SAVINGS_INTEREST_RATE.get();
     }
 
-    public static int getLockPeriodWeeks() {
-        return ModConfigHandler.COMMON.SAVINGS_LOCK_PERIOD_WEEKS.get();
-    }
 }

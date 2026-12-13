@@ -232,13 +232,6 @@ public class NPCTraits {
         return courage > 20 && honesty > -30;
     }
 
-    /**
-     * Prüft ob NPC ein Geheimnis für sich behalten würde
-     */
-    public boolean wouldKeepSecret() {
-        return honesty < 0;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // TRAIT DESCRIPTIONS
     // ═══════════════════════════════════════════════════════════

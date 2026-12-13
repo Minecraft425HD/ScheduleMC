@@ -87,25 +87,6 @@ public class WorkshopCartItem {
         };
     }
 
-    /**
-     * Get a display name key for this cart item.
-     */
-    public String getDisplayKey() {
-        return switch (type) {
-            case SERVICE_REPAIR -> "workshop.cart.repair";
-            case SERVICE_BATTERY -> "workshop.cart.battery";
-            case SERVICE_OIL -> "workshop.cart.oil_change";
-            case UPGRADE_MOTOR -> "workshop.cart.motor_upgrade";
-            case UPGRADE_TANK -> "workshop.cart.tank_upgrade";
-            case UPGRADE_TIRE -> "workshop.cart.tire_upgrade";
-            case UPGRADE_FENDER -> "workshop.cart.fender_upgrade";
-            case PAINT_CHANGE -> "workshop.cart.paint_change";
-            case CONTAINER_ITEM -> "workshop.cart.container_item";
-            case CONTAINER_FLUID -> "workshop.cart.container_fluid";
-            case TIRE_SEASON_SWITCH -> "workshop.cart.tire_season_switch";
-        };
-    }
-
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeEnum(type);
         buf.writeInt(value);

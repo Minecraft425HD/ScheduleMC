@@ -104,12 +104,6 @@ public class HiddenSwitchBlockEntity extends BlockEntity {
         return true; // true = verknüpft
     }
 
-    public void unlinkDoor(BlockPos doorPos) {
-        long encoded = doorPos.asLong();
-        linkedDoors.removeIf(entry -> entry[0] == encoded);
-        setChanged();
-    }
-
     public List<BlockPos> getLinkedDoors() {
         List<BlockPos> result = new ArrayList<>();
         for (long[] entry : linkedDoors) {

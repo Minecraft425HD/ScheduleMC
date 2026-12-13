@@ -236,38 +236,8 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
         return remainingDays;
     }
 
-    public int getTotalDaysElapsed() {
-        return totalDaysElapsed;
-    }
-
-    public int getCompletedCycles() {
-        return completedCycles;
-    }
-
     public double getCurrentMultiplier() {
         return currentMultiplier;
-    }
-
-    /**
-     * Gibt formatierte Zyklus-Info für UI zurück.
-     */
-    public String getCycleInfo() {
-        return String.format(
-                "§6═══ Wirtschaftszyklus ═══\n" +
-                "§7Phase: %s\n" +
-                "§7Verbleibend: §f%d Tage\n" +
-                "§7Preis-Multiplikator: §f%.2fx\n" +
-                "§7Gehalt-Multiplikator: §f%.2fx\n" +
-                "§7Next phase: §f%s\n" +
-                "§7Tag: §f%d §7(Zyklus: §f#%d§7)",
-                currentPhase.getFormattedName(),
-                remainingDays,
-                currentMultiplier,
-                currentPhase.getSalaryMultiplier(),
-                currentPhase.getNextPhase().getFormattedName(),
-                totalDaysElapsed,
-                completedCycles + 1
-        );
     }
 
     // ═══════════════════════════════════════════════════════════

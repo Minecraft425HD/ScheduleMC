@@ -186,25 +186,6 @@ public class QuestEventHandler {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Meldet manuell Fortschritt für ein bestimmtes Objective
-     * (für komplexe Objectives die nicht durch Events getrackt werden)
-     */
-    public static void reportManualProgress(ServerPlayer player, String questId, String objectiveId, int amount) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        QuestManager manager = QuestManager.getManager(level);
-        QuestProgress progress = manager.getProgress(player);
-
-        Quest quest = progress.getActiveQuest(questId);
-        if (quest == null) return;
-
-        QuestObjective objective = quest.getObjective(objectiveId);
-        if (objective != null) {
-            objective.addProgress(amount);
-        }
-    }
-
-    /**
      * Meldet, dass ein Spieler Items an einen NPC geliefert hat
      */
     public static void reportDelivery(ServerPlayer player, CustomNPCEntity npc, ItemStack deliveredItem) {

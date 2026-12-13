@@ -53,10 +53,4 @@ public enum BeerAgeLevel {
         return YOUNG;
     }
 
-    /**
-     * Prüft ob das Bier innerhalb des Zeitraums dieser Reifestufe liegt
-     */
-    public boolean isInRange(int days) {
-        return days >= minDays && days <= maxDays;
-    }
 }

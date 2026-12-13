@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.npc.life.dialogue;
 
 import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.data.NPCType;
-import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.economy.NegotiationSystem;
 import de.rolandsw.schedulemc.npc.life.social.Faction;
@@ -761,25 +760,6 @@ public class NPCDialogueProvider {
     public static DialogueTree getDialogueForType(NPCType type) {
         initialize();
         return TYPE_DIALOGUES.get(type);
-    }
-
-    /**
-     * Erstellt einen dynamischen Dialog basierend auf NPC-Zustand
-     */
-    public static DialogueTree createDynamicDialogue(CustomNPCEntity npc) {
-        initialize();
-
-        NPCType type = npc.getNpcType();
-        DialogueTree baseTree = TYPE_DIALOGUES.get(type);
-
-        if (baseTree == null) {
-            // Fallback zu generischem Dialog
-            baseTree = TYPE_DIALOGUES.get(NPCType.CITIZEN);
-        }
-
-        // Hier könnte man basierend auf NPC-Zustand den Dialog anpassen
-        // Für jetzt geben wir einfach den Basis-Dialog zurück
-        return baseTree;
     }
 
     /**

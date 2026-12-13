@@ -34,10 +34,6 @@ public class PartModel extends Part {
         this(model, texture, new Vector3d(0D, 0D, 0D), null);
     }
 
-    public OBJModel getModel() {
-        return model;
-    }
-
     public List<OBJModelInstance<EntityGenericVehicle>> getInstances(EntityGenericVehicle vehicle) {
         List<OBJModelInstance<EntityGenericVehicle>> list = new ArrayList<>();
         list.add(new OBJModelInstance<>(model, new OBJModelOptions<>(texture, offset, rotation)));

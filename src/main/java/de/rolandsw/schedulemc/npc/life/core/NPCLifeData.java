@@ -238,11 +238,6 @@ public class NPCLifeData {
         return traits;
     }
 
-    @Nullable
-    public CustomNPCEntity getNpcEntity() {
-        return npcEntity;
-    }
-
     public void setNpcEntity(@Nullable CustomNPCEntity npcEntity) {
         this.npcEntity = npcEntity;
     }
@@ -253,10 +248,6 @@ public class NPCLifeData {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
-    }
-
-    public int getAgeInDays() {
-        return ageInDays;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -273,20 +264,6 @@ public class NPCLifeData {
 
         // Multiplikativ kombinieren
         return traitMod * emotionMod;
-    }
-
-    /**
-     * Berechnet den kombinierten Gesprächs-Modifikator
-     */
-    public float getCombinedSocialModifier() {
-        return emotions.getSocialModifier();
-    }
-
-    /**
-     * Prüft ob NPC kritische Bedürfnisse hat
-     */
-    public boolean hasCriticalNeeds() {
-        return needs.hasCriticalNeed();
     }
 
     /**
@@ -374,19 +351,4 @@ public class NPCLifeData {
         );
     }
 
-    public String getDetailedStatus() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== NPC Life Status ===\n");
-        sb.append(String.format("Alter: %d Tage\n", ageInDays));
-        sb.append(String.format("Energie: %.0f%% | Sicherheit: %.0f%%\n",
-            needs.getEnergy(), needs.getSafety()));
-        sb.append(String.format("Emotion: %s (%.0f%%)\n",
-            emotions.getCurrentEmotion().getFormattedName(), emotions.getIntensity()));
-        sb.append(String.format("Personality: %s\n", traits.getArchetype()));
-        sb.append(String.format("Price mod: ×%.2f | Social mod: ×%.2f\n",
-            getCombinedPriceModifier(), getCombinedSocialModifier()));
-        sb.append(String.format("Ready to trade: %s | Ready to talk: %s",
-            isWillingToTrade() ? "Ja" : "Nein", isWillingToTalk() ? "Ja" : "Nein"));
-        return sb.toString();
-    }
 }

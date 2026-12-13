@@ -312,19 +312,6 @@ public class RedemptionQuestManager extends AbstractPersistenceManager<Redemptio
         markDirty();
     }
 
-    /**
-     * Gibt verfuegbare Vergebungs-Fraktionen fuer einen Spieler zurueck.
-     */
-    public List<Faction> getAvailableFactions(UUID playerUUID) {
-        List<Faction> available = new ArrayList<>();
-        for (Faction faction : Faction.values()) {
-            if (canAcceptQuest(playerUUID, faction)) {
-                available.add(faction);
-            }
-        }
-        return available;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PERSISTENCE
     // ═══════════════════════════════════════════════════════════

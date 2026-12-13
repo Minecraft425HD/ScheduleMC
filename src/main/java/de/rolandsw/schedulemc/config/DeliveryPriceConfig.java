@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.economy.EconomyController;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -120,10 +119,4 @@ public class DeliveryPriceConfig {
         PRICES.put(item, price);
     }
 
-    /**
-     * Gibt alle konfigurierten Basis-Preise zurück
-     */
-    public static Map<Item, Integer> getAllPrices() {
-        return new HashMap<>(PRICES);
-    }
 }

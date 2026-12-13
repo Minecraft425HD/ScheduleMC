@@ -253,27 +253,6 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         return 0.0;
     }
 
-    /**
-     * Holt Qualitätsbonus von Grow Light (nur Premium)
-     * Prüft 2-3 Blöcke über dem Topf (wo das Grow Light platziert werden kann)
-     */
-    public double getGrowLightQualityBonus() {
-        if (level == null) return 0.0;
-
-        // Prüfe 2-3 Blöcke über dem Topf
-        for (int yOffset = 2; yOffset <= 3; yOffset++) {
-            BlockPos growLightPos = worldPosition.above(yOffset);
-            BlockState checkState = level.getBlockState(growLightPos);
-            Block checkBlock = checkState.getBlock();
-
-            if (checkBlock instanceof GrowLightSlabBlock growLight) {
-                return growLight.getTier().getQualityBonus();
-            }
-        }
-
-        return 0.0;
-    }
-
     @Nullable
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {

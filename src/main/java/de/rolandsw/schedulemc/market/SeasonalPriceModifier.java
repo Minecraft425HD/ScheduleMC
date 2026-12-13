@@ -212,15 +212,6 @@ public class SeasonalPriceModifier {
         return currentMod;
     }
 
-    /**
-     * Gibt den saisonalen Preismodifikator fuer die aktuelle Saison zurueck (ohne Interpolation).
-     */
-    public float getRawModifier(String category) {
-        Map<Season, Float> mods = seasonalModifiers.get(category.toUpperCase(Locale.ROOT));
-        if (mods == null) return 1.0f;
-        return mods.getOrDefault(currentSeason, 1.0f);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
@@ -231,35 +222,6 @@ public class SeasonalPriceModifier {
 
     public long getCurrentDay() {
         return currentDay;
-    }
-
-    public int getDaysUntilNextSeason() {
-        int dayInYear = (int) (currentDay % DAYS_PER_YEAR);
-        int dayInSeason = dayInYear % DAYS_PER_SEASON;
-        return DAYS_PER_SEASON - dayInSeason;
-    }
-
-    /**
-     * Generiert einen Saisonbericht fuer Spieler.
-     */
-    public String getSeasonReport() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(currentSeason.getIcon()).append(" \u00A7l").append(currentSeason.getDisplayName())
-          .append("\u00A7r \u00A77(Tag ").append(currentDay).append(")\n");
-        sb.append("\u00A77Naechste Saison in: \u00A7f").append(getDaysUntilNextSeason()).append(" Tagen\n\n");
-        sb.append("\u00A76Preisaenderungen:\n");
-
-        for (Map.Entry<String, Map<Season, Float>> entry : seasonalModifiers.entrySet()) {
-            float mod = entry.getValue().getOrDefault(currentSeason, 1.0f);
-            if (Math.abs(mod - 1.0f) > 0.01f) {
-                int percent = Math.round((mod - 1.0f) * 100);
-                String color = percent > 0 ? "\u00A7c+" : "\u00A7a";
-                sb.append("  \u00A7f").append(entry.getKey()).append(": ")
-                  .append(color).append(percent).append("%\u00A7r\n");
-            }
-        }
-
-        return sb.toString();
     }
 
     // ═══════════════════════════════════════════════════════════

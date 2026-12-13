@@ -1,16 +1,10 @@
 package de.rolandsw.schedulemc.messaging;
 
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
 
 import java.util.UUID;
 
@@ -71,47 +65,6 @@ public class HeadRenderer {
         guiGraphics.blit(effectiveSkin, x, y, size, size,
             overlayTexX, overlayTexY, headTexWidth, headTexHeight,
             textureSize, textureSize);
-
-        poseStack.popPose();
-    }
-
-    /**
-     * Renders an NPC head using skin file name
-     */
-    public static void renderNPCHead(GuiGraphics guiGraphics, int x, int y, int size, String skinFileName) {
-        ResourceLocation skinTexture = null;
-
-        if (skinFileName != null && !skinFileName.isEmpty()) {
-            skinTexture = ResourceLocation.fromNamespaceAndPath("schedulemc", "textures/entity/npc/" + skinFileName);
-        }
-
-        renderPlayerHead(guiGraphics, x, y, size, skinTexture);
-    }
-
-    /**
-     * Renders a 3D entity head (more advanced)
-     */
-    public static void renderEntityHead(GuiGraphics guiGraphics, int x, int y, int size, LivingEntity entity) {
-        if (entity == null) return;
-
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(x + size / 2.0, y + size / 2.0, 50.0);
-
-        float scale = size / 2.0f;
-        poseStack.scale(scale, scale, scale);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-        poseStack.mulPose(Axis.YP.rotationDegrees(20.0F));
-
-        Lighting.setupForEntityInInventory();
-
-        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-
-        dispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack, bufferSource, 15728880);
-        bufferSource.endBatch();
-
-        Lighting.setupFor3DItems();
 
         poseStack.popPose();
     }

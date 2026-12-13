@@ -70,9 +70,6 @@ public class ModEvents {
         }
 
         public UUID getPlayerUUID() { return playerUUID; }
-        public double getOldBalance() { return oldBalance; }
-        public double getNewBalance() { return newBalance; }
-        public double getDelta() { return newBalance - oldBalance; }
         public ChangeReason getReason() { return reason; }
         @Nullable
         public ServerPlayer getPlayer() { return player; }
@@ -195,8 +192,6 @@ public class ModEvents {
         }
 
         public String getPlotId() { return plotId; }
-        public UUID getPreviousOwner() { return previousOwner; }
-        public UUID getNewOwner() { return newOwner; }
         public double getPrice() { return price; }
     }
 
@@ -221,10 +216,7 @@ public class ModEvents {
         }
 
         public UUID getPlayerUUID() { return playerUUID; }
-        public int getOldLevel() { return oldLevel; }
-        public int getNewLevel() { return newLevel; }
         public String getReason() { return reason; }
-        public boolean isIncreased() { return newLevel > oldLevel; }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -246,7 +238,6 @@ public class ModEvents {
         }
 
         public UUID getPlayerUUID() { return playerUUID; }
-        public String getAchievementId() { return achievementId; }
         public double getReward() { return reward; }
     }
 }

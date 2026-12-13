@@ -85,33 +85,6 @@ public class PriceManager {
         return (float)(baseMultiplier * eventMultiplier);
     }
 
-    /**
-     * Berechnet finalen Verkaufspreis
-     * @param basePrice Preis aus Shop-GUI
-     * @param item Das Item
-     * @return Finaler Preis
-     */
-    public static int getFinalPrice(int basePrice, Item item) {
-        float multiplier = getPriceMultiplier(item);
-        return Math.max(1, Math.round(basePrice * multiplier)); // Mindestens 1€
-    }
-
-    /**
-     * Gibt aktuellen Multiplikator als Prozentsatz zurück
-     * z.B. 0.85 → "-15%", 1.15 → "+15%"
-     */
-    public static String getMultiplierAsPercentage(Item item) {
-        float multiplier = getPriceMultiplier(item);
-        int percentage = Math.round((multiplier - 1.0f) * 100);
-        if (percentage > 0) {
-            return "+" + percentage + "%";
-        } else if (percentage < 0) {
-            return percentage + "%";
-        } else {
-            return "±0%";
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // EVENT-SYSTEM
     // ═══════════════════════════════════════════════════════════

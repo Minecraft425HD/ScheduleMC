@@ -31,8 +31,6 @@ public class DoorLockItem extends Item {
         this.lockType = lockType;
     }
 
-    public LockType getLockType() { return lockType; }
-
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();

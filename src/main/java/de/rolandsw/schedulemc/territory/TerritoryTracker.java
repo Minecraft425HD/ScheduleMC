@@ -167,14 +167,6 @@ public class TerritoryTracker {
         lastNotificationTime.remove(playerUUID);
     }
 
-    /**
-     * Cleanup aller Spieler (Server Stop)
-     */
-    public static void cleanupAll() {
-        lastTerritory.clear();
-        lastNotificationTime.clear();
-    }
-
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
     public static void resetForNewWorld() {
         lastTerritory.clear();

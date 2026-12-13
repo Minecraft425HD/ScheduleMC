@@ -112,15 +112,6 @@ public class TowingYardManager {
     }
 
     /**
-     * Removes a parking spot
-     */
-    public static void removeParkingSpot(UUID spotId) {
-        parkingSpots.remove(spotId);
-        markDirty();
-        LOGGER.info("Removed parking spot {}", spotId);
-    }
-
-    /**
      * Finds a free parking spot at a specific towing yard
      */
     @Nullable
@@ -141,15 +132,6 @@ public class TowingYardManager {
         return parkingSpots.values().stream()
             .map(TowingYardParkingSpot::getTowingYardPlotId)
             .distinct()
-            .collect(Collectors.toList());
-    }
-
-    /**
-     * Gets parking spots at a towing yard
-     */
-    public static List<TowingYardParkingSpot> getSpotsAtYard(String towingYardPlotId) {
-        return parkingSpots.values().stream()
-            .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
             .collect(Collectors.toList());
     }
 
@@ -180,24 +162,6 @@ public class TowingYardManager {
         return (int) parkingSpots.values().stream()
             .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
             .count();
-    }
-
-    /**
-     * Gets vehicles owned by a player across all towing yards
-     */
-    public static List<TowingYardParkingSpot> getPlayerVehicles(UUID playerId) {
-        return parkingSpots.values().stream()
-            .filter(TowingYardParkingSpot::isOccupied)
-            .filter(spot -> playerId.equals(spot.getOwnerPlayerId()))
-            .collect(Collectors.toList());
-    }
-
-    /**
-     * Gets a parking spot by ID
-     */
-    @Nullable
-    public static TowingYardParkingSpot getSpot(UUID spotId) {
-        return parkingSpots.get(spotId);
     }
 
     /**
@@ -276,53 +240,6 @@ public class TowingYardManager {
             .sum();
     }
 
-    /**
-     * Gets number of towing operations in the last X days
-     */
-    public static int getTowingCount(String towingYardPlotId, long currentTime, int days) {
-        List<TowingTransaction> transactions = towingTransactions.getOrDefault(towingYardPlotId, new ArrayList<>());
-        List<TowingTransaction> snapshot;
-        synchronized (transactions) { snapshot = new ArrayList<>(transactions); }
-        return (int) snapshot.stream()
-            .filter(t -> !t.isOlderThan(currentTime, days))
-            .count();
-    }
-
-    /**
-     * Gets average revenue per towing operation
-     */
-    public static double getAverageRevenue(String towingYardPlotId, long currentTime, int days) {
-        List<TowingTransaction> transactions = towingTransactions.getOrDefault(towingYardPlotId, new ArrayList<>());
-        List<TowingTransaction> snapshot;
-        synchronized (transactions) { snapshot = new ArrayList<>(transactions); }
-        List<TowingTransaction> recent = snapshot.stream()
-            .filter(t -> !t.isOlderThan(currentTime, days))
-            .toList();
-
-        if (recent.isEmpty()) {
-            return 0.0;
-        }
-
-        double total = recent.stream().mapToDouble(TowingTransaction::getYardRevenue).sum();
-        return total / recent.size();
-    }
-
-    /**
-     * Cleans up old transactions (older than 30 days)
-     */
-    public static void cleanupOldTransactions(long currentTime) {
-        // BUG FIX: Die Listen in towingTransactions sind plain ArrayLists.
-        // removeIf() auf einer ArrayList ist nicht thread-safe, wenn recordTransaction()
-        // gleichzeitig auf dieselbe Liste schreibt. Daher wird der Zugriff auf jede
-        // Liste einzeln synchronisiert.
-        for (List<TowingTransaction> transactions : towingTransactions.values()) {
-            synchronized (transactions) {
-                transactions.removeIf(t -> t.isOlderThan(currentTime, 30));
-            }
-        }
-        markDirty();
-    }
-
     // ═══════════════════════════════════════════════════════════
     // TOWING INVOICE MANAGEMENT
     // ═══════════════════════════════════════════════════════════
@@ -350,19 +267,6 @@ public class TowingYardManager {
         markDirty();
         LOGGER.info("Created towing invoice {} for player {} ({}€)", invoice.getInvoiceId(), playerId, amount);
         return invoice;
-    }
-
-    /**
-     * Gets an unpaid invoice by vehicle ID
-     */
-    @Nullable
-    public static TowingInvoiceData getUnpaidInvoice(UUID playerId, UUID vehicleId) {
-        return unpaidInvoices.values().stream()
-            .filter(i -> i.getPlayerId().equals(playerId))
-            .filter(i -> i.getVehicleId().equals(vehicleId))
-            .filter(i -> !i.isPaid())
-            .findFirst()
-            .orElse(null);
     }
 
     /**

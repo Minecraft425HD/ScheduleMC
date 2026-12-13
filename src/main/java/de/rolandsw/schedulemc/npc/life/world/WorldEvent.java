@@ -219,14 +219,7 @@ public class WorldEvent {
     public long getStartDay() { return startDay; }
     public int getDurationDays() { return durationDays; }
 
-    @Nullable public BlockPos getEpicenter() { return epicenter; }
-    public void setEpicenter(BlockPos epicenter) { this.epicenter = epicenter; }
-
-    public int getRadius() { return radius; }
-    public void setRadius(int radius) { this.radius = radius; }
-
     public float getIntensity() { return intensity; }
-    public void setIntensity(float intensity) { this.intensity = Math.max(0, Math.min(1, intensity)); }
 
     public boolean isAnnounced() { return announced; }
     public void setAnnounced(boolean announced) { this.announced = announced; }

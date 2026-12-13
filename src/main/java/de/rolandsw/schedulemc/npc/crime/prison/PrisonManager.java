@@ -499,15 +499,6 @@ public class PrisonManager {
         return prisoners.size();
     }
 
-    public void addCellToPrison(String prisonPlotId, PrisonCell cell) {
-        PlotRegion prison = PlotManager.getPlot(prisonPlotId);
-        if (prison != null && prison.getType() == PlotType.PRISON) {
-            prison.addSubArea(cell);
-            PlotManager.savePlots();
-            LOGGER.info("Cell {} added to prison {}", cell.getCellNumber(), prisonPlotId);
-        }
-    }
-
     private void savePrisonerData() {
         try {
             File file = de.rolandsw.schedulemc.util.WorldPaths.file(SAVE_FILE_NAME);

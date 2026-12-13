@@ -48,7 +48,6 @@ public class Territory {
     public String getName() { return name; }
     @Nullable public UUID getOwnerUUID() { return ownerUUID; }
     public long getCreatedAt() { return createdAt; }
-    public long getLastModified() { return lastModified; }
 
     // Setters
     public void setType(TerritoryType type) {

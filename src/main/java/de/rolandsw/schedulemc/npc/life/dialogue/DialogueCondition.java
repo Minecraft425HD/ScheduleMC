@@ -297,20 +297,6 @@ public class DialogueCondition {
             (ctx, npc) -> ctx.hasVisitedNode(nodeId));
     }
 
-    public static DialogueCondition hasNotVisitedNode(String nodeId) {
-        return new DialogueCondition("not_visited_" + nodeId, "Node not visited: " + nodeId,
-            (ctx, npc) -> !ctx.hasVisitedNode(nodeId));
-    }
-
-    public static DialogueCondition isFirstConversation() {
-        return new DialogueCondition("first_conversation", "First conversation",
-            (ctx, npc) -> {
-                NPCLifeData life = npc.getLifeData();
-                return life == null || life.getMemory().getPlayerProfile(ctx.getPlayer().getUUID())
-                    .getTotalTransactions() == 0;
-            });
-    }
-
     public static DialogueCondition contextFlagSet(String flag) {
         return new DialogueCondition("flag_" + flag, "Flag set: " + flag,
             (ctx, npc) -> ctx.hasFlag(flag));
@@ -394,22 +380,4 @@ public class DialogueCondition {
         );
     }
 
-    /**
-     * Prüft ob der Spieler KEINE aktive oder abgeschlossene Mission mit dieser ID hat.
-     * Nützlich um den "Mission anbieten"-Ast anzuzeigen.
-     */
-    public static DialogueCondition hasNoActiveMission(String definitionId) {
-        return new DialogueCondition(
-            "no_active_mission_" + definitionId,
-            "No active/completed mission: " + definitionId,
-            (ctx, npc) -> {
-                PlayerMissionManager mgr = PlayerMissionManager.getInstance();
-                if (mgr == null) return true;
-                return mgr.getPlayerMissions(ctx.getPlayer().getUUID()).stream()
-                    .noneMatch(m -> m.getDefinitionId().equals(definitionId)
-                        && (m.getStatus() == MissionStatus.ACTIVE
-                            || m.getStatus() == MissionStatus.COMPLETED));
-            }
-        );
-    }
 }

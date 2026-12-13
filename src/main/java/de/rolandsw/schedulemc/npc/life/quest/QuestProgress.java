@@ -130,18 +130,6 @@ public class QuestProgress {
     }
 
     /**
-     * Lässt eine Quest fehlschlagen
-     */
-    public void failQuest(String questId) {
-        Quest quest = activeQuests.remove(questId);
-        if (quest != null) {
-            quest.fail();
-            failedQuestIds.add(questId);
-            totalQuestsFailed++;
-        }
-    }
-
-    /**
      * Bricht eine Quest ab
      */
     public void abandonQuest(String questId) {
@@ -243,22 +231,6 @@ public class QuestProgress {
 
     public Quest getActiveQuest(String questId) {
         return activeQuests.get(questId);
-    }
-
-    public boolean hasActiveQuest(String questId) {
-        return activeQuests.containsKey(questId);
-    }
-
-    public boolean hasCompletedQuest(String questId) {
-        return completedQuestIds.contains(questId);
-    }
-
-    public boolean hasFailedQuest(String questId) {
-        return failedQuestIds.contains(questId);
-    }
-
-    public int getActiveQuestCount() {
-        return activeQuests.size();
     }
 
     public Set<String> getCompletedQuestIds() { return completedQuestIds; }

@@ -33,15 +33,6 @@ public class CrimeEventHandler {
     /** Schadens-Schwelle für einfache Körperverletzung */
     private static final float DAMAGE_ASSAULT_THRESHOLD = 2.0f;
 
-    /** Diebstahl-Schwelle: unter diesem Wert gilt es als Bagatelle */
-    private static final int THEFT_PETTY_MAX_VALUE = 100;
-
-    /** Diebstahl-Schwelle: unter diesem Wert gilt es als Ladendiebstahl */
-    private static final int THEFT_SHOPLIFTING_MAX_VALUE = 500;
-
-    /** Drogenhandel-Schwelle: ab dieser Menge gilt es als größerer Deal */
-    private static final int DRUG_DEALING_LARGE_MIN_AMOUNT = 5;
-
     // ═══════════════════════════════════════════════════════════
     // VIOLENCE DETECTION
     // ═══════════════════════════════════════════════════════════
@@ -120,144 +111,13 @@ public class CrimeEventHandler {
     // THEFT DETECTION
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Registriert einen Diebstahl (aufgerufen von externen Systemen)
-     */
-    public static void registerTheft(ServerPlayer player, BlockPos location, int value) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        CrimeType crimeType;
-        if (value < THEFT_PETTY_MAX_VALUE) {
-            crimeType = CrimeType.PETTY_THEFT;
-        } else if (value < THEFT_SHOPLIFTING_MAX_VALUE) {
-            crimeType = CrimeType.SHOPLIFTING;
-        } else {
-            crimeType = CrimeType.BURGLARY;
-        }
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            crimeType,
-            location,
-            level,
-            null
-        );
-    }
-
-    /**
-     * Registriert einen Raub (Diebstahl mit Gewalt)
-     */
-    public static void registerRobbery(ServerPlayer player, BlockPos location, @Nullable UUID victimUUID) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            CrimeType.ROBBERY,
-            location,
-            level,
-            victimUUID
-        );
-    }
-
     // ═══════════════════════════════════════════════════════════
     // DRUG DETECTION
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Registriert Drogenkonsum (aufgerufen vom Drug-System)
-     */
-    public static void registerDrugUse(ServerPlayer player, BlockPos location) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            CrimeType.DRUG_USE,
-            location,
-            level,
-            null
-        );
-    }
-
-    /**
-     * Registriert Drogenhandel (aufgerufen vom Trade-System)
-     */
-    public static void registerDrugDealing(ServerPlayer player, BlockPos location, int amount) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        CrimeType crimeType = amount > DRUG_DEALING_LARGE_MIN_AMOUNT ? CrimeType.DRUG_DEALING_LARGE : CrimeType.DRUG_DEALING_SMALL;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            crimeType,
-            location,
-            level,
-            null
-        );
-    }
-
     // ═══════════════════════════════════════════════════════════
     // OTHER CRIMES
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Registriert Vandalismus
-     */
-    public static void registerVandalism(ServerPlayer player, BlockPos location) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            CrimeType.VANDALISM,
-            location,
-            level,
-            null
-        );
-    }
-
-    /**
-     * Registriert Hausfriedensbruch
-     */
-    public static void registerTrespassing(ServerPlayer player, BlockPos location) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            CrimeType.TRESPASSING,
-            location,
-            level,
-            null
-        );
-    }
-
-    /**
-     * Registriert Betrug
-     */
-    public static void registerFraud(ServerPlayer player, BlockPos location, @Nullable UUID victimUUID) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            CrimeType.FRAUD,
-            location,
-            level,
-            victimUUID
-        );
-    }
-
-    /**
-     * Registriert Flucht vor der Polizei
-     */
-    public static void registerEvadingPolice(ServerPlayer player, BlockPos location) {
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        WitnessManager.getManager(level).registerCrime(
-            player,
-            CrimeType.EVADING_POLICE,
-            location,
-            level,
-            null
-        );
-    }
 
     // ═══════════════════════════════════════════════════════════
     // UTILITY

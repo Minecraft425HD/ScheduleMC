@@ -242,31 +242,6 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
         return false;
     }
 
-    public ItemStack extractAllFermentedLeaves() {
-        int totalCount = 0;
-        TobaccoType type = null;
-        TobaccoQuality quality = null;
-
-        // Sammle alle fertigen Blätter
-        for (int i = 0; i < getCapacity(); i++) {
-            if (!outputs[i].isEmpty()) {
-                if (type == null) {
-                    type = FermentedTobaccoLeafItem.getType(outputs[i]);
-                    quality = FermentedTobaccoLeafItem.getQuality(outputs[i]);
-                }
-                totalCount += outputs[i].getCount();
-                outputs[i] = ItemStack.EMPTY;
-                inputs[i] = ItemStack.EMPTY;
-                fermentationProgress[i] = 0;
-                tobaccoTypes[i] = null;
-                qualities[i] = null;
-            }
-        }
-
-        setChanged();
-        return totalCount > 0 ? FermentedTobaccoLeafItem.create(type, quality, totalCount) : ItemStack.EMPTY;
-    }
-
     public boolean isFull() {
         for (int i = 0; i < getCapacity(); i++) {
             if (inputs[i].isEmpty() && outputs[i].isEmpty()) {

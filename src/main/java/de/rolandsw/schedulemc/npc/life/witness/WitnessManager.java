@@ -335,45 +335,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         markDirty();
     }
 
-    /**
-     * Entfernt einen Spieler von der Fahndungsliste
-     */
-    public void removeFromWantedList(UUID playerUUID) {
-        wantedPlayers.remove(playerUUID);
-        bounties.remove(playerUUID);
-        markDirty();
-    }
-
-    /**
-     * Prüft ob ein Spieler gesucht wird
-     */
-    public boolean isWanted(UUID playerUUID) {
-        return wantedPlayers.contains(playerUUID);
-    }
-
-    /**
-     * Gibt das Kopfgeld auf einen Spieler zurück
-     */
-    public int getBounty(UUID playerUUID) {
-        return bounties.getOrDefault(playerUUID, 0);
-    }
-
-    /**
-     * Reduziert das Kopfgeld (z.B. durch Zahlung)
-     */
-    public void reduceBounty(UUID playerUUID, int amount) {
-        int current = bounties.getOrDefault(playerUUID, 0);
-        int newBounty = current - amount;
-
-        if (newBounty <= 0) {
-            bounties.remove(playerUUID);
-            // Wenn kein Kopfgeld mehr, von Fahndungsliste entfernen
-            wantedPlayers.remove(playerUUID);
-        } else {
-            bounties.put(playerUUID, newBounty);
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // TICK / UPDATE
     // ═══════════════════════════════════════════════════════════
@@ -452,20 +413,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Berechnet die Gesamtzahl der Verbrechen eines Spielers
-     */
-    public int getTotalCrimeCount(UUID playerUUID) {
-        return getReportsAbout(playerUUID).size();
-    }
-
-    /**
-     * Prüft ob ein Spieler ein Wiederholungstäter ist
-     */
-    public boolean isRepeatOffender(UUID playerUUID) {
-        return getTotalCrimeCount(playerUUID) >= 3;
-    }
 
     /**
      * Gibt das schwerwiegendste ungemeldete Verbrechen zurück

@@ -160,18 +160,6 @@ public class RentManager {
         }
     }
     
-    /**
-     * Gibt alle vermieteten Plots zurück
-     */
-    public static List<PlotRegion> getRentedPlots() {
-        List<PlotRegion> rented = new ArrayList<>();
-        for (PlotRegion plot : PlotManager.getPlots()) {
-            if (plot.isRented()) {
-                rented.add(plot);
-            }
-        }
-        return rented;
-    }
     
     /**
      * Gibt alle zur Miete verfügbaren Plots zurück

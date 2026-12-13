@@ -180,8 +180,6 @@ public class QuestReward {
     // ═══════════════════════════════════════════════════════════
 
     public int getMoney() { return money; }
-    public List<ItemStack> getItems() { return new ArrayList<>(items); }
-    public List<FactionRepReward> getFactionRewards() { return new ArrayList<>(factionRewards); }
     public int getExperience() { return experience; }
     @Nullable public String getSpecialReward() { return specialReward; }
 
@@ -191,26 +189,6 @@ public class QuestReward {
     public boolean isEmpty() {
         return money <= 0 && items.isEmpty() && factionRewards.isEmpty() &&
                experience <= 0 && specialReward == null;
-    }
-
-    /**
-     * Berechnet den geschätzten Gesamtwert
-     */
-    public int getEstimatedValue() {
-        int value = money;
-        value += experience / 10;
-
-        // Item-Werte schätzen (vereinfacht)
-        for (ItemStack stack : items) {
-            value += switch (stack.getRarity()) {
-                case COMMON -> 10 * stack.getCount();
-                case UNCOMMON -> 50 * stack.getCount();
-                case RARE -> 200 * stack.getCount();
-                case EPIC -> 500 * stack.getCount();
-            };
-        }
-
-        return value;
     }
 
     /**

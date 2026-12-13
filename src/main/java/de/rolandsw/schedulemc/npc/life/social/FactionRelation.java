@@ -142,31 +142,10 @@ public class FactionRelation {
     }
 
     /**
-     * Prüft ob die Fraktion den Spieler angreifen würde
-     */
-    public boolean wouldAttack() {
-        return standing == FactionStanding.HOSTILE;
-    }
-
-    /**
      * Berechnet den Preis-Modifikator basierend auf Standing
      */
     public float getPriceModifier() {
         return standing.getPriceModifier();
-    }
-
-    /**
-     * Berechnet wie viel Reputation für das nächste Level benötigt wird
-     */
-    public int getReputationToNextLevel() {
-        return switch (standing) {
-            case HOSTILE -> UNFRIENDLY_THRESHOLD - reputation;
-            case UNFRIENDLY -> NEUTRAL_THRESHOLD - reputation;
-            case NEUTRAL -> FRIENDLY_THRESHOLD - reputation;
-            case FRIENDLY -> HONORED_THRESHOLD - reputation;
-            case HONORED -> MAX_REPUTATION - reputation;
-            case REVERED -> 0; // Bereits max
-        };
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -195,10 +174,6 @@ public class FactionRelation {
 
     public boolean isKnown() {
         return isKnown;
-    }
-
-    public void setKnown(boolean known) {
-        this.isKnown = known;
     }
 
     // ═══════════════════════════════════════════════════════════

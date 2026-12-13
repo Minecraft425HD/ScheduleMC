@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.client.screen.apps;
 
 import de.rolandsw.schedulemc.client.screen.ConfirmDialogScreen;
 import de.rolandsw.schedulemc.client.screen.InputDialogScreen;
-import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.network.*;
@@ -40,9 +39,7 @@ public class SettingsAppScreen extends Screen {
     private final Screen parentScreen;
     private static final int WIDTH = 200;
     private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
     private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
 
     // Tab-System
     private int currentTab = 0;

@@ -948,13 +948,6 @@ public class WorldMapData implements MapChangeListener {
         return this.chunkCache.isChunkSurroundedByLoaded(chunk.getPos().x, chunk.getPos().z);
     }
 
-    public boolean isRegionLoaded(int blockX, int blockZ) {
-        int x = (int) Math.floor(blockX / 256.0F);
-        int z = (int) Math.floor(blockZ / 256.0F);
-        RegionCache cachedRegion = this.cachedRegions.get(x + "," + z);
-        return cachedRegion != null && cachedRegion.isLoaded();
-    }
-
     public boolean isGroundAt(int blockX, int blockZ) {
         int x = (int) Math.floor(blockX / 256.0F);
         int z = (int) Math.floor(blockZ / 256.0F);

@@ -45,7 +45,6 @@ public class DialogueContext {
 
     /** Anzahl der durchlaufenen Nodes (für Schleifen-Schutz) */
     private int nodeCount = 0;
-    private static final int MAX_NODES = 100;
 
     /** Startzeit des Dialogs */
     private final long startTime;
@@ -108,20 +107,6 @@ public class DialogueContext {
         return visitedNodes.contains(nodeId);
     }
 
-    /**
-     * Gibt alle besuchten Nodes zurück
-     */
-    public Set<String> getVisitedNodes() {
-        return Collections.unmodifiableSet(visitedNodes);
-    }
-
-    /**
-     * Prüft ob zu viele Nodes durchlaufen wurden (Schleifen-Schutz)
-     */
-    public boolean hasExceededNodeLimit() {
-        return nodeCount > MAX_NODES;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // FLAGS
     // ═══════════════════════════════════════════════════════════
@@ -145,13 +130,6 @@ public class DialogueContext {
      */
     public boolean hasFlag(String flag) {
         return sessionFlags.contains(flag);
-    }
-
-    /**
-     * Gibt alle Flags zurück
-     */
-    public Set<String> getFlags() {
-        return Collections.unmodifiableSet(sessionFlags);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -185,13 +163,6 @@ public class DialogueContext {
         } catch (ClassCastException e) {
             return defaultValue;
         }
-    }
-
-    /**
-     * Prüft ob eine Variable existiert
-     */
-    public boolean hasVariable(String key) {
-        return sessionVariables.containsKey(key);
     }
 
     /**

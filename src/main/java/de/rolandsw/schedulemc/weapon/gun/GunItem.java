@@ -118,12 +118,6 @@ public abstract class GunItem extends Item {
         return false;
     }
 
-    public boolean hasAttachment(ItemStack gunStack) {
-        if (!gunStack.hasTag()) return false;
-        CompoundTag tag = gunStack.getTag();
-        return tag.contains(TAG_ATTACHMENT_1) || tag.contains(TAG_ATTACHMENT_2);
-    }
-
     public boolean hasAttachmentType(ItemStack gunStack, Attachment.Type type) {
         if (!gunStack.hasTag()) return false;
         String name = type.name();
@@ -144,11 +138,6 @@ public abstract class GunItem extends Item {
             if (a != null) result.add(a);
         }
         return result;
-    }
-
-    public Attachment getAttachment(ItemStack gunStack) {
-        List<Attachment> atts = getAttachments(gunStack);
-        return atts.isEmpty() ? null : atts.get(0);
     }
 
     @Override

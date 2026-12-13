@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
-import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.level.LevelRequirements;
 import de.rolandsw.schedulemc.level.UnlockCategory;
 import de.rolandsw.schedulemc.level.client.ClientProducerLevelCache;
@@ -13,7 +12,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import org.slf4j.Logger;
 
 import java.util.List;
 
@@ -27,7 +25,6 @@ import java.util.List;
  */
 @OnlyIn(Dist.CLIENT)
 public class ProducerLevelAppScreen extends Screen {
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;

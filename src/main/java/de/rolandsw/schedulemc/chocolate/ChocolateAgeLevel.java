@@ -62,13 +62,6 @@ public enum ChocolateAgeLevel {
     }
 
     /**
-     * Konvertiert Tage zu Ticks
-     */
-    public static long daysToTicks(int days) {
-        return (long) days * 24000;
-    }
-
-    /**
      * Prüft ob der Reifegrad noch steigen kann
      */
     public boolean canAge() {

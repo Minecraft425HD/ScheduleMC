@@ -100,15 +100,6 @@ public class WitnessReport {
         return (currentGameDay - gameDay) <= validDays;
     }
 
-    /**
-     * Prüft ob der Report vor Gericht verwendet werden kann
-     */
-    public boolean isUsableAsEvidence() {
-        if (bribed) return false;
-        if (witnessCredibility < 50) return false;  // NOPMD
-        return !reported; // Nur einmal verwendbar
-    }
-
     // ═══════════════════════════════════════════════════════════
     // CALCULATED VALUES
     // ═══════════════════════════════════════════════════════════
@@ -133,25 +124,9 @@ public class WitnessReport {
         return crimeType.calculateBounty(repeatOffender, false);
     }
 
-    /**
-     * Berechnet den minimalen Bestechungsbetrag
-     */
-    public int getMinimumBribeAmount() {
-        // Basis: Kopfgeld * Glaubwürdigkeit * Schwere-Faktor
-        int base = crimeType.getBaseBounty();
-        float credibilityFactor = witnessCredibility / 100.0f;
-        float severityFactor = 1.0f + (crimeType.getSeverity() / 10.0f);
-
-        return (int) (base * credibilityFactor * severityFactor);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
-
-    public UUID getReportId() {
-        return reportId;
-    }
 
     public UUID getCriminalUUID() {
         return criminalUUID;
@@ -180,25 +155,12 @@ public class WitnessReport {
         return timestamp;
     }
 
-    public long getGameDay() {
-        return gameDay;
-    }
-
     public boolean isReported() {
         return reported;
     }
 
     public boolean isBribed() {
         return bribed;
-    }
-
-    public int getBribeAmount() {
-        return bribeAmount;
-    }
-
-    @Nullable
-    public UUID getVictimUUID() {
-        return victimUUID;
     }
 
     public void setVictimUUID(@Nullable UUID victimUUID) {
@@ -211,10 +173,6 @@ public class WitnessReport {
 
     public void setDetails(String details) {
         this.details = details;
-    }
-
-    public float getWitnessCredibility() {
-        return witnessCredibility;
     }
 
     public void setWitnessCredibility(float witnessCredibility) {

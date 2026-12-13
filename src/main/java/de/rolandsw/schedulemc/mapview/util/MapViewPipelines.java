@@ -14,40 +14,6 @@ public class MapViewPipelines extends RenderStateShard {
         super(p_173178_, p_173179_, p_173180_);
     }
 
-    // GUI textured with no depth test - standard GUI rendering
-    public static final Function<ResourceLocation, RenderType> GUI_TEXTURED_ANY_DEPTH_PIPELINE =
-            MapViewRenderTypes.GUI_TEXTURED;
-
-    // GUI textured with DST_ALPHA blending
-    public static final Function<ResourceLocation, RenderType> GUI_TEXTURED_ANY_DEPTH_DST_ALPHA_PIPELINE =
-            net.minecraft.Util.memoize((texture) -> RenderType.create(
-                    "lightmap_gui_textured_dst_alpha",
-                    DefaultVertexFormat.POSITION_COLOR_TEX,
-                    VertexFormat.Mode.QUADS,
-                    256,
-                    false,
-                    false,
-                    RenderType.CompositeState.builder()
-                            .setShaderState(RENDERTYPE_TEXT_SHADER)
-                            .setTextureState(new TextureStateShard(texture, false, false))
-                            .setTransparencyState(new TransparencyStateShard("dst_alpha_transparency",
-                                    () -> {
-                                        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-                                        com.mojang.blaze3d.systems.RenderSystem.blendFunc(
-                                                com.mojang.blaze3d.platform.GlStateManager.SourceFactor.DST_ALPHA,
-                                                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE_MINUS_DST_ALPHA
-                                        );
-                                    },
-                                    () -> {
-                                        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
-                                        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
-                                    }))
-                            .setDepthTestState(NO_DEPTH_TEST)
-                            .setWriteMaskState(COLOR_WRITE)
-                            .setCullState(NO_CULL)
-                            .createCompositeState(false)
-            ));
-
     // GUI textured with LEQUAL depth test
     public static final Function<ResourceLocation, RenderType> GUI_TEXTURED_LESS_OR_EQUAL_DEPTH_PIPELINE =
             net.minecraft.Util.memoize((texture) -> RenderType.create(

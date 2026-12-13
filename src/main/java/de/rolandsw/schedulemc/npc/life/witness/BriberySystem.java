@@ -27,9 +27,6 @@ public class BriberySystem {
     /** Maximum Multiplikator für Bestechung */
     public static final float MAX_MULTIPLIER = 5.0f;
 
-    /** Basis-Erfolgschance bei fairem Angebot */
-    public static final float BASE_SUCCESS_CHANCE = 0.5f;
-
     /** Ehrlichkeits-Schwelle: NPCs über diesem Wert sind generell nicht bestechlich */
     private static final int HONESTY_UNBRIBEABLE_THRESHOLD = 80;
 
@@ -325,8 +322,5 @@ public class BriberySystem {
             return this == ACCEPTED;
         }
 
-        public boolean shouldRetry() {
-            return this == WANTS_MORE;
-        }
     }
 }

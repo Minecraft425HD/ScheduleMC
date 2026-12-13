@@ -88,10 +88,6 @@ public class MembershipData {
         this.towsThisPeriod = count;
     }
 
-    public void resetTows() {
-        this.towsThisPeriod = 0;
-    }
-
     /**
      * Renews the membership for another payment period
      */

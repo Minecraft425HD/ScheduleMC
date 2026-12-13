@@ -87,15 +87,4 @@ public class NPCDrivingTask {
         return npc;
     }
 
-    public BlockPos getDestination() {
-        return destination;
-    }
-
-    public int getPathLength() {
-        return path.size();
-    }
-
-    public int getCurrentIndex() {
-        return currentIndex;
-    }
 }

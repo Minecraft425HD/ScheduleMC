@@ -307,51 +307,9 @@ public class IncrementalSaveManager {
     // CONFIGURATION
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Setzt Save-Interval
-     *
-     * @param ticks Ticks zwischen Saves (20 = 1 Sekunde)
-     */
-    public void setSaveInterval(int ticks) {
-        this.saveIntervalTicks = Math.max(1, ticks);
-        LOGGER.info("Save interval set to {} ticks", ticks);
-
-        // Restart wenn läuft
-        if (running.get()) {
-            stop();
-            start();
-        }
-    }
-
-    /**
-     * Setzt Batch Size
-     *
-     * @param size Max Komponenten pro Tick
-     */
-    public void setBatchSize(int size) {
-        this.batchSize = Math.max(1, Math.min(20, size));
-        LOGGER.info("Batch size set to {}", this.batchSize);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // STATISTICS
     // ═══════════════════════════════════════════════════════════
-
-    public long getTotalSaves() {
-        return totalSaves.get();
-    }
-
-    public long getIncrementalSaves() {
-        return incrementalSaves.get();
-    }
-
-    public long getFullSaves() {
-        return fullSaves.get();
-    }
-
-    public int getCurrentlySaving() {
-        return currentlySaving.get();
-    }
 
     public int getRegisteredCount() {
         return saveables.size();

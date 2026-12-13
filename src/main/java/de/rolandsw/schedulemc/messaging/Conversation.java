@@ -107,14 +107,6 @@ public class Conversation {
         lastReadTime.set(time);
     }
 
-    public boolean removeMessage(long timestamp) {
-        return messages.removeIf(m -> m.getTimestamp() == timestamp);
-    }
-
-    public void clearMessages() {
-        messages.clear();
-    }
-
     public int getMessageCount() {
         return messages.size();
     }

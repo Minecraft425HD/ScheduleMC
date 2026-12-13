@@ -59,17 +59,6 @@ public class PrisonCell extends PlotArea {
 
     public int getCellNumber() { return cellNumber; }
     public int getSecurityLevel() { return securityLevel; }
-    public UUID getCurrentInmate() { return currentInmate; }
-    public long getInmateSince() { return inmateSince; }
-    public long getReleaseTime() { return releaseTime; }
-
-    public void setSecurityLevel(int level) {
-        this.securityLevel = Math.min(5, Math.max(1, level));
-    }
-
-    public void setCellNumber(int cellNumber) {
-        this.cellNumber = cellNumber;
-    }
 
     @Override
     public String toString() {

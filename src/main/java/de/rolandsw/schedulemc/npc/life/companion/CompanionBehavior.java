@@ -396,10 +396,6 @@ public class CompanionBehavior {
         return currentTarget;
     }
 
-    public void setCurrentTarget(@Nullable LivingEntity target) {
-        this.currentTarget = target;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GOAL CLASSES (für AI-System Integration)
     // ═══════════════════════════════════════════════════════════

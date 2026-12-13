@@ -289,14 +289,6 @@ public class NegotiationEngine {
         return fairPrice;
     }
 
-    public double getMinAcceptable() {
-        return minAcceptable;
-    }
-
-    public double getMaxAcceptable() {
-        return maxAcceptable;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // STATIC HELPER - MIT STATE TRACKING
     // ═══════════════════════════════════════════════════════════

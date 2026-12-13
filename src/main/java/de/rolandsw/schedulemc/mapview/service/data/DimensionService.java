@@ -1,14 +1,10 @@
 package de.rolandsw.schedulemc.mapview.service.data;
 
-import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.util.DimensionContainer;
 import java.util.ArrayList;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.dimension.DimensionType;
 
 public class DimensionService {
     public final ArrayList<DimensionContainer> dimensions;
@@ -19,45 +15,6 @@ public class DimensionService {
         this.vanillaWorlds.add(Level.OVERWORLD);
         this.vanillaWorlds.add(Level.NETHER);
         this.vanillaWorlds.add(Level.END);
-    }
-
-    public ArrayList<DimensionContainer> getDimensions() {
-        return this.dimensions;
-    }
-
-    public void populateDimensions(Level world) {
-        this.dimensions.clear();
-        Registry<DimensionType> dimensionTypeRegistry = MapViewConstants.getMinecraft().getConnection().registryAccess().registryOrThrow(Registries.DIMENSION_TYPE);
-
-        for (ResourceKey<Level> vanillaWorldKey : this.vanillaWorlds) {
-            ResourceKey<DimensionType> typeKey = ResourceKey.create(Registries.DIMENSION_TYPE, vanillaWorldKey.location());
-            DimensionType dimension = dimensionTypeRegistry.get(typeKey);
-            if (dimension != null) {
-                DimensionContainer dimensionContainer = new DimensionContainer(dimension, vanillaWorldKey.location().getPath(), vanillaWorldKey.location());
-                this.dimensions.add(dimensionContainer);
-            }
-        }
-
-        this.sort();
-    }
-
-    public void enteredWorld(Level world) {
-        ResourceLocation resourceLocation = world.dimension().location();
-        DimensionContainer dim = this.getDimensionContainerByIdentifier(resourceLocation);
-        if (dim == null) {
-            dim = new DimensionContainer(world.dimensionType(), resourceLocation.getPath(), resourceLocation);
-            this.dimensions.add(dim);
-            this.sort();
-        }
-
-        if (dim.type == null) {
-            try {
-                dim.type = world.dimensionType();
-            } catch (RuntimeException exception) {
-                MapViewConstants.getLogger().warn("Could not resolve dimension type for {}", resourceLocation, exception);
-            }
-        }
-
     }
 
     private void sort() {

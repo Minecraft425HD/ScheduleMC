@@ -383,39 +383,6 @@ public class WarehouseBlockEntity extends BlockEntity {
         return slots[index];
     }
 
-    /**
-     * Returns all slots as an unmodifiable list.
-     */
-    public List<WarehouseSlot> getAllSlots() {
-        return List.of(slots);
-    }
-
-    /**
-     * Returns the overall fill rate of this warehouse (0.0-1.0).
-     * Calculated as totalStock / totalCapacity across all slots.
-     * Returns 0.0 if the warehouse has no capacity.
-     */
-    public double getFillRate() {
-        int totalStock = 0;
-        int totalCapacity = 0;
-        for (WarehouseSlot slot : slots) {
-            totalStock += slot.getStock();
-            totalCapacity += slot.getMaxCapacity();
-        }
-        if (totalCapacity == 0) {
-            return 0.0;
-        }
-        return (double) totalStock / totalCapacity;
-    }
-
-    public int getEmptySlotCount() {
-        int count = 0;
-        for (WarehouseSlot slot : slots) {
-            if (slot.isEmpty()) count++;
-        }
-        return count;
-    }
-
     public int getTotalItems() {
         int total = 0;
         for (WarehouseSlot slot : slots) {

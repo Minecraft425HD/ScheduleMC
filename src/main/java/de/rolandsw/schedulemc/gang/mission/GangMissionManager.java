@@ -256,19 +256,6 @@ public class GangMissionManager {
     }
 
     /**
-     * Prueft ob alle Missionen eines Typs abgeschlossen sind (Bonus).
-     */
-    public boolean isBonusComplete(UUID gangId, MissionType type) {
-        List<GangMission> missions = gangMissions.get(gangId);
-        if (missions == null) return false;
-
-        long completed = missions.stream()
-                .filter(m -> m.getType() == type && m.isCompleted())
-                .count();
-        return completed >= type.getMissionCount();
-    }
-
-    /**
      * Prueft ob der Bonus bereits eingeloest wurde.
      */
     public boolean isBonusClaimed(UUID gangId, MissionType type) {
@@ -295,14 +282,6 @@ public class GangMissionManager {
                 .toList();
     }
 
-    public int getCompletedCount(UUID gangId) {
-        return (int) getMissions(gangId).stream().filter(GangMission::isCompleted).count();
-    }
-
-    public int getTotalCount(UUID gangId) {
-        return getMissions(gangId).size();
-    }
-
     /**
      * Berechnet verbleibende MS bis zum naechsten Reset fuer einen MissionType.
      */
@@ -316,20 +295,6 @@ public class GangMissionManager {
 
     public WeeklyStats getWeeklyStats(UUID gangId) {
         return weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
-    }
-
-    /**
-     * Setzt woechentliche Stats zurueck (wird bei Wochen-Reset aufgerufen).
-     */
-    public void resetWeeklyStats(UUID gangId) {
-        WeeklyStats stats = weeklyStats.get(gangId);
-        if (stats != null) {
-            stats.previousWeeks.add(0, new WeekSnapshot(stats));
-            while (stats.previousWeeks.size() > 3) {
-                stats.previousWeeks.remove(stats.previousWeeks.size() - 1);
-            }
-            stats.reset();
-        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -367,22 +332,6 @@ public class GangMissionManager {
     }
 
     /**
-     * Wird aufgerufen wenn ein Perk freigeschaltet wird.
-     */
-    public void onPerkUnlocked(UUID gangId) {
-        trackProgress(gangId, "UNLOCK_PERK", 1);
-    }
-
-    /**
-     * Wird aufgerufen wenn Geld verdient wird (Umsatz).
-     */
-    public void onMoneyEarned(UUID gangId, int amount) {
-        trackProgress(gangId, "EARN", amount);
-        WeeklyStats stats = weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
-        stats.moneyEarned = (int) Math.min((long) stats.moneyEarned + amount, Integer.MAX_VALUE);
-    }
-
-    /**
      * Wird aufgerufen wenn Beitraege kassiert werden.
      */
     public void onFeesCollected(UUID gangId, int amount) {
@@ -401,7 +350,6 @@ public class GangMissionManager {
         public int hourlyCompleted;
         public int dailyCompleted;
         public int weeklyCompleted;
-        public List<WeekSnapshot> previousWeeks = new ArrayList<>();
 
         void reset() {
             xpGained = 0;
@@ -412,9 +360,6 @@ public class GangMissionManager {
             weeklyCompleted = 0;
         }
 
-        public int getTotalCompleted() {
-            return hourlyCompleted + dailyCompleted + weeklyCompleted;
-        }
     }
 
     public static class WeekSnapshot {

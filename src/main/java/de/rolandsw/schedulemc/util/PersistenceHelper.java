@@ -194,16 +194,6 @@ public class PersistenceHelper {
         }
     }
 
-    /**
-     * Speichert Daten mit Transformation (z.B. UUID -> String Konvertierung)
-     */
-    public static <T, S> SaveResult saveWithTransform(File file, Gson gson, T data,
-                                                       java.util.function.Function<T, S> transformer,
-                                                       String componentName) {
-        S transformed = transformer.apply(data);
-        return save(file, gson, transformed, componentName);
-    }
-
     // ========== Private Hilfsmethoden ==========
 
     private static <T> T loadFromFile(File file, Gson gson, Type type) throws IOException {

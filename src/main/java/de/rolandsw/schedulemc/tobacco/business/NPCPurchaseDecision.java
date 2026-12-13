@@ -298,34 +298,6 @@ public class NPCPurchaseDecision {
         return desiredAmount;
     }
 
-    public float getMoodScore() {
-        return moodScore;
-    }
-
-    public float getDemandScore() {
-        return demandScore;
-    }
-
-    public float getReputationScore() {
-        return reputationScore;
-    }
-
-    public float getSatisfactionScore() {
-        return satisfactionScore;
-    }
-
-    public float getDealHistoryScore() {
-        return dealHistoryScore;
-    }
-
-    public float getTimeScore() {
-        return timeScore;
-    }
-
-    public float getRandomBonus() {
-        return randomBonus;
-    }
-
     public NPCPersonality getPersonality() {
         return personality;
     }

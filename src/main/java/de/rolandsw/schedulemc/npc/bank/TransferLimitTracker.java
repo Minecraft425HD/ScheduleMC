@@ -99,19 +99,6 @@ public class TransferLimitTracker {
     }
 
     /**
-     * Gibt zurück wie viel heute bereits überwiesen wurde
-     */
-    public double getTodayTransferred(UUID playerUUID) {
-        DailyTransferData data = dailyTransfers.get(playerUUID);
-
-        if (data == null || data.day != currentDay) {
-            return 0.0;
-        }
-
-        return data.totalTransferred;
-    }
-
-    /**
      * Tick-Methode für Tag-Wechsel
      */
     public void tick(long dayTime) {

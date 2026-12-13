@@ -30,7 +30,6 @@ public enum MissionType {
     }
 
     public String getDisplayName() { return displayName; }
-    public long getIntervalMs() { return intervalMs; }
     public int getMissionCount() { return missionCount; }
     public String getIcon() { return icon; }
     public int getBonusXP() { return bonusXP; }

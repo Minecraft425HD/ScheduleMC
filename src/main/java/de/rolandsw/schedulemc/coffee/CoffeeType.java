@@ -45,10 +45,6 @@ public enum CoffeeType implements ProductionType {
         return colorCode;
     }
 
-    public double getSeedlingPrice() {
-        return seedlingPrice;
-    }
-
     public int getGrowthTicks() {
         return growthTicks;
     }
@@ -100,14 +96,4 @@ public enum CoffeeType implements ProductionType {
         return seedlingPrice / 15.0;
     }
 
-    /**
-     * Berechnet Altitude-Bonus (höher = besser für Qualität)
-     */
-    public double getAltitudeBonus(int currentY) {
-        int difference = Math.abs(currentY - optimalAltitude);
-        if (difference <= 10) return 1.2;  // +20% Qualität
-        if (difference <= 30) return 1.0;  // Normal
-        if (difference <= 50) return 0.8;  // -20% Qualität
-        return 0.6; // -40% Qualität
-    }
 }

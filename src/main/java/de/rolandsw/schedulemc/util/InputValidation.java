@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.util;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
@@ -19,11 +18,8 @@ public class InputValidation {
     public static final int MAX_NPC_NAME_LENGTH = 32;
     public static final int MAX_PLOT_NAME_LENGTH = 64;
     public static final int MAX_TERRITORY_NAME_LENGTH = 48;  // OPTIMIERT: Territory Name Limit
-    public static final int MAX_DESCRIPTION_LENGTH = 256;
     public static final int MAX_SKIN_FILE_LENGTH = 128;
-    public static final int MAX_PACKET_STRING_LENGTH = 1024;
     public static final double MAX_AMOUNT = 1_000_000_000_000.0;  // Max money amount
-    public static final int MAX_DIALOG_TEXT_LENGTH = 512;  // Dialog text limit
 
     // Aliase für Rückwärtskompatibilität
     public static class ValidationResult extends Result {
@@ -49,7 +45,6 @@ public class InputValidation {
 
     private static final Pattern ALLOWED_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_ äöüÄÖÜßéèêëàâáãåçñ\\-\\.]+$");
     private static final Pattern ALLOWED_FILENAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_\\-\\.]+$");
-    private static final Pattern WINDOWS_DRIVE_PATTERN = Pattern.compile("^[A-Za-z]:.*");
 
     public static class Result {
         private final boolean valid;
@@ -79,12 +74,6 @@ public class InputValidation {
         @Nullable public Object[] getErrorArgs() { return errorArgs != null ? errorArgs.clone() : null; }
         @Nullable public String getSanitizedValue() { return sanitizedValue; }
 
-        public Component toComponent() {
-            if (errorKey != null) {
-                return Component.translatable(errorKey, errorArgs != null ? errorArgs : new Object[0]);
-            }
-            return Component.literal(error != null ? error : "");
-        }
     }
 
     public static Result validateNPCName(@Nullable String name) {
@@ -170,85 +159,6 @@ public class InputValidation {
         return Result.success(trimmed);
     }
 
-    /**
-     * Validiert Dialog-Text
-     * SICHERHEIT: Verhindert Command-Injection in NPC-Dialogen
-     */
-    public static Result validateDialogText(@Nullable String text) {
-        if (text == null || text.isEmpty()) {
-            return Result.failure("validation.dialog.text_empty");
-        }
-        String trimmed = text.trim();
-        if (trimmed.length() > MAX_DIALOG_TEXT_LENGTH) {
-            return Result.failure("validation.dialog.max_length", MAX_DIALOG_TEXT_LENGTH);
-        }
-        // SICHERHEIT: Verhindere Command-Injection
-        if (trimmed.startsWith("/")) {
-            return Result.failure("validation.dialog.starts_with_slash");
-        }
-        // SICHERHEIT: Prüfe auf Server-Commands in Text
-        if (containsCommandInjection(trimmed)) {
-            return Result.failure("validation.dialog.command_injection");
-        }
-        // SICHERHEIT: Prüfe auf gefährliche Muster
-        if (containsDangerousPatterns(trimmed)) {
-            return Result.failure("validation.dialog.dangerous_pattern");
-        }
-        return Result.success(trimmed);
-    }
-
-    /**
-     * Prüft auf Command-Injection-Versuche
-     */
-    private static boolean containsCommandInjection(String input) {
-        String lower = input.toLowerCase(Locale.ROOT);
-        // Blockiere eingebettete Commands
-        return lower.contains("/op ") || lower.contains("/gamemode") ||
-            lower.contains("/execute") || lower.contains("/give") ||
-            lower.contains("/setblock") || lower.contains("/kill") || false;
-    }
-
-    /**
-     * Validiert Verzeichnispfade
-     * SICHERHEIT: Verhindert Path Traversal zu sensitiven Verzeichnissen
-     */
-    public static Result validatePath(@Nullable String path) {
-        if (path == null || path.isEmpty()) {
-            return Result.failure("validation.path.empty");
-        }
-        String normalized = path.trim().replace("\\", "/");
-
-        // SICHERHEIT: Verhindere Path Traversal
-        if (normalized.contains("..")) {
-            return Result.failure("validation.path.traversal");
-        }
-        // SICHERHEIT: Blockiere absolute Pfade
-        if (normalized.startsWith("/") || WINDOWS_DRIVE_PATTERN.matcher(normalized).matches()) {
-            return Result.failure("validation.path.absolute_not_allowed");
-        }
-        // SICHERHEIT: Whitelist für erlaubte Basis-Verzeichnisse
-        String[] allowedPrefixes = {"config/", "skins/", "data/", "backups/"};
-        boolean hasAllowedPrefix = false;
-        for (String prefix : allowedPrefixes) {
-            if (normalized.startsWith(prefix)) {
-                hasAllowedPrefix = true;
-                break;
-            }
-        }
-        if (!hasAllowedPrefix) {
-            return Result.failure("validation.path.invalid_prefix");
-        }
-        return Result.success(normalized);
-    }
-
-    public static Result validatePacketString(@Nullable String value, String fieldName) {
-        if (value == null) return Result.success("");
-        if (value.length() > MAX_PACKET_STRING_LENGTH) {
-            return Result.failure("validation.packet.too_long", fieldName);
-        }
-        return Result.success(value);
-    }
-
     public static Result validateBlockPos(@Nullable BlockPos pos) {
         if (pos == null) {
             return Result.failure("validation.position.null");
@@ -285,13 +195,6 @@ public class InputValidation {
             if (c < 32 && c != '\n' && c != '\r' && c != '\t') return true;
         }
         return false;
-    }
-
-    public static String sanitize(String input) {
-        if (input == null) return "";
-        return input.replaceAll("§[klmnor]", "")
-                   .replaceAll("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]", "")
-                   .trim();
     }
 
     // ═══════════════════════════════════════════════════════════

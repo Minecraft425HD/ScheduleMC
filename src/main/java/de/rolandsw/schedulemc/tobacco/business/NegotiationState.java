@@ -29,21 +29,6 @@ public class NegotiationState {
     public static final int BASE_ROUNDS_FRIENDLY = 7;
     public static final int BASE_ROUNDS_GENEROUS = 8;
 
-    // Heat-Anstieg pro Zone (aus TobaccoBusinessConstants)
-    public static final float HEAT_RED_ZONE = TobaccoBusinessConstants.Heat.RED_ZONE_MULTIPLIER;
-    public static final float HEAT_YELLOW_ZONE = TobaccoBusinessConstants.Heat.YELLOW_ZONE_MULTIPLIER;
-    public static final float HEAT_GREEN_ZONE = TobaccoBusinessConstants.Heat.GREEN_ZONE_MULTIPLIER;
-
-    // Heat-Multiplikatoren pro Persönlichkeit (aus TobaccoBusinessConstants)
-    public static final float HEAT_MULT_SUSPICIOUS = TobaccoBusinessConstants.Heat.TRAIT_MULTIPLIER_VERY_IMPATIENT;
-    public static final float HEAT_MULT_GREEDY = TobaccoBusinessConstants.Heat.TRAIT_MULTIPLIER_IMPATIENT;
-    public static final float HEAT_MULT_NEUTRAL = TobaccoBusinessConstants.Heat.TRAIT_MULTIPLIER_NEUTRAL;
-    public static final float HEAT_MULT_FRIENDLY = TobaccoBusinessConstants.Heat.TRAIT_MULTIPLIER_PATIENT;
-    public static final float HEAT_MULT_GENEROUS = TobaccoBusinessConstants.Heat.TRAIT_MULTIPLIER_VERY_PATIENT;
-
-    // Abbruch-Schwellenwert (aus TobaccoBusinessConstants)
-    public static final float HEAT_ABORT_THRESHOLD = TobaccoBusinessConstants.Heat.ABORT_THRESHOLD;
-
     // ═══════════════════════════════════════════════════════════
     // STATE DATA
     // ═══════════════════════════════════════════════════════════
@@ -97,130 +82,17 @@ public class NegotiationState {
         };
     }
 
-    /**
-     * Startet eine neue Runde mit einem Spieler-Angebot
-     */
-    public void nextRound(double playerOffer, PriceZone zone) {
-        currentRound++;
-        priceHistory.add(new PriceOffer(playerOffer, zone, currentRound));
-
-        // Heat basierend auf Zone aktualisieren
-        float heatChange = switch (zone) {
-            case RED -> HEAT_RED_ZONE;
-            case YELLOW -> HEAT_YELLOW_ZONE;
-            case GREEN -> HEAT_GREEN_ZONE;
-        };
-
-        // Persönlichkeits-Multiplikator anwenden
-        float heatMultiplier = getHeatMultiplier();
-        heat = Math.max(0, heat + (heatChange * heatMultiplier));
-
-        // Rundenbasierter Heat-Anstieg (jede Runde erhöht leicht die Spannung)
-        heat += currentRound * 2.0f;
-
-        // Abbruch-Risiko berechnen
-        calculateAbortRisk();
-
-        // Prüfe ob NPC abbricht
-        if (heat >= HEAT_ABORT_THRESHOLD) {
-            aborted = true;
-        }
-    }
-
-    /**
-     * Holt den Heat-Multiplikator für den Trait
-     */
-    private float getHeatMultiplier() {
-        return switch (trait) {
-            case SUSPICIOUS -> HEAT_MULT_SUSPICIOUS;
-            case GREEDY -> HEAT_MULT_GREEDY;
-            case NEUTRAL -> HEAT_MULT_NEUTRAL;
-            case FRIENDLY -> HEAT_MULT_FRIENDLY;
-            case GENEROUS -> HEAT_MULT_GENEROUS;
-        };
-    }
-
-    /**
-     * Berechnet das aktuelle Abbruch-Risiko
-     */
-    private void calculateAbortRisk() {
-        // Basis: Heat direkt als Risiko
-        float baseRisk = heat;
-
-        // Runden-Faktor: Je mehr Runden, desto höher das Risiko
-        float roundFactor = (float) currentRound / maxRounds * 20.0f;
-
-        // Persönlichkeits-Faktor
-        float traitFactor = switch (trait) {
-            case SUSPICIOUS -> 1.4f;
-            case GREEDY -> 1.2f;
-            case NEUTRAL -> 1.0f;
-            case FRIENDLY -> 0.8f;
-            case GENEROUS -> 0.6f;
-        };
-
-        abortRisk = Math.min(100.0f, (baseRisk + roundFactor) * traitFactor);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PRICE ZONE CALCULATION
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Bestimmt die Preis-Zone basierend auf Angebot und NPC-Zielpreis
-     */
-    public static PriceZone calculatePriceZone(double playerOffer, double npcTargetPrice, double fairPrice) {
-        // Grüne Zone: 80-120% des NPC-Zielpreises
-        double greenLow = npcTargetPrice * 0.80;
-        double greenHigh = npcTargetPrice * 1.20;
-
-        // Gelbe Zone: 60-80% oder 120-150%
-        double yellowLow = npcTargetPrice * 0.60;
-        double yellowHigh = npcTargetPrice * 1.50;
-
-        if (playerOffer >= greenLow && playerOffer <= greenHigh) {
-            return PriceZone.GREEN;
-        } else if (playerOffer >= yellowLow && playerOffer <= yellowHigh) {
-            return PriceZone.YELLOW;
-        } else {
-            return PriceZone.RED;
-        }
-    }
 
     // ═══════════════════════════════════════════════════════════
     // DEAL METHODS
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Markiert den Deal als abgeschlossen
-     */
-    public void completeDeal() {
-        this.dealMade = true;
-    }
-
-    /**
-     * Setzt das NPC Gegenangebot und die Antwort
-     */
-    public void setNPCResponse(double counterOffer, String response) {
-        this.lastCounterOffer = counterOffer;
-        this.lastNPCResponse = response;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // STATE CHECKS
     // ═══════════════════════════════════════════════════════════
-
-    public boolean canContinue() {
-        return !aborted && !dealMade && currentRound < maxRounds;
-    }
-
-    public boolean isLastRound() {
-        return currentRound >= maxRounds - 1;
-    }
-
-    public boolean hasEnded() {
-        return aborted || dealMade || currentRound >= maxRounds;
-    }
 
     // ═══════════════════════════════════════════════════════════
     // GETTERS
@@ -234,20 +106,8 @@ public class NegotiationState {
         return maxRounds;
     }
 
-    public float getHeat() {
-        return heat;
-    }
-
     public float getAbortRisk() {
         return abortRisk;
-    }
-
-    public boolean isAborted() {
-        return aborted;
-    }
-
-    public boolean isDealMade() {
-        return dealMade;
     }
 
     public NPCPersonality getPersonality() {
@@ -262,19 +122,8 @@ public class NegotiationState {
         return priceHistory;
     }
 
-    public double getLastCounterOffer() {
-        return lastCounterOffer;
-    }
-
     public String getLastNPCResponse() {
         return lastNPCResponse;
-    }
-
-    /**
-     * Berechnet die Stimmung als Prozentwert (100% = entspannt, 0% = kurz vor Abbruch)
-     */
-    public float getMoodPercent() {
-        return Math.max(0, 100.0f - heat);
     }
 
     // ═══════════════════════════════════════════════════════════

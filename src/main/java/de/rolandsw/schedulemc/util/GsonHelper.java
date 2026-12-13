@@ -64,28 +64,6 @@ public class GsonHelper {
         return IS_PRODUCTION ? GSON_COMPACT : GSON_PRETTY;
     }
 
-    /**
-     * Gibt explizit die Pretty-Print Gson-Instanz zurück
-     * (für Fälle wo Lesbarkeit wichtiger ist als Größe)
-     */
-    public static Gson getPretty() {
-        return GSON_PRETTY;
-    }
-
-    /**
-     * Gibt explizit die kompakte Gson-Instanz zurück
-     */
-    public static Gson getCompact() {
-        return GSON_COMPACT;
-    }
-
-    /**
-     * Gibt zurück ob wir in Produktion laufen
-     */
-    public static boolean isProduction() {
-        return IS_PRODUCTION;
-    }
-
     // Prevent instantiation
     private GsonHelper() {
         throw new UnsupportedOperationException("Utility class");

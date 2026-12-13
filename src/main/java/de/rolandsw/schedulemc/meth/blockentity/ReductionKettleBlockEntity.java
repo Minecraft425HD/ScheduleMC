@@ -37,7 +37,6 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
 
     // Temperatur-Konstanten
     public static final int TEMP_MIN = 20;          // Raumtemperatur
-    public static final int TEMP_COLD_MAX = 79;     // Unter 80 = zu kalt
     public static final int TEMP_OPTIMAL_MIN = 80;  // Optimal Start
     public static final int TEMP_OPTIMAL_MAX = 120; // Optimal Ende
     public static final int TEMP_DANGER_MAX = 150;  // Über 150 = Explosion
@@ -125,13 +124,6 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
      */
     public void setActivePlayer(UUID playerUUID) {
         this.activePlayer = playerUUID;
-    }
-
-    /**
-     * Prüft ob ein Spieler aktiv ist
-     */
-    public boolean hasActivePlayer() {
-        return activePlayer != null;
     }
 
     /**

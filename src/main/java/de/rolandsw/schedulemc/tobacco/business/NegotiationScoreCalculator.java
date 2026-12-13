@@ -275,26 +275,6 @@ public class NegotiationScoreCalculator {
     // GETTERS
     // ═══════════════════════════════════════════════════════════
 
-    public int getGlobalRepScore() {
-        return globalRepScore;
-    }
-
-    public int getNpcRelationScore() {
-        return npcRelationScore;
-    }
-
-    public int getPersonalityScore() {
-        return personalityScore;
-    }
-
-    public int getAddictionScore() {
-        return addictionScore;
-    }
-
-    public int getWalletScore() {
-        return walletScore;
-    }
-
     public int getTotalScore() {
         return totalScore;
     }
@@ -303,24 +283,12 @@ public class NegotiationScoreCalculator {
         return abortRisk;
     }
 
-    public float getGlobalReputation() {
-        return globalReputation;
-    }
-
-    public int getNpcRelationLevel() {
-        return npcRelationLevel;
-    }
-
     public NPCPersonality getPersonality() {
         return personality;
     }
 
     public NPCPersonalityTrait getTrait() {
         return trait;
-    }
-
-    public int getAddictionLevel() {
-        return addictionLevel;
     }
 
     public int getWalletBalance() {

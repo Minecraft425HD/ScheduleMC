@@ -66,14 +66,6 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     }
 
     /**
-     * Setzt das Blotter-Design
-     */
-    public void setDesign(BlotterDesign design) {
-        this.selectedDesign = design;
-        setChanged();
-    }
-
-    /**
      * Wechselt zum nächsten Design
      */
     public void cycleDesign() {
@@ -184,7 +176,6 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     public boolean hasPaper() { return blotterPaperCount > 0; }
     public int getBlotterPaperCount() { return blotterPaperCount; }
     public BlotterDesign getSelectedDesign() { return selectedDesign; }
-    public ItemStack getLsdSolution() { return lsdSolution; }
     public float getProgress() { return (float) pressProgress / PRESS_TIME; }
 
     public int getExpectedTabs() {

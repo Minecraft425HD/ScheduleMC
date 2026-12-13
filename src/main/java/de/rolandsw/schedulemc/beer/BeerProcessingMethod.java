@@ -38,24 +38,4 @@ public enum BeerProcessingMethod {
         return translationKey;
     }
 
-    /**
-     * Prüft ob das Bier als Fass-Bier serviert wird
-     */
-    public boolean isDraft() {
-        return this == DRAFT;
-    }
-
-    /**
-     * Prüft ob das Bier in Flaschen abgefüllt ist
-     */
-    public boolean isBottled() {
-        return this == BOTTLED;
-    }
-
-    /**
-     * Prüft ob das Bier in Dosen abgefüllt ist
-     */
-    public boolean isCanned() {
-        return this == CANNED;
-    }
 }

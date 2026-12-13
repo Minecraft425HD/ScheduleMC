@@ -68,44 +68,9 @@ public class NPCAddictionProfile {
         return preferences.getOrDefault(type, DEFAULT_PREFERENCE);
     }
 
-    /**
-     * Erhöht die Präferenz (bei Konsum)
-     */
-    public void increasePreference(DrugType type, int amount) {
-        int current = getPreference(type);
-        setPreference(type, current + amount);
-    }
-
-    /**
-     * Reduziert die Präferenz (bei Entzug/Zeit)
-     */
-    public void decreasePreference(DrugType type, int amount) {
-        int current = getPreference(type);
-        setPreference(type, current - amount);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // INTEREST LEVEL CALCULATION
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Prüft ob der NPC an diesem Drogentyp interessiert ist
-     */
-    public boolean isInterestedIn(DrugType type) {
-        return getPreference(type) >= THRESHOLD_NO_INTEREST;
-    }
-
-    /**
-     * Gibt das Interesse-Level als String zurück
-     */
-    public InterestLevel getInterestLevel(DrugType type) {
-        int pref = getPreference(type);
-        if (pref < THRESHOLD_NO_INTEREST) return InterestLevel.NONE;
-        if (pref < THRESHOLD_LOW_INTEREST) return InterestLevel.LOW;
-        if (pref < THRESHOLD_MEDIUM_INTEREST) return InterestLevel.MEDIUM;
-        if (pref < THRESHOLD_HIGH_INTEREST) return InterestLevel.HIGH;
-        return InterestLevel.ADDICTED;
-    }
 
     /**
      * Berechnet den Score-Bonus basierend auf Suchtlevel
@@ -118,19 +83,6 @@ public class NPCAddictionProfile {
         if (pref < THRESHOLD_MEDIUM_INTEREST) return 10; // Mittleres Interesse = kleiner Bonus
         if (pref < THRESHOLD_HIGH_INTEREST) return 20;   // Hohes Interesse = guter Bonus
         return 25; // Sucht = maximaler Bonus
-    }
-
-    /**
-     * Berechnet den Preis-Toleranz-Multiplikator
-     * Süchtige NPCs akzeptieren höhere Preise
-     */
-    public float getPriceToleranceMultiplier(DrugType type) {
-        int pref = getPreference(type);
-        if (pref < THRESHOLD_NO_INTEREST) return 0.7f;  // Will Schnäppchen
-        if (pref < THRESHOLD_LOW_INTEREST) return 0.9f;
-        if (pref < THRESHOLD_MEDIUM_INTEREST) return 1.0f;
-        if (pref < THRESHOLD_HIGH_INTEREST) return 1.1f;
-        return 1.3f; // Sucht = zahlt 30% mehr
     }
 
     /**

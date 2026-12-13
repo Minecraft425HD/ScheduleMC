@@ -76,20 +76,6 @@ public class PriceModifier {
         return Math.max(MIN_MODIFIER, Math.min(MAX_MODIFIER, modifier));
     }
 
-    /**
-     * Berechnet nur den NPC-basierten Modifikator (ohne Markt)
-     */
-    public static float calculateNPCModifier(CustomNPCEntity npc, ServerPlayer player, ServerLevel level) {
-        float modifier = 1.0f;
-
-        modifier *= getTraitModifier(npc);
-        modifier *= getEmotionModifier(npc);
-        modifier *= getFactionModifier(npc, player, level);
-        modifier *= getPlayerRelationModifier(npc, player);
-
-        return Math.max(MIN_MODIFIER, Math.min(MAX_MODIFIER, modifier));
-    }
-
     // ═══════════════════════════════════════════════════════════
     // INDIVIDUAL MODIFIERS
     // ═══════════════════════════════════════════════════════════
@@ -186,42 +172,4 @@ public class PriceModifier {
     // CONVENIENCE METHODS
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Berechnet den finalen Preis für ein Item
-     */
-    public static int calculateFinalPrice(int basePrice, CustomNPCEntity npc,
-                                          ServerPlayer player, ServerLevel level, boolean isBuying) {
-        float modifier = calculateModifier(npc, player, level, isBuying);
-        return Math.max(1, Math.round(basePrice * modifier));
-    }
-
-    /**
-     * Gibt eine lesbare Zusammenfassung der Preismodifikatoren
-     */
-    public static String getPriceBreakdown(CustomNPCEntity npc, ServerPlayer player,
-                                           ServerLevel level, boolean isBuying) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== Price Breakdown ===\n");
-
-        float traitMod = getTraitModifier(npc);
-        float emotionMod = getEmotionModifier(npc);
-        float factionMod = getFactionModifier(npc, player, level);
-        float relationMod = getPlayerRelationModifier(npc, player);
-        float marketMod = getMarketModifier(level);
-
-        sb.append(String.format("NPC personality: ×%.2f\n", traitMod));
-        sb.append(String.format("NPC mood: ×%.2f\n", emotionMod));
-        sb.append(String.format("Faction standing: ×%.2f\n", factionMod));
-        sb.append(String.format("Personal relationship: ×%.2f\n", relationMod));
-        sb.append(String.format("Market conditions: ×%.2f\n", marketMod));
-
-        if (!isBuying) {
-            sb.append("Sale deduction: ×0.70\n");
-        }
-
-        float total = calculateModifier(npc, player, level, isBuying);
-        sb.append(String.format("\nTotal: ×%.2f", total));
-
-        return sb.toString();
-    }
 }

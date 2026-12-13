@@ -204,24 +204,6 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
         return false;
     }
 
-    public ItemStack extractAllDriedLeaves() {
-        if (!outputStack.isEmpty()) {
-            ItemStack result = outputStack.copy();
-            outputStack = ItemStack.EMPTY;
-            inputStack = ItemStack.EMPTY;
-            dryingProgress = 0;
-            contentType = ContentType.NONE;
-            tobaccoType = null;
-            tobaccoQuality = null;
-            cannabisStrain = null;
-            cannabisQuality = null;
-            syncToHandler();
-            setChanged();
-            return result;
-        }
-        return ItemStack.EMPTY;
-    }
-
     public boolean isFull() {
         return inputStack.getCount() >= getCapacity() || !outputStack.isEmpty();
     }
@@ -240,13 +222,6 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
 
     public int getOutputCount() {
         return outputStack.getCount();
-    }
-
-    public float getAverageDryingPercentage() {
-        if (inputStack.isEmpty()) return 0;
-        int totalTime = getDryingTime() * inputStack.getCount();
-        if (totalTime <= 0) return 0;
-        return (float) dryingProgress / totalTime;
     }
 
     public int getDryingProgressValue() {

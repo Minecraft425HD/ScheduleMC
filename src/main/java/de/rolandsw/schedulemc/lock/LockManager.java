@@ -154,12 +154,6 @@ public class LockManager {
         }
     }
 
-    /** Prueft ob ein Schluessel (per lock_id) gueltig ist fuer ein Schloss. */
-    public boolean isKeyValidForLock(String lockId, String posKey) {
-        LockData data = locks.get(posKey);
-        return data != null && data.getLockId().equals(lockId);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PERSISTENZ
     // ═══════════════════════════════════════════════════════════

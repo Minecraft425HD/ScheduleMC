@@ -71,16 +71,6 @@ public class PerformanceMonitor {
     }
 
     /**
-     * Zeichnet eine Operation auf (in Millisekunden)
-     *
-     * @param operationName Name der Operation
-     * @param durationMs Dauer in Millisekunden
-     */
-    public static void recordOperationMs(String operationName, double durationMs) {
-        recordOperation(operationName, (long) (durationMs * 1_000_000));
-    }
-
-    /**
      * Wrapper für automatisches Timing
      *
      * Usage:
@@ -133,71 +123,6 @@ public class PerformanceMonitor {
     public static void reset(String operationName) {
         stats.remove(operationName);
         LOGGER.info("Performance statistics reset for: {}", operationName);
-    }
-
-    /**
-     * Gibt einen formatierten Performance Report aus
-     */
-    public static void printReport() {
-        if (stats.isEmpty()) {
-            LOGGER.info("No performance data collected");
-            return;
-        }
-
-        LOGGER.info("╔═══════════════════════════════════════════════════════════════════╗");
-        LOGGER.info("║              PERFORMANCE MONITORING REPORT                        ║");
-        LOGGER.info("╠═══════════════════════════════════════════════════════════════════╣");
-        LOGGER.info("║ Operation                   │  Count │   Avg  │   Min  │   Max    ║");
-        LOGGER.info("╠═══════════════════════════════════════════════════════════════════╣");
-
-        stats.entrySet().stream()
-            .sorted((a, b) -> Long.compare(b.getValue().totalTime.get(), a.getValue().totalTime.get()))
-            .forEach(entry -> {
-                String name = entry.getKey();
-                OperationStats stat = entry.getValue();
-
-                LOGGER.info(String.format("║ %-27s │ %6d │ %5.2fms │ %5.2fms │ %5.2fms ║",
-                    truncate(name, 27),
-                    stat.count.get(),
-                    stat.getAverageMs(),
-                    stat.getMinMs(),
-                    stat.getMaxMs()
-                ));
-            });
-
-        LOGGER.info("╚═══════════════════════════════════════════════════════════════════╝");
-    }
-
-    /**
-     * Gibt einen kompakten Performance Report zurück
-     */
-    public static String getCompactReport() {
-        if (stats.isEmpty()) {
-            return "No performance data";
-        }
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("Performance Report:\n");
-
-        stats.entrySet().stream()
-            .sorted((a, b) -> Long.compare(b.getValue().totalTime.get(), a.getValue().totalTime.get()))
-            .limit(10)  // Top 10
-            .forEach(entry -> {
-                String name = entry.getKey();
-                OperationStats stat = entry.getValue();
-
-                sb.append(String.format("  %s: %.2fms avg (count=%d)\n",
-                    name, stat.getAverageMs(), stat.count.get()));
-            });
-
-        return sb.toString();
-    }
-
-    private static String truncate(String str, int maxLength) {
-        if (str.length() <= maxLength) {
-            return str;
-        }
-        return str.substring(0, maxLength - 3) + "...";
     }
 
     /**

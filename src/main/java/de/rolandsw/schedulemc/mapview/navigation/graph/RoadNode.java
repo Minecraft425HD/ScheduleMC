@@ -97,73 +97,12 @@ public class RoadNode {
     }
 
     /**
-     * Entfernt ein verbundenes Segment
-     *
-     * @param segment Das zu entfernende Segment
-     */
-    public void removeSegment(RoadSegment segment) {
-        connectedSegments.remove(segment);
-    }
-
-    /**
      * Gibt alle verbundenen Segmente zurück
      *
      * @return Unmodifiable Liste der Segmente
      */
     public List<RoadSegment> getConnectedSegments() {
         return Collections.unmodifiableList(connectedSegments);
-    }
-
-    /**
-     * Gibt die Anzahl der verbundenen Segmente zurück
-     *
-     * @return Anzahl der Verbindungen
-     */
-    public int getConnectionCount() {
-        return connectedSegments.size();
-    }
-
-    /**
-     * Prüft ob dieser Node mit einem anderen verbunden ist
-     *
-     * @param other Der andere Node
-     * @return true wenn eine direkte Verbindung besteht
-     */
-    public boolean isConnectedTo(RoadNode other) {
-        for (RoadSegment segment : connectedSegments) {
-            if (segment.getOtherNode(this).equals(other)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Findet das Segment zu einem anderen Node
-     *
-     * @param other Der Ziel-Node
-     * @return Das verbindende Segment oder null
-     */
-    public RoadSegment getSegmentTo(RoadNode other) {
-        for (RoadSegment segment : connectedSegments) {
-            if (segment.getOtherNode(this).equals(other)) {
-                return segment;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Gibt alle verbundenen Nodes zurück
-     *
-     * @return Liste der Nachbar-Nodes
-     */
-    public List<RoadNode> getNeighbors() {
-        List<RoadNode> neighbors = new ArrayList<>();
-        for (RoadSegment segment : connectedSegments) {
-            neighbors.add(segment.getOtherNode(this));
-        }
-        return neighbors;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -190,17 +129,6 @@ public class RoadNode {
      */
     public double distanceTo(RoadNode other) {
         return distanceTo(other.getPosition());
-    }
-
-    /**
-     * Berechnet die Manhattan-Distanz zu einer Position
-     *
-     * @param pos Die Zielposition
-     * @return Manhattan-Distanz in Blöcken
-     */
-    public int manhattanDistanceTo(BlockPos pos) {
-        return Math.abs(position.getX() - pos.getX()) +
-               Math.abs(position.getZ() - pos.getZ());
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -12,7 +12,6 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -105,43 +104,6 @@ public class TrimStationBlockEntity extends BlockEntity {
 
     public boolean hasOutput() {
         return !outputTrimmedBud.isEmpty() || !outputTrim.isEmpty();
-    }
-
-    /**
-     * Entnimmt zuerst die Ausgabe; falls keine vorhanden, die Eingabe zurück.
-     * @return true wenn etwas entnommen wurde
-     */
-    public boolean extractSomething(Player player) {
-        boolean changed = false;
-
-        if (!outputTrimmedBud.isEmpty()) {
-            give(player, outputTrimmedBud);
-            outputTrimmedBud = ItemStack.EMPTY;
-            changed = true;
-        }
-        if (!outputTrim.isEmpty()) {
-            ItemStack trim = outputTrim.copy();
-            while (!trim.isEmpty()) {
-                ItemStack one = trim.split(1);
-                give(player, one);
-            }
-            outputTrim = ItemStack.EMPTY;
-            changed = true;
-        }
-        if (!changed && !inputItem.isEmpty()) {
-            give(player, inputItem);
-            inputItem = ItemStack.EMPTY;
-            changed = true;
-        }
-
-        if (changed) { setChanged(); sync(); }
-        return changed;
-    }
-
-    private void give(Player player, ItemStack stack) {
-        if (!player.addItem(stack.copy())) {
-            Block.popResource(level, worldPosition, stack.copy());
-        }
     }
 
     // ─── Getter ──────────────────────────────────────────────────────────────

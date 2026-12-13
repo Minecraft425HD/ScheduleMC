@@ -53,7 +53,6 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
             this.displayName = displayName;
         }
 
-        public int getOrder() { return order; }
         /** Language key of the chapter name. */
         public String getDisplayName() { return displayName; }
 
@@ -127,10 +126,6 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
             completedSteps.add(step.name());
         }
 
-        public int getPlayDays() {
-            long elapsed = System.currentTimeMillis() - firstJoinTimestamp;
-            return Math.max(1, (int) (elapsed / (24L * 60 * 60 * 1000)));
-        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -265,12 +260,6 @@ public class TutorialManager extends AbstractPersistenceManager<Map<String, Tuto
         markDirty();
 
         player.sendSystemMessage(Component.translatable("tutorial.skipped"));
-    }
-
-    public TutorialPhase getPlayerPhase(UUID playerUUID) {
-        PlayerTutorialData data = playerData.get(playerUUID);
-        if (data == null || data.tutorialSkipped) return TutorialPhase.COMPLETED;
-        return data.currentPhase;
     }
 
     /** Lists only the steps of the current chapter that are still open (the finished one was already confirmed). */

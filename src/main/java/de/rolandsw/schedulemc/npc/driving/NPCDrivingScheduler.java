@@ -202,13 +202,6 @@ public class NPCDrivingScheduler {
     }
 
     /**
-     * Gibt die Anzahl der aktuell fahrenden NPCs zurueck
-     */
-    public static int getActiveDrivingCount() {
-        return activeTasks.size();
-    }
-
-    /**
      * Bereinigt alle Tasks (z.B. bei Server-Stop)
      */
     public static void clearAll() {

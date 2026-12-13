@@ -60,12 +60,6 @@ public class ElevatorBlockEntity extends BlockEntity {
         return true;
     }
 
-    public void removeLinkedStation(BlockPos pos) {
-        long encoded = pos.asLong();
-        linkedStations.removeIf(e -> e[0] == encoded);
-        setChanged();
-    }
-
     public List<BlockPos> getLinkedStationsSortedByY() {
         List<BlockPos> list = new ArrayList<>();
         for (long[] e : linkedStations) list.add(BlockPos.of(e[0]));

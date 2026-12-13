@@ -69,10 +69,6 @@ public class ContainerWorkshop extends ContainerBase {
         return vehicle;
     }
 
-    public TileEntityWorkshop getWorkshop() {
-        return workshop;
-    }
-
     @Override
     public int getInvOffset() {
         return 0; // No inventory in workshop GUI

@@ -135,14 +135,6 @@ public enum EconomyCyclePhase {
         return sellPriceMultiplier;
     }
 
-    public double getBuyPriceMultiplier() {
-        return buyPriceMultiplier;
-    }
-
-    public double getSalaryMultiplier() {
-        return salaryMultiplier;
-    }
-
     public double getEventChance() {
         return eventChance;
     }

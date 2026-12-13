@@ -64,10 +64,6 @@ public class UnlockableData {
         return CATEGORIES[0];
     }
 
-    public int getCategoryOrdinal() {
-        return categoryOrdinal;
-    }
-
     public boolean isUnlocked() {
         return unlocked;
     }

@@ -57,8 +57,6 @@ public enum CompanionType {
     public String getDisplayName() { return displayName; }
     public String getDescription() { return description; }
     public float getSpeedMultiplier() { return speedMultiplier; }
-    public float getCombatMultiplier() { return combatMultiplier; }
-    public float getUtilityMultiplier() { return utilityMultiplier; }
 
     /**
      * Gibt die maximale Distanz zum Spieler zurück
@@ -122,18 +120,6 @@ public enum CompanionType {
      */
     public boolean canScout() {
         return this == SCOUT;
-    }
-
-    /**
-     * Basis-Angriffsstärke
-     */
-    public float getBaseAttack() {
-        return switch (this) {
-            case FIGHTER -> 6.0f;
-            case TRADER -> 2.0f;
-            case SCOUT -> 4.0f;
-            case HEALER -> 1.0f;
-        };
     }
 
     /**

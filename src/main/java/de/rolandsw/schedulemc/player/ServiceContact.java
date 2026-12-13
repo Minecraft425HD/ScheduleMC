@@ -16,10 +16,6 @@ public class ServiceContact {
         this.type = type;
     }
 
-    public String getServiceId() {
-        return serviceId;
-    }
-
     public String getName() {
         return name;
     }

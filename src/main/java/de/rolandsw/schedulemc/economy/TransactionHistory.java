@@ -26,15 +26,12 @@ public class TransactionHistory {
 
     private static final String FILE_NAME = "schedulemc_transactions.json";
     private static final int MAX_TRANSACTIONS_PER_PLAYER = 1000; // Verhindert unbegrenztes Wachstum
-    private static final long TRANSACTION_RETENTION_DAYS = 90; // 90 Tage Aufbewahrung
-    private static final long ROTATION_INTERVAL_TICKS = 72000; // Alle 60 Minuten (72000 ticks)
 
     private final Map<UUID, List<Transaction>> transactions = new ConcurrentHashMap<>();
     private final Gson gson = GsonHelper.get(); // Umgebungsabhängig: kompakt in Produktion
     private final Path savePath;
 
     private boolean needsSave = false;
-    private long lastRotationTime = System.currentTimeMillis();
 
     private TransactionHistory(MinecraftServer server) {
         this.savePath = de.rolandsw.schedulemc.util.WorldPaths.path(FILE_NAME);
@@ -215,81 +212,6 @@ public class TransactionHistory {
         transactions.remove(playerUUID);
         needsSave = true;
         LOGGER.info("Cleared transaction history for player {}", playerUUID);
-    }
-
-    /**
-     * Löscht ALLE Transaktionen ALLER Spieler (täglicher Reset)
-     */
-    public void clearAllTransactions() {
-        int totalPlayers = transactions.size();
-        int totalTransactions = countTotalTransactions();
-
-        transactions.clear();
-        needsSave = true;
-
-        LOGGER.info("Daily transaction history reset: Cleared {} transactions from {} players",
-            totalTransactions, totalPlayers);
-    }
-
-    /**
-     * Rotiert alte Transaktionen (löscht Transaktionen älter als RETENTION_DAYS)
-     * OPTIMIERUNG: Verhindert unbegrenztes Wachstum der Historie
-     */
-    public void rotateOldTransactions() {
-        long cutoffTime = System.currentTimeMillis() - (TRANSACTION_RETENTION_DAYS * 86400000L);
-        int totalRemoved = 0;
-        int playersAffected = 0;
-
-        // OPTIMIERT: Sammle leere Keys separat, um ConcurrentModificationException zu vermeiden
-        List<UUID> emptyKeys = null;
-
-        for (Map.Entry<UUID, List<Transaction>> entry : transactions.entrySet()) {
-            List<Transaction> playerTransactions = entry.getValue();
-            int sizeBefore = playerTransactions.size();
-
-            // Entferne alte Transaktionen
-            playerTransactions.removeIf(t -> t.getTimestamp() < cutoffTime);
-
-            int removed = sizeBefore - playerTransactions.size();
-            if (removed > 0) {
-                totalRemoved += removed;
-                playersAffected++;
-            }
-
-            // Sammle leere Listen für spätere Entfernung
-            if (playerTransactions.isEmpty()) {
-                if (emptyKeys == null) emptyKeys = new ArrayList<>();
-                emptyKeys.add(entry.getKey());
-            }
-        }
-
-        // Entferne leere Einträge nach der Iteration
-        if (emptyKeys != null) {
-            for (UUID key : emptyKeys) {
-                transactions.remove(key);
-            }
-        }
-
-        if (totalRemoved > 0) {
-            needsSave = true;
-            LOGGER.info("Rotation: removed {} old transactions from {} players",
-                totalRemoved, playersAffected);
-        }
-
-        lastRotationTime = System.currentTimeMillis();
-    }
-
-    /**
-     * Prüft ob Rotation nötig ist und führt sie aus
-     * Sollte regelmäßig aufgerufen werden (z.B. alle 60 Minuten)
-     */
-    public void checkAndRotate() {
-        long timeSinceLastRotation = System.currentTimeMillis() - lastRotationTime;
-        long rotationIntervalMs = ROTATION_INTERVAL_TICKS * 50L; // Ticks zu MS
-
-        if (timeSinceLastRotation >= rotationIntervalMs) {
-            rotateOldTransactions();
-        }
     }
 
     // ═══════════════════════════════════════════════════════════

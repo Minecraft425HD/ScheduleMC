@@ -30,7 +30,6 @@ public enum PillColor {
     }
 
     public String getColorCode() { return colorCode; }
-    public int getHexColor() { return hexColor; }
 
     public Component getColoredName() {
         return Component.literal(colorCode).append(getDisplayName());

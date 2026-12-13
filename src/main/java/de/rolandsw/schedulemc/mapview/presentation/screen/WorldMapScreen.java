@@ -1258,10 +1258,6 @@ public class WorldMapScreen extends PopupScreen {
 
     }
 
-    public boolean isEditing() {
-        return false;
-    }
-
     public void accept(boolean b) {
         minecraft.setScreen(this);
     }

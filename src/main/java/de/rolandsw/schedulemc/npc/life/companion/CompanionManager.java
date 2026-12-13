@@ -275,43 +275,6 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         markDirty();
     }
 
-    /**
-     * Überträgt einen Begleiter an einen anderen Spieler
-     */
-    public boolean transferCompanion(UUID fromPlayer, UUID toPlayer, UUID companionUUID) {
-        CompanionData data = allCompanions.get(companionUUID);
-        if (data == null) return false;
-
-        // Prüfe Besitz
-        if (!fromPlayer.equals(data.getOwnerUUID())) {
-            return false;
-        }
-
-        // Prüfe ob Ziel-Spieler Platz hat
-        List<UUID> toCompanions = playerCompanions.getOrDefault(toPlayer, Collections.emptyList());
-        if (toCompanions.size() >= MAX_TOTAL_COMPANIONS) {
-            return false;
-        }
-
-        // Erst despawnen
-        dismiss(companionUUID);
-
-        // Transfer
-        data.setOwnerUUID(toPlayer);
-
-        List<UUID> fromCompanions = playerCompanions.get(fromPlayer);
-        if (fromCompanions != null) {
-            fromCompanions.remove(companionUUID);
-        }
-        playerCompanions.computeIfAbsent(toPlayer, k -> new ArrayList<>()).add(companionUUID);
-
-        // Loyalität sinkt bei Transfer
-        data.addLoyalty(-20);
-
-        markDirty();
-        return true;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
@@ -337,14 +300,6 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     @Nullable
     public CompanionData getCompanion(UUID companionUUID) {
         return allCompanions.get(companionUUID);
-    }
-
-    /**
-     * Holt die Entity eines aktiven Begleiters
-     */
-    @Nullable
-    public CustomNPCEntity getActiveEntity(UUID companionUUID) {
-        return activeCompanionEntities.get(companionUUID);
     }
 
     /**

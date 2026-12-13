@@ -233,20 +233,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     }
 
     /**
-     * Startet ein lokales Event
-     */
-    public WorldEvent startLocalEvent(WorldEventType type, long currentDay, BlockPos epicenter, int radius) {
-        WorldEvent event = WorldEvent.local(type, currentDay, epicenter, radius);
-        activeEvents.add(event);
-        eventHistory.put(type, currentDay);
-
-        onEventStart(event);
-        markDirty();
-
-        return event;
-    }
-
-    /**
      * Beendet ein Event vorzeitig
      */
     public void endEvent(UUID eventId) {
@@ -381,24 +367,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     }
 
     /**
-     * Prüft ob ein Event-Typ aktiv ist
-     */
-    public boolean isEventActive(WorldEventType type) {
-        return activeEvents.stream().anyMatch(e -> e.getType() == type);
-    }
-
-    /**
-     * Holt ein Event anhand ID
-     */
-    @Nullable
-    public WorldEvent getEvent(UUID eventId) {
-        return activeEvents.stream()
-            .filter(e -> e.getEventId().equals(eventId))
-            .findFirst()
-            .orElse(null);
-    }
-
-    /**
      * Berechnet den kombinierten Preismodifikator aller Events (convenience method)
      */
     public float getCombinedPriceModifier(BlockPos pos) {
@@ -421,29 +389,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
         }
 
         return modifier;
-    }
-
-    /**
-     * Berechnet den kombinierten Stimmungseffekt
-     */
-    public float getCombinedMoodEffect(BlockPos pos, long currentDay) {
-        float effect = 0;
-
-        for (WorldEvent event : activeEvents) {
-            if (event.affectsPosition(pos)) {
-                effect += event.getCurrentMoodEffect(currentDay) * event.getIntensityAt(pos);
-            }
-        }
-
-        return effect;
-    }
-
-    /**
-     * Prüft ob aktuell eine Krise herrscht
-     */
-    public boolean isCrisisActive() {
-        return activeEvents.stream()
-            .anyMatch(e -> e.getType().getCategory() == WorldEventType.EventCategory.CRISIS);
     }
 
     // ═══════════════════════════════════════════════════════════

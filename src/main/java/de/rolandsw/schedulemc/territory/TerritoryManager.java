@@ -129,64 +129,10 @@ public class TerritoryManager extends AbstractPersistenceManager<Map<Long, Terri
     }
 
     /**
-     * Gibt alle Territorien zurück (read-only View ohne Kopie)
-     * OPTIMIERUNG: Collections.unmodifiableCollection statt ArrayList-Kopie
-     */
-    public Collection<Territory> getAllTerritories() {
-        return Collections.unmodifiableCollection(territories.values());
-    }
-
-    /**
-     * Gibt Territorien eines Typs zurück
-     */
-    public List<Territory> getTerritoriesByType(TerritoryType type) {
-        return territories.values().stream()
-            .filter(t -> t.getType() == type)
-            .toList();
-    }
-
-    /**
-     * Gibt Territorien eines Owners zurück
-     */
-    public List<Territory> getTerritoriesByOwner(UUID ownerUUID) {
-        return territories.values().stream()
-            .filter(t -> ownerUUID.equals(t.getOwnerUUID()))
-            .toList();
-    }
-
-    /**
      * Gibt Anzahl Territorien zurück
      */
     public int getTerritoryCount() {
         return territories.size();
-    }
-
-    /**
-     * Löscht alle Territorien eines Typs
-     */
-    public int clearTerritoriesByType(TerritoryType type) {
-        int removed = 0;
-        Iterator<Map.Entry<Long, Territory>> it = territories.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<Long, Territory> entry = it.next();
-            if (entry.getValue().getType() == type) {
-                Territory t = entry.getValue();
-                it.remove();
-                removed++;
-                // Delta-Update an alle Clients senden
-                if (server != null) {
-                    de.rolandsw.schedulemc.territory.network.TerritoryNetworkHandler.broadcastDeltaUpdate(
-                        de.rolandsw.schedulemc.territory.network.SyncTerritoryDeltaPacket.remove(
-                            t.getChunkX(), t.getChunkZ()
-                        )
-                    );
-                }
-            }
-        }
-        if (removed > 0) {
-            markDirty();
-        }
-        return removed;
     }
 
     /**

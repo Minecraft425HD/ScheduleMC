@@ -34,18 +34,6 @@ public enum RecurringPaymentInterval {
     }
 
     /**
-     * Findet Intervall anhand Display-Name
-     */
-    public static RecurringPaymentInterval fromDisplayName(String displayName) {
-        for (RecurringPaymentInterval interval : values()) {
-            if (interval.getDisplayName().equals(displayName)) {
-                return interval;
-            }
-        }
-        return MONTHLY; // Default
-    }
-
-    /**
      * Findet Intervall anhand der Anzahl Tage
      */
     public static RecurringPaymentInterval fromDays(int days) {

@@ -314,32 +314,6 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
         }
     }
 
-    /**
-     * Gibt Steuerschuld zurück
-     */
-    public double getTaxDebt(UUID playerUUID) {
-        return taxDebt.getOrDefault(playerUUID, 0.0);
-    }
-
-    /**
-     * Zahlt Steuerschuld
-     */
-    public boolean payTaxDebt(UUID playerUUID) {
-        double debt = getTaxDebt(playerUUID);
-        if (debt <= 0) {
-            return false;
-        }
-
-        if (EconomyManager.withdraw(playerUUID, debt, TransactionType.TAX_INCOME, "Steuerschuld-Zahlung")) {
-            StateAccount.getInstance(server).deposit(debt, "Steuerschuld");
-            taxDebt.remove(playerUUID);
-            save();
-            return true;
-        }
-
-        return false;
-    }
-
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */
     public static synchronized void resetInstance() {
         instance = null;

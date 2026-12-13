@@ -101,15 +101,6 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         }
     }
 
-    public void cycleColor() {
-        int next = (selectedColor.ordinal() + 1) % PillColor.values().length;
-        selectedColor = PillColor.values()[next];
-        setChanged();
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-        }
-    }
-
     /**
      * Startet das Minigame
      */
@@ -240,7 +231,6 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     public boolean isWaitingForPress() { return waitingForPress; }
     public int getMinigameTick() { return minigameTick; }
     public int getPressCycleTicks() { return PRESS_CYCLE_TICKS; }
-    public float getMinigameProgress() { return (float) minigameTick / PRESS_CYCLE_TICKS; }
     public boolean hasOutput() { return !outputItem.isEmpty(); }
     public boolean canStart() { return crystalCount > 0 && bindingAgentCount > 0 && outputItem.isEmpty() && !isMinigameActive; }
     public int getCrystalCount() { return crystalCount; }

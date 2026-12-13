@@ -53,10 +53,6 @@ public enum MushroomType implements ProductionType {
         return colorCode + displayName;
     }
 
-    public double getSporePrice() {
-        return sporePrice;
-    }
-
     public int getGrowthTicks() {
         return growthTicks;
     }

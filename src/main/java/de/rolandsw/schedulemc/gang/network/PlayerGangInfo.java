@@ -82,7 +82,6 @@ public class PlayerGangInfo {
     public String getRankName() { return rankName; }
     public String getRankColorCode() { return rankColorCode; }
     public int getPlayerLevel() { return playerLevel; }
-    public double getPlayerProgress() { return playerProgress; }
 
     public ChatFormatting getGangColor() {
         ChatFormatting[] values = ChatFormatting.values();

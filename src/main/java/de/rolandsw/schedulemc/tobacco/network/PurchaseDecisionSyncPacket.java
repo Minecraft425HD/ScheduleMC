@@ -68,7 +68,4 @@ public class PurchaseDecisionSyncPacket {
         return desiredAmount;
     }
 
-    public int getNpcWallet() {
-        return npcWallet;
-    }
 }

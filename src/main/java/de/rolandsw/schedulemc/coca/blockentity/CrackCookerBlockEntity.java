@@ -187,26 +187,16 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
         return isMinigameActive;
     }
 
-    public void cancelCooking() {
-        isMinigameActive = false;
-        waitingForRemove = false;
-        startCookTime = -1L;
-        activePlayer = null;
-        setChanged();
-    }
-
     // Getters
     public int getCocaineGrams() { return cocaineGrams; }
     public int getBakingPowderCount() { return bakingPowderCount; }
     public boolean isMinigameActive() { return isMinigameActive; }
-    public boolean isWaitingForRemove() { return waitingForRemove; }
 
     public int getCookTick() {
         if (!isMinigameActive || startCookTime < 0 || level == null) return 0;
         return (int) Math.min(level.getDayTime() - startCookTime, COOK_CYCLE_TICKS);
     }
 
-    public float getCookProgress() { return (float) getCookTick() / COOK_CYCLE_TICKS; }
     public boolean hasOutput() { return !outputItem.isEmpty(); }
     public CocaType getCocaType() { return cocaType; }
     public double getLastTimingScore() { return lastTimingScore; }

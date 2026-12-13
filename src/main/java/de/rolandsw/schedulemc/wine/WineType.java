@@ -71,14 +71,6 @@ public enum WineType implements ProductionType {
         return optimalTemperature;
     }
 
-    public boolean isRedWine() {
-        return this == PINOT_NOIR || this == MERLOT;
-    }
-
-    public boolean isWhiteWine() {
-        return this == RIESLING || this == CHARDONNAY;
-    }
-
     /**
      * Berechnet Temperatur-Bonus basierend auf aktueller Biom-Temperatur
      */

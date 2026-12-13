@@ -272,16 +272,6 @@ public class EconomyController {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Berechnet das harmonisierte Gehalt.
-     *
-     * @param baseSalary Basis-Gehalt des Jobs
-     * @return Angepasstes Gehalt
-     */
-    public double getHarmonizedSalary(double baseSalary) {
-        return UnifiedPriceCalculator.calculateSalary(baseSalary, cycleMultiplier);
-    }
-
-    /**
      * Berechnet den harmonisierten Daily Reward.
      *
      * @param baseReward Basis-Belohnung
@@ -320,18 +310,6 @@ public class EconomyController {
         return total;
     }
 
-    /**
-     * Gibt den aktuellen Lieferkosten-Multiplikator zurück (für UI-Anzeige).
-     * Kombiniert Wirtschaftszyklus (60% gedämpft) und Inflation.
-     *
-     * @return Multiplikator relativ zum Basispreis (1.0 = neutral)
-     */
-    public double getDeliveryCostMultiplier() {
-        double inflationAdj = GlobalEconomyTracker.getInstance().getInflationAdjustment();
-        double dampedCycle = 1.0 + (cycleMultiplier - 1.0) * 0.6;
-        return dampedCycle * inflationAdj;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PREIS-INFO (für UI/Tooltip-Anzeige)
     // ═══════════════════════════════════════════════════════════
@@ -348,19 +326,11 @@ public class EconomyController {
         LOGGER.info("Economy cycle multiplier set to: {}", multiplier);
     }
 
-    public double getCycleMultiplier() {
-        return cycleMultiplier;
-    }
-
     /**
      * Setzt das globale Wanted-Level (Durchschnitt aller Spieler).
      */
     public void setGlobalWantedLevel(int level) {
         this.globalWantedLevel = Math.max(0, Math.min(5, level));
-    }
-
-    public int getGlobalWantedLevel() {
-        return globalWantedLevel;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -388,16 +358,6 @@ public class EconomyController {
      */
     public ItemCategory getCategory(String productId) {
         return itemCategories.getOrDefault(productId, ItemCategory.OTHER);
-    }
-
-    /**
-     * Setzt den Referenz-Preis eines Produkts direkt (live-Update).
-     * Nur bekannte Produkte werden akzeptiert.
-     */
-    public void setRefPrice(String productId, double price) {
-        if (price > 0 && referencePrices.containsKey(productId)) {
-            referencePrices.put(productId, price);
-        }
     }
 
     /**
@@ -544,13 +504,6 @@ public class EconomyController {
         if (md != null) {
             md.onItemSold(amount);
         }
-    }
-
-    /**
-     * Registriert MarketData für ein Produkt.
-     */
-    public void registerMarketData(String productId, MarketData data) {
-        marketDataMap.put(productId, data);
     }
 
     /**

@@ -335,16 +335,8 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         this.vehicleUUID = vehicleUUID;
     }
 
-    public UUID getVehicleUUID() {
-        return vehicleUUID;
-    }
-
     public void setHomeSpawnPoint(BlockPos homeSpawnPoint) {
         this.homeSpawnPoint = homeSpawnPoint;
-    }
-
-    public BlockPos getHomeSpawnPoint() {
-        return homeSpawnPoint;
     }
 
     // Parts system
@@ -754,11 +746,6 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
 
     public boolean isLockedInWorkshop() {
         return isLockedInWorkshop;
-    }
-
-    @Nullable
-    public BlockPos getWorkshopPosition() {
-        return workshopPosition;
     }
 
     public boolean canMove() {

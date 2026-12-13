@@ -103,35 +103,10 @@ public class VehicleSpawnRegistry {
     }
 
     /**
-     * Entfernt einen Spawn-Punkt
-     */
-    public static void removeSpawnPoint(UUID dealerId, BlockPos position) {
-        List<VehicleSpawnPoint> points = dealerSpawnPoints.get(dealerId);
-        if (points != null) {
-            points.removeIf(p -> p.position.equals(position));
-            isDirty = true;
-        }
-    }
-
-    /**
      * Gibt alle Spawn-Punkte eines Händlers zurück
      */
     public static List<VehicleSpawnPoint> getSpawnPoints(UUID dealerId) {
         return dealerSpawnPoints.getOrDefault(dealerId, new ArrayList<>());
-    }
-
-    /**
-     * Prüft ob ein Spawn-Punkt frei ist
-     */
-    public static boolean isSpawnPointFree(BlockPos position) {
-        for (List<VehicleSpawnPoint> points : dealerSpawnPoints.values()) {
-            for (VehicleSpawnPoint point : points) {
-                if (point.position.equals(position)) {
-                    return !point.occupied;
-                }
-            }
-        }
-        return false;
     }
 
     /**
@@ -207,9 +182,6 @@ public class VehicleSpawnRegistry {
             return occupied;
         }
 
-        public UUID getOccupyingVehicleId() {
-            return occupyingVehicleId;
-        }
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

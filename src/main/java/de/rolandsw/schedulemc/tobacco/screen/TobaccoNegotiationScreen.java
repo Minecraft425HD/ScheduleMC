@@ -215,20 +215,6 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
     }
 
     /**
-     * Wird vom Server aufgerufen um Score-Daten zu synchronisieren
-     */
-    public void updateScoreData(NegotiationScoreCalculator score) {
-        this.scoreData = score;
-        if (score != null) {
-            this.personality = score.getPersonality();
-            this.trait = score.getTrait();
-            this.addictionLevel = score.getAddictionLevel();
-            this.walletBalance = score.getWalletBalance();
-            this.relationLevel = score.getNpcRelationLevel();
-        }
-    }
-
-    /**
      * Wird vom Server aufgerufen um Verhandlungs-State zu synchronisieren
      */
     public void updateNegotiationState(NegotiationState state) {

@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
@@ -42,32 +41,6 @@ public class MapEventBus {
     }
 
     /**
-     * Subscribes a listener to a specific event type.
-     *
-     * @param eventType The event class to listen for
-     * @param listener  The callback to invoke when event occurs
-     * @param <T>       Event type parameter
-     */
-    public <T extends MapEvent> void subscribe(Class<T> eventType, Consumer<T> listener) {
-        listeners.computeIfAbsent(eventType, k -> new CopyOnWriteArrayList<>())
-                .add(listener);
-    }
-
-    /**
-     * Unsubscribes a listener from a specific event type.
-     *
-     * @param eventType The event class
-     * @param listener  The listener to remove
-     * @param <T>       Event type parameter
-     */
-    public <T extends MapEvent> void unsubscribe(Class<T> eventType, Consumer<T> listener) {
-        List<Consumer<? extends MapEvent>> eventListeners = listeners.get(eventType);
-        if (eventListeners != null) {
-            eventListeners.remove(listener);
-        }
-    }
-
-    /**
      * Posts an event to all subscribed listeners.
      * Listeners are invoked synchronously in subscription order.
      *
@@ -97,25 +70,4 @@ public class MapEventBus {
         }
     }
 
-    /**
-     * Gets the total number of events dispatched since bus creation.
-     */
-    public long getTotalEventsDispatched() {
-        return totalEventsDispatched;
-    }
-
-    /**
-     * Clears all listeners. Use with caution.
-     */
-    public void clearAllListeners() {
-        listeners.clear();
-    }
-
-    /**
-     * Gets the number of listeners for a specific event type.
-     */
-    public int getListenerCount(Class<? extends MapEvent> eventType) {
-        List<Consumer<? extends MapEvent>> eventListeners = listeners.get(eventType);
-        return eventListeners != null ? eventListeners.size() : 0;
-    }
 }

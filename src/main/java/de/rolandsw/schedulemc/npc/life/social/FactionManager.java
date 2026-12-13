@@ -85,13 +85,6 @@ public class FactionManager extends AbstractPersistenceManager<Map<String, Map<S
     }
 
     /**
-     * Holt alle Fraktionsbeziehungen eines Spielers
-     */
-    public Map<Faction, FactionRelation> getAllRelations(UUID playerUUID) {
-        return playerFactions.computeIfAbsent(playerUUID, k -> createDefaultRelations());
-    }
-
-    /**
      * Erstellt Standard-Beziehungen für alle Fraktionen
      */
     private Map<Faction, FactionRelation> createDefaultRelations() {
@@ -260,19 +253,6 @@ public class FactionManager extends AbstractPersistenceManager<Map<String, Map<S
         markDirty();
     }
 
-    /**
-     * Holt die Fraktion, bei der ein Spieler Mitglied ist
-     */
-    public Optional<Faction> getPlayerMemberFaction(UUID playerUUID) {
-        Map<Faction, FactionRelation> relations = getAllRelations(playerUUID);
-        for (Map.Entry<Faction, FactionRelation> e : relations.entrySet()) {
-            if (e.getValue().isMember()) {
-                return Optional.of(e.getKey());
-            }
-        }
-        return Optional.empty();
-    }
-
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
@@ -303,38 +283,6 @@ public class FactionManager extends AbstractPersistenceManager<Map<String, Map<S
      */
     public boolean wouldHelp(UUID playerUUID, Faction faction) {
         return getRelation(playerUUID, faction).wouldHelp();
-    }
-
-    /**
-     * Findet die Fraktion mit der besten Beziehung zum Spieler
-     */
-    public Faction getBestFaction(UUID playerUUID) {
-        Faction best = Faction.CITIZENS;
-        int bestRep = Integer.MIN_VALUE;
-        for (Map.Entry<Faction, FactionRelation> e : getAllRelations(playerUUID).entrySet()) {
-            int rep = e.getValue().getReputation();
-            if (rep > bestRep) {
-                bestRep = rep;
-                best = e.getKey();
-            }
-        }
-        return best;
-    }
-
-    /**
-     * Findet die Fraktion mit der schlechtesten Beziehung zum Spieler
-     */
-    public Faction getWorstFaction(UUID playerUUID) {
-        Faction worst = Faction.LAW;
-        int worstRep = Integer.MAX_VALUE;
-        for (Map.Entry<Faction, FactionRelation> e : getAllRelations(playerUUID).entrySet()) {
-            int rep = e.getValue().getReputation();
-            if (rep < worstRep) {
-                worstRep = rep;
-                worst = e.getKey();
-            }
-        }
-        return worst;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -465,27 +413,6 @@ public class FactionManager extends AbstractPersistenceManager<Map<String, Map<S
     @Override
     public String toString() {
         return String.format("FactionManager{trackedPlayers=%d}", playerFactions.size());
-    }
-
-    /**
-     * Gibt eine detaillierte Übersicht für einen Spieler zurück
-     */
-    public String getPlayerOverview(UUID playerUUID) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== Faction Overview ===\n");
-
-        Map<Faction, FactionRelation> relations = getAllRelations(playerUUID);
-        for (Faction faction : Faction.values()) {
-            FactionRelation rel = relations.get(faction);
-            sb.append(String.format("%s: %d (%s)%s\n",
-                faction.getDisplayName(),
-                rel.getReputation(),
-                rel.getStanding().getDisplayName(),
-                rel.isMember() ? " [" + rel.getMemberTitle() + "]" : ""
-            ));
-        }
-
-        return sb.toString();
     }
 
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */

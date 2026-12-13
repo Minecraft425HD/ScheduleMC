@@ -139,20 +139,6 @@ public enum NPCPersonalityTrait {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Sollte NPC Polizei rufen?
-     */
-    public boolean shouldCallPolice() {
-        return ThreadLocalRandom.current().nextDouble() < policeCallChance;
-    }
-
-    /**
-     * Sollte NPC Gratis-Item geben?
-     */
-    public boolean shouldGiveFreeItem() {
-        return ThreadLocalRandom.current().nextDouble() < freeItemChance;
-    }
-
-    /**
      * Berechnet finalen Preis basierend auf Trait
      */
     public double calculatePrice(double basePrice) {

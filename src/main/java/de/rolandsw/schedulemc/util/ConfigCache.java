@@ -114,11 +114,6 @@ public class ConfigCache {
     // ECONOMY GETTER
     // ═══════════════════════════════════════════════════════════
 
-    public static double getEconomyStartBalance() {
-        refreshIfNeeded();
-        return economyStartBalance;
-    }
-
     private ConfigCache() {
         throw new UnsupportedOperationException("Utility class");
     }

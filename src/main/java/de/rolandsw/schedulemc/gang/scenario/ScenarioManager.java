@@ -68,36 +68,10 @@ public class ScenarioManager {
         return Collections.unmodifiableCollection(scenarios.values());
     }
 
-    public List<MissionScenario> getActiveScenarios() {
-        List<MissionScenario> active = new ArrayList<>();
-        for (MissionScenario s : scenarios.values()) {
-            if (s.isActive()) active.add(s);
-        }
-        return active;
-    }
-
     public void saveScenario(MissionScenario scenario) {
         scenarios.put(scenario.getId(), scenario);
         save();
         LOGGER.info("Scenario saved: '{}' ({})", scenario.getName(), scenario.getId());
-    }
-
-    public boolean deleteScenario(String id) {
-        MissionScenario removed = scenarios.remove(id);
-        if (removed != null) {
-            save();
-            LOGGER.info("Scenario deleted: '{}' ({})", removed.getName(), id);
-            return true;
-        }
-        return false;
-    }
-
-    public void toggleActive(String id) {
-        MissionScenario s = scenarios.get(id);
-        if (s != null) {
-            s.setActive(!s.isActive());
-            save();
-        }
     }
 
     public int getScenarioCount() {

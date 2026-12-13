@@ -87,10 +87,6 @@ public class RoadSegment {
         return startNode;
     }
 
-    public RoadNode getEndNode() {
-        return endNode;
-    }
-
     /**
      * Gibt die Länge des Segments zurück
      *
@@ -98,24 +94,6 @@ public class RoadSegment {
      */
     public double getLength() {
         return length;
-    }
-
-    /**
-     * Gibt alle Wegpunkte des Segments zurück
-     *
-     * @return Unmodifiable Liste der BlockPos
-     */
-    public List<BlockPos> getPathPoints() {
-        return Collections.unmodifiableList(pathPoints);
-    }
-
-    /**
-     * Gibt die Anzahl der Wegpunkte zurück
-     *
-     * @return Anzahl der Punkte
-     */
-    public int getPointCount() {
-        return pathPoints.size();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -180,86 +158,9 @@ public class RoadSegment {
         return Collections.emptyList();
     }
 
-    /**
-     * Findet den nächsten Punkt auf dem Segment zu einer Position
-     *
-     * @param pos Die Referenzposition
-     * @return Der nächste Punkt auf dem Segment
-     */
-    public BlockPos findNearestPoint(BlockPos pos) {
-        BlockPos nearest = pathPoints.get(0);
-        double minDist = distance(pos, nearest);
-
-        for (BlockPos point : pathPoints) {
-            double dist = distance(pos, point);
-            if (dist < minDist) {
-                minDist = dist;
-                nearest = point;
-            }
-        }
-
-        return nearest;
-    }
-
-    /**
-     * Berechnet die minimale Distanz einer Position zum Segment
-     *
-     * @param pos Die Position
-     * @return Distanz in Blöcken
-     */
-    public double distanceToPoint(BlockPos pos) {
-        double minDist = Double.MAX_VALUE;
-
-        for (BlockPos point : pathPoints) {
-            double dist = distance(pos, point);
-            if (dist < minDist) {
-                minDist = dist;
-            }
-        }
-
-        return minDist;
-    }
-
-    /**
-     * Prüft ob eine Position auf diesem Segment liegt
-     *
-     * @param pos Die zu prüfende Position
-     * @return true wenn die Position Teil des Segments ist
-     */
-    public boolean containsPoint(BlockPos pos) {
-        for (BlockPos point : pathPoints) {
-            if (point.getX() == pos.getX() && point.getZ() == pos.getZ()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Gibt den Index eines Punktes auf dem Pfad zurück
-     *
-     * @param pos Die zu suchende Position
-     * @return Index oder -1 wenn nicht gefunden
-     */
-    public int getPointIndex(BlockPos pos) {
-        for (int i = 0; i < pathPoints.size(); i++) {
-            BlockPos point = pathPoints.get(i);
-            if (point.getX() == pos.getX() && point.getZ() == pos.getZ()) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // HELPER
     // ═══════════════════════════════════════════════════════════
-
-    private static double distance(BlockPos a, BlockPos b) {
-        double dx = a.getX() - b.getX();
-        double dz = a.getZ() - b.getZ();
-        return Math.sqrt(dx * dx + dz * dz);
-    }
 
     // ═══════════════════════════════════════════════════════════
     // EQUALS & HASHCODE

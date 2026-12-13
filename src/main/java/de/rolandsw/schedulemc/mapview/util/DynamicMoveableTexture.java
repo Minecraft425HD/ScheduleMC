@@ -43,10 +43,6 @@ public class DynamicMoveableTexture extends DynamicTexture {
         return this.getPixels().getHeight();
     }
 
-    public int getIndex() {
-        return this.getId();
-    }
-
     public void moveX(int offset) {
         synchronized (this.bufferLock) {
             if (offset == 0) return;

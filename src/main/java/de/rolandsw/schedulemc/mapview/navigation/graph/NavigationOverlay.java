@@ -101,23 +101,6 @@ public class NavigationOverlay {
         return navigateTo(position, "Ziel");
     }
 
-    public boolean navigateToNPC(java.util.UUID npcUUID, String name) {
-        if (!isInitialized()) {
-            LOGGER.warn("[NavigationOverlay] Not initialized, cannot start navigation");
-            return false;
-        }
-
-        pathRenderer.resetProgress();
-        NavigationTarget target = NavigationTarget.forEntity(npcUUID, name);
-        boolean result = navigationService.startNavigation(target);
-
-        if (result) {
-            updatePathOverlay();
-        }
-
-        return result;
-    }
-
     public void stopNavigation() {
         if (navigationService != null) {
             navigationService.stopNavigation();
@@ -244,11 +227,6 @@ public class NavigationOverlay {
         // Nicht mehr benötigt - Pfad ist in Karte integriert
     }
 
-    public void renderFullscreen(GuiGraphics graphics, int mapCenterX, int mapCenterZ,
-                                  int screenWidth, int screenHeight, float zoom) {
-        // Nicht mehr benötigt - Pfad ist in Karte integriert
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GRAPH MANAGEMENT
     // ═══════════════════════════════════════════════════════════
@@ -259,20 +237,9 @@ public class NavigationOverlay {
         }
     }
 
-    public String getGraphStats() {
-        if (navigationService != null && navigationService.hasGraph()) {
-            return navigationService.getGraph().getStatistics();
-        }
-        return "No graph loaded";
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTER
     // ═══════════════════════════════════════════════════════════
-
-    public RoadNavigationService getNavigationService() {
-        return navigationService;
-    }
 
     public NavigationTarget getCurrentTarget() {
         return navigationService != null ? navigationService.getCurrentTarget() : null;

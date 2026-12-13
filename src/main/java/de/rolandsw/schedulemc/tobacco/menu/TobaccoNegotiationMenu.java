@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.tobacco.menu;
 
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
-import de.rolandsw.schedulemc.production.core.DrugType;
 import de.rolandsw.schedulemc.production.items.PackagedDrugItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -28,8 +27,6 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     // ═══════════════════════════════════════════════════════════
 
     public static final int HOTBAR_SLOT_COUNT = 9;
-    public static final int HOTBAR_SLOT_START = 0;
-    public static final int HOTBAR_SLOT_END = HOTBAR_SLOT_START + HOTBAR_SLOT_COUNT;
 
     // Slot-Positionen im GUI (3x3 Grid)
     public static final int SLOT_START_X = 8;
@@ -115,16 +112,6 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
                    stack.getItem() instanceof PackagedDrugItem;
         }
 
-        /**
-         * Prüft ob der Slot ein spezifisches Drogen-Item enthält
-         */
-        public boolean containsDrugType(DrugType type) {
-            ItemStack stack = getItem();
-            if (stack.isEmpty() || !(stack.getItem() instanceof PackagedDrugItem)) {
-                return false;
-            }
-            return PackagedDrugItem.getDrugType(stack) == type;
-        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -165,13 +152,6 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Holt den ausgewählten Slot-Index
-     */
-    public int getSelectedSlot() {
-        return selectedSlot;
-    }
-
-    /**
      * Holt das Item im ausgewählten Slot
      */
     public ItemStack getSelectedItem() {
@@ -190,20 +170,6 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
         }
         Slot slot = this.slots.get(slotIndex);
         return slot instanceof DrugOnlySlot drugSlot && drugSlot.containsDrug();
-    }
-
-    /**
-     * Holt den DrugType des Items in einem Slot
-     */
-    public DrugType getDrugTypeInSlot(int slotIndex) {
-        if (slotIndex < 0 || slotIndex >= HOTBAR_SLOT_COUNT) {
-            return null;
-        }
-        ItemStack stack = this.slots.get(slotIndex).getItem();
-        if (stack.isEmpty() || !(stack.getItem() instanceof PackagedDrugItem)) {
-            return null;
-        }
-        return PackagedDrugItem.getDrugType(stack);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -233,7 +199,4 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
         return null;
     }
 
-    public Inventory getPlayerInventory() {
-        return playerInventory;
-    }
 }

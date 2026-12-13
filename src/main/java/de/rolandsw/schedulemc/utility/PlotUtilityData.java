@@ -312,14 +312,6 @@ public class PlotUtilityData {
         return unpaidDays;
     }
 
-    public double getOutstandingElectricityKwh() {
-        return outstandingElectricityKwh;
-    }
-
-    public double getOutstandingWaterLiters() {
-        return outstandingWaterLiters;
-    }
-
     public boolean isAutoPayEnabled() {
         return autoPayEnabled;
     }

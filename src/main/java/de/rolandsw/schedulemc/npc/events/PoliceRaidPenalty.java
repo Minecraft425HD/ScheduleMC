@@ -159,10 +159,4 @@ public class PoliceRaidPenalty {
         return fine;
     }
 
-    /**
-     * Prüft ob Spieler genug Geld für Strafe hat
-     */
-    public static boolean canPayFine(ServerPlayer player, double fine) {
-        return EconomyManager.getBalance(player.getUUID()) >= fine;
-    }
 }

@@ -67,24 +67,6 @@ public enum QuestType {
         return description;
     }
 
-    public float getRewardMultiplier() {
-        return rewardMultiplier;
-    }
-
-    /**
-     * Gibt die erwartete Dauer in Minecraft-Tagen zurück
-     */
-    public int getExpectedDuration() {
-        return switch (this) {
-            case DELIVERY -> 1;
-            case COLLECTION -> 2;
-            case ESCORT -> 1;
-            case ELIMINATION -> 2;
-            case INVESTIGATION -> 3;
-            case NEGOTIATION -> 2;
-        };
-    }
-
     /**
      * Gibt die minimale Faction-Reputation zurück, die benötigt wird
      */

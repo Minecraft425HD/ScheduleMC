@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.mapview.util;
 
-import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.core.event.MapChangeListener;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -21,21 +20,4 @@ public class WorldUpdateListener {
         chunkProcessors.remove(chunkProcessor);
     }
 
-    /**
-     * Removes all listeners.
-     * Call this during cleanup/shutdown to prevent memory leaks.
-     */
-    public void clearListeners() {
-        chunkProcessors.clear();
-    }
-
-    public void notifyObservers(int chunkX, int chunkZ) {
-        try {
-            for (MapChangeListener chunkProcessor : this.chunkProcessors) {
-                chunkProcessor.handleChangeInWorld(chunkX, chunkZ);
-            }
-        } catch (RuntimeException exception) {
-            MapViewConstants.getLogger().error("Exception", exception);
-        }
-    }
 }
