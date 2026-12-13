@@ -38,11 +38,13 @@ public class OpenStealingMenuPacket {
                 // Prüfe ob es kein Polizist ist
                 if (npc.getNpcType() != NPCType.POLICE) {
                     // Öffne Bestehlen-GUI
+                    npc.sendDataTo(player);
                     NetworkHooks.openScreen(player, new SimpleMenuProvider(
                         (id, playerInventory, p) -> new StealingMenu(id, playerInventory, npc),
                         Component.translatable("message.stealing.menu_title", npc.getNpcName())
                     ), buf -> {
                         buf.writeInt(npc.getId());
+                        buf.writeInt(npc.getNpcData().getWallet()); // read by StealingMenu on the client
                     });
                 } else {
                     player.displayClientMessage(Component.translatable("message.stealing.cannot_steal_police"), true);

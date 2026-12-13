@@ -271,7 +271,18 @@ public class CustomNPCEntity extends PathfinderMob {
     /**
      * Öffnet das Interaktionsmenü für den Spieler
      */
+    /**
+     * Sends the full NPC data (schedule, missions, dialogue, inventory, personality ...) to one player.
+     * The client-side entity only knows the synched entity data, so this must happen before a menu that
+     * reads {@link NPCData} on the client is opened.
+     */
+    public void sendDataTo(ServerPlayer player) {
+        de.rolandsw.schedulemc.npc.network.NPCNetworkHandler.sendToPlayer(
+            new de.rolandsw.schedulemc.npc.network.SyncNPCDataPacket(this.getId(), npcData.save(new CompoundTag())), player);
+    }
+
     private void openInteractionMenu(ServerPlayer player) {
+        sendDataTo(player);
         NetworkHooks.openScreen(player, new SimpleMenuProvider(
             (id, playerInventory, p) -> new NPCInteractionMenu(id, playerInventory, this),
             Component.literal(this.getNpcName())

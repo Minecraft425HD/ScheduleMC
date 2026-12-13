@@ -70,6 +70,7 @@ public class NPCStealingHandler {
 
             // Öffne Diebstahl-GUI
             if (player instanceof ServerPlayer serverPlayer) {
+                npc.sendDataTo(serverPlayer);
                 NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
                     (id, playerInventory, p) -> new StealingMenu(id, playerInventory, npc),
                     Component.translatable("message.stealing.attempt_npc", npc.getNpcName())
