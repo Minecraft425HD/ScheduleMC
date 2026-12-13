@@ -447,12 +447,29 @@ public class PrisonManager {
         LOGGER.info("Prisoner {} online. Remaining: {} seconds", data.playerName, remainingSeconds);
     }
 
+    /** onServerTick runs once per second; every 5th call jailed players receive their bank balance. */
+    private static final int BALANCE_SYNC_EVERY_N_CALLS = 5;
+    private int balanceSyncCounter = 0;
+
     public void onServerTick(long currentTick, net.minecraft.server.level.ServerLevel level) {
+        boolean syncBalance = ++balanceSyncCounter >= BALANCE_SYNC_EVERY_N_CALLS;
+        if (syncBalance) balanceSyncCounter = 0;
         for (var entry : new HashMap<>(prisoners).entrySet()) {
             UUID playerId = entry.getKey();
             PrisonerData data = entry.getValue();
 
             if (offlineRemainingTime.containsKey(playerId)) continue;
+
+            // Keep the bail display current (standing orders, transfers, interest).
+            // Debt prisoners have no bail, so there is nothing to update for them.
+            if (syncBalance && data.bailAmount > 0 && currentTick < data.releaseTime) {
+                ServerPlayer prisoner = level.getServer().getPlayerList().getPlayer(playerId);
+                if (prisoner != null) {
+                    PrisonNetworkHandler.sendToPlayer(
+                        new de.rolandsw.schedulemc.npc.crime.prison.network.UpdatePrisonBalancePacket(
+                            EconomyManager.getBalance(playerId)), prisoner);
+                }
+            }
 
             if (currentTick >= data.releaseTime) {
                 ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);

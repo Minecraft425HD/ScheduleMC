@@ -34,6 +34,12 @@ public class PrisonNetworkHandler {
             .consumerMainThread(PayBailPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(UpdatePrisonBalancePacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(UpdatePrisonBalancePacket::decode)
+            .encoder(UpdatePrisonBalancePacket::encode)
+            .consumerMainThread(UpdatePrisonBalancePacket::handle)
+            .add();
+
         // Client-bound packets that don't reference Screen classes
     }
 

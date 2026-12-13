@@ -48,4 +48,15 @@ public class ClientPrisonScreenHandler {
         }
     }
 
+    /**
+     * Updates the balance displayed in the PrisonScreen if currently open.
+     * IMPORTANT: This method must ONLY be called from client-side code
+     */
+    public static void updatePrisonBalance(double newBalance) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof PrisonScreen prisonScreen) {
+            prisonScreen.updateBalance(newBalance);
+        }
+    }
+
 }
