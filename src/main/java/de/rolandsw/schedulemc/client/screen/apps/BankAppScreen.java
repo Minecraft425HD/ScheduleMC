@@ -8,6 +8,9 @@ import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
 import de.rolandsw.schedulemc.economy.network.RequestBankDataPacket;
 import de.rolandsw.schedulemc.npc.network.BankTransferPacket;
 import de.rolandsw.schedulemc.npc.network.CreateRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.DeleteRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.PauseRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.ResumeRecurringPaymentPacket;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -67,6 +70,14 @@ public class BankAppScreen extends Screen {
     private String[] getTabNames() {
         return cachedTabNames;
     }
+
+    // Click areas of the pause/resume/delete buttons of the standing order list (rebuilt every frame)
+    private record RecurringAction(int x1, int y1, int x2, int y2, String paymentId, int action) {}
+    private final java.util.List<RecurringAction> recurringActions = new java.util.ArrayList<>();
+    private int recurringListTop;
+    private int lastMouseX;
+    private int lastMouseY;
+    private int recurringListBottom;
 
     // Scrolling
     private int scrollOffset = 0;
@@ -401,6 +412,8 @@ public class BankAppScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
         renderBackground(guiGraphics);
 
         // Smartphone-Hintergrund
@@ -641,6 +654,9 @@ public class BankAppScreen extends Screen {
         // ═══════════════════════════════════════════════════════════
 
         int listStartY = startY + 165;  // Start der scrollbaren Liste
+        recurringActions.clear();
+        recurringListTop = listStartY - 15;
+        recurringListBottom = endY;
         int y = listStartY - scrollOffset;
         int contentHeight = 0;
 
@@ -712,8 +728,8 @@ public class BankAppScreen extends Screen {
 
                         // Empfänger (voller Name wenn möglich)
                         String recipientStr = payment.recipientName;
-                        if (recipientStr.length() > 30) {
-                            recipientStr = recipientStr.substring(0, 27) + "...";
+                        if (recipientStr.length() > 22) {
+                            recipientStr = recipientStr.substring(0, 19) + "...";
                         }
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_to").getString() + recipientStr, leftPos + 15, y + 3, 0xFFFFFF);
 
@@ -730,6 +746,11 @@ public class BankAppScreen extends Screen {
                             Component.translatable("gui.app.bank.payment_status_active").getString() :
                             Component.translatable("gui.app.bank.payment_status_paused").getString();
                         guiGraphics.drawString(this.font, statusStr, leftPos + 145, y + 27, 0xFFFFFF);
+
+                        // Actions: pause/resume and delete
+                        int bx = leftPos + WIDTH - 50;
+                        drawRecurringButton(guiGraphics, bx, y + 3, payment.isActive ? "\u23F8" : "\u25B6", payment.paymentId, payment.isActive ? 0 : 1, y, endY);
+                        drawRecurringButton(guiGraphics, bx + 20, y + 3, "\u2716", payment.paymentId, 2, y, endY);
                     }
                     y += 50;
                     contentHeight += 50;
@@ -747,6 +768,38 @@ public class BankAppScreen extends Screen {
         // MaxScroll: Nur basierend auf dem sichtbaren Bereich der Liste
         int visibleListHeight = endY - listStartY;
         maxScroll = Math.max(0, contentHeight - visibleListHeight);
+    }
+
+    /** Draws a small button of a standing order row and remembers its click area (0 = pause, 1 = resume, 2 = delete). */
+    private void drawRecurringButton(GuiGraphics g, int bx, int by, String label, String paymentId, int action, int rowY, int endY) {
+        int w = 18;
+        int h = 12;
+        if (by < recurringListTop || by + h > endY) {
+            return; // partly scrolled out - not clickable
+        }
+        int mx = lastMouseX;
+        int my = lastMouseY;
+        boolean hover = mx >= bx && mx < bx + w && my >= by && my < by + h;
+        g.fill(bx, by, bx + w, by + h, hover ? 0xFF666666 : 0xFF3A3A3A);
+        g.drawCenteredString(this.font, label, bx + w / 2, by + 2, action == 2 ? 0xFF5555 : 0xFFFFFF);
+        recurringActions.add(new RecurringAction(bx, by, bx + w, by + h, paymentId, action));
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (currentTab == 3 && button == 0) {
+            for (RecurringAction a : recurringActions) {
+                if (mouseX >= a.x1() && mouseX < a.x2() && mouseY >= a.y1() && mouseY < a.y2()) {
+                    switch (a.action()) {
+                        case 0 -> NPCNetworkHandler.sendToServer(new PauseRecurringPaymentPacket(a.paymentId()));
+                        case 1 -> NPCNetworkHandler.sendToServer(new ResumeRecurringPaymentPacket(a.paymentId()));
+                        default -> NPCNetworkHandler.sendToServer(new DeleteRecurringPaymentPacket(a.paymentId()));
+                    }
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -3008,6 +3008,7 @@
   "t.collection_is_disabled_perf_on_d4ffe362": "§cErfassung ist deaktiviert (/perf on).",
   "t.deal_i_will_take_it_at_that_price_6cb2f2a8": "Abgemacht. Zu dem Preis nehme ich es.",
   "t.deal_your_next_purchase_here_is_s_cheape_de336cb8": "Abgemacht! Dein nächster Einkauf hier ist %s%% günstiger.",
+  "t.delete_standing_order_3d8a27ed": "Dauerauftrag löschen",
   "t.deliver_the_package_to_the_delivery_poin_87a2005e": "Liefere das Paket zum Lieferpunkt",
   "t.deliver_the_package_to_the_recipient_fc0f82f5": "Liefere das Paket an den Empfänger",
   "t.delivered_s_x_s_fe558aaa": "§aÜbergeben: %s x%s",
@@ -3057,6 +3058,7 @@
   "t.order_given_to_your_active_companions_s_cbd7ac43": "§aBefehl an deine aktiven Begleiter: %s",
   "t.outstanding_rent_income_from_your_plots__baf13934": "§6Ausstehende Mieteinnahmen deiner Grundstücke: %s $",
   "t.p_please_i_do_not_want_any_trouble_c0c08aa5": "B-bitte... ich will keinen Ärger.",
+  "t.pause_standing_order_7de9abfc": "Dauerauftrag pausieren",
   "t.performance_87ee00f9": "§6§l=== Performance ===",
   "t.performance_collection_disabled_c6608d3f": "§ePerformance-Erfassung deaktiviert.",
   "t.performance_collection_enabled_721bd53b": "§aPerformance-Erfassung aktiviert.",
@@ -3070,6 +3072,7 @@
   "t.rent_extended_by_s_day_s_for_plot_s_02502827": "§aMiete um %s Tag(e) für Grundstück %s verlängert.",
   "t.rent_extended_by_s_day_s_for_s_66ebe9c2": "§aMiete um %s Tag(e) für %s $ verlängert.",
   "t.rented_by_you_s_available_for_rent_s_b71bcc2f": "§6Von dir gemietet: %s | Zur Miete verfügbar: %s",
+  "t.resume_standing_order_88cadcbb": "Dauerauftrag fortsetzen",
   "t.s_184c42af": "§8- %s",
   "t.s_85906e6e": "§7%s",
   "t.s_avg_s_ms_max_s_ms_count_s_6d7fc4b1": "§e%s §7- Ø §f%s ms§7, max §f%s ms§7, Anzahl §f%s",
@@ -5369,5 +5372,11 @@
   "workshop.tab.upgrades": "Upgrades",
   "worldmap.center": "Zentrieren",
   "worldmap.disabled": "Die Weltkarte ist auf diesem Server deaktiviert.",
-  "worldmap.title": "Weltkarte"
+  "worldmap.title": "Weltkarte",
+  "network.bank.order_resumed": "Dauerauftrag fortgesetzt",
+  "message.bank.standing_order_not_found": "⚠ Dauerauftrag nicht gefunden!",
+  "network.bank.id_label": "ID: ",
+  "message.payment.recurring_paused": "Dauerauftrag pausiert",
+  "message.bank.invalid_payment_id": "⚠ Ungültige Dauerauftrag-ID!",
+  "message.bank.order_deleted": "DAUERAUFTRAG GELÖSCHT"
 }

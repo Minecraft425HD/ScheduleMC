@@ -3008,6 +3008,7 @@
   "t.collection_is_disabled_perf_on_d4ffe362": "§cCollection is disabled (/perf on).",
   "t.deal_i_will_take_it_at_that_price_6cb2f2a8": "Deal. I will take it at that price.",
   "t.deal_your_next_purchase_here_is_s_cheape_de336cb8": "Deal! Your next purchase here is %s%% cheaper.",
+  "t.delete_standing_order_3d8a27ed": "Delete standing order",
   "t.deliver_the_package_to_the_delivery_poin_87a2005e": "Deliver the package to the delivery point",
   "t.deliver_the_package_to_the_recipient_fc0f82f5": "Deliver the package to the recipient",
   "t.delivered_s_x_s_fe558aaa": "§aDelivered: %s x%s",
@@ -3057,6 +3058,7 @@
   "t.order_given_to_your_active_companions_s_cbd7ac43": "§aOrder given to your active companions: %s",
   "t.outstanding_rent_income_from_your_plots__baf13934": "§6Outstanding rent income from your plots: $%s",
   "t.p_please_i_do_not_want_any_trouble_c0c08aa5": "P-please... I do not want any trouble.",
+  "t.pause_standing_order_7de9abfc": "Pause standing order",
   "t.performance_87ee00f9": "§6§l=== Performance ===",
   "t.performance_collection_disabled_c6608d3f": "§ePerformance collection disabled.",
   "t.performance_collection_enabled_721bd53b": "§aPerformance collection enabled.",
@@ -3070,6 +3072,7 @@
   "t.rent_extended_by_s_day_s_for_plot_s_02502827": "§aRent extended by %s day(s) for plot %s.",
   "t.rent_extended_by_s_day_s_for_s_66ebe9c2": "§aRent extended by %s day(s) for $%s.",
   "t.rented_by_you_s_available_for_rent_s_b71bcc2f": "§6Rented by you: %s | Available for rent: %s",
+  "t.resume_standing_order_88cadcbb": "Resume standing order",
   "t.s_184c42af": "§8- %s",
   "t.s_85906e6e": "§7%s",
   "t.s_avg_s_ms_max_s_ms_count_s_6d7fc4b1": "§e%s §7- avg §f%s ms§7, max §f%s ms§7, count §f%s",
@@ -5369,5 +5372,11 @@
   "workshop.tab.upgrades": "Upgrades",
   "worldmap.center": "Center",
   "worldmap.disabled": "The Worldmap is disabled on this server.",
-  "worldmap.title": "World Map"
+  "worldmap.title": "World Map",
+  "network.bank.order_resumed": "Standing Order Resumed",
+  "message.bank.standing_order_not_found": "⚠ Standing order not found!",
+  "network.bank.id_label": "ID: ",
+  "message.payment.recurring_paused": "Recurring payment paused",
+  "message.bank.invalid_payment_id": "⚠ Invalid standing order ID!",
+  "message.bank.order_deleted": "STANDING ORDER DELETED"
 }

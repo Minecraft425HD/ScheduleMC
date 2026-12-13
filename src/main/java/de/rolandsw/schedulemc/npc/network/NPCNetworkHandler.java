@@ -158,6 +158,24 @@ public class NPCNetworkHandler {
             .consumerMainThread(CreateRecurringPaymentPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(DeleteRecurringPaymentPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(DeleteRecurringPaymentPacket::decode)
+            .encoder(DeleteRecurringPaymentPacket::encode)
+            .consumerMainThread(DeleteRecurringPaymentPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(PauseRecurringPaymentPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(PauseRecurringPaymentPacket::decode)
+            .encoder(PauseRecurringPaymentPacket::encode)
+            .consumerMainThread(PauseRecurringPaymentPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(ResumeRecurringPaymentPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(ResumeRecurringPaymentPacket::decode)
+            .encoder(ResumeRecurringPaymentPacket::encode)
+            .consumerMainThread(ResumeRecurringPaymentPacket::handle)
+            .add();
+
         // Credit Advisor Packets
         INSTANCE.messageBuilder(OpenCreditAdvisorMenuPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(OpenCreditAdvisorMenuPacket::decode)

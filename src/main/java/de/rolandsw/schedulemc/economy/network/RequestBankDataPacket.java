@@ -64,7 +64,7 @@ public class RequestBankDataPacket {
         return id.toString().substring(0, 8) + "...";
     }
 
-    private void sendBankDataToClient(ServerPlayer player) {
+    public static void sendBankDataToClient(ServerPlayer player) {
         UUID playerUUID = player.getUUID();
         MinecraftServer server = player.getServer();
 

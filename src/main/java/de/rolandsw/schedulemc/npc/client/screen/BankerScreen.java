@@ -12,6 +12,11 @@ import de.rolandsw.schedulemc.npc.network.BankDepositPacket;
 import de.rolandsw.schedulemc.npc.network.BankTransferPacket;
 import de.rolandsw.schedulemc.npc.network.BankWithdrawPacket;
 import de.rolandsw.schedulemc.npc.network.CreateRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.DeleteRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.PauseRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.ResumeRecurringPaymentPacket;
+import de.rolandsw.schedulemc.util.Tx;
+import net.minecraft.client.gui.components.Tooltip;
 import de.rolandsw.schedulemc.npc.network.SavingsDepositPacket;
 import de.rolandsw.schedulemc.npc.network.SavingsWithdrawPacket;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
@@ -91,6 +96,12 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     private EditBox recurringAmountInput;
     private Button recurringIntervalButton;
     private Button recurringCreateButton;
+    // Per-row actions of the standing order list (the list shows at most MAX_ROWS orders here)
+    private static final int RECURRING_ROWS = 2;
+    private final Button[] rowToggleButtons = new Button[RECURRING_ROWS];
+    private final Button[] rowDeleteButtons = new Button[RECURRING_ROWS];
+    private final String[] rowPaymentIds = new String[RECURRING_ROWS];
+    private final boolean[] rowActive = new boolean[RECURRING_ROWS];
     private RecurringPaymentInterval selectedInterval = RecurringPaymentInterval.MONTHLY;
 
     // Close Button
@@ -265,6 +276,25 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
             handleRecurringCreate();
         }).bounds(x + 145, y + 145, 120, 18).build());
 
+        for (int i = 0; i < RECURRING_ROWS; i++) {
+            final int row = i;
+            rowToggleButtons[i] = addRenderableWidget(Button.builder(Component.literal("\u23F8"), button -> {
+                String id = rowPaymentIds[row];
+                if (id == null) return;
+                if (rowActive[row]) {
+                    NPCNetworkHandler.sendToServer(new PauseRecurringPaymentPacket(id));
+                } else {
+                    NPCNetworkHandler.sendToServer(new ResumeRecurringPaymentPacket(id));
+                }
+            }).bounds(x + 238, y + 186, 14, 11).build());
+            rowDeleteButtons[i] = addRenderableWidget(Button.builder(Component.literal("\u2716"), button -> {
+                String id = rowPaymentIds[row];
+                if (id != null) NPCNetworkHandler.sendToServer(new DeleteRecurringPaymentPacket(id));
+            }).tooltip(Tooltip.create(Tx.c("Delete standing order"))).bounds(x + 254, y + 186, 14, 11).build());
+            rowToggleButtons[i].visible = false;
+            rowDeleteButtons[i].visible = false;
+        }
+
         // Close Button (rechts unten)
         closeButton = addRenderableWidget(Button.builder(Component.translatable("gui.common.close"), button -> {
             this.onClose();
@@ -352,6 +382,12 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         recurringAmountInput.visible = isRecurring;
         recurringIntervalButton.visible = isRecurring;
         recurringCreateButton.visible = isRecurring;
+        if (!isRecurring) {
+            for (int i = 0; i < RECURRING_ROWS; i++) {
+                if (rowToggleButtons[i] != null) rowToggleButtons[i].visible = false;
+                if (rowDeleteButtons[i] != null) rowDeleteButtons[i].visible = false;
+            }
+        }
     }
 
     private void handleGiroDeposit() {
@@ -633,10 +669,18 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
             yOffset += 13;
         }
 
+        if (payments.isEmpty()) {
+            for (int i = 0; i < RECURRING_ROWS; i++) {
+                rowPaymentIds[i] = null;
+                rowToggleButtons[i].visible = false;
+                rowDeleteButtons[i].visible = false;
+            }
+        }
+
         if (payments.isEmpty() && loan == null) {
             g.drawString(font, cachedNoStandingOrders, x + 65, yOffset, 0x808080, false);
         } else {
-            int maxDisplay = Math.min(loan != null ? 2 : 3, payments.size());
+            int maxDisplay = Math.min(loan != null ? 1 : RECURRING_ROWS, payments.size());
             for (int i = 0; i < maxDisplay; i++) {
                 ClientBankDataCache.RecurringPaymentData p = payments.get(i);
                 g.drawString(font, p.recipientName, x + 18, yOffset, 0xFFFFFF, false);
@@ -645,7 +689,20 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
                 g.drawString(font, p.isActive ? "✓" : "⏸", x + 195, yOffset, p.isActive ? 0x00FF00 : 0xFFAA00, false);
                 String id = p.paymentId.length() > 4 ? p.paymentId.substring(0, 4) : p.paymentId;
                 g.drawString(font, "#" + id, x + 210, yOffset, 0x808080, false);
+                rowPaymentIds[i] = p.paymentId;
+                rowActive[i] = p.isActive;
+                rowToggleButtons[i].setY(yOffset - 1);
+                rowDeleteButtons[i].setY(yOffset - 1);
+                rowToggleButtons[i].setMessage(Component.literal(p.isActive ? "\u23F8" : "\u25B6"));
+                rowToggleButtons[i].setTooltip(Tooltip.create(p.isActive ? Tx.c("Pause standing order") : Tx.c("Resume standing order")));
+                rowToggleButtons[i].visible = true;
+                rowDeleteButtons[i].visible = true;
                 yOffset += 11;
+            }
+            for (int i = maxDisplay; i < RECURRING_ROWS; i++) {
+                rowPaymentIds[i] = null;
+                rowToggleButtons[i].visible = false;
+                rowDeleteButtons[i].visible = false;
             }
 
             int total = payments.size() + (loan != null ? 1 : 0);
