@@ -473,17 +473,4 @@ public class IncrementalSaveManager {
             return false;
         }
     }
-
-    // ═══════════════════════════════════════════════════════════
-    // SHUTDOWN HOOK
-    // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Registriert Shutdown Hook für sauberes Beenden
-     * DEPRECATED: Use ScheduleMC.onServerStopping instead
-     */
-    @Deprecated
-    public void registerShutdownHook() {
-        LOGGER.warn("registerShutdownHook() is deprecated - shutdown is now handled by ScheduleMC.onServerStopping");
-    }
 }

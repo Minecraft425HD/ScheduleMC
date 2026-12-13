@@ -213,15 +213,6 @@ public class PlantPotData {
         return potType.getSoilCapacity() - soilLevel;
     }
 
-    /**
-     * @deprecated Use addSoilFromBag() instead
-     */
-    @Deprecated
-    public void addSoilForPlants(int plantsPerBag) {
-        // Alte Methode für Kompatibilität - fügt jetzt immer 33 hinzu
-        addSoilFromBag();
-    }
-
     public void setWaterLevel(double waterLevel) {
         this.waterLevel = Math.max(0, Math.min(waterLevel, getMaxWater()));
     }

@@ -3,21 +3,8 @@ package de.rolandsw.schedulemc.mapview.data.persistence;
 import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.util.ThreadPoolManager;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.LinkedBlockingQueue;
 
 public final class AsyncPersistenceManager {
-    // MIGRATED: Now using ThreadPoolManager for centralized thread management
-    // executorService → ThreadPoolManager.getComputationPool() (map calculations)
-    // saveExecutorService → ThreadPoolManager.getIOPool() (save operations)
-    // DEPRECATED: Use getExecutorService() instead - kept for backward compatibility
-    @Deprecated
-    public static ExecutorService executorService = ThreadPoolManager.getComputationPool();  // NOPMD
-    @Deprecated
-    public static ExecutorService saveExecutorService = ThreadPoolManager.getIOPool();  // NOPMD
-
-    // Legacy queue reference (for emptyQueue compatibility)
-    static final LinkedBlockingQueue<Runnable> queue = new LinkedBlockingQueue<>();
-
     private AsyncPersistenceManager() {}
 
     /**

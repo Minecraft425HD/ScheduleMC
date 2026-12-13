@@ -484,3 +484,12 @@ Nicht im Spiel getestet.
 - Nachrichtenzeiten ("vor 5m") rechnen mit der Serverzeit (`MessageManager.serverNow()`, Offset aus `PhoneSyncPacket`).
 - Daueraufträge: Empfängername wird serverseitig aufgelöst (online → Kontakt → Profil-Cache → gekürzte UUID).
 - Das Mengenlimit des Nachrichten-Syncs (50 Chats x 100 Nachrichten) ist in `CLAUDE.md` als bewusst festgehalten.
+
+## 19. @Deprecated-Aufräumen (2026-12-13)
+
+Gelöscht (je 0 Aufrufer, per Suche über src/main + src/test belegt): `IncrementalSaveManager.registerShutdownHook`,
+`DeliveryPriceConfig.getPrice(Item)`, `NPCNameSyncHandler.broadcastNameUpdate`, `PlantPotData.addSoilForPlants`,
+`AsyncPersistenceManager.executorService/saveExecutorService` (+ ungenutztes `queue`; Aufrufer nutzen `getExecutorService()`).
+`IllegalActivityScanner.scanArea` entfernt: Razzia scannt jetzt immer raumbasiert (`scanRoomBased`); die dadurch
+funktionslosen Configs `police.raid_scan_radius` und `police.room_scan_enabled` samt GUI-Elementen/Lang-Keys/Doku entfernt.
+Einziges verbleibendes `@Deprecated`: `QualityFrameHidingModel.getQuads` (Override der Forge-Schnittstelle, muss bleiben).

@@ -82,10 +82,9 @@ public class PoliceConfigScreen extends Screen {
         // === RAIDS & SCANNING ===
         configList.addHeader(ConfigLabel.t("§4🏠 RAIDS & SCANNING"));
         configList.addRow(
-            new IntSlider(0, 0, 180, "Raid Radius: %d blocks",
-                ModConfigHandler.COMMON.POLICE_RAID_SCAN_RADIUS, 5, 50),
             new DoubleSlider(0, 0, 180, "Illegal Cash: %.0f€",
-                ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD, 1000, 1000000)
+                ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD, 1000, 1000000),
+            null
         );
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Account Fine: %.0f%%",
@@ -94,10 +93,9 @@ public class PoliceConfigScreen extends Screen {
                 ModConfigHandler.COMMON.POLICE_RAID_MIN_FINE, 100, 100000)
         );
         configList.addRow(
-            new BoolButton(0, 0, 180, ConfigLabel.t("Room Scan"),
-                ModConfigHandler.COMMON.POLICE_ROOM_SCAN_ENABLED),
             new IntSlider(0, 0, 180, "Max Room Size: %d",
-                ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_SIZE, 10, 1000)
+                ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_SIZE, 10, 1000),
+            null
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Scan Depth: %d",

@@ -81,15 +81,6 @@ public class DeliveryPriceConfig {
     }
 
     /**
-     * Gibt Lieferpreis für ein Item zurück.
-     * @deprecated Nutze {@link #getDynamicPrice(Item)} für UDPS-basierte Preise
-     */
-    @Deprecated
-    public static int getPrice(Item item) {
-        return PRICES.getOrDefault(item, defaultPrice);
-    }
-
-    /**
      * Gibt den dynamischen Lieferpreis via UDPS zurück (1 Stück).
      * Berücksichtigt Wirtschaftszyklus und Inflation.
      * Fallback auf statischen Basispreis bei Fehler.
