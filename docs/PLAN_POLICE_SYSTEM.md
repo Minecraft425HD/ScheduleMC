@@ -177,6 +177,11 @@ rammen noch blockieren noch aufgehalten werden. Zwei Wege:
 
 ## 5. Phasen
 
+> **Entscheidung 2026-12-13:** Fahrzeuge (Polizeiautos, Rammen, Einkesseln, Straßensperren, Spike-Strips) und Hubschrauber sind
+> **TODO** und gehören nicht zum aktuellen Umfang. Die Polizei arbeitet vorerst zu Fuß (Phasen 1–5, 9, 10); das bestehende
+> Pseudo-Fahren bleibt unverändert. Die gelöschten Methoden `createRoadblock` und `POLICE_SPEED_MULTIPLIER` werden erst mit Phase 7
+> wiederhergestellt, das Flanking (Phase 5) und `removePatrolPoint/clearPatrolPoints` sofort.
+
 Jede Phase endet mit: Build, alle Tests, die drei Guards, `txmissing`, `missing`, `dead3`, `dead4`, Lang-Parität, Commit, Push, Bericht.
 
 | Phase | Inhalt | Ergebnis |
@@ -186,9 +191,9 @@ Jede Phase endet mit: Build, alle Tests, die drei Guards, `txmissing`, `missing`
 | **3 Director + Zustandsautomat** | `PoliceDirector`, temporäre Streifen (Spawn/Despawn), `PoliceStateMachine`, `PolicePursuitGoal`, Soll-Bestand nach Stufe, Rollen | Polizei kommt dynamisch und koordiniert |
 | **4 Suchmodell** | `SearchModel` (letzter Ort, wachsender Radius, Zeit), GTA-Entkommen, Raster-Suche, **blinkende Sterne** und Suchkreis auf der Karte | Entkommen fühlt sich an wie GTA |
 | **5 Kampf** | `PoliceCombat`: Taser/Gummi (1★), scharf (ab 2★), Deckung, Flankieren (Wiederherstellung), Rückzug, Treffsicherheit, SWAT-Variante (mehr HP, andere Skins/Waffen), Verhalten bei Gegenwehr, Sternezuwachs durch Verhalten | Polizisten kämpfen taktisch statt zu laufen |
-| **6 Prototyp Fahrzeuge** | KI-Fahrer-Prototyp (siehe 4); Entscheidung Weg A/B | Machbarkeit belegt oder Rückfall |
-| **7 Fahrzeugtaktik** | (nach 6) Verfolgung, Rammen/PIT, Einkesseln, Straßensperren vor dem Ziel (Wiederherstellung), Spike-Strips, Sirene aus Config | Autoverfolgungen |
-| **8 Optional: Luftunterstützung** | Beobachtungs-Hubschrauber mit Suchlicht, braucht **neues Modell und Textur** (Assets, die ich nicht erzeugen kann); alternativ „Spotter“ auf Dächern | nur wenn Assets da sind |
+| **6 TODO (zurückgestellt): Prototyp Fahrzeuge** | KI-Fahrer-Prototyp (siehe 4); Entscheidung Weg A/B | Machbarkeit belegt oder Rückfall |
+| **7 TODO (zurückgestellt): Fahrzeugtaktik** | (nach 6) Verfolgung, Rammen/PIT, Einkesseln, Straßensperren vor dem Ziel (Wiederherstellung), Spike-Strips, Sirene aus Config | Autoverfolgungen |
+| **8 TODO (zurückgestellt): Luftunterstützung** | Beobachtungs-Hubschrauber mit Suchlicht, braucht **neues Modell und Textur** (Assets, die ich nicht erzeugen kann); alternativ „Spotter“ auf Dächern | nur wenn Assets da sind |
 | **9 Festnahme, Gefängnis, Kopfgeld** | Busted/„Hände hoch“, Konfiszierung, Kaution, Kopfgeldfluss (P8), `PRISON_ESCAPE`, Sperrzonen-5★ | Abschluss der Kette |
 | **10 Client** | HUD (blinkende Sterne, Anrufe, Suchzone), Smartphone-App „Akte“ mit Records/Strafvorschau, Scanner-Nachrichten („Einheit 3 verfolgt Verdächtigen“) | verständliche Rückmeldung |
 
