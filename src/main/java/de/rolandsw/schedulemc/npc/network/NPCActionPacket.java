@@ -129,6 +129,7 @@ public class NPCActionPacket {
         try { count = Integer.parseInt(param); } catch (NumberFormatException ex) { count = 1; }
         MissionEventBridge.firePackageDelivered(player);
         MissionEventBridge.fireTransactionCompleted(player);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), 0);
         player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Delivery] §f%s item(s) handed over successfully.", count));
     }
 
@@ -137,6 +138,7 @@ public class NPCActionPacket {
         int amount = 0;
         try { amount = Integer.parseInt(param); } catch (NumberFormatException ex) { amount = 0; }
         MissionEventBridge.fireTransactionCompleted(player);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), Math.max(0, amount));
         if (amount > 0) MissionEventBridge.fireMoneyEarned(player, -amount); // negative = ausgegeben, not tracked
         player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Payment] §fAmount paid."));
     }

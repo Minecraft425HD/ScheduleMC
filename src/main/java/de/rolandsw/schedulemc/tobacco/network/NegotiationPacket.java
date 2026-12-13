@@ -282,6 +282,14 @@ public class NegotiationPacket {
 
                 // Missionen: Verkauf an NPC zaehlen
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireItemSoldToNpc(player, 1);
+                // Gang missions: sale, variety, trade and tip (price above the fair price)
+                de.rolandsw.schedulemc.gang.mission.GangMissionHooks.sold(player.getUUID(),
+                        drugType + ":" + variantStr, 1, drugType != DrugType.TOBACCO);
+                de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) price);
+                if (response.getFairPrice() > 0) {
+                    de.rolandsw.schedulemc.gang.mission.GangMissionHooks.tip(player.getUUID(),
+                            (int) Math.max(0, price - response.getFairPrice() * combinedModifier));
+                }
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
 
                 // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)

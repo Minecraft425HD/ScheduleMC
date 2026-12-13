@@ -19,6 +19,8 @@ public class GangMission {
     private volatile int currentProgress;
     private volatile boolean completed;
     private volatile boolean claimed;
+    /** Distinct values already counted (for "N different products" missions). */
+    private final java.util.Set<String> distinctValues = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public GangMission(String missionId, MissionTemplate template,
                        String description, int targetAmount,
@@ -68,6 +70,23 @@ public class GangMission {
             }
             return false;
         }
+    }
+
+    /**
+     * Counts a value only once per mission (e.g. a product type for "sell N different products").
+     * @return true wenn die Mission durch diesen Aufruf abgeschlossen wurde
+     */
+    public boolean addDistinct(String value) {
+        synchronized (this) {
+            if (completed || value == null || !distinctValues.add(value)) return false;
+            return addProgress(1);
+        }
+    }
+
+    public java.util.Set<String> getDistinctValues() { return distinctValues; }
+
+    void restoreDistinctValues(java.util.Collection<String> values) {
+        if (values != null) distinctValues.addAll(values);
     }
 
     /**

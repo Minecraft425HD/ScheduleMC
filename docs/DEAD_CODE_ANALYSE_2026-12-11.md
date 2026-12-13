@@ -505,3 +505,22 @@ PayFuelBill, OpenStealingMenu, SyncBankData, UpdatePrisonBalance, MessageWorksho
 5 Modelle, ~1835 unreferenzierte Lang-Schlüssel (en/de identisch, 5371 Einträge).
 Bewusst behalten: 49 Methoden, die nur Tests aufrufen (getestete API/Test-Hooks), `vehicle_*`-Texturen (dynamisch
 nach Farbe gebildet), `grenade_smoke_puff` (in particles/*.json referenziert), 13 Registry-Felder.
+
+## 21. Gang-Missionen vollständig verdrahtet (2026-12-13)
+
+Vorher waren 18 von 30 Vorlagen unerreichbar, weil kein Spielereignis ihren Tracking-Schlüssel auslöste.
+Jetzt (`gang/mission/GangMissionHooks`, `GangMissionManager.onMoneyEarned/onPerkUnlocked/trackDistinct`):
+
+| Schlüssel | Ereignis |
+|---|---|
+| SELL, SELL_VARIETY | Dealer-Verkauf (`NegotiationPacket`), je Produkt+Variante nur einmal pro Mission; vergibt auch Gang-XP für Mitglieder-Verkäufe |
+| EARN | `MissionEventBridge.fireMoneyEarned` (Verkauf, Beute) + Wochenstatistik `moneyEarned` |
+| TIPS | Verhandlungspreis über dem fairen Preis (`NPCResponse.getFairPrice`) |
+| TRADE, TRADE_VOLUME | Dealer-Verkauf, Börsenkauf/-verkauf (`StockTradePacket`), Übergabe/Bezahlung beim NPC |
+| DELIVER | `MissionEventBridge.firePackageDelivered` (Quest-Lieferung, NPC-Übergabe) |
+| HARVEST, PRODUCE, PRODUCE_QUALITY | Pflanzenernte (7 Pflanzenblöcke, Qualität ≥ Level 2) bzw. Maschinen-Ausgabe (Plot-Besitzer) |
+| COLLECT | Abbau von Erzen und Baumstämmen (`BlockEvent.BreakEvent`) |
+| UNLOCK_PERK | `GangActionPacket.handleUnlockPerk` |
+
+Die Wochenstatistik wird beim wöchentlichen Mission-Reset zurückgesetzt. Test: `GangMissionEventsTest`
+(jede INCREMENTAL-Vorlage ist über ihren Ereignispfad abschließbar; Distinct-Zähler persistent).

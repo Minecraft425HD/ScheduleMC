@@ -572,7 +572,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 );
 
                 player.getInventory().add(freshMushrooms);
-                de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield);
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield, quality);
                 potBE.setChanged();
                 level.sendBlockUpdated(pos, state, state, 3);
 

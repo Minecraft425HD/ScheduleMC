@@ -153,6 +153,7 @@ public class StockTradePacket {
         // Tracke Kauf für Trading Achievements
         StockTradingTracker tracker = StockTradingTracker.initialize(player.server);
         tracker.recordPurchase(player.getUUID(), item, quantity, pricePerUnit);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) totalCost);
 
         // Erfolgs-Nachricht
         player.sendSystemMessage(Component.literal("═══════════════════════════════")
@@ -238,6 +239,7 @@ public class StockTradePacket {
         // Zahle Netto-Betrag an Spieler aus
         EconomyManager.deposit(player.getUUID(), netRevenue, TransactionType.OTHER,
             "Stock sale: " + quantity + "x " + itemName);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) totalRevenue);
 
         // Erfolgs-Nachricht
         player.sendSystemMessage(Component.literal("═══════════════════════════════")

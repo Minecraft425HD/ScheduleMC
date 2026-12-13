@@ -525,7 +525,8 @@ public class NegotiationEngine {
                 response.getMessage(),
                 response.getReputationChange(),
                 100.0f,  // Reset mood nach Deal
-                round
+                round,
+                engine.getFairPrice()
             );
         }
 

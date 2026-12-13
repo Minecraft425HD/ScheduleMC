@@ -267,6 +267,8 @@ public class GangActionPacket {
             GangPerk perk = GangPerk.valueOf(stringParam);
             if (gang.unlockPerk(perk)) {
                 manager.markDirty();
+                GangMissionManager perkMissions = GangMissionManager.getInstance();
+                if (perkMissions != null) perkMissions.onPerkUnlocked(gang.getGangId());
                 sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.getDisplayName()));
             } else {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk cannot be unlocked (level/points insufficient)."));

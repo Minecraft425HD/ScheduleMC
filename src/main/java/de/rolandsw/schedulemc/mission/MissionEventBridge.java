@@ -132,6 +132,7 @@ public class MissionEventBridge {
     public static void fireMoneyEarned(ServerPlayer player, int amount) {
         if (amount <= 0) return;
         track(player, "money_earned", amount);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.earned(player.getUUID(), amount);
     }
 
     /** Spieler hat ein Item an einen NPC verkauft. */
@@ -142,6 +143,7 @@ public class MissionEventBridge {
     /** Spieler hat ein Paket geliefert. */
     public static void firePackageDelivered(ServerPlayer player) {
         track(player, "package_delivered", 1);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.delivered(player.getUUID(), 1);
     }
 
     /** Spieler hat eine Transaktion abgeschlossen (Bezahlung, Handel). */

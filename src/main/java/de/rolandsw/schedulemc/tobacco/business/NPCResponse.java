@@ -10,6 +10,7 @@ public class NPCResponse {
     private final int reputationChange;
     private final float mood;       // NPC-Stimmung (0-100)
     private final int round;        // Aktuelle Runde
+    private final double fairPrice; // Fairer Preis der Verhandlung (0 = unbekannt)
 
     // Legacy-Konstruktor (für Kompatibilität)
     public NPCResponse(boolean accepted, double counterOffer, String message, int reputationChange) {
@@ -18,6 +19,12 @@ public class NPCResponse {
 
     // Neuer Konstruktor mit Mood und Round
     public NPCResponse(boolean accepted, double counterOffer, String message, int reputationChange, float mood, int round) {
+        this(accepted, counterOffer, message, reputationChange, mood, round, 0.0);
+    }
+
+    public NPCResponse(boolean accepted, double counterOffer, String message, int reputationChange, float mood, int round,
+                       double fairPrice) {
+        this.fairPrice = fairPrice;
         this.accepted = accepted;
         this.counterOffer = counterOffer;
         this.message = message;
@@ -48,5 +55,10 @@ public class NPCResponse {
 
     public int getRound() {
         return round;
+    }
+
+    /** Fair price the negotiation was based on (0 when unknown). */
+    public double getFairPrice() {
+        return fairPrice;
     }
 }
