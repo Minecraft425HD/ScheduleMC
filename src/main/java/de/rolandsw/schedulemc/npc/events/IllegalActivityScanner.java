@@ -39,6 +39,11 @@ public class IllegalActivityScanner {
         public int weaponCount = 0;        // Feature 6: Waffen
         public int containerItemCount = 0;  // Feature 7: Items in Containern
         public List<String> foundIllegalItems = new ArrayList<>();
+        /** Gesamtgramm je Droge aus verpackten Drogen (fuer DrugLaw). */
+        public final java.util.EnumMap<de.rolandsw.schedulemc.production.core.DrugType, Double> drugGrams =
+            new java.util.EnumMap<>(de.rolandsw.schedulemc.production.core.DrugType.class);
+        /** Mindestens eine Droge liegt ueber der Grenze fuer grossen Handel. */
+        public boolean largeDrugFound = false;
 
         public int calculateSeverity() {
             int severity = 0;
@@ -164,13 +169,14 @@ public class IllegalActivityScanner {
             result.foundIllegalItems.add(Component.translatable("police.scan.diamond_block", pos.toShortString()).getString());
         }
 
-        // Prüfe auf Pflanzen: Nur String-Check wenn nötig, Namespace zuerst
+        // Pflanzen: nur Cannabis, Koka und Mohn sind illegal; Tabak und Kaffee sind legale Produktionen
         net.minecraft.resources.ResourceLocation blockKey = BuiltInRegistries.BLOCK.getKey(block);
-        if (SCHEDULEMC_NAMESPACE.equals(blockKey.getNamespace()) && blockKey.getPath().contains("_plant")) {
+        if (SCHEDULEMC_NAMESPACE.equals(blockKey.getNamespace()) && de.rolandsw.schedulemc.production.core.DrugLaw.isIllegalPlant(blockKey.getPath())) {
             result.illegalPlantCount++;
-            result.foundIllegalItems.add(Component.translatable("police.scan.tobacco_plant", pos.toShortString()).getString());
+            result.foundIllegalItems.add(Component.translatable("police.scan.illegal_plant", pos.toShortString()).getString());
         }
     }
+
 
     /**
      * Scannt Spieler-Inventar
@@ -195,6 +201,8 @@ public class IllegalActivityScanner {
             }
         }
 
+        evaluateDrugs(result);
+
         // Scanne Bargeld in Slot 9 (Wallet)
         ItemStack wallet = player.getInventory().getItem(8); // Slot 9 = Index 8
         if (wallet.getItem() instanceof CashItem) {
@@ -204,6 +212,20 @@ public class IllegalActivityScanner {
                 result.foundIllegalItems.add(Component.translatable("police.scan.cash_found", String.valueOf(cashAmount)).getString());
             }
         }
+    }
+
+    /** Bewertet die gesammelten Gramm je Droge nach DrugLaw (Tabak ab 50 g, Cannabis ab 5 g, harte Drogen jede Menge). */
+    static void evaluateDrugs(ScanResult result) {
+        for (var entry : result.drugGrams.entrySet()) {
+            var drug = entry.getKey();
+            double grams = entry.getValue();
+            if (!de.rolandsw.schedulemc.production.core.DrugLaw.isIllegal(drug, grams)) continue;
+            result.illegalItemCount++;
+            result.largeDrugFound |= de.rolandsw.schedulemc.production.core.DrugLaw.isLarge(drug, grams);
+            result.foundIllegalItems.add(Component.translatable("police.scan.drugs",
+                drug.name(), String.valueOf((long) grams)).getString());
+        }
+        result.drugGrams.clear();
     }
 
     /**
@@ -258,16 +280,20 @@ public class IllegalActivityScanner {
         Item item = stack.getItem();
         String itemName = BuiltInRegistries.ITEM.getKey(item).toString();
 
-        // Prüfe auf illegale Tabak-Produkte
-        if (itemName.contains("schedulemc:")) {
-            if (itemName.contains("moist_tobacco") ||
-                itemName.contains("dried_tobacco") ||
-                itemName.contains("fermented_tobacco") ||
-                itemName.contains("packaged_tobacco")) {
+        if (!itemName.startsWith("schedulemc:")) return;
+        String path = itemName.substring("schedulemc:".length());
 
-                result.illegalItemCount += stack.getCount();
-                result.foundIllegalItems.add(stack.getCount() + "x " + itemName);
-            }
+        if (path.equals("packaged_drug")) {
+            // Verpackte Drogen: Gramm je Droge sammeln, Bewertung nach DrugLaw am Ende des Inventar-Scans
+            de.rolandsw.schedulemc.production.core.DrugType drug =
+                de.rolandsw.schedulemc.production.items.PackagedDrugItem.getDrugType(stack);
+            double grams = (double) de.rolandsw.schedulemc.production.items.PackagedDrugItem.getWeight(stack) * stack.getCount();
+            result.drugGrams.merge(drug, grams, Double::sum);
+        } else if (path.equals("lsd_blotter") || path.equals("ecstasy_pill")) {
+            // LSD und MDMA: jede Menge strafbar
+            result.illegalItemCount += stack.getCount();
+            result.largeDrugFound |= stack.getCount() >= 50;
+            result.foundIllegalItems.add(stack.getCount() + "x " + itemName);
         }
 
         // Feature 6: Waffen werden jetzt per Tag-System in scanPlayerInventory gescannt

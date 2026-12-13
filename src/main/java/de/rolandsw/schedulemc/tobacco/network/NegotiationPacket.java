@@ -342,15 +342,16 @@ public class NegotiationPacket {
     private static final long DEAL_COOLDOWN_TICKS = 60 * 20L;
 
     /**
-     * Drogenverkauf (alles ausser Tabak) ist strafbar, aber nur, wenn jemand hinsieht: Sterne sofort bei Polizei in
-     * Sichtweite, sonst erst bei einer Zeugenmeldung. Menge bestimmt SMALL/LARGE.
+     * Strafbar ist nur, was {@link de.rolandsw.schedulemc.production.core.DrugLaw} so einstuft (Tabak ab 50 g,
+     * Cannabis ab 5 g, Kokain/Heroin/Pilze jede Menge). Folgen nur, wenn jemand hinsieht: Sterne sofort bei Polizei in
+     * Sichtweite, sonst erst bei einer Zeugenmeldung.
      */
     private static void reportIllegalDeal(net.minecraft.server.level.ServerPlayer player, de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc,
                                           DrugType drugType, double grams) {
-        if (drugType == DrugType.TOBACCO) return;
+        if (!de.rolandsw.schedulemc.production.core.DrugLaw.isIllegal(drugType, grams)) return;
         if (!DEAL_THROTTLE.tryAcquire("deal:" + player.getUUID(), player.level().getGameTime(), DEAL_COOLDOWN_TICKS)) return;
         de.rolandsw.schedulemc.npc.life.witness.CrimeType type =
-            de.rolandsw.schedulemc.npc.crime.PoliceBalance.isLargeDeal(grams)
+            de.rolandsw.schedulemc.production.core.DrugLaw.isLarge(drugType, grams)
                 ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
                 : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
         de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(player, type, npc.blockPosition(),

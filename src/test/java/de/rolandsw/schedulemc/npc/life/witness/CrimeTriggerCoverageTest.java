@@ -17,8 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("CrimeType-Ausloeser")
 class CrimeTriggerCoverageTest {
 
-    /** E5: PvP-Verbrechen und Verkehr/Fahrzeuge sind laut Entscheidung 2026-12-13 TODO. */
-    private static final Set<CrimeType> DEFERRED = EnumSet.of(CrimeType.GANG_VIOLENCE, CrimeType.TRAFFIC_VIOLATION);
+    /**
+     * E5: PvP-Verbrechen und Verkehr/Fahrzeuge sind laut Entscheidung 2026-12-13 TODO.
+     * SHOPLIFTING und ROBBERY: es gibt keine Ladendiebstahl- oder Raub-Mechanik (nur Taschendiebstahl bei NPCs).
+     */
+    private static final Set<CrimeType> DEFERRED = EnumSet.of(CrimeType.GANG_VIOLENCE, CrimeType.TRAFFIC_VIOLATION,
+        CrimeType.SHOPLIFTING, CrimeType.ROBBERY);
 
     @Test
     void everyCrimeTypeHasATrigger() throws IOException {

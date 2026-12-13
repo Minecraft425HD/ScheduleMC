@@ -37,8 +37,8 @@ public class PoliceRaidPenalty {
         // 1. Tat melden: Typ nach Menge, Sterne nach Fund (einmal)
         int wantedIncrease = scanResult.calculateWantedIncrease();
         int currentWanted = CrimeManager.getWantedLevel(player.getUUID());
-        de.rolandsw.schedulemc.npc.life.witness.CrimeType raidCrime = PoliceBalance.isLargeDrugRaid(
-                scanResult.illegalPlantCount + scanResult.illegalItemCount, scanResult.totalCashFound)
+        de.rolandsw.schedulemc.npc.life.witness.CrimeType raidCrime = (scanResult.largeDrugFound
+                || PoliceBalance.isLargeDrugRaid(scanResult.illegalPlantCount, scanResult.totalCashFound))
             ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
             : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
         de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(

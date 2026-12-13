@@ -26,17 +26,10 @@ public final class PoliceBalance {
     /** Kaution = Geldstrafe x Faktor (mindestens {@link #FINE_FLOOR_PER_STAR} je Stern). */
     public static final double BAIL_FACTOR = 1.25;
 
-    /** Ab so vielen illegalen Pflanzen/Gegenstaenden gilt ein Raid als grosser Drogenhandel. */
+    /** Ab so vielen illegalen Pflanzen gilt ein Raid als grosser Drogenhandel (Mengen je Droge: DrugLaw). */
     public static final int RAID_LARGE_ITEM_COUNT = 10;
     /** Oder ab so viel Schwarzgeld. */
     public static final double RAID_LARGE_CASH = 50_000.0;
-
-    /** Ab dieser Menge (Gramm) gilt ein einzelner Verkauf als grosser Drogenhandel. */
-    public static final double DEAL_LARGE_GRAMS = 50.0;
-
-    public static boolean isLargeDeal(double grams) {
-        return grams >= DEAL_LARGE_GRAMS;
-    }
 
     /** Grosser Drogenhandel statt kleinem Handel (Menge der Funde bestimmt den Typ). */
     public static boolean isLargeDrugRaid(int illegalItemsAndPlants, double cashFound) {
