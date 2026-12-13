@@ -606,7 +606,7 @@ public enum ObjectiveType {
 
     // ═══════════════════════════════════════════════════════════
     // STORY / SPIELER-MISSIONEN (7 Bloecke)
-    // Konfigurationsbausteine fuer Spieler-Missionen (HAUPT/NEBEN).
+    // Konfigurationsbausteine fuer Spieler-Missionen (MAIN/SIDE).
     // Werden im Editor als normale Bloecke verwendet; beim Speichern
     // extrahiert der Server die Parameter in eine MissionDefinition.
     // ═══════════════════════════════════════════════════════════

@@ -14,7 +14,8 @@ reichweite phosphor mutterkorn backpulver kristall bindemittel safrol kasino ofe
 vakuum mikro wartung schwach stark ausgezeichnet befriedigend verbrechen kokain stammkunde dieb gesucht kriminell
 freund polizeispitzel auftrag mission_ aufstieg klau entfuehrung geiseldrama zeugenschutz kronzeuge rache
 untergrundnetz schmuggler detektiv politiker notfall erster laden raub netzwerk hack autobahn flucht fabrik
-juwelen lieferjob reputationsaufbau territorium skandal
+juwelen lieferjob haupt neben kontakt grossauftrag lieferung coup geldkoenig kronzeuge stadtboss unterwelt
+bankier erkunder gangchef gangmissionar gebietskontrolle geldwaescher handwerker legende millionaer polizeiflucht safeknacker spion strassenrennen vielbereist reputationsaufbau territorium skandal
 '''.split())
 GERMAN.discard('mission_')
 GERMAN -= {'hack', 'laden', 'erster', 'rot'}   # englische Homographen (hack, laden=lade…, ...)
@@ -41,6 +42,15 @@ for root, _, fs in os.walk('src/main/java'):
             line = line.split('//')[0]
             for n in set(ident.findall(line)):
                 check(f'{p}:{i}', n)
+# String-Literale, die wie technische IDs aussehen (snake_case): Mission-/Quest-IDs, NBT-/Config-Keys
+idlit = re.compile(r'"([a-z][a-z0-9]*(?:_[a-z0-9]+)+)"')
+for root, _, fs in os.walk('src/main/java'):
+    for f in fs:
+        if not f.endswith('.java'): continue
+        p = os.path.join(root, f)
+        s = re.sub(r'//[^\n]*', '', open(p, encoding='utf-8').read())
+        for m in set(idlit.findall(s)):
+            check(p, m)
 # Lang-Schlüssel (nur Segmente vor dem Wert)
 for lang in ('en_us', 'de_de'):
     p = f'src/main/resources/assets/schedulemc/lang/{lang}.json'

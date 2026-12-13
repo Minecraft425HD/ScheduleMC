@@ -47,7 +47,7 @@ public class UnifiedPriceCalculator {
     public static final double DAILY_FOOD_COST = 20.0;
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-PREISBERECHNUNG
+    // MAIN-PREISBERECHNUNG
     // ═══════════════════════════════════════════════════════════
 
     /**

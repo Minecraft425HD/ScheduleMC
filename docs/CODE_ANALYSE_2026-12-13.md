@@ -142,4 +142,4 @@ Szenario-Kategorien, Banker-Tabs, Service-Kategorien), ~50 Methoden-/Feldnamen, 
 über `NPCLifeConstants.PlayerTags`), NBT-Schlüssel (Werkstatt→Workshop, Zutaten), Lang-Schlüssel
 (`vakuum_*`, `mikro_*` usw.; ungenutzte `network.*`-Reste gelöscht), `LSD_SCHWACH/STARK`→`LSD_WEAK/STRONG`,
 zwei verwaiste Texturen gelöscht. Neuer Guard: `scripts/check-german-identifiers.sh`.
-Offen: Mission-/Quest-IDs (`haupt_*`, `neben_*`, `tpl_*` sind schon englisch).
+Mission-IDs (`main_*`, `side_*`) und `MissionCategory.MAIN/SIDE` ebenfalls umbenannt.

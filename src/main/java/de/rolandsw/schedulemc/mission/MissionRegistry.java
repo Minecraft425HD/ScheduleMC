@@ -19,331 +19,331 @@ public class MissionRegistry {
         // ── Hauptmissionen ──────────────────────────────────────────────
 
         register(new MissionDefinition(
-            "haupt_erster_kontakt",
+            "main_first_contact",
             "First contact",
             "Meet the local merchant and build a business relationship.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             500, 2000,
             1, "npc_interaction_dealer"
         ));
 
         register(new MissionDefinition(
-            "haupt_lieferung_01",
+            "main_delivery_01",
             "The first delivery",
             "Deliver 5 packages to the given addresses. Be discreet.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             800, 5000,
             5, "package_delivered"
         ));
 
         register(new MissionDefinition(
-            "haupt_territorium",
+            "main_territory",
             "Secure territory",
             "Control 3 areas of the city for at least one hour.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             1200, 8000,
             3, "territory_captured"
         ));
 
         register(new MissionDefinition(
-            "haupt_grossauftrag",
+            "main_big_job",
             "The Big Job",
             "Complete 10 successful transactions to win the bosses' trust.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             2000, 15000,
             10, "transaction_completed",
-            Collections.singletonList("haupt_lieferung_01"),
+            Collections.singletonList("main_delivery_01"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_unterwelt",
+            "main_underworld",
             "Deep in the underworld",
             "Sell 10 goods to underworld contacts and prove your worth.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             1500, 10000,
             10, "item_sold_to_npc",
-            Collections.singletonList("haupt_erster_kontakt"),
+            Collections.singletonList("main_first_contact"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_der_coup",
+            "main_the_heist",
             "The heist",
             "Successfully complete 5 robberies and become a feared criminal.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             2500, 20000,
             5, "robbery_completed",
-            Collections.singletonList("haupt_grossauftrag"),
+            Collections.singletonList("main_big_job"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_stadtboss",
+            "main_city_boss",
             "City boss",
             "Control 5 districts simultaneously and consolidate your rule.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             3000, 30000,
             5, "territory_captured",
-            Arrays.asList("haupt_territorium", "haupt_der_coup"),
+            Arrays.asList("main_territory", "main_the_heist"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_geldkoenig",
+            "main_money_king",
             "The Money King",
             "Earn a total of 50,000 coins and prove your economic influence.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             2200, 25000,
             50000, "money_earned",
-            Collections.singletonList("haupt_unterwelt"),
+            Collections.singletonList("main_underworld"),
             null, ""
         ));
 
         // ── Nebenmissionen ───────────────────────────────────────────────
 
         register(new MissionDefinition(
-            "neben_fahrzeuge_01",
+            "side_vehicles_01",
             "City driver",
             "Drive 10 km through the city in vehicles.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             200, 500,
             10, "km_driven"
         ));
 
         register(new MissionDefinition(
-            "neben_handel_01",
+            "side_trade_01",
             "Small-time dealer",
             "Sell 20 goods to NPCs.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             300, 800,
             20, "item_sold_to_npc"
         ));
 
         register(new MissionDefinition(
-            "neben_erkunder",
+            "side_explorer",
             "City explorer",
             "Visit 5 different districts.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             150, 400,
             5, "district_visited"
         ));
 
         register(new MissionDefinition(
-            "neben_banker",
+            "side_saver",
             "Thrifty citizen",
             "Deposit money into your bank account 3 times.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             250, 600,
             3, "bank_deposit"
         ));
 
         register(new MissionDefinition(
-            "neben_killer",
+            "side_killer",
             "Street fighter",
             "Defeat 25 opponents in the city.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             400, 1000,
             25, "enemy_killed"
         ));
 
         register(new MissionDefinition(
-            "neben_schmuggler",
+            "side_smuggler",
             "Courier service",
             "Deliver 10 packages to different addresses.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             350, 900,
             10, "package_delivered"
         ));
 
         register(new MissionDefinition(
-            "neben_gangmissionar",
+            "side_gang_missionary",
             "Gang missionary",
             "Successfully complete 5 gang missions.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             500, 1500,
             5, "gang_mission_completed"
         ));
 
         register(new MissionDefinition(
-            "neben_millionaer",
+            "side_millionaire",
             "On the way up",
             "Earn a total of 10,000 coins.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             300, 1000,
             10000, "money_earned"
         ));
 
         register(new MissionDefinition(
-            "neben_handwerker",
+            "side_craftsman",
             "Craftsman",
             "Craft 10 items.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             200, 600,
             10, "item_crafted"
         ));
 
         register(new MissionDefinition(
-            "neben_vielbereist",
+            "side_traveler",
             "Frequent traveler",
             "Drive a total of 50 km in vehicles.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             450, 1200,
             50, "km_driven"
         ));
 
         register(new MissionDefinition(
-            "neben_polizeiflucht",
+            "side_police_escape",
             "Escaped!",
             "Successfully escape the police 5 times.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             380, 1100,
             5, "mission_completed"
         ));
 
         register(new MissionDefinition(
-            "neben_sozial",
+            "side_social",
             "Known around town",
             "Talk to 20 different NPCs.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             180, 500,
             20, "npc_talked"
         ));
 
         register(new MissionDefinition(
-            "neben_geldwaescher",
+            "side_money_launderer",
             "Money launderer",
             "Deposit money into your bank account 5 times.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             280, 700,
             5, "bank_deposit"
         ));
 
         // ── Weitere Hauptmissionen (Story-Arc II) ──────────────────────
         register(new MissionDefinition(
-            "haupt_zeugenschutz",
+            "main_witness_protection",
             "Protect the witness",
             "An important witness is in danger. Protect him and get him away safely.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             1800, 12000,
             5, "enemy_killed",
-            Collections.singletonList("haupt_erster_kontakt"),
+            Collections.singletonList("main_first_contact"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_korruption",
+            "main_corruption",
             "Expose corruption",
             "Collect 5 pieces of evidence against corrupt officials and hand them to your contact.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             2400, 18000,
             5, "item_collected",
-            Collections.singletonList("haupt_unterwelt"),
+            Collections.singletonList("main_underworld"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_kronzeuge",
+            "main_crown_witness",
             "Crown witness",
             "Cooperate with 4 different informants and secure immunity.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             2800, 22000,
             4, "npc_talked",
-            Arrays.asList("haupt_korruption", "haupt_der_coup"),
+            Arrays.asList("main_corruption", "main_the_heist"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_rache",
+            "main_revenge",
             "The reckoning",
             "Take out your archenemy and end the feud once and for all.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             3500, 35000,
             1, "enemy_killed",
-            Arrays.asList("haupt_stadtboss", "haupt_kronzeuge"),
+            Arrays.asList("main_city_boss", "main_crown_witness"),
             null, ""
         ));
 
         register(new MissionDefinition(
-            "haupt_mafia_koenig",
+            "main_mafia_king",
             "King of the Mafia",
             "Collect tribute from 10 NPCs and secure your rule over the city.",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             4000, 50000,
             10, "transaction_completed",
-            Collections.singletonList("haupt_rache"),
+            Collections.singletonList("main_revenge"),
             null, ""
         ));
 
         // ── Weitere Nebenmissionen ───────────────────────────────────────
         register(new MissionDefinition(
-            "neben_safeknacker",
+            "side_safecracker",
             "Safecracker",
             "Successfully crack 3 safes.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             420, 1200,
             3, "robbery_completed"
         ));
 
         register(new MissionDefinition(
-            "neben_spion",
+            "side_spy",
             "Informant",
             "Obtain 8 secret pieces of information through NPC conversations.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             320, 900,
             8, "npc_talked"
         ));
 
         register(new MissionDefinition(
-            "neben_gebietskontrolle",
+            "side_area_control",
             "Territory control",
             "Secure 8 territories.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             550, 1600,
             8, "territory_captured"
         ));
 
         register(new MissionDefinition(
-            "neben_traders",
+            "side_traders",
             "Wholesaler",
             "Sell 50 goods to NPCs.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             480, 1400,
             50, "item_sold_to_npc"
         ));
 
         register(new MissionDefinition(
-            "neben_gangchef",
+            "side_gang_boss",
             "Gang leader",
             "Successfully complete 15 gang missions.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             700, 2200,
             15, "gang_mission_completed"
         ));
 
         register(new MissionDefinition(
-            "neben_strassenrennen",
+            "side_street_race",
             "Street racer",
             "Travel 100 km in vehicles.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             600, 1800,
             100, "km_driven"
         ));
 
         register(new MissionDefinition(
-            "neben_bankier",
+            "side_banker",
             "Millionaire",
             "Earn a total of 100,000 coins.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             900, 3000,
             100000, "money_earned"
         ));
 
         register(new MissionDefinition(
-            "neben_legende",
+            "side_legend",
             "Living legend",
             "Complete 25 missions of any kind.",
-            MissionCategory.NEBEN,
+            MissionCategory.SIDE,
             1000, 5000,
             25, "mission_completed"
         ));

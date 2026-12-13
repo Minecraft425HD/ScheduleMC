@@ -95,7 +95,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: VERKAUFS-PREIS (was der Spieler bekommt)
+    // MAIN-API: VERKAUFS-PREIS (was der Spieler bekommt)
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -210,7 +210,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: EINKAUFS-PREIS (was der Spieler zahlt)
+    // MAIN-API: EINKAUFS-PREIS (was der Spieler zahlt)
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -268,7 +268,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: GEHÄLTER & REWARDS
+    // MAIN-API: GEHÄLTER & REWARDS
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -292,7 +292,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: LIEFERKOSTEN (dynamisch via UDPS)
+    // MAIN-API: LIEFERKOSTEN (dynamisch via UDPS)
     // ═══════════════════════════════════════════════════════════
 
     /**

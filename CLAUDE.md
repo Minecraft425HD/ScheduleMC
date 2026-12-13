@@ -139,5 +139,5 @@ ABSCHLEPPER→TOW_TRUCK_DRIVER).
 Strings wurden entfernt (Phasen 1-8, siehe docs/I18N_MIGRATION_PLAN.md).
 Guard gegen Rückfälle: `scripts/check-german-strings.sh` (String-Literale) und
 `scripts/check-german-identifiers.sh` (Java-Identifier, Enum-Konstanten, Lang-Schlüssel, Asset-Namen).
-Bewusst nicht umbenannt: Mission-/Quest-IDs (`haupt_*`, `neben_*`) — sind gespeicherte Datenwerte, noch offen.
+Mission-IDs sind ebenfalls englisch (`main_*`, `side_*`); der Guard prüft auch snake_case-String-IDs.
 Deutsche Code-Kommentare sind weiterhin erlaubt.

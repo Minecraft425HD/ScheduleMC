@@ -4,8 +4,8 @@ package de.rolandsw.schedulemc.mission;
  * Kategorie einer Spieler-Mission.
  */
 public enum MissionCategory {
-    HAUPT("Hauptmissionen", "gui.missions.tab_haupt"),
-    NEBEN("Nebenmissionen", "gui.missions.tab_neben");
+    MAIN("Main missions", "gui.missions.tab_main"),
+    SIDE("Side missions", "gui.missions.tab_side");
 
     private final String displayName;
     private final String translationKey;

@@ -711,7 +711,7 @@ public class ScenarioTemplates {
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
         info.setParam("title", "Secure territory"); info.setParam("description", "Expand the gang's sphere of influence."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_erster_kontakt"); prereq.setParam("fail_message", "Finish the first contact first."); y += STEP;
+        prereq.setParam("prereq_id", "main_first_contact"); prereq.setParam("fail_message", "Finish the first contact first."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
         give.setParam("npc_name", ""); give.setParam("dialog", "We need more control. Secure three areas."); y += STEP;
         ScenarioObjective tracking = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
@@ -813,7 +813,7 @@ public class ScenarioTemplates {
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
         info.setParam("title", "Search for clues"); info.setParam("description", "Find the traitor in the gang."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_lieferung_01"); prereq.setParam("fail_message", "You must first prove that you are trustworthy."); y += STEP;
+        prereq.setParam("prereq_id", "main_delivery_01"); prereq.setParam("fail_message", "You must first prove that you are trustworthy."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o3", ObjectiveType.NPC_GIVE_MISSION, CX, y);
         give.setParam("npc_name", ""); give.setParam("dialog", "Someone betrayed us. Find out who."); y += STEP;
         ScenarioObjective talk = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
@@ -1103,7 +1103,7 @@ public class ScenarioTemplates {
         ScenarioObjective info = new ScenarioObjective("o1", ObjectiveType.MISSION_INFO, CX, y);
         info.setParam("title", "Revenge"); info.setParam("description", "They hit someone you love. Now it's your turn."); info.setParam("npc_giver", ""); y += STEP;
         ScenarioObjective prereq = new ScenarioObjective("o2", ObjectiveType.MISSION_PREREQ, CX, y);
-        prereq.setParam("prereq_id", "haupt_grossauftrag"); prereq.setParam("fail_message", "You must first prove you are serious."); y += STEP;
+        prereq.setParam("prereq_id", "main_big_job"); prereq.setParam("fail_message", "You must first prove you are serious."); y += STEP;
         ScenarioObjective timer = new ScenarioObjective("o3", ObjectiveType.MISSION_TIMER, CX, y);
         timer.setParam("time_limit", "600"); timer.setParam("fail_message", "Too slow! They got away."); y += STEP;
         ScenarioObjective give = new ScenarioObjective("o4", ObjectiveType.NPC_GIVE_MISSION, CX, y);
