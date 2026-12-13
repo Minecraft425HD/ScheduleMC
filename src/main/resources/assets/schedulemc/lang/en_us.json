@@ -4836,6 +4836,8 @@
   "police.scan.cash_found": "Cash: $%s",
   "police.scan.diamond_block": "Diamond block at %s",
   "police.scan.drugs": "%s: %s g",
+  "police.scan.cannabis_plants": "Cannabis plants: %s (illegal from 10)",
+  "police.scan.intermediates": "Intermediate products: %s (legal up to 30)",
   "police.scan.gold_block": "Gold block at %s",
   "police.scan.illegal_plant": "Illegal plant at %s",
   "police.search.extended": "§e[Extended Search: %s additional blocks]",

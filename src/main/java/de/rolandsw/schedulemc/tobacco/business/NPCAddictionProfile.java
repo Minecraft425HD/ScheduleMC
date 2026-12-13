@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.tobacco.business;
 
+import de.rolandsw.schedulemc.production.core.DrugAddiction;
 import de.rolandsw.schedulemc.production.core.DrugType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
@@ -125,18 +126,33 @@ public class NPCAddictionProfile {
             }
         } else if (roll < 0.70f) {
             // Leichte Tendenz
-            DrugType preferredType = DrugType.values()[random.nextInt(DrugType.values().length)];
-            profile.setPreference(preferredType, 20 + random.nextInt(31)); // 20-50
+            DrugType preferredType = DrugAddiction.pickWeighted(random.nextDouble());
+            profile.setPreference(preferredType, Math.min(DrugAddiction.maxPreference(preferredType), 20 + random.nextInt(31))); // 20-50
         } else if (roll < 0.90f) {
             // Moderate Sucht
-            DrugType preferredType = DrugType.values()[random.nextInt(DrugType.values().length)];
-            profile.setPreference(preferredType, 50 + random.nextInt(31)); // 50-80
+            DrugType preferredType = DrugAddiction.pickWeighted(random.nextDouble());
+            profile.setPreference(preferredType, Math.min(DrugAddiction.maxPreference(preferredType), 50 + random.nextInt(31))); // 50-80
         } else {
             // Starke Sucht
-            DrugType preferredType = DrugType.values()[random.nextInt(DrugType.values().length)];
-            profile.setPreference(preferredType, 80 + random.nextInt(21)); // 80-100
+            DrugType preferredType = DrugAddiction.pickWeighted(random.nextDouble());
+            profile.setPreference(preferredType, Math.min(DrugAddiction.maxPreference(preferredType), 80 + random.nextInt(21))); // 80-100
         }
 
+        return profile;
+    }
+
+    /** Der NPC hat Gramm dieser Droge gekauft: Sucht waechst je nach Droge schneller oder langsamer. */
+    public void onPurchase(DrugType type, double grams) {
+        setPreference(type, DrugAddiction.afterPurchase(type, getPreference(type), grams));
+    }
+
+    /** Laedt das Profil aus den Custom-Daten des NPCs oder erzeugt und speichert ein neues. */
+    public static NPCAddictionProfile getOrCreate(CompoundTag customData, RandomSource random) {
+        if (customData.contains(NBT_PREFIX + DrugType.TOBACCO.name())) {
+            return load(customData);
+        }
+        NPCAddictionProfile profile = generateRandom(random);
+        profile.save(customData);
         return profile;
     }
 

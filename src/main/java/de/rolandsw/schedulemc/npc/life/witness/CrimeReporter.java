@@ -56,12 +56,11 @@ public final class CrimeReporter {
         }
         UUID id = player.getUUID();
         CrimeManager.addCrimeRecord(id, type, location);
-        if (witnesses != null) {
-            var reports = witnesses.registerCrime(player, type, location, level, victim);
-            if (!reports.isEmpty()) {
-                reports.get(0).setPendingStars(stars);
-            }
+        var reports = witnesses.registerCrime(player, type, location, level, victim);
+        if (!reports.isEmpty()) {
+            reports.get(0).setPendingStars(stars);
         }
+        recordEvidence(level, id, type, location, false, reports);
         NPCLifeSystemIntegration.get(level).onCrimeWitnessed(player, type, location);
         return false;
     }
@@ -81,9 +80,28 @@ public final class CrimeReporter {
         CrimeManager.addCrimeRecord(id, type, location);
 
         WitnessManager witnesses = WitnessManager.getManager(level);
-        if (witnesses != null) {
-            witnesses.registerCrime(player, type, location, level, victim);
-        }
+        java.util.List<WitnessReport> reports = witnesses != null
+            ? witnesses.registerCrime(player, type, location, level, victim) : java.util.List.of();
+        java.util.List<de.rolandsw.schedulemc.npc.entity.CustomNPCEntity> police = new java.util.ArrayList<>();
+        de.rolandsw.schedulemc.npc.events.PoliceAIHandler.getPoliceInRadius(
+            location.getCenter(), POLICE_SIGHT_RADIUS, police);
+        recordEvidence(level, id, type, location, !police.isEmpty(), reports);
         NPCLifeSystemIntegration.get(level).onCrimeWitnessed(player, type, location);
+    }
+
+    /**
+     * Beweise fuer die spaetere Strafe: Polizei vor Ort = auf frischer Tat ertappt, sonst Zeugenaussage.
+     * Ohne Polizei und Zeugen entsteht kein Beweis (die Haftzeit bleibt dann neutral).
+     */
+    private static void recordEvidence(ServerLevel level, UUID criminal, CrimeType type, BlockPos location,
+                                       boolean policeSaw, java.util.List<WitnessReport> reports) {
+        var manager = de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(level.getServer());
+        if (policeSaw) {
+            manager.addCaughtInAct(criminal, location, type.name());
+        } else if (!reports.isEmpty()) {
+            var type0 = de.rolandsw.schedulemc.npc.crime.evidence.Evidence.EvidenceType.WITNESS_TESTIMONY;
+            manager.addEvidence(criminal, type0, location, type0.baseReliability, type.name(),
+                reports.get(0).getWitnessNPCUUID());
+        }
     }
 }

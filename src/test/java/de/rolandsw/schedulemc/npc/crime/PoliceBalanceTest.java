@@ -86,4 +86,12 @@ class PoliceBalanceTest {
         assertTrue(PoliceBalance.isLargeDrugRaid(PoliceBalance.RAID_LARGE_ITEM_COUNT, 0));
         assertTrue(PoliceBalance.isLargeDrugRaid(0, PoliceBalance.RAID_LARGE_CASH));
     }
+
+    @org.junit.jupiter.api.Test
+    void evidenceMultiplierScalesJailWithinLimits() {
+        assertEquals(PoliceBalance.JAIL_MIN_SECONDS, PoliceBalance.jailWithEvidence(40, 0.5f));
+        assertEquals(200, PoliceBalance.jailWithEvidence(100, 2.0f));
+        assertEquals(PoliceBalance.JAIL_MAX_SECONDS, PoliceBalance.jailWithEvidence(800, 2.0f));
+        assertEquals(0, PoliceBalance.jailWithEvidence(0, 2.0f));
+    }
 }

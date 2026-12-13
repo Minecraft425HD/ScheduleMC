@@ -260,15 +260,7 @@ public class NegotiationScoreCalculator {
      * Holt oder erstellt das Addiction Profile des NPCs
      */
     private NPCAddictionProfile getAddictionProfile(CustomNPCEntity npc) {
-        if (npc.getNpcData().getCustomData().contains("addiction_TOBACCO")) {
-            // Profile existiert bereits
-            return NPCAddictionProfile.load(npc.getNpcData().getCustomData());
-        } else {
-            // Neues Profile generieren
-            NPCAddictionProfile profile = NPCAddictionProfile.generateRandom(npc.getRandom());
-            profile.save(npc.getNpcData().getCustomData());
-            return profile;
-        }
+        return NPCAddictionProfile.getOrCreate(npc.getNpcData().getCustomData(), npc.getRandom());
     }
 
     // ═══════════════════════════════════════════════════════════

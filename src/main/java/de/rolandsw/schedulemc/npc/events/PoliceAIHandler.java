@@ -482,14 +482,6 @@ public class PoliceAIHandler {
         // Feature 8: Verwarnung aufloesen
         PoliceWarningSystem.clearWarning(player.getUUID());
 
-        // Feature 10: Beweis "Auf frischer Tat ertappt" erstellen
-        if (player.level() instanceof ServerLevel sl) {
-            de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager evidenceMgr =
-                de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(sl.getServer());
-            evidenceMgr.addCaughtInAct(player.getUUID(), player.blockPosition(),
-                "Festnahme durch " + police.getNpcName() + " - Wanted Level " + wantedLevel);
-        }
-
         // Feature 2: FIX BountyManager claim bei Festnahme
         try {
             de.rolandsw.schedulemc.npc.crime.BountyManager bountyManager =
@@ -551,6 +543,12 @@ public class PoliceAIHandler {
             wantedLevel, cash + bank);
         double fine = Math.max(0.0, sentence.fine() - raidFinePaid);
         int jailTimeSeconds = sentence.jailSeconds();
+        // Beweislage (Zeugen, Polizei vor Ort) aus den Taten; die Festnahme selbst ist kein Beweis
+        var evidenceMgr = de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.getInstance();
+        if (evidenceMgr != null) {
+            jailTimeSeconds = PoliceBalance.jailWithEvidence(jailTimeSeconds, evidenceMgr.jailMultiplier(player.getUUID()));
+            evidenceMgr.clearEvidence(player.getUUID());
+        }
 
         double paidFine = PoliceCash.payFine(player.getUUID(), fine);
         player.sendSystemMessage(Component.translatable("event.police.arrested"));

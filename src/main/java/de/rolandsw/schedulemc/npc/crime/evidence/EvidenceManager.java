@@ -153,6 +153,17 @@ public class EvidenceManager extends AbstractPersistenceManager<EvidenceManager.
     }
 
     /**
+     * Multiplikator fuer die Haftzeit: 1.0, wenn die Option aus ist oder keine Beweise vorliegen.
+     */
+    public float jailMultiplier(UUID criminalUUID) {
+        if (!de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.POLICE_EVIDENCE_MULTIPLIER_ENABLED.get()
+                || getEvidence(criminalUUID).isEmpty()) {
+            return 1.0f;
+        }
+        return calculateSentenceMultiplier(criminalUUID);
+    }
+
+    /**
      * Gibt alle Beweise fuer einen Spieler zurueck
      */
     public List<Evidence> getEvidence(UUID criminalUUID) {

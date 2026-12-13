@@ -73,7 +73,8 @@ public final class WantedListBroadcaster {
         Map<UUID, WantedPlayerInfo> result = new HashMap<>();
         BountyManager bounties = BountyManager.getInstance();
         for (Map.Entry<UUID, Integer> e : CrimeManager.getAllWantedPlayers().entrySet()) {
-            if (e.getValue() <= 0) {
+            if (e.getValue() <= 0
+                    || e.getValue() < de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.POLICE_WANTED_POSTERS_MIN_LEVEL.get()) {
                 continue;
             }
             UUID id = e.getKey();

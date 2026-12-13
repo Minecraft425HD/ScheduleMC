@@ -293,6 +293,12 @@ public class NegotiationPacket {
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
                 reportIllegalDeal(player, npc, drugType, offeredGrams);
 
+                // Sucht: je nach Droge waechst die Abhaengigkeit des NPCs schneller oder langsamer
+                var addictionData = npc.getNpcData().getCustomData();
+                var addiction = de.rolandsw.schedulemc.tobacco.business.NPCAddictionProfile.getOrCreate(addictionData, npc.getRandom());
+                addiction.onPurchase(drugType, offeredGrams);
+                addiction.save(addictionData);
+
                 // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)
                 if (player.level() instanceof ServerLevel saleLevel) {
                     de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processSale(

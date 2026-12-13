@@ -19,6 +19,13 @@ public final class PoliceBalance {
     public static final int JAIL_SECONDS_PER_PRISON_DAY = 20;
     public static final int JAIL_MIN_SECONDS = 30;
     public static final int JAIL_MAX_SECONDS = 15 * 60;
+
+    /** Haftzeit nach Beweislage (Multiplikator 0.5-2.0), begrenzt auf Minimum und Maximum der Haft. */
+    public static int jailWithEvidence(int jailSeconds, float multiplier) {
+        if (jailSeconds <= 0) return jailSeconds;
+        int scaled = Math.round(jailSeconds * multiplier);
+        return Math.max(JAIL_MIN_SECONDS, Math.min(JAIL_MAX_SECONDS, scaled));
+    }
     /** Rueckfall, wenn kein Record vorliegt (z. B. Sterne per Admin-Befehl): 60 s je Stern. */
     public static final int JAIL_SECONDS_PER_STAR_FALLBACK = 60;
     /** Wer die Mindeststrafe nicht zahlen kann, sitzt 50 % laenger. */
