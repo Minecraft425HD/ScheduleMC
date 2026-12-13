@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.economy;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.life.social.Faction;
@@ -152,13 +153,13 @@ public class PriceModifier {
 
         // Negative Tags?
         float tagPenalty = 0.0f;
-        if (memory.playerHasTag(playerUUID, "Kriminell")) {
+        if (memory.playerHasTag(playerUUID, NPCLifeConstants.PlayerTags.CRIMINAL)) {
             tagPenalty += 0.15f; // 15% teurer
         }
         if (memory.playerHasTag(playerUUID, "Dangerous")) {
             tagPenalty += 0.1f;
         }
-        if (memory.playerHasTag(playerUUID, "Dieb")) {
+        if (memory.playerHasTag(playerUUID, NPCLifeConstants.PlayerTags.THIEF)) {
             tagPenalty += 0.2f;
         }
 

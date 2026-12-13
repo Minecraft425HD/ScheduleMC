@@ -20,28 +20,28 @@ public class ScenarioTemplates {
     public static List<MissionScenario> getAll() {
         List<MissionScenario> templates = new ArrayList<>();
         templates.add(bankRobbery());
-        templates.add(ladenRaub());
-        templates.add(juwelenHeist());
-        templates.add(lieferjobStandard());
+        templates.add(storeRobbery());
+        templates.add(jewelHeist());
+        templates.add(standardDeliveryJob());
         templates.add(drugDelivery());
         templates.add(gasStationRobbery());
         templates.add(gangKrieg());
         templates.add(protectionRacket());
         templates.add(armsTrade());
-        templates.add(autoKlau());
+        templates.add(carTheft());
         templates.add(moneyLaundering());
-        templates.add(fabrikSabotage());
-        templates.add(entfuehrung());
+        templates.add(factorySabotage());
+        templates.add(kidnapping());
         templates.add(undercoverOp());
-        templates.add(autobahnFlucht());
-        templates.add(kasino());
-        templates.add(politikerKorruption());
+        templates.add(highwayEscape());
+        templates.add(casino());
+        templates.add(politicianCorruption());
         templates.add(drugKitchen());
-        templates.add(geiseldrama());
-        templates.add(netzwerkHack());
-        templates.add(reputationsaufbau());
-        templates.add(mafiaAufstieg());
-        templates.add(zeugenschutz());
+        templates.add(hostageDrama());
+        templates.add(networkHack());
+        templates.add(reputationBuilding());
+        templates.add(mafiaRise());
+        templates.add(witnessProtection());
         templates.add(policeBribery());
         return templates;
     }
@@ -83,19 +83,19 @@ public class ScenarioTemplates {
      */
     public static List<MissionScenario> getPlayerTemplates() {
         List<MissionScenario> templates = new ArrayList<>();
-        templates.add(playerErsterAuftrag());
+        templates.add(playerFirstJob());
         templates.add(playerSecretDelivery());
         templates.add(playerInformant());
-        templates.add(playerTerritoriumAuftrag());
-        templates.add(playerNotfallAuftrag());
-        templates.add(playerKampfAuftrag());
-        templates.add(playerSchmuggler());
-        templates.add(playerDetektiv());
-        templates.add(playerZeugenschutz());
-        templates.add(playerPolitikerSkandal());
-        templates.add(playerUntergrundnetz());
-        templates.add(playerRacheMission());
-        templates.add(playerKronzeuge());
+        templates.add(playerTerritoryJob());
+        templates.add(playerEmergencyJob());
+        templates.add(playerCombatJob());
+        templates.add(playerSmuggler());
+        templates.add(playerDetective());
+        templates.add(playerWitnessProtection());
+        templates.add(playerPoliticianScandal());
+        templates.add(playerUndergroundNetwork());
+        templates.add(playerRevengeMission());
+        templates.add(playerCrownWitness());
         return templates;
     }
 
@@ -164,7 +164,7 @@ public class ScenarioTemplates {
                 4, 8, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario ladenRaub() {
+    public static MissionScenario storeRobbery() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -195,7 +195,7 @@ public class ScenarioTemplates {
                 1, 1, false, "DAILY", objs);
     }
 
-    public static MissionScenario juwelenHeist() {
+    public static MissionScenario jewelHeist() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -239,7 +239,7 @@ public class ScenarioTemplates {
                 5, 12, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario lieferjobStandard() {
+    public static MissionScenario standardDeliveryJob() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -433,7 +433,7 @@ public class ScenarioTemplates {
                 "Procure weapons and deliver them to customers", 3, 6, false, "DAILY", objs);
     }
 
-    public static MissionScenario autoKlau() {
+    public static MissionScenario carTheft() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -481,7 +481,7 @@ public class ScenarioTemplates {
                 "Launder dirty money through a middleman", 3, 7, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario fabrikSabotage() {
+    public static MissionScenario factorySabotage() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -507,7 +507,7 @@ public class ScenarioTemplates {
                 "Sabotage a rival factory unnoticed and escape", 4, 9, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario entfuehrung() {
+    public static MissionScenario kidnapping() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -565,7 +565,7 @@ public class ScenarioTemplates {
                 "Infiltrate an enemy organization in disguise and steal data", 5, 14, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario autobahnFlucht() {
+    public static MissionScenario highwayEscape() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -591,7 +591,7 @@ public class ScenarioTemplates {
                 "Pick up a package, deliver it on the run and shake off the police", 3, 5, false, "DAILY", objs);
     }
 
-    public static MissionScenario kasino() {
+    public static MissionScenario casino() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -627,7 +627,7 @@ public class ScenarioTemplates {
     // SPIELER-MISSIONSVORLAGEN (STORY)
     // ═══════════════════════════════════════════════════════════
 
-    public static MissionScenario playerErsterAuftrag() {
+    public static MissionScenario playerFirstJob() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -703,7 +703,7 @@ public class ScenarioTemplates {
                 "Side mission: gather information through NPC conversations", 1, 0, false, "STORY_SIDE", objs);
     }
 
-    public static MissionScenario playerTerritoriumAuftrag() {
+    public static MissionScenario playerTerritoryJob() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -729,7 +729,7 @@ public class ScenarioTemplates {
                 "Main mission with prerequisite: secure areas", 2, 0, false, "STORY_MAIN", objs);
     }
 
-    public static MissionScenario playerNotfallAuftrag() {
+    public static MissionScenario playerEmergencyJob() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -755,7 +755,7 @@ public class ScenarioTemplates {
                 "Time-critical side mission with abort condition and clues", 2, 0, false, "STORY_SIDE", objs);
     }
 
-    public static MissionScenario playerKampfAuftrag() {
+    public static MissionScenario playerCombatJob() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -781,7 +781,7 @@ public class ScenarioTemplates {
                 "Main mission with defeating enemies and abort condition", 3, 0, false, "STORY_MAIN", objs);
     }
 
-    public static MissionScenario playerSchmuggler() {
+    public static MissionScenario playerSmuggler() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -805,7 +805,7 @@ public class ScenarioTemplates {
                 "Side mission: deliver packages and collect the reward", 2, 0, false, "STORY_SIDE", objs);
     }
 
-    public static MissionScenario playerDetektiv() {
+    public static MissionScenario playerDetective() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
 
@@ -837,7 +837,7 @@ public class ScenarioTemplates {
     // NEUE GANG-VORLAGEN II
     // ═══════════════════════════════════════════════════════════
 
-    public static MissionScenario politikerKorruption() {
+    public static MissionScenario politicianCorruption() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -883,7 +883,7 @@ public class ScenarioTemplates {
                 "Enter the lab, produce the product and deliver it", 4, 8, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario geiseldrama() {
+    public static MissionScenario hostageDrama() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -908,7 +908,7 @@ public class ScenarioTemplates {
                 "Take a hostage, demand ransom, hold the area and escape", 5, 12, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario netzwerkHack() {
+    public static MissionScenario networkHack() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -931,7 +931,7 @@ public class ScenarioTemplates {
                 "Disable security, hack network, decrypt data", 5, 11, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario reputationsaufbau() {
+    public static MissionScenario reputationBuilding() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -952,7 +952,7 @@ public class ScenarioTemplates {
                 "Build reputation, recruit NPC, secure territory", 3, 6, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario mafiaAufstieg() {
+    public static MissionScenario mafiaRise() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -975,7 +975,7 @@ public class ScenarioTemplates {
                 "Meeting, boss contact, collect tribute, eliminate rivals, tribunal", 5, 15, false, "WEEKLY", objs);
     }
 
-    public static MissionScenario zeugenschutz() {
+    public static MissionScenario witnessProtection() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -1021,7 +1021,7 @@ public class ScenarioTemplates {
     // NEUE SPIELER-VORLAGEN II
     // ═══════════════════════════════════════════════════════════
 
-    public static MissionScenario playerZeugenschutz() {
+    public static MissionScenario playerWitnessProtection() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -1034,7 +1034,7 @@ public class ScenarioTemplates {
         ScenarioObjective tracking = new ScenarioObjective("o4", ObjectiveType.MISSION_TRACKING, CX, y);
         tracking.setParam("tracking_key", "enemy_killed"); tracking.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o5", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("text", "Witness brought to safety!"); notify.setParam("color", "GRUEN"); notify.setParam("persistent", "0"); y += STEP;
+        notify.setParam("text", "Witness brought to safety!"); notify.setParam("color", "GREEN"); notify.setParam("persistent", "0"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
         complete.setParam("npc_name", ""); complete.setParam("dialog", "You saved him. We owe you."); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
@@ -1046,7 +1046,7 @@ public class ScenarioTemplates {
                 "Main mission: protect witness, defeat attackers, FAIL condition", 3, 0, false, "STORY_MAIN", objs);
     }
 
-    public static MissionScenario playerPolitikerSkandal() {
+    public static MissionScenario playerPoliticianScandal() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -1071,7 +1071,7 @@ public class ScenarioTemplates {
                 "Main mission: two phases with MISSION_STAGE and collecting evidence", 3, 0, false, "STORY_MAIN", objs);
     }
 
-    public static MissionScenario playerUntergrundnetz() {
+    public static MissionScenario playerUndergroundNetwork() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -1082,7 +1082,7 @@ public class ScenarioTemplates {
         ScenarioObjective track1 = new ScenarioObjective("o3", ObjectiveType.MISSION_TRACKING, CX, y);
         track1.setParam("tracking_key", "npc_interaction_dealer"); track1.setParam("target_amount", "5"); y += STEP;
         ScenarioObjective notify = new ScenarioObjective("o4", ObjectiveType.PLAYER_NOTIFY, CX, y);
-        notify.setParam("text", "You have made enough contacts."); notify.setParam("color", "GELB"); notify.setParam("persistent", "0"); y += STEP;
+        notify.setParam("text", "You have made enough contacts."); notify.setParam("color", "YELLOW"); notify.setParam("persistent", "0"); y += STEP;
         ScenarioObjective track2 = new ScenarioObjective("o5", ObjectiveType.MISSION_TRACKING, CX, y);
         track2.setParam("tracking_key", "transaction_completed"); track2.setParam("target_amount", "3"); y += STEP;
         ScenarioObjective complete = new ScenarioObjective("o6", ObjectiveType.NPC_COMPLETE_MISSION, CX, y);
@@ -1096,7 +1096,7 @@ public class ScenarioTemplates {
                 "Side mission: two tracking phases with a hint in between", 2, 0, false, "STORY_SIDE", objs);
     }
 
-    public static MissionScenario playerRacheMission() {
+    public static MissionScenario playerRevengeMission() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;
@@ -1121,7 +1121,7 @@ public class ScenarioTemplates {
                 "Dramatic main mission: prerequisite, time limit, one target", 4, 0, false, "STORY_MAIN", objs);
     }
 
-    public static MissionScenario playerKronzeuge() {
+    public static MissionScenario playerCrownWitness() {
         List<ScenarioObjective> objs = new ArrayList<>();
         int y = 20;
         ScenarioObjective start = new ScenarioObjective("s0", ObjectiveType.START, CX, y); y += STEP;

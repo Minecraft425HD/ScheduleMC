@@ -64,7 +64,7 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] MERCHANT_CATS = {"HARDWARE_STORE", "WEAPONS_DEALER", "GAS_STATION", "GROCERY",
             "STAFF_MANAGEMENT", "ILLEGAL_DEALER", "CAR_DEALER"};
     private static final String[] BANK_CATS = {"BANKER", "STOCK_MARKET", "CREDIT_ADVISOR"};
-    private static final String[] SERVICE_CATS = {"TOWING_SERVICE", "PANNENHILFE", "TAXI", "NOTDIENST"};
+    private static final String[] SERVICE_CATS = {"TOWING_SERVICE", "ROADSIDE_ASSISTANCE", "TAXI", "EMERGENCY_SERVICE"};
     private static String[] trAll(String[] a) {
         String[] r = new String[a.length];
         for (int i = 0; i < a.length; i++) r[i] = de.rolandsw.schedulemc.util.Tx.s(a[i]);
@@ -80,7 +80,7 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] METHOD_TYPES = {"ABLENKUNG", "BESTECHUNG", "FALSCHALARM", "GERAEUSCH", "KOEDER"};
     private static final String[] EVENT_TYPES = {"POLIZEI_KONTROLLE", "ROBBERY", "UNFALL", "BRAND",
             "STROMAUSFALL", "UNWETTER"};
-    private static final String[] COLOR_TYPES = {"WEISS", "ROT", "GRUEN", "BLAU", "GELB", "LILA", "ORANGE", "GRAU"};
+    private static final String[] COLOR_TYPES = {"WHITE", "RED", "GREEN", "BLUE", "YELLOW", "PURPLE", "ORANGE", "GRAY"};
     private static final String[] MISSION_TYPES = {"HOURLY", "DAILY", "WEEKLY"};
 
     // Separierte Gang- und Story-Typen fuer den zweigeteilten Selektor
@@ -209,7 +209,7 @@ public class ScenarioEditorScreen extends Screen {
         this.savedPlayerScenario = newPlayerScenario();
 
         for (ObjectiveType.Category cat : ObjectiveType.Category.values()) {
-            if (cat != ObjectiveType.Category.SPEZIAL) catExpanded.put(cat, false);
+            if (cat != ObjectiveType.Category.SPECIAL) catExpanded.put(cat, false);
         }
     }
 

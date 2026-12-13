@@ -122,7 +122,7 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Mutterkorn", ergotCount);
+        tag.putInt("ErgotCount", ergotCount);
         tag.putInt("Progress", fermentationProgress);
         tag.putInt("Output", outputCount);
         tag.putBoolean("Active", isActive);
@@ -132,7 +132,7 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        ergotCount = tag.getInt("Mutterkorn");
+        ergotCount = tag.getInt("ErgotCount");
         fermentationProgress = tag.getInt("Progress");
         outputCount = tag.getInt("Output");
         isActive = tag.getBoolean("Active");

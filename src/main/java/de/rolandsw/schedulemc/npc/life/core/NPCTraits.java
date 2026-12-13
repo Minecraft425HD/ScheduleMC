@@ -80,9 +80,9 @@ public class NPCTraits {
      */
     public static NPCTraits fromPersonality(de.rolandsw.schedulemc.npc.data.NPCPersonality personality) {
         return switch (personality) {
-            case SPARSAM -> new NPCTraits(0, 30, 60);      // Ehrlich, gierig
-            case AUSGEWOGEN -> new NPCTraits(0, 0, 0);     // Neutral
-            case IMPULSIV -> new NPCTraits(40, -20, -30);  // Mutig, etwas unehrlich, großzügig
+            case THRIFTY -> new NPCTraits(0, 30, 60);      // Ehrlich, gierig
+            case BALANCED -> new NPCTraits(0, 0, 0);     // Neutral
+            case IMPULSIVE -> new NPCTraits(40, -20, -30);  // Mutig, etwas unehrlich, großzügig
         };
     }
 

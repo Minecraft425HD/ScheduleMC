@@ -64,7 +64,7 @@ public enum ItemCategory {
     RARE_ITEM("Seltenes Item", false, 0.4, 4.0, 0.5, 0.19),
 
     // ═══════════════════════════════════════════════════════════
-    // SONSTIGES
+    // MISC
     // ═══════════════════════════════════════════════════════════
     SERVICE("Dienstleistung", false, 0.8, 1.5, 0.1, 0.19),
     OTHER("Sonstiges", false, 0.5, 2.0, 0.3, 0.19);

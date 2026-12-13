@@ -137,5 +137,7 @@ ABSCHLEPPER→TOW_TRUCK_DRIVER).
 
 **Erledigt (2026-06-10):** Alle hartkodierten deutschen User-facing-
 Strings wurden entfernt (Phasen 1-8, siehe docs/I18N_MIGRATION_PLAN.md).
-Guard gegen Rückfälle: `scripts/check-german-strings.sh`.
+Guard gegen Rückfälle: `scripts/check-german-strings.sh` (String-Literale) und
+`scripts/check-german-identifiers.sh` (Java-Identifier, Enum-Konstanten, Lang-Schlüssel, Asset-Namen).
+Bewusst nicht umbenannt: Mission-/Quest-IDs (`haupt_*`, `neben_*`) — sind gespeicherte Datenwerte, noch offen.
 Deutsche Code-Kommentare sind weiterhin erlaubt.

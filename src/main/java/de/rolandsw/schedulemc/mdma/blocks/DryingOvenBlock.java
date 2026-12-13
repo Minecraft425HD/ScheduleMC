@@ -35,7 +35,7 @@ public class DryingOvenBlock extends Block implements EntityBlock {
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide) return null;
         return (lvl, pos, st, be) -> {
-            if (be instanceof DryingOvenBlockEntity ofen) ofen.tick();
+            if (be instanceof DryingOvenBlockEntity oven) oven.tick();
         };
     }
 
@@ -45,23 +45,23 @@ public class DryingOvenBlock extends Block implements EntityBlock {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
         BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof DryingOvenBlockEntity ofen)) return InteractionResult.PASS;
+        if (!(be instanceof DryingOvenBlockEntity oven)) return InteractionResult.PASS;
 
         ItemStack heldItem = player.getItemInHand(hand);
 
         if (heldItem.getItem() instanceof MDMABaseItem) {
-            if (ofen.addMDMABase(heldItem)) {
+            if (oven.addMDMABase(heldItem)) {
                 if (!player.isCreative()) heldItem.shrink(1);
                 player.displayClientMessage(Component.translatable(
-                        "block.mdma.oven_input", ofen.getInputCount()
+                        "block.mdma.oven_input", oven.getInputCount()
                 ), true);
                 return InteractionResult.SUCCESS;
             }
         }
 
         if (heldItem.isEmpty()) {
-            if (ofen.hasOutput()) {
-                ItemStack output = ofen.extractOutput();
+            if (oven.hasOutput()) {
+                ItemStack output = oven.extractOutput();
                 if (!player.getInventory().add(output)) player.drop(output, false);
                 player.displayClientMessage(Component.translatable(
                         "block.mdma.oven_output", output.getCount()
@@ -70,9 +70,9 @@ public class DryingOvenBlock extends Block implements EntityBlock {
             }
 
             player.displayClientMessage(Component.translatable("gui.trocknung.status_header").append(Component.literal("\n"))
-                    .append(Component.translatable("block.mdma.oven_count", ofen.getInputCount()))
+                    .append(Component.translatable("block.mdma.oven_count", oven.getInputCount()))
                     .append(Component.literal("\n"))
-                    .append(ofen.isActive() ? Component.translatable("gui.block.progress", (int)(ofen.getProgress() * 100)) : Component.literal(""))
+                    .append(oven.isActive() ? Component.translatable("gui.block.progress", (int)(oven.getProgress() * 100)) : Component.literal(""))
             , true);
             return InteractionResult.SUCCESS;
         }

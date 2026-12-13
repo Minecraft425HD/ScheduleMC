@@ -32,10 +32,10 @@ public class PillDyeItem extends Item {
             try {
                 return PillColor.valueOf(tag.getString("Color"));
             } catch (IllegalArgumentException e) {
-                return PillColor.WEISS;
+                return PillColor.WHITE;
             }
         }
-        return PillColor.WEISS;
+        return PillColor.WHITE;
     }
 
     @Override

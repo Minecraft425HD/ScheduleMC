@@ -63,13 +63,13 @@ public class VacuumDryerBlock extends Block implements EntityBlock {
                     heldItem.shrink(1);
                 }
                 player.displayClientMessage(Component.translatable(
-                        "block.meth.vakuum_input", dryer.getActiveSlots()
+                        "block.meth.vacuum_input", dryer.getActiveSlots()
                 ), true);
                 player.playSound(net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, 0.5f, 1.5f);
                 return InteractionResult.SUCCESS;
             } else {
                 player.displayClientMessage(Component.translatable(
-                        "block.meth.vakuum_full"
+                        "block.meth.vacuum_full"
                 ), true);
                 return InteractionResult.FAIL;
             }
@@ -88,8 +88,8 @@ public class VacuumDryerBlock extends Block implements EntityBlock {
                     // Spezielle Nachricht für Blue Sky
                     MethQuality quality = de.rolandsw.schedulemc.meth.items.MethItem.getQuality(output);
                     Component message = quality == MethQuality.LEGENDARY ?
-                            Component.translatable("block.meth.vakuum_output_blue_sky", output.getCount()) :
-                            Component.translatable("block.meth.vakuum_output_crystal", output.getCount());
+                            Component.translatable("block.meth.vacuum_output_blue_sky", output.getCount()) :
+                            Component.translatable("block.meth.vacuum_output_crystal", output.getCount());
 
                     player.displayClientMessage(message, true);
                     player.playSound(net.minecraft.sounds.SoundEvents.ITEM_PICKUP, 1.0f, 1.0f);
@@ -99,27 +99,27 @@ public class VacuumDryerBlock extends Block implements EntityBlock {
 
             // Status anzeigen
             StringBuilder status = new StringBuilder();
-            status.append(Component.translatable("block.meth.vakuum_title").getString()).append('\n');
+            status.append(Component.translatable("block.meth.vacuum_title").getString()).append('\n');
 
             if (dryer.isActive()) {
                 int progress = (int) (dryer.getAverageProgress() * 100);
-                status.append(Component.translatable("block.meth.vakuum_active", dryer.getActiveSlots()).getString()).append('\n');
-                status.append(Component.translatable("block.meth.vakuum_progress", progress).getString()).append('\n');
+                status.append(Component.translatable("block.meth.vacuum_active", dryer.getActiveSlots()).getString()).append('\n');
+                status.append(Component.translatable("block.meth.vacuum_progress", progress).getString()).append('\n');
 
                 MethQuality best = dryer.getBestQuality();
                 String qualityInfo = switch (best) {
-                    case POOR -> Component.translatable("block.meth.vakuum_quality_standard").getString();
-                    case GOOD -> Component.translatable("block.meth.vakuum_quality_premium").getString();
-                    case VERY_GOOD -> Component.translatable("block.meth.vakuum_quality_premium").getString();
-                    case LEGENDARY -> Component.translatable("block.meth.vakuum_quality_blue_sky").getString();
+                    case POOR -> Component.translatable("block.meth.vacuum_quality_standard").getString();
+                    case GOOD -> Component.translatable("block.meth.vacuum_quality_premium").getString();
+                    case VERY_GOOD -> Component.translatable("block.meth.vacuum_quality_premium").getString();
+                    case LEGENDARY -> Component.translatable("block.meth.vacuum_quality_blue_sky").getString();
                 };
-                status.append(Component.translatable("block.meth.vakuum_best_quality", qualityInfo).getString());
+                status.append(Component.translatable("block.meth.vacuum_best_quality", qualityInfo).getString());
             }
 
             if (dryer.hasOutput()) {
-                status.append(Component.translatable("block.meth.vakuum_ready", dryer.getOutputCount()).getString());
+                status.append(Component.translatable("block.meth.vacuum_ready", dryer.getOutputCount()).getString());
             } else if (!dryer.hasInput()) {
-                status.append(Component.translatable("block.meth.vakuum_hint").getString());
+                status.append(Component.translatable("block.meth.vacuum_hint").getString());
             }
 
             player.displayClientMessage(Component.literal(status.toString()), true);

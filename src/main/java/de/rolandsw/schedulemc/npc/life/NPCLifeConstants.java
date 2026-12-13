@@ -14,21 +14,23 @@ public final class NPCLifeConstants {
     // ═══════════════════════════════════════════════════════════════════════════
 
     public static final class PlayerTags {
-        public static final String GOOD_CUSTOMER = "GutKunde";
-        public static final String REGULAR_CUSTOMER = "Stammkunde";
+        public static final String GOOD_CUSTOMER = "GoodCustomer";
+        public static final String REGULAR_CUSTOMER = "RegularCustomer";
         public static final String SUSPICIOUS = "Suspicious";
-        public static final String CRIMINAL = "Kriminell";
+        public static final String CRIMINAL = "Criminal";
         public static final String DANGEROUS = "Dangerous";
         public static final String VIOLENT = "Violent";
-        public static final String HELPFUL = "Hilfsbereit";
+        public static final String HELPFUL = "Helpful";
         public static final String BENEFACTOR = "Benefactor";
-        public static final String FRIEND = "Freund";
-        public static final String WANTED = "Gesucht";
-        public static final String POLICE_CALLED = "PolizeiGerufen";
+        public static final String FRIEND = "Friend";
+        public static final String WANTED = "Wanted";
+        public static final String POLICE_CALLED = "PoliceCalled";
         public static final String QUEST_COMPLETER = "QuestFulfiller";
         public static final String UNRELIABLE = "Unreliable";
-        public static final String BRIBABLE = "Bestechlich";
-        public static final String COMPANION_OWNER = "Begleiter-Besitzer";
+        public static final String THIEF = "Thief";
+        public static final String POLICE_INFORMANT = "PoliceInformant";
+        public static final String BRIBABLE = "Bribable";
+        public static final String COMPANION_OWNER = "CompanionOwner";
 
         private PlayerTags() {}
     }

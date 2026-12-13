@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.witness;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.behavior.BehaviorState;
@@ -233,7 +234,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         );
 
         // Tags hinzufügen
-        lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Kriminell");
+        lifeData.getMemory().addPlayerTag(criminal.getUUID(), NPCLifeConstants.PlayerTags.CRIMINAL);
         if (crimeType.isViolent()) {
             lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Dangerous");
         }

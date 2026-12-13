@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.dialogue;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
@@ -218,15 +219,15 @@ public class NPCDialogueProvider {
             .addNode(DialogueNode.builder("start")
                 .addText("Welcome to my shop, {player}! What can I do for you?")
                 .addConditionalText(
-                    DialogueCondition.hasPlayerTag("Stammkunde"),
+                    DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.REGULAR_CUSTOMER),
                     "Ah, {player}! My loyal regular! What will it be today?"
                 )
                 .addConditionalText(
-                    DialogueCondition.hasPlayerTag("Dieb"),
+                    DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.THIEF),
                     "You again... I am keeping an eye on you."
                 )
                 .addConditionalText(
-                    DialogueCondition.playerDoesNotHaveTag("Stammkunde"),
+                    DialogueCondition.playerDoesNotHaveTag(NPCLifeConstants.PlayerTags.REGULAR_CUSTOMER),
                     "A new face! Welcome, welcome."
                 )
                 .addConditionalText(
@@ -360,11 +361,11 @@ public class NPCDialogueProvider {
             .addNode(DialogueNode.builder("start")
                 .addText("Good day, citizen. Can I help you?")
                 .addConditionalText(
-                    DialogueCondition.hasPlayerTag("Gesucht"),
+                    DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.WANTED),
                     "Halt! You are wanted! Do not move!"
                 )
                 .addConditionalText(
-                    DialogueCondition.hasPlayerTag("Kriminell"),
+                    DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.CRIMINAL),
                     "You... I have my eye on you. Do not try anything stupid."
                 )
                 .addConditionalText(
@@ -379,12 +380,12 @@ public class NPCDialogueProvider {
                 .addOption(DialogueOption.builder("wanted_response")
                     .setText("Wait, I can explain!")
                     .setTargetNode("wanted_explain")
-                    .addCondition(DialogueCondition.hasPlayerTag("Gesucht"))
+                    .addCondition(DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.WANTED))
                     .build())
                 .addOption(DialogueOption.builder("wanted_flee")
                     .setText("[Flee]")
                     .setTargetNode("wanted_flee")
-                    .addCondition(DialogueCondition.hasPlayerTag("Gesucht"))
+                    .addCondition(DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.WANTED))
                     .build())
                 .addOption(DialogueOption.simple("report", "I want to report a crime.", "report_crime"))
                 .addOption(DialogueOption.simple("info", "What is new in the city?", "police_info"))
@@ -407,7 +408,7 @@ public class NPCDialogueProvider {
                     .setText("[Surrender]")
                     .addAction(DialogueAction.triggerEmotion(EmotionState.FEARFUL, 40))
                     .addAction(DialogueAction.modifyFaction(Faction.LAW, 5))
-                    .addAction(DialogueAction.removePlayerTag("Gesucht"))
+                    .addAction(DialogueAction.removePlayerTag(NPCLifeConstants.PlayerTags.WANTED))
                     .setEndNode(true)
                     .build())
                 .addOption(DialogueOption.builder("resist")
@@ -444,7 +445,7 @@ public class NPCDialogueProvider {
             .addNode(DialogueNode.builder("crime_reported")
                 .addText("Thank you for the report. We will look into the matter.")
                 .addEntryAction(DialogueAction.modifyFaction(Faction.LAW, 5))
-                .addEntryAction(DialogueAction.addPlayerTag("Hilfreich"))
+                .addEntryAction(DialogueAction.addPlayerTag(NPCLifeConstants.PlayerTags.HELPFUL))
                 .addOption(DialogueOption.exit("Thank you, officer."))
                 .build())
 
@@ -498,7 +499,7 @@ public class NPCDialogueProvider {
             .addNode(DialogueNode.builder("bribe_rejected")
                 .addText("Bribing an official! That is a serious crime!")
                 .addEntryAction(DialogueAction.modifyFaction(Faction.LAW, -15))
-                .addEntryAction(DialogueAction.addPlayerTag("Bestecher"))
+                .addEntryAction(DialogueAction.addPlayerTag("Briber"))
                 .addOption(DialogueOption.exit("[Leave quickly]"))
                 .build());
 
@@ -530,7 +531,7 @@ public class NPCDialogueProvider {
                     "What a beautiful day! How are you?"
                 )
                 .addConditionalText(
-                    DialogueCondition.hasPlayerTag("Freund"),
+                    DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.FRIEND),
                     "My friend! Good to see you!"
                 )
                 .addConditionalText(
@@ -654,7 +655,7 @@ public class NPCDialogueProvider {
                     "Ah, a familiar face. What brings you here?"
                 )
                 .addConditionalText(
-                    DialogueCondition.hasPlayerTag("Polizeispitzel"),
+                    DialogueCondition.hasPlayerTag(NPCLifeConstants.PlayerTags.POLICE_INFORMANT),
                     "A snitch! Get lost before there's trouble!"
                 )
                 .addConditionalText(

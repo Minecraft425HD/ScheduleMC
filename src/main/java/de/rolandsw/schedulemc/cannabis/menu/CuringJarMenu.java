@@ -70,7 +70,7 @@ public class CuringJarMenu extends AbstractContainerMenu {
         super(CannabisMenuTypes.CURING_JAR_MENU.get(), containerId);
         BlockPos pos = extraData.readBlockPos();
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.blockEntity = be instanceof CuringJarBlockEntity glas ? glas : null;  // NOPMD
+        this.blockEntity = be instanceof CuringJarBlockEntity jar ? jar : null;  // NOPMD
         this.data = new SimpleContainerData(DATA_SIZE);
         addDataSlots(this.data);
         addMachineSlots();

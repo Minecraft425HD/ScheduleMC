@@ -77,11 +77,11 @@ public class ChemicalMixerBlock extends Block implements EntityBlock {
 
         // Roter Phosphor hinzufügen
         if (heldItem.getItem() instanceof RedPhosphorusItem) {
-            if (mixer.addPhosphor(heldItem)) {
+            if (mixer.addPhosphorus(heldItem)) {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.displayClientMessage(Component.translatable("block.chemical_mixer.phosphor_added", mixer.getIngredientStatus()), true);
+                player.displayClientMessage(Component.translatable("block.chemical_mixer.phosphorus_added", mixer.getIngredientStatus()), true);
                 player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 0.5f, 1.0f);
                 return InteractionResult.SUCCESS;
             } else {
@@ -100,7 +100,7 @@ public class ChemicalMixerBlock extends Block implements EntityBlock {
                 player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 0.5f, 0.8f);
                 return InteractionResult.SUCCESS;
             } else {
-                player.displayClientMessage(Component.translatable("block.chemical_mixer.no_phosphor_slot"), true);
+                player.displayClientMessage(Component.translatable("block.chemical_mixer.no_phosphorus_slot"), true);
                 return InteractionResult.FAIL;
             }
         }

@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.social;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
@@ -154,7 +155,7 @@ public class NPCInteractionManager extends AbstractPersistenceManager<Map<String
         // Warnung verarbeiten
         switch (warningType) {
             case "criminal" -> {
-                targetLife.getMemory().addPlayerTag(dangerUUID, "Kriminell");
+                targetLife.getMemory().addPlayerTag(dangerUUID, NPCLifeConstants.PlayerTags.CRIMINAL);
                 targetLife.getEmotions().trigger(EmotionState.SUSPICIOUS, 40.0f);
             }
             case "dangerous" -> {
@@ -163,7 +164,7 @@ public class NPCInteractionManager extends AbstractPersistenceManager<Map<String
                 targetLife.getNeeds().modifySafety(-20);
             }
             case "thief" -> {
-                targetLife.getMemory().addPlayerTag(dangerUUID, "Dieb");
+                targetLife.getMemory().addPlayerTag(dangerUUID, NPCLifeConstants.PlayerTags.THIEF);
                 targetLife.getEmotions().trigger(EmotionState.SUSPICIOUS, 30.0f);
             }
             default -> {}

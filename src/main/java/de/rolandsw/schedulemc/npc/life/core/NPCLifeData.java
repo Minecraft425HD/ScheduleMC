@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.core;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.events.PoliceAIHandler;
 import net.minecraft.nbt.CompoundTag;
@@ -190,7 +191,7 @@ public class NPCLifeData {
                 if (!recentCrime && de.rolandsw.schedulemc.npc.crime.CrimeManager.getWantedLevel(p.getUUID()) > 0) {
                     recentCrime = true;
                 }
-                if (knownCriminal == null && (memory.playerHasTag(p.getUUID(), "Kriminell") ||
+                if (knownCriminal == null && (memory.playerHasTag(p.getUUID(), NPCLifeConstants.PlayerTags.CRIMINAL) ||
                         memory.playerHasTag(p.getUUID(), "Dangerous"))) {
                     knownCriminal = p;
                 }

@@ -31,7 +31,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
     private static final int CAPACITY = 4; // Kann 4 Batches gleichzeitig verarbeiten
 
     private final ItemStack[] ephedrineSlots = new ItemStack[CAPACITY];
-    private final ItemStack[] phosphorSlots = new ItemStack[CAPACITY];
+    private final ItemStack[] phosphorusSlots = new ItemStack[CAPACITY];
     private final ItemStack[] iodineSlots = new ItemStack[CAPACITY];
     private final ItemStack[] outputSlots = new ItemStack[CAPACITY];
 
@@ -47,7 +47,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
     private void initArrays() {
         for (int i = 0; i < CAPACITY; i++) {
             ephedrineSlots[i] = ItemStack.EMPTY;
-            phosphorSlots[i] = ItemStack.EMPTY;
+            phosphorusSlots[i] = ItemStack.EMPTY;
             iodineSlots[i] = ItemStack.EMPTY;
             outputSlots[i] = ItemStack.EMPTY;
             mixingProgress[i] = 0;
@@ -79,15 +79,15 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
     /**
      * Fügt Roten Phosphor hinzu
      */
-    public boolean addPhosphor(ItemStack stack) {
+    public boolean addPhosphorus(ItemStack stack) {
         if (!(stack.getItem() instanceof RedPhosphorusItem)) {
             return false;
         }
 
         for (int i = 0; i < CAPACITY; i++) {
-            if (phosphorSlots[i].isEmpty() && !ephedrineSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
-                phosphorSlots[i] = stack.copy();
-                phosphorSlots[i].setCount(1);
+            if (phosphorusSlots[i].isEmpty() && !ephedrineSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
+                phosphorusSlots[i] = stack.copy();
+                phosphorusSlots[i].setCount(1);
                 setChanged();
                 return true;
             }
@@ -104,7 +104,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
         }
 
         for (int i = 0; i < CAPACITY; i++) {
-            if (iodineSlots[i].isEmpty() && !phosphorSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
+            if (iodineSlots[i].isEmpty() && !phosphorusSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
                 iodineSlots[i] = stack.copy();
                 iodineSlots[i].setCount(1);
                 setChanged();
@@ -132,7 +132,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
                 // Leere alle Slots
                 outputSlots[i] = ItemStack.EMPTY;
                 ephedrineSlots[i] = ItemStack.EMPTY;
-                phosphorSlots[i] = ItemStack.EMPTY;
+                phosphorusSlots[i] = ItemStack.EMPTY;
                 iodineSlots[i] = ItemStack.EMPTY;
                 mixingProgress[i] = 0;
                 usedPseudoephedrine[i] = false;
@@ -162,7 +162,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
 
         for (int i = 0; i < CAPACITY; i++) {
             // Prüfe ob alle Zutaten vorhanden sind
-            if (!ephedrineSlots[i].isEmpty() && !phosphorSlots[i].isEmpty() &&
+            if (!ephedrineSlots[i].isEmpty() && !phosphorusSlots[i].isEmpty() &&
                 !iodineSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
 
                 anyActive = true;
@@ -176,7 +176,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
 
                     // Verbrauche Zutaten und setze Progress zurück
                     ephedrineSlots[i] = ItemStack.EMPTY;
-                    phosphorSlots[i] = ItemStack.EMPTY;
+                    phosphorusSlots[i] = ItemStack.EMPTY;
                     iodineSlots[i] = ItemStack.EMPTY;
                     mixingProgress[i] = 0;
                     usedPseudoephedrine[i] = false;
@@ -228,7 +228,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
 
     public boolean hasIngredients() {
         for (int i = 0; i < CAPACITY; i++) {
-            if (!ephedrineSlots[i].isEmpty() || !phosphorSlots[i].isEmpty() || !iodineSlots[i].isEmpty()) {
+            if (!ephedrineSlots[i].isEmpty() || !phosphorusSlots[i].isEmpty() || !iodineSlots[i].isEmpty()) {
                 return true;
             }
         }
@@ -238,7 +238,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
     public int getActiveSlots() {
         int count = 0;
         for (int i = 0; i < CAPACITY; i++) {
-            if (!ephedrineSlots[i].isEmpty() && !phosphorSlots[i].isEmpty() && !iodineSlots[i].isEmpty()) {
+            if (!ephedrineSlots[i].isEmpty() && !phosphorusSlots[i].isEmpty() && !iodineSlots[i].isEmpty()) {
                 count++;
             }
         }
@@ -258,7 +258,7 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
         float totalProgress = 0;
 
         for (int i = 0; i < CAPACITY; i++) {
-            if (!ephedrineSlots[i].isEmpty() && !phosphorSlots[i].isEmpty() && !iodineSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
+            if (!ephedrineSlots[i].isEmpty() && !phosphorusSlots[i].isEmpty() && !iodineSlots[i].isEmpty() && outputSlots[i].isEmpty()) {
                 activeSlots++;
                 totalProgress += (float) mixingProgress[i] / MIXING_TIME;
             }
@@ -268,13 +268,13 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
     }
 
     public String getIngredientStatus() {
-        int ephedrine = 0, phosphor = 0, iodine = 0;
+        int ephedrine = 0, phosphorus = 0, iodine = 0;
         for (int i = 0; i < CAPACITY; i++) {
             if (!ephedrineSlots[i].isEmpty()) ephedrine++;
-            if (!phosphorSlots[i].isEmpty()) phosphor++;
+            if (!phosphorusSlots[i].isEmpty()) phosphorus++;
             if (!iodineSlots[i].isEmpty()) iodine++;
         }
-        return "E:" + ephedrine + " P:" + phosphor + " J:" + iodine;
+        return "E:" + ephedrine + " P:" + phosphorus + " J:" + iodine;
     }
 
     @Override
@@ -292,10 +292,10 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
                 ephedrineSlots[i].save(slotTag);
                 tag.put("Ephedrine" + i, slotTag);
             }
-            if (!phosphorSlots[i].isEmpty()) {
+            if (!phosphorusSlots[i].isEmpty()) {
                 CompoundTag slotTag = new CompoundTag();
-                phosphorSlots[i].save(slotTag);
-                tag.put("Phosphor" + i, slotTag);
+                phosphorusSlots[i].save(slotTag);
+                tag.put("Phosphorus" + i, slotTag);
             }
             if (!iodineSlots[i].isEmpty()) {
                 CompoundTag slotTag = new CompoundTag();
@@ -325,8 +325,8 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
         for (int i = 0; i < CAPACITY; i++) {
             ephedrineSlots[i] = tag.contains("Ephedrine" + i) ?
                 ItemStack.of(tag.getCompound("Ephedrine" + i)) : ItemStack.EMPTY;
-            phosphorSlots[i] = tag.contains("Phosphor" + i) ?
-                ItemStack.of(tag.getCompound("Phosphor" + i)) : ItemStack.EMPTY;
+            phosphorusSlots[i] = tag.contains("Phosphorus" + i) ?
+                ItemStack.of(tag.getCompound("Phosphorus" + i)) : ItemStack.EMPTY;
             iodineSlots[i] = tag.contains("Iodine" + i) ?
                 ItemStack.of(tag.getCompound("Iodine" + i)) : ItemStack.EMPTY;
             outputSlots[i] = tag.contains("Output" + i) ?

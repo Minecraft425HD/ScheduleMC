@@ -622,9 +622,9 @@ public class EconomyController {
         registerProduct("MDMA_PREMIUM", 50.0, ItemCategory.MDMA);
 
         // ═══ LSD ═══
-        registerProduct("LSD_SCHWACH", 15.0, ItemCategory.LSD);
+        registerProduct("LSD_WEAK", 15.0, ItemCategory.LSD);
         registerProduct("LSD_STANDARD", 25.0, ItemCategory.LSD);
-        registerProduct("LSD_STARK", 40.0, ItemCategory.LSD);
+        registerProduct("LSD_STRONG", 40.0, ItemCategory.LSD);
         registerProduct("LSD_BICYCLE_DAY", 70.0, ItemCategory.LSD);
 
         // ═══ PILZE ═══

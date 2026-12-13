@@ -1148,8 +1148,8 @@ public class ModConfigHandler {
                     "MDMA_SCHLECHT=8.0", "MDMA_STANDARD=18.0",
                     "MDMA_GUT=30.0", "MDMA_PREMIUM=50.0",
                     // LSD
-                    "LSD_SCHWACH=15.0", "LSD_STANDARD=25.0",
-                    "LSD_STARK=40.0", "LSD_BICYCLE_DAY=70.0",
+                    "LSD_WEAK=15.0", "LSD_STANDARD=25.0",
+                    "LSD_STRONG=40.0", "LSD_BICYCLE_DAY=70.0",
                     // Pilze
                     "MUSHROOM_MEXICANA=10.0", "MUSHROOM_CUBENSIS=18.0", "MUSHROOM_AZURESCENS=35.0",
                     // Wein

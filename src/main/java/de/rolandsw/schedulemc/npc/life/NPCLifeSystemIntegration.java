@@ -222,7 +222,7 @@ public class NPCLifeSystemIntegration {
                 "Begleiter rekrutiert: " + companion.getName(),
                 5
             );
-            lifeData.getMemory().addPlayerTag(playerUUID, "Begleiter-Besitzer");
+            lifeData.getMemory().addPlayerTag(playerUUID, NPCLifeConstants.PlayerTags.COMPANION_OWNER);
             lifeData.getEmotions().trigger(EmotionState.HAPPY, 25.0f, 600);
         }
     }
@@ -425,7 +425,7 @@ public class NPCLifeSystemIntegration {
                     "Hat mich bestochen",
                     8
                 );
-                lifeData.getMemory().addPlayerTag(playerUUID, "Bestechlich");
+                lifeData.getMemory().addPlayerTag(playerUUID, NPCLifeConstants.PlayerTags.BRIBABLE);
 
                 // Im Untergrund wird das respektiert
                 factionManager.modifyReputation(playerUUID, Faction.UNDERWORLD, 2);

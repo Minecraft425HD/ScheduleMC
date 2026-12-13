@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.network;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.BlockShopCatalog;
 import de.rolandsw.schedulemc.level.ProducerLevel;
@@ -289,7 +290,7 @@ public class PurchaseItemPacket {
 
                 // Bei großen Einkäufen: Spieler als "guter Kunde" merken
                 if (totalPrice > 1000) {
-                    lifeData.getMemory().addPlayerTag(player.getUUID(), "GutKunde");
+                    lifeData.getMemory().addPlayerTag(player.getUUID(), NPCLifeConstants.PlayerTags.GOOD_CUSTOMER);
                 }
             }
 

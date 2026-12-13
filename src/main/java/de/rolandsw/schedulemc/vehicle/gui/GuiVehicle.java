@@ -166,7 +166,7 @@ public class GuiVehicle extends ScreenBase<ContainerVehicle> {
         drawRightAligned(g, getSeasonName(), 168, ly, TEXT_DARK);
 
         // === Wartung label ===
-        g.drawString(font, Component.translatable("gui.vehicle.wartung"), 8, 98, TEXT_DARK, false);
+        g.drawString(font, Component.translatable("gui.vehicle.maintenance"), 8, 98, TEXT_DARK, false);
 
         // === Vehicle name + Odometer ===
         if (internalSlots > 0 || externalSlots > 0) {

@@ -62,7 +62,7 @@ public class MicroDoserBlock extends Block implements EntityBlock {
             if (doser.addLysergicAcid(heldItem)) {
                 if (!player.isCreative()) heldItem.shrink(1);
                 player.displayClientMessage(Component.translatable(
-                        "block.lsd.mikro_input", doser.getLysergicAcidCount()
+                        "block.lsd.micro_input", doser.getLysergicAcidCount()
                 ), true);
                 player.playSound(net.minecraft.sounds.SoundEvents.BOTTLE_FILL, 0.5f, 1.2f);
                 return InteractionResult.SUCCESS;
@@ -77,7 +77,7 @@ public class MicroDoserBlock extends Block implements EntityBlock {
                     player.drop(output, false);
                 }
                 player.displayClientMessage(Component.translatable(
-                        "block.lsd.mikro_output"
+                        "block.lsd.micro_output"
                 ), true);
                 return InteractionResult.SUCCESS;
             }
@@ -91,7 +91,7 @@ public class MicroDoserBlock extends Block implements EntityBlock {
             // Status
             net.minecraft.network.chat.MutableComponent message = Component.translatable("block.micro_doser.title")
                     .append(Component.literal("\n"))
-                    .append(Component.translatable("block.lsd.mikro_count", doser.getLysergicAcidCount()))
+                    .append(Component.translatable("block.lsd.micro_count", doser.getLysergicAcidCount()))
                     .append(Component.literal("\n"))
                     .append(Component.translatable("block.micro_doser.dosage", doser.getCurrentMicrograms()))
                     .append(Component.literal("\n"));

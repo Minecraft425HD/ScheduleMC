@@ -900,8 +900,8 @@ public class SettingsAppScreen extends Screen {
             // Reichweite - lade echten Kontostand
             double currentBalance = minecraft.player != null ? de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID()) : 0.0;
             int daysUntilEmpty = dailyCost > 0 ? (int) (currentBalance / dailyCost) : 999;
-            String reichweiteColor = daysUntilEmpty < 7 ? "§c" : (daysUntilEmpty < 30 ? "§e" : "§a");
-            guiGraphics.drawString(this.font, cachedRange + reichweiteColor + daysUntilEmpty + cachedDays, leftPos + 15, y + 44, 0x888888);
+            String rangeColor = daysUntilEmpty < 7 ? "§c" : (daysUntilEmpty < 30 ? "§e" : "§a");
+            guiGraphics.drawString(this.font, cachedRange + rangeColor + daysUntilEmpty + cachedDays, leftPos + 15, y + 44, 0x888888);
         }
         y += 60;
         contentHeight += 60;

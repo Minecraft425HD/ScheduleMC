@@ -179,7 +179,7 @@ public class GangAppScreen extends Screen {
         // Page-spezifische Widgets
         switch (currentPage) {
             case MEMBERS -> buildMembersWidgets(footerY);
-            case HEADQUARTERS -> buildZentraleWidgets(footerY);
+            case HEADQUARTERS -> buildHeadquartersWidgets(footerY);
             default -> {}
         }
     }
@@ -241,7 +241,7 @@ public class GangAppScreen extends Screen {
         }).bounds(leftPos + 187, footerY, 48, 18).build());
     }
 
-    private void buildZentraleWidgets(int footerY) {
+    private void buildHeadquartersWidgets(int footerY) {
         SyncGangDataPacket data = ClientGangCache.getMyGangData();
         if (data == null || !data.canDisband()) return;
 
@@ -359,9 +359,9 @@ public class GangAppScreen extends Screen {
 
         int totalHeight = switch (currentPage) {
             case INBOX -> renderInbox(g);
-            case HEADQUARTERS -> renderZentrale(g);
+            case HEADQUARTERS -> renderHeadquarters(g);
             case MISSIONS -> renderMissions(g);
-            case RIVALS -> renderRivalen(g);
+            case RIVALS -> renderRivals(g);
             case MEMBERS -> renderMembers(g);
             case PERKS -> renderPerks(g);
             case REPORT -> renderBericht(g);
@@ -552,7 +552,7 @@ public class GangAppScreen extends Screen {
     // PAGE: HEADQUARTERS
     // ═══════════════════════════════════════════════════════════
 
-    private int renderZentrale(GuiGraphics g) {
+    private int renderHeadquarters(GuiGraphics g) {
         SyncGangDataPacket data = ClientGangCache.getMyGangData();
         if (data == null || !data.hasGang()) return 0;
 
@@ -719,7 +719,7 @@ public class GangAppScreen extends Screen {
     // PAGE: RIVALS
     // ═══════════════════════════════════════════════════════════
 
-    private int renderRivalen(GuiGraphics g) {
+    private int renderRivals(GuiGraphics g) {
         SyncGangDataPacket data = ClientGangCache.getMyGangData();
         if (data == null || !data.hasGang()) return 0;
 

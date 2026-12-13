@@ -52,9 +52,9 @@ public class CuringJarBlock extends BaseEntityBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (!(level.getBlockEntity(pos) instanceof CuringJarBlockEntity glas)) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof CuringJarBlockEntity jar)) return InteractionResult.PASS;
         if (player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, new CuringJarMenu.Provider(glas), glas.getBlockPos());
+            NetworkHooks.openScreen(serverPlayer, new CuringJarMenu.Provider(jar), jar.getBlockPos());
         }
         return InteractionResult.CONSUME;
     }
@@ -63,8 +63,8 @@ public class CuringJarBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof CuringJarBlockEntity glas && glas.hasContent()) {
-                ItemStack cured = glas.extractCuredBud();
+            if (be instanceof CuringJarBlockEntity jar && jar.hasContent()) {
+                ItemStack cured = jar.extractCuredBud();
                 if (!cured.isEmpty()) {
                     Block.popResource(level, pos, cured);
                 }

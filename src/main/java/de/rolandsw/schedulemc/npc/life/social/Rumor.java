@@ -84,7 +84,7 @@ public class Rumor {
      */
     public static Rumor createPlayer(UUID playerUUID, String details, int importance, int durationDays) {
         // Bestimme den Typ basierend auf den Details (neutral als Standard)
-        RumorType type = details.toLowerCase(Locale.ROOT).contains("kriminal") || details.toLowerCase(Locale.ROOT).contains("verbrechen")
+        RumorType type = details.toLowerCase(Locale.ROOT).contains("crim")
             ? RumorType.UNRELIABLE
             : RumorType.HELPFUL;
         Rumor rumor = new Rumor(playerUUID, type, 0);

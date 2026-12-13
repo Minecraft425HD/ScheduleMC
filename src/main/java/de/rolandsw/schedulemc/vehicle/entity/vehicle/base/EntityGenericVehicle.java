@@ -839,13 +839,13 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         }
 
         // Load workshop locking data
-        if (compound.contains("IsLockedInWerkstatt")) {
-            this.isLockedInWorkshop = compound.getBoolean("IsLockedInWerkstatt");
+        if (compound.contains("IsLockedInWorkshop")) {
+            this.isLockedInWorkshop = compound.getBoolean("IsLockedInWorkshop");
         }
-        if (compound.contains("WerkstattX")) {
-            int x = compound.getInt("WerkstattX");
-            int y = compound.getInt("WerkstattY");
-            int z = compound.getInt("WerkstattZ");
+        if (compound.contains("WorkshopX")) {
+            int x = compound.getInt("WorkshopX");
+            int y = compound.getInt("WorkshopY");
+            int z = compound.getInt("WorkshopZ");
             this.workshopPosition = new BlockPos(x, y, z);
         }
 
@@ -915,11 +915,11 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         compound.putBoolean("SpawnPointReleased", this.spawnPointReleased);
 
         // Save workshop locking data
-        compound.putBoolean("IsLockedInWerkstatt", this.isLockedInWorkshop);
+        compound.putBoolean("IsLockedInWorkshop", this.isLockedInWorkshop);
         if (this.workshopPosition != null) {
-            compound.putInt("WerkstattX", this.workshopPosition.getX());
-            compound.putInt("WerkstattY", this.workshopPosition.getY());
-            compound.putInt("WerkstattZ", this.workshopPosition.getZ());
+            compound.putInt("WorkshopX", this.workshopPosition.getX());
+            compound.putInt("WorkshopY", this.workshopPosition.getY());
+            compound.putInt("WorkshopZ", this.workshopPosition.getZ());
         }
 
         // Save paint color

@@ -134,3 +134,12 @@ nur Anzeige-Literale, nicht diese Namen. Keine Rückwärtskompatibilität nötig
 Umbenennung ist mechanisch, sollte aber in dieser Reihenfolge geschehen: (1) NPC-Tags und `AUSGEWOGEN` (persistiert, in Dialogbedingungen),
 (2) `EconomyCyclePhase` und die Enums mit Lang-Schlüsseln (Lang-Keys mit umbenennen), (3) Methoden-/Feldnamen, (4) Assets.
 Ein Guard `check-german-identifiers` (Wortliste aus 3.1–3.4) würde Rückfälle verhindern.
+
+## Nachtrag: Deutsche Namen umbenannt (2026-12-13)
+
+Umgesetzt: Enum-Konstanten (Wirtschaftszyklus, NPC-Persönlichkeit, Pillenfarben/-designs, Jahreszeiten,
+Szenario-Kategorien, Banker-Tabs, Service-Kategorien), ~50 Methoden-/Feldnamen, NPC-Spieler-Tags (jetzt
+über `NPCLifeConstants.PlayerTags`), NBT-Schlüssel (Werkstatt→Workshop, Zutaten), Lang-Schlüssel
+(`vakuum_*`, `mikro_*` usw.; ungenutzte `network.*`-Reste gelöscht), `LSD_SCHWACH/STARK`→`LSD_WEAK/STRONG`,
+zwei verwaiste Texturen gelöscht. Neuer Guard: `scripts/check-german-identifiers.sh`.
+Offen: Mission-/Quest-IDs (`haupt_*`, `neben_*`, `tpl_*` sind schon englisch).

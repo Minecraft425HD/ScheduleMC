@@ -76,9 +76,9 @@ public class EconomyPricesConfigScreen extends Screen {
         {"MDMA_PREMIUM",       "enum.mdma_quality.premium"},
         // LSD
         {null, "§e", "gui.economy_prices.cat.lsd"},
-        {"LSD_SCHWACH",        "lsd.quality.schwach"},
+        {"LSD_WEAK",        "lsd.quality.weak"},
         {"LSD_STANDARD",       "lsd.quality.standard"},
-        {"LSD_STARK",          "lsd.quality.stark"},
+        {"LSD_STRONG",          "lsd.quality.strong"},
         {"LSD_BICYCLE_DAY",    "lsd.quality.bicycle_day"},
         // PILZE
         {null, "§2", "gui.economy_prices.cat.mushroom"},

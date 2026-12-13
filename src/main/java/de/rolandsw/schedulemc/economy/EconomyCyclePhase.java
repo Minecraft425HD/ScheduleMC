@@ -4,7 +4,7 @@ package de.rolandsw.schedulemc.economy;
  * Die 6 Phasen des Wirtschaftszyklus.
  *
  * Zyklus-Ablauf:
- * NORMAL → BOOM → UEBERHITZUNG → REZESSION → DEPRESSION → ERHOLUNG → NORMAL
+ * NORMAL → BOOM → OVERHEATING → RECESSION → DEPRESSION → RECOVERY → NORMAL
  *
  * Jede Phase beeinflusst:
  * - Preis-Multiplikator (Verkaufspreise)
@@ -45,7 +45,7 @@ public enum EconomyCyclePhase {
      * Hohe Gewinne, aber Crash-Risiko
      * Dauer: 2-4 MC-Tage
      */
-    UEBERHITZUNG(
+    OVERHEATING(
             "Overheating", "§6", "⚠",
             1.40,  // Verkaufspreise +40%
             1.25,  // Einkaufspreise +25%
@@ -58,7 +58,7 @@ public enum EconomyCyclePhase {
      * Rezession - Preise fallen, Nachfrage sinkt
      * Dauer: 3-6 MC-Tage
      */
-    REZESSION(
+    RECESSION(
             "Rezession", "§c", "↘",
             0.80,  // Verkaufspreise -20%
             0.90,  // Einkaufspreise -10%
@@ -85,7 +85,7 @@ public enum EconomyCyclePhase {
      * Erholung - Preise steigen langsam wieder
      * Dauer: 3-6 MC-Tage
      */
-    ERHOLUNG(
+    RECOVERY(
             "Erholung", "§e", "↗",
             0.90,  // Verkaufspreise -10% (steigend)
             0.95,  // Einkaufspreise -5%
@@ -161,11 +161,11 @@ public enum EconomyCyclePhase {
     public EconomyCyclePhase getNextPhase() {
         return switch (this) {
             case NORMAL -> BOOM;
-            case BOOM -> UEBERHITZUNG;
-            case UEBERHITZUNG -> REZESSION;
-            case REZESSION -> DEPRESSION;
-            case DEPRESSION -> ERHOLUNG;
-            case ERHOLUNG -> NORMAL;
+            case BOOM -> OVERHEATING;
+            case OVERHEATING -> RECESSION;
+            case RECESSION -> DEPRESSION;
+            case DEPRESSION -> RECOVERY;
+            case RECOVERY -> NORMAL;
         };
     }
 
@@ -180,13 +180,13 @@ public enum EconomyCyclePhase {
      * @return true wenn dies eine positive Phase ist (gut für Verkäufe)
      */
     public boolean isPositive() {
-        return this == BOOM || this == UEBERHITZUNG;
+        return this == BOOM || this == OVERHEATING;
     }
 
     /**
      * @return true wenn dies eine negative Phase ist (Preise fallen)
      */
     public boolean isNegative() {
-        return this == REZESSION || this == DEPRESSION;
+        return this == RECESSION || this == DEPRESSION;
     }
 }

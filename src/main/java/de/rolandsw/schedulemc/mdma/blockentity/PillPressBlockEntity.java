@@ -44,7 +44,7 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
 
     // Zustände
     private int crystalCount = 0;
-    private int binding_agentCount = 0;
+    private int bindingAgentCount = 0;
     private MDMAQuality inputQuality = MDMAQuality.POOR;
     private PillDesign selectedDesign = PillDesign.TESLA;
     private PillColor selectedColor = PillColor.PINK;
@@ -74,9 +74,9 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
 
     public boolean addBindingAgent(ItemStack stack) {
         if (!(stack.getItem() instanceof BindingAgentItem)) return false;
-        if (binding_agentCount >= 16) return false;
+        if (bindingAgentCount >= 16) return false;
 
-        binding_agentCount = Math.min(binding_agentCount + 1, 16);
+        bindingAgentCount = Math.min(bindingAgentCount + 1, 16);
         setChanged();
         return true;
     }
@@ -114,7 +114,7 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
      * Startet das Minigame
      */
     public boolean startMinigame(UUID playerUUID) {
-        if (crystalCount <= 0 || binding_agentCount <= 0 || !outputItem.isEmpty() || isMinigameActive) {
+        if (crystalCount <= 0 || bindingAgentCount <= 0 || !outputItem.isEmpty() || isMinigameActive) {
             return false;
         }
 
@@ -173,9 +173,9 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         }
 
         // Verbrauche Ressourcen
-        int pillsToMake = Math.min(crystalCount, binding_agentCount);
+        int pillsToMake = Math.min(crystalCount, bindingAgentCount);
         crystalCount -= pillsToMake;
-        binding_agentCount -= pillsToMake;
+        bindingAgentCount -= pillsToMake;
 
         outputItem = EcstasyPillItem.create(finalQuality, selectedDesign, selectedColor, pillsToMake);
 
@@ -242,9 +242,9 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     public int getPressCycleTicks() { return PRESS_CYCLE_TICKS; }
     public float getMinigameProgress() { return (float) minigameTick / PRESS_CYCLE_TICKS; }
     public boolean hasOutput() { return !outputItem.isEmpty(); }
-    public boolean canStart() { return crystalCount > 0 && binding_agentCount > 0 && outputItem.isEmpty() && !isMinigameActive; }
+    public boolean canStart() { return crystalCount > 0 && bindingAgentCount > 0 && outputItem.isEmpty() && !isMinigameActive; }
     public int getCrystalCount() { return crystalCount; }
-    public int getBindingAgentCount() { return binding_agentCount; }
+    public int getBindingAgentCount() { return bindingAgentCount; }
     public PillDesign getSelectedDesign() { return selectedDesign; }
     public PillColor getSelectedColor() { return selectedColor; }
     public MDMAQuality getInputQuality() { return inputQuality; }
@@ -270,8 +270,8 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Kristall", crystalCount);
-        tag.putInt("Bindemittel", binding_agentCount);
+        tag.putInt("Crystal", crystalCount);
+        tag.putInt("BindingAgent", bindingAgentCount);
         tag.putString("Quality", inputQuality.name());
         tag.putString("Design", selectedDesign.name());
         tag.putString("Color", selectedColor.name());
@@ -292,8 +292,8 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        crystalCount = tag.getInt("Kristall");
-        binding_agentCount = tag.getInt("Bindemittel");
+        crystalCount = tag.getInt("Crystal");
+        bindingAgentCount = tag.getInt("BindingAgent");
         if (tag.contains("Quality")) {
             try { inputQuality = MDMAQuality.valueOf(tag.getString("Quality")); }
             catch (IllegalArgumentException e) { inputQuality = MDMAQuality.POOR; }

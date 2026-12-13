@@ -11,9 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Saisonales Preismodifikator-System.
  *
  * Jahreszeiten-Zyklus basierend auf Spieltagen (120 Tage = 1 Jahr):
- * - FRUEHLING (Tag 0-29):  Landwirtschaft -20%, Baumaterial +10%
- * - SOMMER (Tag 30-59):    Nahrung -15%, Getraenke +20%, Chemie +10%
- * - HERBST (Tag 60-89):    Ernte: Nahrung -30%, Luxus +15%
+ * - SPRING (Tag 0-29):  Landwirtschaft -20%, Baumaterial +10%
+ * - SUMMER (Tag 30-59):    Nahrung -15%, Getraenke +20%, Chemie +10%
+ * - AUTUMN (Tag 60-89):    Ernte: Nahrung -30%, Luxus +15%
  * - WINTER (Tag 90-119):   Heizmaterial +30%, Landwirtschaft +25%, Kleidung +20%
  *
  * Kategorien werden automatisch auf Produktions- und Marktpreise angewendet.
@@ -27,9 +27,9 @@ public class SeasonalPriceModifier {
     private static final int DAYS_PER_YEAR = DAYS_PER_SEASON * 4; // 120 Tage
 
     public enum Season {
-        FRUEHLING("Fruehling", "\u00A7a\u2618"),
-        SOMMER("Sommer", "\u00A7e\u2600"),
-        HERBST("Herbst", "\u00A76\u2663"),
+        SPRING("Fruehling", "\u00A7a\u2618"),
+        SUMMER("Sommer", "\u00A7e\u2600"),
+        AUTUMN("Herbst", "\u00A76\u2663"),
         WINTER("Winter", "\u00A7b\u2744");
 
         private final String displayName;
@@ -48,7 +48,7 @@ public class SeasonalPriceModifier {
     private final Map<String, Map<Season, Float>> seasonalModifiers = new ConcurrentHashMap<>();
 
     // Aktuelle Saison (cached)
-    private Season currentSeason = Season.FRUEHLING;
+    private Season currentSeason = Season.SPRING;
     private long currentDay = 0;
 
     // ═══════════════════════════════════════════════════════════
@@ -77,57 +77,57 @@ public class SeasonalPriceModifier {
     private void registerDefaultModifiers() {
         // Landwirtschaft: billig im Fruehling/Herbst, teuer im Winter
         registerCategory("PLANT", Map.of(
-            Season.FRUEHLING, 0.80f,  // -20% Saatzeit
-            Season.SOMMER, 1.0f,
-            Season.HERBST, 0.70f,     // -30% Erntezeit
+            Season.SPRING, 0.80f,  // -20% Saatzeit
+            Season.SUMMER, 1.0f,
+            Season.AUTUMN, 0.70f,     // -30% Erntezeit
             Season.WINTER, 1.25f      // +25% Knappheit
         ));
 
         // Pilze: lieben Herbst (feucht), schlecht im Sommer (trocken)
         registerCategory("MUSHROOM", Map.of(
-            Season.FRUEHLING, 1.0f,
-            Season.SOMMER, 1.15f,     // +15%
-            Season.HERBST, 0.75f,     // -25% Pilzsaison
+            Season.SPRING, 1.0f,
+            Season.SUMMER, 1.15f,     // +15%
+            Season.AUTUMN, 0.75f,     // -25% Pilzsaison
             Season.WINTER, 1.10f      // +10%
         ));
 
         // Chemie: Sommer ist gut (laenger hell), Winter schlecht
         registerCategory("CHEMICAL", Map.of(
-            Season.FRUEHLING, 1.0f,
-            Season.SOMMER, 0.90f,     // -10%
-            Season.HERBST, 1.0f,
+            Season.SPRING, 1.0f,
+            Season.SUMMER, 0.90f,     // -10%
+            Season.AUTUMN, 1.0f,
             Season.WINTER, 1.15f      // +15% schwieriger zu produzieren
         ));
 
         // Nahrung
         registerCategory("FOOD", Map.of(
-            Season.FRUEHLING, 0.90f,  // -10%
-            Season.SOMMER, 0.85f,     // -15%
-            Season.HERBST, 0.70f,     // -30% Ernte
+            Season.SPRING, 0.90f,  // -10%
+            Season.SUMMER, 0.85f,     // -15%
+            Season.AUTUMN, 0.70f,     // -30% Ernte
             Season.WINTER, 1.30f      // +30% Knappheit
         ));
 
         // Waffen: teurer im Winter (Konflikte), billiger im Sommer
         registerCategory("WEAPONS", Map.of(
-            Season.FRUEHLING, 1.0f,
-            Season.SOMMER, 0.95f,
-            Season.HERBST, 1.05f,
+            Season.SPRING, 1.0f,
+            Season.SUMMER, 0.95f,
+            Season.AUTUMN, 1.05f,
             Season.WINTER, 1.20f      // +20%
         ));
 
         // Luxusgueter: teuer im Winter (Feste), billig im Sommer
         registerCategory("LUXURY", Map.of(
-            Season.FRUEHLING, 1.0f,
-            Season.SOMMER, 0.90f,
-            Season.HERBST, 1.15f,     // +15% Vorbereitung auf Winter
+            Season.SPRING, 1.0f,
+            Season.SUMMER, 0.90f,
+            Season.AUTUMN, 1.15f,     // +15% Vorbereitung auf Winter
             Season.WINTER, 1.25f      // +25% Festsaison
         ));
 
         // Baumaterial: teuer im Fruehling (Bausaison)
         registerCategory("BUILDING", Map.of(
-            Season.FRUEHLING, 1.20f,  // +20% Bausaison
-            Season.SOMMER, 1.10f,     // +10%
-            Season.HERBST, 0.90f,     // -10%
+            Season.SPRING, 1.20f,  // +20% Bausaison
+            Season.SUMMER, 1.10f,     // +10%
+            Season.AUTUMN, 0.90f,     // -10%
             Season.WINTER, 0.85f      // -15% niemand baut
         ));
 

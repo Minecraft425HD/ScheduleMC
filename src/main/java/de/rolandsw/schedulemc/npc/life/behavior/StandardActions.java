@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.behavior;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
@@ -225,7 +226,7 @@ public class StandardActions {
 
                 // Erinnerung speichern dass alarmiert wurde
                 if (npc.getLifeData() != null) {
-                    npc.getLifeData().getMemory().addPlayerTag(serverPlayer.getUUID(), "PolizeiGerufen");
+                    npc.getLifeData().getMemory().addPlayerTag(serverPlayer.getUUID(), NPCLifeConstants.PlayerTags.POLICE_CALLED);
                 }
             }
         }

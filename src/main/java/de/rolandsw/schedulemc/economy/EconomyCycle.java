@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Verwaltet den Wirtschaftszyklus.
  *
  * Der Zyklus durchläuft automatisch 6 Phasen:
- * NORMAL → BOOM → ÜBERHITZUNG → REZESSION → DEPRESSION → ERHOLUNG → NORMAL
+ * NORMAL → BOOM → ÜBERHITZUNG → RECESSION → DEPRESSION → RECOVERY → NORMAL
  *
  * Jede Phase dauert eine bestimmte Anzahl MC-Tage und beeinflusst
  * alle Preise, Gehälter und Event-Wahrscheinlichkeiten.
@@ -130,7 +130,7 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
         currentPhaseTotalDays = remainingDays;
 
         // Prüfe ob ein voller Zyklus abgeschlossen wurde
-        if (currentPhase == EconomyCyclePhase.NORMAL && oldPhase == EconomyCyclePhase.ERHOLUNG) {
+        if (currentPhase == EconomyCyclePhase.NORMAL && oldPhase == EconomyCyclePhase.RECOVERY) {
             completedCycles++;
             LOGGER.info("Full economic cycle #{} completed!", completedCycles);
         }

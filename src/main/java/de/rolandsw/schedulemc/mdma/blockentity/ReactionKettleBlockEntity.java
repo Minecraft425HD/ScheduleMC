@@ -124,7 +124,7 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Safrol", safroleCount);
+        tag.putInt("Safrole", safroleCount);
         tag.putInt("Progress", synthesisProgress);
         tag.putInt("Output", outputCount);
         tag.putString("Quality", outputQuality.name());
@@ -135,7 +135,7 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        safroleCount = tag.getInt("Safrol");
+        safroleCount = tag.getInt("Safrole");
         synthesisProgress = tag.getInt("Progress");
         outputCount = tag.getInt("Output");
         lastGameTime = tag.contains("LastGameTime") ? tag.getLong("LastGameTime") : -1L;

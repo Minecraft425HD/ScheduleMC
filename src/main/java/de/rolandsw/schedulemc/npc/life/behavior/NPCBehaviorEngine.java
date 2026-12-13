@@ -336,7 +336,7 @@ public class NPCBehaviorEngine {
         );
 
         // Tag hinzufügen
-        lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Kriminell");
+        lifeData.getMemory().addPlayerTag(criminal.getUUID(), NPCLifeConstants.PlayerTags.CRIMINAL);
 
         // Emotion auslösen
         if (severity >= 5) {

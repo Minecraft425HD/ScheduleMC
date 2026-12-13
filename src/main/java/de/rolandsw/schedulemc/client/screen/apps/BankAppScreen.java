@@ -52,15 +52,15 @@ public class BankAppScreen extends Screen {
     private String cachedBalanceStr;
     private String cachedIncomeStr;
     private String cachedExpenseStr;
-    private String cachedBilanzStr;
-    private String cachedBilanzColor;
+    private String cachedNetStr;
+    private String cachedNetColor;
     private String cachedTitleStr;
     private String cachedBalanceTitleStr;
     private String cachedBalanceStatusStr;
     private String cachedStatisticsStr;
     private String cachedIncomeLabel;
     private String cachedExpenseLabel;
-    private String cachedBilanzLabel;
+    private String cachedNetLabel;
     private String cachedAvailableLabel;
     private String cachedRecipientLabel;
     private String cachedAmountLabel;
@@ -129,7 +129,7 @@ public class BankAppScreen extends Screen {
         this.cachedStatisticsStr = Component.translatable("gui.app.bank.statistics").getString();
         this.cachedIncomeLabel = Component.translatable("gui.app.bank.income").getString();
         this.cachedExpenseLabel = Component.translatable("gui.app.bank.expenses").getString();
-        this.cachedBilanzLabel = Component.translatable("gui.app.bank.balance_calc").getString();
+        this.cachedNetLabel = Component.translatable("gui.app.bank.balance_calc").getString();
         this.cachedAvailableLabel = Component.translatable("gui.app.bank.available").getString();
         this.cachedRecipientLabel = Component.translatable("gui.app.bank.recipient_name").getString();
         this.cachedAmountLabel = Component.translatable("gui.app.bank.amount_label").getString();
@@ -269,9 +269,9 @@ public class BankAppScreen extends Screen {
         cachedBalanceStr = "\u00a76\u00a7l" + de.rolandsw.schedulemc.util.MoneyFormat.format(balance);
         cachedIncomeStr = "\u00a7f+" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalIncome);
         cachedExpenseStr = "\u00a7f-" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalExpenses);
-        double bilanz = totalIncome - totalExpenses;
-        cachedBilanzColor = bilanz >= 0 ? "\u00a7a" : "\u00a7c";
-        cachedBilanzStr = cachedBilanzColor + de.rolandsw.schedulemc.util.MoneyFormat.format(bilanz);
+        double net = totalIncome - totalExpenses;
+        cachedNetColor = net >= 0 ? "\u00a7a" : "\u00a7c";
+        cachedNetStr = cachedNetColor + de.rolandsw.schedulemc.util.MoneyFormat.format(net);
         cachedBalanceStatusStr = balance >= 0
             ? ("\u00a7a" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_positive").getString() : ""))
             : ("\u00a7c" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_overdraft").getString() : ""));
@@ -432,7 +432,7 @@ public class BankAppScreen extends Screen {
             case 0 -> renderAccountTab(guiGraphics, contentY, contentEndY);
             case 1 -> renderHistoryTab(guiGraphics, contentY, contentEndY);
             case 2 -> renderTransferTab(guiGraphics, contentY, contentEndY);
-            case 3 -> renderDauerauftraegeTab(guiGraphics, contentY, contentEndY);
+            case 3 -> renderRecurringTab(guiGraphics, contentY, contentEndY);
             default -> {}
         }
 
@@ -497,8 +497,8 @@ public class BankAppScreen extends Screen {
 
         // Bilanz - PERFORMANCE: gecachte Strings
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedBilanzLabel, leftPos + 15, y, 0xFFFFFF);
-            guiGraphics.drawString(this.font, cachedBilanzStr, leftPos + 110, y, 0xFFFFFF);
+            guiGraphics.drawString(this.font, cachedNetLabel, leftPos + 15, y, 0xFFFFFF);
+            guiGraphics.drawString(this.font, cachedNetStr, leftPos + 110, y, 0xFFFFFF);
         }
         y += 15;
         contentHeight += 15;
@@ -598,7 +598,7 @@ public class BankAppScreen extends Screen {
     // TAB 4: DAUERAUFTRÄGE
     // ═══════════════════════════════════════════════════════════
 
-    private void renderDauerauftraegeTab(GuiGraphics guiGraphics, int startY, int endY) {
+    private void renderRecurringTab(GuiGraphics guiGraphics, int startY, int endY) {
         // ═══════════════════════════════════════════════════════════
         // FIXED SECTION: Form (kein Scrolling, bleibt mit EditBoxes aligned)
         // ═══════════════════════════════════════════════════════════
