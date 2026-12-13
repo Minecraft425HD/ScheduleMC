@@ -291,6 +291,7 @@ public class NegotiationPacket {
                             (int) Math.max(0, price - response.getFairPrice() * combinedModifier));
                 }
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
+                reportIllegalDeal(player, npc, drugType, offeredGrams);
 
                 // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)
                 if (player.level() instanceof ServerLevel saleLevel) {
@@ -334,5 +335,25 @@ public class NegotiationPacket {
                 player
             );
         });
+    }
+
+    private static final de.rolandsw.schedulemc.npc.crime.CrimeThrottle DEAL_THROTTLE =
+        new de.rolandsw.schedulemc.npc.crime.CrimeThrottle();
+    private static final long DEAL_COOLDOWN_TICKS = 60 * 20L;
+
+    /**
+     * Drogenverkauf (alles ausser Tabak) ist strafbar, aber nur, wenn jemand hinsieht: Sterne sofort bei Polizei in
+     * Sichtweite, sonst erst bei einer Zeugenmeldung. Menge bestimmt SMALL/LARGE.
+     */
+    private static void reportIllegalDeal(net.minecraft.server.level.ServerPlayer player, de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc,
+                                          DrugType drugType, double grams) {
+        if (drugType == DrugType.TOBACCO) return;
+        if (!DEAL_THROTTLE.tryAcquire("deal:" + player.getUUID(), player.level().getGameTime(), DEAL_COOLDOWN_TICKS)) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeType type =
+            de.rolandsw.schedulemc.npc.crime.PoliceBalance.isLargeDeal(grams)
+                ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
+                : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(player, type, npc.blockPosition(),
+            npc.getNpcData() != null ? npc.getNpcData().getNpcUUID() : null, type.getWantedStars());
     }
 }

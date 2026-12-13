@@ -31,9 +31,25 @@ public final class PoliceBalance {
     /** Oder ab so viel Schwarzgeld. */
     public static final double RAID_LARGE_CASH = 50_000.0;
 
+    /** Ab dieser Menge (Gramm) gilt ein einzelner Verkauf als grosser Drogenhandel. */
+    public static final double DEAL_LARGE_GRAMS = 50.0;
+
+    public static boolean isLargeDeal(double grams) {
+        return grams >= DEAL_LARGE_GRAMS;
+    }
+
     /** Grosser Drogenhandel statt kleinem Handel (Menge der Funde bestimmt den Typ). */
     public static boolean isLargeDrugRaid(int illegalItemsAndPlants, double cashFound) {
         return illegalItemsAndPlants >= RAID_LARGE_ITEM_COUNT || cashFound >= RAID_LARGE_CASH;
+    }
+
+    /** Entfernung von der Zelle, ab der ein Gefangener als ausgebrochen gilt. */
+    public static final double PRISON_ESCAPE_DISTANCE = 30.0;
+    /** Zusaetzliche Haft nach einem Ausbruchsversuch. */
+    public static final int PRISON_ESCAPE_EXTRA_SECONDS = 120;
+
+    public static boolean isPrisonEscape(double distanceSqToCell) {
+        return distanceSqToCell > PRISON_ESCAPE_DISTANCE * PRISON_ESCAPE_DISTANCE;
     }
 
     /** Ergebnis einer Strafberechnung. */

@@ -235,15 +235,13 @@ public class NPCLifeSystemIntegration {
             case ROBBERY -> "a robbery";
             case VANDALISM -> "vandalism";
             case TRESPASSING -> "trespassing";
-            case DRUG_USE, DRUG_DEALING_SMALL, DRUG_DEALING_LARGE -> "drug dealing";
+            case DRUG_DEALING_SMALL, DRUG_DEALING_LARGE -> "drug dealing";
             case BRIBERY -> "bribery";
-            case FRAUD -> "fraud";
             case THREAT -> "a threat";
             case EVADING_POLICE -> "fleeing from the police";
             case MURDER -> "a murder";
             case GANG_VIOLENCE -> "gang violence";
             case ARSON -> "arson";
-            case BLACK_MARKET -> "black market trading";
             case PRISON_ESCAPE -> "a prison break";
             case POLICE_ASSAULT -> "an attack on the police";
             case TERRORISM -> "terrorism";

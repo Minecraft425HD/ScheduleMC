@@ -106,6 +106,7 @@ public abstract class HackingToolItem extends Item {
         if (success) {
             // Tuer oeffnen
             player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code cracked! Door unlocked."));
+            LockPickItem.reportBreakIn(player, pos, lockData);
             var state = level.getBlockState(pos);
             if (state.getBlock() instanceof DoorBlock door) {
                 door.setOpen(null, level, state, pos, true);

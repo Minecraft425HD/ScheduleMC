@@ -399,6 +399,10 @@ public class BlockProtectionHandler {
             BlockPos pos = event.getPos();
 
             if (!checkPlotPermission(player, pos, "platzieren")) {
+                PlotRegion foreign = PlotManager.getPlotAt(pos);
+                if (foreign != null && foreign.hasOwner() && isArsonBlockId(getPlacedBlockId(event))) {
+                    registerArson(player, pos, foreign);
+                }
                 event.setCanceled(true);
                 return;
             }
@@ -659,6 +663,8 @@ public class BlockProtectionHandler {
         LOGGER.debug("Plot-Schutz: {} versuchte Block zu {} bei {} (Plot: {})",
             player.getName().getString(), action, pos, plot.getPlotName());
 
+        registerBlockedAttempt(player, pos, plot);
+
         return false;
     }
 
@@ -719,6 +725,9 @@ public class BlockProtectionHandler {
 
             // Privater Plot: Nur Besitzer + Trusted
             if (!plot.hasAccess(player.getUUID())) {
+                if (isArsonItem(player.getItemInHand(event.getHand()))) {
+                    registerArson(player, pos, plot);
+                }
                 event.setCanceled(true);
                 player.displayClientMessage(
                     Component.translatable("event.protection.cannot_use")
@@ -727,5 +736,48 @@ public class BlockProtectionHandler {
                 );
             }
         });
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // VANDALISMUS / BRANDSTIFTUNG (nur mit Zeugen, siehe CrimeReporter.commitIfSeen)
+    // ═══════════════════════════════════════════════════════════
+
+    private static final de.rolandsw.schedulemc.npc.crime.CrimeThrottle THROTTLE =
+        new de.rolandsw.schedulemc.npc.crime.CrimeThrottle();
+    /** Versuche, bis es als Vandalismus gilt (Fehlklicks bleiben folgenlos). */
+    static final int VANDALISM_ATTEMPTS = 3;
+    static final long VANDALISM_WINDOW_TICKS = 60 * 20L;
+    static final long ARSON_COOLDOWN_TICKS = 60 * 20L;
+
+    /** Abgewiesener Abbau-/Platzierversuch auf einem fremden Plot. */
+    private static void registerBlockedAttempt(Player player, BlockPos pos, PlotRegion plot) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        long now = sp.level().getGameTime();
+        if (THROTTLE.recordAttempt("vandal:" + sp.getUUID(), now, VANDALISM_WINDOW_TICKS, VANDALISM_ATTEMPTS)) {
+            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(sp,
+                de.rolandsw.schedulemc.npc.life.witness.CrimeType.VANDALISM, pos,
+                plot.getOwnerUUIDAsUUID(), de.rolandsw.schedulemc.npc.life.witness.CrimeType.VANDALISM.getWantedStars());
+        }
+    }
+
+    /** Brandstiftung: Feuer/Lava/TNT auf einem fremden Plot (Cooldown gegen Spam). */
+    private static void registerArson(Player player, BlockPos pos, PlotRegion plot) {
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        if (!THROTTLE.tryAcquire("arson:" + sp.getUUID(), sp.level().getGameTime(), ARSON_COOLDOWN_TICKS)) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(sp,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.ARSON, pos,
+            plot.getOwnerUUIDAsUUID(), de.rolandsw.schedulemc.npc.life.witness.CrimeType.ARSON.getWantedStars());
+    }
+
+    static boolean isArsonItem(ItemStack stack) {
+        var item = stack.getItem();
+        return item == net.minecraft.world.item.Items.FLINT_AND_STEEL
+            || item == net.minecraft.world.item.Items.FIRE_CHARGE
+            || item == net.minecraft.world.item.Items.LAVA_BUCKET
+            || item == net.minecraft.world.item.Items.TNT;
+    }
+
+    static boolean isArsonBlockId(String blockId) {
+        return blockId != null && (blockId.contains("tnt") || blockId.contains("fire") || blockId.contains("lava"));
     }
 }

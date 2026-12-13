@@ -404,6 +404,7 @@ public class CrimeManager {
                         if (entry.getKey() == null || entry.getKey().isEmpty()) continue;
                         UUID playerUUID = UUID.fromString(entry.getKey());
                         List<CrimeRecord> records = entry.getValue();
+                        if (records != null) records.removeIf(r -> r == null || r.getType() == null); // entfernte Typen
                         if (records != null && !records.isEmpty()) {
                             crimeHistory.put(playerUUID, new CopyOnWriteArrayList<>(records));
                         }

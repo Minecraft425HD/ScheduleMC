@@ -142,13 +142,22 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
     }
 
     /**
-     * Löst Kopfgeld ein (nach Verhaftung/Kill)
+     * Loest ein Kopfgeld als Spieler-Jaeger ein (Tod des Ziels durch den Jaeger).
+     * Selbst-Einloesen ist ausgeschlossen. Ein automatisches Kopfgeld (ohne Aussetzer) wird aus der Staatskasse
+     * bezahlt, damit kein Geld aus dem Nichts entsteht; ist die Kasse zu leer, wird nicht eingeloest.
      */
     public boolean claimBounty(UUID hunterUUID, UUID targetUUID) {
         BountyData bounty = activeBounties.get(targetUUID);
 
         if (bounty == null || !bounty.isActive()) {
             return false; // Kein aktives Bounty
+        }
+        if (hunterUUID.equals(targetUUID) || hunterUUID.equals(bounty.getPlacedBy())) {
+            return false; // Weder selbst noch das eigene Kopfgeld
+        }
+        if (bounty.getPlacedBy() == null
+                && !de.rolandsw.schedulemc.economy.StateAccount.withdraw((int) Math.round(bounty.getAmount()), "Bounty reward")) {
+            return false; // Staatskasse kann das automatische Kopfgeld nicht zahlen
         }
 
         // Bounty einlösen

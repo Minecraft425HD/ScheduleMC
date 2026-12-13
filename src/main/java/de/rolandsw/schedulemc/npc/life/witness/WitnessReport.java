@@ -57,6 +57,9 @@ public class WitnessReport {
     /** Glaubwürdigkeit des Zeugen (0-100) */
     private float witnessCredibility = 100.0f;
 
+    /** Sterne, die diese Meldung beim Eingang bei der Polizei vergibt (nur ein Bericht je Tat traegt sie). */
+    private int pendingStars = 0;
+
     // ═══════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ═══════════════════════════════════════════════════════════
@@ -175,6 +178,14 @@ public class WitnessReport {
         this.details = details;
     }
 
+    public int getPendingStars() {
+        return pendingStars;
+    }
+
+    public void setPendingStars(int pendingStars) {
+        this.pendingStars = Math.max(0, pendingStars);
+    }
+
     public void setWitnessCredibility(float witnessCredibility) {
         this.witnessCredibility = Math.max(0, Math.min(100, witnessCredibility));
     }
@@ -202,6 +213,7 @@ public class WitnessReport {
         }
         tag.putString("Details", details);
         tag.putFloat("WitnessCredibility", witnessCredibility);
+        tag.putInt("PendingStars", pendingStars);
         return tag;
     }
 
@@ -229,6 +241,7 @@ public class WitnessReport {
         }
         report.details = tag.getString("Details");
         report.witnessCredibility = tag.getFloat("WitnessCredibility");
+        report.pendingStars = tag.getInt("PendingStars");
 
         return report;
     }

@@ -328,7 +328,8 @@ public class StealingAttemptPacket {
                                     npc.getNpcData().getNpcUUID(), player.getUUID(),
                                     de.rolandsw.schedulemc.npc.personality.NPCRelationship::onTheftCaught);
 
-                            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
+                            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player,
+                                theftType(player, npc),
                                 npc.blockPosition(), npc.getNpcData().getNpcUUID(), 2);
 
                             int currentWantedLevel = CrimeManager.getWantedLevel(player.getUUID());
@@ -418,5 +419,16 @@ public class StealingAttemptPacket {
             }
         }
         return best;
+    }
+
+    /** Mit Waffe in der Hand = Raub, bei einem Haendler = Ladendiebstahl, sonst Taschendiebstahl. */
+    static de.rolandsw.schedulemc.npc.life.witness.CrimeType theftType(net.minecraft.server.level.ServerPlayer player,
+            de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc) {
+        if (de.rolandsw.schedulemc.npc.events.NPCKnockoutHandler.isHoldingWeapon(player)) {
+            return de.rolandsw.schedulemc.npc.life.witness.CrimeType.ROBBERY;
+        }
+        return npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.MERCHANT
+            ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.SHOPLIFTING
+            : de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT;
     }
 }

@@ -475,13 +475,36 @@ public class PrisonManager {
                 }
             }
 
+            ServerPlayer online = level.getServer().getPlayerList().getPlayer(playerId);
+            if (online != null && currentTick < data.releaseTime) {
+                checkEscape(online, data);
+            }
+
             if (currentTick >= data.releaseTime) {
-                ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
+                ServerPlayer player = online;
                 if (player != null) {
                     releasePlayer(player, ReleaseReason.TIME_SERVED);
                 }
             }
         }
+    }
+
+    /** Wer sich zu weit von der Zelle entfernt, wird zurueckgebracht, gemeldet und sitzt laenger. */
+    private void checkEscape(ServerPlayer player, PrisonerData data) {
+        BlockPos cell = data.getCellSpawn();
+        if (!de.rolandsw.schedulemc.npc.crime.PoliceBalance.isPrisonEscape(
+                player.distanceToSqr(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5))) {
+            return;
+        }
+        player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
+        long extra = de.rolandsw.schedulemc.npc.crime.PoliceBalance.PRISON_ESCAPE_EXTRA_SECONDS * 20L;
+        data.releaseTime += extra;
+        data.totalSentenceTicks += extra;
+        player.getPersistentData().putLong("JailReleaseTime", data.releaseTime);
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+            "§c✗ Escape attempt! You were brought back and your sentence was extended."));
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.PRISON_ESCAPE, player.blockPosition(), null);
     }
 
     private void applyPrisonEffects(ServerPlayer player, int seconds) {

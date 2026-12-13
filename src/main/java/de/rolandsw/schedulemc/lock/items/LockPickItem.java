@@ -82,6 +82,7 @@ public class LockPickItem extends Item {
 
             player.sendSystemMessage(Component.translatable("lock.pick.success", (int)(chance * 100)));
             de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
+            reportBreakIn(player, pos, lockData);
         } else {
             player.sendSystemMessage(Component.translatable("lock.pick.failed", (int)(chance * 100)));
 
@@ -95,6 +96,14 @@ public class LockPickItem extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    /** Erfolgreich geoeffnete fremde Tuer = Einbruch (Folgen nur, wenn ihn jemand sieht). */
+    static void reportBreakIn(ServerPlayer player, BlockPos pos, LockData lock) {
+        if (player.getUUID().equals(lock.getOwnerUUID())) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(player,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, pos, lock.getOwnerUUID(),
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY.getWantedStars());
     }
 
     private void triggerAlarm(ServerPlayer player) {

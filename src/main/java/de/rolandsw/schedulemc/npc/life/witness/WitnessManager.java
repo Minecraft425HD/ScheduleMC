@@ -188,6 +188,12 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         return newReports;
     }
 
+    /** Gibt es mindestens einen NPC, der ein Verbrechen an dieser Stelle sehen koennte? */
+    public boolean hasWitnessNear(ServerLevel level, BlockPos location) {
+        return !level.getEntitiesOfClass(CustomNPCEntity.class,
+            new AABB(location).inflate(WITNESS_RANGE), npc -> canWitnessCrime(npc, location)).isEmpty();
+    }
+
     /**
      * Prüft ob ein NPC ein Verbrechen beobachten kann
      */
@@ -359,8 +365,14 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                                     .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance() / 0.70);
 
                     if (ThreadLocalRandom.current().nextDouble() < reportChance) {
-                        // Sterne vergibt allein der CrimeReporter (einmal pro Tat); die Meldung markiert nur den Bericht
+                        // Sterne vergibt der CrimeReporter einmal pro Tat: sofort (Polizei sah es) oder hier mit der
+                        // Meldung (nur ein Bericht je Tat traegt die Sterne)
                         report.markAsReported();
+                        if (report.getPendingStars() > 0) {
+                            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(
+                                report.getCriminalUUID(), report.getPendingStars(), currentDay);
+                            report.setPendingStars(0);
+                        }
                     }
                 }
             }
@@ -431,6 +443,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                         invalidCount++;
                         continue;
                     }
+
+                    reports.removeIf(r -> r == null || r.getCrimeType() == null); // entfernte Typen
 
                     // VALIDATE LIST SIZE
                     if (reports.size() > 1000) {

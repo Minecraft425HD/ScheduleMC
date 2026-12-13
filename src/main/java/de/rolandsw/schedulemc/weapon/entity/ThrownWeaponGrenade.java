@@ -107,8 +107,27 @@ public class ThrownWeaponGrenade extends ThrowableItemProjectile {
         this.setDeltaMovement(0, 0, 0);
     }
 
+    private static final de.rolandsw.schedulemc.npc.crime.CrimeThrottle TERROR_THROTTLE =
+        new de.rolandsw.schedulemc.npc.crime.CrimeThrottle();
+    private static final long TERROR_COOLDOWN_TICKS = 60 * 20L;
+    private static final double TERROR_NPC_RADIUS = 12.0;
+
     private void explode() {
         this.level().explode(this, this.getX(), this.getY(), this.getZ(), 3.0F, true, Level.ExplosionInteraction.MOB);
+        reportTerrorism();
+    }
+
+    /** Splittergranate bei NPCs oder auf einem Plot = Terrorismus (Cooldown gegen Mehrfachmeldung). */
+    private void reportTerrorism() {
+        if (!(this.getOwner() instanceof net.minecraft.server.level.ServerPlayer thrower)) return;
+        net.minecraft.core.BlockPos pos = this.blockPosition();
+        boolean onPlot = de.rolandsw.schedulemc.region.PlotManager.getPlotAt(pos) != null;
+        boolean npcNear = !this.level().getEntitiesOfClass(de.rolandsw.schedulemc.npc.entity.CustomNPCEntity.class,
+            this.getBoundingBox().inflate(TERROR_NPC_RADIUS)).isEmpty();
+        if (!onPlot && !npcNear) return;
+        if (!TERROR_THROTTLE.tryAcquire("terror:" + thrower.getUUID(), this.level().getGameTime(), TERROR_COOLDOWN_TICKS)) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(thrower,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.TERRORISM, pos, null);
     }
 
     private void flash() {
