@@ -222,7 +222,7 @@ Reihenfolge der Abhängigkeiten: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 9 →
 | A3 | Temporäre Streifen werden dynamisch gespawnt; globale Obergrenze 24 Beamte. |
 | A4 | Weg A (echte KI-Autos) wird per Prototyp geprüft, sonst Weg B. |
 | A5 | Hubschrauber nur mit Assets (Phase 8), sonst entfällt er. |
-| A6 | E1–E9 aus `PLAN_CRIME_TRIGGERS.md` wie dort empfohlen; E5 (PvP) bleibt offen. |
+| A6 | E1–E9 aus `PLAN_CRIME_TRIGGERS.md` wie dort empfohlen; E5 (PvP, `GANG_VIOLENCE`) ist **TODO (zurückgestellt)**: vorerst kein PvP-Verbrechen. |
 | A7 | Strafen-Startwerte: 35 % Vermögensdeckel, 20 s Haft je Haft-Tag, max. 15 min, Kaution = Strafe × 1,25. |
 
 **Risiken:** (1) Performance bei vielen Entities: Budget im Director, Messung mit `/perf`. (2) Die Balance ist ohne Spieltest nicht abschließend beurteilbar: alle Werte in der Config und
