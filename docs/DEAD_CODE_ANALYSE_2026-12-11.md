@@ -440,3 +440,24 @@ jede der oben genannten Methoden hat nun mindestens einen Aufrufer. Nicht im Spi
   Rechnungen, AutoPay) der Plots, auf die der Spieler Zugriff hat; `PlotUtilityManager.toSnapshotJson/applyClientSnapshot`.
   Rechnung bezahlen / AutoPay lösen sofort eine Neu-Synchronisation aus. Damit funktionieren Plot-App-Tabs und
   Settings-App auch auf Dedicated Servern.
+
+## 17. Weit entfernte Plots auf dedizierten Servern (2026-12-13)
+
+**Analyse:** Clientseitige Leser von Plot-/Abschleppdaten (`PlotAppScreen`, `SettingsAppScreen`,
+`PlotInfoHudOverlay`, `PlotInfoBlock`, `TowingYardSelectionScreen`, `TowingServiceAppScreen`).
+Lücken auf einem dedizierten Server:
+- `PlotAppScreen` "verfügbare Plots" (kaufbar / zu verkaufen / zu vermieten) iteriert alle Plots, der Client kannte nur eigene + Umkreis 256.
+- Abschlepphof-Auswahl und Kostenberechnung lasen `TowingYardManager` (Parkplätze) direkt: auf dem Client leer.
+- Mitgliedschaft (`MembershipManager`) wurde clientseitig nie befüllt (immer NONE).
+
+**Umsetzung:**
+- `PlotSyncHandler.relevantPlots`: zusätzlich alle Abschlepphof-Plots (unbegrenzt) und Angebots-Plots (kaufbar, zu verkaufen, zu vermieten), nächste zuerst, max. `MAX_MARKET_PLOTS = 200`.
+- `PlotSyncPacket` hat eine dritte Nutzlast: Hof-Zusammenfassung (`plotId -> [frei, gesamt]`) und die eigene Mitgliedschaft.
+- `TowingYardManager.applyClientSummary` (nur wirksam solange lokal keine Parkplätze existieren), `MembershipManager.applyClientSnapshot`, `MembershipData.restore`.
+- Sync-Anforderung nach `RequestTowingPacket`, `PayTowingInvoicePacket`, `ChangeMembershipPacket`.
+- Einzelspieler/LAN: unverändert übersprungen (gemeinsame Statics).
+- Test: `PlotSyncTest.towingYardSummaryAndMembershipSurviveTheSync`.
+
+**Offen / Hinweis:** Die Auswahl der Plots (`relevantPlots`) ist nicht unit-getestet (braucht `ServerPlayer`).
+Tage bis zur nächsten Zahlung nutzen die Client-Uhr gegenüber dem Server-Zeitstempel.
+Weitere Client-Leser statischer Server-Daten (nicht Teil dieser Aufgabe): `EconomyManager.getBalance` (Settings/Workshop), `ShopAccountManager` (WarehouseScreen), Bank-App-Manager über `mc.level.getServer()`, `CrimeStatsAppScreen`, `ContactsAppScreen`.

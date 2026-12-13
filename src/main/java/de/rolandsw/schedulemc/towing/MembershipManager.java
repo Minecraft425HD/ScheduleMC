@@ -28,6 +28,27 @@ public class MembershipManager {
     private static final MembershipPersistenceManager persistence =
         new MembershipPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_towing_memberships.json"), gson);
 
+    /** Server side: the player's own membership for the client sync. */
+    public static String toSnapshotJson(UUID playerId) {
+        MembershipData d = getMembership(playerId);
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("tier", d.getTier().name());
+        o.addProperty("active", d.isActive());
+        o.addProperty("start", d.getSubscriptionStartDate());
+        o.addProperty("next", d.getNextPaymentDate());
+        o.addProperty("tows", d.getTowsThisPeriod());
+        return o.toString();
+    }
+
+    /** Client side: stores the membership received from a dedicated server. */
+    public static void applyClientSnapshot(UUID playerId, String json) {
+        com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        MembershipData d = new MembershipData(playerId, MembershipTier.valueOf(o.get("tier").getAsString()));
+        d.restore(o.get("active").getAsBoolean(), o.get("start").getAsLong(),
+            o.get("next").getAsLong(), o.get("tows").getAsInt());
+        memberships.put(playerId, d);
+    }
+
     public static void load() {
         persistence.load();
     }

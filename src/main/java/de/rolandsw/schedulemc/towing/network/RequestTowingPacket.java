@@ -42,6 +42,7 @@ public class RequestTowingPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, sender -> {
+            de.rolandsw.schedulemc.region.network.PlotSyncHandler.requestSync(sender.getUUID());
             ServerLevel level = sender.serverLevel();
 
             // Find vehicle entity

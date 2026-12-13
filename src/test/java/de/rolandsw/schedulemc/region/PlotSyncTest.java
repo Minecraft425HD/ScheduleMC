@@ -76,4 +76,32 @@ class PlotSyncTest {
         assertTrue(de.rolandsw.schedulemc.utility.PlotUtilityManager.isAutoPayEnabledForOwner(owner));
         de.rolandsw.schedulemc.utility.PlotUtilityManager.resetForNewWorld();
     }
+
+    @Test
+    void towingYardSummaryAndMembershipSurviveTheSync() {
+        String yards = "{\"yard_far\":[3,10],\"yard_full\":[0,4]}";
+        de.rolandsw.schedulemc.towing.TowingYardManager.applyClientSummary(yards);
+        assertEquals(2, de.rolandsw.schedulemc.towing.TowingYardManager.getAllTowingYards().size());
+        assertEquals(3, de.rolandsw.schedulemc.towing.TowingYardManager.countFreeSpots("yard_far"));
+        assertEquals(10, de.rolandsw.schedulemc.towing.TowingYardManager.countTotalSpots("yard_far"));
+        assertEquals(0, de.rolandsw.schedulemc.towing.TowingYardManager.countFreeSpots("yard_full"));
+        assertEquals(0, de.rolandsw.schedulemc.towing.TowingYardManager.countFreeSpots("unknown"));
+        de.rolandsw.schedulemc.towing.TowingYardManager.resetForNewWorld();
+        assertTrue(de.rolandsw.schedulemc.towing.TowingYardManager.getAllTowingYards().isEmpty());
+
+        UUID player = UUID.randomUUID();
+        var membership = de.rolandsw.schedulemc.towing.MembershipManager.getMembership(player);
+        membership.setTier(de.rolandsw.schedulemc.towing.MembershipTier.values()[1]);
+        membership.setTowsThisPeriod(2);
+        String json = de.rolandsw.schedulemc.towing.MembershipManager.toSnapshotJson(player);
+        de.rolandsw.schedulemc.towing.MembershipManager.resetForNewWorld();
+
+        de.rolandsw.schedulemc.towing.MembershipManager.applyClientSnapshot(player, json);
+        var received = de.rolandsw.schedulemc.towing.MembershipManager.getMembership(player);
+        assertEquals(de.rolandsw.schedulemc.towing.MembershipTier.values()[1], received.getTier());
+        assertEquals(2, received.getTowsThisPeriod());
+        assertEquals(membership.isActive(), received.isActive());
+        assertEquals(membership.getNextPaymentDate(), received.getNextPaymentDate());
+        de.rolandsw.schedulemc.towing.MembershipManager.resetForNewWorld();
+    }
 }

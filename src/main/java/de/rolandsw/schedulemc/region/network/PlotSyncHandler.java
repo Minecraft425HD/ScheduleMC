@@ -29,6 +29,9 @@ public class PlotSyncHandler {
     /** Plots closer than this many blocks to the player are included. */
     private static final int NEAR_RADIUS = 256;
 
+    /** At most this many offered plots (nearest first) are sent in addition to the nearby ones. */
+    static final int MAX_MARKET_PLOTS = 200;
+
     private static final java.util.Map<UUID, Integer> LAST_HASH = new ConcurrentHashMap<>();
     private static final Set<UUID> REQUESTED = ConcurrentHashMap.newKeySet();
 
@@ -60,13 +63,24 @@ public class PlotSyncHandler {
         UUID id = player.getUUID();
         BlockPos pos = player.blockPosition();
         List<PlotRegion> result = new ArrayList<>();
+        Set<String> towingYards = new java.util.HashSet<>(de.rolandsw.schedulemc.towing.TowingYardManager.getAllTowingYards());
+        List<PlotRegion> market = new ArrayList<>();
         for (PlotRegion plot : PlotManager.getPlots()) {
             boolean mine = plot.isOwnedBy(id) || plot.hasAccess(id) || plot.getRenterUUID().equals(id.toString());
-            if (mine || (radius > 0 && isNear(plot, pos, radius))) {
+            if (mine || towingYards.contains(plot.getPlotId()) || (radius > 0 && isNear(plot, pos, radius))) {
                 result.add(plot);
+            } else if (radius > 0 && isMarketPlot(plot)) {
+                market.add(plot);
             }
         }
+        // Plots on offer (buy / rent / sale) are shown in the plot app regardless of distance
+        market.sort(java.util.Comparator.comparingDouble(p -> p.getCenter().distSqr(pos)));
+        result.addAll(market.subList(0, Math.min(market.size(), MAX_MARKET_PLOTS)));
         return result;
+    }
+
+    private static boolean isMarketPlot(PlotRegion plot) {
+        return (!plot.hasOwner() && plot.isPurchasable()) || plot.isForSale() || plot.isForRent();
     }
 
     private static boolean isNear(PlotRegion plot, BlockPos pos, int radius) {
@@ -98,9 +112,17 @@ public class PlotSyncHandler {
             de.rolandsw.schedulemc.utility.PlotUtilityManager.toSnapshotJson(accessible));
         if (utilities.length > PlotSyncPacket.MAX_COMPRESSED_BYTES) return;
 
-        int hash = 31 * java.util.Arrays.hashCode(data) + java.util.Arrays.hashCode(utilities);
+        com.google.gson.JsonObject towingJson = new com.google.gson.JsonObject();
+        towingJson.add("yards", com.google.gson.JsonParser.parseString(
+            de.rolandsw.schedulemc.towing.TowingYardManager.toSummaryJson()));
+        towingJson.add("membership", com.google.gson.JsonParser.parseString(
+            de.rolandsw.schedulemc.towing.MembershipManager.toSnapshotJson(id)));
+        byte[] towing = PlotSyncPacket.compress(towingJson.toString());
+
+        int hash = 31 * (31 * java.util.Arrays.hashCode(data) + java.util.Arrays.hashCode(utilities))
+            + java.util.Arrays.hashCode(towing);
         Integer previous = LAST_HASH.put(player.getUUID(), hash);
         if (previous != null && previous == hash) return;
-        PlotNetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new PlotSyncPacket(data, utilities));
+        PlotNetworkHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> player), new PlotSyncPacket(data, utilities, towing));
     }
 }

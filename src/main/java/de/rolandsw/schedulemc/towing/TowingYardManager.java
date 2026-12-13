@@ -50,6 +50,31 @@ public class TowingYardManager {
     private static final ParkingSpotPersistenceManager persistence =
         new ParkingSpotPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_towing_parking_spots.json"), gson);
 
+    /** Client-side summary (plotId -> {free, total}) received from a dedicated server; null if none. */
+    private static volatile Map<String, int[]> clientYards;
+
+    /** Server side: summary of all towing yards for the client sync. */
+    public static String toSummaryJson() {
+        com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+        for (String plotId : getAllTowingYards()) {
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            a.add(countFreeSpots(plotId));
+            a.add(countTotalSpots(plotId));
+            root.add(plotId, a);
+        }
+        return root.toString();
+    }
+
+    /** Client side: replaces the yard summary (parking spots themselves stay on the server). */
+    public static void applyClientSummary(String json) {
+        Map<String, int[]> map = new ConcurrentHashMap<>();
+        for (Map.Entry<String, com.google.gson.JsonElement> e : com.google.gson.JsonParser.parseString(json).getAsJsonObject().entrySet()) {
+            com.google.gson.JsonArray a = e.getValue().getAsJsonArray();
+            map.put(e.getKey(), new int[]{a.get(0).getAsInt(), a.get(1).getAsInt()});
+        }
+        clientYards = map;
+    }
+
     public static void load() {
         persistence.load();
     }
@@ -111,6 +136,8 @@ public class TowingYardManager {
      * Gets all towing yards (distinct plot IDs with at least one spot)
      */
     public static List<String> getAllTowingYards() {
+        Map<String, int[]> remote = clientYards;
+        if (remote != null && parkingSpots.isEmpty()) return new ArrayList<>(remote.keySet());
         return parkingSpots.values().stream()
             .map(TowingYardParkingSpot::getTowingYardPlotId)
             .distinct()
@@ -130,6 +157,11 @@ public class TowingYardManager {
      * Counts free spots at a towing yard
      */
     public static int countFreeSpots(String towingYardPlotId) {
+        Map<String, int[]> remote = clientYards;
+        if (remote != null && parkingSpots.isEmpty()) {
+            int[] v = remote.get(towingYardPlotId);
+            return v == null ? 0 : v[0];
+        }
         return (int) parkingSpots.values().stream()
             .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
             .filter(spot -> !spot.isOccupied())
@@ -140,6 +172,11 @@ public class TowingYardManager {
      * Counts total spots at a towing yard
      */
     public static int countTotalSpots(String towingYardPlotId) {
+        Map<String, int[]> remote = clientYards;
+        if (remote != null && parkingSpots.isEmpty()) {
+            int[] v = remote.get(towingYardPlotId);
+            return v == null ? 0 : v[1];
+        }
         return (int) parkingSpots.values().stream()
             .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
             .count();
@@ -365,6 +402,7 @@ public class TowingYardManager {
      * Clears all 3 static collections (parking spots, transactions, invoices).
      */
     public static void clearAll() {
+        clientYards = null;
         int spotCount = parkingSpots.size();
         int transactionCount = towingTransactions.values().stream()
             .mapToInt(List::size)
@@ -625,6 +663,7 @@ public class TowingYardManager {
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
     public static void resetForNewWorld() {
+        clientYards = null;
         parkingSpots.clear();
         towingTransactions.clear();
         unpaidInvoices.clear();

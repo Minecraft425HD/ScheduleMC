@@ -32,6 +32,7 @@ public class PayTowingInvoicePacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, sender -> {
+            de.rolandsw.schedulemc.region.network.PlotSyncHandler.requestSync(sender.getUUID());
             TowingInvoiceData invoice = TowingYardManager.getInvoice(invoiceId);
 
             if (invoice == null) {

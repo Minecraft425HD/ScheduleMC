@@ -17,7 +17,8 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Server → client: the plots relevant to the player (own, rented, trusted and nearby ones) plus the
- * utility data (consumption, bills) of the plots the player has access to.
+ * utility data (consumption, bills) of the plots the player has access to, the towing yard summary
+ * and the player's own towing membership.
  * Needed on dedicated servers, where the client has no plot data of its own; the plot app,
  * plot HUD and rent/buy buttons read it through {@link PlotManager}.
  */
@@ -28,10 +29,12 @@ public class PlotSyncPacket {
 
     private final byte[] compressedJson;
     private final byte[] compressedUtilities;
+    private final byte[] compressedTowing;
 
-    public PlotSyncPacket(byte[] compressedJson, byte[] compressedUtilities) {
+    public PlotSyncPacket(byte[] compressedJson, byte[] compressedUtilities, byte[] compressedTowing) {
         this.compressedJson = compressedJson;
         this.compressedUtilities = compressedUtilities;
+        this.compressedTowing = compressedTowing;
     }
 
     public static byte[] compress(String json) {
@@ -54,27 +57,35 @@ public class PlotSyncPacket {
     public static void encode(PlotSyncPacket msg, FriendlyByteBuf buf) {
         buf.writeByteArray(msg.compressedJson);
         buf.writeByteArray(msg.compressedUtilities);
+        buf.writeByteArray(msg.compressedTowing);
     }
 
     public static PlotSyncPacket decode(FriendlyByteBuf buf) {
         byte[] plots = buf.readByteArray(MAX_COMPRESSED_BYTES + 1024);
         byte[] utilities = buf.readByteArray(MAX_COMPRESSED_BYTES + 1024);
-        return new PlotSyncPacket(plots, utilities);
+        byte[] towing = buf.readByteArray(MAX_COMPRESSED_BYTES + 1024);
+        return new PlotSyncPacket(plots, utilities, towing);
     }
 
     public static void handle(PlotSyncPacket msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandler.apply(msg.compressedJson, msg.compressedUtilities)));
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHandler.apply(msg.compressedJson, msg.compressedUtilities, msg.compressedTowing)));
         ctx.get().setPacketHandled(true);
     }
 
     private static final class ClientHandler {
-        static void apply(byte[] data, byte[] utilities) {
+        static void apply(byte[] data, byte[] utilities, byte[] towing) {
             // In single player / LAN host the client shares the server's PlotManager - never overwrite it
             if (Minecraft.getInstance().getSingleplayerServer() != null) return;
             try {
                 PlotManager.applyClientSnapshot(decompress(data));
                 de.rolandsw.schedulemc.utility.PlotUtilityManager.applyClientSnapshot(decompress(utilities));
+                java.util.UUID self = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
+                com.google.gson.JsonObject t = com.google.gson.JsonParser.parseString(decompress(towing)).getAsJsonObject();
+                de.rolandsw.schedulemc.towing.TowingYardManager.applyClientSummary(t.get("yards").toString());
+                if (self != null) {
+                    de.rolandsw.schedulemc.towing.MembershipManager.applyClientSnapshot(self, t.get("membership").toString());
+                }
             } catch (IOException | RuntimeException e) {
                 org.slf4j.LoggerFactory.getLogger(PlotSyncPacket.class).warn("Invalid plot sync payload", e);
             }

@@ -34,6 +34,7 @@ public class ChangeMembershipPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, sender -> {
+            de.rolandsw.schedulemc.region.network.PlotSyncHandler.requestSync(sender.getUUID());
             MembershipTier newTier = MembershipTier.fromOrdinal(tierOrdinal);
 
             if (newTier == MembershipTier.NONE) {

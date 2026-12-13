@@ -32,6 +32,14 @@ public class MembershipData {
         return subscriptionStartDate + intervalMs;
     }
 
+    /** Restores the stored state (client sync); the tier is already set by the constructor. */
+    public void restore(boolean active, long subscriptionStartDate, long nextPaymentDate, int towsThisPeriod) {
+        this.active = active;
+        this.subscriptionStartDate = subscriptionStartDate;
+        this.nextPaymentDate = nextPaymentDate;
+        this.towsThisPeriod = towsThisPeriod;
+    }
+
     public UUID getPlayerId() {
         return playerId;
     }
