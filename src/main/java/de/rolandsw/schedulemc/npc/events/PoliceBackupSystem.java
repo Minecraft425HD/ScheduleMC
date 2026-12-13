@@ -153,7 +153,7 @@ public class PoliceBackupSystem {
     /**
      * Prüft ob eine Polizei bereits einer Verfolgung zugewiesen ist
      */
-    private static boolean isPoliceAssigned(UUID policeUUID) {
+    public static boolean isPoliceAssigned(UUID policeUUID) {
         for (Set<UUID> policeSet : activePolice.values()) {
             if (policeSet.contains(policeUUID)) {
                 return true;

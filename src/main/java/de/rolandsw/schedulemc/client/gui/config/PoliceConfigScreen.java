@@ -176,6 +176,26 @@ public class PoliceConfigScreen extends Screen {
             null
         );
 
+        // === DIRECTOR ===
+        configList.addHeader(ConfigLabel.t("§b🚓 POLICE DIRECTOR"));
+        configList.addRow(
+            new BoolButton(0, 0, 180, ConfigLabel.t("Director"),
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_ENABLED),
+            new IntSlider(0, 0, 180, "Max Units: %d",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_MAX_UNITS, 4, 64)
+        );
+        configList.addRow(
+            new DoubleSlider(0, 0, 180, "Unit Multiplier: %.2f",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_UNITS_MULTIPLIER, 0.25, 3.0),
+            null
+        );
+        configList.addRow(
+            new IntSlider(0, 0, 180, "Spawn Min: %d",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_SPAWN_MIN_DISTANCE, 30, 120),
+            new IntSlider(0, 0, 180, "Spawn Max: %d",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_SPAWN_MAX_DISTANCE, 40, 160)
+        );
+
         // Back Button
         this.addRenderableWidget(Button.builder(
             Component.literal(ConfigLabel.t("« Back")),

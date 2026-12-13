@@ -44,7 +44,6 @@ public class PoliceAIHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     // Konstanten
-    private static final double POLICE_SPEED = 1.2; // 20% schneller
     private static final int AI_UPDATE_INTERVAL_TICKS = 20; // Alle 1 Sekunde
     private static final int MAX_ARREST_TIMER_ENTRIES = 1000;
     private static final int MAX_CACHE_ENTRIES = 500; // Max Einträge für LRU-Caches
@@ -314,22 +313,34 @@ public class PoliceAIHandler {
             }
         }
 
-        if (targetCriminal != null) {
-            // Spieler gefunden! Stoppe Suchverhalten falls aktiv
-            if (PoliceSearchBehavior.isSearching(npc)) {
-                PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
-            }
+        // Zustand per Automat bestimmen (reine Logik, siehe PoliceStateMachine)
+        boolean hasTarget = targetCriminal != null;
+        boolean hidden = hasTarget && PoliceSearchBehavior.isPlayerHidden(targetCriminal, npc);
+        boolean searching = PoliceSearchBehavior.isSearching(npc);
+        UUID lastTarget = lastPursuitTarget.get(npc.getUUID());
+        // Verwarnen kann nur, wer nah genug ist; entfernte Einheiten laufen erst hin
+        boolean warnEligible = hasTarget && PoliceWarningSystem.shouldWarnInsteadOfPursue(highestWantedLevel)
+            && npc.distanceTo(targetCriminal) <= PoliceStateMachine.WARN_DISTANCE;
+        // Der Status der Verwarnung wird genau einmal je Durchlauf geprueft (er hat Folgen: Flucht, Strafe)
+        PoliceWarningSystem.WarningStatus warnStatus = hasTarget && PoliceWarningSystem.isWarned(targetCriminal.getUUID())
+            ? PoliceWarningSystem.checkWarningStatus(targetCriminal, currentTick)
+            : PoliceWarningSystem.WarningStatus.NONE;
+        boolean fled = warnStatus == PoliceWarningSystem.WarningStatus.FLED;
+        PoliceStateMachine.State state = PoliceStateMachine.next(new PoliceStateMachine.Input(
+            hasTarget, hidden, hasTarget && npc.distanceTo(targetCriminal) < arrestDistance,
+            warnEligible, fled, searching, !hasTarget && !searching && lastTarget != null));
 
-            // Speichere dass wir diesen Spieler verfolgen
-            lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
+        if (!PoliceStateMachine.moves(state)) {
+            PoliceOrders.clear(npc.getUUID());
+        }
 
-            // Verfolge Verbrecher
-            double distance = npc.distanceTo(targetCriminal);
-
-            if (distance < arrestDistance) {
-                // ═══════════════════════════════════════════
-                // IM ARREST-BEREICH
-                // ═══════════════════════════════════════════
+        switch (state) {
+            case ARREST -> {
+                // Spieler gefunden! Stoppe Suchverhalten falls aktiv
+                if (searching) {
+                    PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
+                }
+                lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
                 UUID playerUUID = targetCriminal.getUUID();
 
                 // SICHERHEIT: Atomare Operation verhindert Race Condition
@@ -337,127 +348,77 @@ public class PoliceAIHandler {
                 Long previousStartTick = arrestTimers.putIfAbsent(playerUUID, currentTick);
 
                 if (previousStartTick == null) {
-                    // Neuer Arrest-Timer gestartet (wir waren erste)
                     int cooldownSeconds = ConfigCache.getPoliceArrestCooldownSeconds();
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in_progress", cooldownSeconds));
                 } else {
-                    // Timer läuft bereits - prüfe ob abgelaufen
                     long elapsed = currentTick - previousStartTick;
-
                     if (elapsed >= arrestCooldown) {
-                        // Cooldown vorbei → FESTNAHME!
                         arrestPlayer(npc, targetCriminal);
                         arrestTimers.remove(playerUUID);
-                    } else {
-                        // Zeige verbleibende Zeit (alle Sekunde)
-                        long remainingTicks = arrestCooldown - elapsed;
-                        int remainingSeconds = (int) Math.ceil(remainingTicks / 20.0);
-
-                        if (elapsed % 20 == 0) { // Jede Sekunde
-                            targetCriminal.sendSystemMessage(
-                                Component.translatable("event.police.arrest_in", remainingSeconds)
-                            );
-                        }
-                    }
-                }
-            } else {
-                // ═══════════════════════════════════════════
-                // AUSSERHALB ARREST-BEREICH (verfolgen)
-                // ═══════════════════════════════════════════
-                UUID playerUUID = targetCriminal.getUUID();
-
-                // Prüfe ob Spieler versteckt ist (im Gebäude)
-                boolean isHidden = PoliceSearchBehavior.isPlayerHidden(targetCriminal, npc);
-
-                if (isHidden) {
-                    // Spieler ist versteckt - NICHT ins Gebäude folgen!
-                    // Stattdessen: Gebiet durchsuchen / vor Gebäude warten
-                    if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug("[POLICE] {} - Player is hidden, switching to search mode", npc.getNpcName());
-                    }
-
-                    // Reset Timer falls vorhanden (atomare Operation)
-                    if (arrestTimers.remove(playerUUID) != null) {
-                        targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
-                    }
-
-                    // Starte Suchverhalten statt direkter Verfolgung
-                    if (!PoliceSearchBehavior.isSearching(npc)) {
-                        PoliceSearchBehavior.startSearch(npc, targetCriminal, currentTick);
-                        targetCriminal.sendSystemMessage(Component.translatable("event.police.searching_area"));
-                    }
-
-                    // Speichere dass wir diesen Spieler verfolgen
-                    lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
-
-                } else {
-                    // Spieler ist NICHT versteckt - normale Verfolgung
-
-                    // Reset Timer falls vorhanden (atomare Operation)
-                    if (arrestTimers.remove(playerUUID) != null) {
-                        targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
-                    }
-
-                    // Feature 8: Verwarnungssystem bei Wanted 1-2
-                    if (PoliceWarningSystem.shouldWarnInsteadOfPursue(highestWantedLevel)
-                            && !PoliceWarningSystem.isWarned(targetCriminal.getUUID())) {
-                        PoliceWarningSystem.issueWarning(npc, targetCriminal, currentTick);
-                    } else if (PoliceWarningSystem.isWarned(targetCriminal.getUUID())) {
-                        PoliceWarningSystem.WarningStatus status =
-                            PoliceWarningSystem.checkWarningStatus(targetCriminal, currentTick);
-                        if (status == PoliceWarningSystem.WarningStatus.COMPLIED) {
-                            return;
-                        }
-                    }
-
-                    // Feature 1: Fahrzeugverfolgung wenn Spieler in Fahrzeug
-                    if (PoliceVehiclePursuit.isPlayerInVehicle(targetCriminal)
-                            && PoliceVehiclePursuit.canStartVehiclePursuit(npc, targetCriminal)) {
-                        PoliceVehiclePursuit.startVehiclePursuit(npc, targetCriminal);
-                    } else if (!npc.isDriving()) {
-                        npc.getNavigation().moveTo(targetCriminal, POLICE_SPEED);
-                    }
-
-                    // Warnung alle 5 Sekunden
-                    if (npc.tickCount % 100 == 0) {
-                        targetCriminal.sendSystemMessage(
-                            Component.translatable("event.police.stop")
-                        );
+                    } else if (elapsed % 20 == 0) {
+                        int remainingSeconds = (int) Math.ceil((arrestCooldown - elapsed) / 20.0);
+                        targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in", remainingSeconds));
                     }
                 }
             }
-        } else if (!PoliceSearchBehavior.isSearching(npc)) {
-            // ═══════════════════════════════════════════
-            // KEIN VERBRECHER IN SICHT
-            // ═══════════════════════════════════════════
-            // Prüfe ob wir vorher jemanden verfolgt haben
-            UUID lastTarget = lastPursuitTarget.get(npc.getUUID());
-
-            if (lastTarget != null) {
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug("[POLICE] {} has lost pursuit target, starting search...", npc.getNpcName());
+            case WARN -> {
+                if (searching) {
+                    PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
                 }
-
-                // Starte Suchverhalten für verlorenen Spieler
-                ServerPlayer lostPlayer = npc.level().getServer().getPlayerList().getPlayer(lastTarget);
-
-                if (lostPlayer != null && CrimeManager.getWantedLevel(lastTarget) > 0) {
-                    if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug("[POLICE] {} starts search for {}", npc.getNpcName(), lostPlayer.getName().getString());
-                    }
-                    PoliceSearchBehavior.startSearch(npc, lostPlayer, currentTick);
-                    lostPlayer.sendSystemMessage(Component.translatable("event.police.searching_area"));
-                } else {
-                    if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug("[POLICE] {} cannot find player or wanted level is 0", npc.getNpcName());
-                    }
+                lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
+                if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                    targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
                 }
-
-                // Entferne Verfolgungsziel
-                lastPursuitTarget.remove(npc.getUUID());
-
-                // Cleanup arrestTimers falls vorhanden
-                arrestTimers.remove(lastTarget);
+                // Verwarnung bei 1-2 Sternen: der Polizist bleibt stehen, bis der Spieler gehorcht oder flieht
+                if (warnStatus == PoliceWarningSystem.WarningStatus.NONE
+                        && !PoliceWarningSystem.isWarned(targetCriminal.getUUID())) {
+                    PoliceWarningSystem.issueWarning(npc, targetCriminal, currentTick);
+                }
+            }
+            case PURSUE -> {
+                if (searching) {
+                    PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
+                }
+                lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
+                if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                    targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
+                }
+                // Fahrzeugverfolgung wenn Spieler in Fahrzeug, sonst zu Fuss ueber das Verfolgungs-Goal
+                if (PoliceVehiclePursuit.isPlayerInVehicle(targetCriminal)
+                        && PoliceVehiclePursuit.canStartVehiclePursuit(npc, targetCriminal)) {
+                    PoliceVehiclePursuit.startVehiclePursuit(npc, targetCriminal);
+                } else if (!npc.isDriving()) {
+                    PoliceOrders.chase(npc.getUUID(), targetCriminal.getUUID());
+                }
+                // Warnung alle 5 Sekunden
+                if (npc.tickCount % 100 == 0) {
+                    targetCriminal.sendSystemMessage(Component.translatable("event.police.stop"));
+                }
+            }
+            case SEARCH -> {
+                if (hasTarget) {
+                    // Spieler ist versteckt - NICHT ins Gebaeude folgen: Gebiet durchsuchen
+                    if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                        targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
+                    }
+                    if (!searching) {
+                        PoliceSearchBehavior.startSearch(npc, targetCriminal, currentTick);
+                        targetCriminal.sendSystemMessage(Component.translatable("event.police.searching_area"));
+                    }
+                    lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
+                } else if (!searching && lastTarget != null) {
+                    // Ziel verloren: Suchverhalten fuer den letzten bekannten Ort
+                    ServerPlayer lostPlayer = npc.level().getServer().getPlayerList().getPlayer(lastTarget);
+                    if (lostPlayer != null && CrimeManager.getWantedLevel(lastTarget) > 0) {
+                        PoliceSearchBehavior.startSearch(npc, lostPlayer, currentTick);
+                        lostPlayer.sendSystemMessage(Component.translatable("event.police.searching_area"));
+                    }
+                    lastPursuitTarget.remove(npc.getUUID());
+                    arrestTimers.remove(lastTarget);
+                }
+            }
+            case PATROL -> {
+                // nichts zu tun: Patrouille und Wache laufen ueber ihre Goals
             }
         }
         });

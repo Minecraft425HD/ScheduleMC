@@ -179,6 +179,7 @@ public class CustomNPCEntity extends PathfinderMob {
         // Registriere ALLE Goals - die Goals prüfen selbst ob sie aktiv sein sollen
         // Police Goals (nur aktiv für POLICE NPCs)
         this.goalSelector.addGoal(1, new de.rolandsw.schedulemc.npc.goals.QuestEscortGoal(this)); // Eskort-Quests (nur aktiv bei aktiver Quest)
+        this.goalSelector.addGoal(1, new de.rolandsw.schedulemc.npc.goals.PolicePursuitGoal(this)); // Verfolgung (Befehl aus PoliceAIHandler/PoliceDirector)
         this.goalSelector.addGoal(2, new PolicePatrolGoal(this)); // Patrouillieren zwischen Punkten
         this.goalSelector.addGoal(3, new PoliceStationGoal(this)); // An Station bleiben (wenn keine Patrol)
 

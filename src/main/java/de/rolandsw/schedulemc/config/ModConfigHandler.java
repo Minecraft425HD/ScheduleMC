@@ -171,6 +171,11 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.BooleanValue POLICE_EVIDENCE_MULTIPLIER_ENABLED;
         public final ForgeConfigSpec.BooleanValue POLICE_FLANKING_ENABLED;
         public final ForgeConfigSpec.IntValue POLICE_WANTED_POSTERS_MIN_LEVEL;
+        public final ForgeConfigSpec.BooleanValue POLICE_DIRECTOR_ENABLED;
+        public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_MAX_UNITS;
+        public final ForgeConfigSpec.DoubleValue POLICE_DIRECTOR_UNITS_MULTIPLIER;
+        public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_SPAWN_MIN_DISTANCE;
+        public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_SPAWN_MAX_DISTANCE;
 
         // ═══════════════════════════════════════════════════════════
         // STEALING MINIGAME
@@ -802,6 +807,21 @@ public class ModConfigHandler {
             POLICE_WANTED_POSTERS_MIN_LEVEL = builder
                     .comment("Minimum wanted level for wanted posters on smartphone")
                     .defineInRange("wanted_posters_min_level", 3, 1, 5);
+            POLICE_DIRECTOR_ENABLED = builder
+                    .comment("Police director: sends units to wanted players and spawns temporary patrols")
+                    .define("director_enabled", true);
+            POLICE_DIRECTOR_MAX_UNITS = builder
+                    .comment("Maximum number of temporary police units alive on the whole server")
+                    .defineInRange("director_max_units", 24, 4, 64);
+            POLICE_DIRECTOR_UNITS_MULTIPLIER = builder
+                    .comment("Multiplier for the number of units per wanted level (2/4/6/8/12 at 1-5 stars)")
+                    .defineInRange("director_units_multiplier", 1.0, 0.25, 3.0);
+            POLICE_DIRECTOR_SPAWN_MIN_DISTANCE = builder
+                    .comment("Temporary patrols spawn at least this many blocks away from the wanted player")
+                    .defineInRange("director_spawn_min_distance", 60, 30, 120);
+            POLICE_DIRECTOR_SPAWN_MAX_DISTANCE = builder
+                    .comment("Temporary patrols spawn at most this many blocks away from the wanted player")
+                    .defineInRange("director_spawn_max_distance", 90, 40, 160);
 
             builder.pop();
 
