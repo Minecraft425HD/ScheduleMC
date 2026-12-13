@@ -101,14 +101,14 @@ public class LockPickItem extends Item {
     /** Erfolgreich geoeffnete fremde Tuer = Einbruch (Folgen nur, wenn ihn jemand sieht). */
     static void reportBreakIn(ServerPlayer player, BlockPos pos, LockData lock) {
         if (player.getUUID().equals(lock.getOwnerUUID())) return;
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(player,
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player,
             de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, pos, lock.getOwnerUUID(),
             de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY.getWantedStars());
     }
 
     private void triggerAlarm(ServerPlayer player) {
         // Alarm = versuchter Einbruch: 1 Stern, Record und Zeugen ueber den einzigen Einstieg
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 1);
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 1);
     }
 
     @Override

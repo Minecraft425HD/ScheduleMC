@@ -503,7 +503,7 @@ public class PrisonManager {
         player.getPersistentData().putLong("JailReleaseTime", data.releaseTime);
         player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
             "§c✗ Escape attempt! You were brought back and your sentence was extended."));
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player,
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player,
             de.rolandsw.schedulemc.npc.life.witness.CrimeType.PRISON_ESCAPE, player.blockPosition(), null);
     }
 

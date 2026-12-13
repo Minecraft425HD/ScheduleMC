@@ -10,6 +10,7 @@ import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.npc.life.social.RumorNetwork;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
+import de.rolandsw.schedulemc.util.Tx;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -71,9 +72,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     // CONSTANTS
     // ═══════════════════════════════════════════════════════════
 
-    /** Sichtweite für Zeugen (in Blöcken) */
-    public static final double WITNESS_RANGE = 20.0;
-
     /** Maximale Anzahl an Berichten pro Spieler */
     public static final int MAX_REPORTS_PER_PLAYER = 50;
 
@@ -130,13 +128,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
         List<WitnessReport> newReports = new ArrayList<>();
 
-        // Alle NPCs in Sichtweite finden
-        AABB searchBox = new AABB(location).inflate(WITNESS_RANGE);
-        List<CustomNPCEntity> potentialWitnesses = level.getEntitiesOfClass(
-            CustomNPCEntity.class,
-            searchBox,
-            npc -> canWitnessCrime(npc, location)
-        );
+        // Zeugen: nur NPCs, die den Taeter sehen (Blickfeld, Sichtlinie, Tageszeit)
+        List<CustomNPCEntity> potentialWitnesses = findWitnesses(level, criminal);
 
         for (CustomNPCEntity witness : potentialWitnesses) {
             // Zeugenbericht erstellen
@@ -158,6 +151,15 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             if (lifeData != null) {
                 float credibility = 70.0f + lifeData.getTraits().getHonesty() * 0.3f;
                 report.setWitnessCredibility(credibility);
+            }
+
+            // Ruft dieser Zeuge die Polizei? Dann laeuft ein Anruf, der unterbrochen werden kann
+            double callChance = de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait
+                .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance();
+            if (WitnessCallRules.willCall(ThreadLocalRandom.current().nextDouble(), callChance)) {
+                report.setWillCall(true);
+                report.startCall(WitnessCallRules.callSeconds(ThreadLocalRandom.current().nextDouble()));
+                criminal.sendSystemMessage(Tx.c("§e⚠ A witness is calling the police! Silence them before the call goes through."));
             }
 
             // Report speichern
@@ -188,29 +190,20 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         return newReports;
     }
 
-    /** Gibt es mindestens einen NPC, der ein Verbrechen an dieser Stelle sehen koennte? */
-    public boolean hasWitnessNear(ServerLevel level, BlockPos location) {
-        return !level.getEntitiesOfClass(CustomNPCEntity.class,
-            new AABB(location).inflate(WITNESS_RANGE), npc -> canWitnessCrime(npc, location)).isEmpty();
+    /** NPCs, die den Taeter gerade sehen koennen (wach, Life-System aktiv, Blickfeld und Sichtlinie). */
+    public List<CustomNPCEntity> findWitnesses(ServerLevel level, ServerPlayer criminal) {
+        AABB box = criminal.getBoundingBox().inflate(PerceptionRules.DAY_RANGE);
+        return level.getEntitiesOfClass(CustomNPCEntity.class, box, npc ->
+            npc.getBehaviorState() != BehaviorState.SLEEPING
+                && npc.getNpcType() != de.rolandsw.schedulemc.npc.data.NPCType.POLICE
+                && npc.getLifeData() != null && npc.isLifeSystemEnabled()
+                && !npc.getPersistentData().getBoolean("IsKnockedOut")
+                && PerceptionService.canSee(npc, criminal));
     }
 
-    /**
-     * Prüft ob ein NPC ein Verbrechen beobachten kann
-     */
-    private boolean canWitnessCrime(CustomNPCEntity npc, BlockPos crimeLocation) {
-        // NPC muss wach sein
-        if (npc.getBehaviorState() == BehaviorState.SLEEPING) {
-            return false;
-        }
-
-        // Sichtlinie prüfen (vereinfacht - nur Distanz)
-        double distance = npc.blockPosition().distSqr(crimeLocation);
-        if (distance > WITNESS_RANGE * WITNESS_RANGE) {
-            return false;
-        }
-
-        // Life-System muss aktiv sein
-        return npc.getLifeData() != null && npc.isLifeSystemEnabled();
+    /** Gibt es mindestens einen NPC, der den Taeter sieht? */
+    public boolean hasWitnessNear(ServerLevel level, ServerPlayer criminal) {
+        return !findWitnesses(level, criminal).isEmpty();
     }
 
     /**
@@ -319,62 +312,100 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Wird regelmäßig aufgerufen
+     * Wird jede Sekunde aufgerufen: laufende Zeugen-Anrufe weiterzaehlen, abbrechen oder abschliessen.
      */
     public void tick(ServerLevel level) {
         tickCounter++;
+        tickCalls(level);
 
         if (tickCounter >= REPORT_CHECK_INTERVAL) {
             tickCounter = 0;
-            processReports(level);
+            removeExpired(level);
         }
     }
 
-    /**
-     * Verarbeitet ausstehende Berichte.
-     * Optimiert: Nutzt PoliceAIHandler-Cache statt getEntitiesOfClass() pro Report.
-     * FIX 7: Buffer ist jetzt lokal statt static (Thread-Safety)
-     */
-    private void processReports(ServerLevel level) {
-        List<CustomNPCEntity> processReportsPoliceBuffer = new ArrayList<>();
+    private void removeExpired(ServerLevel level) {
         long currentDay = level.getDayTime() / 24000;
-
-        // Abgelaufene Berichte entfernen
         for (List<WitnessReport> reports : reportsByCriminal.values()) {
             reports.removeIf(r -> !r.isValid(currentDay));
         }
-
-        // Leere Listen entfernen
         reportsByCriminal.entrySet().removeIf(e -> e.getValue().isEmpty());
+    }
 
-        // Berichte die automatisch gemeldet werden sollten
+    /**
+     * Laufende Anrufe. Ein Anruf bricht ab, wenn der Zeuge bewusstlos oder weg ist, bestochen wurde
+     * oder vom Taeter mit einer Waffe bedroht wird. Beim Abbruch geht die Tat (Sterne und Record) an einen
+     * anderen Anrufer; gibt es keinen, passiert nichts.
+     */
+    private void tickCalls(ServerLevel level) {
+        long currentDay = level.getDayTime() / 24000;
         for (Map.Entry<UUID, List<WitnessReport>> entry : reportsByCriminal.entrySet()) {
-            for (WitnessReport report : entry.getValue()) {
-                if (!report.isReported() && !report.isBribed()) {
-                    // Nutze PoliceAIHandler-Cache statt getEntitiesOfClass() pro Report
-                    BlockPos witnessPos = report.getCrimeLocation();
-                    de.rolandsw.schedulemc.npc.events.PoliceAIHandler.getPoliceInRadius(
-                        witnessPos.getCenter(), 50.0, processReportsPoliceBuffer);
-                    boolean policeNearby = !processReportsPoliceBuffer.isEmpty();
-
-                    // Meldungs-Chance: 90% wenn Polizei in der Nähe, sonst 10%
-                    double reportChance = policeNearby ? 0.9 : 0.1;
-                    // Personality: suspicious/greedy NPCs report more often, friendly ones less (70% = baseline)
-                    reportChance = Math.min(1.0, reportChance
-                            * de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait
-                                    .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance() / 0.70);
-
-                    if (ThreadLocalRandom.current().nextDouble() < reportChance) {
-                        // Sterne vergibt der CrimeReporter einmal pro Tat: sofort (Polizei sah es) oder hier mit der
-                        // Meldung (nur ein Bericht je Tat traegt die Sterne)
-                        report.markAsReported();
-                        if (report.getPendingStars() > 0) {
-                            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(
-                                report.getCriminalUUID(), report.getPendingStars(), currentDay);
-                            report.setPendingStars(0);
-                        }
-                    }
+            ServerPlayer criminal = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            for (WitnessReport report : new ArrayList<>(entry.getValue())) {
+                if (!report.hasRunningCall()) continue;
+                CustomNPCEntity witness = de.rolandsw.schedulemc.managers.NPCEntityRegistry
+                    .getNPCByUUID(report.getWitnessNPCUUID(), level);
+                boolean knockedOut = witness != null && witness.getPersistentData().getBoolean("IsKnockedOut");
+                boolean threatened = witness != null && criminal != null
+                    && WitnessCallRules.isThreatened(witness.distanceTo(criminal),
+                        de.rolandsw.schedulemc.npc.events.NPCKnockoutHandler.isHoldingWeapon(criminal));
+                if (witness == null || knockedOut || threatened || report.isBribed()) {
+                    interrupt(report, entry.getValue(), criminal);
+                    continue;
                 }
+                if (report.tickCall()) {
+                    completeCall(level, report, criminal, currentDay);
+                }
+            }
+        }
+    }
+
+    /** Der Taeter trifft diesen Zeugen: ein laufender Anruf von ihm bricht ab. */
+    public void interruptCallsOf(UUID criminalUUID, UUID witnessNpcUUID) {
+        List<WitnessReport> reports = reportsByCriminal.get(criminalUUID);
+        if (reports == null) return;
+        for (WitnessReport report : new ArrayList<>(reports)) {
+            if (report.hasRunningCall() && report.getWitnessNPCUUID().equals(witnessNpcUUID)) {
+                interrupt(report, reports, null);
+            }
+        }
+    }
+
+    private void interrupt(WitnessReport report, List<WitnessReport> sameCriminal, @Nullable ServerPlayer criminal) {
+        int stars = report.carriesCrime() ? report.releaseCrime() : -1;
+        boolean carried = stars >= 0;
+        report.cancelCall();
+        if (carried) {
+            for (WitnessReport other : sameCriminal) {
+                if (other != report && other.isCallActive() && other.getTimestamp() == report.getTimestamp()) {
+                    other.carryCrime(stars);
+                    carried = false;
+                    break;
+                }
+            }
+        }
+        if (criminal != null) {
+            criminal.sendSystemMessage(carried
+                ? Tx.c("§aThe witness's call was interrupted. Nobody reported you.")
+                : Tx.c("§aA witness's call was interrupted."));
+        }
+    }
+
+    private void completeCall(ServerLevel level, WitnessReport report, @Nullable ServerPlayer criminal, long currentDay) {
+        report.markAsReported();
+        if (report.carriesCrime()) {
+            int stars = report.releaseCrime();
+            de.rolandsw.schedulemc.npc.crime.CrimeManager.addCrimeRecord(
+                report.getCriminalUUID(), report.getCrimeType(), report.getCrimeLocation());
+            if (stars > 0) {
+                de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(report.getCriminalUUID(), stars, currentDay);
+            }
+            var type0 = de.rolandsw.schedulemc.npc.crime.evidence.Evidence.EvidenceType.WITNESS_TESTIMONY;
+            de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(level.getServer())
+                .addEvidence(report.getCriminalUUID(), type0, report.getCrimeLocation(), type0.baseReliability,
+                    report.getCrimeType().name(), report.getWitnessNPCUUID());
+            if (criminal != null) {
+                criminal.sendSystemMessage(Tx.c("§c§lA witness has reported you to the police!"));
             }
         }
     }

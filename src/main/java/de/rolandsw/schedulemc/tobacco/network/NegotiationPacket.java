@@ -360,7 +360,7 @@ public class NegotiationPacket {
             de.rolandsw.schedulemc.production.core.DrugLaw.isLarge(drugType, grams)
                 ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
                 : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(player, type, npc.blockPosition(),
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, type, npc.blockPosition(),
             npc.getNpcData() != null ? npc.getNpcData().getNpcUUID() : null, type.getWantedStars());
     }
 }

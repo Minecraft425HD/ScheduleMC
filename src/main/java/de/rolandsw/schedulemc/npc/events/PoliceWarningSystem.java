@@ -152,7 +152,7 @@ public class PoliceWarningSystem {
             player.sendSystemMessage(Component.translatable("event.police.warning_fled"));
 
             // Extra Stern fuer Flucht
-            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(
+            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(
                 player, CrimeType.EVADING_POLICE, player.blockPosition(), null);
 
             LOGGER.info("[WARNING] {} ist geflohen - extra Stern", player.getName().getString());

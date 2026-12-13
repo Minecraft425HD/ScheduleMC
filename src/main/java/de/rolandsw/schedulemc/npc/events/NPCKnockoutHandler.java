@@ -4,6 +4,8 @@ import de.rolandsw.schedulemc.npc.crime.CrimeManager;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.witness.CrimeReporter;
+import de.rolandsw.schedulemc.npc.life.witness.PerceptionRules;
+import de.rolandsw.schedulemc.npc.life.witness.PerceptionService;
 import de.rolandsw.schedulemc.npc.life.witness.CrimeType;
 import de.rolandsw.schedulemc.util.EventHelper;
 import com.mojang.logging.LogUtils;
@@ -13,13 +15,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * NPCs können nicht sterben - sie werden stattdessen "knockout"
@@ -94,68 +93,35 @@ public class NPCKnockoutHandler {
         // ═══════════════════════════════════════════
         // WANTED-LEVEL FÜR ANGRIFFE (nur wenn Spieler)
         // ═══════════════════════════════════════════
-        if (attacker instanceof ServerPlayer player) {
-            // Suche Zeugen in 16 Block Radius
-            List<CustomNPCEntity> witnesses = npc.level().getEntitiesOfClass(
-                CustomNPCEntity.class,
-                AABB.ofSize(player.position(), 16, 16, 16)
-            );
+        if (attacker instanceof ServerPlayer player && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            // Der Angriff trifft den Zeugen: sein laufender Anruf ist unterbrochen
+            de.rolandsw.schedulemc.npc.life.witness.WitnessManager witnessManager =
+                de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
+            if (witnessManager != null && npc.getNpcData() != null) {
+                witnessManager.interruptCallsOf(player.getUUID(), npc.getNpcData().getNpcUUID());
+            }
+            PerceptionService.noise(serverLevel, player.position(), PerceptionRules.Noise.BRAWL, player);
 
-            // Entferne das Opfer aus der Zeugenliste
-            witnesses.remove(npc);
-
-            if (!witnesses.isEmpty()) {
-                // Prüfe ob POLICE dabei ist
-                boolean policePresent = false;
-                for (CustomNPCEntity witness : witnesses) {
-                    if (witness.getNpcType() == NPCType.POLICE) {
-                        policePresent = true;
-                        break;
-                    }
-                }
-
-                double detectionChance;
-                if (policePresent) {
-                    // POLICE anwesend = 100% Erkennung!
-                    detectionChance = 1.0;
-                } else {
-                    // Normale Zeugen: 15% pro Zeuge, max 90%
-                    detectionChance = Math.min(0.9, witnesses.size() * 0.15);
-                }
-
-                if (ThreadLocalRandom.current().nextDouble() < detectionChance) {
-                    // Verbrechen wurde gesehen! Ein Einstieg: Record, Sterne, Zeugen, Ruf (je einmal)
-                    boolean policeVictim = npc.getNpcType() == NPCType.POLICE;
-                    CrimeType crimeType;
-                    int starsToAdd;
-                    if (isKnockout) {
-                        // NPCs sterben nie: der K.o. ist ihr "Tod"
-                        crimeType = policeVictim ? CrimeType.POLICE_ASSAULT : CrimeType.MURDER;
-                        starsToAdd = crimeType.getWantedStars();
-                    } else {
-                        crimeType = classifyHit(event.getAmount(), isHoldingWeapon(player));
-                        starsToAdd = 1;
-                    }
-                    CrimeReporter.commit(player, crimeType, npc.blockPosition(),
-                        npc.getNpcData() != null ? npc.getNpcData().getNpcUUID() : null, starsToAdd);
-
-                    int currentWantedLevel = CrimeManager.getWantedLevel(player.getUUID());
-                    String stars = "⭐".repeat(currentWantedLevel);
-
-                    if (policePresent) {
-                        player.sendSystemMessage(Component.translatable("message.crime.police_witnessed"));
-                    } else {
-                        player.sendSystemMessage(Component.translatable("message.crime.witnessed"));
-                    }
-                    player.sendSystemMessage(Component.translatable("message.crime.type", crimeType.getDisplayComponent()));
-                    player.sendSystemMessage(Component.translatable("message.crime.wanted_level", stars, currentWantedLevel));
-
-                    if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug("[CRIME] Player {} - {} - Wanted Level: {} (+{} Sterne{})",
-                            player.getName().getString(), crimeType, currentWantedLevel, starsToAdd,
-                            policePresent ? ", POLICE dabei!" : "");
-                    }
-                }
+            boolean policeVictim = npc.getNpcType() == NPCType.POLICE;
+            CrimeType crimeType;
+            int starsToAdd;
+            if (isKnockout) {
+                // NPCs sterben nie: der K.o. ist ihr "Tod"
+                crimeType = policeVictim ? CrimeType.POLICE_ASSAULT : CrimeType.MURDER;
+                starsToAdd = crimeType.getWantedStars();
+            } else {
+                crimeType = classifyHit(event.getAmount(), isHoldingWeapon(player));
+                starsToAdd = 1;
+            }
+            // Sterne sofort, wenn ein Polizist es sieht; sonst ruft ein Zeuge an (siehe CrimeReporter)
+            boolean policeSaw = CrimeReporter.commit(player, crimeType, npc.blockPosition(),
+                npc.getNpcData() != null ? npc.getNpcData().getNpcUUID() : null, starsToAdd);
+            if (policeSaw) {
+                int currentWantedLevel = CrimeManager.getWantedLevel(player.getUUID());
+                player.sendSystemMessage(Component.translatable("message.crime.police_witnessed"));
+                player.sendSystemMessage(Component.translatable("message.crime.type", crimeType.getDisplayComponent()));
+                player.sendSystemMessage(Component.translatable("message.crime.wanted_level",
+                    "⭐".repeat(currentWantedLevel), currentWantedLevel));
             }
         }
         });
@@ -173,7 +139,7 @@ public class NPCKnockoutHandler {
         return CrimeType.THREAT;
     }
 
-    static boolean isHoldingWeapon(Player player) {
+    public static boolean isHoldingWeapon(Player player) {
         var item = player.getMainHandItem().getItem();
         String id = item.getDescriptionId();
         return item instanceof net.minecraft.world.item.SwordItem

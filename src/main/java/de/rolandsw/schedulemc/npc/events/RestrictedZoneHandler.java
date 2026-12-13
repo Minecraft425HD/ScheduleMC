@@ -46,7 +46,7 @@ public final class RestrictedZoneHandler {
             if (PrisonManager.getInstance().isPrisoner(player.getUUID())) return;
             if (!THROTTLE.tryAcquire("trespass:" + player.getUUID(), player.level().getGameTime(), COOLDOWN_TICKS)) return;
 
-            CrimeReporter.commitIfSeen(player, CrimeType.TRESPASSING, player.blockPosition(), null,
+            CrimeReporter.commit(player, CrimeType.TRESPASSING, player.blockPosition(), null,
                 CrimeType.TRESPASSING.getWantedStars());
         });
     }

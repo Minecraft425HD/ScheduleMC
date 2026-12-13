@@ -41,7 +41,7 @@ public class PoliceRaidPenalty {
                 || PoliceBalance.isLargeDrugRaid(scanResult.illegalPlantCount, scanResult.totalCashFound))
             ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
             : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(
             player, raidCrime, player.blockPosition(), null, wantedIncrease);
         if (wantedIncrease > 0) {
             player.sendSystemMessage(Component.translatable(

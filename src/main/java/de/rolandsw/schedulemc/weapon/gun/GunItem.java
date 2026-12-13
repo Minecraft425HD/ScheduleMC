@@ -306,6 +306,16 @@ public abstract class GunItem extends Item {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 WeaponSounds.GUN_SHOT.get(), SoundSource.PLAYERS, volume, 1.0F);
 
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            boolean silenced = false;
+            for (Attachment a : attachments) {
+                if (a.getType() == Attachment.Type.SILENCER) silenced = true;
+            }
+            de.rolandsw.schedulemc.npc.life.witness.PerceptionService.noise(serverLevel, player.position(),
+                silenced ? de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.SILENCED_SHOT
+                         : de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.GUNSHOT, player);
+        }
+
         // Muzzle flash particles disabled
     }
 

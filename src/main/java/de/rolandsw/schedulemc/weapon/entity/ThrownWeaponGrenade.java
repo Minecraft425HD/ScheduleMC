@@ -114,6 +114,10 @@ public class ThrownWeaponGrenade extends ThrowableItemProjectile {
 
     private void explode() {
         this.level().explode(this, this.getX(), this.getY(), this.getZ(), 3.0F, true, Level.ExplosionInteraction.MOB);
+        if (this.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            de.rolandsw.schedulemc.npc.life.witness.PerceptionService.noise(serverLevel, this.position(),
+                de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.EXPLOSION, this);
+        }
         reportTerrorism();
     }
 
@@ -126,7 +130,7 @@ public class ThrownWeaponGrenade extends ThrowableItemProjectile {
             this.getBoundingBox().inflate(TERROR_NPC_RADIUS)).isEmpty();
         if (!onPlot && !npcNear) return;
         if (!TERROR_THROTTLE.tryAcquire("terror:" + thrower.getUUID(), this.level().getGameTime(), TERROR_COOLDOWN_TICKS)) return;
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(thrower,
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(thrower,
             de.rolandsw.schedulemc.npc.life.witness.CrimeType.TERRORISM, pos, null);
     }
 

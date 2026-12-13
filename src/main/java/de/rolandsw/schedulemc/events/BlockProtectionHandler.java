@@ -754,7 +754,7 @@ public class BlockProtectionHandler {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         long now = sp.level().getGameTime();
         if (THROTTLE.recordAttempt("vandal:" + sp.getUUID(), now, VANDALISM_WINDOW_TICKS, VANDALISM_ATTEMPTS)) {
-            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(sp,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(sp,
                 de.rolandsw.schedulemc.npc.life.witness.CrimeType.VANDALISM, pos,
                 plot.getOwnerUUIDAsUUID(), de.rolandsw.schedulemc.npc.life.witness.CrimeType.VANDALISM.getWantedStars());
         }
@@ -764,7 +764,7 @@ public class BlockProtectionHandler {
     private static void registerArson(Player player, BlockPos pos, PlotRegion plot) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
         if (!THROTTLE.tryAcquire("arson:" + sp.getUUID(), sp.level().getGameTime(), ARSON_COOLDOWN_TICKS)) return;
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitIfSeen(sp,
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(sp,
             de.rolandsw.schedulemc.npc.life.witness.CrimeType.ARSON, pos,
             plot.getOwnerUUIDAsUUID(), de.rolandsw.schedulemc.npc.life.witness.CrimeType.ARSON.getWantedStars());
     }

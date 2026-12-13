@@ -144,7 +144,7 @@ public abstract class HackingToolItem extends Item {
 
     private void triggerAlarm(ServerPlayer player) {
         // Alarm beim Hacking = versuchter Einbruch (vorher faelschlich Diebstahl)
-        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 2);
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 2);
     }
 
     @Override
