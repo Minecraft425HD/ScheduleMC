@@ -19,10 +19,10 @@ class CrimeTriggerCoverageTest {
 
     /**
      * E5: PvP-Verbrechen und Verkehr/Fahrzeuge sind laut Entscheidung 2026-12-13 TODO.
-     * SHOPLIFTING und ROBBERY: es gibt keine Ladendiebstahl- oder Raub-Mechanik (nur Taschendiebstahl bei NPCs).
+     * SHOPLIFTING: es gibt keine Ladendiebstahl-Mechanik (Ladenueberfall = ROBBERY, Taschendiebstahl = PETTY_THEFT).
      */
     private static final Set<CrimeType> DEFERRED = EnumSet.of(CrimeType.GANG_VIOLENCE, CrimeType.TRAFFIC_VIOLATION,
-        CrimeType.SHOPLIFTING, CrimeType.ROBBERY);
+        CrimeType.SHOPLIFTING);
 
     @Test
     void everyCrimeTypeHasATrigger() throws IOException {

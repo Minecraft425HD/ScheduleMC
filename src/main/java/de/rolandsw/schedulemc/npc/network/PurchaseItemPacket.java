@@ -253,6 +253,7 @@ public class PurchaseItemPacket {
 
             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(merchantUUID, player.getUUID(),
                     rel -> rel.onPurchase(totalPrice));
+            de.rolandsw.schedulemc.npc.events.ShopRobbery.addToTill(merchant, totalPrice);
             de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TRADE_WITH_NPC);
 
             // Personality: generous/friendly NPCs sometimes give the purchase away for free (refund)

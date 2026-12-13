@@ -37,6 +37,13 @@ public class NPCStealingHandler {
                 return;
             }
 
+            // Bewaffnet gegen einen Haendler = Ladenueberfall statt Taschendiebstahl
+            if (player instanceof ServerPlayer robber && ShopRobbery.isRobbable(npc) && ShopRobbery.isArmed(robber)) {
+                ShopRobbery.rob(robber, npc);
+                event.setCanceled(true);
+                return;
+            }
+
             // Prüfe Cooldown (1x pro Tag pro NPC) - nur wenn bereits gestohlen wurde
             String cooldownKey = "LastSteal_" + player.getStringUUID();
             if (npc.getNpcData().getCustomData().contains(cooldownKey)) {

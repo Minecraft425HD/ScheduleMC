@@ -173,7 +173,7 @@ public class NPCKnockoutHandler {
         return CrimeType.THREAT;
     }
 
-    private static boolean isHoldingWeapon(Player player) {
+    static boolean isHoldingWeapon(Player player) {
         var item = player.getMainHandItem().getItem();
         String id = item.getDescriptionId();
         return item instanceof net.minecraft.world.item.SwordItem
