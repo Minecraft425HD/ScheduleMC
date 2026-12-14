@@ -15,24 +15,27 @@ public final class PoliceCombatRules {
 
     /**
      * Waffenklassen der Polizei. Jede entspricht einer echten Waffe des Mods (siehe {@code PoliceCombat.gunFor}):
-     * Gummimunition und Pistole = Pistole, SMG = MP5, SHOTGUN = Schrotflinte, RIFLE = AK47. Schaden, Geschosse und
-     * Reichweite kommen von der Waffe; hier stehen nur das KI-Feuertempo, die Einsatzreichweite und die Streuung.
+     * Gummimunition und Pistole = Pistole, SMG = MP5, SHOTGUN = Schrotflinte, RIFLE = AK47. Schaden, Geschosse, Reichweite und
+     * Magazingroesse kommen von der Waffe; hier stehen das KI-Feuertempo (zwischen zwei Schuessen), die Einsatzreichweite,
+     * die Streuung und die Nachladezeit.
      */
     public enum Weapon {
-        RUBBER(40, 20.0, 0.03),
-        PISTOL(30, 28.0, 0.04),
-        SMG(10, 24.0, 0.08),
-        SHOTGUN(45, 14.0, 0.10),
-        RIFLE(14, 36.0, 0.05);
+        RUBBER(40, 20.0, 0.03, 40),
+        PISTOL(30, 28.0, 0.04, 40),
+        SMG(10, 24.0, 0.08, 50),
+        SHOTGUN(45, 14.0, 0.10, 70),
+        RIFLE(14, 36.0, 0.05, 55);
 
         public final int intervalTicks;
         public final double range;
         public final double baseSpread;
+        public final int reloadTicks;
 
-        Weapon(int intervalTicks, double range, double baseSpread) {
+        Weapon(int intervalTicks, double range, double baseSpread, int reloadTicks) {
             this.intervalTicks = intervalTicks;
             this.range = range;
             this.baseSpread = baseSpread;
+            this.reloadTicks = reloadTicks;
         }
     }
 

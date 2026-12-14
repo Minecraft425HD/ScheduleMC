@@ -85,11 +85,11 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
   MP5, Schrotflinte (5 Schrote), AK47; gleiche `WeaponBulletEntity`-Geschosse, Basisschaden, Reichweite und Schussgeräusch wie beim Spieler
   (`GunItem.shootAs`). Treffer sind **physikalisch** (Streuung `PoliceCombatRules.spread`, kein Vorhalten), nicht gewürfelt. Waffe wird sichtbar in die
   Hand genommen (`NPCHeldItemLayer`, Arme zielen) und danach weggesteckt. Geschosse der Polizei treffen nur Spieler (Zivilisten/Beamte in der Schusslinie bleiben unverletzt).
-- ⚠️ Beamte haben **unbegrenzte Munition** und laden nie nach; Aufsätze (Schalldämpfer/Visier) und Feuermodi des Spielers werden nicht genutzt.
-  Das Feuertempo der KI ist eigener Wert (nicht der Waffen-Cooldown), sonst wäre die MP5 (2 Ticks) tödlich.
+- ✅ Beamte haben ein **Magazin** (Größe der echten Waffe: Pistole 15, MP5 30, Schrotflinte 8, AK47 30) und **laden nach**
+  (Pistole 2 s, MP5 2,5 s, AK47 2,75 s, Schrotflinte 3,5 s, mit Reload-Sound); beim Nachladen gehen sie in Deckung, schießen nicht.
+  Das KI-Feuertempo ist ein eigener Wert (nicht der Waffen-Cooldown). Reservemunition ist unbegrenzt; Aufsätze/Feuermodi des Spielers werden nicht genutzt.
 - ⚠️ `combat_damage_multiplier` steht auf 0,6 (Basisschaden der Mod-Waffen: Pistole 6, MP5 5, AK47 8, Schrotflinte 5×4). Nicht im Spiel balanciert.
-- ⚠️ Beobachtung (vorbestehend, nicht geändert): Gummimunition wird beim Spieler doppelt skaliert (×0,3 im `GunItem` und nochmal ×0,3 im
-  Geschoss); bei der Polizei greift nur die Skalierung im Geschoss (×0,3).
+- ✅ Gummimunition war beim Spieler doppelt skaliert (×0,3 in `GunItem` und im Geschoss); korrigiert: nur noch im Geschoss (Spieler und Polizei gleich).
 - ✅ Skins vorbereitet (`PoliceSkins`, `docs/POLICE_SKINS.md`): `police_officer.png` (Director-Streifen + neue Wach-Polizisten mit Platzhalter-Skin) und
   `police_swat.png` (SWAT) nur noch in `src/main/resources/assets/schedulemc/skins/` ablegen; Config `officer_skin`/`swat_skin`; Rückfall-Kette solange die Dateien fehlen.
 - ⚠️ SWAT-„Rüstungsoptik“ nur über den Skin (das NPC-Modell kennt weder zweite Skin-Schicht noch Rüstungs-Layer). Bereits gespeicherte Wach-Polizisten behalten ihren Skin.

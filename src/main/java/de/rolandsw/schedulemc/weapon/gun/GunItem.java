@@ -273,7 +273,7 @@ public abstract class GunItem extends Item {
 
         float baseDamage = properties.getBaseDamage();
         if (ammoType == WeaponItems.AMMO_AP.get()) baseDamage *= 0.8;
-        else if (ammoType == WeaponItems.AMMO_RUBBER.get()) baseDamage *= 0.3;
+        // Gummimunition: die Daempfung (x0,3) und die Effekte setzt das Geschoss (WeaponBulletEntity) - hier nicht doppelt
         for (Attachment a : attachments) baseDamage *= a.getDamageMultiplier();
 
         Attachment firstAttachment = attachments.isEmpty() ? null : attachments.get(0);

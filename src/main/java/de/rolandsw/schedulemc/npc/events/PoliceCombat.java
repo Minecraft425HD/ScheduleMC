@@ -7,8 +7,10 @@ import de.rolandsw.schedulemc.npc.life.witness.PerceptionRules;
 import de.rolandsw.schedulemc.npc.life.witness.PerceptionService;
 import de.rolandsw.schedulemc.weapon.gun.GunItem;
 import de.rolandsw.schedulemc.weapon.item.WeaponItems;
+import de.rolandsw.schedulemc.weapon.sound.WeaponSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +32,8 @@ public final class PoliceCombat {
     private static final Map<UUID, Long> resistUntil = new ConcurrentHashMap<>();
     /** Polizist-UUID -> Tick des letzten Schussgeraeuschs (schont die Entity-Suche bei Dauerfeuer). */
     private static final Map<UUID, Long> lastNoise = new ConcurrentHashMap<>();
+    /** Polizist-UUID -> Magazin der gerade gefuehrten Waffe. */
+    private static final Map<UUID, PoliceMagazine> magazines = new ConcurrentHashMap<>();
 
     private PoliceCombat() {
     }
@@ -74,6 +78,26 @@ public final class PoliceCombat {
         };
     }
 
+    private static PoliceMagazine magazine(CustomNPCEntity npc, Weapon weapon) {
+        PoliceMagazine m = magazines.get(npc.getUUID());
+        if (m == null || m.weapon() != weapon) {
+            m = new PoliceMagazine(weapon, gunFor(weapon).getProperties().getMaxAmmo());
+            magazines.put(npc.getUUID(), m);
+        }
+        return m;
+    }
+
+    /** Hat der Polizist Munition im Magazin (und laedt nicht gerade nach)? */
+    public static boolean canFire(CustomNPCEntity npc, Weapon weapon) {
+        return magazine(npc, weapon).canFire(npc.level().getGameTime());
+    }
+
+    /** Laedt der Polizist gerade nach? (Dann sucht er Deckung.) */
+    public static boolean isReloading(CustomNPCEntity npc) {
+        PoliceMagazine m = magazines.get(npc.getUUID());
+        return m != null && m.isReloading(npc.level().getGameTime());
+    }
+
     /** Nimmt die Waffe in die Hand (sichtbar im Renderer); die Beamten lassen sie nie fallen. */
     public static void equip(CustomNPCEntity npc, Weapon weapon) {
         GunItem gun = gunFor(weapon);
@@ -88,6 +112,7 @@ public final class PoliceCombat {
         if (npc.getMainHandItem().getItem() instanceof GunItem) {
             npc.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
+        magazines.remove(npc.getUUID());
     }
 
     /**
@@ -106,6 +131,10 @@ public final class PoliceCombat {
                 ModConfigHandler.COMMON.POLICE_COMBAT_DAMAGE_MULTIPLIER.get().floatValue(), spread);
 
         long now = level.getGameTime();
+        if (magazine(npc, weapon).shot(now)) {
+            level.playSound(null, npc.getX(), npc.getY(), npc.getZ(),
+                    WeaponSounds.RELOAD.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        }
         Long last = lastNoise.get(npc.getUUID());
         if (last == null || now - last >= NOISE_COOLDOWN_TICKS) {
             lastNoise.put(npc.getUUID(), now);
@@ -119,5 +148,6 @@ public final class PoliceCombat {
 
     public static void cleanupNpc(UUID policeUUID) {
         lastNoise.remove(policeUUID);
+        magazines.remove(policeUUID);
     }
 }

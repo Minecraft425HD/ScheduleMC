@@ -104,18 +104,25 @@ public class PoliceCombatGoal extends Goal {
         PoliceCombatRules.Weapon weapon = order.weapon();
         if (weapon == null) return;
 
-        boolean exposed = true;
-        if (order.role() == PoliceCombatRules.Role.COVER) {
+        // Beim Nachladen in Deckung gehen (taktisches Nachladen), egal welche Rolle
+        boolean reloading = PoliceCombat.isReloading(npc);
+        boolean exposed = !reloading;
+        if (!reloading && order.role() == PoliceCombatRules.Role.COVER) {
             phaseTick = (phaseTick + 1) % (HIDE_TICKS + EXPOSE_TICKS);
             exposed = phaseTick >= HIDE_TICKS;
         }
 
         if (--repath <= 0) {
             repath = REPATH_TICKS;
-            move(weapon, distance, los, exposed);
+            if (reloading) {
+                goToCover();
+            } else {
+                move(weapon, distance, los, exposed);
+            }
         }
 
-        if (exposed && los && distance <= weapon.range && npc.tickCount >= nextShotTick) {
+        if (exposed && los && distance <= weapon.range && npc.tickCount >= nextShotTick
+                && PoliceCombat.canFire(npc, weapon)) {
             PoliceCombat.fire(npc, target, weapon, CrimeManager.getWantedLevel(target.getUUID()));
             nextShotTick = npc.tickCount + weapon.intervalTicks + npc.getRandom().nextInt(Math.max(1, weapon.intervalTicks / 3));
         }
