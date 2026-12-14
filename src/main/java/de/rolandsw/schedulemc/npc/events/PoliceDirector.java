@@ -110,6 +110,7 @@ public final class PoliceDirector {
                     CustomNPCEntity unit = spawnPatrol(level, player, free, true);
                     if (unit != null) {
                         PoliceBackupSystem.registerPolice(id, unit.getUUID(), false);
+                        PoliceRadio.send(player, "event.radio.swat");
                     }
                 }
             }

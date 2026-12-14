@@ -46,6 +46,20 @@ class ArrestRulesTest {
     }
 
     @Test
+    void surrenderReportsRemainingTicksAndTracksSpeed() {
+        UUID id = UUID.randomUUID();
+        assertThat(PoliceSurrender.remainingTicks(id, 0)).isZero();
+        PoliceSurrender.surrender(id, 100);
+        assertThat(PoliceSurrender.remainingTicks(id, 160)).isEqualTo(ArrestRules.SURRENDER_TICKS - 60);
+        PoliceSurrender.trackMovement(id, 0, 0);
+        PoliceSurrender.trackMovement(id, 3, 4);
+        assertThat(PoliceSurrender.speedOf(id)).isEqualTo(5.0);
+        PoliceSurrender.forget(id);
+        assertThat(PoliceSurrender.speedOf(id)).isZero();
+        assertThat(PoliceSurrender.remainingTicks(id, 160)).isZero();
+    }
+
+    @Test
     void confiscatesAmmoButNotAttachmentsOrFood() {
         assertThat(ConfiscationRules.isAmmoPath("pistol_magazine")).isTrue();
         assertThat(ConfiscationRules.isAmmoPath("shotgun_shells")).isTrue();

@@ -91,6 +91,18 @@ public class NPCNetworkHandler {
             .consumerMainThread(WantedLevelSyncPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(RequestCriminalRecordPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(RequestCriminalRecordPacket::decode)
+            .encoder(RequestCriminalRecordPacket::encode)
+            .consumerMainThread(RequestCriminalRecordPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(CriminalRecordPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(CriminalRecordPacket::decode)
+            .encoder(CriminalRecordPacket::encode)
+            .consumerMainThread(CriminalRecordPacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(WantedListSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
             .decoder(WantedListSyncPacket::decode)
             .encoder(WantedListSyncPacket::encode)

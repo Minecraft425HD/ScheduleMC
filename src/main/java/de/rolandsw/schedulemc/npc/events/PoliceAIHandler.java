@@ -410,6 +410,7 @@ public class PoliceAIHandler {
                 }
             }
             case PURSUE -> {
+                PoliceRadio.send(targetCriminal, "event.radio.pursuing");
                 if (searching) {
                     PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
                 }
@@ -452,6 +453,8 @@ public class PoliceAIHandler {
                 }
             }
             case COMBAT, RETREAT -> {
+                PoliceRadio.send(targetCriminal, state == PoliceStateMachine.State.RETREAT
+                    ? "event.radio.officer_down" : "event.radio.engaging");
                 if (searching) {
                     PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
                 }
@@ -549,23 +552,14 @@ public class PoliceAIHandler {
         }
 
         // Strafe aus den Taten (CrimeRecords), nicht aus einer Sternformel
-        var unserved = CrimeManager.getCrimeHistory(player.getUUID()).stream()
-            .filter(r -> !r.isServed()).toList();
-        double cash = PoliceCash.cashOnHand(player.getUUID());
-        double bank = de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID());
-        PoliceBalance.Sentence sentence = PoliceBalance.sentence(
-            unserved.stream().map(r -> r.getFineAmount()).toList(),
-            unserved.stream().map(r -> r.getPrisonDays()).toList(),
-            wantedLevel, cash + bank);
+        PoliceBalance.Sentence sentence = PoliceSentencing.compute(player.getUUID(), wantedLevel);
         double fine = ArrestRules.fineAfterSurrender(Math.max(0.0, sentence.fine() - raidFinePaid), surrendered);
         int jailTimeSeconds = ArrestRules.jailAfterSurrender(sentence.jailSeconds(), surrendered);
         if (surrendered) {
             player.sendSystemMessage(Component.translatable("event.police.surrender_discount"));
         }
-        // Beweislage (Zeugen, Polizei vor Ort) aus den Taten; die Festnahme selbst ist kein Beweis
         var evidenceMgr = de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.getInstance();
         if (evidenceMgr != null) {
-            jailTimeSeconds = PoliceBalance.jailWithEvidence(jailTimeSeconds, evidenceMgr.jailMultiplier(player.getUUID()));
             evidenceMgr.clearEvidence(player.getUUID());
         }
 
@@ -793,11 +787,14 @@ public class PoliceAIHandler {
             long lastSyncedTime = lastSyncedEscapeTime.getOrDefault(player.getUUID(), -1L);
             long searchKey = searching ? (((long) searchRadius << 40) ^ ((long) searchX << 20) ^ (searchZ & 0xFFFFFL)) | 1L : 0L;
             long lastSearchKey = lastSyncedSearch.getOrDefault(player.getUUID(), -1L);
+            long surrenderLeft = PoliceSurrender.remainingTicks(player.getUUID(), currentTick);
+            if (surrenderLeft > 0) searchKey ^= (1L << 62); // Kapitulation beginnt/endet: neu senden
 
             if (wantedLevel != lastSyncedLevel || escapeTime != lastSyncedTime || searchKey != lastSearchKey) {
                 NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(wantedLevel, escapeTime,
                         searching, searchX, searchZ, searchRadius,
-                        (int) Math.round(SearchModel.outOfSightSeconds(wantedLevel, CrimeManager.getSearchTuning()) * 20.0)), player);
+                        (int) Math.round(SearchModel.outOfSightSeconds(wantedLevel, CrimeManager.getSearchTuning()) * 20.0),
+                        (int) surrenderLeft), player);
                 lastSyncedWantedLevel.put(player.getUUID(), wantedLevel);
                 lastSyncedEscapeTime.put(player.getUUID(), escapeTime);
                 lastSyncedSearch.put(player.getUUID(), searchKey);
@@ -806,7 +803,7 @@ public class PoliceAIHandler {
             // Kein Wanted-Level → cleanup und sync 0 zum Client (nur einmal)
             if (lastSyncedWantedLevel.getOrDefault(player.getUUID(), -1) != 0) {
                 arrestTimers.remove(player.getUUID());
-                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0, false, 0, 0, 0, 0), player);
+                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0, false, 0, 0, 0, 0, 0), player);
                 lastSyncedWantedLevel.put(player.getUUID(), 0);
                 lastSyncedEscapeTime.put(player.getUUID(), 0L);
                 lastSyncedSearch.put(player.getUUID(), 0L);

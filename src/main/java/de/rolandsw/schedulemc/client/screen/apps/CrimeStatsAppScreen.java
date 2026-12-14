@@ -48,7 +48,7 @@ public class CrimeStatsAppScreen extends Screen {
 
     // Cached Data
     private int wantedLevel = 0;
-    private double bailCost = 0.0;
+    private long recordRequestedMillis = 0;
     private boolean isBeingChased = false;
 
     // PERFORMANCE: Tab-Namen einmal cachen statt Component.translatable().getString() pro Aufruf
@@ -69,24 +69,15 @@ public class CrimeStatsAppScreen extends Screen {
     private String cachedNoWanted;
     private String cachedTipsTitle;
     private String cachedTipHide;
-    private String cachedTipPayBail;
     private String cachedTipWait;
     private String cachedTipStayClean;
     private String cachedTipAvoidCrime;
-    // Bail tab
-    private String cachedBailTitle;
-    private String cachedNoBailNeeded;
-    private String cachedInnocent;
-    private String cachedWantedLevelLabel;
-    private String cachedStarsStr;
-    private String cachedCostPerStar;
-    private String cachedTotal;
-    private String cachedHowToPay;
-    private String cachedGotoPolice;
-    private String cachedPayBailAction;
-    private String cachedWantedCleared;
-    private String cachedAlternative;
-    private String cachedWaitDecay;
+    // Record tab
+    private String cachedRecordTitle;
+    private String cachedRecordEmpty;
+    private String cachedPreviewTitle;
+    private String cachedRecordLoading;
+    private String cachedBailNote;
     // Info tab
     private String cachedWantedSystemTitle;
     private String cachedStarMeaning;
@@ -103,12 +94,6 @@ public class CrimeStatsAppScreen extends Screen {
     // Pre-computed wanted level display (updated in refreshData when wantedLevel changes)
     private String cachedStarDisplay;
     private String cachedLevelText;
-
-    // Kosten pro Wanted-Stern
-    private static final double BAIL_COST_PER_STAR = 1000.0;
-    /** Gecachte formatierte Strings (statt String.format() pro Frame) */
-    private static final String CACHED_BAIL_COST_PER_STAR = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(BAIL_COST_PER_STAR);
-    private String cachedBailCostFormatted = "";
 
     public CrimeStatsAppScreen(Screen parent) {
         super(Component.translatable("gui.app.crime.title"));
@@ -127,7 +112,7 @@ public class CrimeStatsAppScreen extends Screen {
         // PERFORMANCE: Cache all translatable strings once in init()
         this.cachedTabNames = new String[]{
             Component.translatable("app.crime_stats.tab_status").getString(),
-            Component.translatable("app.crime_stats.tab_bail").getString(),
+            Component.translatable("app.crime_stats.tab_record").getString(),
             Component.translatable("app.crime_stats.tab_info").getString(),
             Component.translatable("app.crime_stats.tab_wanted").getString()
         };
@@ -141,24 +126,15 @@ public class CrimeStatsAppScreen extends Screen {
         this.cachedNoWanted = Component.translatable("app.crime_stats.no_wanted").getString();
         this.cachedTipsTitle = Component.translatable("app.crime_stats.tips_title").getString();
         this.cachedTipHide = Component.translatable("app.crime_stats.tip_hide").getString();
-        this.cachedTipPayBail = Component.translatable("app.crime_stats.tip_pay_bail").getString();
         this.cachedTipWait = Component.translatable("app.crime_stats.tip_wait").getString();
         this.cachedTipStayClean = Component.translatable("app.crime_stats.tip_stay_clean").getString();
         this.cachedTipAvoidCrime = Component.translatable("app.crime_stats.tip_avoid_crime").getString();
-        // Bail tab strings
-        this.cachedBailTitle = Component.translatable("app.crime_stats.bail_title").getString();
-        this.cachedNoBailNeeded = Component.translatable("app.crime_stats.no_bail_needed").getString();
-        this.cachedInnocent = Component.translatable("app.crime_stats.innocent").getString();
-        this.cachedWantedLevelLabel = Component.translatable("app.crime_stats.wanted_level_label").getString();
-        this.cachedStarsStr = Component.translatable("app.crime_stats.stars").getString();
-        this.cachedCostPerStar = Component.translatable("app.crime_stats.cost_per_star").getString();
-        this.cachedTotal = Component.translatable("app.crime_stats.total").getString();
-        this.cachedHowToPay = Component.translatable("app.crime_stats.how_to_pay").getString();
-        this.cachedGotoPolice = Component.translatable("app.crime_stats.goto_police").getString();
-        this.cachedPayBailAction = Component.translatable("app.crime_stats.pay_bail_action").getString();
-        this.cachedWantedCleared = Component.translatable("app.crime_stats.wanted_cleared").getString();
-        this.cachedAlternative = Component.translatable("app.crime_stats.alternative").getString();
-        this.cachedWaitDecay = Component.translatable("app.crime_stats.wait_decay").getString();
+        // Record tab strings
+        this.cachedRecordTitle = Component.translatable("app.crime_stats.record_title").getString();
+        this.cachedRecordEmpty = Component.translatable("app.crime_stats.record_empty").getString();
+        this.cachedPreviewTitle = Component.translatable("app.crime_stats.record_preview_title").getString();
+        this.cachedRecordLoading = Component.translatable("app.crime_stats.record_loading").getString();
+        this.cachedBailNote = Component.translatable("app.crime_stats.record_bail_note").getString();
         // Info tab strings
         this.cachedWantedSystemTitle = Component.translatable("app.crime_stats.wanted_system_title").getString();
         this.cachedStarMeaning = Component.translatable("app.crime_stats.star_meaning").getString();
@@ -192,6 +168,7 @@ public class CrimeStatsAppScreen extends Screen {
                     currentTab = tabIndex;
                     scrollOffset = 0;
                     refreshData();
+                    if (tabIndex == 1) requestRecord();
                 }
             ).bounds(leftPos + 5 + (i * TAB_WIDTH), topPos + 30, TAB_WIDTH - 2, TAB_HEIGHT).build());
         }
@@ -206,6 +183,7 @@ public class CrimeStatsAppScreen extends Screen {
         // Refresh-Button
         addRenderableWidget(Button.builder(Component.translatable("app.crime_stats.refresh"), button -> {
             refreshData();
+            if (currentTab == 1) requestRecord();
         }).bounds(leftPos + WIDTH - 30, topPos + HEIGHT - 30, 20, 20).build());
     }
 
@@ -220,10 +198,6 @@ public class CrimeStatsAppScreen extends Screen {
 
         // Wanted Level
         wantedLevel = CrimeManager.getClientWantedLevel();
-
-        // Bail Cost (1000€ pro Stern)
-        bailCost = wantedLevel * BAIL_COST_PER_STAR;
-        cachedBailCostFormatted = "§c§l" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(bailCost);
 
         // Being chased is determined by wanted level: any wanted level means police are actively tracking
         isBeingChased = wantedLevel > 0;
@@ -268,7 +242,7 @@ public class CrimeStatsAppScreen extends Screen {
         // Render Tab-Content
         switch (currentTab) {
             case 0 -> renderStatusTab(guiGraphics, contentY, contentEndY);
-            case 1 -> renderBailTab(guiGraphics, contentY, contentEndY);
+            case 1 -> renderRecordTab(guiGraphics, contentY, contentEndY);
             case 2 -> renderInfoTab(guiGraphics, contentY, contentEndY);
             case 3 -> renderWantedTab(guiGraphics, contentY, contentEndY);
             default -> {}
@@ -358,12 +332,6 @@ public class CrimeStatsAppScreen extends Screen {
             contentHeight += 11;
 
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedTipPayBail, leftPos + 15, y, 0xAAAAAA);
-            }
-            y += 11;
-            contentHeight += 11;
-
-            if (y >= startY - 10 && y < endY) {
                 guiGraphics.drawString(this.font, cachedTipWait, leftPos + 15, y, 0xAAAAAA);
             }
             y += 11;  // NOPMD
@@ -386,96 +354,88 @@ public class CrimeStatsAppScreen extends Screen {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // TAB 2: KAUTION
+    // TAB 2: AKTE
     // ═══════════════════════════════════════════════════════════
 
-    private void renderBailTab(GuiGraphics guiGraphics, int startY, int endY) {
+    private void requestRecord() {
+        recordRequestedMillis = System.currentTimeMillis();
+        de.rolandsw.schedulemc.npc.network.NPCNetworkHandler.sendToServer(
+            new de.rolandsw.schedulemc.npc.network.RequestCriminalRecordPacket());
+    }
+
+    private static String formatJail(int seconds) {
+        return (seconds / 60) + ":" + String.format("%02d", seconds % 60);
+    }
+
+    private void renderRecordTab(GuiGraphics guiGraphics, int startY, int endY) {
+        var record = de.rolandsw.schedulemc.npc.network.CriminalRecordPacket.latest();
         int y = startY - scrollOffset;
         int contentHeight = 0;
 
-        // Kautions-Info
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedBailTitle, leftPos + 15, y, 0xFFAA00);
+            guiGraphics.drawString(this.font, cachedRecordTitle, leftPos + 15, y, 0xFFAA00);
         }
         y += 15;
         contentHeight += 15;
 
-        if (wantedLevel == 0) {
+        if (record.entries().isEmpty()) {
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawCenteredString(this.font, cachedNoBailNeeded, leftPos + WIDTH / 2, y + 20, 0x55FF55);
-                guiGraphics.drawCenteredString(this.font, cachedInnocent, leftPos + WIDTH / 2, y + 35, 0xAAAAAA);
+                guiGraphics.drawCenteredString(this.font,
+                    System.currentTimeMillis() - recordRequestedMillis < 1000 ? cachedRecordLoading : cachedRecordEmpty,
+                    leftPos + WIDTH / 2, y + 6, 0x55FF55);
             }
-            y += 60;
-            contentHeight += 60;
-        } else {
-            // Kautions-Box
-            if (y >= startY - 60 && y < endY) {
-                guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 55, 0x44AA0000);
-
-                guiGraphics.drawString(this.font, cachedWantedLevelLabel, leftPos + 15, y + 5, 0xFFFFFF);
-                guiGraphics.drawString(this.font, "§c" + wantedLevel + cachedStarsStr, leftPos + 120, y + 5, 0xFF5555);
-
-                guiGraphics.drawString(this.font, cachedCostPerStar, leftPos + 15, y + 18, 0xFFFFFF);
-                guiGraphics.drawString(this.font, CACHED_BAIL_COST_PER_STAR, leftPos + 120, y + 18, 0xFFAA00);
-
-                guiGraphics.fill(leftPos + 15, y + 30, leftPos + WIDTH - 15, y + 31, 0x44FFFFFF);
-
-                guiGraphics.drawString(this.font, cachedTotal, leftPos + 15, y + 35, 0xFFFFFF);
-                guiGraphics.drawString(this.font, cachedBailCostFormatted, leftPos + 100, y + 35, 0xFF5555);
+            y += 24;
+            contentHeight += 24;
+        }
+        for (var e : record.entries()) {
+            if (y >= startY - 22 && y < endY) {
+                String name;
+                try {
+                    name = Component.translatable(
+                        de.rolandsw.schedulemc.npc.life.witness.CrimeType.valueOf(e.typeName()).getTranslationKey()).getString();
+                } catch (IllegalArgumentException ex) {
+                    name = e.typeName();
+                }
+                guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 20, 0x44AA0000);
+                guiGraphics.drawString(this.font, "§f" + this.font.plainSubstrByWidth(name, WIDTH - 40), leftPos + 15, y + 2, 0xFFFFFF);
+                guiGraphics.drawString(this.font, Component.translatable("app.crime_stats.record_entry",
+                    de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(e.fine()), e.prisonDays()), leftPos + 15, y + 11, 0xAAAAAA);
             }
-            y += 60;
-            contentHeight += 60;
+            y += 22;
+            contentHeight += 22;
+        }
 
-            // Info-Text
+        if (record.hasPreview()) {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 1, 0x44FFFFFF);
             }
-            y += 8;
-            contentHeight += 8;
-
+            y += 6;
+            contentHeight += 6;
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedHowToPay, leftPos + 15, y, 0x888888);
+                guiGraphics.drawString(this.font, cachedPreviewTitle, leftPos + 15, y, 0xFFAA00);
             }
             y += 12;
             contentHeight += 12;
-
-            if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedGotoPolice, leftPos + 15, y, 0xAAAAAA);
+            String[] lines = {
+                Component.translatable("app.crime_stats.record_fine",
+                    de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(record.fine())).getString(),
+                Component.translatable("app.crime_stats.record_jail", formatJail(record.jailSeconds())).getString(),
+                Component.translatable("app.crime_stats.record_surrender",
+                    de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(
+                        de.rolandsw.schedulemc.npc.events.ArrestRules.fineAfterSurrender(record.fine(), true)),
+                    formatJail(de.rolandsw.schedulemc.npc.events.ArrestRules.jailAfterSurrender(record.jailSeconds(), true))).getString(),
+                Component.translatable("app.crime_stats.record_bail",
+                    de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(record.bail())).getString(),
+                cachedBailNote
+            };
+            for (int i = 0; i < lines.length; i++) {
+                if (y >= startY - 10 && y < endY) {
+                    guiGraphics.drawString(this.font, lines[i], leftPos + 15, y, i == lines.length - 1 ? 0x888888 : 0xFFFFFF);
+                }
+                y += 11;
+                contentHeight += 11;
             }
-            y += 11;
-            contentHeight += 11;
-
-            if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedPayBailAction, leftPos + 15, y, 0xAAAAAA);
-            }
-            y += 11;
-            contentHeight += 11;
-
-            if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedWantedCleared, leftPos + 15, y, 0xAAAAAA);
-            }
-            y += 15;
-            contentHeight += 15;
         }
-
-        // Alternative
-        if (y >= startY - 10 && y < endY) {
-            guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 1, 0x44FFFFFF);
-        }
-        y += 8;
-        contentHeight += 8;
-
-        if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedAlternative, leftPos + 15, y, 0x888888);
-        }
-        y += 12;
-        contentHeight += 12;
-
-        if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedWaitDecay, leftPos + 15, y, 0xAAAAAA);
-        }
-        y += 11;  // NOPMD
-        contentHeight += 11;
 
         maxScroll = Math.max(0, contentHeight - CONTENT_HEIGHT);
     }

@@ -53,6 +53,7 @@ public class CrimeManager {
     private static int clientSearchZ = 0;
     private static int clientSearchRadius = 0;
     private static int clientEligibleTotalTicks = 0;
+    private static long clientSurrenderEndMillis = 0;
 
     // Letzte bekannte Position pro Spieler (wird zusammen mit dem Such-Timer persistiert)
     private static final Map<UUID, double[]> lastKnownPositions = new ConcurrentHashMap<>();
@@ -335,6 +336,16 @@ public class CrimeManager {
 
     public static long getClientEscapeTime() {
         return clientEscapeTime;
+    }
+
+    public static void setClientSurrender(int ticks) {
+        clientSurrenderEndMillis = ticks > 0 ? System.currentTimeMillis() + ticks * 50L : 0L;
+    }
+
+    /** Verbleibende Sekunden der Kapitulation auf dem Client (0 = keine). */
+    public static int getClientSurrenderSeconds() {
+        long left = clientSurrenderEndMillis - System.currentTimeMillis();
+        return left <= 0 ? 0 : (int) Math.ceil(left / 1000.0);
     }
 
     public static void setClientSearch(boolean searching, int x, int z, int radius, int eligibleTotalTicks) {

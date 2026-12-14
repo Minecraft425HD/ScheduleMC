@@ -28,6 +28,11 @@ public final class PoliceSurrender {
         return true;
     }
 
+    /** Verbleibende Ticks der Kapitulation (0 = keine). */
+    public static long remainingTicks(UUID playerUUID, long now) {
+        return isSurrendered(playerUUID, now) ? until.get(playerUUID) - now : 0L;
+    }
+
     /** Beendet die Kapitulation (Bewegung, Angriff, Festnahme, Tod). @return war sie aktiv */
     public static boolean cancel(UUID playerUUID) {
         return until.remove(playerUUID) != null;

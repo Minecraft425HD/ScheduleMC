@@ -52,6 +52,8 @@ public class WantedLevelOverlay {
             // Berechne Hintergrund-Größe
             int bgWidth = 150;
             int bgHeight = searching ? 40 : 20;
+            int surrenderSeconds = CrimeManager.getClientSurrenderSeconds();
+            if (wantedLevel > 0) bgHeight += 11;
 
             // Halbtransparenter Hintergrund
             guiGraphics.fill(HUD_X - 5, currentY - 5, HUD_X + bgWidth, currentY + bgHeight, 0x88000000);
@@ -77,6 +79,16 @@ public class WantedLevelOverlay {
                 }
 
                 currentY += 18;
+            }
+
+            // === KAPITULATION / HINWEIS ===
+            if (wantedLevel > 0) {
+                net.minecraft.network.chat.Component line = surrenderSeconds > 0
+                    ? net.minecraft.network.chat.Component.translatable("hud.wanted.surrendering", surrenderSeconds)
+                    : net.minecraft.network.chat.Component.translatable("hud.wanted.surrender_hint",
+                        KeyBindings.SURRENDER.getTranslatedKeyMessage());
+                guiGraphics.drawString(mc.font, line, HUD_X, currentY - 2, surrenderSeconds > 0 ? 0xFFFF55 : 0xAAAAAA);
+                currentY += 11;
             }
 
             // === ESCAPE TIMER ===
