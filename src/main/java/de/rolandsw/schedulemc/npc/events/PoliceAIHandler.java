@@ -336,6 +336,7 @@ public class PoliceAIHandler {
             npc.getPersistentData().remove("PoliceRetreating");
         } else if (retreat && !wasRetreating) {
             npc.getPersistentData().putBoolean("PoliceRetreating", true);
+            de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(npc, "overhead.police.backup", de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.ALERT);
         }
         boolean engage = fireMode != PoliceCombatRules.FireMode.NONE
             && npc.distanceTo(targetCriminal) <= PoliceCombatRules.ENGAGE_DISTANCE;
@@ -384,6 +385,7 @@ public class PoliceAIHandler {
                 if (previousStartTick == null) {
                     int cooldownSeconds = (int) Math.ceil(cuffTicks / 20.0);
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in_progress", cooldownSeconds));
+                    de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.ARRESTING, cooldownSeconds);
                 } else {
                     long elapsed = currentTick - previousStartTick;
                     if (elapsed >= cuffTicks) {
@@ -392,6 +394,7 @@ public class PoliceAIHandler {
                     } else if (elapsed % 20 == 0) {
                         int remainingSeconds = (int) Math.ceil((cuffTicks - elapsed) / 20.0);
                         targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in", remainingSeconds));
+                        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.ARRESTING, remainingSeconds);
                     }
                 }
             }
@@ -475,8 +478,10 @@ public class PoliceAIHandler {
                     targetCriminal.getUUID(), weapon, role, rank, state == PoliceStateMachine.State.RETREAT));
                 // Ansage alle 10 Sekunden
                 if (state == PoliceStateMachine.State.COMBAT && npc.tickCount % 200 == 0) {
-                    targetCriminal.sendSystemMessage(Component.translatable(highestWantedLevel >= 5
-                        ? "event.police.open_fire" : "event.police.drop_weapon"));
+                    String shout = highestWantedLevel >= 5 ? "event.police.open_fire" : "event.police.drop_weapon";
+                    targetCriminal.sendSystemMessage(Component.translatable(shout));
+                    de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(npc, highestWantedLevel >= 5 ? "overhead.police.open_fire" : "overhead.police.drop_weapon",
+                        de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.ALERT);
                 }
             }
             case PATROL -> {

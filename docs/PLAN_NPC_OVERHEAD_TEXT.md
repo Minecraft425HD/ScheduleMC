@@ -126,5 +126,10 @@ Beamten, „STOPP! Polizei!“-Zuruf.
   Ansprechen doch nichts liefert (selten).
 - ⚠️ Marker zeigen sich nur bei Spielern in `overhead_max_distance` und nur bei aktivem `overhead_enabled`; nichts im Spiel getestet.
 
-**Offen:** ⏳ O2 (Rest: Zeugen-Flucht, Rückzug, Festnahme-Fortschritt), O4 Leben/Handel/Drogen,
+**O2 fertig:** Festnahme-Fortschritt („Nimmt fest... N s“ über dem Beamten, Countdown ersetzt den alten Wert),
+Rückzug („Ich brauche Verstärkung!“ beim Übergang in den Rückzug), Kampf-Zurufe („Waffe fallen lassen!“/„Feuer frei!“),
+Zeugen-Zurufe („Hilfe! Ruft die Polizei!“ bei Gewalt, sonst „Hey! Das hab ich gesehen!“).
+⚠️ Der Zeuge ruft beim Beobachten (nicht beim Fliehen): die Fluchtbewegung selbst bleibt Sache der Behavior-Engine.
+
+**Offen:** O4 Leben/Handel/Drogen,
 O5 Feinschliff. ⚠️ Keine Konfig-Zeilen in den Config-Screens (nur Datei). ⚠️ Nichts im Spiel getestet (Position/Größe/Lesbarkeit).

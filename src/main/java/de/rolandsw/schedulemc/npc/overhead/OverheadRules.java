@@ -58,7 +58,8 @@ public final class OverheadRules {
         /** Fuegt hinzu oder frischt auf (gleicher Schluessel + gleiche Argumente); entfernt Abgelaufene; begrenzt die Hoehe. */
         public void add(Entry e, long now) {
             prune(now);
-            entries.removeIf(o -> o.key().equals(e.key()) && o.args().equals(e.args()));
+            // Status mit wechselnden Argumenten (Countdown) ersetzt den alten; Sprechblasen nur bei gleichem Text
+            entries.removeIf(o -> o.key().equals(e.key()) && (e.status() || o.args().equals(e.args())));
             entries.add(e);
             while (entries.size() > MAX_STACK) {
                 // Zuerst die aeltesten Sprechblasen opfern, Statusanzeigen moeglichst behalten

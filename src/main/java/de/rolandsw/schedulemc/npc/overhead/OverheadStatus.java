@@ -5,6 +5,7 @@ public enum OverheadStatus {
     CALLING_POLICE("overhead.status.calling_police", Style.ALERT),
     RELOADING("overhead.status.reloading", Style.NORMAL),
     SURRENDERING("overhead.status.surrendering", Style.WARNING),
+    ARRESTING("overhead.status.arresting", Style.ALERT),
     QUEST_AVAILABLE("overhead.status.quest_available", Style.QUEST),
     QUEST_READY("overhead.status.quest_ready", Style.QUEST);
 

@@ -227,6 +227,10 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Dangerous");
         }
 
+        // Zuruf des Zeugen
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(witness, crimeType.isViolent() ? "overhead.witness.help" : "overhead.witness.hey",
+            de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING);
+
         // Emotion auslösen
         float emotionIntensity = crimeType.getSeverity() * 10.0f;
         if (crimeType.isViolent()) {

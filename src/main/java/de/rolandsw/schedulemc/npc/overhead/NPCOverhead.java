@@ -33,9 +33,11 @@ public final class NPCOverhead {
     }
 
     /** Statusanzeige zeigen bzw. auffrischen. Der Aufrufer erneuert sie z. B. jede Sekunde, solange der Zustand gilt. */
-    public static void status(Entity entity, OverheadStatus status) {
+    public static void status(Entity entity, OverheadStatus status, Object... args) {
         if (!enabled(entity)) return;
-        send(entity, new NPCOverheadPacket(entity.getId(), status.key(), List.of(),
+        List<String> list = new ArrayList<>();
+        for (int i = 0; i < Math.min(args.length, OverheadRules.MAX_ARGS); i++) list.add(String.valueOf(args[i]));
+        send(entity, new NPCOverheadPacket(entity.getId(), status.key(), list,
             status.style().ordinal(), true, STATUS_TICKS, false));
     }
 

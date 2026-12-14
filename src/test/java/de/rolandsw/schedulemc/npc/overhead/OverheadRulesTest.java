@@ -38,6 +38,19 @@ class OverheadRulesTest {
     }
 
     @Test
+    void statusWithChangingArgsReplacesTheOldOne() {
+        var s = new OverheadRules.Stack();
+        s.add(new OverheadRules.Entry("arrest", List.of("3"), 0, true, 0, 50), 0);
+        s.add(new OverheadRules.Entry("arrest", List.of("2"), 0, true, 20, 70), 20);
+        assertThat(s.active(25)).hasSize(1);
+        assertThat(s.active(25).get(0).args()).containsExactly("2");
+        // Sprechblasen mit anderem Text stapeln sich dagegen
+        s.add(new OverheadRules.Entry("say", List.of("a"), 0, false, 20, 70), 20);
+        s.add(new OverheadRules.Entry("say", List.of("b"), 0, false, 20, 70), 20);
+        assertThat(s.active(25)).hasSize(3);
+    }
+
+    @Test
     void expiredEntriesDisappear() {
         var s = new OverheadRules.Stack();
         s.add(entry("a", false, 0, 50), 0);

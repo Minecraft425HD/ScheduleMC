@@ -5421,5 +5421,11 @@
   "overhead.police.stop": "STOP! Police!",
   "overhead.literal": "%s",
   "overhead.status.quest_available": "!",
-  "overhead.status.quest_ready": "?"
+  "overhead.status.quest_ready": "?",
+  "overhead.status.arresting": "Arresting... %s s",
+  "overhead.police.backup": "I need backup!",
+  "overhead.police.open_fire": "Open fire!",
+  "overhead.police.drop_weapon": "Drop your weapon!",
+  "overhead.witness.help": "Help! Somebody call the police!",
+  "overhead.witness.hey": "Hey! I saw that!"
 }
