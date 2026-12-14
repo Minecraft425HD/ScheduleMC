@@ -97,5 +97,7 @@ public final class ShopRobbery {
                 "Robbed the register for " + loot, 10);
         }
         player.sendSystemMessage(Tx.c("§c§lRobbery! §fThe clerk hands over §6%s §fand calls the police.", loot));
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(merchant, "overhead.merchant.robbed", de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.ALERT);
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(merchant, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.CALLING_POLICE);
     }
 }

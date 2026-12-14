@@ -314,12 +314,24 @@ public class DialogueAction {
                 }
                 if (player != null) {
                     switch (result.type()) {
-                        case SUCCESS -> player.sendSystemMessage(Tx.c("The merchant gives in: %s%% discount in total.",
-                            Math.round(total * 100)));
-                        case NPC_REFUSED -> player.sendSystemMessage(Tx.c("The merchant has lost patience and ends the negotiation."));
-                        case FAILED -> player.sendSystemMessage(Tx.c(session.isFinished()
-                            ? "The merchant will not budge any further."
-                            : "The merchant shakes their head. Try something else."));
+                        case SUCCESS -> {
+                            player.sendSystemMessage(Tx.c("The merchant gives in: %s%% discount in total.",
+                                Math.round(total * 100)));
+                            de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayTx(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.NORMAL,
+                                "The merchant gives in: %s%% discount in total.", Math.round(total * 100));
+                        }
+                        case NPC_REFUSED -> {
+                            player.sendSystemMessage(Tx.c("The merchant has lost patience and ends the negotiation."));
+                            de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayTx(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING,
+                                "The merchant has lost patience and ends the negotiation.");
+                        }
+                        case FAILED -> {
+                            String line = session.isFinished()
+                                ? "The merchant will not budge any further."
+                                : "The merchant shakes their head. Try something else.";
+                            player.sendSystemMessage(Tx.c(line));
+                            de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayTx(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING, line);
+                        }
                         default -> { }
                     }
                 }
@@ -342,9 +354,11 @@ public class DialogueAction {
                     if (player != null && session.getTotalDiscount() > 0f) {
                         de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.reportSuccessfulNegotiation(player, npc);
                         refreshQuestStatus(player);
-                        player.sendSystemMessage(Tx.c("Deal! Your next purchase here is %s%% cheaper.",
-                            Math.round(Math.min(session.getTotalDiscount(),
-                                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.MAX_DISCOUNT) * 100)));
+                        long dealPercent = Math.round(Math.min(session.getTotalDiscount(),
+                            de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.MAX_DISCOUNT) * 100);
+                        player.sendSystemMessage(Tx.c("Deal! Your next purchase here is %s%% cheaper.", dealPercent));
+                        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayTx(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.NORMAL,
+                            "Deal! Your next purchase here is %s%% cheaper.", dealPercent);
                     }
                 }
             }

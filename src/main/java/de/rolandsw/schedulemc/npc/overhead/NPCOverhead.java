@@ -54,6 +54,11 @@ public final class NPCOverhead {
         return !shortText.isEmpty() && say(entity, LITERAL_KEY, style, shortText);
     }
 
+    /** Sprechblase aus einer englischen {@code Tx}-Vorlage (der Schluessel existiert schon in den Sprachdateien). */
+    public static boolean sayTx(Entity entity, OverheadStatus.Style style, String template, Object... args) {
+        return say(entity, de.rolandsw.schedulemc.util.Tx.key(template), style, args);
+    }
+
     public static void clearStatus(Entity entity, OverheadStatus status) {
         if (!enabled(entity)) return;
         send(entity, new NPCOverheadPacket(entity.getId(), status.key(), List.of(), 0, true, 1, true));

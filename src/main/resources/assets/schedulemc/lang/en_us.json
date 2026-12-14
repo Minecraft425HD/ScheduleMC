@@ -5427,5 +5427,13 @@
   "overhead.police.open_fire": "Open fire!",
   "overhead.police.drop_weapon": "Drop your weapon!",
   "overhead.witness.help": "Help! Somebody call the police!",
-  "overhead.witness.hey": "Hey! I saw that!"
+  "overhead.witness.hey": "Hey! I saw that!",
+  "overhead.status.sleeping": "Zzz...",
+  "overhead.status.fleeing": "Fleeing!",
+  "overhead.status.alerting": "Raising the alarm!",
+  "overhead.status.trading": "Trading...",
+  "overhead.status.angry": "Angry",
+  "overhead.status.afraid": "Afraid",
+  "overhead.status.suspicious": "Suspicious",
+  "overhead.merchant.robbed": "Take it! Just don't hurt me!"
 }

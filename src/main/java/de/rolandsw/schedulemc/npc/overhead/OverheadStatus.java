@@ -5,6 +5,13 @@ public enum OverheadStatus {
     CALLING_POLICE("overhead.status.calling_police", Style.ALERT),
     RELOADING("overhead.status.reloading", Style.NORMAL),
     SURRENDERING("overhead.status.surrendering", Style.WARNING),
+    SLEEPING("overhead.status.sleeping", Style.NORMAL),
+    FLEEING("overhead.status.fleeing", Style.WARNING),
+    ALERTING("overhead.status.alerting", Style.ALERT),
+    TRADING("overhead.status.trading", Style.NORMAL),
+    EMOTION_ANGRY("overhead.status.angry", Style.WARNING),
+    EMOTION_AFRAID("overhead.status.afraid", Style.WARNING),
+    EMOTION_SUSPICIOUS("overhead.status.suspicious", Style.NORMAL),
     ARRESTING("overhead.status.arresting", Style.ALERT),
     QUEST_AVAILABLE("overhead.status.quest_available", Style.QUEST),
     QUEST_READY("overhead.status.quest_ready", Style.QUEST);

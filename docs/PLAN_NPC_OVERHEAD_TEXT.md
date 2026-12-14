@@ -131,5 +131,18 @@ Rückzug („Ich brauche Verstärkung!“ beim Übergang in den Rückzug), Kampf
 Zeugen-Zurufe („Hilfe! Ruft die Polizei!“ bei Gewalt, sonst „Hey! Das hab ich gesehen!“).
 ⚠️ Der Zeuge ruft beim Beobachten (nicht beim Fliehen): die Fluchtbewegung selbst bleibt Sache der Behavior-Engine.
 
-**Offen:** O4 Leben/Handel/Drogen,
+**O4 umgesetzt (Entscheidung Nutzer: „Arbeitet…“ weglassen, Emotionen nur als Text und nur wenn für den Spieler relevant):**
+- `NPCStatusRules` (rein, getestet) + `NPCStatusHandler` (jede Sekunde je Spieler, jeder sieht seine eigene Anzeige):
+  Verhalten → „Zzz...“ (Schlaf), „Flieht!“ (Flucht/Verstecken), „Schlägt Alarm!“, „Handelt...“. Arbeit/Warten/Gehen ohne Anzeige.
+- Emotionen als Text („Wütend“, „Ängstlich“, „Misstrauisch“) nur bei aktiver negativer Emotion und nur für Spieler
+  innerhalb 8 Blöcken; Freude/Trauer nie. Verhaltensstatus geht vor Emotion.
+- Handel: Verhandlungs-Antworten der Händler (Erfolg, Geduld verloren, „bewegt sich nicht“, Deal) und die Antworten der
+  Drogenkunden beim Verkauf (`NegotiationPacket`) auch als Sprechblase; Letztere werden serverseitig in der Sprache des
+  Verkäufers gerendert (`ServerLang.render`/`trKey`).
+- Ladenraub: Verkäufer ruft „Nimm es! Tu mir nur nichts!“ und zeigt „Ruft die Polizei...“.
+- ⚠️ Bedürfnisse (Energie/Sicherheit) bekommen keine eigene Anzeige: Schlaf und Flucht decken die Folgen ab.
+- ⚠️ Dealer-Angebote laufen über den Dialog (O3) bzw. die Verkaufsverhandlung; es gibt keine eigene Dealer-Ansage.
+- ⚠️ Pro Spieler und NPC ein Scan/Sekunde in `overhead_max_distance`; Performance ungemessen (→ O5).
+
+**Offen:** O5 Feinschliff/Performance-Messung; vorher O4-Reste wie oben. (Alt: Leben/Handel/Drogen,
 O5 Feinschliff. ⚠️ Keine Konfig-Zeilen in den Config-Screens (nur Datei). ⚠️ Nichts im Spiel getestet (Position/Größe/Lesbarkeit).

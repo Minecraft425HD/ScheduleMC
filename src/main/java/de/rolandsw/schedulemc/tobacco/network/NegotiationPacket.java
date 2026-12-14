@@ -336,6 +336,14 @@ public class NegotiationPacket {
                 };
             }
 
+            // Antwort des Kunden auch als Sprechblase (in der Sprache des Verkaeufers)
+            Component spoken = Component.Serializer.fromJson(response.getMessage());
+            if (spoken != null) {
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayLiteral(npc, de.rolandsw.schedulemc.util.ServerLang.render(
+                    de.rolandsw.schedulemc.util.PlayerLanguage.get(player.getUUID()), spoken),
+                    de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.NORMAL);
+            }
+
             ModNetworking.sendToClient(
                 new NegotiationResponsePacket(response, maxRounds),
                 player
