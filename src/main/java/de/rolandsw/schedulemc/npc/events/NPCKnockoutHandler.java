@@ -103,6 +103,10 @@ public class NPCKnockoutHandler {
             PerceptionService.noise(serverLevel, player.position(), PerceptionRules.Noise.BRAWL, player);
 
             boolean policeVictim = npc.getNpcType() == NPCType.POLICE;
+            if (policeVictim) {
+                // Angriff auf die Polizei = Gegenwehr: ab jetzt darf sie Taser/Waffen einsetzen
+                PoliceCombat.markResisting(player.getUUID(), serverLevel.getGameTime());
+            }
             CrimeType crimeType;
             int starsToAdd;
             if (isKnockout) {

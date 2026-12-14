@@ -65,6 +65,12 @@ public class PoliceBackupSystem {
         return police != null ? police.size() : 0;
     }
 
+    /** Alle Polizisten, die diesem Spieler zugewiesen sind (Kopie). */
+    public static Set<UUID> assignedUnits(UUID playerUUID) {
+        Set<UUID> police = activePolice.get(playerUUID);
+        return police == null ? Set.of() : Set.copyOf(police);
+    }
+
     /**
      * Prüft ob eine Polizei bereits einer Verfolgung zugewiesen ist
      */

@@ -12,7 +12,7 @@ class PoliceStateMachineTest {
 
     private static Input in(boolean target, boolean hidden, boolean arrest, boolean warn, boolean fled,
                             boolean searching, boolean lost) {
-        return new Input(target, hidden, arrest, warn, fled, searching, lost);
+        return new Input(target, hidden, arrest, warn, fled, searching, lost, false, false);
     }
 
     @Test
@@ -45,6 +45,30 @@ class PoliceStateMachineTest {
     @Test
     void highStarsAreChasedImmediately() {
         assertEquals(State.PURSUE, PoliceStateMachine.next(in(true, false, false, false, false, false, false)));
+    }
+
+    @Test
+    void resistanceMeansCombatButArrestRangeStillArrests() {
+        Input engage = new Input(true, false, false, false, false, false, false, true, false);
+        assertEquals(State.COMBAT, PoliceStateMachine.next(engage));
+        Input close = new Input(true, false, true, false, false, false, false, true, false);
+        assertEquals(State.ARREST, PoliceStateMachine.next(close));
+    }
+
+    @Test
+    void combatBeatsWarning() {
+        assertEquals(State.COMBAT, PoliceStateMachine.next(new Input(true, false, false, true, false, false, false, true, false)));
+    }
+
+    @Test
+    void woundedRetreatsWhileTargetKnown() {
+        assertEquals(State.RETREAT, PoliceStateMachine.next(new Input(true, false, true, false, false, false, false, true, true)));
+        assertEquals(State.PATROL, PoliceStateMachine.next(new Input(false, false, false, false, false, false, false, false, true)));
+    }
+
+    @Test
+    void hiddenTargetIsNotShotAt() {
+        assertEquals(State.SEARCH, PoliceStateMachine.next(new Input(true, true, false, false, false, false, false, true, false)));
     }
 
     @Test

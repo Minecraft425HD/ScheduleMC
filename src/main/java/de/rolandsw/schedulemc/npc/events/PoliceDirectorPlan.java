@@ -46,6 +46,13 @@ public final class PoliceDirectorPlan {
         return new Plan(assign, spawn);
     }
 
+    /** Wie viele SWAT-Einheiten zusaetzlich gespawnt werden (Soll minus vorhandene, Obergrenze und Spawn-Rate beachtet). */
+    public static int swatSpawn(int swatWanted, int swatAlive, int tempAlive, int globalCap) {
+        int need = Math.max(0, swatWanted - swatAlive);
+        int room = Math.max(0, globalCap - tempAlive);
+        return Math.min(need, Math.min(MAX_SPAWNS_PER_CYCLE, room));
+    }
+
     /**
      * Soll eine temporaere Streife verschwinden?
      *

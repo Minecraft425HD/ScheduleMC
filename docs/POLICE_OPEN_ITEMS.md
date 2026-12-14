@@ -1,6 +1,6 @@
 # Polizei-System — Offene Punkte, Einschränkungen, ehrliche Hinweise
 
-Stand: nach Phase 4 (Suchmodell). Zugehöriger Plan: `docs/PLAN_POLICE_SYSTEM.md`,
+Stand: nach Phase 5 (Kampf). Zugehöriger Plan: `docs/PLAN_POLICE_SYSTEM.md`,
 Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 
 **Legende:** ⏳ offen (geplant) · 🚫 bewusst zurückgestellt (Entscheidung des Besitzers) ·
@@ -41,13 +41,15 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ⚠️ Temporäre Streifen nur zu Fuß und ohne Rollen (Blocker/Flanker/Sucher).
 - ⚠️ Skin temporärer Polizisten fällt auf `default.png` zurück, wenn keine Stations-Polizei in der Nähe ist.
 - ✅ Altes `callBackup`/`canCallBackup` entfernt (Entscheidung 2026-12-14: zwei Systeme braucht es nicht); der Director ist allein zuständig.
-- ⏳ SWAT/gepanzerte Einheiten (Phase 5).
+- ✅ SWAT/gepanzerte Einheiten: siehe Phase 5.
 - 🚫 Fahrzeug-Config-Optionen (`vehicle_pursuit_enabled`, `vehicle_speed_multiplier`, `siren_*`, `roadblock_*`,
   `traffic_violations_enabled`, `speed_limit_default`) und `flanking_enabled` werden **noch nicht gelesen**
   (in `PoliceConfigCoverageTest.DEFERRED` gelistet).
-- ⏳ Gelöscht und wiederherstellbar via `git show 846448b^:<Pfad>`: `PoliceBackupSystem` Flanking-Methoden und
-  `NPCPoliceData.removePatrolPoint/clearPatrolPoints` (Phase 5), `PoliceRoadblock.createRoadblock` und
-  `PoliceVehiclePursuit.POLICE_SPEED_MULTIPLIER` (Phase 7).
+- ✅ Wiederhergestellt in Phase 5: `NPCPoliceData.removePatrolPoint/clearPatrolPoints` (jetzt am Patrouillen-Werkzeug nutzbar,
+  der Hinweis auf den nie vorhandenen Befehl `/npc reset patrol` wurde ersetzt) und das Flanking (als reine Funktion
+  `PoliceCombatRules.flankOffset`, nicht als wörtliche Kopie der alten `PoliceBackupSystem`-Methoden).
+- ⏳ Weiter gelöscht, Wiederherstellung mit Phase 7 via `git show 846448b^:<Pfad>`: `PoliceRoadblock.createRoadblock`,
+  `PoliceVehiclePursuit.POLICE_SPEED_MULTIPLIER`.
 
 ## 4. Phase 4 (Suchmodell) — dieser Stand
 
@@ -67,9 +69,30 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ⚠️ Sperrzonen (Regierung/Gefängnis/Wache) → sofort 5★ gehört zu Phase 9, nicht umgesetzt.
 - ⚠️ Gebäude ohne Sichtlinie zählen weiter als Versteck (wie zuvor); kein „Polizei betritt Gebäude“.
 
+## 4b. Phase 5 (Kampf) — dieser Stand
+
+- ✅ `PoliceCombatRules` (rein, getestet): Feuermodus (1★ nur Taser bei Gegenwehr, 2–4★ scharf bei Gegenwehr, 5★ Schießbefehl
+  ohne Festnahme), Waffenklassen Taser/Pistole/SMG/Schrotflinte/Gewehr nach Stufe, Trefferchance (Entfernung, Tempo, Stufe),
+  Rückzug unter 30 % Leben bis 60 % (Hysterese), Rollen (Druck/Deckung/Flanke), Flankenpositionen, SWAT-Zahl (4★: 2, 5★: 4).
+- ✅ `PoliceCombatGoal` (jeden Tick): Druck halten, Deckung suchen (Block mit Sichtschutz, 10–25 Blöcke; schaut zyklisch hervor),
+  Flanke anlaufen, Rückzug und langsame Erholung außer Sicht; Zustandsautomat um COMBAT/RETREAT erweitert.
+- ✅ Gegenwehr = Angriff auf Polizisten (60 s) oder ab 2★ gezogene Waffe. Sternezuwachs durch Verhalten lief bereits über
+  `NPCKnockoutHandler`/`CrimeReporter` (Angriff auf die Polizei).
+- ✅ SWAT (Director, ab 4★, zusätzlich zu den Streifen): 40 statt 20 Leben, Gewehr/Schrotflinte, Name „SWAT“.
+- ✅ Config: `combat_enabled`, `combat_damage_multiplier`, `combat_accuracy_multiplier`, `swat_enabled`; `flanking_enabled` wird jetzt gelesen.
+- ⚠️ Schadenswerte/Trefferchancen sind rechnerisch gesetzt, **nicht im Spiel balanciert**. 12 Beamte mit Gewehr bei 5★ sind sehr tödlich.
+- ⚠️ Waffen sind Treffer-Würfe (Hitscan) mit Partikelspur und Vanilla-Sounds (Armbrust/Blitz); keine echten Waffen-Items/-Modelle, kein Munitionssystem.
+- ⚠️ SWAT hat **keinen eigenen Skin und keine Rüstungsoptik** (Assets fehlen); nur Name, Leben und Waffen unterscheiden sich.
+- ⚠️ Tod durch Polizeischüsse nutzt den normalen Spieler-Tod; „Sterne nach dem Tod verlieren“ und Waffenverlust gehören zu Phase 9.
+- ⚠️ „Verletzte werden nicht beschossen“ aus dem Plan nicht umgesetzt (es gibt keinen Niedergeschlagen-Zustand für Spieler).
+- ⚠️ Bei 5★ gibt es keine Festnahme; ohne Kapitulation (Phase 9) bleibt nur Flucht oder Tod.
+- ⚠️ Deckung wird nur im 8-Block-Umkreis des Polizisten gesucht; ohne Treffer läuft er stattdessen zum Ziel.
+- ⚠️ Dauerfeuer (SMG) wird durch die Unverwundbarkeits-Ticks des Spielers teilweise geschluckt.
+- ⚠️ Schüsse zählen als Geräusch (Zivilisten werden ängstlich), aber nicht als Verbrechen der Polizei und lösen keine NPC-Fluchtwellen aus.
+- ⚠️ Polizisten schießen nicht auf Zivilisten und nicht auf andere Spieler als das Fahndungsziel.
+
 ## 5. Noch nicht begonnene Phasen
 
-- ⏳ Phase 5 Kampf (inkl. Flanking-Wiederherstellung, Patrouillenpunkt-Methoden).
 - ⏳ Phase 9 Festnahme/Kopfgeld/Gefängnis (Sperrzonen-5★, Aufgeben-Taste).
 - ⏳ Phase 10 HUD/Handy-App/Karte (u. a. Minimap-Suchkreis).
 - 🚫 Phasen 6–8 Fahrzeuge/Helikopter.

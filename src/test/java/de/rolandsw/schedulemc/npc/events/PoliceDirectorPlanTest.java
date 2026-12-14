@@ -55,4 +55,13 @@ class PoliceDirectorPlanTest {
         assertFalse(PoliceDirectorPlan.shouldDespawn(false, 10, 10, false));
         assertTrue(PoliceDirectorPlan.shouldDespawn(false, PoliceDirectorPlan.FORCE_DESPAWN_TICKS, 5, true));
     }
+
+    @org.junit.jupiter.api.Test
+    void swatSpawnRespectsNeedRateAndCap() {
+        assertEquals(2, PoliceDirectorPlan.swatSpawn(4, 0, 0, 24));
+        assertEquals(1, PoliceDirectorPlan.swatSpawn(2, 1, 0, 24));
+        assertEquals(0, PoliceDirectorPlan.swatSpawn(2, 2, 0, 24));
+        assertEquals(1, PoliceDirectorPlan.swatSpawn(4, 0, 23, 24));
+        assertEquals(0, PoliceDirectorPlan.swatSpawn(4, 0, 24, 24));
+    }
 }

@@ -76,6 +76,34 @@ public class NPCPatrolTool extends Item {
                 return InteractionResult.FAIL;
             }
 
+            // Schleichen + Rechtsklick: Block der Station = alles zurücksetzen, Block eines Patrouillenpunkts = nur diesen entfernen
+            if (player.isCrouching()) {
+                de.rolandsw.schedulemc.npc.data.NPCPoliceData police = npc.getNpcData().getPoliceData();
+                if (clickedPos.equals(police.getPoliceStation())) {
+                    police.clearPatrolPoints();
+                    police.setPoliceStation(null);
+                    player.sendSystemMessage(
+                        Component.translatable("message.npc.patrol_reset", npc.getNpcName())
+                            .withStyle(ChatFormatting.YELLOW)
+                    );
+                } else {
+                    int index = police.getPatrolPoints().indexOf(clickedPos);
+                    if (index >= 0) {
+                        police.removePatrolPoint(index);
+                        player.sendSystemMessage(
+                            Component.translatable("message.npc.patrol_point_removed", index + 1)
+                                .withStyle(ChatFormatting.YELLOW)
+                        );
+                    } else {
+                        player.sendSystemMessage(
+                            Component.translatable("message.npc.patrol_point_not_here")
+                                .withStyle(ChatFormatting.RED)
+                        );
+                    }
+                }
+                return InteractionResult.SUCCESS;
+            }
+
             // Prüfe max 16 Patrouillenpunkte
             int currentSize = npc.getNpcData().getPoliceData().getPatrolPoints().size();
             if (currentSize >= 16) {

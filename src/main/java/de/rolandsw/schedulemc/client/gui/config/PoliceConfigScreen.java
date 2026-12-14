@@ -182,6 +182,21 @@ public class PoliceConfigScreen extends Screen {
             null
         );
 
+        // === COMBAT ===
+        configList.addHeader(ConfigLabel.t("§c🔫 POLICE COMBAT"));
+        configList.addRow(
+            new BoolButton(0, 0, 180, ConfigLabel.t("Combat"),
+                ModConfigHandler.COMMON.POLICE_COMBAT_ENABLED),
+            new BoolButton(0, 0, 180, ConfigLabel.t("SWAT Units"),
+                ModConfigHandler.COMMON.POLICE_SWAT_ENABLED)
+        );
+        configList.addRow(
+            new DoubleSlider(0, 0, 180, "Damage: x%.2f",
+                ModConfigHandler.COMMON.POLICE_COMBAT_DAMAGE_MULTIPLIER, 0.1, 3.0),
+            new DoubleSlider(0, 0, 180, "Accuracy: x%.2f",
+                ModConfigHandler.COMMON.POLICE_COMBAT_ACCURACY_MULTIPLIER, 0.25, 1.5)
+        );
+
         // === DIRECTOR ===
         configList.addHeader(ConfigLabel.t("§b🚓 POLICE DIRECTOR"));
         configList.addRow(

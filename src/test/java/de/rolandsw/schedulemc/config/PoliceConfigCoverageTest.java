@@ -23,8 +23,7 @@ class PoliceConfigCoverageTest {
     private static final Set<String> DEFERRED = Set.of(
         "POLICE_VEHICLE_PURSUIT_ENABLED", "POLICE_VEHICLE_SPEED_MULTIPLIER", "POLICE_SIREN_ENABLED",
         "POLICE_SIREN_SOUND_RADIUS", "POLICE_ROADBLOCK_ENABLED", "POLICE_MAX_ROADBLOCKS",
-        "POLICE_ROADBLOCK_DURATION_SECONDS", "POLICE_TRAFFIC_VIOLATIONS_ENABLED", "POLICE_SPEED_LIMIT_DEFAULT",
-        "POLICE_FLANKING_ENABLED");
+        "POLICE_ROADBLOCK_DURATION_SECONDS", "POLICE_TRAFFIC_VIOLATIONS_ENABLED", "POLICE_SPEED_LIMIT_DEFAULT");
 
     private static List<String> options() throws IOException {
         String src = Files.readString(Path.of("src/main/java/de/rolandsw/schedulemc/config/ModConfigHandler.java"));

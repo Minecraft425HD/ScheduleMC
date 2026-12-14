@@ -4486,7 +4486,7 @@
   "message.npc.police_use_patrol_tool": "⚠ Police NPCs use the NPCPatrolTool!",
   "message.npc.received_daily_income": "[NPC] %s received daily income: ",
   "message.npc.remaining_locations": "→ Remaining locations: %s/10",
-  "message.npc.reset_patrol_hint": "To reset: /npc reset patrol <NPC-Name>",
+  "message.npc.reset_patrol_hint": "To reset: sneak + right-click the station block (removes all points) or a patrol point block (removes that point)",
   "message.npc.residents_dont_work": "Residents don't work",
   "message.npc.residents_no_work": "⚠ Residents don't work! Use NPCLeisureTool for leisure locations.",
   "message.npc.residents_no_workplace": "⚠ Residents don't work! They don't need a workplace.",
@@ -5395,5 +5395,16 @@
   "config.label.start_search_radius_d_blocks_e45da73e": "Start Search Radius: %d blocks",
   "config.label.out_of_sight_time_x_2f_7f83cd4f": "Out-of-Sight Time: x%.2f",
   "config.label.final_search_radius_x_2f_a69a5764": "Final Search Radius: x%.2f",
-  "config.label.search_give_up_time_x_2f_e09d0570": "Search Give-Up Time: x%.2f"
+  "config.label.search_give_up_time_x_2f_e09d0570": "Search Give-Up Time: x%.2f",
+  "config.label.c_police_combat_fc50d53a": "§c🔫 POLICE COMBAT",
+  "config.label.combat_8afde6ae": "Combat",
+  "config.label.swat_units_7cc8df33": "SWAT Units",
+  "config.label.damage_x_2f_ea589bc5": "Damage: x%.2f",
+  "config.label.accuracy_x_2f_3ba60a8c": "Accuracy: x%.2f",
+  "event.police.tased": "§cYou were hit by a taser!",
+  "event.police.open_fire": "§4Police: Open fire!",
+  "event.police.drop_weapon": "§cPolice: Drop your weapon!",
+  "message.npc.patrol_reset": "Patrol points of %s were reset.",
+  "message.npc.patrol_point_removed": "Patrol point %s removed.",
+  "message.npc.patrol_point_not_here": "There is no patrol point on this block."
 }

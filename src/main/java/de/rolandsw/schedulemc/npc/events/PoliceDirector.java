@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -51,6 +52,8 @@ public final class PoliceDirector {
 
     /** Temporaere Streifen: NPC-Entity-UUID -> Tick, ab dem sie nicht mehr gebraucht wurden (-1 = gebraucht). */
     private static final Map<UUID, Long> tempUnits = new ConcurrentHashMap<>();
+    /** Teilmenge der temporaeren Streifen: SWAT-Einheiten (mehr Lebenspunkte, schwerere Waffen). */
+    private static final java.util.Set<UUID> swatUnits = ConcurrentHashMap.newKeySet();
 
     private PoliceDirector() {
     }
@@ -90,9 +93,24 @@ public final class PoliceDirector {
                 PoliceBackupSystem.registerPolice(id, free.get(i).getUUID(), false);
             }
             for (int i = 0; i < plan.spawn(); i++) {
-                CustomNPCEntity unit = spawnPatrol(level, player, free);
+                CustomNPCEntity unit = spawnPatrol(level, player, free, false);
                 if (unit != null) {
                     PoliceBackupSystem.registerPolice(id, unit.getUUID(), false);
+                }
+            }
+            // SWAT ab 4 Sternen zusaetzlich zu den normalen Streifen
+            if (ModConfigHandler.COMMON.POLICE_SWAT_ENABLED.get()) {
+                int swatAlive = 0;
+                for (UUID unitId : PoliceBackupSystem.assignedUnits(id)) {
+                    if (swatUnits.contains(unitId)) swatAlive++;
+                }
+                int swatSpawn = PoliceDirectorPlan.swatSpawn(PoliceCombatRules.swatUnits(stars), swatAlive,
+                    tempUnits.size(), cap);
+                for (int i = 0; i < swatSpawn; i++) {
+                    CustomNPCEntity unit = spawnPatrol(level, player, free, true);
+                    if (unit != null) {
+                        PoliceBackupSystem.registerPolice(id, unit.getUUID(), false);
+                    }
                 }
             }
         }
@@ -106,7 +124,8 @@ public final class PoliceDirector {
         return near;
     }
 
-    private static CustomNPCEntity spawnPatrol(ServerLevel level, ServerPlayer player, List<CustomNPCEntity> skinSource) {
+    private static CustomNPCEntity spawnPatrol(ServerLevel level, ServerPlayer player, List<CustomNPCEntity> skinSource,
+                                               boolean swat) {
         int min = ModConfigHandler.COMMON.POLICE_DIRECTOR_SPAWN_MIN_DISTANCE.get();
         int max = Math.max(min + 1, ModConfigHandler.COMMON.POLICE_DIRECTOR_SPAWN_MAX_DISTANCE.get());
         for (int attempt = 0; attempt < SPAWN_ATTEMPTS; attempt++) {
@@ -127,14 +146,22 @@ public final class PoliceDirector {
             if (player.hasLineOfSight(unit) && dist < min + (max - min) * 0.75) continue;
 
             String skin = skinSource.isEmpty() ? "default.png" : skinSource.get(0).getNpcData().getSkinFileName();
-            NPCData data = new NPCData("Officer", skin, NPCType.POLICE, MerchantCategory.HARDWARE_STORE);
+            String name = swat ? "SWAT" : "Officer";
+            NPCData data = new NPCData(name, skin, NPCType.POLICE, MerchantCategory.HARDWARE_STORE);
             unit.setNpcData(data);
-            unit.setNpcName("Officer");
+            unit.setNpcName(name);
             unit.setSkinFileName(skin);
             unit.getPersistentData().putBoolean(TEMP_FLAG, true);
+            if (swat) {
+                unit.getAttribute(Attributes.MAX_HEALTH).setBaseValue(PoliceCombatRules.SWAT_MAX_HEALTH);
+                unit.setHealth((float) PoliceCombatRules.SWAT_MAX_HEALTH);
+                unit.getPersistentData().putBoolean("Swat", true);
+                swatUnits.add(unit.getUUID());
+            }
             tempUnits.put(unit.getUUID(), -1L);
             if (!level.addFreshEntity(unit)) {
                 tempUnits.remove(unit.getUUID());
+                swatUnits.remove(unit.getUUID());
                 return null;
             }
             LOGGER.debug("[DIRECTOR] spawned patrol {} at {} for {}", unit.getUUID(), feet, player.getName().getString());
@@ -186,6 +213,7 @@ public final class PoliceDirector {
 
     private static void forget(UUID unitId) {
         tempUnits.remove(unitId);
+        swatUnits.remove(unitId);
         PoliceBackupSystem.cleanupNPC(unitId);
         PoliceOrders.clear(unitId);
     }
@@ -199,6 +227,7 @@ public final class PoliceDirector {
             }
         }
         tempUnits.clear();
+        swatUnits.clear();
     }
 
     /** Ein geladener temporaerer Polizist, den der Director nicht kennt (Rest eines frueheren Laufs), wird verworfen. */

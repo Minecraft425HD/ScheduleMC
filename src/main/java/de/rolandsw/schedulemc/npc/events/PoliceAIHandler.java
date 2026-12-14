@@ -322,8 +322,27 @@ public class PoliceAIHandler {
         boolean hidden = hasTarget && PoliceSearchBehavior.isPlayerHidden(targetCriminal, npc);
         boolean searching = PoliceSearchBehavior.isSearching(npc);
         UUID lastTarget = lastPursuitTarget.get(npc.getUUID());
+        // Kampf: Gegenwehr (Angriff auf die Polizei, gezogene Waffe) oder Schiessbefehl (5 Sterne)
+        boolean combatOn = ModConfigHandler.COMMON.POLICE_COMBAT_ENABLED.get();
+        boolean resisting = hasTarget && PoliceCombat.isResisting(targetCriminal, currentTick, highestWantedLevel);
+        PoliceCombatRules.FireMode fireMode = combatOn && hasTarget
+            ? PoliceCombatRules.fireMode(highestWantedLevel, resisting) : PoliceCombatRules.FireMode.NONE;
+        boolean wasRetreating = npc.getPersistentData().getBoolean("PoliceRetreating");
+        boolean retreat = fireMode != PoliceCombatRules.FireMode.NONE
+            && PoliceCombatRules.shouldRetreat(npc.getHealth(), npc.getMaxHealth(), wasRetreating);
+        if (wasRetreating && !retreat && !PoliceCombatRules.shouldRetreat(npc.getHealth(), npc.getMaxHealth(), true)) {
+            npc.getPersistentData().remove("PoliceRetreating");
+        } else if (retreat && !wasRetreating) {
+            npc.getPersistentData().putBoolean("PoliceRetreating", true);
+        }
+        boolean engage = fireMode != PoliceCombatRules.FireMode.NONE
+            && npc.distanceTo(targetCriminal) <= PoliceCombatRules.ENGAGE_DISTANCE;
+        boolean arrestRange = hasTarget && npc.distanceTo(targetCriminal) < arrestDistance
+            && PoliceCombatRules.arrestAllowed(highestWantedLevel, combatOn);
+
         // Verwarnen kann nur, wer nah genug ist; entfernte Einheiten laufen erst hin
-        boolean warnEligible = hasTarget && PoliceWarningSystem.shouldWarnInsteadOfPursue(highestWantedLevel)
+        boolean warnEligible = hasTarget && fireMode == PoliceCombatRules.FireMode.NONE
+            && PoliceWarningSystem.shouldWarnInsteadOfPursue(highestWantedLevel)
             && npc.distanceTo(targetCriminal) <= PoliceStateMachine.WARN_DISTANCE;
         // Der Status der Verwarnung wird genau einmal je Durchlauf geprueft (er hat Folgen: Flucht, Strafe)
         PoliceWarningSystem.WarningStatus warnStatus = hasTarget && PoliceWarningSystem.isWarned(targetCriminal.getUUID())
@@ -331,12 +350,12 @@ public class PoliceAIHandler {
             : PoliceWarningSystem.WarningStatus.NONE;
         boolean fled = warnStatus == PoliceWarningSystem.WarningStatus.FLED;
         PoliceStateMachine.State state = PoliceStateMachine.next(new PoliceStateMachine.Input(
-            hasTarget, hidden, hasTarget && npc.distanceTo(targetCriminal) < arrestDistance,
-            warnEligible, fled, searching, !hasTarget && !searching && lastTarget != null));
+            hasTarget, hidden, arrestRange,
+            warnEligible, fled, searching, !hasTarget && !searching && lastTarget != null,
+            engage, retreat && hasTarget));
 
-        if (!PoliceStateMachine.moves(state)) {
-            PoliceOrders.clear(npc.getUUID());
-        }
+        // Befehle werden jede Sekunde neu gesetzt; der jeweilige Zweig unten gibt sie wieder aus
+        PoliceOrders.clear(npc.getUUID());
 
         switch (state) {
             case ARREST -> {
@@ -419,6 +438,27 @@ public class PoliceAIHandler {
                     }
                     lastPursuitTarget.remove(npc.getUUID());
                     arrestTimers.remove(lastTarget);
+                }
+            }
+            case COMBAT, RETREAT -> {
+                if (searching) {
+                    PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
+                }
+                lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
+                if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                    targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
+                }
+                int rank = PoliceCombat.rankOf(npc, targetCriminal);
+                boolean swat = npc.getPersistentData().getBoolean("Swat");
+                PoliceCombatRules.Weapon weapon = PoliceCombatRules.weaponFor(fireMode, highestWantedLevel, rank, swat);
+                PoliceCombatRules.Role role = PoliceCombatRules.roleFor(rank,
+                    ModConfigHandler.COMMON.POLICE_FLANKING_ENABLED.get());
+                PoliceOrders.combat(npc.getUUID(), new PoliceOrders.Combat(
+                    targetCriminal.getUUID(), weapon, role, rank, state == PoliceStateMachine.State.RETREAT));
+                // Ansage alle 10 Sekunden
+                if (state == PoliceStateMachine.State.COMBAT && npc.tickCount % 200 == 0) {
+                    targetCriminal.sendSystemMessage(Component.translatable(highestWantedLevel >= 5
+                        ? "event.police.open_fire" : "event.police.drop_weapon"));
                 }
             }
             case PATROL -> {
@@ -765,6 +805,7 @@ public class PoliceAIHandler {
         lastSyncedWantedLevel.remove(playerUUID);
         lastSyncedEscapeTime.remove(playerUUID);
         lastSyncedSearch.remove(playerUUID);
+        PoliceCombat.cleanupPlayer(playerUUID);
         // lastPursuitTarget verwendet NPC-UUIDs als Key, nicht Spieler-UUIDs
         // Daher hier kein Cleanup nötig
         LOGGER.debug("[POLICE] Cleaned up caches for player {}", playerUUID);
@@ -777,6 +818,7 @@ public class PoliceAIHandler {
      */
     public static void cleanupNPC(UUID npcUUID) {
         lastPursuitTarget.remove(npcUUID);
+        PoliceCombat.cleanupNpc(npcUUID);
         LOGGER.debug("[POLICE] Cleaned up pursuit target for NPC {}", npcUUID);
     }
 }

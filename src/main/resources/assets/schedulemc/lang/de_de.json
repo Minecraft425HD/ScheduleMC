@@ -4486,7 +4486,7 @@
   "message.npc.police_use_patrol_tool": "⚠ Polizei-NPCs nutzen das NPCPatrolTool!",
   "message.npc.received_daily_income": "[NPC] %s erhielt tägliches Einkommen: ",
   "message.npc.remaining_locations": "→ Verbleibende Orte: %s/10",
-  "message.npc.reset_patrol_hint": "Zum Zurücksetzen: /npc reset patrol <NPC-Name>",
+  "message.npc.reset_patrol_hint": "Zum Zurücksetzen: Schleichen + Rechtsklick auf den Stationsblock (entfernt alle Punkte) oder auf einen Patrouillenpunkt (entfernt nur diesen)",
   "message.npc.residents_dont_work": "Bewohner arbeiten nicht",
   "message.npc.residents_no_work": "⚠ Bewohner arbeiten nicht! Nutze NPCLeisureTool für Freizeitorte.",
   "message.npc.residents_no_workplace": "⚠ Bewohner arbeiten nicht! Sie brauchen keinen Arbeitsort.",
@@ -5395,5 +5395,16 @@
   "config.label.start_search_radius_d_blocks_e45da73e": "Start-Suchradius: %d Blöcke",
   "config.label.out_of_sight_time_x_2f_7f83cd4f": "Zeit außer Sicht: x%.2f",
   "config.label.final_search_radius_x_2f_a69a5764": "End-Suchradius: x%.2f",
-  "config.label.search_give_up_time_x_2f_e09d0570": "Such-Aufgabezeit: x%.2f"
+  "config.label.search_give_up_time_x_2f_e09d0570": "Such-Aufgabezeit: x%.2f",
+  "config.label.c_police_combat_fc50d53a": "§c🔫 POLIZEI-KAMPF",
+  "config.label.combat_8afde6ae": "Kampf",
+  "config.label.swat_units_7cc8df33": "SWAT-Einheiten",
+  "config.label.damage_x_2f_ea589bc5": "Schaden: x%.2f",
+  "config.label.accuracy_x_2f_3ba60a8c": "Treffsicherheit: x%.2f",
+  "event.police.tased": "§cDu wurdest von einem Taser getroffen!",
+  "event.police.open_fire": "§4Polizei: Feuer frei!",
+  "event.police.drop_weapon": "§cPolizei: Waffe fallen lassen!",
+  "message.npc.patrol_reset": "Patrouillenpunkte von %s wurden zurückgesetzt.",
+  "message.npc.patrol_point_removed": "Patrouillenpunkt %s entfernt.",
+  "message.npc.patrol_point_not_here": "Auf diesem Block ist kein Patrouillenpunkt."
 }
