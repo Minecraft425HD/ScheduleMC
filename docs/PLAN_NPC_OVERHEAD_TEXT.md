@@ -1,0 +1,86 @@
+# Plan: Texte über den Köpfen (Status, Sprechblasen, Reaktionen)
+
+Status: **PLAN, nichts umgesetzt.** Ziel: ein einziges, allgemeines System für alles, was über einem NPC (später auch über
+Spielern) erscheinen soll — Statusanzeigen („ergibt sich“, „ruft die Polizei“), Sprechblasen (NPC-Antworten, Zurufe) und
+Kurz-Reaktionen („!“, „?“). Löst u. a. die fehlende Hände-hoch-Animation, ohne Animationen zu bauen.
+
+## 1. Ist-Stand (geprüft)
+
+- `CustomNPCRenderer.render` zeichnet den Namen immer über `renderNameTag` (`shouldShowName` = `true`); sonst nichts über dem Kopf.
+- NPC-Antworten laufen nur im Dialog-Screen (`DialogueManager` → Packets) oder als Chat (`sendSystemMessage`).
+- Zustände sind nur serverseitig sichtbar (Polizei: `PoliceStateMachine`, Zeugen: `WitnessManager`, Emotionen: `NPCEmotions`).
+- `CustomNPCEntity` hat `SynchedEntityData` (Name, Skin, Typ, Kategorie) → bewährter Weg für Zustand, der automatisch an alle
+  Spieler in Reichweite geht.
+
+## 2. Bausteine
+
+### 2.1 Datenmodell (rein, ohne Minecraft-Klassen → testbar)
+- `OverheadKind`: `STATUS` (dauerhaft, genau eine je Entität, wird ersetzt), `SPEECH` (Sprechblase, zeitlich, Warteschlange),
+  `REACTION` (Symbol, ca. 1–2 s).
+- `OverheadMessage(kind, key, args, priority, durationTicks, style)`; `style` = Farbe + Rahmen (Warnung rot, Polizeifunk blau,
+  Rede weiß, Gedanke grau/kursiv).
+- `OverheadRules` (rein): Priorität ersetzt niedrigere, gleiche Meldung wird nicht doppelt gestapelt, max. 2 Blasen je NPC,
+  Textlänge/Zeilen begrenzen, Dauer aus Textlänge (z. B. 40 Ticks + 2 Ticks je Zeichen, 40–200 Ticks), Ablauf/Fade.
+
+### 2.2 Übertragung (Server → Client)
+- **STATUS über `SynchedEntityData`** (ein Int: Status-ID + ein Int Argument). Vorteile: kommt automatisch bei jedem
+  Spieler an, auch beim späteren Dazukommen oder Chunk-Laden; keine Strings im Netz; Sprache wird beim Client aufgelöst.
+- **SPEECH/REACTION per Packet** `NPCOverheadPacket(entityId, kind, langKey, args, duration, style)` nur an Spieler, die die
+  Entität gerade tracken (`PacketDistributor.TRACKING_ENTITY`). Flüchtig, nicht gespeichert.
+- Wichtig (CLAUDE.md): **keine deutschen/hartkodierten Texte** — gesendet werden nur Lang-Schlüssel + Argumente
+  (`Tx.c`-Vorlagen). Jeder Client übersetzt in seiner Sprache.
+
+### 2.3 Anzeige (Client)
+- `NPCOverheadRenderer` wird in `CustomNPCRenderer.render` nach dem Namensschild aufgerufen (später auch für Spieler über
+  `RenderLivingEvent.Post`). Billboard wie das Namensschild: Translation (0, Höhe + 0,5 + Stapelversatz), `cameraOrientation`,
+  Skalierung −0,025, halbtransparenter Hintergrund, Zeilenumbruch bei ~120 px, max. 3 Zeilen, Fade-in/out (je 5–10 Ticks).
+- Reihenfolge von unten nach oben: Name → Status → Sprechblasen. Nicht anzeigen bei: unsichtbar, tot, zu weit
+  (Standard 24 Blöcke, Sprechblasen 16), Spieler im GUI-Dialog mit genau diesem NPC (Antwort steht schon im Screen).
+- `NPCOverheadClient`: Map `entityId → aktive Blasen` mit Ablaufzeit (Client-Gametime), Aufräumen bei Entity-Entfernung/Level-Wechsel,
+  harte Obergrenze (z. B. 64 aktive Einträge) gegen Spam.
+- Verdeckung: Status/Warnungen „durch Wände“ sichtbar (wichtig fürs Gameplay: „📞“), Sprechblasen normal verdeckt.
+
+### 2.4 Server-API
+- `NPCOverhead.status(npc, OverheadStatus)` / `clearStatus(npc)`.
+- `NPCOverhead.say(npc, langKey, args...)`, `NPCOverhead.react(npc, Reaction)`.
+- Drosselung je NPC und Art (vorhandene `CrimeThrottle` wiederverwenden), globales Limit je Spieler (z. B. 20 Blasen/10 s).
+
+### 2.5 Konfiguration
+Server: `overhead_enabled`, `overhead_speech_enabled`, `overhead_max_distance`, `overhead_speech_max_distance`.
+Client (Barrierefreiheit): Textgröße, Hintergrund an/aus, Sprechblasen aus. Jede Option muss gelesen werden (Coverage-Test).
+
+## 3. Erste Einsatzfälle (Zuordnung)
+
+| Bereich | Anzeige |
+|---|---|
+| Polizei | „STOP!“-Zuruf, „Hände hoch!“, Nachladen („…“), Rückzug/„Verstärkung!“, Festnahme-Fortschritt |
+| Spieler (Phase O5) | „Ergibt sich“ über dem Kopf des Spielers (für alle sichtbar), Gesucht-Sterne optional |
+| Zeugen | „Ruft Polizei“ (sichtbar → Täter kann eingreifen), „Flieht“, „Schreit“ |
+| NPC-Dialog | Antworten/Begrüßung/Verhandlung auch als Sprechblase (optional), Ablehnung beim Handel |
+| Ladenraub | Verkäufer: Angst-Reaktion, „Nimm alles!“, Alarm |
+| Quests | „!“ / „?“ über Questgebern (löst Markierungsfrage) |
+| Leben/Bedürfnisse | Schlafen („Zzz“), Hunger, Arbeit, Emotionen aus `NPCEmotions` |
+| Drogenhandel | Dealer-Angebote, Kunden-Reaktionen |
+
+## 4. Phasen
+
+| Phase | Inhalt | Prüfung |
+|---|---|---|
+| **O1 Kern** | `OverheadRules` + Tests, `SynchedEntityData`-Status, `NPCOverheadPacket`, Renderer, Client-Cache, Konfig, Lang-Schlüssel | Unit-Tests der Regeln; Build/Guards |
+| **O2 Polizei & Zeugen** | Zurufe/Status der Polizei-KI und Zeugen auf das System umstellen (Chat-Meldungen bleiben, wo sie Info für den Spieler sind) | Tests Zustand→Anzeige-Mapping (rein) |
+| **O3 Dialog & Quests** | NPC-Antworten als Blasen, „!“/„?“-Marker | Mapping-Tests |
+| **O4 Leben/Handel/Drogen** | Emotionen, Schlaf, Bedürfnisse, Dealer, Ladenraub | Mapping-Tests |
+| **O5 Spieler & Feinschliff** | Spieler-Overhead (Kapitulation), Performance-Messung, Abstands-/Verdeckungsfeinschliff | Messung im Spiel |
+
+Jede Phase endet wie bisher mit Build, allen Tests, Guards und ehrlicher Meldung; Spielbarkeit wurde bisher nie im Spiel getestet.
+
+## 5. Risiken und offene Entscheidungen
+
+- ❓ **Symbole/Emoji:** Die Standardschrift von Minecraft deckt nicht jedes Unicode-Zeichen ab. Sichere Zeichen: `! ? … ♥ ★ ☆`.
+  Bereits genutzt und **ungeprüft** im Spiel: `✋ ⚠ ✗ ✓` in Chat/HUD. Alternative: eigene kleine Icon-Texturen (Sprite-Atlas).
+- ❓ Sollen NPC-Antworten **zusätzlich** zum Dialog-Screen über dem Kopf erscheinen oder nur außerhalb des Screens?
+- ❓ Status der Spieler (O5): für alle sichtbar oder nur für Polizei? (Datenschutz-/Spielgefühl-Frage.)
+- ⚠️ Viele NPCs gleichzeitig: Renderkosten (Text + Hintergrund je Frame) → Distanzcull, Komponenten-Cache, Obergrenze.
+- ⚠️ Mehrsprachigkeit: Texte mit Argumenten werden beim Client gebaut; Längen/Umbruch daher erst dort berechnet.
+- ⚠️ Sprechblasen dürfen den Chat nicht ersetzen, wo der Text Information zum Nachlesen ist (Strafen, Beträge).
+- 🚫 Keine Animationen/Skelettposen in diesem Plan (Hände-hoch-Pose bliebe separat und optional).

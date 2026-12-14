@@ -114,7 +114,7 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ✅ Bereits vorhanden und geprüft: Kaution (P14), Gefängnisflucht → `PRISON_ESCAPE` (P12), Kopfgeldfluss (P8).
 - 🐞 **Fehler behoben:** Der Tag `illegal_weapons` listete fast nur nicht existierende Items (Messer, Brecheisen …) —
   Schusswaffen wurden deshalb weder beim Raid-Scan noch beim Waffen-Check des Ladenraubs erkannt. Jetzt echte Item-IDs.
-- ⚠️ Keine „Hände hoch“-Animation (die HUD-Anzeige gibt es seit Phase 10).
+- 📝 Keine „Hände hoch“-Animation; stattdessen Text über dem Kopf → Plan `docs/PLAN_NPC_OVERHEAD_TEXT.md` (Phase O5: Spieler-Overhead).
 - 📝 **TODO:** Polizeistation als Sperrzone (5★ beim Betreten). Nicht möglich, solange Stationen keine Plot-Art sind (nur NPC-gebundene Positionen).
 - ⚠️ Konfiszierte Ware wird vernichtet (keine Asservatenkammer, keine Rückgabe nach Haft). Items in Behältern im Inventar (Shulker) bleiben.
 - ⚠️ Nichts davon wurde im Spiel getestet; nur die reine Logik hat Unit-Tests.
@@ -129,9 +129,9 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - 🐞 **Fehler behoben:** Der alte Kautions-Tab zeigte eine erfundene Kaution (1000 $ je Stern) und den Tipp „Kaution zahlen“ —
   beides gab es für Gesuchte nicht (Kaution gibt es nur im Gefängnis). Tab, Tipp und 15 tote Sprachschlüssel entfernt.
 - ✅ Polizeifunk (`PoliceRadio`): gedrosselte Meldungen (30 s je Art) an den Gesuchten bei Verfolgung, Kampf, Rückzug und SWAT-Einsatz.
-- ⚠️ Der Funk geht als Chatnachricht direkt an den Gesuchten; es gibt kein Scanner-Item und keine Meldungen an Dritte.
-- ⚠️ Die Akte zeigt keine abgesessenen Taten (Verlauf) und keine Strafvorschau für Raid-Geldstrafen (kommen erst bei der Festnahme dazu).
-- ⚠️ Akte wird nur beim Öffnen des Tabs/Aktualisieren geladen, nicht live.
+- 📝 **TODO:** Funk geht nur als Chatnachricht an den Gesuchten; Scanner-Item und Meldungen an Dritte fehlen.
+- ✅ Akte ohne abgesessene Taten und ohne Raid-Geldstrafen (kommen erst bei der Festnahme) — bewusst so, erledigt.
+- ✅ Akte lädt beim Öffnen/Aktualisieren, nicht live — bewusst so, erledigt.
 - ⚠️ Nichts im Spiel getestet (GUI-Layout, Texte in der Spielschrift ungeprüft).
 
 ## 5. Noch nicht begonnene Phasen
