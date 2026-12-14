@@ -577,6 +577,32 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
     }
 
     /**
+     * Gibt es fuer diesen Spieler bei diesem NPC etwas anzunehmen? Leichte Pruefung ohne Seiteneffekte
+     * (erzeugt keine Quests): gecachte Angebote, keine aktive Quest dieses Gebers, Platz im Questlog, Ruf ausreichend.
+     */
+    public boolean hasAvailableOffer(CustomNPCEntity npc, ServerPlayer player) {
+        UUID giver = npc.getNpcData().getNpcUUID();
+        List<String> templateIds = npcQuestOffers.get(giver);
+        if (templateIds == null || templateIds.isEmpty()) return false;
+        QuestProgress progress = getProgress(player);
+        if (progress.getActiveQuests().size() >= QuestProgress.MAX_ACTIVE_QUESTS) return false;
+        for (Quest q : progress.getActiveQuests().values()) {
+            if (q.getQuestGiverNPC().equals(giver)) return false;
+        }
+        FactionManager factionManager = FactionManager.getInstance();
+        for (String id : templateIds) {
+            QuestTemplate template = questTemplates.get(id);
+            if (template == null) continue;
+            if (factionManager != null && template.getFaction() != null
+                    && factionManager.getReputation(player.getUUID(), template.getFaction()) < template.getMinFactionRep()) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
      * Holt die Quest-Angebote eines NPCs.
      * Nutzt gecachte Template-IDs aus refreshNPCQuests(), oder fällt auf dynamische Generierung zurück.
      */

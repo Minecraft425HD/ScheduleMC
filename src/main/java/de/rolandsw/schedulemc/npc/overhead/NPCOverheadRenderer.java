@@ -18,7 +18,7 @@ import java.util.List;
 public final class NPCOverheadRenderer {
 
     private static final int WRAP_WIDTH = 120;
-    private static final int[] COLORS = {0xFFFFFF, 0xFFAA00, 0xFF5555, 0x55AAFF}; // NORMAL, WARNING, ALERT, RADIO
+    private static final int[] COLORS = {0xFFFFFF, 0xFFAA00, 0xFF5555, 0x55AAFF, 0xFFD700}; // NORMAL, WARNING, ALERT, RADIO, QUEST
 
     private NPCOverheadRenderer() {
     }

@@ -113,5 +113,18 @@ Beamten, „STOPP! Polizei!“-Zuruf.
   vor allem in Handy-Apps/Config-Menüs. Diese erscheinen mit der Standardschrift vermutlich als Kästchen. **Nicht geändert**
   (außerhalb dieses Features) — Entscheidung nötig: ersetzen (Text/Basisebenen-Zeichen) oder Icon-Texturen.
 
-**Offen:** ⏳ O2 (Rest: Zeugen-Flucht, Rückzug, Festnahme-Fortschritt), O3 Dialog-Antworten/Quest-Marker, O4 Leben/Handel/Drogen,
+**O3 umgesetzt:**
+- NPC-Dialogantworten erscheinen zusätzlich als Sprechblase (`NPCOverhead.sayLiteral`, gehookt in `StartDialoguePacket.sendNPCMessage`,
+  also Begrüßung und jede Antwort). Text ist auf 110 Zeichen am Wortende gekürzt (Rest steht im Dialog/Chat).
+- Quest-Marker „!“ (Auftrag annehmbar) und „?“ (Quest abgebbar), nur für den betroffenen Spieler sichtbar
+  (`NPCOverhead.statusTo`, `QuestMarkerHandler`, alle 2 s für NPCs in Reichweite, Regeln in `QuestMarkerRules` getestet).
+  Nur Typen mit Dialogbaum (MERCHANT, POLICE, CITIZEN, DRUG_DEALER); Bank bewusst nie (CLAUDE.md).
+- ⚠️ Der Dialogtext ist in der Sprache des **Gesprächspartners** übersetzt und geht so an alle Umstehenden (Server übersetzt
+  freie Dialogtexte, siehe `DialogueContext.processText`); Umstehende mit anderer Sprache sehen diese Sprache.
+- ⚠️ „!“-Prüfung ist leicht (`QuestManager.hasAvailableOffer`: gecachte Angebote, keine aktive Quest dieses Gebers, Platz im
+  Questlog, Ruf ausreichend). Sie erzeugt bewusst keine Quests; ein „!“ kann daher erscheinen, obwohl die Generierung beim
+  Ansprechen doch nichts liefert (selten).
+- ⚠️ Marker zeigen sich nur bei Spielern in `overhead_max_distance` und nur bei aktivem `overhead_enabled`; nichts im Spiel getestet.
+
+**Offen:** ⏳ O2 (Rest: Zeugen-Flucht, Rückzug, Festnahme-Fortschritt), O4 Leben/Handel/Drogen,
 O5 Feinschliff. ⚠️ Keine Konfig-Zeilen in den Config-Screens (nur Datei). ⚠️ Nichts im Spiel getestet (Position/Größe/Lesbarkeit).

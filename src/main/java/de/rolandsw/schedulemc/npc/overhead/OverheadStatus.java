@@ -4,10 +4,12 @@ package de.rolandsw.schedulemc.npc.overhead;
 public enum OverheadStatus {
     CALLING_POLICE("overhead.status.calling_police", Style.ALERT),
     RELOADING("overhead.status.reloading", Style.NORMAL),
-    SURRENDERING("overhead.status.surrendering", Style.WARNING);
+    SURRENDERING("overhead.status.surrendering", Style.WARNING),
+    QUEST_AVAILABLE("overhead.status.quest_available", Style.QUEST),
+    QUEST_READY("overhead.status.quest_ready", Style.QUEST);
 
     /** Farb-/Rahmenstil der Anzeige. */
-    public enum Style { NORMAL, WARNING, ALERT, RADIO }
+    public enum Style { NORMAL, WARNING, ALERT, RADIO, QUEST }
 
     private final String key;
     private final Style style;

@@ -21,6 +21,8 @@ import java.util.List;
  */
 public final class NPCOverhead {
 
+    /** Lang-Schluessel mit dem Wert "%s": reicht freien Text unveraendert durch. */
+    public static final String LITERAL_KEY = "overhead.literal";
     private static final CrimeThrottle THROTTLE = new CrimeThrottle();
     /** Gleicher Text derselben Entitaet frueestens nach 3 s erneut (verhindert Blasen-Spam). */
     private static final long SAME_SPEECH_COOLDOWN_TICKS = 60;
@@ -35,6 +37,19 @@ public final class NPCOverhead {
         if (!enabled(entity)) return;
         send(entity, new NPCOverheadPacket(entity.getId(), status.key(), List.of(),
             status.style().ordinal(), true, STATUS_TICKS, false));
+    }
+
+    /** Statusanzeige nur fuer einen Spieler (z. B. Quest-Marker, die nur der betroffene Spieler sehen soll). */
+    public static void statusTo(net.minecraft.server.level.ServerPlayer viewer, Entity entity, OverheadStatus status) {
+        if (!enabled(entity)) return;
+        NPCNetworkHandler.sendToPlayer(new NPCOverheadPacket(entity.getId(), status.key(), List.of(),
+            status.style().ordinal(), true, STATUS_TICKS, false), viewer);
+    }
+
+    /** Sprechblase mit freiem, schon uebersetztem Text (Dialoge); wird gekuerzt. */
+    public static boolean sayLiteral(Entity entity, String text, OverheadStatus.Style style) {
+        String shortText = OverheadRules.shorten(text, OverheadRules.MAX_SPEECH_CHARS);
+        return !shortText.isEmpty() && say(entity, LITERAL_KEY, style, shortText);
     }
 
     public static void clearStatus(Entity entity, OverheadStatus status) {

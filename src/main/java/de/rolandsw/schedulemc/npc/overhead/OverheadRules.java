@@ -17,9 +17,21 @@ public final class OverheadRules {
     public static final int FADE_TICKS = 8;
     public static final int MAX_LINES = 3;
     public static final int MAX_ARGS = 4;
-    public static final int MAX_ARG_LENGTH = 64;
+    public static final int MAX_ARG_LENGTH = 200;
+    /** Laengste Sprechblase aus freiem Text (Dialoge); laengere Texte werden am Wortende gekuerzt. */
+    public static final int MAX_SPEECH_CHARS = 110;
 
     private OverheadRules() {
+    }
+
+    /** Kuerzt Text auf {@code max} Zeichen am letzten Wortende und haengt "..." an (ein Zeichen "…"). */
+    public static String shorten(String text, int max) {
+        if (text == null) return "";
+        String t = text.strip();
+        if (t.length() <= max) return t;
+        int cut = t.lastIndexOf(' ', max - 1);
+        if (cut < max / 2) cut = max - 1;
+        return t.substring(0, cut).stripTrailing() + "\u2026";
     }
 
     /** Anzeigedauer einer Sprechblase aus der Textlaenge. */

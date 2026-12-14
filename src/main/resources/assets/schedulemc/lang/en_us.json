@@ -5418,5 +5418,8 @@
   "overhead.status.calling_police": "Calling the police...",
   "overhead.status.reloading": "Reloading...",
   "overhead.status.surrendering": "✋ Hands up!",
-  "overhead.police.stop": "STOP! Police!"
+  "overhead.police.stop": "STOP! Police!",
+  "overhead.literal": "%s",
+  "overhead.status.quest_available": "!",
+  "overhead.status.quest_ready": "?"
 }
