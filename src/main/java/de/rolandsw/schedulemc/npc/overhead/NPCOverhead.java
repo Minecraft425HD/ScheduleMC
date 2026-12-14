@@ -23,6 +23,10 @@ public final class NPCOverhead {
 
     /** Lang-Schluessel mit dem Wert "%s": reicht freien Text unveraendert durch. */
     public static final String LITERAL_KEY = "overhead.literal";
+    /** (Spieler:Entitaet) -> {Status-Ordinal, Tick} der letzten Sendung, siehe {@link OverheadRules#shouldResend}. */
+    private static final java.util.Map<String, long[]> LAST_SENT = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Hoechstens so viele Sprechblasen je Sekunde im ganzen Server. */
+    private static final OverheadRules.RateLimit SPEECH_LIMIT = new OverheadRules.RateLimit(40, 20);
     private static final CrimeThrottle THROTTLE = new CrimeThrottle();
     /** Gleicher Text derselben Entitaet frueestens nach 3 s erneut (verhindert Blasen-Spam). */
     private static final long SAME_SPEECH_COOLDOWN_TICKS = 60;
@@ -44,6 +48,12 @@ public final class NPCOverhead {
     /** Statusanzeige nur fuer einen Spieler (z. B. Quest-Marker, die nur der betroffene Spieler sehen soll). */
     public static void statusTo(net.minecraft.server.level.ServerPlayer viewer, Entity entity, OverheadStatus status) {
         if (!enabled(entity)) return;
+        long now = entity.level().getGameTime();
+        String key = viewer.getUUID() + ":" + entity.getId();
+        long[] last = LAST_SENT.get(key);
+        if (last != null && !OverheadRules.shouldResend((int) last[0], last[1], now, status.ordinal())) return;
+        if (LAST_SENT.size() > 2048) LAST_SENT.values().removeIf(v -> now - v[1] > 200);
+        LAST_SENT.put(key, new long[] {status.ordinal(), now});
         NPCNetworkHandler.sendToPlayer(new NPCOverheadPacket(entity.getId(), status.key(), List.of(),
             status.style().ordinal(), true, STATUS_TICKS, false), viewer);
     }
@@ -80,6 +90,7 @@ public final class NPCOverhead {
             list.add(a.length() > OverheadRules.MAX_ARG_LENGTH ? a.substring(0, OverheadRules.MAX_ARG_LENGTH) : a);
         }
         long now = entity.level().getGameTime();
+        if (!SPEECH_LIMIT.tryAcquire(now)) return false;
         if (!THROTTLE.tryAcquire("say:" + entity.getId() + ":" + key + list, now, SAME_SPEECH_COOLDOWN_TICKS)) return false;
         int length = Component.translatable(key, list.toArray()).getString().length();
         send(entity, new NPCOverheadPacket(entity.getId(), key, list, style.ordinal(), false,

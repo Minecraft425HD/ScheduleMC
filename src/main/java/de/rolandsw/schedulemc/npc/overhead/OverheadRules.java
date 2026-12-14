@@ -47,6 +47,36 @@ public final class OverheadRules {
         return Math.max(0f, Math.min(in, out));
     }
 
+    /** Statusanzeigen werden nur erneuert, wenn sie sich aendern oder die Anzeige bald ablaeuft (spart Pakete). */
+    public static final int STATUS_REFRESH_TICKS = 35;
+
+    public static boolean shouldResend(int lastStatusOrdinal, long lastTick, long now, int newStatusOrdinal) {
+        return lastStatusOrdinal != newStatusOrdinal || now - lastTick >= STATUS_REFRESH_TICKS;
+    }
+
+    /** Zaehlt Sendungen je Zeitfenster; verhindert Paketflut durch Sprechblasen (z. B. viele NPCs gleichzeitig). */
+    public static final class RateLimit {
+        private final int maxPerWindow;
+        private final long windowTicks;
+        private long windowStart = Long.MIN_VALUE;
+        private int count;
+
+        public RateLimit(int maxPerWindow, long windowTicks) {
+            this.maxPerWindow = maxPerWindow;
+            this.windowTicks = windowTicks;
+        }
+
+        public synchronized boolean tryAcquire(long now) {
+            if (windowStart == Long.MIN_VALUE || now - windowStart >= windowTicks || now < windowStart) {
+                windowStart = now;
+                count = 0;
+            }
+            if (count >= maxPerWindow) return false;
+            count++;
+            return true;
+        }
+    }
+
     /** Ein aktiver Eintrag; {@code style} ist ein Ordinal von {@link OverheadStatus.Style}. */
     public record Entry(String key, List<String> args, int style, boolean status, long startTick, long endTick) {
     }

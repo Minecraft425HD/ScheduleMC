@@ -78,4 +78,23 @@ class OverheadRulesTest {
         s.remove("a");
         assertThat(s.isEmpty(1)).isTrue();
     }
+
+    @Test
+    void statusIsResentOnlyOnChangeOrBeforeExpiry() {
+        assertThat(OverheadRules.shouldResend(1, 100, 110, 1)).isFalse();
+        assertThat(OverheadRules.shouldResend(1, 100, 110, 2)).isTrue();
+        assertThat(OverheadRules.shouldResend(1, 100, 100 + OverheadRules.STATUS_REFRESH_TICKS, 1)).isTrue();
+        assertThat(OverheadRules.STATUS_REFRESH_TICKS).isLessThan(50); // vor Ablauf der Anzeige (50 Ticks)
+    }
+
+    @Test
+    void rateLimitAllowsBurstsUpToTheCapPerWindow() {
+        var limit = new OverheadRules.RateLimit(3, 20);
+        assertThat(limit.tryAcquire(0)).isTrue();
+        assertThat(limit.tryAcquire(1)).isTrue();
+        assertThat(limit.tryAcquire(2)).isTrue();
+        assertThat(limit.tryAcquire(3)).isFalse();
+        assertThat(limit.tryAcquire(19)).isFalse();
+        assertThat(limit.tryAcquire(20)).isTrue(); // neues Fenster
+    }
 }

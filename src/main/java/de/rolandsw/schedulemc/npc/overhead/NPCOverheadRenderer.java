@@ -20,7 +20,21 @@ public final class NPCOverheadRenderer {
     private static final int WRAP_WIDTH = 120;
     private static final int[] COLORS = {0xFFFFFF, 0xFFAA00, 0xFF5555, 0x55AAFF, 0xFFD700}; // NORMAL, WARNING, ALERT, RADIO, QUEST
 
+    /** Zeilenumbruch je Eintrag zwischenspeichern (sonst jedes Bild neu); kleiner LRU-Cache. */
+    private static final java.util.Map<OverheadRules.Entry, List<FormattedCharSequence>> LINES =
+        new java.util.LinkedHashMap<>(64, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(java.util.Map.Entry<OverheadRules.Entry, List<FormattedCharSequence>> eldest) {
+                return size() > 128;
+            }
+        };
+
     private NPCOverheadRenderer() {
+    }
+
+    /** Beim Verlassen der Welt (Sprachwechsel/Neuladen): Zwischenspeicher leeren. */
+    public static void clearCache() {
+        LINES.clear();
     }
 
     public static void render(Entity entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
@@ -35,9 +49,11 @@ public final class NPCOverheadRenderer {
         for (OverheadRules.Entry e : entries) {
             float alpha = OverheadRules.alpha(now, e.startTick(), e.endTick());
             if (alpha <= 0.02f) continue;
-            Component text = Component.translatable(e.key(), e.args().toArray());
-            List<FormattedCharSequence> lines = font.split(text, WRAP_WIDTH);
-            if (lines.size() > OverheadRules.MAX_LINES) lines = lines.subList(0, OverheadRules.MAX_LINES);
+            List<FormattedCharSequence> lines = LINES.computeIfAbsent(e, k -> {
+                List<FormattedCharSequence> split = font.split(
+                    Component.translatable(k.key(), k.args().toArray()), WRAP_WIDTH);
+                return split.size() > OverheadRules.MAX_LINES ? split.subList(0, OverheadRules.MAX_LINES) : split;
+            });
 
             int a = Math.max(4, (int) (alpha * 255)) << 24;
             int color = (COLORS[Math.min(e.style(), COLORS.length - 1)]) | a;

@@ -12,7 +12,8 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Statusanzeigen aus Verhalten und Emotionen der NPCs, einmal je Sekunde fuer jeden Spieler in der Naehe
- * (Regeln: {@link NPCStatusRules}). Jeder Spieler bekommt seine eigene Anzeige, dadurch keine doppelten Sendungen.
+ * (Regeln: {@link NPCStatusRules}) und Quest-Marker (Regeln: {@link QuestMarkerRules}). Jeder Spieler bekommt seine eigene
+ * Anzeige; unveraenderte Anzeigen werden nur alle 35 Ticks erneuert.
  */
 @Mod.EventBusSubscriber
 public final class NPCStatusHandler {
@@ -29,6 +30,10 @@ public final class NPCStatusHandler {
             if (player.tickCount % INTERVAL_TICKS != 0 || !ModConfigHandler.COMMON.OVERHEAD_ENABLED.get()) return;
 
             double r = ModConfigHandler.COMMON.OVERHEAD_MAX_DISTANCE.get();
+            // Quest-Marker nur jede zweite Sekunde pruefen (teurer); sie leben 2,5 s
+            boolean checkQuests = player.tickCount % (2 * INTERVAL_TICKS) == 0;
+            var questManager = checkQuests
+                ? de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration.get(level).getQuestManager() : null;
             for (CustomNPCEntity npc : level.getEntitiesOfClass(CustomNPCEntity.class, new AABB(player.blockPosition()).inflate(r))) {
                 if (npc.getNpcData() == null || npc.getPersistentData().getBoolean("IsKnockedOut")) continue;
                 OverheadStatus status = null;
@@ -40,7 +45,12 @@ public final class NPCStatusHandler {
                     status = NPCStatusRules.forEmotion(emotions.getCurrentEmotion(), emotions.hasActiveEmotion(),
                         npc.distanceTo(player));
                 }
-                if (status != null) NPCOverhead.statusTo(player, npc, status);
+                if (status != null) {
+                    NPCOverhead.statusTo(player, npc, status);
+                } else if (checkQuests) {
+                    OverheadStatus marker = QuestMarkerHandler.markerFor(player, npc, questManager);
+                    if (marker != null) NPCOverhead.statusTo(player, npc, marker);
+                }
             }
         });
     }

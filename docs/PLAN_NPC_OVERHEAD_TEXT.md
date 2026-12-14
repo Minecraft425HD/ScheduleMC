@@ -144,5 +144,17 @@ Zeugen-Zurufe („Hilfe! Ruft die Polizei!“ bei Gewalt, sonst „Hey! Das hab 
 - ⚠️ Dealer-Angebote laufen über den Dialog (O3) bzw. die Verkaufsverhandlung; es gibt keine eigene Dealer-Ansage.
 - ⚠️ Pro Spieler und NPC ein Scan/Sekunde in `overhead_max_distance`; Performance ungemessen (→ O5).
 
-**Offen:** O5 Feinschliff/Performance-Messung; vorher O4-Reste wie oben. (Alt: Leben/Handel/Drogen,
-O5 Feinschliff. ⚠️ Keine Konfig-Zeilen in den Config-Screens (nur Datei). ⚠️ Nichts im Spiel getestet (Position/Größe/Lesbarkeit).
+**O5 umgesetzt (ohne Spieltest, nur Code-Maßnahmen):**
+- Spieler-Anzeige („Hände hoch!“) gab es schon seit O1/O2.
+- Ein NPC-Scan je Spieler und Sekunde für Status **und** Quest-Marker (vorher zwei Scans); Marker nur jede zweite Sekunde geprüft.
+- Unveränderte Statusanzeigen werden nur alle 35 Ticks erneuert (Anzeige lebt 50) statt jede Sekunde: weniger Pakete
+  (`OverheadRules.shouldResend`, getestet).
+- Globale Obergrenze: höchstens 40 Sprechblasen/Sekunde im Server (`OverheadRules.RateLimit`, getestet); dazu je NPC/Text 3 s Sperre.
+- Client: Zeilenumbruch je Eintrag zwischengespeichert (LRU 128) statt je Bild neu; Cache wird beim Verlassen der Welt geleert.
+- ⚠️ **Nicht gemessen** (kein Spiel): tatsächliche Bildrate mit vielen NPCs, Lesbarkeit, Höhe über dem Namensschild,
+  Verdeckung. Das ist beim ersten Spieltest zu prüfen.
+- ⚠️ Keine Konfig-Zeilen in den Config-Screens (nur Datei).
+- 📝 **TODO:** ca. 40 Emoji-Zeichen oberhalb U+FFFF in den Sprachdateien (💰 📊 🏠 🔒 🚗 📱 🔫 …) erscheinen in der
+  Standardschrift vermutlich als Kästchen → ersetzen (Text/Basisebenen-Zeichen) oder Icon-Texturen. Nicht Teil dieses Features.
+
+**Stand:** O1–O5 abgeschlossen.

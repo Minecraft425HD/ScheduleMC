@@ -46,5 +46,6 @@ public final class NPCOverheadClient {
 
     public static void clearAll() {
         STACKS.clear();
+        NPCOverheadRenderer.clearCache();
     }
 }

@@ -134,6 +134,11 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ✅ Akte lädt beim Öffnen/Aktualisieren, nicht live — bewusst so, erledigt.
 - ⚠️ Nichts im Spiel getestet (GUI-Layout, Texte in der Spielschrift ungeprüft).
 
+## 4e. Overhead-Texte (O1–O5)
+
+Siehe `docs/PLAN_NPC_OVERHEAD_TEXT.md` (Abschnitt 6). Offen: 📝 ca. 40 Emoji-Zeichen oberhalb U+FFFF in den Sprachdateien (TODO);
+⚠️ nichts im Spiel getestet/gemessen; ⚠️ keine Config-Screen-Zeilen für die `overhead_*`-Optionen.
+
 ## 5. Noch nicht begonnene Phasen
 
 - 🚫 Phasen 6–8 Fahrzeuge/Helikopter.
