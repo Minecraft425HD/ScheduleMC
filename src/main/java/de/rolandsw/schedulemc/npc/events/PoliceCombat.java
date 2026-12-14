@@ -5,14 +5,13 @@ import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.events.PoliceCombatRules.Weapon;
 import de.rolandsw.schedulemc.npc.life.witness.PerceptionRules;
 import de.rolandsw.schedulemc.npc.life.witness.PerceptionService;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
+import de.rolandsw.schedulemc.weapon.gun.GunItem;
+import de.rolandsw.schedulemc.weapon.item.WeaponItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -22,11 +21,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Schuesse der Polizei, Gegenwehr-Erkennung und Rang in der Einsatzgruppe (Regeln: {@link PoliceCombatRules}). */
+/** Schuesse der Polizei mit den echten Waffen des Mods, Gegenwehr-Erkennung und Rang in der Einsatzgruppe (Regeln: {@link PoliceCombatRules}). */
 public final class PoliceCombat {
 
     private static final long NOISE_COOLDOWN_TICKS = 40;
-    private static final int MAX_TRACER_STEPS = 48;
 
     /** Spieler-UUID -> Tick, bis zu dem Gegenwehr gilt (nach einem Angriff auf die Polizei). */
     private static final Map<UUID, Long> resistUntil = new ConcurrentHashMap<>();
@@ -66,51 +64,52 @@ public final class PoliceCombat {
         return rank;
     }
 
-    /** Ein Schuss: Treffer wird ausgewuerfelt (Entfernung, Tempo, Stufe), sonst geht er vorbei. */
-    public static void fire(CustomNPCEntity npc, ServerPlayer target, Weapon weapon, int stars) {
-        if (!(npc.level() instanceof ServerLevel level)) return;
-        double speed = Math.hypot(target.getX() - target.xo, target.getZ() - target.zo);
-        double chance = PoliceCombatRules.hitChance(weapon, npc.distanceTo(target), speed, stars,
-                ModConfigHandler.COMMON.POLICE_COMBAT_ACCURACY_MULTIPLIER.get());
-        boolean hit = npc.getRandom().nextDouble() < chance;
-        double damage = weapon.damage * ModConfigHandler.COMMON.POLICE_COMBAT_DAMAGE_MULTIPLIER.get();
+    /** Die echte Mod-Waffe zu einer Waffenklasse der Polizei. */
+    public static GunItem gunFor(Weapon weapon) {
+        return (GunItem) switch (weapon) {
+            case RUBBER, PISTOL -> WeaponItems.PISTOL.get();
+            case SMG -> WeaponItems.MP5.get();
+            case SHOTGUN -> WeaponItems.SHOTGUN.get();
+            case RIFLE -> WeaponItems.AK47.get();
+        };
+    }
 
-        Vec3 from = npc.getEyePosition();
-        Vec3 to = target.getEyePosition();
-        tracer(level, from, to);
-        boolean taser = weapon == Weapon.TASER;
-        level.playSound(null, npc.blockPosition(),
-                taser ? SoundEvents.LIGHTNING_BOLT_IMPACT : SoundEvents.CROSSBOW_SHOOT,
-                SoundSource.HOSTILE, taser ? 0.3f : 1.0f, taser ? 2.0f : 0.6f);
-
-        if (!taser) {
-            long now = level.getGameTime();
-            Long last = lastNoise.get(npc.getUUID());
-            if (last == null || now - last >= NOISE_COOLDOWN_TICKS) {
-                lastNoise.put(npc.getUUID(), now);
-                PerceptionService.noise(level, npc.position(), PerceptionRules.Noise.GUNSHOT, npc);
-            }
-        }
-        if (!hit) return;
-
-        if (taser) {
-            target.hurt(npc.damageSources().mobAttack(npc), (float) damage);
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
-            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
-            target.sendSystemMessage(Component.translatable("event.police.tased"));
-        } else {
-            target.hurt(npc.damageSources().mobAttack(npc), (float) damage);
+    /** Nimmt die Waffe in die Hand (sichtbar im Renderer); die Beamten lassen sie nie fallen. */
+    public static void equip(CustomNPCEntity npc, Weapon weapon) {
+        GunItem gun = gunFor(weapon);
+        if (npc.getMainHandItem().getItem() != gun) {
+            npc.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(gun));
+            npc.setDropChance(EquipmentSlot.MAINHAND, 0.0f);
         }
     }
 
-    private static void tracer(ServerLevel level, Vec3 from, Vec3 to) {
-        Vec3 d = to.subtract(from);
-        double len = d.length();
-        if (len < 1.0) return;
-        int steps = (int) Math.min(MAX_TRACER_STEPS, Math.ceil(len / 1.5));
-        for (int i = 1; i <= steps; i++) {
-            Vec3 p = from.add(d.scale((double) i / (steps + 1)));
-            level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+    /** Steckt die Waffe weg, sobald der Kampf vorbei ist (Wach-Polizisten werden gespeichert). */
+    public static void holster(CustomNPCEntity npc) {
+        if (npc.getMainHandItem().getItem() instanceof GunItem) {
+            npc.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        }
+    }
+
+    /**
+     * Ein Schuss mit der echten Waffe: Geschosse, Schaden, Reichweite und Schussgeraeusch wie beim Spieler.
+     * Getroffen wird physikalisch (kein Wuerfelwurf); die Polizei zielt auf die aktuelle Position und haelt nicht vor.
+     */
+    public static void fire(CustomNPCEntity npc, ServerPlayer target, Weapon weapon, int stars) {
+        if (!(npc.level() instanceof ServerLevel level)) return;
+        Vec3 from = npc.getEyePosition();
+        Vec3 aimPoint = target.position().add(0, target.getBbHeight() * 0.65, 0);
+        Vec3 aim = aimPoint.subtract(from).normalize();
+        double spread = PoliceCombatRules.spread(weapon, npc.distanceTo(target), stars,
+                ModConfigHandler.COMMON.POLICE_COMBAT_ACCURACY_MULTIPLIER.get());
+        Item ammo = weapon == Weapon.RUBBER ? WeaponItems.AMMO_RUBBER.get() : WeaponItems.AMMO_STANDARD.get();
+        gunFor(weapon).shootAs(level, npc, aim, ammo,
+                ModConfigHandler.COMMON.POLICE_COMBAT_DAMAGE_MULTIPLIER.get().floatValue(), spread);
+
+        long now = level.getGameTime();
+        Long last = lastNoise.get(npc.getUUID());
+        if (last == null || now - last >= NOISE_COOLDOWN_TICKS) {
+            lastNoise.put(npc.getUUID(), now);
+            PerceptionService.noise(level, npc.position(), PerceptionRules.Noise.GUNSHOT, npc);
         }
     }
 

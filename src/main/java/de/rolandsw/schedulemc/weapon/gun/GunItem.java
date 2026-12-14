@@ -319,6 +319,35 @@ public abstract class GunItem extends Item {
         // Muzzle flash particles disabled
     }
 
+    /** Anzahl Projektile pro Schuss (Schrotflinte: 5). */
+    public int pelletsPerShot() {
+        return 1;
+    }
+
+    /**
+     * Schuss durch ein beliebiges Lebewesen (z. B. Polizei-NPC): gleiche Geschosse, Reichweite und Basisschaden
+     * wie bei Spielern, aber ohne Magazin und Aufsaetze.
+     *
+     * @param aim              Zielrichtung (normiert)
+     * @param damageMultiplier Faktor auf den Basisschaden der Waffe
+     * @param spread           Streuung je Achse (0 = perfekt)
+     */
+    public void shootAs(Level level, net.minecraft.world.entity.LivingEntity shooter, Vec3 aim, Item ammoType,
+                        float damageMultiplier, double spread) {
+        for (int i = 0; i < pelletsPerShot(); i++) {
+            WeaponBulletEntity bullet = new WeaponBulletEntity(level, shooter,
+                    properties.getBaseDamage() * damageMultiplier, ammoType, null, getConfigRange());
+            bullet.shoot(
+                    aim.x + (level.random.nextDouble() - 0.5) * spread,
+                    aim.y + (level.random.nextDouble() - 0.5) * spread,
+                    aim.z + (level.random.nextDouble() - 0.5) * spread,
+                    3.0F, 0F);
+            level.addFreshEntity(bullet);
+        }
+        level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+                WeaponSounds.GUN_SHOT.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+    }
+
     public boolean canShoot(ItemStack stack, Player player) {
         if (player.isCreative()) return true;
         if (properties.usesMagazines()) {

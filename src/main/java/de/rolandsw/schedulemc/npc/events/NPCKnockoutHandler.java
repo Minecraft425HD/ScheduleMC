@@ -104,7 +104,7 @@ public class NPCKnockoutHandler {
 
             boolean policeVictim = npc.getNpcType() == NPCType.POLICE;
             if (policeVictim) {
-                // Angriff auf die Polizei = Gegenwehr: ab jetzt darf sie Taser/Waffen einsetzen
+                // Angriff auf die Polizei = Gegenwehr: ab jetzt darf sie Gummimunition/Waffen einsetzen
                 PoliceCombat.markResisting(player.getUUID(), serverLevel.getGameTime());
             }
             CrimeType crimeType;

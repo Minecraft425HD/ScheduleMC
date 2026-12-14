@@ -5401,7 +5401,6 @@
   "config.label.swat_units_7cc8df33": "SWAT Units",
   "config.label.damage_x_2f_ea589bc5": "Damage: x%.2f",
   "config.label.accuracy_x_2f_3ba60a8c": "Accuracy: x%.2f",
-  "event.police.tased": "§cYou were hit by a taser!",
   "event.police.open_fire": "§4Police: Open fire!",
   "event.police.drop_weapon": "§cPolice: Drop your weapon!",
   "message.npc.patrol_reset": "Patrol points of %s were reset.",

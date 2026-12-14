@@ -177,6 +177,8 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.DoubleValue POLICE_COMBAT_DAMAGE_MULTIPLIER;
         public final ForgeConfigSpec.DoubleValue POLICE_COMBAT_ACCURACY_MULTIPLIER;
         public final ForgeConfigSpec.BooleanValue POLICE_SWAT_ENABLED;
+        public final ForgeConfigSpec.ConfigValue<String> POLICE_OFFICER_SKIN;
+        public final ForgeConfigSpec.ConfigValue<String> POLICE_SWAT_SKIN;
         public final ForgeConfigSpec.BooleanValue POLICE_DIRECTOR_ENABLED;
         public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_MAX_UNITS;
         public final ForgeConfigSpec.DoubleValue POLICE_DIRECTOR_UNITS_MULTIPLIER;
@@ -822,17 +824,23 @@ public class ModConfigHandler {
                     .comment("Minimum wanted level for wanted posters on smartphone")
                     .defineInRange("wanted_posters_min_level", 3, 1, 5);
             POLICE_COMBAT_ENABLED = builder
-                    .comment("Police fight back: taser at 1 star, firearms from 2 stars when resisted, shoot-on-sight at 5 stars (no arrests at 5 stars)")
+                    .comment("Police fight back: rubber rounds at 1 star, firearms from 2 stars when resisted, shoot-on-sight at 5 stars (no arrests at 5 stars)")
                     .define("combat_enabled", true);
             POLICE_COMBAT_DAMAGE_MULTIPLIER = builder
-                    .comment("Multiplier on the damage police weapons deal to players")
-                    .defineInRange("combat_damage_multiplier", 1.0, 0.1, 3.0);
+                    .comment("Multiplier on the damage of police weapons (base damage = the mod's real gun damage)")
+                    .defineInRange("combat_damage_multiplier", 0.6, 0.1, 3.0);
             POLICE_COMBAT_ACCURACY_MULTIPLIER = builder
                     .comment("Multiplier on the hit chance of police weapons")
                     .defineInRange("combat_accuracy_multiplier", 1.0, 0.25, 1.5);
             POLICE_SWAT_ENABLED = builder
                     .comment("Spawn SWAT units (more health, heavier weapons) at 4 and 5 stars in addition to the normal patrols")
                     .define("swat_enabled", true);
+            POLICE_OFFICER_SKIN = builder
+                    .comment("Skin file (assets/schedulemc/skins/) for patrol officers spawned by the director and for new station police; used only if the file exists")
+                    .define("officer_skin", "police_officer.png");
+            POLICE_SWAT_SKIN = builder
+                    .comment("Skin file (assets/schedulemc/skins/) for SWAT units; falls back to the officer skin while the file is missing")
+                    .define("swat_skin", "police_swat.png");
             POLICE_DIRECTOR_ENABLED = builder
                     .comment("Police director: sends units to wanted players and spawns temporary patrols")
                     .define("director_enabled", true);

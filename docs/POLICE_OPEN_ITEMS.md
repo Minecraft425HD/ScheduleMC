@@ -71,8 +71,8 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 
 ## 4b. Phase 5 (Kampf) — dieser Stand
 
-- ✅ `PoliceCombatRules` (rein, getestet): Feuermodus (1★ nur Taser bei Gegenwehr, 2–4★ scharf bei Gegenwehr, 5★ Schießbefehl
-  ohne Festnahme), Waffenklassen Taser/Pistole/SMG/Schrotflinte/Gewehr nach Stufe, Trefferchance (Entfernung, Tempo, Stufe),
+- ✅ `PoliceCombatRules` (rein, getestet): Feuermodus (1★ nur Gummimunition bei Gegenwehr, 2–4★ scharf bei Gegenwehr, 5★ Schießbefehl
+  ohne Festnahme), Waffenklassen Gummimunition/Pistole/SMG/Schrotflinte/Gewehr nach Stufe, Trefferchance (Entfernung, Tempo, Stufe),
   Rückzug unter 30 % Leben bis 60 % (Hysterese), Rollen (Druck/Deckung/Flanke), Flankenpositionen, SWAT-Zahl (4★: 2, 5★: 4).
 - ✅ `PoliceCombatGoal` (jeden Tick): Druck halten, Deckung suchen (Block mit Sichtschutz, 10–25 Blöcke; schaut zyklisch hervor),
   Flanke anlaufen, Rückzug und langsame Erholung außer Sicht; Zustandsautomat um COMBAT/RETREAT erweitert.
@@ -81,8 +81,19 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ✅ SWAT (Director, ab 4★, zusätzlich zu den Streifen): 40 statt 20 Leben, Gewehr/Schrotflinte, Name „SWAT“.
 - ✅ Config: `combat_enabled`, `combat_damage_multiplier`, `combat_accuracy_multiplier`, `swat_enabled`; `flanking_enabled` wird jetzt gelesen.
 - ⚠️ Schadenswerte/Trefferchancen sind rechnerisch gesetzt, **nicht im Spiel balanciert**. 12 Beamte mit Gewehr bei 5★ sind sehr tödlich.
-- ⚠️ Waffen sind Treffer-Würfe (Hitscan) mit Partikelspur und Vanilla-Sounds (Armbrust/Blitz); keine echten Waffen-Items/-Modelle, kein Munitionssystem.
-- ⚠️ SWAT hat **keinen eigenen Skin und keine Rüstungsoptik** (Assets fehlen); nur Name, Leben und Waffen unterscheiden sich.
+- ✅ Die Polizei benutzt die **echten Waffen des Mods** (`weapon/gun`): Pistole (auch mit Gummimunition `AMMO_RUBBER` bei 1★: Verlangsamung + Schwäche),
+  MP5, Schrotflinte (5 Schrote), AK47; gleiche `WeaponBulletEntity`-Geschosse, Basisschaden, Reichweite und Schussgeräusch wie beim Spieler
+  (`GunItem.shootAs`). Treffer sind **physikalisch** (Streuung `PoliceCombatRules.spread`, kein Vorhalten), nicht gewürfelt. Waffe wird sichtbar in die
+  Hand genommen (`NPCHeldItemLayer`, Arme zielen) und danach weggesteckt. Geschosse der Polizei treffen nur Spieler (Zivilisten/Beamte in der Schusslinie bleiben unverletzt).
+- ⚠️ Beamte haben **unbegrenzte Munition** und laden nie nach; Aufsätze (Schalldämpfer/Visier) und Feuermodi des Spielers werden nicht genutzt.
+  Das Feuertempo der KI ist eigener Wert (nicht der Waffen-Cooldown), sonst wäre die MP5 (2 Ticks) tödlich.
+- ⚠️ `combat_damage_multiplier` steht auf 0,6 (Basisschaden der Mod-Waffen: Pistole 6, MP5 5, AK47 8, Schrotflinte 5×4). Nicht im Spiel balanciert.
+- ⚠️ Beobachtung (vorbestehend, nicht geändert): Gummimunition wird beim Spieler doppelt skaliert (×0,3 im `GunItem` und nochmal ×0,3 im
+  Geschoss); bei der Polizei greift nur die Skalierung im Geschoss (×0,3).
+- ✅ Skins vorbereitet (`PoliceSkins`, `docs/POLICE_SKINS.md`): `police_officer.png` (Director-Streifen + neue Wach-Polizisten mit Platzhalter-Skin) und
+  `police_swat.png` (SWAT) nur noch in `src/main/resources/assets/schedulemc/skins/` ablegen; Config `officer_skin`/`swat_skin`; Rückfall-Kette solange die Dateien fehlen.
+- ⚠️ SWAT-„Rüstungsoptik“ nur über den Skin (das NPC-Modell kennt weder zweite Skin-Schicht noch Rüstungs-Layer). Bereits gespeicherte Wach-Polizisten behalten ihren Skin.
+- ⚠️ Die Skin-Dateinamen sind nur in der Config-Datei einstellbar, nicht im Config-Screen (kein Textfeld-Widget).
 - ⚠️ Tod durch Polizeischüsse nutzt den normalen Spieler-Tod; „Sterne nach dem Tod verlieren“ und Waffenverlust gehören zu Phase 9.
 - ⚠️ „Verletzte werden nicht beschossen“ aus dem Plan nicht umgesetzt (es gibt keinen Niedergeschlagen-Zustand für Spieler).
 - ⚠️ Bei 5★ gibt es keine Festnahme; ohne Kapitulation (Phase 9) bleibt nur Flucht oder Tod.

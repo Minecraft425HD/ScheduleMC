@@ -5401,7 +5401,6 @@
   "config.label.swat_units_7cc8df33": "SWAT-Einheiten",
   "config.label.damage_x_2f_ea589bc5": "Schaden: x%.2f",
   "config.label.accuracy_x_2f_3ba60a8c": "Treffsicherheit: x%.2f",
-  "event.police.tased": "§cDu wurdest von einem Taser getroffen!",
   "event.police.open_fire": "§4Polizei: Feuer frei!",
   "event.police.drop_weapon": "§cPolizei: Waffe fallen lassen!",
   "message.npc.patrol_reset": "Patrouillenpunkte von %s wurden zurückgesetzt.",

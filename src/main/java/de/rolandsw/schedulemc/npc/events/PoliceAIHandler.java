@@ -357,6 +357,10 @@ public class PoliceAIHandler {
         // Befehle werden jede Sekunde neu gesetzt; der jeweilige Zweig unten gibt sie wieder aus
         PoliceOrders.clear(npc.getUUID());
 
+        if (state != PoliceStateMachine.State.COMBAT && state != PoliceStateMachine.State.RETREAT) {
+            PoliceCombat.holster(npc);
+        }
+
         switch (state) {
             case ARREST -> {
                 // Spieler gefunden! Stoppe Suchverhalten falls aktiv
@@ -453,6 +457,9 @@ public class PoliceAIHandler {
                 PoliceCombatRules.Weapon weapon = PoliceCombatRules.weaponFor(fireMode, highestWantedLevel, rank, swat);
                 PoliceCombatRules.Role role = PoliceCombatRules.roleFor(rank,
                     ModConfigHandler.COMMON.POLICE_FLANKING_ENABLED.get());
+                if (weapon != null) {
+                    PoliceCombat.equip(npc, weapon);
+                }
                 PoliceOrders.combat(npc.getUUID(), new PoliceOrders.Combat(
                     targetCriminal.getUUID(), weapon, role, rank, state == PoliceStateMachine.State.RETREAT));
                 // Ansage alle 10 Sekunden

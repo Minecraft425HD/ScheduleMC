@@ -17,9 +17,9 @@ class PoliceCombatRulesTest {
     }
 
     @Test
-    void oneStarResistanceMeansTaserOnly() {
-        assertThat(PoliceCombatRules.fireMode(1, true)).isEqualTo(FireMode.TASER);
-        assertThat(PoliceCombatRules.weaponFor(FireMode.TASER, 1, 0, false)).isEqualTo(Weapon.TASER);
+    void oneStarResistanceMeansRubberRoundsOnly() {
+        assertThat(PoliceCombatRules.fireMode(1, true)).isEqualTo(FireMode.NON_LETHAL);
+        assertThat(PoliceCombatRules.weaponFor(FireMode.NON_LETHAL, 1, 0, false)).isEqualTo(Weapon.RUBBER);
     }
 
     @Test
@@ -48,16 +48,14 @@ class PoliceCombatRulesTest {
     }
 
     @Test
-    void hitChanceDropsWithDistanceAndSpeedAndStaysBounded() {
-        double near = PoliceCombatRules.hitChance(Weapon.PISTOL, 5, 0, 2, 1.0);
-        double far = PoliceCombatRules.hitChance(Weapon.PISTOL, 25, 0, 2, 1.0);
-        double fastFar = PoliceCombatRules.hitChance(Weapon.PISTOL, 25, 0.28, 2, 1.0);
-        assertThat(near).isGreaterThan(far);
-        assertThat(far).isGreaterThan(fastFar);
-        assertThat(PoliceCombatRules.hitChance(Weapon.PISTOL, 5, 0, 5, 1.0))
-            .isGreaterThan(PoliceCombatRules.hitChance(Weapon.PISTOL, 5, 0, 1, 1.0));
-        assertThat(PoliceCombatRules.hitChance(Weapon.RIFLE, 500, 1, 1, 0.1)).isEqualTo(0.05);
-        assertThat(PoliceCombatRules.hitChance(Weapon.TASER, 0, 0, 5, 10)).isEqualTo(0.95);
+    void spreadGrowsWithDistanceAndShrinksWithStarsAndAccuracy() {
+        double near = PoliceCombatRules.spread(Weapon.PISTOL, 5, 2, 1.0);
+        double far = PoliceCombatRules.spread(Weapon.PISTOL, 25, 2, 1.0);
+        assertThat(far).isGreaterThan(near);
+        assertThat(PoliceCombatRules.spread(Weapon.PISTOL, 25, 5, 1.0)).isLessThan(far);
+        assertThat(PoliceCombatRules.spread(Weapon.PISTOL, 25, 2, 1.5)).isLessThan(far);
+        assertThat(PoliceCombatRules.spread(Weapon.SMG, 25, 2, 1.0)).isGreaterThan(far);
+        assertThat(PoliceCombatRules.spread(Weapon.SHOTGUN, 9999, 1, 0.1)).isEqualTo(0.6);
     }
 
     @Test

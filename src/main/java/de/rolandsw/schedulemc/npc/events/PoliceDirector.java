@@ -145,7 +145,8 @@ public final class PoliceDirector {
             // Nicht aus dem Nichts vor den Augen des Spielers auftauchen
             if (player.hasLineOfSight(unit) && dist < min + (max - min) * 0.75) continue;
 
-            String skin = skinSource.isEmpty() ? "default.png" : skinSource.get(0).getNpcData().getSkinFileName();
+            String stationSkin = skinSource.isEmpty() ? "default.png" : skinSource.get(0).getNpcData().getSkinFileName();
+            String skin = swat ? PoliceSkins.swat(stationSkin) : PoliceSkins.officer(stationSkin);
             String name = swat ? "SWAT" : "Officer";
             NPCData data = new NPCData(name, skin, NPCType.POLICE, MerchantCategory.HARDWARE_STORE);
             unit.setNpcData(data);

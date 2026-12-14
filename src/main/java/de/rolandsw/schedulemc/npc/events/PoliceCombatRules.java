@@ -4,33 +4,35 @@ package de.rolandsw.schedulemc.npc.events;
  * Kampfregeln der Polizei (rein, ohne Minecraft-Klassen).
  *
  * <ul>
- *   <li>1 Stern: nur bei Gegenwehr, nur Taser (nicht toedlich).</li>
+ *   <li>1 Stern: nur bei Gegenwehr, nur Gummimunition (nicht toedlich).</li>
  *   <li>2-4 Sterne: Schusswaffen nur bei Gegenwehr (Angriff auf die Polizei oder gezogene Waffe).</li>
  *   <li>5 Sterne: Schiessbefehl, kein Festnehmen.</li>
  * </ul>
  */
 public final class PoliceCombatRules {
 
-    public enum FireMode { NONE, TASER, LETHAL }
+    public enum FireMode { NONE, NON_LETHAL, LETHAL }
 
-    /** Waffenklassen: Schaden (Herzhaelften/HP), Schussabstand in Ticks, Reichweite, Grundtrefferchance. */
+    /**
+     * Waffenklassen der Polizei. Jede entspricht einer echten Waffe des Mods (siehe {@code PoliceCombat.gunFor}):
+     * Gummimunition und Pistole = Pistole, SMG = MP5, SHOTGUN = Schrotflinte, RIFLE = AK47. Schaden, Geschosse und
+     * Reichweite kommen von der Waffe; hier stehen nur das KI-Feuertempo, die Einsatzreichweite und die Streuung.
+     */
     public enum Weapon {
-        TASER(0.5, 60, 12.0, 0.75),
-        PISTOL(2.0, 30, 28.0, 0.60),
-        SMG(1.0, 8, 24.0, 0.45),
-        SHOTGUN(5.0, 45, 12.0, 0.70),
-        RIFLE(2.0, 10, 36.0, 0.50);
+        RUBBER(40, 20.0, 0.03),
+        PISTOL(30, 28.0, 0.04),
+        SMG(10, 24.0, 0.08),
+        SHOTGUN(45, 14.0, 0.10),
+        RIFLE(14, 36.0, 0.05);
 
-        public final double damage;
         public final int intervalTicks;
         public final double range;
-        public final double baseAccuracy;
+        public final double baseSpread;
 
-        Weapon(double damage, int intervalTicks, double range, double baseAccuracy) {
-            this.damage = damage;
+        Weapon(int intervalTicks, double range, double baseSpread) {
             this.intervalTicks = intervalTicks;
             this.range = range;
-            this.baseAccuracy = baseAccuracy;
+            this.baseSpread = baseSpread;
         }
     }
 
@@ -54,7 +56,7 @@ public final class PoliceCombatRules {
     public static FireMode fireMode(int stars, boolean resisting) {
         if (stars >= 5) return FireMode.LETHAL;
         if (!resisting || stars <= 0) return FireMode.NONE;
-        return stars == 1 ? FireMode.TASER : FireMode.LETHAL;
+        return stars == 1 ? FireMode.NON_LETHAL : FireMode.LETHAL;
     }
 
     /** Festnehmen ist bei 5 Sternen (Schiessbefehl) nicht moeglich - ausser der Kampf ist abgeschaltet. */
@@ -65,7 +67,7 @@ public final class PoliceCombatRules {
     /** Waffe nach Stufe, Platz in der Gruppe und SWAT-Status. */
     public static Weapon weaponFor(FireMode mode, int stars, int slot, boolean swat) {
         if (mode == FireMode.NONE) return null;
-        if (mode == FireMode.TASER) return Weapon.TASER;
+        if (mode == FireMode.NON_LETHAL) return Weapon.RUBBER;
         int s = Math.max(2, Math.min(5, stars));
         boolean even = Math.floorMod(slot, 2) == 0;
         if (swat) return s >= 5 || even ? Weapon.RIFLE : Weapon.SHOTGUN;
@@ -78,16 +80,15 @@ public final class PoliceCombatRules {
     }
 
     /**
-     * Trefferchance: faellt mit Entfernung und Tempo des Ziels, steigt mit der Stufe.
+     * Streuung des Schusses (Zufallsbreite je Achse): waechst mit der Entfernung, sinkt mit der Stufe (besser
+     * trainierte Einheiten). Bewegte Ziele werden zusaetzlich verfehlt, weil die Polizei nicht vorhaelt.
      *
-     * @param targetSpeed Tempo des Ziels in Bloecken pro Tick (Sprint ~0,28)
+     * @param accuracyMultiplier Config-Faktor (hoeher = genauer)
      */
-    public static double hitChance(Weapon weapon, double distance, double targetSpeed, int stars, double multiplier) {
-        double rangeFactor = Math.max(0.15, 1.0 - distance / (weapon.range * 1.4));
-        double speedPenalty = Math.min(0.35, targetSpeed * 1.2);
-        double levelBonus = 0.03 * (Math.max(1, Math.min(5, stars)) - 1);
-        double chance = (weapon.baseAccuracy * rangeFactor - speedPenalty + levelBonus) * multiplier;
-        return Math.max(0.05, Math.min(0.95, chance));
+    public static double spread(Weapon weapon, double distance, int stars, double accuracyMultiplier) {
+        double level = 1.0 - 0.06 * (Math.max(1, Math.min(5, stars)) - 1);
+        double s = weapon.baseSpread * (1.0 + Math.max(0.0, distance) / 25.0) * level / Math.max(0.1, accuracyMultiplier);
+        return Math.min(0.6, s);
     }
 
     /** Zieht sich zurueck: unter 30 % Leben, bleibt es bis 60 % (Hysterese). */
