@@ -106,6 +106,9 @@ public class PoliceCombatGoal extends Goal {
 
         // Beim Nachladen in Deckung gehen (taktisches Nachladen), egal welche Rolle
         boolean reloading = PoliceCombat.isReloading(npc);
+        if (reloading && npc.tickCount % 20 == 0) {
+            de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.RELOADING);
+        }
         boolean exposed = !reloading;
         if (!reloading && order.role() == PoliceCombatRules.Role.COVER) {
             phaseTick = (phaseTick + 1) % (HIDE_TICKS + EXPOSE_TICKS);

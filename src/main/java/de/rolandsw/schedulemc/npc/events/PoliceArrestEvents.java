@@ -27,9 +27,13 @@ public final class PoliceArrestEvents {
             if (!(p instanceof ServerPlayer player)) return;
             PoliceSurrender.trackMovement(player.getUUID(), player.getX(), player.getZ());
             long now = player.level().getGameTime();
+            if (player.tickCount % 20 == 0 && PoliceSurrender.isSurrendered(player.getUUID(), now)) {
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(player, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.SURRENDERING);
+            }
             if (PoliceSurrender.isSurrendered(player.getUUID(), now)
                     && !ArrestRules.isStill(PoliceSurrender.speedOf(player.getUUID()), false)) {
                 PoliceSurrender.cancel(player.getUUID());
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.clearStatus(player, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.SURRENDERING);
                 player.sendSystemMessage(Component.translatable("event.police.surrender_cancelled"));
             }
         });

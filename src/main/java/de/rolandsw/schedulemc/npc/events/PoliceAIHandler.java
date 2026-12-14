@@ -428,6 +428,7 @@ public class PoliceAIHandler {
                 // Warnung alle 5 Sekunden
                 if (npc.tickCount % 100 == 0) {
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.stop"));
+                    de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(npc, "overhead.police.stop", de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING);
                 }
             }
             case SEARCH -> {

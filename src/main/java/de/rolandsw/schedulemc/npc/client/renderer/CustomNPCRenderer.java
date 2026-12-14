@@ -70,6 +70,7 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
         }
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        de.rolandsw.schedulemc.npc.overhead.NPCOverheadRenderer.render(entity, poseStack, buffer, packedLight);
     }
 
     @Override

@@ -1,6 +1,6 @@
 # Plan: Texte über den Köpfen (Status, Sprechblasen, Reaktionen)
 
-Status: **PLAN, nichts umgesetzt.** Ziel: ein einziges, allgemeines System für alles, was über einem NPC (später auch über
+Status: **O1 umgesetzt** (siehe Abschnitt 6), O2–O5 offen. Ziel: ein einziges, allgemeines System für alles, was über einem NPC (später auch über
 Spielern) erscheinen soll — Statusanzeigen („ergibt sich“, „ruft die Polizei“), Sprechblasen (NPC-Antworten, Zurufe) und
 Kurz-Reaktionen („!“, „?“). Löst u. a. die fehlende Hände-hoch-Animation, ohne Animationen zu bauen.
 
@@ -84,3 +84,34 @@ Jede Phase endet wie bisher mit Build, allen Tests, Guards und ehrlicher Meldung
 - ⚠️ Mehrsprachigkeit: Texte mit Argumenten werden beim Client gebaut; Längen/Umbruch daher erst dort berechnet.
 - ⚠️ Sprechblasen dürfen den Chat nicht ersetzen, wo der Text Information zum Nachlesen ist (Strafen, Beträge).
 - 🚫 Keine Animationen/Skelettposen in diesem Plan (Hände-hoch-Pose bliebe separat und optional).
+
+## 6. Entscheidungen und Stand O1
+
+**Entschieden (Nutzer):** NPC-Antworten erscheinen **zusätzlich** zum Dialog-Screen über dem Kopf (Dialogsystem wird später
+modernisiert); der Status von Spielern ist **für alle sichtbar**; Symbole prüfen, bei Mangel Alternative oder Text.
+
+**Abweichung vom Plan (2.2):** Alles läuft über **ein** Packet `NPCOverheadPacket` (kein `SynchedEntityData`). Dadurch gilt
+dasselbe für NPCs und Spieler (Spieler haben keinen eigenen Datenwert). Statusanzeigen leben 50 Ticks und werden vom Server
+jede Sekunde erneuert, solange der Zustand gilt; wer später dazukommt, sieht sie spätestens nach einer Sekunde.
+Empfänger: alle Spieler im Umkreis `overhead_max_distance` (Standard 24, Konfig `npc`-Abschnitt).
+
+**Umgesetzt in O1:** `OverheadRules` (rein, getestet), `OverheadStatus`, `NPCOverheadPacket`, `NPCOverheadClient` (Cache, max. 64
+Entitäten), `NPCOverheadRenderer` (Billboard über dem Namensschild, Zeilenumbruch 120 px, max. 3 Zeilen, Ein-/Ausblenden,
+Status durch Wände sichtbar), Spieler-Anzeige über `RenderLivingEvent.Post`, Server-API `NPCOverhead.status/clearStatus/say`,
+Konfig `overhead_enabled`, `overhead_speech_enabled`, `overhead_max_distance`.
+Erste Anwendungen (Teil von O2): „Hände hoch!“ über dem Spieler, „Ruft die Polizei…“ über dem Zeugen, „Lädt nach…“ über dem
+Beamten, „STOPP! Polizei!“-Zuruf.
+
+**Symbolprüfung (Minecraft 1.20.1, Standardschrift):**
+- Eigene Bitmap-Glyphen: `! ? … ♥ ★ ☆ ⚠ ✔ ✘ ☠ ⚔ ⚡ ♪ ❤`.
+- Über Unifont (nur Basisebene U+0000–U+FFFF, einfarbig, 8×16 statt Proportionalschrift): `✋ ✓ ✗ ☎ ✖ ⚙ ↻ ━`.
+  Gegengeprüft mit Unifont 15.1 (alle vorhanden); die Unifont-Datei von Minecraft selbst liegt nicht im Projekt, daher
+  **nicht im Spiel gesehen**.
+- **Fehlen sicher:** alles oberhalb U+FFFF (Farb-Emoji wie 📞 🚓 💰 🔫 …) → Kästchen. Deshalb nutzt das Overhead-System nur
+  Text und Basisebenen-Zeichen („Ruft die Polizei...“ statt 📞).
+- 🐞 **Bestehender Fund:** Die Sprachdateien enthalten ca. 40 verschiedene Zeichen oberhalb U+FFFF (z. B. 💰 📊 🏠 🔒 🚗 📱 🔫),
+  vor allem in Handy-Apps/Config-Menüs. Diese erscheinen mit der Standardschrift vermutlich als Kästchen. **Nicht geändert**
+  (außerhalb dieses Features) — Entscheidung nötig: ersetzen (Text/Basisebenen-Zeichen) oder Icon-Texturen.
+
+**Offen:** ⏳ O2 (Rest: Zeugen-Flucht, Rückzug, Festnahme-Fortschritt), O3 Dialog-Antworten/Quest-Marker, O4 Leben/Handel/Drogen,
+O5 Feinschliff. ⚠️ Keine Konfig-Zeilen in den Config-Screens (nur Datei). ⚠️ Nichts im Spiel getestet (Position/Größe/Lesbarkeit).

@@ -91,6 +91,12 @@ public class NPCNetworkHandler {
             .consumerMainThread(WantedLevelSyncPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket::decode)
+            .encoder(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(RequestCriminalRecordPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(RequestCriminalRecordPacket::decode)
             .encoder(RequestCriminalRecordPacket::encode)

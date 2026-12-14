@@ -37,6 +37,7 @@ public class SurrenderPacket {
             PoliceSurrender.surrender(player.getUUID(), now);
             PoliceCombat.clearResisting(player.getUUID());
             player.sendSystemMessage(Component.translatable("event.police.surrender"));
+            de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(player, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.SURRENDERING);
         });
     }
 }

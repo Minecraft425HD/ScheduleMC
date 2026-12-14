@@ -5414,5 +5414,9 @@
   "app.crime_stats.record_jail": "Jail time: §c%s",
   "app.crime_stats.record_surrender": "§aSurrendering (-25 %%): $%s, %s",
   "app.crime_stats.record_bail": "Bail (in prison): §e$%s",
-  "app.crime_stats.record_bail_note": "Bail can only be paid while imprisoned."
+  "app.crime_stats.record_bail_note": "Bail can only be paid while imprisoned.",
+  "overhead.status.calling_police": "Calling the police...",
+  "overhead.status.reloading": "Reloading...",
+  "overhead.status.surrendering": "✋ Hands up!",
+  "overhead.police.stop": "STOP! Police!"
 }

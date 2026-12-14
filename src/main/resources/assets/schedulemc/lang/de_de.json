@@ -5414,5 +5414,9 @@
   "app.crime_stats.record_jail": "Haftzeit: §c%s",
   "app.crime_stats.record_surrender": "§aBei Kapitulation (-25 %%): $%s, %s",
   "app.crime_stats.record_bail": "Kaution (im Gefängnis): §e$%s",
-  "app.crime_stats.record_bail_note": "Kaution ist nur im Gefängnis zahlbar."
+  "app.crime_stats.record_bail_note": "Kaution ist nur im Gefängnis zahlbar.",
+  "overhead.status.calling_police": "Ruft die Polizei...",
+  "overhead.status.reloading": "Lädt nach...",
+  "overhead.status.surrendering": "✋ Hände hoch!",
+  "overhead.police.stop": "STOPP! Polizei!"
 }

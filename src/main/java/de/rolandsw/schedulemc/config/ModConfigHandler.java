@@ -116,6 +116,9 @@ public class ModConfigHandler {
         // ═══════════════════════════════════════════════════════════
         // NPC SYSTEM
         // ═══════════════════════════════════════════════════════════
+        public final ForgeConfigSpec.BooleanValue OVERHEAD_ENABLED;
+        public final ForgeConfigSpec.BooleanValue OVERHEAD_SPEECH_ENABLED;
+        public final ForgeConfigSpec.IntValue OVERHEAD_MAX_DISTANCE;
         public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> NPC_WALKABLE_BLOCKS;
 
         // ═══════════════════════════════════════════════════════════
@@ -619,6 +622,16 @@ public class ModConfigHandler {
 
             builder.comment("NPC System Settings")
                     .push("npc");
+
+            OVERHEAD_ENABLED = builder
+                    .comment("Show status texts above the heads of NPCs and players (e.g. 'surrendering', 'calling the police')")
+                    .define("overhead_enabled", true);
+            OVERHEAD_SPEECH_ENABLED = builder
+                    .comment("Show NPC speech bubbles above their heads (only if overhead_enabled is on)")
+                    .define("overhead_speech_enabled", true);
+            OVERHEAD_MAX_DISTANCE = builder
+                    .comment("Players within this many blocks receive overhead texts")
+                    .defineInRange("overhead_max_distance", 24, 8, 64);
 
             NPC_WALKABLE_BLOCKS = builder
                     .comment("Block types NPCs are allowed to walk on (example: minecraft:stone, minecraft:grass_block)")

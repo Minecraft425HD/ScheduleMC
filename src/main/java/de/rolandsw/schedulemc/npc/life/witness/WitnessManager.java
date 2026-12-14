@@ -353,6 +353,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                     interrupt(report, entry.getValue(), criminal);
                     continue;
                 }
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(witness, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.CALLING_POLICE);
                 if (report.tickCall()) {
                     completeCall(level, report, criminal, currentDay);
                 }

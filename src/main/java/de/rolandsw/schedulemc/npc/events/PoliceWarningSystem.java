@@ -108,6 +108,7 @@ public class PoliceWarningSystem {
 
         // Warnungen senden
         player.sendSystemMessage(Component.translatable("event.police.warning_stop"));
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(police, "overhead.police.stop", de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING);
         player.sendSystemMessage(Component.translatable("event.police.warning_timer",
             warningTimeoutTicks() / 20));
         player.sendSystemMessage(Component.translatable("event.police.warning_comply"));
