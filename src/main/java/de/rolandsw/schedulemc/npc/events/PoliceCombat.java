@@ -41,6 +41,12 @@ public final class PoliceCombat {
     /** Der Spieler hat die Polizei angegriffen. */
     public static void markResisting(UUID playerUUID, long currentTick) {
         resistUntil.put(playerUUID, currentTick + PoliceCombatRules.RESIST_TICKS);
+        PoliceSurrender.cancel(playerUUID); // wer angreift, ergibt sich nicht mehr
+    }
+
+    /** Beendet die Gegenwehr (Kapitulation, Festnahme, Tod). */
+    public static void clearResisting(UUID playerUUID) {
+        resistUntil.remove(playerUUID);
     }
 
     /** Gegenwehr: kuerzlich die Polizei angegriffen, oder ab 2 Sternen mit gezogener Waffe. */
@@ -144,6 +150,7 @@ public final class PoliceCombat {
 
     public static void cleanupPlayer(UUID playerUUID) {
         resistUntil.remove(playerUUID);
+        PoliceSurrender.forget(playerUUID);
     }
 
     public static void cleanupNpc(UUID policeUUID) {

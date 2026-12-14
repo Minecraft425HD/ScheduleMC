@@ -1,10 +1,17 @@
 {
   "replace": false,
   "values": [
-    "schedulemc:knife",
+    "schedulemc:pistol",
+    "schedulemc:revolver",
+    "schedulemc:ak47",
+    "schedulemc:mp5",
+    "schedulemc:shotgun",
+    "schedulemc:sniper",
+    "schedulemc:combat_knife",
+    "schedulemc:machete",
     "schedulemc:baseball_bat",
-    "schedulemc:crowbar",
-    "schedulemc:brass_knuckles",
-    "schedulemc:switchblade"
+    "schedulemc:frag_grenade",
+    "schedulemc:smoke_grenade",
+    "schedulemc:flash_grenade"
   ]
 }

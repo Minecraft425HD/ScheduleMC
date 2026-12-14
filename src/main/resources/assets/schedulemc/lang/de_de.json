@@ -5405,5 +5405,12 @@
   "event.police.drop_weapon": "§cPolizei: Waffe fallen lassen!",
   "message.npc.patrol_reset": "Patrouillenpunkte von %s wurden zurückgesetzt.",
   "message.npc.patrol_point_removed": "Patrouillenpunkt %s entfernt.",
-  "message.npc.patrol_point_not_here": "Auf diesem Block ist kein Patrouillenpunkt."
+  "message.npc.patrol_point_not_here": "Auf diesem Block ist kein Patrouillenpunkt.",
+  "key.schedulemc.surrender": "Hände hoch (ergeben)",
+  "event.police.surrender": "§e✋ Du ergibst dich! Bleib stehen - die Polizei nimmt dich fest (25 % weniger Strafe).",
+  "event.police.surrender_cancelled": "§c✗ Kapitulation abgebrochen - du hast dich bewegt!",
+  "event.police.surrender_not_wanted": "§7Niemand sucht dich - es gibt nichts, dem du dich ergeben könntest.",
+  "event.police.surrender_discount": "§aDeine Strafe wird für die Kapitulation um 25 % gesenkt.",
+  "event.police.confiscated": "§c⚠ Die Polizei hat deine Waffen, Munition und illegale Ware eingezogen.",
+  "event.police.wasted": "§4§lWASTED §r§7- deine Fahndungsstufe wurde gelöscht."
 }

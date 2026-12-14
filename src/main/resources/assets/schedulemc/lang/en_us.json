@@ -5405,5 +5405,12 @@
   "event.police.drop_weapon": "§cPolice: Drop your weapon!",
   "message.npc.patrol_reset": "Patrol points of %s were reset.",
   "message.npc.patrol_point_removed": "Patrol point %s removed.",
-  "message.npc.patrol_point_not_here": "There is no patrol point on this block."
+  "message.npc.patrol_point_not_here": "There is no patrol point on this block.",
+  "key.schedulemc.surrender": "Hands up (surrender)",
+  "event.police.surrender": "§e✋ You surrender! Stand still - the police will arrest you (25 % off your sentence).",
+  "event.police.surrender_cancelled": "§c✗ Surrender cancelled - you moved!",
+  "event.police.surrender_not_wanted": "§7Nobody is looking for you - nothing to surrender to.",
+  "event.police.surrender_discount": "§aYour sentence is reduced by 25 % for surrendering.",
+  "event.police.confiscated": "§c⚠ The police confiscated your weapons, ammunition and illegal goods.",
+  "event.police.wasted": "§4§lWASTED §r§7- your wanted level is cleared."
 }

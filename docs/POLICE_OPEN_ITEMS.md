@@ -102,9 +102,25 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ⚠️ Schüsse zählen als Geräusch (Zivilisten werden ängstlich), aber nicht als Verbrechen der Polizei und lösen keine NPC-Fluchtwellen aus.
 - ⚠️ Polizisten schießen nicht auf Zivilisten und nicht auf andere Spieler als das Fahndungsziel.
 
+## 4c. Phase 9 (Festnahme, Kapitulation, Konfiszierung) — dieser Stand
+
+- ✅ Umgesetzt: Taste **H** „Hände hoch“ (`SurrenderPacket`, 30 s; endet bei Bewegung > `ArrestRules.STILL_SPEED` oder Angriff auf Polizei).
+  Kapitulierte werden nicht beschossen, auch bei 5★ festnehmbar, −25 % Geldstrafe und Haftzeit.
+- ✅ Fesseln dauert höchstens 3 s, wenn der Spieler stillsteht/verlangsamt ist/sich ergeben hat; sonst `arrest_cooldown_seconds`.
+- ✅ Konfiszierung bei Festnahme: Waffen (Tag `illegal_weapons`), Munition/Magazine, illegale Drogen/Zwischenprodukte (nach `DrugLaw`;
+  legale Mengen bleiben). Bargeld über die Geldstrafe.
+- ✅ „Wasted“: Tod löscht die Sterne; Tod durch Polizeischüsse zieht die Waffen ein (kein Drop).
+- ✅ Sperrzonen (Gefängnis, nicht öffentliche Regierungs-Plots) geben sofort 5★ ohne Zeugen.
+- ✅ Bereits vorhanden und geprüft: Kaution (P14), Gefängnisflucht → `PRISON_ESCAPE` (P12), Kopfgeldfluss (P8).
+- 🐞 **Fehler behoben:** Der Tag `illegal_weapons` listete fast nur nicht existierende Items (Messer, Brecheisen …) —
+  Schusswaffen wurden deshalb weder beim Raid-Scan noch beim Waffen-Check des Ladenraubs erkannt. Jetzt echte Item-IDs.
+- ⚠️ Keine „Hände hoch“-Animation, kein HUD-Hinweis zur Kapitulation (→ Phase 10).
+- ⚠️ Polizeistation als Sperrzone nicht möglich: Stationen sind keine Plot-Art (nur NPC-gebundene Positionen).
+- ⚠️ Konfiszierte Ware wird vernichtet (keine Asservatenkammer, keine Rückgabe nach Haft). Items in Behältern im Inventar (Shulker) bleiben.
+- ⚠️ Nichts davon wurde im Spiel getestet; nur die reine Logik hat Unit-Tests.
+
 ## 5. Noch nicht begonnene Phasen
 
-- ⏳ Phase 9 Festnahme/Kopfgeld/Gefängnis (Sperrzonen-5★, Aufgeben-Taste).
 - ⏳ Phase 10 HUD/Handy-App/Karte (u. a. Minimap-Suchkreis).
 - 🚫 Phasen 6–8 Fahrzeuge/Helikopter.
 

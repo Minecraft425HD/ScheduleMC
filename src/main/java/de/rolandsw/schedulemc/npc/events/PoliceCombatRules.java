@@ -62,9 +62,9 @@ public final class PoliceCombatRules {
         return stars == 1 ? FireMode.NON_LETHAL : FireMode.LETHAL;
     }
 
-    /** Festnehmen ist bei 5 Sternen (Schiessbefehl) nicht moeglich - ausser der Kampf ist abgeschaltet. */
-    public static boolean arrestAllowed(int stars, boolean combatEnabled) {
-        return !combatEnabled || stars < 5;
+    /** Festnehmen ist bei 5 Sternen (Schiessbefehl) nur moeglich, wenn der Spieler sich ergeben hat (oder der Kampf aus ist). */
+    public static boolean arrestAllowed(int stars, boolean combatEnabled, boolean surrendered) {
+        return !combatEnabled || stars < 5 || surrendered;
     }
 
     /** Waffe nach Stufe, Platz in der Gruppe und SWAT-Status. */

@@ -324,8 +324,10 @@ public class PoliceAIHandler {
         UUID lastTarget = lastPursuitTarget.get(npc.getUUID());
         // Kampf: Gegenwehr (Angriff auf die Polizei, gezogene Waffe) oder Schiessbefehl (5 Sterne)
         boolean combatOn = ModConfigHandler.COMMON.POLICE_COMBAT_ENABLED.get();
-        boolean resisting = hasTarget && PoliceCombat.isResisting(targetCriminal, currentTick, highestWantedLevel);
-        PoliceCombatRules.FireMode fireMode = combatOn && hasTarget
+        boolean surrendered = hasTarget && PoliceSurrender.isSurrendered(targetCriminal.getUUID(), currentTick);
+        boolean resisting = hasTarget && !surrendered
+            && PoliceCombat.isResisting(targetCriminal, currentTick, highestWantedLevel);
+        PoliceCombatRules.FireMode fireMode = combatOn && hasTarget && !surrendered
             ? PoliceCombatRules.fireMode(highestWantedLevel, resisting) : PoliceCombatRules.FireMode.NONE;
         boolean wasRetreating = npc.getPersistentData().getBoolean("PoliceRetreating");
         boolean retreat = fireMode != PoliceCombatRules.FireMode.NONE
@@ -338,10 +340,10 @@ public class PoliceAIHandler {
         boolean engage = fireMode != PoliceCombatRules.FireMode.NONE
             && npc.distanceTo(targetCriminal) <= PoliceCombatRules.ENGAGE_DISTANCE;
         boolean arrestRange = hasTarget && npc.distanceTo(targetCriminal) < arrestDistance
-            && PoliceCombatRules.arrestAllowed(highestWantedLevel, combatOn);
+            && PoliceCombatRules.arrestAllowed(highestWantedLevel, combatOn, surrendered);
 
         // Verwarnen kann nur, wer nah genug ist; entfernte Einheiten laufen erst hin
-        boolean warnEligible = hasTarget && fireMode == PoliceCombatRules.FireMode.NONE
+        boolean warnEligible = hasTarget && fireMode == PoliceCombatRules.FireMode.NONE && !surrendered
             && PoliceWarningSystem.shouldWarnInsteadOfPursue(highestWantedLevel)
             && npc.distanceTo(targetCriminal) <= PoliceStateMachine.WARN_DISTANCE;
         // Der Status der Verwarnung wird genau einmal je Durchlauf geprueft (er hat Folgen: Flucht, Strafe)
@@ -374,16 +376,21 @@ public class PoliceAIHandler {
                 // wenn mehrere Polizisten gleichzeitig versuchen zu arrestieren
                 Long previousStartTick = arrestTimers.putIfAbsent(playerUUID, currentTick);
 
+                // Fesseln: wer stillsteht, verlangsamt ist oder sich ergeben hat, ist nach hoechstens 3 s dran
+                boolean still = ArrestRules.isStill(PoliceSurrender.speedOf(playerUUID),
+                    targetCriminal.hasEffect(MobEffects.MOVEMENT_SLOWDOWN));
+                long cuffTicks = ArrestRules.cuffTicks(arrestCooldown, still, surrendered);
+
                 if (previousStartTick == null) {
-                    int cooldownSeconds = ConfigCache.getPoliceArrestCooldownSeconds();
+                    int cooldownSeconds = (int) Math.ceil(cuffTicks / 20.0);
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in_progress", cooldownSeconds));
                 } else {
                     long elapsed = currentTick - previousStartTick;
-                    if (elapsed >= arrestCooldown) {
-                        arrestPlayer(npc, targetCriminal);
+                    if (elapsed >= cuffTicks) {
+                        arrestPlayer(npc, targetCriminal, surrendered);
                         arrestTimers.remove(playerUUID);
                     } else if (elapsed % 20 == 0) {
-                        int remainingSeconds = (int) Math.ceil((arrestCooldown - elapsed) / 20.0);
+                        int remainingSeconds = (int) Math.ceil((cuffTicks - elapsed) / 20.0);
                         targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in", remainingSeconds));
                     }
                 }
@@ -478,7 +485,7 @@ public class PoliceAIHandler {
     /**
      * Festnahme eines Spielers
      */
-    private void arrestPlayer(CustomNPCEntity police, ServerPlayer player) {
+    private void arrestPlayer(CustomNPCEntity police, ServerPlayer player, boolean surrendered) {
         int wantedLevel = CrimeManager.getWantedLevel(player.getUUID());
         if (wantedLevel <= 0) return; // Kein Wanted-Level mehr
 
@@ -550,8 +557,11 @@ public class PoliceAIHandler {
             unserved.stream().map(r -> r.getFineAmount()).toList(),
             unserved.stream().map(r -> r.getPrisonDays()).toList(),
             wantedLevel, cash + bank);
-        double fine = Math.max(0.0, sentence.fine() - raidFinePaid);
-        int jailTimeSeconds = sentence.jailSeconds();
+        double fine = ArrestRules.fineAfterSurrender(Math.max(0.0, sentence.fine() - raidFinePaid), surrendered);
+        int jailTimeSeconds = ArrestRules.jailAfterSurrender(sentence.jailSeconds(), surrendered);
+        if (surrendered) {
+            player.sendSystemMessage(Component.translatable("event.police.surrender_discount"));
+        }
         // Beweislage (Zeugen, Polizei vor Ort) aus den Taten; die Festnahme selbst ist kein Beweis
         var evidenceMgr = de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.getInstance();
         if (evidenceMgr != null) {
@@ -561,6 +571,12 @@ public class PoliceAIHandler {
 
         double paidFine = PoliceCash.payFine(player.getUUID(), fine);
         player.sendSystemMessage(Component.translatable("event.police.arrested"));
+        // Konfiszierung: Waffen, Munition und illegale Drogen wandern in die Asservatenkammer
+        int confiscated = PoliceConfiscation.confiscateWeapons(player) + PoliceConfiscation.confiscateDrugs(player);
+        if (confiscated > 0) {
+            player.sendSystemMessage(Component.translatable("event.police.confiscated"));
+        }
+        PoliceSurrender.cancel(player.getUUID());
         if (paidFine > 0) {
             player.sendSystemMessage(Component.translatable("event.police.fine",
                 de.rolandsw.schedulemc.util.MoneyText.number(paidFine, 2)));

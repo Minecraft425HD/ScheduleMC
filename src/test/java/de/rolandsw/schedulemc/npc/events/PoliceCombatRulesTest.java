@@ -32,9 +32,10 @@ class PoliceCombatRulesTest {
 
     @Test
     void noArrestAtFiveStarsUnlessCombatDisabled() {
-        assertThat(PoliceCombatRules.arrestAllowed(4, true)).isTrue();
-        assertThat(PoliceCombatRules.arrestAllowed(5, true)).isFalse();
-        assertThat(PoliceCombatRules.arrestAllowed(5, false)).isTrue();
+        assertThat(PoliceCombatRules.arrestAllowed(4, true, false)).isTrue();
+        assertThat(PoliceCombatRules.arrestAllowed(5, true, false)).isFalse();
+        assertThat(PoliceCombatRules.arrestAllowed(5, false, false)).isTrue();
+        assertThat(PoliceCombatRules.arrestAllowed(5, true, true)).isTrue();
     }
 
     @Test

@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Hausfriedensbruch: Wer eine Sperrzone betritt (Gefaengnis-Plot oder nicht oeffentlicher Regierungs-Plot),
- * ohne Zugang zu haben, begeht TRESPASSING. Folgen nur, wenn Polizei oder Zeugen es sehen.
+ * ohne Zugang zu haben, begeht TRESPASSING. Folge: sofort 5 Sterne (Schiessbefehl), ohne Zeugen.
  */
 @Mod.EventBusSubscriber
 public final class RestrictedZoneHandler {
@@ -46,8 +46,8 @@ public final class RestrictedZoneHandler {
             if (PrisonManager.getInstance().isPrisoner(player.getUUID())) return;
             if (!THROTTLE.tryAcquire("trespass:" + player.getUUID(), player.level().getGameTime(), COOLDOWN_TICKS)) return;
 
-            CrimeReporter.commit(player, CrimeType.TRESPASSING, player.blockPosition(), null,
-                CrimeType.TRESPASSING.getWantedStars());
+            // Sperrzone: sofort 5 Sterne, ohne Zeugen (Kameras, Wachen, Alarm)
+            CrimeReporter.commitKnown(player, CrimeType.TRESPASSING, player.blockPosition(), null, 5);
         });
     }
 }

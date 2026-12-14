@@ -36,6 +36,12 @@ public class NPCNetworkHandler {
             .consumerMainThread(SpawnNPCPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(SurrenderPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(SurrenderPacket::decode)
+            .encoder(SurrenderPacket::encode)
+            .consumerMainThread(SurrenderPacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(NPCActionPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(NPCActionPacket::decode)
             .encoder(NPCActionPacket::encode)
