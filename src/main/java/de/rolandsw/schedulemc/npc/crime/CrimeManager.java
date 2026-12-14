@@ -52,9 +52,11 @@ public class CrimeManager {
     private static int clientSearchX = 0;
     private static int clientSearchZ = 0;
     private static int clientSearchRadius = 0;
+    private static int clientEligibleTotalTicks = 0;
 
-    // Letzte bekannte Position pro Spieler (nur im Speicher; nach Neustart = aktuelle Position)
+    // Letzte bekannte Position pro Spieler (wird zusammen mit dem Such-Timer persistiert)
     private static final Map<UUID, double[]> lastKnownPositions = new ConcurrentHashMap<>();
+    private static volatile SearchModel.Tuning searchTuning = SearchModel.Tuning.DEFAULT;
 
     private static final CrimePersistenceManager persistence =
         new CrimePersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_crimes.json"), GSON);
@@ -247,6 +249,15 @@ public class CrimeManager {
         return Math.max(0, currentTick - startTick) / 20.0;
     }
 
+    /** Setzt die Suchmodell-Skalierung (aus der Config; vom Polizei-Handler je Tick aktualisiert). */
+    public static void setSearchTuning(SearchModel.Tuning tuning) {
+        searchTuning = tuning;
+    }
+
+    public static SearchModel.Tuning getSearchTuning() {
+        return searchTuning;
+    }
+
     /** Merkt die Position, an der die Polizei den Spieler zuletzt gesehen hat. */
     public static void setLastKnownPosition(UUID playerUUID, double x, double z) {
         lastKnownPositions.put(playerUUID, new double[]{x, z});
@@ -265,7 +276,7 @@ public class CrimeManager {
         }
         int level = getWantedLevel(playerUUID);
         double mult = de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID);
-        double seconds = SearchModel.secondsUntilEligible(level, secondsOutOfSight(playerUUID, currentTick), mult);
+        double seconds = SearchModel.secondsUntilEligible(level, secondsOutOfSight(playerUUID, currentTick), mult, searchTuning);
         return (long) Math.ceil(seconds * 20.0);
     }
 
@@ -279,7 +290,7 @@ public class CrimeManager {
 
         int level = getWantedLevel(playerUUID);
         double mult = de.rolandsw.schedulemc.gang.GangEffects.escapeTimeMultiplier(playerUUID);
-        if (SearchModel.escaped(level, secondsOutOfSight(playerUUID, currentTick), distanceToLastKnown, mult)) {
+        if (SearchModel.escaped(level, secondsOutOfSight(playerUUID, currentTick), distanceToLastKnown, mult, searchTuning)) {
             // Erfolgreich abgeschüttelt: ALLE Sterne entfernen
             wantedLevels.remove(playerUUID);
             lastCrimeDay.remove(playerUUID);
@@ -326,7 +337,8 @@ public class CrimeManager {
         return clientEscapeTime;
     }
 
-    public static void setClientSearch(boolean searching, int x, int z, int radius) {
+    public static void setClientSearch(boolean searching, int x, int z, int radius, int eligibleTotalTicks) {
+        clientEligibleTotalTicks = eligibleTotalTicks;
         clientSearching = searching;
         clientSearchX = x;
         clientSearchZ = z;
@@ -336,6 +348,10 @@ public class CrimeManager {
     /** {@code true} solange die Polizei nach dem Spieler sucht (Sterne blinken). */
     public static boolean isClientSearching() {
         return clientSearching;
+    }
+
+    public static int getClientEligibleTotalTicks() {
+        return clientEligibleTotalTicks;
     }
 
     public static int getClientSearchX() {
@@ -439,6 +455,18 @@ public class CrimeManager {
                 LOGGER.info("Loaded {} escape timers", escapeTimers.size());
             }
 
+            // Letzte bekannte Positionen (Mittelpunkt des Suchkreises)
+            if (data.lastKnown != null) {
+                for (Map.Entry<String, double[]> entry : data.lastKnown.entrySet()) {
+                    try {
+                        if (entry.getKey() == null || entry.getValue() == null || entry.getValue().length < 2) continue;
+                        lastKnownPositions.put(UUID.fromString(entry.getKey()), entry.getValue());
+                    } catch (IllegalArgumentException e) {
+                        LOGGER.error("Invalid UUID in last known positions: {}", entry.getKey(), e);
+                    }
+                }
+            }
+
             // FIX 8: Load crime history
             if (data.crimeRecords != null) {
                 for (Map.Entry<String, List<CrimeRecord>> entry : data.crimeRecords.entrySet()) {
@@ -483,6 +511,11 @@ public class CrimeManager {
                 data.escapeTimers.put(entry.getKey().toString(), entry.getValue());
             }
 
+            // Letzte bekannte Positionen
+            for (Map.Entry<UUID, double[]> entry : lastKnownPositions.entrySet()) {
+                data.lastKnown.put(entry.getKey().toString(), entry.getValue());
+            }
+
             // FIX 8: Persist crime records
             for (Map.Entry<UUID, List<CrimeRecord>> entry : crimeHistory.entrySet()) {
                 data.crimeRecords.put(entry.getKey().toString(), entry.getValue());
@@ -507,6 +540,7 @@ public class CrimeManager {
             wantedLevels.clear();
             lastCrimeDay.clear();
             escapeTimers.clear();
+            lastKnownPositions.clear();
             crimeHistory.clear();
         }
     }
@@ -515,6 +549,7 @@ public class CrimeManager {
         Map<String, Integer> wantedLevels = new HashMap<>();  // NOPMD
         Map<String, Long> lastCrimeDay = new HashMap<>();  // NOPMD
         Map<String, Long> escapeTimers = new HashMap<>(); // FIX 5  // NOPMD
+        Map<String, double[]> lastKnown = new HashMap<>();  // NOPMD
         Map<String, List<CrimeRecord>> crimeRecords = new HashMap<>(); // FIX 8  // NOPMD
     }
 
@@ -523,6 +558,7 @@ public class CrimeManager {
         wantedLevels.clear();
         lastCrimeDay.clear();
         escapeTimers.clear();
+        lastKnownPositions.clear();
         crimeHistory.clear();
         persistence.resetPersistenceState();
     }

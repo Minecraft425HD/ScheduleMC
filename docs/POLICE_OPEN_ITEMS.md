@@ -16,11 +16,10 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 
 ## 1. Phase 1 (Auslöser, Drogengesetz, Beweise)
 
-- ❓ `CrimeType.SHOPLIFTING` hat **keinen Auslöser** (Ladendiebstahl existiert nicht im Spiel). Entscheidung:
-  Enum-Wert löschen (wie FRAUD/BLACK_MARKET/DRUG_USE) oder Ladendiebstahl bauen. **Nicht ungefragt löschen.**
+- ✅ `CrimeType.SHOPLIFTING` gelöscht (Entscheidung des Besitzers 2026-12-14; es gibt keinen Ladendiebstahl).
 - 🚫 `GANG_VIOLENCE` (E5, PvP) — zurückgestellt.
 - 🚫 `TRAFFIC_VIOLATION` — hängt an den Fahrzeugen, zurückgestellt.
-- ⚠️ Ladenraub: Beute wird **neu erzeugt**, nicht aus `ShopAccount`/Besitzer abgebucht (❓ ändern?).
+- ⚠️ Ladenraub: Beute wird **neu erzeugt**, nicht aus `ShopAccount`/Besitzer abgebucht (Entscheidung 2026-12-14: so lassen).
   Shift+Waffe+Klick auf Händler bedeutet jetzt Raub statt Taschendiebstahl.
 - ⚠️ Zwischenprodukt-Liste (`DrugLaw.INTERMEDIATES`) wurde von mir festgelegt; nicht gegengeprüft mit dem Besitzer.
   Zwischenprodukte werden nur bei Inventar-Scans gezählt (nicht in Containern/Räumen).
@@ -41,8 +40,7 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 
 - ⚠️ Temporäre Streifen nur zu Fuß und ohne Rollen (Blocker/Flanker/Sucher).
 - ⚠️ Skin temporärer Polizisten fällt auf `default.png` zurück, wenn keine Stations-Polizei in der Nähe ist.
-- ⚠️ Altes `callBackup` (Limits 2/4) läuft nach Festnahmen weiter neben dem Director; `PoliceBackupSystem`-Limits nicht abgeglichen
-  (❓ `callBackup` zugunsten des Directors entfernen?).
+- ✅ Altes `callBackup`/`canCallBackup` entfernt (Entscheidung 2026-12-14: zwei Systeme braucht es nicht); der Director ist allein zuständig.
 - ⏳ SWAT/gepanzerte Einheiten (Phase 5).
 - 🚫 Fahrzeug-Config-Optionen (`vehicle_pursuit_enabled`, `vehicle_speed_multiplier`, `siren_*`, `roadblock_*`,
   `traffic_violations_enabled`, `speed_limit_default`) und `flanking_enabled` werden **noch nicht gelesen**
@@ -56,16 +54,16 @@ Auslöser: `docs/PLAN_CRIME_TRIGGERS.md`.
 - ✅ `SearchModel` (Tabellen 20/30/45/60/90 s · 40/60/80/100/120 Blöcke · 60/90/120/150/180 s), wachsender Radius ab 15 Blöcken,
   Entkommen = (außer Sicht ≥ Mindestzeit **und** ≥ Radius von letzter bekannter Position) **oder** Suchhöchstdauer erreicht.
 - ✅ Raster-/Sektorsuche (`SearchGrid`), blinkende Sterne (Suche) vs. dauerhaft (Sichtkontakt), Suchkreis auf der Vollbild-Weltkarte.
-- ⚠️ Suchkreis nur auf der **Vollbildkarte**, nicht auf der Minimap; bei rotierter Karte ungeprüft.
-- ⚠️ Die Mindestzeit außer Sicht und der Radius sind **Konstanten**, keine Config-Optionen.
-- ⚠️ Letzte bekannte Position liegt nur im Speicher: nach Neustart gilt die aktuelle Position als Mittelpunkt
-  (Entkommen dann praktisch nur über die Suchhöchstdauer).
-- ⚠️ Der Escape-Timer (persistiert) bedeutet jetzt „Sichtung verloren seit“. Alte Spielstände mit laufendem Timer
-  werden mit den neuen Zeiten interpretiert (keine Migration nötig, laut Projektregel).
-- ⚠️ `POLICE_SEARCH_DURATION_SECONDS` begrenzt weiterhin die Such**einheit**; das Sterne-Entkommen folgt dem Suchmodell.
-  Beide laufen unabhängig (eine Einheit kann früher aufgeben als der Stern verfällt).
-- ⚠️ `POLICE_SEARCH_RADIUS` gilt nur noch als Rückfall, wenn kein Suchkreis aktiv ist. Die frühere
-  Bewegungsrichtungs-Suche wurde durch die Sektorsuche ersetzt (Richtung des Spielers wird nicht mehr genutzt).
+- ✅ Suchkreis auf Minimap (mit Kartenrotation wie die NPC-Marker), Minimap-Vollbild und Weltkarte — ⚠️ aber ungetestet im Spiel,
+  v. a. Rotation/Skalierung der Minimap sind nur rechnerisch an die NPC-Marker angelehnt.
+- ✅ Zeiten/Radien konfigurierbar: `search_out_of_sight_factor`, `search_max_radius_factor`, `search_max_duration_factor`
+  (Faktoren 0,25–4 auf die Plan-Tabellen) und `search_radius` (= Startradius, Standard 15). Die frühere Option
+  `search_duration_seconds` entfiel; Einheiten suchen so lange wie das Suchmodell erlaubt. Die Tabellen pro Stern selbst bleiben Konstanten.
+- ✅ Letzte bekannte Position wird mit dem Such-Timer persistiert (`schedulemc_crimes.json`, Feld `lastKnown`).
+- ⚠️ Der Escape-Timer (persistiert) bedeutet jetzt „Sichtung verloren seit“.
+- ⚠️ Die Suchkreis-Konfig wird serverseitig je Tick aus der Config gelesen; der Client erhält Radius/Mittelpunkt/Mindestzeit per Paket.
+- ⚠️ Die Bewegungsrichtungs-Suche wurde durch die Sektorsuche ersetzt (Richtung des Spielers wird nicht mehr genutzt).
+- ⚠️ Gebäude ohne Sichtlinie zählen weiter als Versteck (wie zuvor); kein „Polizei betritt Gebäude“.
 - ⚠️ Sperrzonen (Regierung/Gefängnis/Wache) → sofort 5★ gehört zu Phase 9, nicht umgesetzt.
 - ⚠️ Gebäude ohne Sichtlinie zählen weiter als Versteck (wie zuvor); kein „Polizei betritt Gebäude“.
 

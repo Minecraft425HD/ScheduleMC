@@ -17,15 +17,18 @@ public class WantedLevelSyncPacket {
     private final int searchX;
     private final int searchZ;
     private final int searchRadius;
+    private final int eligibleTotalTicks; // Mindestzeit außer Sicht dieser Stufe (für den HUD-Balken)
 
     public WantedLevelSyncPacket(int wantedLevel, long escapeTimeRemaining,
-                                 boolean searching, int searchX, int searchZ, int searchRadius) {
+                                 boolean searching, int searchX, int searchZ, int searchRadius,
+                                 int eligibleTotalTicks) {
         this.wantedLevel = wantedLevel;
         this.escapeTimeRemaining = escapeTimeRemaining;
         this.searching = searching;
         this.searchX = searchX;
         this.searchZ = searchZ;
         this.searchRadius = searchRadius;
+        this.eligibleTotalTicks = eligibleTotalTicks;
     }
 
     public void encode(FriendlyByteBuf buf) {
@@ -35,6 +38,7 @@ public class WantedLevelSyncPacket {
         buf.writeInt(searchX);
         buf.writeInt(searchZ);
         buf.writeInt(searchRadius);
+        buf.writeInt(eligibleTotalTicks);
     }
 
     public static WantedLevelSyncPacket decode(FriendlyByteBuf buf) {
@@ -42,6 +46,7 @@ public class WantedLevelSyncPacket {
             buf.readInt(),
             buf.readLong(),
             buf.readBoolean(),
+            buf.readInt(),
             buf.readInt(),
             buf.readInt(),
             buf.readInt()
@@ -52,7 +57,7 @@ public class WantedLevelSyncPacket {
         PacketHandler.handleClientPacket(ctx, () -> {
             CrimeManager.setClientWantedLevel(wantedLevel);
             CrimeManager.setClientEscapeTime(escapeTimeRemaining);
-            CrimeManager.setClientSearch(searching, searchX, searchZ, searchRadius);
+            CrimeManager.setClientSearch(searching, searchX, searchZ, searchRadius, eligibleTotalTicks);
         });
     }
 }

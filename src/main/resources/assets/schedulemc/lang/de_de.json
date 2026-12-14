@@ -2886,8 +2886,6 @@
   "config.label.arrest_distance_1f_blocks_230e3ec7": "Festnahme-Distanz: %s Blöcke",
   "config.label.evidence_multiplier_2a5b5380": "Beweis-Multiplikator",
   "config.label.e_search_pursuit_9b8d8b32": "§e🔍 SUCHE & VERFOLGUNG",
-  "config.label.search_duration_ds_01ead5c3": "Suchdauer: %ss",
-  "config.label.search_radius_d_blocks_a6575ccd": "Suchradius: %s Blöcke",
   "config.label.target_update_ds_f8edb3c6": "Ziel-Aktualisierung: %ss",
   "config.label.backup_radius_d_blocks_f9dfa6bf": "Verstärkungs-Radius: %s Blöcke",
   "config.label.indoor_hiding_3a3f8680": "Verstecken in Gebäuden",
@@ -5393,5 +5391,9 @@
   "network.bank.id_label": "ID: ",
   "message.payment.recurring_paused": "Dauerauftrag pausiert",
   "message.bank.invalid_payment_id": "⚠ Ungültige Dauerauftrag-ID!",
-  "message.bank.order_deleted": "DAUERAUFTRAG GELÖSCHT"
+  "message.bank.order_deleted": "DAUERAUFTRAG GELÖSCHT",
+  "config.label.start_search_radius_d_blocks_e45da73e": "Start-Suchradius: %d Blöcke",
+  "config.label.out_of_sight_time_x_2f_7f83cd4f": "Zeit außer Sicht: x%.2f",
+  "config.label.final_search_radius_x_2f_a69a5764": "End-Suchradius: x%.2f",
+  "config.label.search_give_up_time_x_2f_e09d0570": "Such-Aufgabezeit: x%.2f"
 }

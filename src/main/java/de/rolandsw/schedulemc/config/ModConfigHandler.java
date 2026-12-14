@@ -132,7 +132,9 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.IntValue POLICE_ARREST_COOLDOWN_SECONDS;
         public final ForgeConfigSpec.IntValue POLICE_DETECTION_RADIUS;
         public final ForgeConfigSpec.DoubleValue POLICE_ARREST_DISTANCE;
-        public final ForgeConfigSpec.IntValue POLICE_SEARCH_DURATION_SECONDS;
+        public final ForgeConfigSpec.DoubleValue POLICE_SEARCH_OUT_OF_SIGHT_FACTOR;
+        public final ForgeConfigSpec.DoubleValue POLICE_SEARCH_MAX_RADIUS_FACTOR;
+        public final ForgeConfigSpec.DoubleValue POLICE_SEARCH_MAX_DURATION_FACTOR;
         public final ForgeConfigSpec.IntValue POLICE_SEARCH_RADIUS;
         public final ForgeConfigSpec.IntValue POLICE_SEARCH_TARGET_UPDATE_SECONDS;
         public final ForgeConfigSpec.IntValue POLICE_BACKUP_SEARCH_RADIUS;
@@ -697,13 +699,21 @@ public class ModConfigHandler {
                     .comment("Distance in blocks at which an arrest is possible")
                     .defineInRange("arrest_distance", 2.0, 1.0, 10.0);
 
-            POLICE_SEARCH_DURATION_SECONDS = builder
-                    .comment("Dauer in Sekunden, wie lange Polizei nach entkommenem Spieler sucht")
-                    .defineInRange("search_duration_seconds", 60, 10, 300);
+            POLICE_SEARCH_OUT_OF_SIGHT_FACTOR = builder
+                    .comment("Factor on the time out of sight needed to shake the police (base 20/30/45/60/90 s at 1-5 stars)")
+                    .defineInRange("search_out_of_sight_factor", 1.0, 0.25, 4.0);
+
+            POLICE_SEARCH_MAX_RADIUS_FACTOR = builder
+                    .comment("Factor on the final search radius (base 40/60/80/100/120 blocks at 1-5 stars)")
+                    .defineInRange("search_max_radius_factor", 1.0, 0.25, 4.0);
+
+            POLICE_SEARCH_MAX_DURATION_FACTOR = builder
+                    .comment("Factor on the maximum search duration after which police give up (base 60/90/120/150/180 s at 1-5 stars)")
+                    .defineInRange("search_max_duration_factor", 1.0, 0.25, 4.0);
 
             POLICE_SEARCH_RADIUS = builder
-                    .comment("Search radius in blocks in which police search for players")
-                    .defineInRange("search_radius", 50, 10, 100);
+                    .comment("Initial search radius in blocks around the last known position; it grows up to the final radius of the star level")
+                    .defineInRange("search_radius", 15, 5, 60);
 
             POLICE_SEARCH_TARGET_UPDATE_SECONDS = builder
                     .comment("Interval in seconds for how often police pick a new search target")

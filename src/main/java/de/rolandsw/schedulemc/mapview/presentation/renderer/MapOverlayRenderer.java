@@ -4,6 +4,7 @@ import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
 import de.rolandsw.schedulemc.mapview.navigation.graph.NavigationOverlay;
 import de.rolandsw.schedulemc.mapview.npc.NPCMapRenderer;
+import de.rolandsw.schedulemc.mapview.npc.SearchCircleRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -97,8 +98,11 @@ public class MapOverlayRenderer {
 
         if (fullscreen) {
             npcMapRenderer.renderOnWorldmap(graphics, lastX, lastZ, scWidth, scHeight, zoom, 0, 0);
+            // Suchkreis der Polizei: Kartenmitte = Spielerposition, 1/zoom Pixel pro Block
+            SearchCircleRenderer.renderOnWorldmap(graphics, scWidth / 2, scHeight / 2, lastX, lastZ, 1.0f / zoom);
         } else {
             npcMapRenderer.renderOnMinimap(graphics, lastX, lastZ, mapSize, zoom, mapX, mapY, rotation);
+            SearchCircleRenderer.renderOnMinimap(graphics, lastX, lastZ, mapSize, zoom, mapX, mapY, rotation);
         }
     }
 }

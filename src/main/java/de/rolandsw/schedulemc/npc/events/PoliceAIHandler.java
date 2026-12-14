@@ -489,9 +489,6 @@ public class PoliceAIHandler {
             PoliceBackupSystem.upgradeToRaid(player.getUUID());
             PoliceBackupSystem.registerPolice(player.getUUID(), police.getUUID(), true);
 
-            // Rufe Verstärkung (bis zu 4 Polizisten total)
-            PoliceBackupSystem.callBackup(player, police);
-
         } else {
             // Keine illegalen Items - normale Verfolgung (max 2 Polizisten)
             PoliceBackupSystem.registerPolice(player.getUUID(), police.getUUID(), false);
@@ -637,6 +634,12 @@ public class PoliceAIHandler {
         if (wantedLevel > 0) {
             long currentTick = player.level().getGameTime();
 
+            CrimeManager.setSearchTuning(new SearchModel.Tuning(
+                    ModConfigHandler.COMMON.POLICE_SEARCH_OUT_OF_SIGHT_FACTOR.get(),
+                    ModConfigHandler.COMMON.POLICE_SEARCH_MAX_RADIUS_FACTOR.get(),
+                    ModConfigHandler.COMMON.POLICE_SEARCH_MAX_DURATION_FACTOR.get(),
+                    ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS.get()));
+
             // Finde nächste Polizei (OPTIMIERT: Cache statt getEntitiesOfClass World-Scan)
             int backupSearchRadius = ModConfigHandler.COMMON.POLICE_BACKUP_SEARCH_RADIUS.get();
             List<CustomNPCEntity> nearbyPolice = new ArrayList<>();
@@ -721,7 +724,7 @@ public class PoliceAIHandler {
                 searchX = (int) center[0];
                 searchZ = (int) center[1];
                 searchRadius = (int) Math.round(SearchModel.radius(wantedLevel,
-                        CrimeManager.secondsOutOfSight(player.getUUID(), currentTick)));
+                        CrimeManager.secondsOutOfSight(player.getUUID(), currentTick), CrimeManager.getSearchTuning()));
             }
             int lastSyncedLevel = lastSyncedWantedLevel.getOrDefault(player.getUUID(), -1);
             long lastSyncedTime = lastSyncedEscapeTime.getOrDefault(player.getUUID(), -1L);
@@ -730,7 +733,8 @@ public class PoliceAIHandler {
 
             if (wantedLevel != lastSyncedLevel || escapeTime != lastSyncedTime || searchKey != lastSearchKey) {
                 NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(wantedLevel, escapeTime,
-                        searching, searchX, searchZ, searchRadius), player);
+                        searching, searchX, searchZ, searchRadius,
+                        (int) Math.round(SearchModel.outOfSightSeconds(wantedLevel, CrimeManager.getSearchTuning()) * 20.0)), player);
                 lastSyncedWantedLevel.put(player.getUUID(), wantedLevel);
                 lastSyncedEscapeTime.put(player.getUUID(), escapeTime);
                 lastSyncedSearch.put(player.getUUID(), searchKey);
@@ -739,7 +743,7 @@ public class PoliceAIHandler {
             // Kein Wanted-Level → cleanup und sync 0 zum Client (nur einmal)
             if (lastSyncedWantedLevel.getOrDefault(player.getUUID(), -1) != 0) {
                 arrestTimers.remove(player.getUUID());
-                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0, false, 0, 0, 0), player);
+                NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0, false, 0, 0, 0, 0), player);
                 lastSyncedWantedLevel.put(player.getUUID(), 0);
                 lastSyncedEscapeTime.put(player.getUUID(), 0L);
                 lastSyncedSearch.put(player.getUUID(), 0L);

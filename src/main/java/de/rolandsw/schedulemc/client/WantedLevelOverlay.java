@@ -94,7 +94,7 @@ public class WantedLevelOverlay {
                 // Fortschrittsbalken — relativ zur tatsächlichen Versteckdauer
                 // (je Stufe laut Suchmodell), auf [0..1] begrenzt, damit der Balken nie
                 // über seine Breite hinausläuft
-                long totalDuration = de.rolandsw.schedulemc.npc.crime.SearchModel.outOfSightSeconds(Math.max(wantedLevel, 1)) * 20L;
+                long totalDuration = Math.max(1, CrimeManager.getClientEligibleTotalTicks());
                 float progress = Math.min(1.0f, Math.max(0.0f, (float) escapeTime / totalDuration));
                 int barWidth = 120;
                 int barHeight = 6;

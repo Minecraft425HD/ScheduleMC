@@ -228,7 +228,7 @@ public class NPCLifeSystemIntegration {
      */
     private String getCrimeDescription(CrimeType crimeType) {
         return switch (crimeType) {
-            case PETTY_THEFT, SHOPLIFTING -> "a theft";
+            case PETTY_THEFT -> "a theft";
             case ASSAULT, AGGRAVATED_ASSAULT -> "an assault";
             case ARMED_VIOLENCE -> "armed violence";
             case BURGLARY -> "a burglary";

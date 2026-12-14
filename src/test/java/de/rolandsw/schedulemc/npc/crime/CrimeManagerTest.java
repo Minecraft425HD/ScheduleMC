@@ -177,7 +177,7 @@ class CrimeManagerTest {
         UUID player = UUID.randomUUID();
         CrimeManager.addWantedLevel(player, 1, 0L);      // level = 1
         CrimeManager.startEscapeTimer(player, 0L);        // started at tick 0
-        long duration = SearchModel.outOfSightSeconds(1) * 20L; // 400 ticks
+        long duration = (long) (SearchModel.outOfSightSeconds(1, SearchModel.Tuning.DEFAULT) * 20L); // 400 ticks
         long elapsed = 100L;
         long remaining = CrimeManager.getEscapeTimeRemaining(player, elapsed);
         assertThat(remaining).isEqualTo(duration - elapsed);
@@ -189,8 +189,19 @@ class CrimeManagerTest {
         UUID player = UUID.randomUUID();
         CrimeManager.addWantedLevel(player, 1, 0L);
         CrimeManager.startEscapeTimer(player, 0L);
-        long duration = SearchModel.outOfSightSeconds(1) * 20L;
+        long duration = (long) (SearchModel.outOfSightSeconds(1, SearchModel.Tuning.DEFAULT) * 20L);
         // Tick is past duration
         assertThat(CrimeManager.getEscapeTimeRemaining(player, duration + 1000L)).isEqualTo(0L);
+    }
+
+    @Test
+    @DisplayName("last known position is remembered and cleared with the wanted level")
+    void testLastKnownPosition_StoredAndCleared() {
+        UUID player = UUID.randomUUID();
+        assertThat(CrimeManager.getLastKnownPosition(player)).isNull();
+        CrimeManager.setLastKnownPosition(player, 10.5, -20.5);
+        assertThat(CrimeManager.getLastKnownPosition(player)).containsExactly(10.5, -20.5);
+        CrimeManager.clearWantedLevel(player);
+        assertThat(CrimeManager.getLastKnownPosition(player)).isNull();
     }
 }

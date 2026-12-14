@@ -21,7 +21,6 @@ public enum CrimeType {
     // ═══════════════════════════════════════════════════════════
 
     PETTY_THEFT("Petty theft", 2, 50, RumorType.THEFT, 1, 500.0, 1),
-    SHOPLIFTING("Shoplifting", 3, 100, RumorType.THEFT, 1, 500.0, 1),
     BURGLARY("Burglary", 6, 500, RumorType.BURGLARY, 2, 2000.0, 3),
     ROBBERY("Robbery", 7, 750, RumorType.ASSAULT, 2, 2500.0, 3),
 

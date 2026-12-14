@@ -1,11 +1,8 @@
 package de.rolandsw.schedulemc.npc.events;
 
-import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.AABB;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,88 +63,6 @@ public class PoliceBackupSystem {
     public static int getActivePoliceCount(UUID playerUUID) {
         Set<UUID> police = activePolice.get(playerUUID);
         return police != null ? police.size() : 0;
-    }
-
-    /**
-     * Prüft ob weitere Polizisten hinzugezogen werden können
-     */
-    public static boolean canCallBackup(UUID playerUUID) {
-        int currentCount = getActivePoliceCount(playerUUID);
-        boolean isRaid = isRaidPursuit.getOrDefault(playerUUID, false);
-
-        int maxPolice = isRaid ? 4 : 2;
-
-        return currentCount < maxPolice;
-    }
-
-    /**
-     * Ruft Verstärkung herbei
-     * Findet verfügbare Polizisten in der Nähe und weist sie der Verfolgung zu
-     */
-    public static void callBackup(ServerPlayer player, CustomNPCEntity caller) {
-        if (!canCallBackup(player.getUUID())) {
-            LOGGER.info("[BACKUP] No backup possible - maximum reached");
-            return;
-        }
-
-        boolean isRaid = isRaidPursuit.getOrDefault(player.getUUID(), false);
-        int maxPolice = isRaid ? 4 : 2;
-        int currentCount = getActivePoliceCount(player.getUUID());
-        int needed = maxPolice - currentCount;
-
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("[BACKUP] Calling {} backup(s) for player {} (Raid: {})",
-                needed, player.getName().getString(), isRaid);
-        }
-
-        // Suche Polizisten in 100-Block-Radius
-        AABB searchArea = new AABB(
-            caller.getX() - 100, caller.getY() - 20, caller.getZ() - 100,
-            caller.getX() + 100, caller.getY() + 20, caller.getZ() + 100
-        );
-
-        List<CustomNPCEntity> nearbyPolice = caller.level().getEntitiesOfClass(
-            CustomNPCEntity.class,
-            searchArea,
-            npc -> npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE &&
-                   !npc.equals(caller) &&
-                   !isPoliceAssigned(npc.getUUID())
-        );
-
-        if (nearbyPolice.isEmpty()) {
-            LOGGER.debug("[BACKUP] No available police found nearby");
-            return;
-        }
-
-        // Sortiere nach Entfernung
-        nearbyPolice.sort(Comparator.comparingDouble(npc ->
-            npc.distanceToSqr(caller.getX(), caller.getY(), caller.getZ())
-        ));
-
-        // Weise die nächsten verfügbaren Polizisten zu
-        int assigned = 0;
-        for (CustomNPCEntity police : nearbyPolice) {
-            if (assigned >= needed) {
-                break;
-            }
-
-            // Registriere Polizist
-            registerPolice(player.getUUID(), police.getUUID(), isRaid);
-
-            // Setze Ziel für Verstärkung (wird in PoliceAIHandler übernommen)
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug("[BACKUP] Police {} assigned as backup (Distance: {} blocks)",
-                    police.getNpcName(), String.format("%.1f", Math.sqrt(police.distanceToSqr(caller.getX(), caller.getY(), caller.getZ()))));
-            }
-
-            assigned++;
-        }
-
-        if (assigned > 0) {
-            LOGGER.debug("[BACKUP] {} backup(s) successfully assigned", assigned);
-        } else {
-            LOGGER.debug("[BACKUP] No backup assigned");
-        }
     }
 
     /**

@@ -2886,8 +2886,6 @@
   "config.label.arrest_distance_1f_blocks_230e3ec7": "Arrest Distance: %s blocks",
   "config.label.evidence_multiplier_2a5b5380": "Evidence Multiplier",
   "config.label.e_search_pursuit_9b8d8b32": "§e🔍 SEARCH & PURSUIT",
-  "config.label.search_duration_ds_01ead5c3": "Search Duration: %ss",
-  "config.label.search_radius_d_blocks_a6575ccd": "Search Radius: %s blocks",
   "config.label.target_update_ds_f8edb3c6": "Target Update: %ss",
   "config.label.backup_radius_d_blocks_f9dfa6bf": "Backup Radius: %s blocks",
   "config.label.indoor_hiding_3a3f8680": "Indoor Hiding",
@@ -5393,5 +5391,9 @@
   "network.bank.id_label": "ID: ",
   "message.payment.recurring_paused": "Recurring payment paused",
   "message.bank.invalid_payment_id": "⚠ Invalid standing order ID!",
-  "message.bank.order_deleted": "STANDING ORDER DELETED"
+  "message.bank.order_deleted": "STANDING ORDER DELETED",
+  "config.label.start_search_radius_d_blocks_e45da73e": "Start Search Radius: %d blocks",
+  "config.label.out_of_sight_time_x_2f_7f83cd4f": "Out-of-Sight Time: x%.2f",
+  "config.label.final_search_radius_x_2f_a69a5764": "Final Search Radius: x%.2f",
+  "config.label.search_give_up_time_x_2f_e09d0570": "Search Give-Up Time: x%.2f"
 }

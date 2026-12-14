@@ -346,7 +346,9 @@ public class PoliceSearchBehavior {
         }
 
         long elapsed = currentTick - startTick;
-        long maxDuration = ModConfigHandler.COMMON.POLICE_SEARCH_DURATION_SECONDS.get() * 20L;
+        // Einheiten suchen so lange wie das Suchmodell die Suche für diese Stufe erlaubt
+        long maxDuration = (long) (SearchModel.maxSearchSeconds(CrimeManager.getWantedLevel(playerUUID),
+                CrimeManager.getSearchTuning()) * 20L);
 
         return elapsed >= maxDuration;
     }
@@ -407,11 +409,12 @@ public class PoliceSearchBehavior {
 
         if (needsNewTarget) {
             // Aktueller Suchradius aus dem Suchmodell (wächst mit der Zeit seit der Sichtung);
-            // ohne aktive Suche gilt der konfigurierte Radius.
-            double radius = ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS.get();
+            // ohne aktiven Suchkreis gilt der Startradius.
+            double radius = CrimeManager.getSearchTuning().startRadius();
             int level = CrimeManager.getWantedLevel(playerUUID);
             if (level > 0 && CrimeManager.isHiding(playerUUID)) {
-                radius = SearchModel.radius(level, CrimeManager.secondsOutOfSight(playerUUID, currentTick));
+                radius = SearchModel.radius(level, CrimeManager.secondsOutOfSight(playerUUID, currentTick),
+                        CrimeManager.getSearchTuning());
             }
 
             // Raster-Suche: jede Einheit bekommt einen eigenen Sektor

@@ -56,10 +56,16 @@ public class PoliceConfigScreen extends Screen {
         // === SEARCH & PURSUIT ===
         configList.addHeader(ConfigLabel.t("§e🔍 SEARCH & PURSUIT"));
         configList.addRow(
-            new IntSlider(0, 0, 180, "Search Duration: %ds",
-                ModConfigHandler.COMMON.POLICE_SEARCH_DURATION_SECONDS, 10, 600),
-            new IntSlider(0, 0, 180, "Search Radius: %d blocks",
-                ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS, 10, 200)
+            new IntSlider(0, 0, 180, "Start Search Radius: %d blocks",
+                ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS, 5, 60),
+            new DoubleSlider(0, 0, 180, "Out-of-Sight Time: x%.2f",
+                ModConfigHandler.COMMON.POLICE_SEARCH_OUT_OF_SIGHT_FACTOR, 0.25, 4.0)
+        );
+        configList.addRow(
+            new DoubleSlider(0, 0, 180, "Final Search Radius: x%.2f",
+                ModConfigHandler.COMMON.POLICE_SEARCH_MAX_RADIUS_FACTOR, 0.25, 4.0),
+            new DoubleSlider(0, 0, 180, "Search Give-Up Time: x%.2f",
+                ModConfigHandler.COMMON.POLICE_SEARCH_MAX_DURATION_FACTOR, 0.25, 4.0)
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Target Update: %ds",
