@@ -99,3 +99,49 @@ Alles ist **aus dem Code gelesen, nichts im Spiel beobachtet**; Wirkungen unten 
 - ❓ Sollen NPCs wirklich schlafen (im Haus verschwinden/liegen) oder nur „zu Hause stehen“?
 - ❓ Polizei-NPCs: Gehirn ganz aus (empfohlen) oder nur für Zeugen-/Angstreaktionen?
 - ⚠️ Nichts davon wurde im Spiel beobachtet; vor B3 wäre ein Spieltest des heutigen Verhaltens (Untersuchen-Wanderer, Zeitplan) sinnvoll.
+
+---
+
+## Anhang: Bewegungs-Tiefenprüfung (nur Code gelesen, nichts im Spiel beobachtet)
+
+Gelesen: `NPCBehaviorEngine`, `StandardActions`, `MoveToHome/Work/LeisureGoal`, `QuestEscortGoal`,
+`NPCPathNavigation`, `CompanionBehavior`, `NPCDrivingScheduler/-Task`, `NPCKnockoutHandler`,
+`CustomNPCEntity` (Konstruktor, `registerGoals`, `tick`), Aufrufer der Engine-Events.
+
+### Wer bewegt einen NPC? (alle Quellen)
+
+| Quelle | Mittel | Kennt die Engine? |
+|---|---|---|
+| Engine-Aktionen Flee/Hide/Investigate/AlertPolice | `navigation.moveTo/stop` | – |
+| Goals Home/Work/Leisure (Prio 4–6) | `navigation.moveTo` bei `start()` + alle 100 Ticks | nein |
+| `QuestEscortGoal` (Prio 1) | `moveTo(player)` alle 20 Ticks | nein |
+| Polizei-Goals (Prio 1–3) + `PoliceOrders` | `moveTo/stop` | nein |
+| `CompanionBehavior` (Goal, Prio 1) | `moveTo`, `teleportTo` | nein |
+| `NPCDrivingScheduler/-Task` | `setPos` pro Tick, `navigation.stop()` | nein |
+| `NPCKnockoutHandler` | `setDeltaMovement(0)`, `stop()` jeden Tick | nein |
+
+### Befunde
+
+1. **Die Engine prüft nie, ob der NPC gerade fährt, bewusstlos ist, Begleiter oder Polizist ist.**
+   Sie tickt in `CustomNPCEntity.tick()` (Zeile ~325) für jeden NPC mit `lifeSystemEnabled && lifeData != null`.
+2. **Fahren:** Während `isDriving()` setzt der Fahr-Task die Position und ruft jeden Schritt `navigation.stop()`.
+   Löst die Engine Flee/Hide aus, ruft sie `moveTo` auf, das der Task im nächsten Schritt wieder stoppt.
+   Der Zustand FLEEING/HIDING läuft trotzdem weiter (bis zu 60 s/120 s), die Statusanzeige zeigt "Flieht" obwohl der NPC im Auto sitzt.
+3. **Bewusstlos:** Knockout nullt Bewegung und Navigation jeden Tick (+ Slowness 255), also bewegt sich der NPC nicht.
+   Die Engine läuft aber weiter, wechselt Zustände und kann Fliehen anzeigen.
+4. **Begleiter:** `CompanionBehavior` (Goal Prio 1) und die Engine arbeiten parallel. Ein Begleiter, der erschrickt, bekommt
+   gleichzeitig `FleeAction` (moveTo 1.3) und `behaviorFollow` (moveTo Besitzer) – letzter Aufruf pro Tick gewinnt, das Ergebnis ist Zittern.
+5. **Polizei-NPCs** haben ebenfalls eine Engine, obwohl `PoliceOrders` und die Polizei-Goals führen. Fear/Witness-Events können
+   einen Beamten fliehen lassen (Konflikt mit Goal Prio 1).
+6. **Goals ↔ Engine:** Beide ändern `navigation` ohne Besitzer. Engine-`moveTo` wird spätestens nach ≤100 Ticks durch das nächste
+   Goal-`moveTo` (Home/Work/Leisure) überschrieben, Flee wird also nach höchstens 5 s unterbrochen, obwohl `canBeInterrupted=false`.
+   Das Flag gilt nur innerhalb der Engine.
+7. **Leisure-Goal** gilt für alle Nicht-Polizei-Typen außerhalb Arbeits-/Heimzeit, auch Händler außerhalb der Arbeit.
+8. **Investigate-Dauerschleife** (siehe Hauptanalyse): ~¼ aller NPCs laufen deterministisch ständig Zufallspunkte ab,
+   was gleichzeitig mit den Goals um die Navigation konkurriert.
+9. Nicht gelesen/unbewertet: Verhalten der Pfadsuche in der Praxis (Hänger, Türen, Performance bei vielen NPCs) –
+   dafür fehlen Beobachtungen im Spiel.
+
+### Konsequenz für die Modernisierung
+Vor B1–B3 muss **ein Besitzer der Navigation** feststehen (B2). B0 sollte zusätzlich die Engine für Fahren,
+Bewusstlosigkeit, Begleiter und Polizei abschalten (reine Guards am Anfang von `tick()`).
