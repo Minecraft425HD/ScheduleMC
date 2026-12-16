@@ -171,3 +171,11 @@ Details und Belege: `docs/ANALYSIS_POLICE_SYSTEM.md` (Abschnitt 3 und 6).
   5★ unverändert Schießbefehl (`PoliceCombatRules.fireMode(stars, resisting, armed)`).
 - ✅ Ansage im Kampf: "Waffe fallen lassen" nur mit gehaltener Waffe, sonst "Hör sofort auf!" (`event/overhead.police.stop_attacking`).
 - ⚠️ Nicht im Spiel getestet; die Wirkung (Gummimunition bei Fäusten) ist nicht balanciert.
+
+## 9. Ergeben und Schieben (2026-12-16)
+
+- 🐞 **Fehler behoben:** Wer von Polizisten geschoben wurde, verlor die Kapitulation (Tempo wurde aus der Positionsänderung gemessen).
+  Jetzt zählt nur eigene Bewegung: Tempo wird nur gemessen, solange der Spieler eine Bewegungstaste drückt (`xxa`/`zza`);
+  gilt auch für das schnelle Fesseln (`PoliceAIHandler`, "still").
+- ⚠️ Nur Seitwärts-/Vorwärtseingabe zählt; Springen auf der Stelle, Fahrzeuge/Elytra sind nicht gesondert behandelt. Nicht im Spiel getestet
+  (`xxa/zza` auf dem Server hängen vom Eingabepaket des Clients ab).

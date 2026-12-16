@@ -38,10 +38,15 @@ public final class PoliceSurrender {
         return until.remove(playerUUID) != null;
     }
 
-    /** Misst das Tempo (Bloecke/Tick, horizontal) aus der Positionsaenderung seit dem letzten Tick. */
-    public static void trackMovement(UUID playerUUID, double x, double z) {
+    /**
+     * Misst das Tempo (Bloecke/Tick, horizontal) aus der Positionsaenderung seit dem letzten Tick.
+     * Nur eigene Bewegung zaehlt: ohne Bewegungseingabe (z. B. von Polizisten geschoben, Rueckstoss) bleibt das Tempo 0.
+     *
+     * @param moveInput der Spieler drueckt gerade eine Bewegungstaste
+     */
+    public static void trackMovement(UUID playerUUID, double x, double z, boolean moveInput) {
         double[] prev = lastPos.put(playerUUID, new double[] {x, z});
-        double v = prev == null ? 0.0 : Math.hypot(x - prev[0], z - prev[1]);
+        double v = prev == null || !moveInput ? 0.0 : Math.hypot(x - prev[0], z - prev[1]);
         speed.put(playerUUID, v);
     }
 

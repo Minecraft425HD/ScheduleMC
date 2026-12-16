@@ -25,7 +25,8 @@ public final class PoliceArrestEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         EventHelper.handlePlayerTickEnd(event, p -> {
             if (!(p instanceof ServerPlayer player)) return;
-            PoliceSurrender.trackMovement(player.getUUID(), player.getX(), player.getZ());
+            PoliceSurrender.trackMovement(player.getUUID(), player.getX(), player.getZ(),
+                player.xxa != 0.0F || player.zza != 0.0F);
             long now = player.level().getGameTime();
             if (player.tickCount % 20 == 0 && PoliceSurrender.isSurrendered(player.getUUID(), now)) {
                 de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(player, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.SURRENDERING);
