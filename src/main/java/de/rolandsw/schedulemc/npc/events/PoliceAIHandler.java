@@ -327,8 +327,9 @@ public class PoliceAIHandler {
         boolean surrendered = hasTarget && PoliceSurrender.isSurrendered(targetCriminal.getUUID(), currentTick);
         boolean resisting = hasTarget && !surrendered
             && PoliceCombat.isResisting(targetCriminal, currentTick, highestWantedLevel);
+        boolean armed = hasTarget && NPCKnockoutHandler.isHoldingWeapon(targetCriminal);
         PoliceCombatRules.FireMode fireMode = combatOn && hasTarget && !surrendered
-            ? PoliceCombatRules.fireMode(highestWantedLevel, resisting) : PoliceCombatRules.FireMode.NONE;
+            ? PoliceCombatRules.fireMode(highestWantedLevel, resisting, armed) : PoliceCombatRules.FireMode.NONE;
         boolean wasRetreating = npc.getPersistentData().getBoolean("PoliceRetreating");
         boolean retreat = fireMode != PoliceCombatRules.FireMode.NONE
             && PoliceCombatRules.shouldRetreat(npc.getHealth(), npc.getMaxHealth(), wasRetreating);
@@ -478,9 +479,9 @@ public class PoliceAIHandler {
                     targetCriminal.getUUID(), weapon, role, rank, state == PoliceStateMachine.State.RETREAT));
                 // Ansage alle 10 Sekunden
                 if (state == PoliceStateMachine.State.COMBAT && npc.tickCount % 200 == 0) {
-                    String shout = highestWantedLevel >= 5 ? "event.police.open_fire" : "event.police.drop_weapon";
-                    targetCriminal.sendSystemMessage(Component.translatable(shout));
-                    de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(npc, highestWantedLevel >= 5 ? "overhead.police.open_fire" : "overhead.police.drop_weapon",
+                    String shout = highestWantedLevel >= 5 ? "open_fire" : armed ? "drop_weapon" : "stop_attacking";
+                    targetCriminal.sendSystemMessage(Component.translatable("event.police." + shout));
+                    de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(npc, "overhead.police." + shout,
                         de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.ALERT);
                 }
             }

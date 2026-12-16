@@ -5435,5 +5435,7 @@
   "overhead.status.angry": "Angry",
   "overhead.status.afraid": "Afraid",
   "overhead.status.suspicious": "Suspicious",
-  "overhead.merchant.robbed": "Take it! Just don't hurt me!"
+  "overhead.merchant.robbed": "Take it! Just don't hurt me!",
+  "event.police.stop_attacking": "§cPolice: Stop attacking!",
+  "overhead.police.stop_attacking": "Stop it right now!"
 }

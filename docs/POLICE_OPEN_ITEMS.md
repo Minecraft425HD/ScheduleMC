@@ -164,3 +164,10 @@ Details und Belege: `docs/ANALYSIS_POLICE_SYSTEM.md` (Abschnitt 3 und 6).
 - 📝 F8 Balance im Spiel prüfen.
 - 📝 F9 Overhead-Status SLEEPING/TRADING erst mit Brain-Phase B4.
 - ✅ F1 behoben (Speicherleck bei entfernten Polizei-NPCs).
+
+## 8. Unbewaffnete Gegenwehr (2026-12-16)
+
+- ✅ Faustangriff auf einen Polizisten: bis 3★ nur Gummimunition, scharfe Waffen erst mit gehaltener Waffe (`NPCKnockoutHandler.isHoldingWeapon`) oder ab 4★;
+  5★ unverändert Schießbefehl (`PoliceCombatRules.fireMode(stars, resisting, armed)`).
+- ✅ Ansage im Kampf: "Waffe fallen lassen" nur mit gehaltener Waffe, sonst "Hör sofort auf!" (`event/overhead.police.stop_attacking`).
+- ⚠️ Nicht im Spiel getestet; die Wirkung (Gummimunition bei Fäusten) ist nicht balanciert.

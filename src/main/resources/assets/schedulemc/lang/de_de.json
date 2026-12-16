@@ -5435,5 +5435,7 @@
   "overhead.status.angry": "Wütend",
   "overhead.status.afraid": "Ängstlich",
   "overhead.status.suspicious": "Misstrauisch",
-  "overhead.merchant.robbed": "Nimm es! Tu mir nur nichts!"
+  "overhead.merchant.robbed": "Nimm es! Tu mir nur nichts!",
+  "event.police.stop_attacking": "§cPolizei: Hör sofort auf!",
+  "overhead.police.stop_attacking": "Hör sofort auf!"
 }
