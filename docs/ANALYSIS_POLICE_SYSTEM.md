@@ -73,3 +73,17 @@ Nicht umgesetzt (Entscheidung des Besitzers): Plan-Phasen 6–8 (Fahrzeuge/Hubsc
 3. F6: Open-Items-Dokument bereinigen.
 4. Dead-Code-Skript so erweitern, dass gleichnamige Methoden nach Klasse unterschieden werden.
 5. Spieltest-Checkliste für Polizei erstellen und bei dir durchgehen (Priorität: Sichtkegel, Suche, Kampf, Ergeben).
+
+## 6. Status der Befunde (Entscheidung des Besitzers 2026-12-16: "den Rest als TODO")
+
+| # | Status |
+|---|---|
+| F1 | ✅ behoben (Commit 2e4e4e2) |
+| F2 | 📝 TODO – Dead-Code-Skript unterscheidet gleichnamige Methoden nicht nach Klasse |
+| F3 | 📝 TODO – alte Fahrzeugverfolgung (`PoliceVehiclePursuit`) ist noch aktiv; Entscheidung (abschalten oder mit Phase 7 behalten) steht aus |
+| F4 | 📝 TODO – `PoliceRoadblock`-Restcode |
+| F5 | 📝 TODO – Polizei-NPCs haben eine Behavior-Engine; wird mit dem NPC-Brain-Plan (Entscheidung 3) gelöst |
+| F6 | 📝 TODO – `POLICE_OPEN_ITEMS.md` bereinigen (Stand-Zeile, Widerspruch Sperrzonen, doppelte Zeile) |
+| F7 | 📝 TODO – Zustand nach Neustart (Zeugenanruf, Suchzustand nur teilweise persistiert) |
+| F8 | 📝 TODO – Balance im Spiel prüfen |
+| F9 | 📝 TODO – Overhead-Status SLEEPING/TRADING feuern erst mit B4 des Brain-Plans |

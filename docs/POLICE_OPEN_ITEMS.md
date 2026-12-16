@@ -151,3 +151,16 @@ Siehe `docs/PLAN_NPC_OVERHEAD_TEXT.md` (Abschnitt 6). Offen: 📝 ca. 40 Emoji-Z
 - ⏳ `docs/PLAN_DOOR_LOCKS.md` nicht umgesetzt; README-Verbrechensliste/Plan-Dokumente evtl. veraltet.
 - ✅ Bewusst so gelassen (siehe `CLAUDE.md`): Bank-NPC ohne Quests, `PlotSyncHandler.relevantPlots` ungetestet,
   Nachrichten-Sync-Limit 50×100, nur Overworld.
+
+## 7. TODOs aus der Polizei-Analyse (2026-12-16)
+
+Details und Belege: `docs/ANALYSIS_POLICE_SYSTEM.md` (Abschnitt 3 und 6).
+- 📝 F2 Dead-Code-Skript erkennt gleichnamige Methoden verschiedener Klassen nicht.
+- 📝 F3 Alte Fahrzeugverfolgung noch aktiv (`PoliceAIHandler` PURSUE → `PoliceVehiclePursuit`); Entscheidung offen.
+- 📝 F4 `PoliceRoadblock`: nur noch Aufräum-Restcode.
+- 📝 F5 Behavior-Engine bei Polizei-NPCs (siehe `docs/PLAN_NPC_BRAIN.md`).
+- 📝 F6 Diese Datei: Stand-Zeile "nach Phase 5", Widerspruch zu Sperrzonen (Abschnitt 4 vs. 4c), doppelte Zeile in Abschnitt 4.
+- 📝 F7 Neustart-Zustand (Zeugenanruf, Suchzustand).
+- 📝 F8 Balance im Spiel prüfen.
+- 📝 F9 Overhead-Status SLEEPING/TRADING erst mit Brain-Phase B4.
+- ✅ F1 behoben (Speicherleck bei entfernten Polizei-NPCs).
