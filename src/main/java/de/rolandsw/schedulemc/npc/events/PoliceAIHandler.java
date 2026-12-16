@@ -844,6 +844,7 @@ public class PoliceAIHandler {
      */
     public static void cleanupNPC(UUID npcUUID) {
         lastPursuitTarget.remove(npcUUID);
+        PoliceOrders.clear(npcUUID);
         PoliceCombat.cleanupNpc(npcUUID);
         LOGGER.debug("[POLICE] Cleaned up pursuit target for NPC {}", npcUUID);
     }

@@ -919,6 +919,11 @@ public class CustomNPCEntity extends PathfinderMob {
             // Unregistriere aus NPCEntityRegistry
             NPCEntityRegistry.unregisterNPC(this);
 
+            // Polizei-Zustand (Magazin, Befehle, Verfolgungsziel) freigeben
+            if (getNpcType() == NPCType.POLICE) {
+                de.rolandsw.schedulemc.npc.events.PoliceAIHandler.cleanupNPC(getUUID());
+            }
+
             // Unregistriere Namen aus dem Registry
             String npcName = getNpcName();
             if (npcName != null && !npcName.isEmpty()) {
