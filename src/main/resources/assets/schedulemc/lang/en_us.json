@@ -5385,8 +5385,6 @@
   "config.label.swat_units_7cc8df33": "SWAT Units",
   "config.label.damage_x_2f_ea589bc5": "Damage: x%.2f",
   "config.label.accuracy_x_2f_3ba60a8c": "Accuracy: x%.2f",
-  "event.police.open_fire": "§4Police: Open fire!",
-  "event.police.drop_weapon": "§cPolice: Drop your weapon!",
   "message.npc.patrol_reset": "Patrol points of %s were reset.",
   "message.npc.patrol_point_removed": "Patrol point %s removed.",
   "message.npc.patrol_point_not_here": "There is no patrol point on this block.",
@@ -5435,6 +5433,5 @@
   "overhead.status.afraid": "Afraid",
   "overhead.status.suspicious": "Suspicious",
   "overhead.merchant.robbed": "Take it! Just don't hurt me!",
-  "event.police.stop_attacking": "§cPolice: Stop attacking!",
   "overhead.police.stop_attacking": "Stop it right now!"
 }

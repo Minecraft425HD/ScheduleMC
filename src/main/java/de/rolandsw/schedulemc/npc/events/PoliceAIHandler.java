@@ -479,7 +479,6 @@ public class PoliceAIHandler {
                 // Ansage alle 10 Sekunden
                 if (state == PoliceStateMachine.State.COMBAT && npc.tickCount % 200 == 0) {
                     String shout = highestWantedLevel >= 5 ? "open_fire" : armed ? "drop_weapon" : "stop_attacking";
-                    targetCriminal.sendSystemMessage(Component.translatable("event.police." + shout));
                     de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(npc, "overhead.police." + shout,
                         de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.ALERT);
                 }

@@ -5385,8 +5385,6 @@
   "config.label.swat_units_7cc8df33": "SWAT-Einheiten",
   "config.label.damage_x_2f_ea589bc5": "Schaden: x%.2f",
   "config.label.accuracy_x_2f_3ba60a8c": "Treffsicherheit: x%.2f",
-  "event.police.open_fire": "§4Polizei: Feuer frei!",
-  "event.police.drop_weapon": "§cPolizei: Waffe fallen lassen!",
   "message.npc.patrol_reset": "Patrouillenpunkte von %s wurden zurückgesetzt.",
   "message.npc.patrol_point_removed": "Patrouillenpunkt %s entfernt.",
   "message.npc.patrol_point_not_here": "Auf diesem Block ist kein Patrouillenpunkt.",
@@ -5435,6 +5433,5 @@
   "overhead.status.afraid": "Ängstlich",
   "overhead.status.suspicious": "Misstrauisch",
   "overhead.merchant.robbed": "Nimm es! Tu mir nur nichts!",
-  "event.police.stop_attacking": "§cPolizei: Hör sofort auf!",
   "overhead.police.stop_attacking": "Hör sofort auf!"
 }
