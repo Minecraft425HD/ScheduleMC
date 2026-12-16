@@ -170,7 +170,9 @@ Details und Belege: `docs/ANALYSIS_POLICE_SYSTEM.md` (Abschnitt 3 und 6).
 - ✅ Ansage im Kampf: "Waffe fallen lassen" nur mit gehaltener Waffe, sonst "Hör sofort auf!" (`event/overhead.police.stop_attacking`).
 - ↩️ **Zurückgenommen:** Die Regel "Fäuste bis 3★ nur Gummimunition" (`fireMode(stars, resisting, armed)`) wurde wieder entfernt, nachdem der Polizist danach
   nach Faustschlägen/Schüssen nichts mehr tat. Es gilt wieder: 1★ Gummimunition, 2–4★ scharf bei Gegenwehr, 5★ Schießbefehl.
-  Ob das die Ursache war, ist nicht belegt; `/policedebug` zeigt die letzte Entscheidung jedes Polizisten.
+  Vom Besitzer im Spiel bestätigt: Mit der Rücknahme reagiert der Polizist wieder. `/policedebug` zeigt die letzte Entscheidung jedes Polizisten.
+- 📝 **TODO (Ursache offen):** Der Zweig mit Gummimunition (`FireMode.NON_LETHAL`, `Weapon.RUBBER`) führte dazu, dass der Polizist scheinbar nichts tat. Warum, ist nicht geklärt
+  (Verdacht: Schaden/Wirkung kaum sichtbar, oder der Zweig schießt nicht). Das betrifft auch 1★ bei Gegenwehr. Mit `/policedebug` und einem Test bei 1★ klären.
 - ⚠️ Nicht im Spiel getestet.
 
 ## 9. Ergeben und Schieben (2026-12-16)
