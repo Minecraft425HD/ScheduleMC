@@ -932,7 +932,6 @@
   "event.police.obey_law": "§7Obey the law!",
   "event.police.searching_area": "§e⚠ Police searching the area...",
   "event.police.spotted": "§c⚠ You were spotted!",
-  "event.police.stop": "§c⚠ STOP! FREEZE!",
   "event.police.time_remaining": "§6Time remaining: §e%d seconds",
   "event.police.too_close": "§c⚠ Police too close!",
   "event.police.wanted_level_reset": "§a✓ Wanted level reset",

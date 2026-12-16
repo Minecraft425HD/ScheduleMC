@@ -929,7 +929,6 @@
   "event.police.obey_law": "§7Halte dich ans Gesetz!",
   "event.police.searching_area": "§e⚠ Polizei durchsucht die Gegend...",
   "event.police.spotted": "§c⚠ Du wurdest gesichtet!",
-  "event.police.stop": "§c⚠ HALT! STEHENBLEIBEN!",
   "event.police.time_remaining": "§6Verbleibende Zeit: §e%d Sekunden",
   "event.police.too_close": "§c⚠ Polizei ist zu nah!",
   "event.police.wanted_level_reset": "§a✓ Fahndungslevel zurückgesetzt",
