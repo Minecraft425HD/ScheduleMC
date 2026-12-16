@@ -1,6 +1,6 @@
 # Plan: NPC-Brain (Modernisierung der Behavior Engine)
 
-Stand: 2026-12-15. Grundlage: `docs/ANALYSIS_BEHAVIOR_ENGINE.md` (inkl. Anhang Bewegungsprüfung).
+Stand: 2026-12-16. **Status: PAUSIERT** – wird später fortgesetzt, vorher werden die bisherigen Änderungen vom Nutzer angenommen. Grundlage: `docs/ANALYSIS_BEHAVIOR_ENGINE.md` (inkl. Anhang Bewegungsprüfung).
 Alles hier ist Code-Analyse bzw. Planung. **Nichts davon wurde im Spiel gemessen.**
 Zahlen zur Leistung sind Schätzungen und als solche markiert.
 
@@ -122,3 +122,51 @@ passieren; ich baue nur die Messpunkte ein.
 ## 6. Abgrenzung
 Kein Eingriff in Polizeisystem-Logik (`PoliceOrders`, Police-Goals), Dialogsystem, Overhead-Rendering.
 Nicht vorschlagen laut CLAUDE.md: NPC-God-Class-Aufteilung, Multi-Dimension.
+
+---
+
+## 7. Vollständige Liste: Entscheidungen, Einschränkungen, Empfehlungen (Stand 2026-12-16)
+
+### 7.1 Entscheidungen, die der Nutzer treffen muss
+| # | Frage | Empfehlung | Konsequenz |
+|---|---|---|---|
+| 1 | Tagesplan ins Brain (B3) oder in den Goals lassen? | Ins Brain | Nur so kein Konflikt "Flieh" vs. "Geh nach Hause". Größte Änderung. Sonst bleibt der Konflikt und braucht Zusatzabfragen. |
+| 2 | Echtes Schlafen oder nur zu Hause stehen? | SLEEP-Activity ohne Bett-Pflicht | Aktiviert Overhead "Zzz". Bett-Pflicht bräuchte Pfadfindung und Fehlerfälle. |
+| 3 | Brain bei Polizei-NPCs aus oder nur Angst/Zeugen? | Komplett aus | `PoliceOrders` führt allein. Beamte fliehen nie. |
+| 4 | `AlertPoliceAction` löschen? | Ja | Steht nur 10 s still. Echte Alarme kommen von `WitnessManager`. Löschung nur nach Freigabe. |
+| 5 | Begleiter: Brain aus oder Activity COMPANION? | Brain aus | Sonst Zittern durch zwei `moveTo` im selben Tick. |
+| 6 | Investigate-Häufigkeit | Nur bei Ereignis, Wahrscheinlichkeit 0,3 | Statt Dauerschleife bei etwa jedem vierten NPC. |
+| 7 | Flucht vs. Quest-Eskort | Eskort bleibt höher | Alternative: Flucht gewinnt, Quest muss das aushalten. |
+| 8 | Händler außerhalb der Arbeit: Freizeit-Wandern | Wie bisher behalten | Entspricht dem heutigen Verhalten. |
+| 9 | LOD 32/64 Blöcke, Intervalle 10/40/100–200 Ticks | Ja, als Config | Schätzwerte, nicht gemessen. |
+| 10 | Config-Zeilen auch für `overhead_*` | Ja, in B5 | Fehlen heute. |
+| 11 | Flucht-Parameter (60 s, 30 Blöcke, Speed 1,3) | Übernehmen, in Config heben | Heute feste Konstanten. |
+
+Mindestens 1–4 werden für den Start benötigt. Bei den übrigen gilt die Empfehlung, sofern nichts anderes gesagt wird.
+
+### 7.2 Einschränkungen und Risiken
+1. Nichts ist im Spiel getestet, auch das heutige Engine-Verhalten stammt nur aus Code-Lesen.
+2. Leistung nicht gemessen, alle Aussagen sind Schätzungen. Messung muss auf dem Server des Nutzers erfolgen.
+3. B2/B3 ändern das sichtbare NPC-Verhalten. Rückgängig nur per Git.
+4. Fahrsystem (`NPCDrivingTask`) setzt die Position pro Tick und stoppt die Navigation. TRAVEL muss strikt von Fußbewegung getrennt sein.
+5. Companion, Polizei und Quest-Eskort behalten eigene Goals (einzige Ausnahmen vom "einen Besitzer").
+6. Knockout nullt Bewegung jeden Tick und bleibt unabhängig. Das Brain respektiert KNOCKED_OUT nur.
+7. Overhead-Status SLEEPING/TRADING bleiben bis B4 wirkungslos.
+8. Es gibt kaum Tests (nur `NPCNeedsTest`, `NPCEmotionsTest`), keine für die Engine.
+9. Mockito/Bootstrap-Konflikt: Testbares liegt in reinen Klassen ohne Items/statische Blöcke.
+10. Keine Rückwärtskompatibilität nötig (CLAUDE.md).
+11. Nicht Teil des Plans (CLAUDE.md): NPC-God-Class-Aufteilung, Multi-Dimension, Quest-Geber Bank.
+12. Prozessregel: Löschungen (Alert-Aktion, alte Goals, tote Zustände) erst nach Auflistung und Freigabe.
+
+### 7.3 Empfehlungen
+- Reihenfolge: B0 → B1 → B2 → (B3 bei Entscheidung 1 = ja) → B4 → B5 → B6.
+- Vor B0 eine Baseline-Messung (z. B. 100 NPCs, Server-Tickzeit) mit dem Perf-Befehl.
+- Nach jeder Phase: Build, Tests, alle Guards, Testanleitung für den Nutzer, erst dann nächste Phase.
+- Engine für Fahren, Bewusstlosigkeit, Begleiter und Polizei sofort per Guard abschalten (B0).
+- Einen einzigen Besitzer der Navigation festlegen, bevor irgendetwas anderes umgebaut wird (B2).
+
+### 7.4 Weitere offene Punkte außerhalb dieses Plans
+- ~40 Emoji-Zeichen jenseits U+FFFF in den Lang-Dateien (TODO).
+- Polizeistation-Sperrzone, Funk-Scanner-Item bzw. Meldungen an Dritte, Fahrzeuge/Hubschrauber (Plan-Phasen 6–8), E5 PvP `GANG_VIOLENCE`/`TRAFFIC_VIOLATION`.
+- Keine Config-Zeilen für `overhead_*`.
+- `docs/PLAN_DOOR_LOCKS.md` nicht umgesetzt.
