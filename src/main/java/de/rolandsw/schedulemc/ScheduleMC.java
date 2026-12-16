@@ -441,6 +441,7 @@ public class ScheduleMC {
             UtilityCommand.register(event.getDispatcher());
             HealthCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.PerfCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.commands.PoliceDebugCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.EconomyAdminCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.CompanionCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.npc.crime.prison.PrisonCommand.register(event.getDispatcher());

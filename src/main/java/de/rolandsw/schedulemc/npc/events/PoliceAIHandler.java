@@ -358,6 +358,9 @@ public class PoliceAIHandler {
             warnEligible, fled, searching, !hasTarget && !searching && lastTarget != null,
             engage, retreat && hasTarget));
 
+        PoliceDebug.record(npc.getUUID(), new PoliceDebug.Snapshot(currentTick, highestWantedLevel, hasTarget,
+            resisting, armed, surrendered, fireMode.name(), state.name()));
+
         // Befehle werden jede Sekunde neu gesetzt; der jeweilige Zweig unten gibt sie wieder aus
         PoliceOrders.clear(npc.getUUID());
 
@@ -844,6 +847,7 @@ public class PoliceAIHandler {
     public static void cleanupNPC(UUID npcUUID) {
         lastPursuitTarget.remove(npcUUID);
         PoliceOrders.clear(npcUUID);
+        PoliceDebug.forget(npcUUID);
         PoliceCombat.cleanupNpc(npcUUID);
         LOGGER.debug("[POLICE] Cleaned up pursuit target for NPC {}", npcUUID);
     }
