@@ -179,3 +179,10 @@ Details und Belege: `docs/ANALYSIS_POLICE_SYSTEM.md` (Abschnitt 3 und 6).
   gilt auch für das schnelle Fesseln (`PoliceAIHandler`, "still").
 - ⚠️ Nur Seitwärts-/Vorwärtseingabe zählt; Springen auf der Stelle, Fahrzeuge/Elytra sind nicht gesondert behandelt. Nicht im Spiel getestet
   (`xxa/zza` auf dem Server hängen vom Eingabepaket des Clients ab).
+
+## 10. Suchkreis auf der Minimap (2026-12-16)
+
+- 🐞 **Fehler behoben:** Der Suchkreis erschien auf der Minimap weit links neben der Karte. Ursache: Die Karte und das Navigationsziel zeichnen in einem
+  eigenen Koordinatenraum (`scaleProj = Kartenskala / GUI-Skala`, `mapX/mapY = scWidth - 37`), die NPC-Marker und der Suchkreis wurden ohne diese Skalierung gezeichnet.
+  `MapOverlayRenderer.renderNPCMarkers` skaliert jetzt mit `scaleProj`. Das betrifft auch die NPC-Marker der Minimap (bisher vermutlich ebenfalls verschoben).
+- ⚠️ Nicht im Spiel getestet; die Ursache ist aus dem Code abgeleitet. Kartenrotation bleibt ungeprüft.

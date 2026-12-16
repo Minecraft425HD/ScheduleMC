@@ -515,7 +515,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             // Render NPCs auf Fullscreen-Karte
             this.overlayRenderer.renderNPCMarkers(drawContext, this.scWidth / 2, this.scHeight / 2,
-                    Math.min(this.scWidth, this.scHeight), (float) this.zoomScale, true,
+                    Math.min(this.scWidth, this.scHeight), (float) this.zoomScale, true, scaleProj,
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             this.drawArrow(drawContext, this.scWidth / 2, this.scHeight / 2, scaleProj);
         } else {
@@ -525,7 +525,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             this.overlayRenderer.renderNavigationOverlay(drawContext, mapX, mapY, 64, (float) this.zoomScale, false, scaleProj,
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             // Render NPCs auf Minimap
-            this.overlayRenderer.renderNPCMarkers(drawContext, mapX, mapY, 64, (float) this.zoomScale, false,
+            this.overlayRenderer.renderNPCMarkers(drawContext, mapX, mapY, 64, (float) this.zoomScale, false, scaleProj,
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             this.drawArrow(drawContext, mapX, mapY, scaleProj);
         }
