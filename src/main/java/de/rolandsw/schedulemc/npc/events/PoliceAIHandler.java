@@ -329,7 +329,7 @@ public class PoliceAIHandler {
             && PoliceCombat.isResisting(targetCriminal, currentTick, highestWantedLevel);
         boolean armed = hasTarget && NPCKnockoutHandler.isHoldingWeapon(targetCriminal);
         PoliceCombatRules.FireMode fireMode = combatOn && hasTarget && !surrendered
-            ? PoliceCombatRules.fireMode(highestWantedLevel, resisting, armed) : PoliceCombatRules.FireMode.NONE;
+            ? PoliceCombatRules.fireMode(highestWantedLevel, resisting) : PoliceCombatRules.FireMode.NONE;
         boolean wasRetreating = npc.getPersistentData().getBoolean("PoliceRetreating");
         boolean retreat = fireMode != PoliceCombatRules.FireMode.NONE
             && PoliceCombatRules.shouldRetreat(npc.getHealth(), npc.getMaxHealth(), wasRetreating);

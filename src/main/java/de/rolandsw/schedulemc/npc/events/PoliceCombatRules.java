@@ -5,8 +5,7 @@ package de.rolandsw.schedulemc.npc.events;
  *
  * <ul>
  *   <li>1 Stern: nur bei Gegenwehr, nur Gummimunition (nicht toedlich).</li>
- *   <li>2-4 Sterne: Schusswaffen nur bei Gegenwehr (Angriff auf die Polizei oder gezogene Waffe); wer unbewaffnet ist,
- *       bekommt bis 3 Sterne nur Gummimunition.</li>
+ *   <li>2-4 Sterne: Schusswaffen nur bei Gegenwehr (Angriff auf die Polizei oder gezogene Waffe).</li>
  *   <li>5 Sterne: Schiessbefehl, kein Festnehmen.</li>
  * </ul>
  */
@@ -57,15 +56,10 @@ public final class PoliceCombatRules {
     private PoliceCombatRules() {
     }
 
-    /**
-     * Feuermodus. Unbewaffnete Gegenwehr (Faeuste) wird bis 3 Sterne nur mit Gummimunition beantwortet,
-     * scharf erst mit gehaltener Waffe oder ab 4 Sternen.
-     */
-    public static FireMode fireMode(int stars, boolean resisting, boolean armed) {
+    public static FireMode fireMode(int stars, boolean resisting) {
         if (stars >= 5) return FireMode.LETHAL;
         if (!resisting || stars <= 0) return FireMode.NONE;
-        if (stars == 1) return FireMode.NON_LETHAL;
-        return armed || stars >= 4 ? FireMode.LETHAL : FireMode.NON_LETHAL;
+        return stars == 1 ? FireMode.NON_LETHAL : FireMode.LETHAL;
     }
 
     /** Festnehmen ist bei 5 Sternen (Schiessbefehl) nur moeglich, wenn der Spieler sich ergeben hat (oder der Kampf aus ist). */

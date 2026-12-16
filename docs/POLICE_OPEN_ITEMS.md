@@ -167,10 +167,11 @@ Details und Belege: `docs/ANALYSIS_POLICE_SYSTEM.md` (Abschnitt 3 und 6).
 
 ## 8. Unbewaffnete Gegenwehr (2026-12-16)
 
-- ✅ Faustangriff auf einen Polizisten: bis 3★ nur Gummimunition, scharfe Waffen erst mit gehaltener Waffe (`NPCKnockoutHandler.isHoldingWeapon`) oder ab 4★;
-  5★ unverändert Schießbefehl (`PoliceCombatRules.fireMode(stars, resisting, armed)`).
 - ✅ Ansage im Kampf: "Waffe fallen lassen" nur mit gehaltener Waffe, sonst "Hör sofort auf!" (`event/overhead.police.stop_attacking`).
-- ⚠️ Nicht im Spiel getestet; die Wirkung (Gummimunition bei Fäusten) ist nicht balanciert.
+- ↩️ **Zurückgenommen:** Die Regel "Fäuste bis 3★ nur Gummimunition" (`fireMode(stars, resisting, armed)`) wurde wieder entfernt, nachdem der Polizist danach
+  nach Faustschlägen/Schüssen nichts mehr tat. Es gilt wieder: 1★ Gummimunition, 2–4★ scharf bei Gegenwehr, 5★ Schießbefehl.
+  Ob das die Ursache war, ist nicht belegt; `/policedebug` zeigt die letzte Entscheidung jedes Polizisten.
+- ⚠️ Nicht im Spiel getestet.
 
 ## 9. Ergeben und Schieben (2026-12-16)
 

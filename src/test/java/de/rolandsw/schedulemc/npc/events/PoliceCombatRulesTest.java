@@ -12,31 +12,22 @@ class PoliceCombatRulesTest {
     @Test
     void noShootingWithoutResistanceBelowFiveStars() {
         for (int s = 0; s <= 4; s++) {
-            assertThat(PoliceCombatRules.fireMode(s, false, true)).isEqualTo(FireMode.NONE);
+            assertThat(PoliceCombatRules.fireMode(s, false)).isEqualTo(FireMode.NONE);
         }
     }
 
     @Test
     void oneStarResistanceMeansRubberRoundsOnly() {
-        assertThat(PoliceCombatRules.fireMode(1, true, true)).isEqualTo(FireMode.NON_LETHAL);
+        assertThat(PoliceCombatRules.fireMode(1, true)).isEqualTo(FireMode.NON_LETHAL);
         assertThat(PoliceCombatRules.weaponFor(FireMode.NON_LETHAL, 1, 0, false)).isEqualTo(Weapon.RUBBER);
     }
 
     @Test
-    void twoToFourStarsArmedResistanceIsLethalAndFiveIsAlways() {
+    void twoToFourStarsResistanceIsLethalAndFiveIsAlways() {
         for (int s = 2; s <= 4; s++) {
-            assertThat(PoliceCombatRules.fireMode(s, true, true)).isEqualTo(FireMode.LETHAL);
+            assertThat(PoliceCombatRules.fireMode(s, true)).isEqualTo(FireMode.LETHAL);
         }
-        assertThat(PoliceCombatRules.fireMode(5, false, false)).isEqualTo(FireMode.LETHAL);
-    }
-
-    @Test
-    void unarmedResistanceIsRubberUpToThreeStarsThenLethal() {
-        assertThat(PoliceCombatRules.fireMode(1, true, false)).isEqualTo(FireMode.NON_LETHAL);
-        assertThat(PoliceCombatRules.fireMode(2, true, false)).isEqualTo(FireMode.NON_LETHAL);
-        assertThat(PoliceCombatRules.fireMode(3, true, false)).isEqualTo(FireMode.NON_LETHAL);
-        assertThat(PoliceCombatRules.fireMode(4, true, false)).isEqualTo(FireMode.LETHAL);
-        assertThat(PoliceCombatRules.fireMode(5, true, false)).isEqualTo(FireMode.LETHAL);
+        assertThat(PoliceCombatRules.fireMode(5, false)).isEqualTo(FireMode.LETHAL);
     }
 
     @Test
