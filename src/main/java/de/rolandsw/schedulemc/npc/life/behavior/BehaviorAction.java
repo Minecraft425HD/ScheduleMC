@@ -139,25 +139,8 @@ public abstract class BehaviorAction {
         return isRunning;
     }
 
-    public int getTicksRunning() {
-        return ticksRunning;
-    }
-
-    public int getSecondsRunning() {
-        return ticksRunning / 20;
-    }
-
-    @Nullable
-    public Entity getTargetEntity() {
-        return targetEntity;
-    }
-
     public void setTargetEntity(@Nullable Entity target) {
         this.targetEntity = target;
-    }
-
-    public void setMaxDuration(int ticks) {
-        this.maxDurationTicks = ticks;
     }
 
     public void setMaxDurationSeconds(int seconds) {
@@ -173,14 +156,6 @@ public abstract class BehaviorAction {
      */
     public boolean canOverride(BehaviorAction other) {
         return other == null || this.priority.isHigherThan(other.priority);
-    }
-
-    /**
-     * Prüft ob diese Aktion von einer anderen überschrieben werden kann
-     */
-    public boolean canBeOverriddenBy(BehaviorAction other) {
-        if (other == null) return false;  // NOPMD
-        return other.priority.isHigherThan(this.priority);
     }
 
     @Override

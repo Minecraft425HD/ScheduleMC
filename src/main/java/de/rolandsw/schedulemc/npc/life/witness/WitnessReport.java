@@ -57,6 +57,18 @@ public class WitnessReport {
     /** Glaubwürdigkeit des Zeugen (0-100) */
     private float witnessCredibility = 100.0f;
 
+    /** Sterne, die diese Meldung beim Eingang bei der Polizei vergibt (nur ein Bericht je Tat traegt sie). */
+    private int pendingStars = 0;
+
+    /** Dieser Bericht liefert beim Eingang des Anrufs Sterne und CrimeRecord der Tat (nur ein Bericht je Tat). */
+    private boolean carriesCrime = false;
+
+    /** Dieser Zeuge ruft die Polizei. */
+    private boolean willCall = false;
+
+    /** Verbleibende Sekunden des laufenden Anrufs; -1 = kein Anruf (nicht gespeichert). */
+    private transient int callSecondsLeft = -1;
+
     // ═══════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ═══════════════════════════════════════════════════════════
@@ -100,15 +112,6 @@ public class WitnessReport {
         return (currentGameDay - gameDay) <= validDays;
     }
 
-    /**
-     * Prüft ob der Report vor Gericht verwendet werden kann
-     */
-    public boolean isUsableAsEvidence() {
-        if (bribed) return false;
-        if (witnessCredibility < 50) return false;  // NOPMD
-        return !reported; // Nur einmal verwendbar
-    }
-
     // ═══════════════════════════════════════════════════════════
     // CALCULATED VALUES
     // ═══════════════════════════════════════════════════════════
@@ -133,25 +136,9 @@ public class WitnessReport {
         return crimeType.calculateBounty(repeatOffender, false);
     }
 
-    /**
-     * Berechnet den minimalen Bestechungsbetrag
-     */
-    public int getMinimumBribeAmount() {
-        // Basis: Kopfgeld * Glaubwürdigkeit * Schwere-Faktor
-        int base = crimeType.getBaseBounty();
-        float credibilityFactor = witnessCredibility / 100.0f;
-        float severityFactor = 1.0f + (crimeType.getSeverity() / 10.0f);
-
-        return (int) (base * credibilityFactor * severityFactor);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
-
-    public UUID getReportId() {
-        return reportId;
-    }
 
     public UUID getCriminalUUID() {
         return criminalUUID;
@@ -180,25 +167,12 @@ public class WitnessReport {
         return timestamp;
     }
 
-    public long getGameDay() {
-        return gameDay;
-    }
-
     public boolean isReported() {
         return reported;
     }
 
     public boolean isBribed() {
         return bribed;
-    }
-
-    public int getBribeAmount() {
-        return bribeAmount;
-    }
-
-    @Nullable
-    public UUID getVictimUUID() {
-        return victimUUID;
     }
 
     public void setVictimUUID(@Nullable UUID victimUUID) {
@@ -213,8 +187,63 @@ public class WitnessReport {
         this.details = details;
     }
 
-    public float getWitnessCredibility() {
-        return witnessCredibility;
+    public int getPendingStars() {
+        return pendingStars;
+    }
+
+    public void setPendingStars(int pendingStars) {
+        this.pendingStars = Math.max(0, pendingStars);
+    }
+
+    public boolean carriesCrime() {
+        return carriesCrime;
+    }
+
+    /** Dieser Bericht liefert Sterne und Record der Tat, sobald sein Anruf durch ist. */
+    public void carryCrime(int stars) {
+        this.carriesCrime = true;
+        setPendingStars(stars);
+    }
+
+    /** Uebergibt die Tat an einen anderen Bericht (Anruf unterbrochen); liefert die Sterne. */
+    public int releaseCrime() {
+        int stars = pendingStars;
+        this.carriesCrime = false;
+        this.pendingStars = 0;
+        return stars;
+    }
+
+    public boolean willCall() {
+        return willCall;
+    }
+
+    public void setWillCall(boolean willCall) {
+        this.willCall = willCall;
+    }
+
+    /** Ein Anruf laeuft (auch wenn der Zeuge inzwischen bestochen wurde: dann bricht er ab). */
+    public boolean hasRunningCall() {
+        return willCall && !reported && callSecondsLeft >= 0;
+    }
+
+    public boolean isCallActive() {
+        return willCall && !reported && !bribed && callSecondsLeft >= 0;
+    }
+
+    public void startCall(int seconds) {
+        this.callSecondsLeft = seconds;
+    }
+
+    /** @return true, wenn der Anruf jetzt durch ist */
+    public boolean tickCall() {
+        if (callSecondsLeft < 0) return false;
+        callSecondsLeft--;
+        return callSecondsLeft <= 0;
+    }
+
+    public void cancelCall() {
+        this.callSecondsLeft = -1;
+        this.willCall = false;
     }
 
     public void setWitnessCredibility(float witnessCredibility) {
@@ -244,6 +273,9 @@ public class WitnessReport {
         }
         tag.putString("Details", details);
         tag.putFloat("WitnessCredibility", witnessCredibility);
+        tag.putInt("PendingStars", pendingStars);
+        tag.putBoolean("CarriesCrime", carriesCrime);
+        tag.putBoolean("WillCall", willCall);
         return tag;
     }
 
@@ -271,6 +303,13 @@ public class WitnessReport {
         }
         report.details = tag.getString("Details");
         report.witnessCredibility = tag.getFloat("WitnessCredibility");
+        report.pendingStars = tag.getInt("PendingStars");
+        report.carriesCrime = tag.getBoolean("CarriesCrime");
+        report.willCall = tag.getBoolean("WillCall");
+        // Nach einem Neustart laeuft der Anruf eines ungemeldeten Berichts neu an
+        if (report.willCall && !report.reported && !report.bribed) {
+            report.callSecondsLeft = WitnessCallRules.MIN_SECONDS;
+        }
 
         return report;
     }

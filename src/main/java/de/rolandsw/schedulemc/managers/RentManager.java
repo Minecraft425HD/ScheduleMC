@@ -3,6 +3,8 @@ package de.rolandsw.schedulemc.managers;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.EconomyManager;
+import de.rolandsw.schedulemc.economy.TransactionType;
+import de.rolandsw.schedulemc.util.Tx;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,93 +22,108 @@ public class RentManager {
     
     private static final Logger LOGGER = LogUtils.getLogger();
     
+    /** Ergebnis einer Miet-Aktion. */
+    public enum RentResult {
+        OK,
+        DISABLED,
+        ALREADY_RENTED,
+        NOT_FOR_RENT,
+        NO_OWNER,
+        OWN_PLOT,
+        NOT_RENTED,
+        NOT_RENTER,
+        INVALID_DAYS,
+        TOO_LONG,
+        INSUFFICIENT_FUNDS;
+
+        /** Spielersichtbare Fehlermeldung (leer bei OK). */
+        public Component message() {
+            return switch (this) {
+                case OK -> Component.empty();
+                case DISABLED -> Tx.c("§cThe rental system is disabled.");
+                case ALREADY_RENTED -> Tx.c("§cThis plot is already rented.");
+                case NOT_FOR_RENT -> Component.translatable("message.plot.not_for_rent");
+                case NO_OWNER -> Component.translatable("message.plot.not_for_rent");
+                case OWN_PLOT -> Tx.c("§cYou cannot rent your own plot.");
+                case NOT_RENTED -> Tx.c("§cThis plot is not rented.");
+                case NOT_RENTER -> Tx.c("§cYou are not the renter of this plot.");
+                case INVALID_DAYS -> Tx.c("§cThe rental period must be between %s and %s days.",
+                        ModConfigHandler.COMMON.MIN_RENT_DAYS.get(), ModConfigHandler.COMMON.MAX_RENT_DAYS.get());
+                case TOO_LONG -> Tx.c("§cThe total remaining rental period may not exceed %s days.",
+                        ModConfigHandler.COMMON.MAX_RENT_DAYS.get());
+                case INSUFFICIENT_FUNDS -> Component.translatable("message.plot.insufficient_funds");
+            };
+        }
+    }
+
+    private static final long DAY_MS = 24L * 60 * 60 * 1000;
+
     /**
      * Vermietet einen Plot
      */
-    public static boolean rentPlot(PlotRegion plot, UUID renterUUID, int days) {
-        if (!ModConfigHandler.COMMON.RENT_ENABLED.get()) {
-            return false;
-        }
-        
-        if (plot.isRented()) {
-            return false; // Bereits vermietet
-        }
-        
-        if (!plot.isForRent()) {
-            return false; // Nicht zur Miete verfügbar
-        }
-        
-        // Preis berechnen
-        double totalPrice = plot.getRentPricePerDay() * days;
-        
-        // Zahlung prüfen
-        if (EconomyManager.getBalance(renterUUID) < totalPrice) {
-            return false; // Nicht genug Geld
-        }
-        
-        // Zahlung durchführen
-        EconomyManager.withdraw(renterUUID, totalPrice);
-        
-        // An Besitzer auszahlen
+    public static RentResult rentPlot(PlotRegion plot, UUID renterUUID, int days) {
+        if (!ModConfigHandler.COMMON.RENT_ENABLED.get()) return RentResult.DISABLED;
+        if (plot.isRented()) return RentResult.ALREADY_RENTED;
+        if (!plot.isForRent()) return RentResult.NOT_FOR_RENT;
+
         UUID ownerUUID = plot.getOwnerUUIDAsUUID();
-        if (ownerUUID != null) {
-            EconomyManager.deposit(ownerUUID, totalPrice);
-            de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
+        if (ownerUUID == null) return RentResult.NO_OWNER;
+        if (ownerUUID.equals(renterUUID)) return RentResult.OWN_PLOT;
+
+        if (days < ModConfigHandler.COMMON.MIN_RENT_DAYS.get() || days > ModConfigHandler.COMMON.MAX_RENT_DAYS.get()) {
+            return RentResult.INVALID_DAYS;
         }
-        
-        // Miete setzen
-        long rentDuration = (long) days * 24 * 60 * 60 * 1000; // Tage in Millisekunden
+
+        double totalPrice = plot.getRentPricePerDay() * days;
+        if (!EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
+                "Plot rent (" + days + " d): " + plot.getPlotName())) {
+            return RentResult.INSUFFICIENT_FUNDS;
+        }
+        EconomyManager.deposit(ownerUUID, totalPrice, TransactionType.PLOT_RENT,
+                "Rent income: " + plot.getPlotName());
+        de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
+
         plot.setRenterUUID(renterUUID.toString());
-        plot.setRentEndTime(System.currentTimeMillis() + rentDuration);
-        
+        plot.setRentEndTime(System.currentTimeMillis() + days * DAY_MS);
         PlotManager.savePlots();
 
         LOGGER.info("Plot rented: {} to {} for {} days", plot.getPlotId(), renterUUID, days);
-
-        return true;
+        return RentResult.OK;
     }
-    
+
     /**
      * Verlängert eine bestehende Miete
      */
-    public static boolean extendRent(PlotRegion plot, UUID renterUUID, int additionalDays) {
-        if (!plot.isRented()) {
-            return false; // Nicht vermietet
-        }
-        
-        if (!plot.getRenterUUID().equals(renterUUID.toString())) {
-            return false; // Nicht der Mieter
-        }
-        
-        // Preis berechnen
-        double totalPrice = plot.getRentPricePerDay() * additionalDays;
-        
-        // Zahlung prüfen
-        if (EconomyManager.getBalance(renterUUID) < totalPrice) {
-            return false;
-        }
-        
-        // Zahlung durchführen
-        EconomyManager.withdraw(renterUUID, totalPrice);
-        
-        // An Besitzer auszahlen
+    public static RentResult extendRent(PlotRegion plot, UUID renterUUID, int additionalDays) {
+        if (!ModConfigHandler.COMMON.RENT_ENABLED.get()) return RentResult.DISABLED;
+        if (!plot.isRented()) return RentResult.NOT_RENTED;
+        if (!plot.getRenterUUID().equals(renterUUID.toString())) return RentResult.NOT_RENTER;
+        if (additionalDays < 1) return RentResult.INVALID_DAYS;
+
+        // Gesamtlaufzeit (Rest + Verlängerung) darf das Maximum nicht überschreiten
+        long remainingMs = Math.max(0, plot.getRentEndTime() - System.currentTimeMillis());
+        long totalDays = (remainingMs + additionalDays * DAY_MS) / DAY_MS;
+        if (totalDays > ModConfigHandler.COMMON.MAX_RENT_DAYS.get()) return RentResult.TOO_LONG;
+
         UUID ownerUUID = plot.getOwnerUUIDAsUUID();
+        double totalPrice = plot.getRentPricePerDay() * additionalDays;
+        if (!EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
+                "Plot rent extension (" + additionalDays + " d): " + plot.getPlotName())) {
+            return RentResult.INSUFFICIENT_FUNDS;
+        }
         if (ownerUUID != null) {
-            EconomyManager.deposit(ownerUUID, totalPrice);
+            EconomyManager.deposit(ownerUUID, totalPrice, TransactionType.PLOT_RENT,
+                    "Rent income: " + plot.getPlotName());
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
         }
-        
-        // Miete verlängern
-        long extension = (long) additionalDays * 24 * 60 * 60 * 1000;
-        plot.setRentEndTime(plot.getRentEndTime() + extension);
-        
+
+        plot.setRentEndTime(plot.getRentEndTime() + additionalDays * DAY_MS);
         PlotManager.savePlots();
 
         LOGGER.info("Rent extended: {} by {} days", plot.getPlotId(), additionalDays);
-
-        return true;
+        return RentResult.OK;
     }
-    
+
     /**
      * Beendet eine Miete vorzeitig (nur Besitzer oder Admin)
      */
@@ -143,18 +160,6 @@ public class RentManager {
         }
     }
     
-    /**
-     * Gibt alle vermieteten Plots zurück
-     */
-    public static List<PlotRegion> getRentedPlots() {
-        List<PlotRegion> rented = new ArrayList<>();
-        for (PlotRegion plot : PlotManager.getPlots()) {
-            if (plot.isRented()) {
-                rented.add(plot);
-            }
-        }
-        return rented;
-    }
     
     /**
      * Gibt alle zur Miete verfügbaren Plots zurück

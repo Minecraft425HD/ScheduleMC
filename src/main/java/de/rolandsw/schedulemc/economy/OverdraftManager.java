@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.economy;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
@@ -10,7 +9,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -433,34 +431,6 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
         }
 
         save();
-    }
-
-    /**
-     * Gibt umfassende Info über Dispo-Situation
-     */
-    public Component getOverdraftInfo(UUID playerUUID) {
-        double balance = EconomyManager.getBalance(playerUUID);
-        double debt = getOverdraftAmount(balance);
-        double interestRate = ModConfigHandler.COMMON.OVERDRAFT_INTEREST_RATE.get();
-
-        if (debt == 0) {
-            return Component.translatable("overdraft.info.healthy",
-                de.rolandsw.schedulemc.util.MoneyText.number(interestRate * 100, 0)
-            );
-        }
-
-        int daysPassed = getDaysSinceDebtStart(playerUUID);
-        int daysUntilPrison = getDaysUntilPrison(playerUUID);
-        double prisonMinutes = getPotentialPrisonMinutes(debt);
-
-        return Component.translatable("overdraft.info.overdrawn",
-            de.rolandsw.schedulemc.util.MoneyText.number(balance, 2),
-            de.rolandsw.schedulemc.util.MoneyText.number(debt, 2),
-            String.valueOf(daysPassed),
-            String.valueOf(daysUntilPrison),
-            de.rolandsw.schedulemc.util.MoneyText.number(prisonMinutes, 1),
-            de.rolandsw.schedulemc.util.MoneyText.number(interestRate * 100, 0)
-        );
     }
 
     // ========== AbstractPersistenceManager Implementation ==========

@@ -37,9 +37,7 @@ public class PlotAppScreen extends Screen {
     private final Screen parentScreen;
     private static final int WIDTH = 200;
     private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
     private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
 
     // Tab-System
     private int currentTab = 0;
@@ -270,7 +268,10 @@ public class PlotAppScreen extends Screen {
             button -> {
                 if (currentPlot != null) {
                     PlotNetworkHandler.sendToServer(
-                        new PlotPurchasePacket(currentPlot.getPlotId(), PlotPurchasePacket.PurchaseType.RENT)
+                        new PlotPurchasePacket(currentPlot.getPlotId(),
+                            isRentedByLocalPlayer(currentPlot)
+                                ? PlotPurchasePacket.PurchaseType.EXTEND
+                                : PlotPurchasePacket.PurchaseType.RENT)
                     );
                     refreshData();
                     updateButtonVisibility();
@@ -377,6 +378,11 @@ public class PlotAppScreen extends Screen {
     /**
      * Zeigt/versteckt Kauf-/Miet-Buttons je nach aktuellem Tab und Plot-Status.
      */
+    private boolean isRentedByLocalPlayer(PlotRegion plot) {
+        return plot.isRented() && minecraft != null && minecraft.player != null
+            && plot.getRenterUUID().equals(minecraft.player.getUUID().toString());
+    }
+
     private void updateButtonVisibility() {
         if (buyButton == null || rentButton == null || payBillsButton == null || autoPayButton == null) return;
         boolean onTab0 = currentTab == 0;
@@ -385,8 +391,11 @@ public class PlotAppScreen extends Screen {
             && ((!currentPlot.hasOwner() && currentPlot.isPurchasable()) || currentPlot.isForSale());
         boolean canRent = onTab0 && currentPlot != null
             && currentPlot.isForRent() && !currentPlot.isRented();
+        boolean canExtend = onTab0 && currentPlot != null && isRentedByLocalPlayer(currentPlot);
         buyButton.visible = canBuy;
-        rentButton.visible = canRent;
+        rentButton.visible = canRent || canExtend;
+        rentButton.setMessage(Component.translatable(canExtend
+            ? "gui.app.plot.button.extend_rent" : "gui.app.plot.button.rent"));
         payBillsButton.visible = onTab3 && !myPlots.isEmpty();
         autoPayButton.visible = onTab3 && !myPlots.isEmpty();
         if (minecraft != null && minecraft.player != null) {

@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.player;
 
-import java.util.UUID;
 
 /**
  * Represents a service contact (not a player) in the contacts app
@@ -15,10 +14,6 @@ public class ServiceContact {
         this.serviceId = serviceId;
         this.name = name;
         this.type = type;
-    }
-
-    public String getServiceId() {
-        return serviceId;
     }
 
     public String getName() {

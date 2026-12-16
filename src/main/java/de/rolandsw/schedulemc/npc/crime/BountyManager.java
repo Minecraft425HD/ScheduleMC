@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.npc.crime;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.economy.EconomyManager;
@@ -11,7 +10,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +19,7 @@ import java.util.stream.Collectors;
  * Verwaltet Kopfgelder (Bounties) auf Spieler
  * Extends AbstractPersistenceManager
  */
-public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyData>> {
+public class BountyManager extends AbstractPersistenceManager<BountyManager.BountySaveData> {
     // SICHERHEIT: volatile für Double-Checked Locking Pattern
     private static volatile BountyManager instance;
     private static final Object INSTANCE_LOCK = new Object();
@@ -144,13 +142,22 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
     }
 
     /**
-     * Löst Kopfgeld ein (nach Verhaftung/Kill)
+     * Loest ein Kopfgeld als Spieler-Jaeger ein (Tod des Ziels durch den Jaeger).
+     * Selbst-Einloesen ist ausgeschlossen. Ein automatisches Kopfgeld (ohne Aussetzer) wird aus der Staatskasse
+     * bezahlt, damit kein Geld aus dem Nichts entsteht; ist die Kasse zu leer, wird nicht eingeloest.
      */
     public boolean claimBounty(UUID hunterUUID, UUID targetUUID) {
         BountyData bounty = activeBounties.get(targetUUID);
 
         if (bounty == null || !bounty.isActive()) {
             return false; // Kein aktives Bounty
+        }
+        if (hunterUUID.equals(targetUUID) || hunterUUID.equals(bounty.getPlacedBy())) {
+            return false; // Weder selbst noch das eigene Kopfgeld
+        }
+        if (bounty.getPlacedBy() == null
+                && !de.rolandsw.schedulemc.economy.StateAccount.withdraw((int) Math.round(bounty.getAmount()), "Bounty reward")) {
+            return false; // Staatskasse kann das automatische Kopfgeld nicht zahlen
         }
 
         // Bounty einlösen
@@ -182,6 +189,34 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
         }
 
         LOGGER.info("Bounty claimed: {} -> {}, amount: {}", targetUUID, hunterUUID, reward);
+        save();
+        return true;
+    }
+
+    /**
+     * Schliesst ein Kopfgeld nach einer Festnahme durch die Polizei ab.
+     * Ein von einem Spieler ausgesetztes Kopfgeld fliesst in die Staatskasse (der Aussetzer hat es bereits bezahlt);
+     * ein automatisches Kopfgeld wird ohne Auszahlung beendet. Der Polizei-NPC bekommt nichts.
+     *
+     * @return true, wenn ein aktives Kopfgeld abgeschlossen wurde
+     */
+    public boolean settleByArrest(UUID targetUUID) {
+        BountyData bounty = activeBounties.get(targetUUID);
+        if (bounty == null || !bounty.isActive()) {
+            return false;
+        }
+        if (!bounty.claim(targetUUID)) {
+            return false;
+        }
+        if (bounty.getPlacedBy() != null) {
+            de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(bounty.getAmount()), "Bounty settled by arrest");
+        }
+        bountyHistory.computeIfAbsent(targetUUID, k -> new ArrayList<>()).add(bounty);
+        activeBounties.remove(targetUUID);
+        ServerPlayer target = server.getPlayerList().getPlayer(targetUUID);
+        if (target != null) {
+            target.sendSystemMessage(Component.translatable("manager.bounty.claimed.target"));
+        }
         save();
         return true;
     }
@@ -254,12 +289,21 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
 
     @Override
     protected Type getDataType() {
-        return new TypeToken<Map<UUID, BountyData>>(){}.getType();
+        return new TypeToken<BountySaveData>(){}.getType();
     }
 
     @Override
-    protected void onDataLoaded(Map<UUID, BountyData> data) {
+    protected void onDataLoaded(BountySaveData saved) {
         activeBounties.clear();
+        bountyHistory.clear();
+        if (saved != null && saved.history != null) {
+            saved.history.forEach((player, list) -> {
+                if (player != null && list != null) {
+                    bountyHistory.put(player, new ArrayList<>(list));
+                }
+            });
+        }
+        Map<UUID, BountyData> data = saved == null ? null : saved.active;
 
         int invalidCount = 0;
         int correctedCount = 0;
@@ -314,8 +358,17 @@ public class BountyManager extends AbstractPersistenceManager<Map<UUID, BountyDa
     }
 
     @Override
-    protected Map<UUID, BountyData> getCurrentData() {
-        return new HashMap<>(activeBounties);
+    protected BountySaveData getCurrentData() {
+        BountySaveData data = new BountySaveData();
+        data.active = new HashMap<>(activeBounties);
+        bountyHistory.forEach((player, list) -> data.history.put(player, new ArrayList<>(list)));
+        return data;
+    }
+
+    /** Persisted state: open bounties and the per-player bounty history. */
+    public static class BountySaveData {
+        public Map<UUID, BountyData> active = new HashMap<>();
+        public Map<UUID, List<BountyData>> history = new HashMap<>();
     }
 
     @Override

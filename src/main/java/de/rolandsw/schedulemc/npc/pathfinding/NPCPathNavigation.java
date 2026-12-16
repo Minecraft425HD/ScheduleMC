@@ -2,13 +2,9 @@ package de.rolandsw.schedulemc.npc.pathfinding;
 
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
@@ -57,21 +53,6 @@ public class NPCPathNavigation extends GroundPathNavigation {
                 }
             }
         }
-    }
-
-    /**
-     * Prüft, ob ein Block zum Laufen erlaubt ist.
-     * Optimiert: Nutzt Block→Boolean Cache statt ForgeRegistries-Lookup pro Aufruf.
-     */
-    public static boolean isBlockWalkable(BlockState state) {
-        if (allowedBlocks.isEmpty()) {
-            loadAllowedBlocks();
-        }
-
-        return walkabilityCache.computeIfAbsent(state.getBlock(), block -> {
-            ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(block);
-            return blockId != null && allowedBlocks.contains(blockId.toString());
-        });
     }
 
     /**

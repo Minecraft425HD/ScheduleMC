@@ -9,13 +9,11 @@ import de.rolandsw.schedulemc.mission.MissionStatus;
 import de.rolandsw.schedulemc.mission.PlayerMission;
 import de.rolandsw.schedulemc.mission.PlayerMissionManager;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
-import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

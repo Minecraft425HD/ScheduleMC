@@ -27,10 +27,6 @@ public class PlayerSettings {
         return playerUUID;
     }
 
-    public void setPlayerUUID(String playerUUID) {
-        this.playerUUID = playerUUID;
-    }
-
     public boolean isUtilityWarningsEnabled() {
         return utilityWarningsEnabled;
     }

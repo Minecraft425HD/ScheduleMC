@@ -9,7 +9,6 @@ import de.rolandsw.schedulemc.npc.life.social.Faction;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.npc.life.social.FactionRelation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
@@ -242,6 +241,33 @@ public class DialogueCondition {
             });
     }
 
+    /** The player has finished quests that can be handed in at this NPC. */
+    public static DialogueCondition questReadyToTurnIn() {
+        return new DialogueCondition("quest_ready", "Quest ready to turn in",
+            (ctx, npc) -> ctx.getPlayer() != null && npc.getNpcData() != null
+                && !de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler.getCompletableQuests(ctx.getPlayer(), npc).isEmpty());
+    }
+
+    /** The player has an unfinished quest from this NPC. */
+    public static DialogueCondition hasActiveQuestFromNpc() {
+        return new DialogueCondition("quest_active", "Active quest from this NPC",
+            (ctx, npc) -> {
+                var player = ctx.getPlayer();
+                if (player == null || npc.getNpcData() == null
+                    || !(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+                java.util.UUID giver = npc.getNpcData().getNpcUUID();
+                return de.rolandsw.schedulemc.npc.life.quest.QuestManager.getManager(level).getProgress(player)
+                    .getActiveQuests().values().stream().anyMatch(q -> q.getQuestGiverNPC().equals(giver));
+            });
+    }
+
+    /** Player can start or continue a redemption quest with this NPC's faction. */
+    public static DialogueCondition redemptionAvailable() {
+        return new DialogueCondition("redemption_available", "Redemption quest available",
+            (ctx, npc) -> ctx.getPlayer() != null && de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager
+                .getInstance().isAvailableAt(ctx.getPlayer().getUUID(), Faction.forNPCType(npc.getNpcType())));
+    }
+
     public static DialogueCondition playerHasMoney(int amount) {
         return new DialogueCondition("player_money_" + amount, "Player has at least " + amount + " Geld",
             (ctx, npc) -> {
@@ -269,20 +295,6 @@ public class DialogueCondition {
     public static DialogueCondition hasVisitedNode(String nodeId) {
         return new DialogueCondition("visited_" + nodeId, "Node besucht: " + nodeId,
             (ctx, npc) -> ctx.hasVisitedNode(nodeId));
-    }
-
-    public static DialogueCondition hasNotVisitedNode(String nodeId) {
-        return new DialogueCondition("not_visited_" + nodeId, "Node not visited: " + nodeId,
-            (ctx, npc) -> !ctx.hasVisitedNode(nodeId));
-    }
-
-    public static DialogueCondition isFirstConversation() {
-        return new DialogueCondition("first_conversation", "First conversation",
-            (ctx, npc) -> {
-                NPCLifeData life = npc.getLifeData();
-                return life == null || life.getMemory().getPlayerProfile(ctx.getPlayer().getUUID())
-                    .getTotalTransactions() == 0;
-            });
     }
 
     public static DialogueCondition contextFlagSet(String flag) {
@@ -368,22 +380,4 @@ public class DialogueCondition {
         );
     }
 
-    /**
-     * Prüft ob der Spieler KEINE aktive oder abgeschlossene Mission mit dieser ID hat.
-     * Nützlich um den "Mission anbieten"-Ast anzuzeigen.
-     */
-    public static DialogueCondition hasNoActiveMission(String definitionId) {
-        return new DialogueCondition(
-            "no_active_mission_" + definitionId,
-            "No active/completed mission: " + definitionId,
-            (ctx, npc) -> {
-                PlayerMissionManager mgr = PlayerMissionManager.getInstance();
-                if (mgr == null) return true;
-                return mgr.getPlayerMissions(ctx.getPlayer().getUUID()).stream()
-                    .noneMatch(m -> m.getDefinitionId().equals(definitionId)
-                        && (m.getStatus() == MissionStatus.ACTIVE
-                            || m.getStatus() == MissionStatus.COMPLETED));
-            }
-        );
-    }
 }

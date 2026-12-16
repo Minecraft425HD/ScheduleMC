@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.lock.LockManager;
 import de.rolandsw.schedulemc.lock.LockType;
 import de.rolandsw.schedulemc.lock.network.LockNetworkHandler;
 import de.rolandsw.schedulemc.lock.network.OpenCodeEntryPacket;
-import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-import org.slf4j.Logger;
 
 import java.util.List;
 
@@ -41,8 +39,6 @@ import java.util.List;
  */
 public class KeyItem extends Item {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-
     private final int blankTier;      // 0=Kupfer, 1=Eisen, 2=Netherite
     private final String tierName;
 
@@ -51,8 +47,6 @@ public class KeyItem extends Item {
         this.blankTier = blankTier;
         this.tierName = tierName;
     }
-
-    public int getBlankTier() { return blankTier; }
 
     /** Prueft ob dieser Stack ein Rohling (ohne lock_id) ist. */
     public static boolean isBlank(ItemStack stack) {
@@ -93,33 +87,6 @@ public class KeyItem extends Item {
         tag.putInt("uses_left", lockData.getType().getKeyUses(origin));
 
         return key;
-    }
-
-    /** Erstellt eine Kopie eines vorhandenen Schluessels (neuer Rohling wird Key). */
-    public static ItemStack copyKey(ItemStack originalKey, ItemStack blankStack) {
-        CompoundTag origTag = originalKey.getTag();
-        if (origTag == null) return ItemStack.EMPTY;
-
-        ItemStack copy = blankStack.copy();
-        CompoundTag tag = copy.getOrCreateTag();
-        tag.putString("lock_id", origTag.getString("lock_id"));
-        tag.putString("lock_type", origTag.getString("lock_type"));
-        tag.putInt("door_x", origTag.getInt("door_x"));
-        tag.putInt("door_y", origTag.getInt("door_y"));
-        tag.putInt("door_z", origTag.getInt("door_z"));
-        tag.putString("origin", LockType.KeyOrigin.COPY.name());
-        tag.putLong("created", System.currentTimeMillis());
-
-        try {
-            LockType lt = LockType.valueOf(origTag.getString("lock_type"));
-            long duration = lt.getKeyDuration(LockType.KeyOrigin.COPY);
-            tag.putLong("expire_time", System.currentTimeMillis() + duration);
-            tag.putInt("uses_left", lt.getKeyUses(LockType.KeyOrigin.COPY));
-        } catch (Exception e) {
-            LOGGER.warn("Failed to copy key - invalid lock type '{}': {}", origTag.getString("lock_type"), e.getMessage(), e);
-            return ItemStack.EMPTY;
-        }
-        return copy;
     }
 
     @Override

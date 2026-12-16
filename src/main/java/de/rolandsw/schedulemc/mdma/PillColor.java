@@ -9,13 +9,13 @@ import java.util.Locale;
  */
 public enum PillColor {
     PINK("§d", 0xFFAACC),
-    BLAU("§9", 0x5555FF),
-    GRUEN("§a", 0x55FF55),
+    BLUE("§9", 0x5555FF),
+    GREEN("§a", 0x55FF55),
     ORANGE("§6", 0xFFAA00),
-    GELB("§e", 0xFFFF55),
-    WEISS("§f", 0xFFFFFF),
-    ROT("§c", 0xFF5555),
-    LILA("§5", 0xAA55AA);
+    YELLOW("§e", 0xFFFF55),
+    WHITE("§f", 0xFFFFFF),
+    RED("§c", 0xFF5555),
+    PURPLE("§5", 0xAA55AA);
 
     private final String colorCode;
     private final int hexColor;
@@ -30,7 +30,6 @@ public enum PillColor {
     }
 
     public String getColorCode() { return colorCode; }
-    public int getHexColor() { return hexColor; }
 
     public Component getColoredName() {
         return Component.literal(colorCode).append(getDisplayName());

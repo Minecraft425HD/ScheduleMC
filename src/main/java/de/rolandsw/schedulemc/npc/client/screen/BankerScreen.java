@@ -12,6 +12,11 @@ import de.rolandsw.schedulemc.npc.network.BankDepositPacket;
 import de.rolandsw.schedulemc.npc.network.BankTransferPacket;
 import de.rolandsw.schedulemc.npc.network.BankWithdrawPacket;
 import de.rolandsw.schedulemc.npc.network.CreateRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.DeleteRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.PauseRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.ResumeRecurringPaymentPacket;
+import de.rolandsw.schedulemc.util.Tx;
+import net.minecraft.client.gui.components.Tooltip;
 import de.rolandsw.schedulemc.npc.network.SavingsDepositPacket;
 import de.rolandsw.schedulemc.npc.network.SavingsWithdrawPacket;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
@@ -46,23 +51,23 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/gui/npc_interaction.png");
 
     private enum Tab {
-        UEBERSICHT,
+        OVERVIEW,
         CHECKING_ACCOUNT,
         SAVINGS_ACCOUNT,
         TRANSFER,
-        HISTORIE,
-        DAUERAUFTRAEGE
+        HISTORY,
+        RECURRING
     }
 
-    private Tab currentTab = Tab.UEBERSICHT;
+    private Tab currentTab = Tab.OVERVIEW;
 
     // Tab Buttons
-    private Button uebersichtTabButton;
+    private Button overviewTabButton;
     private Button checkingAccountTabButton;
     private Button savingsAccountTabButton;
     private Button transferTabButton;
-    private Button historieTabButton;
-    private Button dauerauftraegeTabButton;
+    private Button historyTabButton;
+    private Button recurringTabButton;
 
     // Girokonto Tab Components
     private Button giroDepositButton;
@@ -91,6 +96,12 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     private EditBox recurringAmountInput;
     private Button recurringIntervalButton;
     private Button recurringCreateButton;
+    // Per-row actions of the standing order list (the list shows at most MAX_ROWS orders here)
+    private static final int RECURRING_ROWS = 2;
+    private final Button[] rowToggleButtons = new Button[RECURRING_ROWS];
+    private final Button[] rowDeleteButtons = new Button[RECURRING_ROWS];
+    private final String[] rowPaymentIds = new String[RECURRING_ROWS];
+    private final boolean[] rowActive = new boolean[RECURRING_ROWS];
     private RecurringPaymentInterval selectedInterval = RecurringPaymentInterval.MONTHLY;
 
     // Close Button
@@ -156,8 +167,8 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         int tabStartX = x + 5;
         int currentX = tabStartX;
 
-        uebersichtTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_overview"), button -> {
-            switchTab(Tab.UEBERSICHT);
+        overviewTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_overview"), button -> {
+            switchTab(Tab.OVERVIEW);
         }).bounds(currentX, y + 20, 40, 18).build());
         currentX += 41;
 
@@ -176,13 +187,13 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         }).bounds(currentX, y + 20, 50, 18).build());
         currentX += 51;
 
-        historieTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_history"), button -> {
-            switchTab(Tab.HISTORIE);
+        historyTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_history"), button -> {
+            switchTab(Tab.HISTORY);
         }).bounds(currentX, y + 20, 38, 18).build());
         currentX += 39;
 
-        dauerauftraegeTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.standing_orders"), button -> {
-            switchTab(Tab.DAUERAUFTRAEGE);
+        recurringTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.standing_orders"), button -> {
+            switchTab(Tab.RECURRING);
         }).bounds(currentX, y + 20, 62, 18).build());
 
         // Girokonto Tab Components
@@ -265,6 +276,25 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
             handleRecurringCreate();
         }).bounds(x + 145, y + 145, 120, 18).build());
 
+        for (int i = 0; i < RECURRING_ROWS; i++) {
+            final int row = i;
+            rowToggleButtons[i] = addRenderableWidget(Button.builder(Component.literal("\u23F8"), button -> {
+                String id = rowPaymentIds[row];
+                if (id == null) return;
+                if (rowActive[row]) {
+                    NPCNetworkHandler.sendToServer(new PauseRecurringPaymentPacket(id));
+                } else {
+                    NPCNetworkHandler.sendToServer(new ResumeRecurringPaymentPacket(id));
+                }
+            }).bounds(x + 238, y + 186, 14, 11).build());
+            rowDeleteButtons[i] = addRenderableWidget(Button.builder(Component.literal("\u2716"), button -> {
+                String id = rowPaymentIds[row];
+                if (id != null) NPCNetworkHandler.sendToServer(new DeleteRecurringPaymentPacket(id));
+            }).tooltip(Tooltip.create(Tx.c("Delete standing order"))).bounds(x + 254, y + 186, 14, 11).build());
+            rowToggleButtons[i].visible = false;
+            rowDeleteButtons[i].visible = false;
+        }
+
         // Close Button (rechts unten)
         closeButton = addRenderableWidget(Button.builder(Component.translatable("gui.common.close"), button -> {
             this.onClose();
@@ -330,8 +360,8 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         boolean isCheckingAccount = currentTab == Tab.CHECKING_ACCOUNT;
         boolean isSavingsAccount = currentTab == Tab.SAVINGS_ACCOUNT;
         boolean isTransfer = currentTab == Tab.TRANSFER;
-        boolean isHistorie = currentTab == Tab.HISTORIE;
-        boolean isDauerauftraege = currentTab == Tab.DAUERAUFTRAEGE;
+        boolean isHistory = currentTab == Tab.HISTORY;
+        boolean isRecurring = currentTab == Tab.RECURRING;
 
         giroDepositAmountInput.visible = isCheckingAccount;
         giroDepositButton.visible = isCheckingAccount;
@@ -348,10 +378,16 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         transferAmountInput.visible = isTransfer;
         transferButton.visible = isTransfer;
 
-        recurringRecipientInput.visible = isDauerauftraege;
-        recurringAmountInput.visible = isDauerauftraege;
-        recurringIntervalButton.visible = isDauerauftraege;
-        recurringCreateButton.visible = isDauerauftraege;
+        recurringRecipientInput.visible = isRecurring;
+        recurringAmountInput.visible = isRecurring;
+        recurringIntervalButton.visible = isRecurring;
+        recurringCreateButton.visible = isRecurring;
+        if (!isRecurring) {
+            for (int i = 0; i < RECURRING_ROWS; i++) {
+                if (rowToggleButtons[i] != null) rowToggleButtons[i].visible = false;
+                if (rowDeleteButtons[i] != null) rowDeleteButtons[i].visible = false;
+            }
+        }
     }
 
     private void handleGiroDeposit() {
@@ -431,12 +467,12 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         int y = (height - imageHeight) / 2;
 
         switch (currentTab) {
-            case UEBERSICHT -> renderUebersichtTab(guiGraphics, x, y);
+            case OVERVIEW -> renderOverviewTab(guiGraphics, x, y);
             case CHECKING_ACCOUNT -> renderCheckingAccountTab(guiGraphics, x, y);
             case SAVINGS_ACCOUNT -> renderSavingsAccountTab(guiGraphics, x, y);
             case TRANSFER -> renderTransferTab(guiGraphics, x, y);
-            case HISTORIE -> renderHistorieTab(guiGraphics, x, y);
-            case DAUERAUFTRAEGE -> renderDauerauftraegeTab(guiGraphics, x, y);
+            case HISTORY -> renderHistoryTab(guiGraphics, x, y);
+            case RECURRING -> renderRecurringTab(guiGraphics, x, y);
         }
     }
 
@@ -444,7 +480,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     // Tab Renderers - ALL use ClientBankDataCache instead of server managers
     // ═══════════════════════════════════════════════════════════════════════════
 
-    private void renderUebersichtTab(GuiGraphics g, int x, int y) {
+    private void renderOverviewTab(GuiGraphics g, int x, int y) {
         g.drawString(font, cachedOverviewTitle, x + 55, y + 45, 0x404040, false);
 
         double cash = ClientBankDataCache.getWalletBalance();
@@ -461,9 +497,9 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
 
         g.fill(x + 20, y + 120, x + 200, y + 121, 0x44FFFFFF);
 
-        double gesamt = cash + checkingAccount + savingsAccount;
+        double total = cash + checkingAccount + savingsAccount;
         g.drawString(font, cachedTotal, x + 30, y + 130, 0x404040, false);
-        g.drawString(font, MoneyFormat.format(gesamt), x + 125, y + 130, 0xFFD700, false);
+        g.drawString(font, MoneyFormat.format(total), x + 125, y + 130, 0xFFD700, false);
 
         if (!ClientBankDataCache.hasData()) {
             g.drawString(font, cachedLoading, x + 30, y + 150, 0x808080, false);
@@ -550,7 +586,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         g.drawString(font, MoneyFormat.format(remaining), x + 140, y + 172, remaining > 0 ? 0x00AA00 : 0xFF5555, false);
     }
 
-    private void renderHistorieTab(GuiGraphics g, int x, int y) {
+    private void renderHistoryTab(GuiGraphics g, int x, int y) {
         g.drawString(font, cachedHistoryTitle, x + 65, y + 45, 0x404040, false);
 
         List<Transaction> transactions = ClientBankDataCache.getTransactions();
@@ -600,7 +636,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         }
     }
 
-    private void renderDauerauftraegeTab(GuiGraphics g, int x, int y) {
+    private void renderRecurringTab(GuiGraphics g, int x, int y) {
         g.drawString(font, cachedStandingOrdersTitle, x + 85, y + 45, 0x404040, false);
         g.drawString(font, cachedNewStandingOrder, x + 15, y + 60, 0x606060, false);
         g.drawString(font, cachedRecipient, x + 15, y + 73, 0x808080, false);
@@ -633,10 +669,18 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
             yOffset += 13;
         }
 
+        if (payments.isEmpty()) {
+            for (int i = 0; i < RECURRING_ROWS; i++) {
+                rowPaymentIds[i] = null;
+                rowToggleButtons[i].visible = false;
+                rowDeleteButtons[i].visible = false;
+            }
+        }
+
         if (payments.isEmpty() && loan == null) {
             g.drawString(font, cachedNoStandingOrders, x + 65, yOffset, 0x808080, false);
         } else {
-            int maxDisplay = Math.min(loan != null ? 2 : 3, payments.size());
+            int maxDisplay = Math.min(loan != null ? 1 : RECURRING_ROWS, payments.size());
             for (int i = 0; i < maxDisplay; i++) {
                 ClientBankDataCache.RecurringPaymentData p = payments.get(i);
                 g.drawString(font, p.recipientName, x + 18, yOffset, 0xFFFFFF, false);
@@ -645,7 +689,20 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
                 g.drawString(font, p.isActive ? "✓" : "⏸", x + 195, yOffset, p.isActive ? 0x00FF00 : 0xFFAA00, false);
                 String id = p.paymentId.length() > 4 ? p.paymentId.substring(0, 4) : p.paymentId;
                 g.drawString(font, "#" + id, x + 210, yOffset, 0x808080, false);
+                rowPaymentIds[i] = p.paymentId;
+                rowActive[i] = p.isActive;
+                rowToggleButtons[i].setY(yOffset - 1);
+                rowDeleteButtons[i].setY(yOffset - 1);
+                rowToggleButtons[i].setMessage(Component.literal(p.isActive ? "\u23F8" : "\u25B6"));
+                rowToggleButtons[i].setTooltip(Tooltip.create(p.isActive ? Tx.c("Pause standing order") : Tx.c("Resume standing order")));
+                rowToggleButtons[i].visible = true;
+                rowDeleteButtons[i].visible = true;
                 yOffset += 11;
+            }
+            for (int i = maxDisplay; i < RECURRING_ROWS; i++) {
+                rowPaymentIds[i] = null;
+                rowToggleButtons[i].visible = false;
+                rowDeleteButtons[i].visible = false;
             }
 
             int total = payments.size() + (loan != null ? 1 : 0);
@@ -663,7 +720,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (currentTab == Tab.HISTORIE) {
+        if (currentTab == Tab.HISTORY) {
             List<Transaction> transactions = ClientBankDataCache.getTransactions();
             int maxDisplay = 8;
             int maxScroll = Math.max(0, transactions.size() - maxDisplay);

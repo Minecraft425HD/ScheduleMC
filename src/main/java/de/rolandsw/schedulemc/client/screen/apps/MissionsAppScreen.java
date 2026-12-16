@@ -40,7 +40,7 @@ public class MissionsAppScreen extends Screen {
     private static final int VISIBLE_AREA_HEIGHT = 160;
 
     private final Screen previousScreen;
-    private MissionCategory activeTab = MissionCategory.HAUPT;
+    private MissionCategory activeTab = MissionCategory.MAIN;
 
     private int leftPos;
     private int topPos;
@@ -49,8 +49,8 @@ public class MissionsAppScreen extends Screen {
 
     // Cached for performance
     private String cachedTitle;
-    private String cachedTabHaupt;
-    private String cachedTabNeben;
+    private String cachedTabMain;
+    private String cachedTabSide;
     private String cachedEmpty;
 
     public MissionsAppScreen(Screen previousScreen) {
@@ -66,8 +66,8 @@ public class MissionsAppScreen extends Screen {
         this.topPos = MARGIN_TOP;
 
         cachedTitle = Component.translatable("gui.smartphone.app_missions").getString();
-        cachedTabHaupt = Component.translatable("gui.missions.tab_haupt").getString();
-        cachedTabNeben = Component.translatable("gui.missions.tab_neben").getString();
+        cachedTabMain = Component.translatable("gui.missions.tab_main").getString();
+        cachedTabSide = Component.translatable("gui.missions.tab_side").getString();
         cachedEmpty = Component.translatable("gui.missions.empty").getString();
 
         // Schliessen-Button
@@ -79,13 +79,13 @@ public class MissionsAppScreen extends Screen {
         int tabY = topPos + HEADER_HEIGHT + 2;
         int tabWidth = (APP_WIDTH - 12) / 2;
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.missions.tab_haupt"), btn -> {
-            activeTab = MissionCategory.HAUPT;
+        addRenderableWidget(Button.builder(Component.translatable("gui.missions.tab_main"), btn -> {
+            activeTab = MissionCategory.MAIN;
             scrollOffset = 0;
         }).bounds(leftPos + 6, tabY, tabWidth, TAB_HEIGHT).build());
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.missions.tab_neben"), btn -> {
-            activeTab = MissionCategory.NEBEN;
+        addRenderableWidget(Button.builder(Component.translatable("gui.missions.tab_side"), btn -> {
+            activeTab = MissionCategory.SIDE;
             scrollOffset = 0;
         }).bounds(leftPos + 6 + tabWidth + 2, tabY, tabWidth, TAB_HEIGHT).build());
 
@@ -115,7 +115,7 @@ public class MissionsAppScreen extends Screen {
         // Tab-Hervorhebung
         int tabY = topPos + HEADER_HEIGHT + 2;
         int tabWidth = (APP_WIDTH - 12) / 2;
-        if (activeTab == MissionCategory.HAUPT) {
+        if (activeTab == MissionCategory.MAIN) {
             gui.fill(leftPos + 6, tabY + TAB_HEIGHT - 2,
                 leftPos + 6 + tabWidth, tabY + TAB_HEIGHT, 0xFF5588FF);
         } else {

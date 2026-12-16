@@ -43,10 +43,6 @@ public enum PlotType {
         return this == SHOP;
     }
 
-    public boolean isPrison() {
-        return this == PRISON;
-    }
-
     public boolean isTowingYard() {
         return this == TOWING_YARD;
     }

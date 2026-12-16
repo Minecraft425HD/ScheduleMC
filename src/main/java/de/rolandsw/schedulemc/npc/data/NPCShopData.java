@@ -24,5 +24,4 @@ public class NPCShopData {
     }
 
     public ShopInventory getBuyShop() { return buyShop; }
-    public ShopInventory getSellShop() { return sellShop; }
 }

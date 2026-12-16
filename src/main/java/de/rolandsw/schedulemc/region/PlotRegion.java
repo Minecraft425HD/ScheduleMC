@@ -169,12 +169,6 @@ public class PlotRegion {
         return isPublic;
     }
     
-    /**
-     * Setzt Plot öffentlich
-     */
-    public void setPublic(boolean isPublic) {
-        this.isPublic = isPublic;
-    }
     
     public BlockPos getMin() { return min; }
     public BlockPos getMax() { return max; }
@@ -186,7 +180,6 @@ public class PlotRegion {
     // ═══════════════════════════════════════════════════════════
     
     public String getPlotId() { return plotId; }
-    public void setPlotId(String id) { this.plotId = id; }
     
     public String getPlotName() { return plotName; }
     public void setPlotName(String name) {
@@ -310,12 +303,6 @@ public class PlotRegion {
         getRatings().put(playerUUID.toString(), clampedStars);
     }
     
-    /**
-     * Entfernt ein Rating
-     */
-    public void removeRating(UUID playerUUID) {
-        getRatings().remove(playerUUID.toString());
-    }
     
     /**
      * Gibt Durchschnitts-Rating zurück (0.0 - 5.0)
@@ -364,21 +351,12 @@ public class PlotRegion {
     // STATISTIKEN
     // ═══════════════════════════════════════════════════════════
     
-    public long getCreationTime() { return creationTime; }
-    public void setCreationTime(long time) { this.creationTime = time; }
     
-    public long getLastVisited() { return lastVisited; }
-    public void setLastVisited(long time) { this.lastVisited = time; }
     
-    public int getVisitCount() { return visitCount; }
 
     public long getPurchaseTime() { return purchaseTime; }
     public void setPurchaseTime(long time) { this.purchaseTime = time; }
 
-    public void incrementVisitCount() {
-        this.visitCount++;
-        this.lastVisited = System.currentTimeMillis();
-    }
     
     /**
      * Gibt Alter des Plots in Tagen zurück
@@ -443,13 +421,6 @@ public class PlotRegion {
         return isOwnedBy(uuid);
     }
     
-    /**
-     * Gibt effektiven Besitzer zurück (Mieter wenn vermietet, sonst Eigentümer)
-     */
-    public String getEffectiveOwnerUUID() {
-        if (isRented()) return renterUUID;
-        return ownerUUID;
-    }
 
     // ═══════════════════════════════════════════════════════════
     // UTILITY
@@ -546,13 +517,6 @@ public class PlotRegion {
     }
 
     /**
-     * Prüft ob Position in einem Unterbereich liegt
-     */
-    public boolean isInSubArea(BlockPos pos) {
-        return getSubAreaAt(pos) != null;
-    }
-
-    /**
      * Gibt Anzahl der Unterbereiche zurück
      */
     public int getSubAreaCount() {
@@ -575,15 +539,6 @@ public class PlotRegion {
         return (int) getSubAreas().stream()
             .filter(area -> area.isForRent() && !area.isRented())
             .count();
-    }
-
-    /**
-     * Gibt alle vermieteten Unterbereiche zurück
-     */
-    public List<PlotArea> getRentedSubAreas() {
-        return getSubAreas().stream()
-            .filter(PlotArea::isRented)
-            .collect(java.util.stream.Collectors.toList());
     }
 
     /**

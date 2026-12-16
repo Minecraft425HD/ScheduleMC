@@ -90,20 +90,6 @@ public class NPCBehaviorEngine {
     }
 
     /**
-     * Entfernt eine Aktion aus dem Pool
-     */
-    public void unregisterAction(String actionId) {
-        availableActions.removeIf(a -> {
-            if (a.getId().equals(actionId)) {
-                List<BehaviorAction> stateList = actionsByState.get(a.getResultState());
-                if (stateList != null) stateList.remove(a);
-                return true;
-            }
-            return false;
-        });
-    }
-
-    /**
      * Findet die erste ausführbare Aktion für einen BehaviorState via Index (O(1) statt O(n)).
      */
     @Nullable
@@ -281,15 +267,6 @@ public class NPCBehaviorEngine {
         emergencyTicksRemaining = 0;
     }
 
-    /**
-     * Erzwingt einen Notfall-Zustand
-     */
-    public void triggerEmergency(BehaviorState emergencyState, int durationTicks) {
-        inEmergency = true;
-        emergencyTicksRemaining = durationTicks;
-        currentState = emergencyState;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // EXTERNAL TRIGGERS
     // ═══════════════════════════════════════════════════════════
@@ -336,7 +313,7 @@ public class NPCBehaviorEngine {
         );
 
         // Tag hinzufügen
-        lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Kriminell");
+        lifeData.getMemory().addPlayerTag(criminal.getUUID(), NPCLifeConstants.PlayerTags.CRIMINAL);
 
         // Emotion auslösen
         if (severity >= 5) {
@@ -420,26 +397,6 @@ public class NPCBehaviorEngine {
     // STATE MANAGEMENT
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Erzwingt einen bestimmten Zustand (für Quests, etc.)
-     */
-    public void forceState(BehaviorState state, int durationTicks) {
-        finishCurrentAction(true);
-        currentState = state;
-        if (state.isEmergency()) {
-            triggerEmergency(state, durationTicks);
-        }
-    }
-
-    /**
-     * Setzt den Zustand auf Idle zurück
-     */
-    public void resetToIdle() {
-        finishCurrentAction(false);
-        currentState = BehaviorState.IDLE;
-        inEmergency = false;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // HISTORY / DEBUG
     // ═══════════════════════════════════════════════════════════
@@ -451,38 +408,12 @@ public class NPCBehaviorEngine {
         actionHistory.addFirst(actionId);
     }
 
-    public Collection<String> getActionHistory() {
-        return Collections.unmodifiableCollection(actionHistory);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
 
     public BehaviorState getCurrentState() {
         return currentState;
-    }
-
-    @Nullable
-    public BehaviorAction getCurrentAction() {
-        return currentAction;
-    }
-
-    public boolean isInEmergency() {
-        return inEmergency;
-    }
-
-    public int getEmergencyTicksRemaining() {
-        return emergencyTicksRemaining;
-    }
-
-    @Nullable
-    public Player getLastInteractingPlayer() {
-        return lastInteractingPlayer;
-    }
-
-    public List<BehaviorAction> getAvailableActions() {
-        return Collections.unmodifiableList(availableActions);
     }
 
     @Override

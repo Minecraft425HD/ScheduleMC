@@ -99,6 +99,9 @@ public class NPCPoliceData {
     public void removePatrolPoint(int index) {
         if (index >= 0 && index < patrolPoints.size()) {
             patrolPoints.remove(index);
+            if (currentPatrolIndex >= patrolPoints.size()) {
+                currentPatrolIndex = 0;
+            }
         }
     }
 

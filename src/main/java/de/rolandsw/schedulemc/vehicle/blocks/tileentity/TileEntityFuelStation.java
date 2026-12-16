@@ -13,7 +13,6 @@ import de.rolandsw.schedulemc.vehicle.net.MessageStartFuel;
 import de.rolandsw.schedulemc.vehicle.sounds.ModSounds;
 import de.rolandsw.schedulemc.vehicle.sounds.SoundLoopTileentity;
 import de.rolandsw.schedulemc.vehicle.sounds.SoundLoopTileentity.ISoundLoopable;
-import de.rolandsw.schedulemc.economy.WalletManager;
 import de.maxhenkel.corelib.CachedValue;
 import de.maxhenkel.corelib.blockentity.ITickableBlockEntity;
 import de.maxhenkel.corelib.item.ItemUtils;
@@ -111,10 +110,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
 
     public UUID getFuelStationId() {
         return fuelStationId;
-    }
-
-    public String getShopPlotId() {
-        return shopPlotId;
     }
 
     public void setShopPlotId(String shopPlotId) {
@@ -647,22 +642,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         return this.fuelCounter;
     }
 
-    public void setStorage(FluidStack storage) {
-        this.storage = storage;
-        setChanged();
-        synchronize();
-    }
-
-    public FluidStack getStorage() {
-        return storage;
-    }
-
-    public void setFuelCounter(int fuelCounter) {
-        this.fuelCounter = fuelCounter;
-        setChanged();
-        synchronize();
-    }
-
     public void setFueling(boolean isFueling) {
         if (fluidHandlerInFront == null) {
             return;
@@ -777,10 +756,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         return new AABB(worldPosition, worldPosition.offset(1, 2, 1));
     }
 
-    public int getTradeAmount() {
-        return tradeAmount;
-    }
-
     public void setTradeAmount(int tradeAmount) {
         this.tradeAmount = tradeAmount;
         synchronize();
@@ -806,10 +781,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
      */
     public int getTotalCostThisSessionCents() {
         return (int) Math.round(totalCostThisSession * 100);
-    }
-
-    public int getTotalFueledThisSession() {
-        return totalFueledThisSession;
     }
 
     @Override

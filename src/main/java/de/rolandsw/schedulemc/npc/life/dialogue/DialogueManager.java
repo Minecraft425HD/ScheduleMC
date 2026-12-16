@@ -10,16 +10,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * DialogueManager - Verwaltet aktive Dialoge und Dialogbäume mit JSON-Persistenz
@@ -98,32 +93,6 @@ public class DialogueManager extends AbstractPersistenceManager<DialogueManager.
      */
     public void registerTree(DialogueTree tree) {
         registeredTrees.put(tree.getId(), tree);
-    }
-
-    /**
-     * Entfernt einen Dialogbaum
-     */
-    public void unregisterTree(String treeId) {
-        registeredTrees.remove(treeId);
-    }
-
-    /**
-     * Weist einem NPC einen Dialogbaum zu
-     */
-    public void assignTreeToNPC(UUID npcUUID, String treeId) {
-        npcTrees.computeIfAbsent(npcUUID, k -> new CopyOnWriteArrayList<>()).add(treeId);
-        markDirty();
-    }
-
-    /**
-     * Entfernt einen Baum von einem NPC
-     */
-    public void removeTreeFromNPC(UUID npcUUID, String treeId) {
-        List<String> trees = npcTrees.get(npcUUID);
-        if (trees != null) {
-            trees.remove(treeId);
-            markDirty();
-        }
     }
 
     /**

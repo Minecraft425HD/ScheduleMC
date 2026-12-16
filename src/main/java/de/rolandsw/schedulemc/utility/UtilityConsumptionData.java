@@ -53,13 +53,6 @@ public record UtilityConsumptionData(
     }
 
     /**
-     * Erstellt Verbrauchsdaten nur für Wasser (kein Standby).
-     */
-    public static UtilityConsumptionData waterOnly(double active, UtilityCategory category) {
-        return new UtilityConsumptionData(0, 0, active, 0.0, category);
-    }
-
-    /**
      * Berechnet den aktuellen Verbrauch basierend auf Aktivitätsstatus
      */
     public double getCurrentElectricity(boolean isActive) {

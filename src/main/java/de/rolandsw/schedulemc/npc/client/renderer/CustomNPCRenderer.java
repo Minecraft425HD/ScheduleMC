@@ -36,6 +36,7 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
         super(context, new CustomNPCModel(context.bakeLayer(CustomNPCModel.LAYER_LOCATION)), 0.5F);
         this.addLayer(new NPCVehicleLayer(this));
         this.addLayer(new NPCSirenLayer(this)); // Feature 2: Polizei-Blaulicht
+        this.addLayer(new NPCHeldItemLayer(this)); // Waffe in der Hand (Polizei im Kampf)
     }
 
     @Override
@@ -69,6 +70,7 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
         }
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        de.rolandsw.schedulemc.npc.overhead.NPCOverheadRenderer.render(entity, poseStack, buffer, packedLight);
     }
 
     @Override

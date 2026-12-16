@@ -188,15 +188,6 @@ public class DailyRewardManager {
     }
 
     /**
-     * Resettet Streak eines Spielers (Admin)
-     */
-    public static void resetStreak(UUID playerUUID) {
-        DailyReward reward = getReward(playerUUID);
-        reward.setCurrentStreak(0);
-        markDirty();
-    }
-
-    /**
      * Gibt Statistiken zurück
      */
     public static Map<String, Object> getStats(UUID playerUUID) {

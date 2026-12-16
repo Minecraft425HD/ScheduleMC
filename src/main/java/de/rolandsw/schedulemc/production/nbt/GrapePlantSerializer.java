@@ -1,17 +1,14 @@
 package de.rolandsw.schedulemc.production.nbt;
 
-import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.production.data.PlantPotData;
 import de.rolandsw.schedulemc.wine.WineType;
 import de.rolandsw.schedulemc.wine.data.GrapePlantData;
 import net.minecraft.nbt.CompoundTag;
-import org.slf4j.Logger;
 
 /**
  * Serializer für Weinreben
  */
 public class GrapePlantSerializer implements PlantSerializer {
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     @Override
     public void savePlant(PlantPotData potData, CompoundTag tag) {

@@ -64,14 +64,6 @@ public enum HoneyAgeLevel {
     }
 
     /**
-     * Bestimmt Reifungsgrad basierend auf verstrichenen Ticks
-     */
-    public static HoneyAgeLevel determineAgeLevelFromTicks(int agingTicks) {
-        int days = agingTicks / 24000; // Convert ticks to days
-        return determineAgeLevel(days);
-    }
-
-    /**
      * Gibt die Beschreibung des Reifungsgrades zurück
      */
     public String getDescription() {

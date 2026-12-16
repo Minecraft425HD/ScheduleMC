@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.economy.EconomyController;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -81,15 +80,6 @@ public class DeliveryPriceConfig {
     }
 
     /**
-     * Gibt Lieferpreis für ein Item zurück.
-     * @deprecated Nutze {@link #getDynamicPrice(Item)} für UDPS-basierte Preise
-     */
-    @Deprecated
-    public static int getPrice(Item item) {
-        return PRICES.getOrDefault(item, defaultPrice);
-    }
-
-    /**
      * Gibt den dynamischen Lieferpreis via UDPS zurück (1 Stück).
      * Berücksichtigt Wirtschaftszyklus und Inflation.
      * Fallback auf statischen Basispreis bei Fehler.
@@ -129,10 +119,4 @@ public class DeliveryPriceConfig {
         PRICES.put(item, price);
     }
 
-    /**
-     * Gibt alle konfigurierten Basis-Preise zurück
-     */
-    public static Map<Item, Integer> getAllPrices() {
-        return new HashMap<>(PRICES);
-    }
 }

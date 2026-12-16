@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.witness;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.behavior.BehaviorState;
@@ -8,8 +9,8 @@ import de.rolandsw.schedulemc.npc.life.core.MemoryType;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.npc.life.social.RumorNetwork;
-import de.rolandsw.schedulemc.npc.life.social.RumorType;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
+import de.rolandsw.schedulemc.util.Tx;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -18,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -72,9 +72,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     // CONSTANTS
     // ═══════════════════════════════════════════════════════════
 
-    /** Sichtweite für Zeugen (in Blöcken) */
-    public static final double WITNESS_RANGE = 20.0;
-
     /** Maximale Anzahl an Berichten pro Spieler */
     public static final int MAX_REPORTS_PER_PLAYER = 50;
 
@@ -87,12 +84,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
     /** Alle Zeugenberichte, nach Täter-UUID gruppiert */
     private final Map<UUID, List<WitnessReport>> reportsByCriminal = new ConcurrentHashMap<>();
-
-    /** Gesuchte Spieler mit aktivem Haftbefehl */
-    private final Set<UUID> wantedPlayers = ConcurrentHashMap.newKeySet();
-
-    /** Kopfgelder: Spieler UUID -> Betrag */
-    private final Map<UUID, Integer> bounties = new ConcurrentHashMap<>();
 
     /** Tick-Counter für periodische Prüfungen */
     private int tickCounter = 0;
@@ -137,13 +128,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
         List<WitnessReport> newReports = new ArrayList<>();
 
-        // Alle NPCs in Sichtweite finden
-        AABB searchBox = new AABB(location).inflate(WITNESS_RANGE);
-        List<CustomNPCEntity> potentialWitnesses = level.getEntitiesOfClass(
-            CustomNPCEntity.class,
-            searchBox,
-            npc -> canWitnessCrime(npc, location)
-        );
+        // Zeugen: nur NPCs, die den Taeter sehen (Blickfeld, Sichtlinie, Tageszeit)
+        List<CustomNPCEntity> potentialWitnesses = findWitnesses(level, criminal);
 
         for (CustomNPCEntity witness : potentialWitnesses) {
             // Zeugenbericht erstellen
@@ -167,6 +153,15 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                 report.setWitnessCredibility(credibility);
             }
 
+            // Ruft dieser Zeuge die Polizei? Dann laeuft ein Anruf, der unterbrochen werden kann
+            double callChance = de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait
+                .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance();
+            if (WitnessCallRules.willCall(ThreadLocalRandom.current().nextDouble(), callChance)) {
+                report.setWillCall(true);
+                report.startCall(WitnessCallRules.callSeconds(ThreadLocalRandom.current().nextDouble()));
+                criminal.sendSystemMessage(Tx.c("§e⚠ A witness is calling the police! Silence them before the call goes through."));
+            }
+
             // Report speichern
             addReport(report);
             newReports.add(report);
@@ -180,7 +175,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         network.createRumor(
             criminal.getUUID(),
             crimeType.getAssociatedRumor(),
-            crimeType.getDisplayName() + " bei " + location.toShortString(),
+            crimeType.getDisplayName() + " at " + location.toShortString(),
             currentDay,
             potentialWitnesses.isEmpty() ? null : potentialWitnesses.get(0).getNpcData().getNpcUUID()
         );
@@ -192,31 +187,23 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             crimeType.getSeverity()
         );
 
-        // Bei schweren Verbrechen: Sofort auf Fahndungsliste
-        if (crimeType.getSeverity() >= 7 && !newReports.isEmpty()) {
-            addToWantedList(criminal.getUUID(), crimeType);
-        }
-
         return newReports;
     }
 
-    /**
-     * Prüft ob ein NPC ein Verbrechen beobachten kann
-     */
-    private boolean canWitnessCrime(CustomNPCEntity npc, BlockPos crimeLocation) {
-        // NPC muss wach sein
-        if (npc.getBehaviorState() == BehaviorState.SLEEPING) {
-            return false;
-        }
+    /** NPCs, die den Taeter gerade sehen koennen (wach, Life-System aktiv, Blickfeld und Sichtlinie). */
+    public List<CustomNPCEntity> findWitnesses(ServerLevel level, ServerPlayer criminal) {
+        AABB box = criminal.getBoundingBox().inflate(PerceptionRules.DAY_RANGE);
+        return level.getEntitiesOfClass(CustomNPCEntity.class, box, npc ->
+            npc.getBehaviorState() != BehaviorState.SLEEPING
+                && npc.getNpcType() != de.rolandsw.schedulemc.npc.data.NPCType.POLICE
+                && npc.getLifeData() != null && npc.isLifeSystemEnabled()
+                && !npc.getPersistentData().getBoolean("IsKnockedOut")
+                && PerceptionService.canSee(npc, criminal));
+    }
 
-        // Sichtlinie prüfen (vereinfacht - nur Distanz)
-        double distance = npc.blockPosition().distSqr(crimeLocation);
-        if (distance > WITNESS_RANGE * WITNESS_RANGE) {
-            return false;
-        }
-
-        // Life-System muss aktiv sein
-        return npc.getLifeData() != null && npc.isLifeSystemEnabled();
+    /** Gibt es mindestens einen NPC, der den Taeter sieht? */
+    public boolean hasWitnessNear(ServerLevel level, ServerPlayer criminal) {
+        return !findWitnesses(level, criminal).isEmpty();
     }
 
     /**
@@ -230,15 +217,19 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         lifeData.getMemory().addMemory(
             criminal.getUUID(),
             MemoryType.CRIME_WITNESSED,
-            "Zeuge: " + crimeType.getDisplayName(),
+            "Witnessed: " + crimeType.getDisplayName(),
             crimeType.getSeverity() + 2
         );
 
         // Tags hinzufügen
-        lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Kriminell");
+        lifeData.getMemory().addPlayerTag(criminal.getUUID(), NPCLifeConstants.PlayerTags.CRIMINAL);
         if (crimeType.isViolent()) {
             lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Dangerous");
         }
+
+        // Zuruf des Zeugen
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(witness, crimeType.isViolent() ? "overhead.witness.help" : "overhead.witness.hey",
+            de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING);
 
         // Emotion auslösen
         float emotionIntensity = crimeType.getSeverity() * 10.0f;
@@ -321,121 +312,105 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     }
 
     // ═══════════════════════════════════════════════════════════
-    // WANTED SYSTEM
-    // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Fügt einen Spieler zur Fahndungsliste hinzu
-     */
-    public void addToWantedList(UUID playerUUID, CrimeType crimeType) {
-        wantedPlayers.add(playerUUID);
-
-        // Kopfgeld erhöhen
-        int currentBounty = bounties.getOrDefault(playerUUID, 0);
-        bounties.put(playerUUID, currentBounty + crimeType.getBaseBounty());
-        markDirty();
-    }
-
-    /**
-     * Entfernt einen Spieler von der Fahndungsliste
-     */
-    public void removeFromWantedList(UUID playerUUID) {
-        wantedPlayers.remove(playerUUID);
-        bounties.remove(playerUUID);
-        markDirty();
-    }
-
-    /**
-     * Prüft ob ein Spieler gesucht wird
-     */
-    public boolean isWanted(UUID playerUUID) {
-        return wantedPlayers.contains(playerUUID);
-    }
-
-    /**
-     * Gibt das Kopfgeld auf einen Spieler zurück
-     */
-    public int getBounty(UUID playerUUID) {
-        return bounties.getOrDefault(playerUUID, 0);
-    }
-
-    /**
-     * Reduziert das Kopfgeld (z.B. durch Zahlung)
-     */
-    public void reduceBounty(UUID playerUUID, int amount) {
-        int current = bounties.getOrDefault(playerUUID, 0);
-        int newBounty = current - amount;
-
-        if (newBounty <= 0) {
-            bounties.remove(playerUUID);
-            // Wenn kein Kopfgeld mehr, von Fahndungsliste entfernen
-            wantedPlayers.remove(playerUUID);
-        } else {
-            bounties.put(playerUUID, newBounty);
-        }
-    }
-
-    // ═══════════════════════════════════════════════════════════
     // TICK / UPDATE
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Wird regelmäßig aufgerufen
+     * Wird jede Sekunde aufgerufen: laufende Zeugen-Anrufe weiterzaehlen, abbrechen oder abschliessen.
      */
     public void tick(ServerLevel level) {
         tickCounter++;
+        tickCalls(level);
 
         if (tickCounter >= REPORT_CHECK_INTERVAL) {
             tickCounter = 0;
-            processReports(level);
+            removeExpired(level);
         }
     }
 
-    /**
-     * Verarbeitet ausstehende Berichte.
-     * Optimiert: Nutzt PoliceAIHandler-Cache statt getEntitiesOfClass() pro Report.
-     * FIX 7: Buffer ist jetzt lokal statt static (Thread-Safety)
-     */
-    private void processReports(ServerLevel level) {
-        List<CustomNPCEntity> processReportsPoliceBuffer = new ArrayList<>();
+    private void removeExpired(ServerLevel level) {
         long currentDay = level.getDayTime() / 24000;
-
-        // Abgelaufene Berichte entfernen
         for (List<WitnessReport> reports : reportsByCriminal.values()) {
             reports.removeIf(r -> !r.isValid(currentDay));
         }
-
-        // Leere Listen entfernen
         reportsByCriminal.entrySet().removeIf(e -> e.getValue().isEmpty());
+    }
 
-        // Berichte die automatisch gemeldet werden sollten
+    /**
+     * Laufende Anrufe. Ein Anruf bricht ab, wenn der Zeuge bewusstlos oder weg ist, bestochen wurde
+     * oder vom Taeter mit einer Waffe bedroht wird. Beim Abbruch geht die Tat (Sterne und Record) an einen
+     * anderen Anrufer; gibt es keinen, passiert nichts.
+     */
+    private void tickCalls(ServerLevel level) {
+        long currentDay = level.getDayTime() / 24000;
         for (Map.Entry<UUID, List<WitnessReport>> entry : reportsByCriminal.entrySet()) {
-            for (WitnessReport report : entry.getValue()) {
-                if (!report.isReported() && !report.isBribed()) {
-                    // Nutze PoliceAIHandler-Cache statt getEntitiesOfClass() pro Report
-                    BlockPos witnessPos = report.getCrimeLocation();
-                    de.rolandsw.schedulemc.npc.events.PoliceAIHandler.getPoliceInRadius(
-                        witnessPos.getCenter(), 50.0, processReportsPoliceBuffer);
-                    boolean policeNearby = !processReportsPoliceBuffer.isEmpty();
-
-                    // Meldungs-Chance: 90% wenn Polizei in der Nähe, sonst 10%
-                    double reportChance = policeNearby ? 0.9 : 0.1;
-                    // Personality: suspicious/greedy NPCs report more often, friendly ones less (70% = baseline)
-                    reportChance = Math.min(1.0, reportChance
-                            * de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait
-                                    .forNpc(report.getWitnessNPCUUID()).getPoliceCallChance() / 0.70);
-
-                    if (ThreadLocalRandom.current().nextDouble() < reportChance) {
-                        report.markAsReported();
-                        addToWantedList(report.getCriminalUUID(), report.getCrimeType());
-
-                        // Wenn Polizei in der Nähe, sofort Wanted-Level erhöhen
-                        if (policeNearby) {
-                            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(
-                                report.getCriminalUUID(), 1, currentDay);
-                        }
-                    }
+            ServerPlayer criminal = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            for (WitnessReport report : new ArrayList<>(entry.getValue())) {
+                if (!report.hasRunningCall()) continue;
+                CustomNPCEntity witness = de.rolandsw.schedulemc.managers.NPCEntityRegistry
+                    .getNPCByUUID(report.getWitnessNPCUUID(), level);
+                boolean knockedOut = witness != null && witness.getPersistentData().getBoolean("IsKnockedOut");
+                boolean threatened = witness != null && criminal != null
+                    && WitnessCallRules.isThreatened(witness.distanceTo(criminal),
+                        de.rolandsw.schedulemc.npc.events.NPCKnockoutHandler.isHoldingWeapon(criminal));
+                if (witness == null || knockedOut || threatened || report.isBribed()) {
+                    interrupt(report, entry.getValue(), criminal);
+                    continue;
                 }
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(witness, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.CALLING_POLICE);
+                if (report.tickCall()) {
+                    completeCall(level, report, criminal, currentDay);
+                }
+            }
+        }
+    }
+
+    /** Der Taeter trifft diesen Zeugen: ein laufender Anruf von ihm bricht ab. */
+    public void interruptCallsOf(UUID criminalUUID, UUID witnessNpcUUID) {
+        List<WitnessReport> reports = reportsByCriminal.get(criminalUUID);
+        if (reports == null) return;
+        for (WitnessReport report : new ArrayList<>(reports)) {
+            if (report.hasRunningCall() && report.getWitnessNPCUUID().equals(witnessNpcUUID)) {
+                interrupt(report, reports, null);
+            }
+        }
+    }
+
+    private void interrupt(WitnessReport report, List<WitnessReport> sameCriminal, @Nullable ServerPlayer criminal) {
+        int stars = report.carriesCrime() ? report.releaseCrime() : -1;
+        boolean carried = stars >= 0;
+        report.cancelCall();
+        if (carried) {
+            for (WitnessReport other : sameCriminal) {
+                if (other != report && other.isCallActive() && other.getTimestamp() == report.getTimestamp()) {
+                    other.carryCrime(stars);
+                    carried = false;
+                    break;
+                }
+            }
+        }
+        if (criminal != null) {
+            criminal.sendSystemMessage(carried
+                ? Tx.c("§aThe witness's call was interrupted. Nobody reported you.")
+                : Tx.c("§aA witness's call was interrupted."));
+        }
+    }
+
+    private void completeCall(ServerLevel level, WitnessReport report, @Nullable ServerPlayer criminal, long currentDay) {
+        report.markAsReported();
+        if (report.carriesCrime()) {
+            int stars = report.releaseCrime();
+            de.rolandsw.schedulemc.npc.crime.CrimeManager.addCrimeRecord(
+                report.getCriminalUUID(), report.getCrimeType(), report.getCrimeLocation());
+            if (stars > 0) {
+                de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(report.getCriminalUUID(), stars, currentDay);
+            }
+            var type0 = de.rolandsw.schedulemc.npc.crime.evidence.Evidence.EvidenceType.WITNESS_TESTIMONY;
+            de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(level.getServer())
+                .addEvidence(report.getCriminalUUID(), type0, report.getCrimeLocation(), type0.baseReliability,
+                    report.getCrimeType().name(), report.getWitnessNPCUUID());
+            if (criminal != null) {
+                criminal.sendSystemMessage(Tx.c("§c§lA witness has reported you to the police!"));
             }
         }
     }
@@ -453,20 +428,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Berechnet die Gesamtzahl der Verbrechen eines Spielers
-     */
-    public int getTotalCrimeCount(UUID playerUUID) {
-        return getReportsAbout(playerUUID).size();
-    }
-
-    /**
-     * Prüft ob ein Spieler ein Wiederholungstäter ist
-     */
-    public boolean isRepeatOffender(UUID playerUUID) {
-        return getTotalCrimeCount(playerUUID) >= 3;
-    }
 
     /**
      * Gibt das schwerwiegendste ungemeldete Verbrechen zurück
@@ -494,8 +455,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     @Override
     protected void onDataLoaded(WitnessData data) {
         reportsByCriminal.clear();
-        wantedPlayers.clear();
-        bounties.clear();
 
         int invalidCount = 0;
         int correctedCount = 0;
@@ -520,6 +479,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
                         invalidCount++;
                         continue;
                     }
+
+                    reports.removeIf(r -> r == null || r.getCrimeType() == null); // entfernte Typen
 
                     // VALIDATE LIST SIZE
                     if (reports.size() > 1000) {
@@ -552,69 +513,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             }
         }
 
-        // Validate and load wantedPlayers
-        if (data.wantedPlayers != null) {
-            // Check collection size
-            if (data.wantedPlayers.size() > 10000) {
-                LOGGER.warn("Wanted players set size ({}) exceeds limit, potential corruption",
-                    data.wantedPlayers.size());
-                correctedCount++;
-            }
-
-            for (UUID playerUUID : data.wantedPlayers) {
-                try {
-                    // NULL CHECK
-                    if (playerUUID == null) {
-                        LOGGER.warn("Null UUID in wanted players set, skipping");
-                        invalidCount++;
-                        continue;
-                    }
-
-                    wantedPlayers.add(playerUUID);
-                } catch (Exception e) {
-                    LOGGER.error("Error loading wanted player UUID", e);
-                    invalidCount++;
-                }
-            }
-        }
-
-        // Validate and load bounties
-        if (data.bounties != null) {
-            // Check collection size
-            if (data.bounties.size() > 10000) {
-                LOGGER.warn("Bounties map size ({}) exceeds limit, potential corruption",
-                    data.bounties.size());
-                correctedCount++;
-            }
-
-            for (Map.Entry<UUID, Integer> entry : data.bounties.entrySet()) {
-                try {
-                    UUID playerUUID = entry.getKey();
-                    Integer bountyAmount = entry.getValue();
-
-                    // NULL CHECK
-                    if (bountyAmount == null) {
-                        LOGGER.warn("Null bounty amount for player {}, skipping", playerUUID);
-                        invalidCount++;
-                        continue;
-                    }
-
-                    // VALIDATE BOUNTY AMOUNT (>= 0)
-                    if (bountyAmount < 0) {
-                        LOGGER.warn("Player {} has negative bounty {}, resetting to 0",
-                            playerUUID, bountyAmount);
-                        bountyAmount = 0;
-                        correctedCount++;
-                    }
-
-                    bounties.put(playerUUID, bountyAmount);
-                } catch (Exception e) {
-                    LOGGER.error("Error loading bounty for player {}", entry.getKey(), e);
-                    invalidCount++;
-                }
-            }
-        }
-
         // SUMMARY
         if (invalidCount > 0 || correctedCount > 0) {
             LOGGER.warn("Data validation: {} invalid entries, {} corrected entries",
@@ -629,8 +527,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     protected WitnessData getCurrentData() {
         WitnessData data = new WitnessData();
         data.reports = new HashMap<>(reportsByCriminal);
-        data.wantedPlayers = new HashSet<>(wantedPlayers);
-        data.bounties = new HashMap<>(bounties);
         return data;
     }
 
@@ -643,14 +539,12 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     protected String getHealthDetails() {
         int totalReports = 0;
         for (List<WitnessReport> reports : reportsByCriminal.values()) totalReports += reports.size();
-        return String.format("%d Berichte, %d Gesuchte", totalReports, wantedPlayers.size());
+        return String.format("%d reports", totalReports);
     }
 
     @Override
     protected void onCriticalLoadFailure() {
         reportsByCriminal.clear();
-        wantedPlayers.clear();
-        bounties.clear();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -659,8 +553,6 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
 
     public static class WitnessData {
         public Map<UUID, List<WitnessReport>> reports;
-        public Set<UUID> wantedPlayers;
-        public Map<UUID, Integer> bounties;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -671,8 +563,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     public String toString() {
         int totalReports = 0;
         for (List<WitnessReport> reports : reportsByCriminal.values()) totalReports += reports.size();
-        return String.format("WitnessManager{reports=%d, wanted=%d}",
-            totalReports, wantedPlayers.size());
+        return String.format("WitnessManager{reports=%d}", totalReports);
     }
 
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */

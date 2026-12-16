@@ -477,47 +477,8 @@ All NPC behavioral constants are centralized in `NPCLifeConstants` (`de.rolandsw
 
 ## 5. Production Configuration
 
-### 5.1 ProductionConfig (Builder Pattern)
-
-Each production type is defined via `ProductionConfig.Builder` (`de.rolandsw.schedulemc.production.config.ProductionConfig`). Fields:
-
-| Field | Default | Description |
-|-------|---------|-------------|
-| `id` | (required) | Unique identifier (e.g., `"tobacco_virginia"`) |
-| `displayName` | (required) | Display name |
-| `colorCode` | `"&f"` | Minecraft color code |
-| `basePrice` | `10.0` | Base price per unit |
-| `growthTicks` | `3600` | Ticks to grow from stage 0 to 7 (~3 minutes) |
-| `baseYield` | `3` | Base harvest yield |
-| `category` | `PLANT` | Category: PLANT, MUSHROOM, CHEMICAL, EXTRACT, PROCESSED |
-| `requiresLight` | `true` | Whether the crop needs light |
-| `minLightLevel` | `8` | Minimum light level for growth |
-| `requiresWater` | `false` | Whether the crop needs water |
-| `requiresTemperature` | `false` | Temperature sensitivity |
-
-**Production Categories:**
-
-| Category | Description | Color |
-|----------|-------------|-------|
-| `PLANT` | Tobacco, Cannabis, Coca, Poppy | Green |
-| `MUSHROOM` | Mushrooms (special growth) | Pink |
-| `CHEMICAL` | Meth, LSD, MDMA (synthesized) | Cyan |
-| `EXTRACT` | Cocaine, Heroin (extracted) | Yellow |
-| `PROCESSED` | Fermented, dried products | Gold |
-
-### 5.2 Processing Stages
-
-Each production type can define multiple processing stages via `ProcessingStageConfig`:
-
-| Field | Description |
-|-------|-------------|
-| `stageName` | Name of the processing stage |
-| `processingTime` | Duration in ticks |
-| `inputItem` | Input item ID |
-| `outputItem` | Output item ID |
-| `preservesQuality` | Whether quality carries over |
-| `requiredResource` | Optional resource (e.g., "diesel", "water") |
-| `resourceAmount` | Amount of resource needed per process |
+Production parameters are configured per product module (see the sections below and the `schedulemc-common.toml`
+options); there is no generic production config layer.
 
 ### 5.3 Tobacco System (TobaccoConfig)
 
@@ -806,7 +767,6 @@ Located under `[police]`:
 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
-| `police.raid_scan_radius` | `20` | 5 - 50 | Scan radius for illegal items on arrest |
 | `police.illegal_cash_threshold` | `10,000.0` | 1,000 - 100,000 | Cash threshold for illegal cash detection |
 | `police.raid_account_percentage` | `0.1` (10%) | 0.01 - 0.5 | Account balance percentage for fine |
 | `police.raid_min_fine` | `1,000.0` | 100 - 50,000 | Minimum raid fine |
@@ -815,7 +775,6 @@ Located under `[police]`:
 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
-| `police.room_scan_enabled` | `true` | -- | Enable intelligent room-based scanning |
 | `police.room_scan_max_size` | `500` | 50 - 2,000 | Maximum room size in blocks |
 | `police.room_scan_max_depth` | `50` | 10 - 100 | Maximum Y-axis depth for room search |
 | `police.room_scan_max_additional_rooms` | `3` | 0 - 10 | Additional rooms searched when contraband found |

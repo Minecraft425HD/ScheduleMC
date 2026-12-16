@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Rumor - Ein einzelnes Gerücht über einen Spieler
@@ -64,27 +63,12 @@ public class Rumor {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Erstellt ein Gerücht über einen NPC
-     * Hinweis: expirationDay wird später vom RumorNetwork beim Hinzufügen korrigiert
-     */
-    public static Rumor createNPC(UUID npcUUID, String details, int importance, int durationDays) {
-        // Für NPC-bezogene Gerüchte verwenden wir HELPFUL als neutralen Typ
-        // createdDay wird temporär auf 0 gesetzt, der eigentliche Tag wird beim addRumor gesetzt
-        Rumor rumor = new Rumor(npcUUID, RumorType.HELPFUL, 0);
-        rumor.details = details;
-        // Speichere die Dauer temporär in expirationDay (wird bei addRumor korrigiert)
-        rumor.expirationDay = durationDays;
-        rumor.credibility = Math.min(100.0f, 50.0f + importance * 10);
-        return rumor;
-    }
-
-    /**
      * Erstellt ein Gerücht über einen Spieler
      * Hinweis: expirationDay wird später vom RumorNetwork beim Hinzufügen korrigiert
      */
     public static Rumor createPlayer(UUID playerUUID, String details, int importance, int durationDays) {
         // Bestimme den Typ basierend auf den Details (neutral als Standard)
-        RumorType type = details.toLowerCase(Locale.ROOT).contains("kriminal") || details.toLowerCase(Locale.ROOT).contains("verbrechen")
+        RumorType type = details.toLowerCase(Locale.ROOT).contains("crim")
             ? RumorType.UNRELIABLE
             : RumorType.HELPFUL;
         Rumor rumor = new Rumor(playerUUID, type, 0);
@@ -92,20 +76,6 @@ public class Rumor {
         // Speichere die Dauer temporär in expirationDay (wird bei addRumor korrigiert)
         rumor.expirationDay = durationDays;
         rumor.credibility = Math.min(100.0f, 50.0f + importance * 10);
-        return rumor;
-    }
-
-    /**
-     * Erstellt ein Welt-Gerücht (ohne spezifisches Subjekt)
-     * Hinweis: expirationDay wird später vom RumorNetwork beim Hinzufügen korrigiert
-     */
-    public static Rumor createWorld(String details, int importance, int durationDays) {
-        // Für Welt-Events verwenden wir eine Null-UUID
-        Rumor rumor = new Rumor(new UUID(0, 0), RumorType.HELPFUL, 0);
-        rumor.details = details;
-        // Speichere die Dauer temporär in expirationDay (wird bei addRumor korrigiert)
-        rumor.expirationDay = durationDays;
-        rumor.credibility = Math.min(100.0f, 60.0f + importance * 8);
         return rumor;
     }
 
@@ -135,35 +105,6 @@ public class Rumor {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Versucht das Gerücht weiterzuverbreiten
-     *
-     * @return true wenn Gerücht erfolgreich verbreitet wurde
-     */
-    public boolean trySpread() {
-        // Chance basierend auf Typ und Glaubwürdigkeit
-        float chance = type.getSpreadChance() * (credibility / 100.0f);
-
-        // Jede Weitergabe verringert die Chance
-        chance *= Math.pow(0.9, spreadCount);
-
-        if (ThreadLocalRandom.current().nextDouble() < chance) {
-            spreadCount++;
-            // Glaubwürdigkeit sinkt mit jeder Weitergabe ("Stille Post" Effekt)
-            credibility = Math.max(10.0f, credibility - 5.0f);
-            return true;
-        }
-        return false;
-    }
-
-    /**
-     * Erhöht die Verbreitungszählung (ohne Chance-Check)
-     */
-    public void recordSpread() {
-        spreadCount++;
-        credibility = Math.max(10.0f, credibility - 5.0f);
-    }
-
-    /**
      * Verstärkt das Gerücht (z.B. wenn erneut beobachtet)
      */
     public void reinforce(long currentDay) {
@@ -190,21 +131,6 @@ public class Rumor {
         return credibility >= 20.0f;
     }
 
-    /**
-     * Berechnet den aktuellen Reputations-Effekt
-     * (basierend auf Glaubwürdigkeit)
-     */
-    public int getEffectiveReputationImpact() {
-        return (int) (type.getReputationImpact() * (credibility / 100.0f));
-    }
-
-    /**
-     * Verbleibende Tage bis Ablauf
-     */
-    public long getDaysRemaining(long currentDay) {
-        return Math.max(0, expirationDay - currentDay);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
@@ -229,32 +155,8 @@ public class Rumor {
         return createdDay;
     }
 
-    public long getExpirationDay() {
-        return expirationDay;
-    }
-
-    public void setExpirationDay(long expirationDay) {
-        this.expirationDay = expirationDay;
-    }
-
-    public UUID getSourceNPC() {
-        return sourceNPC;
-    }
-
     public void setSourceNPC(UUID sourceNPC) {
         this.sourceNPC = sourceNPC;
-    }
-
-    public int getSpreadCount() {
-        return spreadCount;
-    }
-
-    public float getCredibility() {
-        return credibility;
-    }
-
-    public void setCredibility(float credibility) {
-        this.credibility = Math.max(0, Math.min(100, credibility));
     }
 
     // ═══════════════════════════════════════════════════════════

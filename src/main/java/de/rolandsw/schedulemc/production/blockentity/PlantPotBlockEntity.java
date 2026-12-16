@@ -1,22 +1,11 @@
 package de.rolandsw.schedulemc.production.blockentity;
 
-import de.rolandsw.schedulemc.cannabis.CannabisQuality;
-import de.rolandsw.schedulemc.cannabis.CannabisStrain;
-import de.rolandsw.schedulemc.cannabis.blocks.CannabisPlantBlock;
-import de.rolandsw.schedulemc.coca.CocaType;
-import de.rolandsw.schedulemc.coca.blocks.CocaPlantBlock;
-import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.mushroom.MushroomType;
-import de.rolandsw.schedulemc.poppy.PoppyType;
-import de.rolandsw.schedulemc.poppy.blocks.PoppyPlantBlock;
 import de.rolandsw.schedulemc.production.core.PotType;
 import de.rolandsw.schedulemc.production.data.PlantPotData;
 import de.rolandsw.schedulemc.production.growth.PlantGrowthHandler;
 import de.rolandsw.schedulemc.production.growth.PlantGrowthHandlerFactory;
 import de.rolandsw.schedulemc.production.nbt.PlantSerializer;
 import de.rolandsw.schedulemc.production.nbt.PlantSerializerFactory;
-import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
-import de.rolandsw.schedulemc.tobacco.TobaccoType;
 import de.rolandsw.schedulemc.tobacco.blockentity.TobaccoBlockEntities;
 import de.rolandsw.schedulemc.tobacco.blocks.GrowLightSlabBlock;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -261,27 +250,6 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         }
 
         // Innen ohne Grow Light: kein aktives Wachstum
-        return 0.0;
-    }
-
-    /**
-     * Holt Qualitätsbonus von Grow Light (nur Premium)
-     * Prüft 2-3 Blöcke über dem Topf (wo das Grow Light platziert werden kann)
-     */
-    public double getGrowLightQualityBonus() {
-        if (level == null) return 0.0;
-
-        // Prüfe 2-3 Blöcke über dem Topf
-        for (int yOffset = 2; yOffset <= 3; yOffset++) {
-            BlockPos growLightPos = worldPosition.above(yOffset);
-            BlockState checkState = level.getBlockState(growLightPos);
-            Block checkBlock = checkState.getBlock();
-
-            if (checkBlock instanceof GrowLightSlabBlock growLight) {
-                return growLight.getTier().getQualityBonus();
-            }
-        }
-
         return 0.0;
     }
 

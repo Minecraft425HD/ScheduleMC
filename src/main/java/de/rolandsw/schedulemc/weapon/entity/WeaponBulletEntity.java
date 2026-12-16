@@ -63,6 +63,17 @@ public class WeaponBulletEntity extends AbstractArrow {
         this.entityData.define(RANGE, 100);
     }
 
+    /** Polizei-Geschosse treffen nur Spieler: Zivilisten und andere Beamte in der Schusslinie bleiben unverletzt. */
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        if (getOwner() instanceof de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc
+                && npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE
+                && !(entity instanceof net.minecraft.world.entity.player.Player)) {
+            return false;
+        }
+        return super.canHitEntity(entity);
+    }
+
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();

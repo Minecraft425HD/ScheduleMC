@@ -6,11 +6,18 @@ import de.rolandsw.schedulemc.coca.items.CocaItems;
 import de.rolandsw.schedulemc.lsd.items.LSDItems;
 import de.rolandsw.schedulemc.mdma.items.MDMAItems;
 import de.rolandsw.schedulemc.meth.items.MethItems;
-import de.rolandsw.schedulemc.mushroom.items.MushroomItems;
-import de.rolandsw.schedulemc.poppy.items.PoppyItems;
-import de.rolandsw.schedulemc.tobacco.items.TobaccoItems;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
+import de.rolandsw.schedulemc.util.GsonHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
+
+import java.io.File;
+import java.lang.reflect.Type;
+import java.util.function.Function;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -39,6 +46,21 @@ public class PriceManager {
     // SICHERHEIT: CopyOnWriteArrayList für Thread-safe Iteration ohne ConcurrentModificationException
     private static final List<EconomicEvent> activeEvents = new CopyOnWriteArrayList<>();
 
+    /** World time in ticks (server overworld day time); events and the price wave run on game time. */
+    private static volatile long worldTime = 0;
+
+    private static final PriceEventPersistence persistence =
+        new PriceEventPersistence(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_price_events.json"), GsonHelper.get());
+
+    /** Called every server tick with the overworld day time. */
+    public static void setWorldTime(long ticks) {
+        worldTime = ticks;
+    }
+
+    public static long getCurrentDay() {
+        return worldTime / 24000L;
+    }
+
     /**
      * Gibt Preis-MULTIPLIKATOR zurück (nicht absoluten Preis!)
      *
@@ -48,7 +70,7 @@ public class PriceManager {
      */
     public static float getPriceMultiplier(Item item) {
         // 1. Zeitbasierte Welle (±15%)
-        long time = System.currentTimeMillis() / 1000; // Sekunden
+        long time = worldTime / 20; // Spielsekunden
         double wave = Math.sin(time * 0.0001); // Sehr langsame Welle
         double baseMultiplier = 1.0 + (wave * 0.15); // 0.85 - 1.15
 
@@ -63,33 +85,6 @@ public class PriceManager {
         return (float)(baseMultiplier * eventMultiplier);
     }
 
-    /**
-     * Berechnet finalen Verkaufspreis
-     * @param basePrice Preis aus Shop-GUI
-     * @param item Das Item
-     * @return Finaler Preis
-     */
-    public static int getFinalPrice(int basePrice, Item item) {
-        float multiplier = getPriceMultiplier(item);
-        return Math.max(1, Math.round(basePrice * multiplier)); // Mindestens 1€
-    }
-
-    /**
-     * Gibt aktuellen Multiplikator als Prozentsatz zurück
-     * z.B. 0.85 → "-15%", 1.15 → "+15%"
-     */
-    public static String getMultiplierAsPercentage(Item item) {
-        float multiplier = getPriceMultiplier(item);
-        int percentage = Math.round((multiplier - 1.0f) * 100);
-        if (percentage > 0) {
-            return "+" + percentage + "%";
-        } else if (percentage < 0) {
-            return percentage + "%";
-        } else {
-            return "±0%";
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // EVENT-SYSTEM
     // ═══════════════════════════════════════════════════════════
@@ -102,7 +97,7 @@ public class PriceManager {
         // SIZE CHECK before adding
         if (activeEvents.size() >= MAX_ACTIVE_EVENTS) {
             // Remove oldest expired event, or oldest event if none are expired
-            boolean removedExpired = activeEvents.removeIf(EconomicEvent::isExpired);
+            boolean removedExpired = activeEvents.removeIf(e -> e.isExpired(getCurrentDay()));
 
             if (!removedExpired && activeEvents.size() >= MAX_ACTIVE_EVENTS) {
                 // No expired events, remove the oldest one
@@ -113,6 +108,7 @@ public class PriceManager {
             }
         }
         activeEvents.add(event);
+        persistence.markDirty();
     }
 
     /**
@@ -120,13 +116,16 @@ public class PriceManager {
      */
     public static void removeEvent(EconomicEvent event) {
         activeEvents.remove(event);
+        persistence.markDirty();
     }
 
     /**
      * Entfernt abgelaufene Events
      */
     public static void removeExpiredEvents() {
-        activeEvents.removeIf(EconomicEvent::isExpired);
+        if (activeEvents.removeIf(e -> e.isExpired(getCurrentDay()))) {
+            persistence.markDirty();
+        }
     }
 
     /**
@@ -235,7 +234,7 @@ public class PriceManager {
                 multipliers.put(item, multiplier);
             }
         }
-        return new EconomicEvent(name, multipliers, days);
+        return new EconomicEvent(name, multipliers, days, getCurrentDay());
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -327,6 +326,7 @@ public class PriceManager {
     public static void clearAllEvents() {
         int count = activeEvents.size();
         activeEvents.clear();
+        persistence.markDirty();
         if (count > 0) {
             LOGGER.info("Cleared {} active economic events", count);
         }
@@ -337,5 +337,114 @@ public class PriceManager {
      */
     public static int getActiveEventCount() {
         return activeEvents.size();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // PERSISTENZ
+    // ═══════════════════════════════════════════════════════════
+
+    public static void load() {
+        persistence.load();
+    }
+
+    public static void save() {
+        persistence.save();
+    }
+
+    public static void saveIfNeeded() {
+        persistence.saveIfNeeded();
+    }
+
+    /** Clears the in-memory state so the next world does not inherit events of the previous one. */
+    public static void resetForNewWorld() {
+        activeEvents.clear();
+        worldTime = 0;
+        persistence.resetPersistenceState();
+    }
+
+    /** Saved form of an event: item registry ids instead of items. */
+    static class EventData {
+        String name;
+        long expiryDay;
+        Map<String, Float> multipliers = new HashMap<>();
+    }
+
+    static List<EventData> toData(Collection<EconomicEvent> events, Function<Item, String> idOf) {
+        List<EventData> result = new ArrayList<>();
+        for (EconomicEvent event : events) {
+            EventData data = new EventData();
+            data.name = event.getName();
+            data.expiryDay = event.getExpiryDay();
+            event.getMultipliers().forEach((item, mult) -> {
+                String id = idOf.apply(item);
+                if (id != null) data.multipliers.put(id, mult);
+            });
+            result.add(data);
+        }
+        return result;
+    }
+
+    static List<EconomicEvent> fromData(List<EventData> data, Function<String, Item> lookup) {
+        List<EconomicEvent> result = new ArrayList<>();
+        if (data == null) return result;
+        for (EventData d : data) {
+            if (d == null || d.name == null || d.multipliers == null) continue;
+            Map<Item, Float> multipliers = new HashMap<>();
+            d.multipliers.forEach((id, mult) -> {
+                Item item = id == null || mult == null || !Float.isFinite(mult) ? null : lookup.apply(id);
+                if (item != null) multipliers.put(item, mult);
+            });
+            if (multipliers.isEmpty()) continue;
+            result.add(new EconomicEvent(d.name, multipliers, d.expiryDay));
+        }
+        return result;
+    }
+
+    private static class PriceEventPersistence extends AbstractPersistenceManager<List<EventData>> {
+
+        PriceEventPersistence(java.util.function.Supplier<File> file, Gson gson) {
+            super(file, gson);
+        }
+
+        @Override
+        protected Type getDataType() {
+            return new TypeToken<List<EventData>>(){}.getType();
+        }
+
+        @Override
+        protected void onDataLoaded(List<EventData> data) {
+            activeEvents.clear();
+            List<EconomicEvent> restored = fromData(data, id -> {
+                ResourceLocation key = ResourceLocation.tryParse(id);
+                return key == null ? null : ForgeRegistries.ITEMS.getValue(key);
+            });
+            for (EconomicEvent event : restored) {
+                if (activeEvents.size() < MAX_ACTIVE_EVENTS) activeEvents.add(event);
+            }
+            LOGGER.info("Loaded {} price events", activeEvents.size());
+        }
+
+        @Override
+        protected List<EventData> getCurrentData() {
+            return toData(activeEvents, item -> {
+                ResourceLocation key = ForgeRegistries.ITEMS.getKey(item);
+                return key == null ? null : key.toString();
+            });
+        }
+
+        @Override
+        protected String getComponentName() {
+            return "Price Events";
+        }
+
+        @Override
+        protected String getHealthDetails() {
+            return activeEvents.size() + " active events";
+        }
+
+        @Override
+        protected void onCriticalLoadFailure() {
+            activeEvents.clear();
+        }
     }
 }

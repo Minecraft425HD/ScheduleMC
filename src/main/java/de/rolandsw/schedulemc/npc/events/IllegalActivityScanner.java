@@ -10,8 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
@@ -35,12 +33,35 @@ public class IllegalActivityScanner {
      */
     public static class ScanResult {
         public int illegalPlantCount = 0;
+        /** Koka-/Mohnpflanzen (immer illegal). */
+        public int hardPlantCount = 0;
+        /** Cannabispflanzen (erst ab {@code DrugLaw.CANNABIS_PLANT_LIMIT} illegal). */
+        public int cannabisPlantCount = 0;
+        /** Zwischenprodukte im Inventar (bis {@code DrugLaw.INTERMEDIATE_LEGAL_LIMIT} legal). */
+        public int intermediateCount = 0;
+        private boolean cannabisPlantsReported = false;
+
+        /** Leitet illegalPlantCount aus den Rohzaehlern ab; darf mehrfach aufgerufen werden. */
+        public void applyPlantLaw() {
+            boolean cannabisIllegal = de.rolandsw.schedulemc.production.core.DrugLaw.cannabisPlantsIllegal(cannabisPlantCount);
+            illegalPlantCount = hardPlantCount + (cannabisIllegal ? cannabisPlantCount : 0);
+            if (cannabisIllegal && !cannabisPlantsReported) {
+                cannabisPlantsReported = true;
+                foundIllegalItems.add(Component.translatable("police.scan.cannabis_plants",
+                    String.valueOf(cannabisPlantCount)).getString());
+            }
+        }
         public double totalCashFound = 0.0;
         public int illegalItemCount = 0;
         public int illegalBlockCount = 0;
         public int weaponCount = 0;        // Feature 6: Waffen
         public int containerItemCount = 0;  // Feature 7: Items in Containern
         public List<String> foundIllegalItems = new ArrayList<>();
+        /** Gesamtgramm je Droge aus verpackten Drogen (fuer DrugLaw). */
+        public final java.util.EnumMap<de.rolandsw.schedulemc.production.core.DrugType, Double> drugGrams =
+            new java.util.EnumMap<>(de.rolandsw.schedulemc.production.core.DrugType.class);
+        /** Mindestens eine Droge liegt ueber der Grenze fuer grossen Handel. */
+        public boolean largeDrugFound = false;
 
         public int calculateSeverity() {
             int severity = 0;
@@ -106,6 +127,7 @@ public class IllegalActivityScanner {
 
         // Scanne Spieler-Inventar
         scanPlayerInventory(player, result);
+        result.applyPlantLaw();
 
         // 2. Wenn illegale Aktivitäten gefunden wurden, scanne angrenzende Räume
         if (result.hasIllegalActivity()) {
@@ -128,6 +150,8 @@ public class IllegalActivityScanner {
                 }
             }
 
+            result.applyPlantLaw();
+
             // Füge Info hinzu, dass erweiterte Suche durchgeführt wurde
             result.foundIllegalItems.add(
                 net.minecraft.network.chat.Component.translatable("police.search.extended",
@@ -139,35 +163,6 @@ public class IllegalActivityScanner {
                 "[ROOM-SCAN] No contraband found in initial room - search ended"
             );
         }
-
-        return result;
-    }
-
-    /**
-     * ALTE METHODE: Radius-basierter Scan (deprecated, aber für Rückwärtskompatibilität beibehalten)
-     *
-     * @deprecated Verwende stattdessen {@link #scanRoomBased(Level, BlockPos, ServerPlayer)}
-     */
-    @Deprecated
-    public static ScanResult scanArea(Level level, BlockPos center, ServerPlayer player) {
-        ScanResult result = new ScanResult();
-
-        int configRadius = ModConfigHandler.COMMON.POLICE_RAID_SCAN_RADIUS.get();
-        // Hard-Limit bei 15 Blöcken für Performance (15³ = 3375 Blöcke statt 20³ = 8000)
-        int radius = Math.min(configRadius, 15);
-
-        // Scanne alle Blöcke im Radius
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-                    BlockPos pos = center.offset(x, y, z);
-                    scanBlock(level, pos, result);
-                }
-            }
-        }
-
-        // Scanne Spieler-Inventar
-        scanPlayerInventory(player, result);
 
         return result;
     }
@@ -195,13 +190,18 @@ public class IllegalActivityScanner {
             result.foundIllegalItems.add(Component.translatable("police.scan.diamond_block", pos.toShortString()).getString());
         }
 
-        // Prüfe auf Pflanzen: Nur String-Check wenn nötig, Namespace zuerst
+        // Pflanzen: nur Cannabis, Koka und Mohn sind illegal; Tabak und Kaffee sind legale Produktionen
         net.minecraft.resources.ResourceLocation blockKey = BuiltInRegistries.BLOCK.getKey(block);
-        if (SCHEDULEMC_NAMESPACE.equals(blockKey.getNamespace()) && blockKey.getPath().contains("_plant")) {
-            result.illegalPlantCount++;
-            result.foundIllegalItems.add(Component.translatable("police.scan.tobacco_plant", pos.toShortString()).getString());
+        if (SCHEDULEMC_NAMESPACE.equals(blockKey.getNamespace())) {
+            if (de.rolandsw.schedulemc.production.core.DrugLaw.isIllegalPlant(blockKey.getPath())) {
+                result.hardPlantCount++;
+                result.foundIllegalItems.add(Component.translatable("police.scan.illegal_plant", pos.toShortString()).getString());
+            } else if (de.rolandsw.schedulemc.production.core.DrugLaw.isCannabisPlant(blockKey.getPath())) {
+                result.cannabisPlantCount++;
+            }
         }
     }
+
 
     /**
      * Scannt Spieler-Inventar
@@ -226,15 +226,37 @@ public class IllegalActivityScanner {
             }
         }
 
+        evaluateDrugs(result);
+
         // Scanne Bargeld in Slot 9 (Wallet)
         ItemStack wallet = player.getInventory().getItem(8); // Slot 9 = Index 8
         if (wallet.getItem() instanceof CashItem) {
-            double cashAmount = CashItem.getValue(wallet);
+            double cashAmount = PoliceCash.cashOnHand(player.getUUID());
             if (cashAmount > ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD.get()) {
                 result.totalCashFound += cashAmount;
                 result.foundIllegalItems.add(Component.translatable("police.scan.cash_found", String.valueOf(cashAmount)).getString());
             }
         }
+    }
+
+    /** Bewertet die gesammelten Gramm je Droge nach DrugLaw (Tabak ab 50 g, Cannabis ab 5 g, harte Drogen jede Menge). */
+    static void evaluateDrugs(ScanResult result) {
+        for (var entry : result.drugGrams.entrySet()) {
+            var drug = entry.getKey();
+            double grams = entry.getValue();
+            if (!de.rolandsw.schedulemc.production.core.DrugLaw.isIllegal(drug, grams)) continue;
+            result.illegalItemCount++;
+            result.largeDrugFound |= de.rolandsw.schedulemc.production.core.DrugLaw.isLarge(drug, grams);
+            result.foundIllegalItems.add(Component.translatable("police.scan.drugs",
+                drug.name(), String.valueOf((long) grams)).getString());
+        }
+        result.drugGrams.clear();
+        if (de.rolandsw.schedulemc.production.core.DrugLaw.intermediatesIllegal(result.intermediateCount)) {
+            result.illegalItemCount++;
+            result.foundIllegalItems.add(Component.translatable("police.scan.intermediates",
+                String.valueOf(result.intermediateCount)).getString());
+        }
+        result.intermediateCount = 0;
     }
 
     /**
@@ -245,8 +267,8 @@ public class IllegalActivityScanner {
      * @param depth Aktuelle Rekursionstiefe
      */
     private static void scanContainerItem(ItemStack stack, ScanResult result, int depth) {
-        // Maximale Tiefe: 2 (Shulker in Shulker)
-        if (depth >= 2) return;
+        // Maximale Tiefe aus der Config (Standard 2: Shulker in Shulker)
+        if (depth >= ModConfigHandler.COMMON.POLICE_CONTAINER_SCAN_DEPTH.get()) return;
 
         // Pruefe ob es ein Shulker-Box Item ist
         if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
@@ -289,47 +311,26 @@ public class IllegalActivityScanner {
         Item item = stack.getItem();
         String itemName = BuiltInRegistries.ITEM.getKey(item).toString();
 
-        // Prüfe auf illegale Tabak-Produkte
-        if (itemName.contains("schedulemc:")) {
-            if (itemName.contains("moist_tobacco") ||
-                itemName.contains("dried_tobacco") ||
-                itemName.contains("fermented_tobacco") ||
-                itemName.contains("packaged_tobacco")) {
+        if (!itemName.startsWith("schedulemc:")) return;
+        String path = itemName.substring("schedulemc:".length());
 
-                result.illegalItemCount += stack.getCount();
-                result.foundIllegalItems.add(stack.getCount() + "x " + itemName);
+        if (path.equals("packaged_drug")) {
+            // Verpackte Drogen: Gramm je Droge sammeln, Bewertung nach DrugLaw am Ende des Inventar-Scans
+            de.rolandsw.schedulemc.production.core.DrugType drug =
+                de.rolandsw.schedulemc.production.items.PackagedDrugItem.getDrugType(stack);
+            double grams = (double) de.rolandsw.schedulemc.production.items.PackagedDrugItem.getWeight(stack) * stack.getCount();
+            result.drugGrams.merge(drug, grams, Double::sum);
+        } else {
+            // Fertige Einzel-Items (1 Stueck = 1 g) und Zwischenprodukte
+            var raw = de.rolandsw.schedulemc.production.core.DrugLaw.rawProductDrug(path);
+            if (raw != null) {
+                result.drugGrams.merge(raw, (double) stack.getCount(), Double::sum);
+            } else if (de.rolandsw.schedulemc.production.core.DrugLaw.isIntermediate(path)) {
+                result.intermediateCount += stack.getCount();
             }
         }
 
         // Feature 6: Waffen werden jetzt per Tag-System in scanPlayerInventory gescannt
     }
 
-    /**
-     * Gibt detaillierten Bericht über gefundene illegale Items
-     */
-    public static String generateReport(ScanResult result) {
-        StringBuilder report = new StringBuilder();
-        report.append(Component.translatable("police.report.header").getString());
-        report.append(Component.translatable("police.report.illegal_found").getString());
-
-        if (result.illegalPlantCount > 0) {
-            report.append(Component.translatable("police.report.plants", result.illegalPlantCount).getString());
-        }
-
-        if (result.totalCashFound > 10000.0) {
-            report.append(Component.translatable("police.report.cash", de.rolandsw.schedulemc.util.MoneyText.number(result.totalCashFound, 0)).getString());
-        }
-
-        if (result.illegalItemCount > 0) {
-            report.append(Component.translatable("police.report.items", result.illegalItemCount).getString());
-        }
-
-        if (result.illegalBlockCount > 0) {
-            report.append(Component.translatable("police.report.blocks", result.illegalBlockCount).getString());
-        }
-
-        report.append(Component.translatable("police.report.severity", result.calculateSeverity()).getString());
-
-        return report.toString();
-    }
 }

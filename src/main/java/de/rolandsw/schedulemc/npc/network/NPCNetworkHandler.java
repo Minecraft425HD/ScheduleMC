@@ -36,6 +36,12 @@ public class NPCNetworkHandler {
             .consumerMainThread(SpawnNPCPacket::handle)
             .add();
 
+        INSTANCE.messageBuilder(SurrenderPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(SurrenderPacket::decode)
+            .encoder(SurrenderPacket::encode)
+            .consumerMainThread(SurrenderPacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(NPCActionPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(NPCActionPacket::decode)
             .encoder(NPCActionPacket::encode)
@@ -73,12 +79,6 @@ public class NPCNetworkHandler {
             .consumerMainThread(UpdateShopItemsPacket::handle)
             .add();
 
-        INSTANCE.messageBuilder(OpenStealingMenuPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(OpenStealingMenuPacket::decode)
-            .encoder(OpenStealingMenuPacket::encode)
-            .consumerMainThread(OpenStealingMenuPacket::handle)
-            .add();
-
         INSTANCE.messageBuilder(StealingAttemptPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(StealingAttemptPacket::decode)
             .encoder(StealingAttemptPacket::encode)
@@ -89,6 +89,30 @@ public class NPCNetworkHandler {
             .decoder(WantedLevelSyncPacket::decode)
             .encoder(WantedLevelSyncPacket::encode)
             .consumerMainThread(WantedLevelSyncPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket::decode)
+            .encoder(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket::encode)
+            .consumerMainThread(de.rolandsw.schedulemc.npc.overhead.NPCOverheadPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(RequestCriminalRecordPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(RequestCriminalRecordPacket::decode)
+            .encoder(RequestCriminalRecordPacket::encode)
+            .consumerMainThread(RequestCriminalRecordPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(CriminalRecordPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(CriminalRecordPacket::decode)
+            .encoder(CriminalRecordPacket::encode)
+            .consumerMainThread(CriminalRecordPacket::handle)
+            .add();
+
+        INSTANCE.messageBuilder(WantedListSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(WantedListSyncPacket::decode)
+            .encoder(WantedListSyncPacket::encode)
+            .consumerMainThread(WantedListSyncPacket::handle)
             .add();
 
         INSTANCE.messageBuilder(SyncNPCNamesPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
@@ -102,12 +126,6 @@ public class NPCNetworkHandler {
             .decoder(DeltaSyncNPCNamesPacket::decode)
             .encoder(DeltaSyncNPCNamesPacket::encode)
             .consumerMainThread(DeltaSyncNPCNamesPacket::handle)
-            .add();
-
-        INSTANCE.messageBuilder(PayFuelBillPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-            .decoder(PayFuelBillPacket::decode)
-            .encoder(PayFuelBillPacket::encode)
-            .consumerMainThread(PayFuelBillPacket::handle)
             .add();
 
         INSTANCE.messageBuilder(BankDepositPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
@@ -231,12 +249,6 @@ public class NPCNetworkHandler {
             .decoder(de.rolandsw.schedulemc.economy.network.RequestBankDataPacket::decode)
             .encoder(de.rolandsw.schedulemc.economy.network.RequestBankDataPacket::encode)
             .consumerMainThread(de.rolandsw.schedulemc.economy.network.RequestBankDataPacket::handle)
-            .add();
-
-        INSTANCE.messageBuilder(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-            .decoder(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket::decode)
-            .encoder(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket::encode)
-            .consumerMainThread(de.rolandsw.schedulemc.economy.network.SyncBankDataPacket::handle)
             .add();
 
         INSTANCE.messageBuilder(de.rolandsw.schedulemc.economy.network.SyncFullBankDataPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)

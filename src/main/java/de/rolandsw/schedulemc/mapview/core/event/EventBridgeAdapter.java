@@ -9,26 +9,6 @@ package de.rolandsw.schedulemc.mapview.core.event;
 public class EventBridgeAdapter {
 
     /**
-     * Subscribes a MapChangeListener to the EventBus.
-     * Translates ChunkProcessEvent to processChunk() calls.
-     *
-     * @param listener The legacy listener to subscribe
-     */
-    public static void subscribeListener(MapChangeListener listener) {
-        MapEventBus.getInstance().subscribe(ChunkProcessEvent.class, event -> {
-            if (event.getChunk() != null) {
-                listener.processChunk(event.getChunk());
-            }
-        });
-
-        MapEventBus.getInstance().subscribe(WorldChangedEvent.class, event -> {
-            if (event.getNewWorld() != null) {
-                listener.newWorld(event.getNewWorld());
-            }
-        });
-    }
-
-    /**
      * Posts a chunk process event to the EventBus.
      * Convenience method for migration.
      */
@@ -37,12 +17,4 @@ public class EventBridgeAdapter {
         MapEventBus.getInstance().post(new ChunkProcessEvent(chunk, reason));
     }
 
-    /**
-     * Posts a world changed event to the EventBus.
-     * Convenience method for migration.
-     */
-    public static void postWorldChanged(net.minecraft.client.multiplayer.ClientLevel oldWorld,
-                                        net.minecraft.client.multiplayer.ClientLevel newWorld) {
-        MapEventBus.getInstance().post(new WorldChangedEvent(oldWorld, newWorld));
-    }
 }

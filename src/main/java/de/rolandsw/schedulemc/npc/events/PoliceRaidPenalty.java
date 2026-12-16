@@ -4,13 +4,12 @@ import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.EconomyController;
 import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.economy.RiskPremium;
-import de.rolandsw.schedulemc.economy.items.CashItem;
 import de.rolandsw.schedulemc.npc.crime.CrimeManager;
+import de.rolandsw.schedulemc.npc.crime.PoliceBalance;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 
 /**
  * Berechnet und wendet Strafen bei Polizei-Raids an
@@ -25,47 +24,26 @@ public class PoliceRaidPenalty {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
-     * Wendet alle Strafen nach einem Raid an
+     * Wendet alle Strafen nach einem Raid an.
+     *
+     * @return die Geldstrafe, die der Raid bereits kassiert hat (wird bei der Festnahme von der Strafe abgezogen)
      */
-    public static void applyPenalties(ServerPlayer player, IllegalActivityScanner.ScanResult scanResult) {
+    public static double applyPenalties(ServerPlayer player, IllegalActivityScanner.ScanResult scanResult) {
         if (!scanResult.hasIllegalActivity()) {
             de.rolandsw.schedulemc.gang.GangEffects.award(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.SURVIVE_POLICE_RAID);
-            return; // Keine illegalen Items gefunden
+            return 0.0; // Keine illegalen Items gefunden
         }
 
-        // 1. Erhöhe Fahndungslevel
+        // 1. Tat melden: Typ nach Menge, Sterne nach Fund (einmal)
         int wantedIncrease = scanResult.calculateWantedIncrease();
+        int currentWanted = CrimeManager.getWantedLevel(player.getUUID());
+        de.rolandsw.schedulemc.npc.life.witness.CrimeType raidCrime = (scanResult.largeDrugFound
+                || PoliceBalance.isLargeDrugRaid(scanResult.illegalPlantCount, scanResult.totalCashFound))
+            ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
+            : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(
+            player, raidCrime, player.blockPosition(), null, wantedIncrease);
         if (wantedIncrease > 0) {
-            int currentWanted = CrimeManager.getWantedLevel(player.getUUID());
-            long currentDay = player.level().getDayTime() / 24000L;
-            CrimeManager.addWantedLevel(player.getUUID(), wantedIncrease, currentDay);
-
-            // WitnessManager: Polizei-Raid registrieren (Polizei ist Zeuge)
-            if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                witnessManager.registerCrime(
-                    player,
-                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE,
-                    player.blockPosition(),
-                    serverLevel,
-                    null  // kein spezifisches Opfer
-                );
-
-                // NPCLifeSystemIntegration: Crime Event
-                var integration = de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration.get(serverLevel);
-                // Finde einen Polizei-NPC in der Nähe als Zeugen
-                var policeNPCs = serverLevel.getEntitiesOfClass(
-                    de.rolandsw.schedulemc.npc.entity.CustomNPCEntity.class,
-                    player.getBoundingBox().inflate(50),
-                    npc -> npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE
-                );
-                if (!policeNPCs.isEmpty()) {
-                    integration.onCrimeWitnessed(player,
-                        de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE,
-                        policeNPCs.get(0));
-                }
-            }
-
             player.sendSystemMessage(Component.translatable(
                 "message.police.wanted_level_increased", wantedIncrease
             ));
@@ -90,34 +68,24 @@ public class PoliceRaidPenalty {
             scanResult.illegalItemCount
         ));
 
-        // 3. Ziehe Geldstrafe ab
-        if (EconomyManager.getBalance(player.getUUID()) >= fine) {
-            // Genug Geld - ziehe von Konto ab
+        // 3. Geldstrafe vom Konto; was fehlt, wird bei der Festnahme ueber die Haftzeit ausgeglichen
+        double paid = 0.0;
+        double available = EconomyManager.getBalance(player.getUUID());
+        if (available >= fine) {
             EconomyManager.withdraw(player.getUUID(), fine);
+            paid = fine;
             player.sendSystemMessage(Component.translatable(
                 "message.police.fine_deducted", de.rolandsw.schedulemc.util.MoneyText.number(fine, 2)
             ));
-
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug("[RAID] Player {} fine: {}€ (Balance: {}€)",
-                    player.getName().getString(), fine, accountBalance);
-            }
-        } else {
-            // Nicht genug Geld - ziehe alles ab + verdoppele Gefängnis
-            double availableBalance = EconomyManager.getBalance(player.getUUID());
-            if (availableBalance > 0) {
-                EconomyManager.withdraw(player.getUUID(), availableBalance);
-            }
-
-            player.sendSystemMessage(Component.translatable("message.police.insufficient_funds"));
-            player.sendSystemMessage(Component.translatable("message.police.balance_confiscated", de.rolandsw.schedulemc.util.MoneyText.number(availableBalance, 2)));
-            player.sendSystemMessage(Component.translatable("message.police.sentence_doubled"));
-
-            // Verdopple Gefängnis-Zeit wird in PoliceAIHandler.arrestPlayer() gemacht
-            player.getPersistentData().putBoolean("DoublePenalty", true);
-
-            LOGGER.warn("[RAID] Player {} cannot pay fine - jail time doubled",
-                player.getName().getString());
+        } else if (available > 0) {
+            EconomyManager.withdraw(player.getUUID(), available);
+            paid = available;
+            player.sendSystemMessage(Component.translatable(
+                "message.police.fine_deducted", de.rolandsw.schedulemc.util.MoneyText.number(available, 2)
+            ));
+        }
+        if (paid > 0) {
+            de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(paid), "Police raid fine");
         }
 
         // ═══════════════════════════════════════════════════════════
@@ -134,13 +102,18 @@ public class PoliceRaidPenalty {
             RiskPremium.onRaidOccurred("CONTRABAND_FOUND");
         }
 
-        // Update global wanted level on EconomyController
-        // Uses the player's new wanted level after the raid to influence pricing
-        int newWantedLevel = CrimeManager.getWantedLevel(player.getUUID());
-        EconomyController.getInstance().setGlobalWantedLevel(newWantedLevel);
+        updateGlobalWantedLevel(player.getServer());
+        return paid;
+    }
 
-        LOGGER.info("[RAID-UDPS] Risk premium notified, global wanted level set to {}",
-            newWantedLevel);
+    /** Marktwirkung: hoechste Fahndungsstufe aller online Spieler (nicht die eines Einzelfalls). */
+    public static void updateGlobalWantedLevel(net.minecraft.server.MinecraftServer server) {
+        if (server == null) return;
+        java.util.List<Integer> levels = new java.util.ArrayList<>();
+        for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+            levels.add(CrimeManager.getWantedLevel(online.getUUID()));
+        }
+        EconomyController.getInstance().setGlobalWantedLevel(PoliceBalance.globalWantedLevel(levels));
     }
 
     /**
@@ -161,10 +134,4 @@ public class PoliceRaidPenalty {
         return fine;
     }
 
-    /**
-     * Prüft ob Spieler genug Geld für Strafe hat
-     */
-    public static boolean canPayFine(ServerPlayer player, double fine) {
-        return EconomyManager.getBalance(player.getUUID()) >= fine;
-    }
 }

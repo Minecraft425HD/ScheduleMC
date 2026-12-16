@@ -2,9 +2,6 @@ package de.rolandsw.schedulemc.client;
 import de.rolandsw.schedulemc.util.EventHelper;
 
 import de.rolandsw.schedulemc.ScheduleMC;
-import de.rolandsw.schedulemc.client.screen.SmartphoneScreen;
-import de.rolandsw.schedulemc.npc.crime.CrimeManager;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -47,21 +44,9 @@ public class SmartphoneProtectionHandler {
                     // Verhindere den Schaden
                     event.setCanceled(true);
 
-                    // Gebe dem Angreifer einen Wanted-Stern
-                    long currentDay = serverVictim.getServer().overworld().getDayTime() / 24000L;
-                    CrimeManager.addWantedLevel(attacker.getUUID(), 1, currentDay);
-
-                    // WitnessManager: Registriere das Verbrechen (falls NPCs in der Nähe)
-                    if (attacker.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                        var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                        witnessManager.registerCrime(
-                            attacker,
-                            de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
-                            attacker.blockPosition(),
-                            serverLevel,
-                            serverVictim.getUUID()
-                        );
-                    }
+                    // Angreifer: 1 Stern, Record, Zeugen
+                    de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(attacker, de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
+                        attacker.blockPosition(), serverVictim.getUUID(), 1);
 
                     // Benachrichtige beide Spieler
                     attacker.sendSystemMessage(

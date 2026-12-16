@@ -15,10 +15,6 @@ public class DailyRevenueRecord {
         this.expenses = expenses;
     }
 
-    public long getDayNumber() {
-        return dayNumber;
-    }
-
     public int getRevenue() {
         return revenue;
     }

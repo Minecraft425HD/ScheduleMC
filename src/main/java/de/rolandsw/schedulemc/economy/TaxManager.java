@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.economy;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
@@ -11,7 +10,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -314,32 +312,6 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
                 ));
             }
         }
-    }
-
-    /**
-     * Gibt Steuerschuld zurück
-     */
-    public double getTaxDebt(UUID playerUUID) {
-        return taxDebt.getOrDefault(playerUUID, 0.0);
-    }
-
-    /**
-     * Zahlt Steuerschuld
-     */
-    public boolean payTaxDebt(UUID playerUUID) {
-        double debt = getTaxDebt(playerUUID);
-        if (debt <= 0) {
-            return false;
-        }
-
-        if (EconomyManager.withdraw(playerUUID, debt, TransactionType.TAX_INCOME, "Steuerschuld-Zahlung")) {
-            StateAccount.getInstance(server).deposit(debt, "Steuerschuld");
-            taxDebt.remove(playerUUID);
-            save();
-            return true;
-        }
-
-        return false;
     }
 
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */

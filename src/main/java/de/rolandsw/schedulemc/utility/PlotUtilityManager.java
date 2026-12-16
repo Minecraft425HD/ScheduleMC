@@ -320,15 +320,6 @@ public class PlotUtilityManager {
     }
 
     /**
-     * Holt Utility-Daten für einen Plot via Position
-     */
-    public static Optional<PlotUtilityData> getPlotDataAt(BlockPos pos) {
-        PlotRegion plot = PlotManager.getPlotAt(pos);
-        if (plot == null) return Optional.empty();
-        return getPlotData(plot.getPlotId());
-    }
-
-    /**
      * Prüft ob die Utilities für den Plot an der gegebenen Position aktiv sind.
      *
      * Gibt {@code true} zurück wenn:
@@ -515,29 +506,6 @@ public class PlotUtilityManager {
     }
 
     /**
-     * Scannt mehrere Plots parallel
-     * OPTIMIERT: Batch-Verarbeitung für viele Plots
-     */
-    public static void scanPlotsForConsumers(ServerLevel level, Collection<PlotRegion> plots) {
-        if (plots.isEmpty()) return;
-
-        LOGGER.info("Starting batch scan for {} plots", plots.size());
-        long startTime = System.currentTimeMillis();
-
-        int totalFound = 0;
-        for (PlotRegion plot : plots) {
-            int before = plotData.getOrDefault(plot.getPlotId(), new PlotUtilityData(plot.getPlotId())).getConsumerCount();
-            scanPlotForConsumers(level, plot);
-            int after = plotData.getOrDefault(plot.getPlotId(), new PlotUtilityData(plot.getPlotId())).getConsumerCount();
-            totalFound += (after - before);
-        }
-
-        long duration = System.currentTimeMillis() - startTime;
-        LOGGER.info("Batch scan completed: {} consumers found in {} plots ({}ms)",
-            totalFound, plots.size(), duration);
-    }
-
-    /**
      * Formatiert Verbrauchswerte für Anzeige
      */
     public static String formatElectricity(double kWh) {
@@ -671,6 +639,33 @@ public class PlotUtilityManager {
             return;
         }
         StateAccount.deposit(rounded, "Utility payment by " + ownerUUID);
+    }
+
+    /** Serializes the utility data of the given plots for the client sync. */
+    public static String toSnapshotJson(Collection<String> plotIds) {
+        com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+        for (String id : plotIds) {
+            PlotUtilityData data = plotData.get(id);
+            if (data != null) {
+                array.add(data.toJson());
+            }
+        }
+        return array.toString();
+    }
+
+    /**
+     * Client side (dedicated server): replaces the local utility data with the snapshot from the server.
+     * Never call this on a logical server - it would overwrite the real data.
+     */
+    public static void applyClientSnapshot(String json) {
+        com.google.gson.JsonArray array = com.google.gson.JsonParser.parseString(json).getAsJsonArray();
+        Map<String, PlotUtilityData> received = new java.util.HashMap<>();
+        for (com.google.gson.JsonElement element : array) {
+            PlotUtilityData data = PlotUtilityData.fromJson(element.getAsJsonObject());
+            received.put(data.getPlotId(), data);
+        }
+        plotData.clear();
+        plotData.putAll(received);
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

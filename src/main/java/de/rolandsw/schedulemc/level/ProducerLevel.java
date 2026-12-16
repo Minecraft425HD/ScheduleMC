@@ -258,17 +258,6 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
         LOGGER.info("Admin: Level for {} set to {}", playerUUID, clampedLevel);
     }
 
-    /**
-     * Gibt die Top-Spieler nach Level zurück.
-     */
-    public List<Map.Entry<UUID, Integer>> getTopPlayers(int count) {
-        List<Map.Entry<UUID, Integer>> entries = new ArrayList<>();
-        playerData.forEach((uuid, data) -> entries.add(Map.entry(uuid, data.getLevel())));
-        entries.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
-        int limit = Math.max(0, Math.min(count, entries.size()));
-        return new ArrayList<>(entries.subList(0, limit));
-    }
-
     // ═══════════════════════════════════════════════════════════
     // DATA MANAGEMENT
     // ═══════════════════════════════════════════════════════════

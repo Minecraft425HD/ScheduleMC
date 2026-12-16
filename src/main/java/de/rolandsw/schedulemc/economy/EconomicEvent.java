@@ -16,21 +16,36 @@ import java.util.concurrent.ConcurrentHashMap;
 public class EconomicEvent {
     private final String name;
     private final Map<Item, Float> itemMultipliers = new ConcurrentHashMap<>();
-    private final long expiryTime;
+    /** First game day on which the event is over (game days, so it pauses with the server and survives restarts). */
+    private final long expiryDay;
 
     /**
      * @param name Event-Name
      * @param multipliers Item → Multiplikator Map
      * @param durationDays Dauer in Minecraft-Tagen
+     * @param currentDay aktueller Minecraft-Tag (Weltzeit / 24000)
      */
-    public EconomicEvent(String name, Map<Item, Float> multipliers, int durationDays) {
+    public EconomicEvent(String name, Map<Item, Float> multipliers, int durationDays, long currentDay) {
+        this(name, multipliers, currentDay + Math.max(1, durationDays));
+    }
+
+    /** Restores an event with a known expiry day (loading from disk). */
+    public EconomicEvent(String name, Map<Item, Float> multipliers, long expiryDay) {
         this.name = name;
         this.itemMultipliers.putAll(multipliers);
-        this.expiryTime = System.currentTimeMillis() + (durationDays * 20L * 60 * 1000); // ~20 Minuten pro MC-Tag
+        this.expiryDay = expiryDay;
     }
 
     public String getName() {
         return name;
+    }
+
+    public Map<Item, Float> getMultipliers() {
+        return Map.copyOf(itemMultipliers);
+    }
+
+    public long getExpiryDay() {
+        return expiryDay;
     }
 
     public boolean affectsItem(Item item) {
@@ -41,20 +56,16 @@ public class EconomicEvent {
         return itemMultipliers.getOrDefault(item, 1.0f);
     }
 
-    public boolean isExpired() {
-        return System.currentTimeMillis() > expiryTime;
+    public boolean isExpired(long currentDay) {
+        return currentDay >= expiryDay;
     }
 
-    public long getRemainingTime() {
-        return Math.max(0, expiryTime - System.currentTimeMillis());
-    }
-
-    public int getRemainingDays() {
-        return (int)(getRemainingTime() / (20L * 60 * 1000)); // ~20min pro Tag
+    public int getRemainingDays(long currentDay) {
+        return (int) Math.max(0, expiryDay - currentDay);
     }
 
     @Override
     public String toString() {
-        return String.format("%s (%d days left)", name, getRemainingDays());
+        return String.format("%s (until day %d)", name, expiryDay);
     }
 }

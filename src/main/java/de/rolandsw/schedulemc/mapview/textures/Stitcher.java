@@ -92,22 +92,6 @@ public class Stitcher {
         this.setStitchHolders.clear();
     }
 
-    public void doStitchNew() {
-        Holder[] stitchHoldersArray = this.setStitchHolders.toArray(new Holder[0]);
-        Arrays.sort(stitchHoldersArray);
-
-        for (Holder holder : stitchHoldersArray) {
-            if (!this.allocateSlot(holder)) {
-                String errorString = String.format("Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?", holder.getAtlasSprite().getIconName(), holder.getAtlasSprite().getIconWidth(), holder.getAtlasSprite().getIconHeight());
-                throw new StitcherException(errorString);
-            }
-        }
-
-        this.currentWidthToPowerOfTwo = Mth.smallestEncompassingPowerOfTwo(this.currentWidth);
-        this.currentHeightToPowerOfTwo = Mth.smallestEncompassingPowerOfTwo(this.currentHeight);
-        this.setStitchHolders.clear();
-    }
-
     public List<Sprite> getStitchSlots() {
         ArrayList<Slot> listOfStitchSlots = Lists.newArrayList();
 

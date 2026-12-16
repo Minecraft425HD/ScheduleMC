@@ -36,15 +36,6 @@ public enum NeedType {
     }
 
     /**
-     * Decay-Rate pro Stunde (Minecraft: 1000 Ticks = 50 Sekunden Echtzeit)
-     * 1 MC-Tag = 24000 Ticks = 20 Minuten Echtzeit
-     * 1 MC-Stunde = 1000 Ticks
-     */
-    public float getDecayPerHour() {
-        return decayPerHour;
-    }
-
-    /**
      * Gibt die Decay-Rate pro Tick zurück
      * @return Decay pro Tick (decayPerHour / 1000)
      */

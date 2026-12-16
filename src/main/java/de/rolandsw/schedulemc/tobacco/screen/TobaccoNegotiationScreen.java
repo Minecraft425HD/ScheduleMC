@@ -189,10 +189,10 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
             try {
                 personality = NPCPersonality.valueOf(personalityStr);
             } catch (IllegalArgumentException e) {
-                personality = NPCPersonality.AUSGEWOGEN;
+                personality = NPCPersonality.BALANCED;
             }
         } else {
-            personality = NPCPersonality.AUSGEWOGEN;
+            personality = NPCPersonality.BALANCED;
         }
 
         // Lade Trait
@@ -212,20 +212,6 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
 
         // Initialisiere Verhandlungs-State
         negotiationState = new NegotiationState(personality, trait);
-    }
-
-    /**
-     * Wird vom Server aufgerufen um Score-Daten zu synchronisieren
-     */
-    public void updateScoreData(NegotiationScoreCalculator score) {
-        this.scoreData = score;
-        if (score != null) {
-            this.personality = score.getPersonality();
-            this.trait = score.getTrait();
-            this.addictionLevel = score.getAddictionLevel();
-            this.walletBalance = score.getWalletBalance();
-            this.relationLevel = score.getNpcRelationLevel();
-        }
     }
 
     /**

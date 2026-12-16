@@ -143,7 +143,7 @@ public class CoffeePlantBlock extends Block {
                     int yield = level.random.nextInt(3) + 2;
                     ItemStack cherries = new ItemStack(CoffeeItems.getCherryForType(this.coffeeType), yield);
                     CoffeeCherryItem.withQuality(cherries, harvestQuality);
-                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield);
+                    de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield, harvestQuality);
                     player.getInventory().add(cherries);
                     if (!cherries.isEmpty()) {
                         Block.popResource(level, pos, cherries);

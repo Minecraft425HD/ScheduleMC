@@ -8,8 +8,6 @@ import de.rolandsw.schedulemc.production.blocks.PlantPotBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -25,7 +23,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -251,7 +248,7 @@ public class CannabisPlantBlock extends Block {
                             );
 
                             // Droppe Item an Spieler-Position
-                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield());
+                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield(), quality);
                             player.getInventory().add(items);
 
                             // Falls Inventar voll, droppe auf Boden

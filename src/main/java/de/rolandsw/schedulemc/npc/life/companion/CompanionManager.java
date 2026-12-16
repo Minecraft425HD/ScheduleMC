@@ -8,14 +8,11 @@ import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -216,6 +213,8 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
             entity.setCustomName(net.minecraft.network.chat.Component.literal(data.getName()));
             entity.setCustomNameVisible(true);
         }
+        // Behavior driver: follows the owner and executes commands (also ticks the companion data)
+        entity.goalSelector.addGoal(1, new CompanionBehavior.CompanionFollowGoal(entity, new CompanionBehavior(entity, data)));
         level.addFreshEntity(entity);
         activeCompanionEntities.put(companionUUID, entity);
         return entity;
@@ -276,43 +275,6 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         markDirty();
     }
 
-    /**
-     * Überträgt einen Begleiter an einen anderen Spieler
-     */
-    public boolean transferCompanion(UUID fromPlayer, UUID toPlayer, UUID companionUUID) {
-        CompanionData data = allCompanions.get(companionUUID);
-        if (data == null) return false;
-
-        // Prüfe Besitz
-        if (!fromPlayer.equals(data.getOwnerUUID())) {
-            return false;
-        }
-
-        // Prüfe ob Ziel-Spieler Platz hat
-        List<UUID> toCompanions = playerCompanions.getOrDefault(toPlayer, Collections.emptyList());
-        if (toCompanions.size() >= MAX_TOTAL_COMPANIONS) {
-            return false;
-        }
-
-        // Erst despawnen
-        dismiss(companionUUID);
-
-        // Transfer
-        data.setOwnerUUID(toPlayer);
-
-        List<UUID> fromCompanions = playerCompanions.get(fromPlayer);
-        if (fromCompanions != null) {
-            fromCompanions.remove(companionUUID);
-        }
-        playerCompanions.computeIfAbsent(toPlayer, k -> new ArrayList<>()).add(companionUUID);
-
-        // Loyalität sinkt bei Transfer
-        data.addLoyalty(-20);
-
-        markDirty();
-        return true;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // QUERIES
     // ═══════════════════════════════════════════════════════════
@@ -338,14 +300,6 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     @Nullable
     public CompanionData getCompanion(UUID companionUUID) {
         return allCompanions.get(companionUUID);
-    }
-
-    /**
-     * Holt die Entity eines aktiven Begleiters
-     */
-    @Nullable
-    public CustomNPCEntity getActiveEntity(UUID companionUUID) {
-        return activeCompanionEntities.get(companionUUID);
     }
 
     /**
@@ -378,8 +332,15 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
      */
     public void tick() {
         // Alle Begleiter-Daten ticken
-        for (CompanionData data : allCompanions.values()) {
-            data.tick();
+        // (summoned, active companions are ticked by their CompanionBehavior goal instead)
+        for (java.util.Map.Entry<UUID, CompanionData> e : allCompanions.entrySet()) {
+            CompanionData data = e.getValue();
+            CustomNPCEntity active = activeCompanionEntities.get(e.getKey());
+            boolean drivenByGoal = active != null && !active.isRemoved() && data.hasOwner()
+                && data.getState() != CompanionData.CompanionState.INCAPACITATED;
+            if (!drivenByGoal) {
+                data.tick();
+            }
         }
 
         // Tote Entity-Referenzen entfernen

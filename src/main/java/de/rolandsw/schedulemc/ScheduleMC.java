@@ -137,7 +137,6 @@ import de.rolandsw.schedulemc.weapon.handler.WeaponServerEventHandler;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
@@ -441,9 +440,14 @@ public class ScheduleMC {
             StateCommand.register(event.getDispatcher());
             UtilityCommand.register(event.getDispatcher());
             HealthCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.commands.PerfCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.commands.PoliceDebugCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.commands.EconomyAdminCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.commands.CompanionCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.npc.crime.prison.PrisonCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.territory.MapCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.npc.crime.BountyCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.npc.crime.CrimeRecordCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.market.MarketCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.managers.TutorialCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.gang.GangCommand.register(event.getDispatcher());
@@ -482,7 +486,7 @@ public class ScheduleMC {
                 "CrimeManager", "NPCNameRegistry", "MessageManager", "PlayerTracker",
                 "PlayerSettingsManager", "MembershipManager", "TowingYardManager",
                 "StateAccount", "VehicleSpawnRegistry", "FuelStationRegistry",
-                "FuelBillManager", "PlotUtilityManager"
+                "FuelBillManager", "PlotUtilityManager", "PriceManager"
             };
             Runnable[] loadTasks = {
                 PlotManager::loadPlots, EconomyManager::loadAccounts,
@@ -497,6 +501,7 @@ public class ScheduleMC {
                 de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry::load,
                 de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager::load,
                 PlotUtilityManager::load,
+                de.rolandsw.schedulemc.economy.PriceManager::load,
             };
 
             CompletableFuture<?>[] parallelLoads = new CompletableFuture[loadTasks.length];
@@ -582,6 +587,12 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.companion.CompanionManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.quest.QuestManager.initialize(server);
+            de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.initialize(server);
+            de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.initialize(server);
+            de.rolandsw.schedulemc.economy.AntiExploitManager.initialize(server);
+            de.rolandsw.schedulemc.mission.MissionTrackingStore.initialize(server);
+            de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.initialize(server);
+            de.rolandsw.schedulemc.npc.bank.StockTradingTracker.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.initialize(server);
             de.rolandsw.schedulemc.npc.life.dialogue.DefaultDialogueTrees.registerAll(
                 de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
@@ -661,6 +672,12 @@ public class ScheduleMC {
             saveManager.register(de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.companion.CompanionManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.quest.QuestManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.economy.AntiExploitManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.mission.MissionTrackingStore.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.crime.evidence.EvidenceManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.npc.bank.StockTradingTracker.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.dialogue.DialogueManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.social.NPCInteractionManager.getInstance());
             saveManager.register(de.rolandsw.schedulemc.npc.life.world.WorldEventManager.getInstance());
@@ -696,6 +713,13 @@ public class ScheduleMC {
             saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
                 "PlotUtilityManager",
                 de.rolandsw.schedulemc.utility.PlotUtilityManager::save,
+                6
+            ));
+
+            // Price events (Priority 6)
+            saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
+                "PriceManager",
+                de.rolandsw.schedulemc.economy.PriceManager::saveIfNeeded,
                 6
             ));
 
@@ -809,6 +833,7 @@ public class ScheduleMC {
             // Economy Systems - Tick every server tick for day tracking
             if (server.overworld() != null) {
                 long dayTime = server.overworld().getDayTime();
+                de.rolandsw.schedulemc.economy.PriceManager.setWorldTime(dayTime);
                 InterestManager.getInstance(server).tick(dayTime);
                 LoanManager.getInstance(server).tick(dayTime);
                 TaxManager.getInstance(server).tick(dayTime);
@@ -903,6 +928,14 @@ public class ScheduleMC {
         de.rolandsw.schedulemc.util.WorldPaths.clear();
     }
 
+    /** Player-bound data is written out in full whenever a player leaves (independent of dirty flags). */
+    @SubscribeEvent
+    public void onPlayerLoggedOutSave(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (saveManager != null && event.getEntity() instanceof net.minecraft.server.level.ServerPlayer) {
+            saveManager.forceSaveAll();
+        }
+    }
+
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         EventHelper.handleEvent(() -> {
@@ -933,7 +966,7 @@ public class ScheduleMC {
 
             if (saveManager != null) {
                 LOGGER.info("Stopping IncrementalSaveManager and performing final save...");
-                saveManager.saveAll(); // Finaler Save aller registrierten Manager
+                saveManager.forceSaveAll(); // Finaler Save ALLER Manager (unabhängig vom Dirty-Flag, damit kein Spielerwert verloren geht)
                 saveManager.stop();
                 LOGGER.info("IncrementalSaveManager stopped successfully");
             }
@@ -956,6 +989,9 @@ public class ScheduleMC {
             if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                 // Automatische Daily-Belohnung beim Login
                 DailyRewardManager.claimOnLogin(serverPlayer);
+
+                // Hinweis auf bald ablaufende Mieten
+                de.rolandsw.schedulemc.managers.RentManager.notifyExpiringRents(serverPlayer);
 
                 // Gang-Sync: Sende alle Gang-Infos an den neuen Spieler
                 de.rolandsw.schedulemc.gang.network.GangSyncHelper.sendAllPlayerInfosToPlayer(

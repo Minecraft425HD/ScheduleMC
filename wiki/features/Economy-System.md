@@ -103,7 +103,6 @@ EconomyManager (Singleton)
 |-------|---------|
 | **AntiExploitManager** | Prevents mass-selling exploits and tracks daily sell volume |
 | **RateLimiter** | Caps transactions at 10 per minute per player |
-| **BatchTransactionManager** | Processes multi-recipient transfers atomically |
 | **FeeManager** | Calculates transfer, ATM, and service fees |
 | **StateAccount** | Government treasury singleton |
 | **GlobalEconomyTracker** | Aggregate economy statistics |

@@ -12,7 +12,9 @@ public enum DrugType {
     HEROIN("Heroin", "§7"),
     METH("Meth", "§b"),
     MUSHROOM("Pilze", "§d"),
-    CANNABIS("Cannabis", "§a");
+    CANNABIS("Cannabis", "§a"),
+    LSD("LSD", "§5"),
+    MDMA("MDMA", "§9");
 
     private final String displayName;
     private final String colorCode;

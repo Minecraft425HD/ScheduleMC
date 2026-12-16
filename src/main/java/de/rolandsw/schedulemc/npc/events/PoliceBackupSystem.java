@@ -1,13 +1,8 @@
 package de.rolandsw.schedulemc.npc.events;
 
-import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -70,92 +65,16 @@ public class PoliceBackupSystem {
         return police != null ? police.size() : 0;
     }
 
-    /**
-     * Prüft ob weitere Polizisten hinzugezogen werden können
-     */
-    public static boolean canCallBackup(UUID playerUUID) {
-        int currentCount = getActivePoliceCount(playerUUID);
-        boolean isRaid = isRaidPursuit.getOrDefault(playerUUID, false);
-
-        int maxPolice = isRaid ? 4 : 2;
-
-        return currentCount < maxPolice;
-    }
-
-    /**
-     * Ruft Verstärkung herbei
-     * Findet verfügbare Polizisten in der Nähe und weist sie der Verfolgung zu
-     */
-    public static void callBackup(ServerPlayer player, CustomNPCEntity caller) {
-        if (!canCallBackup(player.getUUID())) {
-            LOGGER.info("[BACKUP] No backup possible - maximum reached");
-            return;
-        }
-
-        boolean isRaid = isRaidPursuit.getOrDefault(player.getUUID(), false);
-        int maxPolice = isRaid ? 4 : 2;
-        int currentCount = getActivePoliceCount(player.getUUID());
-        int needed = maxPolice - currentCount;
-
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("[BACKUP] Calling {} backup(s) for player {} (Raid: {})",
-                needed, player.getName().getString(), isRaid);
-        }
-
-        // Suche Polizisten in 100-Block-Radius
-        AABB searchArea = new AABB(
-            caller.getX() - 100, caller.getY() - 20, caller.getZ() - 100,
-            caller.getX() + 100, caller.getY() + 20, caller.getZ() + 100
-        );
-
-        List<CustomNPCEntity> nearbyPolice = caller.level().getEntitiesOfClass(
-            CustomNPCEntity.class,
-            searchArea,
-            npc -> npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE &&
-                   !npc.equals(caller) &&
-                   !isPoliceAssigned(npc.getUUID())
-        );
-
-        if (nearbyPolice.isEmpty()) {
-            LOGGER.debug("[BACKUP] No available police found nearby");
-            return;
-        }
-
-        // Sortiere nach Entfernung
-        nearbyPolice.sort(Comparator.comparingDouble(npc ->
-            npc.distanceToSqr(caller.getX(), caller.getY(), caller.getZ())
-        ));
-
-        // Weise die nächsten verfügbaren Polizisten zu
-        int assigned = 0;
-        for (CustomNPCEntity police : nearbyPolice) {
-            if (assigned >= needed) {
-                break;
-            }
-
-            // Registriere Polizist
-            registerPolice(player.getUUID(), police.getUUID(), isRaid);
-
-            // Setze Ziel für Verstärkung (wird in PoliceAIHandler übernommen)
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug("[BACKUP] Police {} assigned as backup (Distance: {} blocks)",
-                    police.getNpcName(), String.format("%.1f", Math.sqrt(police.distanceToSqr(caller.getX(), caller.getY(), caller.getZ()))));
-            }
-
-            assigned++;
-        }
-
-        if (assigned > 0) {
-            LOGGER.debug("[BACKUP] {} backup(s) successfully assigned", assigned);
-        } else {
-            LOGGER.debug("[BACKUP] No backup assigned");
-        }
+    /** Alle Polizisten, die diesem Spieler zugewiesen sind (Kopie). */
+    public static Set<UUID> assignedUnits(UUID playerUUID) {
+        Set<UUID> police = activePolice.get(playerUUID);
+        return police == null ? Set.of() : Set.copyOf(police);
     }
 
     /**
      * Prüft ob eine Polizei bereits einer Verfolgung zugewiesen ist
      */
-    private static boolean isPoliceAssigned(UUID policeUUID) {
+    public static boolean isPoliceAssigned(UUID policeUUID) {
         for (Set<UUID> policeSet : activePolice.values()) {
             if (policeSet.contains(policeUUID)) {
                 return true;
@@ -232,84 +151,6 @@ public class PoliceBackupSystem {
     // ═══════════════════════════════════════════════════════════
     // Feature 4: Strategische Koordination (Flanking)
     // ═══════════════════════════════════════════════════════════
-
-    /** Zugewiesene Flanking-Positionen: Polizei-UUID -> Zielposition */
-    private static final Map<UUID, Vec3> assignedFlankPositions = new ConcurrentHashMap<>();
-
-    /** Flanking-Abstand */
-    private static final double FLANK_DISTANCE = 15.0;
-
-    /**
-     * Berechnet und weist Flanking-Positionen zu
-     * Polizisten werden auf gegenueberliegende Seiten des Spielers verteilt.
-     *
-     * @param playerUUID UUID des verfolgten Spielers
-     * @param playerPos Aktuelle Spielerposition
-     * @param playerDir Bewegungsrichtung des Spielers
-     */
-    public static void assignFlankingPositions(UUID playerUUID, Vec3 playerPos, Vec3 playerDir) {
-        Set<UUID> police = activePolice.get(playerUUID);
-        if (police == null || police.size() < 2) return;
-
-        // Normalisiere Spielerrichtung
-        Vec3 dir = playerDir.normalize();
-        if (dir.lengthSqr() < 0.01) {
-            dir = new Vec3(1, 0, 0); // Fallback
-        }
-
-        // Berechne seitliche Richtungen
-        Vec3 right = new Vec3(-dir.z, 0, dir.x).normalize();
-        Vec3 left = right.scale(-1);
-        Vec3 behind = dir.scale(-1);
-
-        // Positionen: Links, Rechts, Hinten-Links, Hinten-Rechts
-        Vec3[] flankPositions = new Vec3[]{
-            playerPos.add(right.scale(FLANK_DISTANCE)),                                    // Rechts
-            playerPos.add(left.scale(FLANK_DISTANCE)),                                     // Links
-            playerPos.add(behind.scale(FLANK_DISTANCE)).add(right.scale(FLANK_DISTANCE * 0.5)), // Hinten-Rechts
-            playerPos.add(behind.scale(FLANK_DISTANCE)).add(left.scale(FLANK_DISTANCE * 0.5))   // Hinten-Links
-        };
-
-        int i = 0;
-        for (UUID policeUUID : police) {
-            if (i < flankPositions.length) {
-                assignedFlankPositions.put(policeUUID, flankPositions[i]);
-                i++;
-            }
-        }
-
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("[FLANKING] Assigned {} flanking positions for player {}", i, playerUUID);
-        }
-    }
-
-    /**
-     * Gibt die Flanking-Position fuer einen Polizisten zurueck
-     *
-     * @return Flanking-Position oder null wenn keine zugewiesen
-     */
-    public static Vec3 getFlankPosition(UUID policeUUID) {
-        return assignedFlankPositions.get(policeUUID);
-    }
-
-    /**
-     * Prueft ob ein Polizist eine Flanking-Position hat
-     */
-    public static boolean hasFlankPosition(UUID policeUUID) {
-        return assignedFlankPositions.containsKey(policeUUID);
-    }
-
-    /**
-     * Entfernt Flanking-Positionen fuer einen Spieler
-     */
-    public static void clearFlankPositions(UUID playerUUID) {
-        Set<UUID> police = activePolice.get(playerUUID);
-        if (police != null) {
-            for (UUID policeUUID : police) {
-                assignedFlankPositions.remove(policeUUID);
-            }
-        }
-    }
 
     /**
      * Debug-Info

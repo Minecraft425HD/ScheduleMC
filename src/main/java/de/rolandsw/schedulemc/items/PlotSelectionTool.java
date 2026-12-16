@@ -32,9 +32,6 @@ public class PlotSelectionTool extends Item {
         position1.put(uuid, pos);
     }
 
-    public static void setPosition2(UUID uuid, BlockPos pos) {
-        position2.put(uuid, pos);
-    }
    
     public PlotSelectionTool() {
         super(new Item.Properties()
@@ -129,12 +126,6 @@ public class PlotSelectionTool extends Item {
         return position2.get(playerUUID);
     }
    
-    /**
-     * Prüft ob Spieler eine vollständige Selection hat
-     */
-    public static boolean hasCompleteSelection(UUID playerUUID) {
-        return position1.containsKey(playerUUID) && position2.containsKey(playerUUID);
-    }
    
     /**
      * Löscht Selection eines Spielers

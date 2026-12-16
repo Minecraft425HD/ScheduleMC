@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.weapon.attachment;
 
 import de.rolandsw.schedulemc.weapon.gun.GunItem;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;

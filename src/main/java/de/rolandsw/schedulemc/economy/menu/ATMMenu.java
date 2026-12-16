@@ -36,9 +36,6 @@ public class ATMMenu extends AbstractContainerMenu {
         this.atmBE = (ATMBlockEntity) level.getBlockEntity(pos);
     }
     
-    public ATMBlockEntity getATM() {
-        return atmBE;
-    }
     
     public BlockPos getBlockPos() {
         return pos;

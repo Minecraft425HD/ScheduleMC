@@ -281,16 +281,17 @@ public class PrisonScreen extends Screen {
         button.setMessage(Component.translatable("screen.prison.processing"));
     }
 
+    /** Live update of the bank balance (sent periodically by the server while jailed). */
+    public void updateBalance(double newBalance) {
+        this.playerBalance = newBalance;
+        updateBailButton();
+    }
+
     public void allowClose() {
         this.canClose = true;
         if (minecraft != null) {
             minecraft.setScreen(null);
         }
-    }
-
-    public void updateBalance(double newBalance) {
-        this.playerBalance = newBalance;
-        updateBailButton();
     }
 
     private long getCurrentGameTime() {

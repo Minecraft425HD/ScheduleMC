@@ -85,7 +85,7 @@ public class GrapevineBlock extends Block {
                         }
                         int yield = grape.getType().getYieldPerPlant();
                         ItemStack grapes = GrapeItem.create(grape.getType(), quality, yield);
-                        de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield);
+                        de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield, quality);
                         player.getInventory().add(grapes);
                         if (!grapes.isEmpty()) {
                             Block.popResource(level, pos, grapes);

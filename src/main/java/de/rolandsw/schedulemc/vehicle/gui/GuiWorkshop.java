@@ -2,12 +2,10 @@ package de.rolandsw.schedulemc.vehicle.gui;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.*;
 import de.rolandsw.schedulemc.vehicle.items.IVehiclePart;
-import de.rolandsw.schedulemc.vehicle.util.SereneSeasonsCompat;
 import de.rolandsw.schedulemc.vehicle.net.*;
 import de.rolandsw.schedulemc.vehicle.util.VehicleUtils;
 import de.maxhenkel.corelib.inventory.ScreenBase;
@@ -21,7 +19,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
@@ -952,7 +949,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
             // Balance info
             if (minecraft != null && minecraft.player != null) {
-                double balance = EconomyManager.getBalance(minecraft.player.getUUID());
+                double balance = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID());
                 double afterPayment = balance - total;
 
                 g.drawString(font, tr("workshop.gui.cart.balance"), cartX, y, COL_TEXT_LIGHT, false);

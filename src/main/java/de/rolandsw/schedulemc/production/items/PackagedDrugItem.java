@@ -5,6 +5,9 @@ import de.rolandsw.schedulemc.cannabis.items.CuredBudItem;
 import de.rolandsw.schedulemc.cannabis.items.TrimmedBudItem;
 import de.rolandsw.schedulemc.coca.items.CocaineItem;
 import de.rolandsw.schedulemc.coca.items.CrackRockItem;
+import de.rolandsw.schedulemc.lsd.LSDDosage;
+import de.rolandsw.schedulemc.lsd.items.BlotterItem;
+import de.rolandsw.schedulemc.mdma.items.EcstasyPillItem;
 import de.rolandsw.schedulemc.meth.items.MethItem;
 import de.rolandsw.schedulemc.mushroom.items.DriedMushroomItem;
 import de.rolandsw.schedulemc.poppy.items.HeroinItem;
@@ -36,7 +39,7 @@ import java.util.List;
 /**
  * Universelles verpacktes Drogen-Item
  * Speichert alle Informationen in NBT:
- * - DrugType (TOBACCO, COCAINE, HEROIN, METH, MUSHROOM, CANNABIS)
+ * - DrugType (TOBACCO, COCAINE, HEROIN, METH, MUSHROOM, CANNABIS, LSD, MDMA)
  * - ItemType (COCAINE, CRACK, TRIMMED_CANNABIS, CURED_CANNABIS, etc.)
  * - Weight (1g, 5g, 10g, 20g)
  * - Quality (als String, da verschiedene Enum-Typen)
@@ -61,6 +64,8 @@ public class PackagedDrugItem extends Item {
                item instanceof CrackRockItem ||
                item instanceof HeroinItem ||
                item instanceof MethItem ||
+               item instanceof BlotterItem ||
+               item instanceof EcstasyPillItem ||
                item instanceof DriedMushroomItem ||
                item instanceof TrimmedBudItem ||
                item instanceof CuredBudItem;
@@ -191,6 +196,7 @@ public class PackagedDrugItem extends Item {
                 case "CannabisQuality" -> CannabisQuality.valueOf(enumValue);
                 case "CrackQuality" -> CrackQuality.valueOf(enumValue);
                 case "MDMAQuality" -> MDMAQuality.valueOf(enumValue);
+                case "LSDDosage" -> LSDDosage.valueOf(enumValue);
                 default -> TobaccoQuality.GOOD;
             };
         } catch (IllegalArgumentException e) {
@@ -271,6 +277,8 @@ public class PackagedDrugItem extends Item {
                 case METH -> 3.00;
                 case MUSHROOM -> 3.50;
                 case CANNABIS -> 2.75;
+                case LSD -> 25.0;   // je Blotter-Tab (1 Stueck = 1 g)
+                case MDMA -> 30.0;  // je Pille (1 Stueck = 1 g)
             };
         }
 

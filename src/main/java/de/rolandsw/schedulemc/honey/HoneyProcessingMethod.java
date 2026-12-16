@@ -49,25 +49,4 @@ public enum HoneyProcessingMethod {
         };
     }
 
-    /**
-     * Prüft ob diese Verarbeitungsmethode besondere Ausrüstung benötigt
-     */
-    public boolean requiresSpecialEquipment() {
-        return switch (this) {
-            case LIQUID -> false;  // Kann mit Standardausrüstung hergestellt werden
-            case CREAMED -> true;  // Benötigt Cremiermaschine
-            case CHUNK -> true;    // Benötigt spezielle Verpackung
-        };
-    }
-
-    /**
-     * Gibt die benötigte Verarbeitungszeit in Ticks zurück
-     */
-    public int getProcessingTicks() {
-        return switch (this) {
-            case LIQUID -> 200;    // 10 Sekunden
-            case CREAMED -> 600;   // 30 Sekunden
-            case CHUNK -> 400;     // 20 Sekunden
-        };
-    }
 }

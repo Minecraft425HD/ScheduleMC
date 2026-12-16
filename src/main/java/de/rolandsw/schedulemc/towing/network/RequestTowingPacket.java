@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.towing.network;
 
 import de.rolandsw.schedulemc.ScheduleMC;
-import de.rolandsw.schedulemc.economy.WalletManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.towing.MembershipData;
@@ -43,6 +42,7 @@ public class RequestTowingPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, sender -> {
+            de.rolandsw.schedulemc.region.network.PlotSyncHandler.requestSync(sender.getUUID());
             ServerLevel level = sender.serverLevel();
 
             // Find vehicle entity
@@ -137,6 +137,9 @@ public class RequestTowingPacket {
             if (physics != null && !physics.isStarted()) {
                 physics.setStarted(true, false, false); // Start without playing sound
             }
+
+            // Membership statistics: count this tow
+            de.rolandsw.schedulemc.towing.MembershipManager.recordTow(sender.getUUID());
 
             // Record transaction for revenue tracking
             TowingYardManager.recordTransaction(

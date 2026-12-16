@@ -95,28 +95,10 @@ public enum MemoryType {
     }
 
     /**
-     * Standard-Wichtigkeit (1-10)
-     * Beeinflusst wie lange die Erinnerung behalten wird
-     */
-    public int getDefaultImportance() {
-        return defaultImportance;
-    }
-
-    /**
      * Prüft ob dies eine negative Erinnerung ist
      */
     public boolean isNegative() {
         return isNegative;
-    }
-
-    /**
-     * Berechnet wie viele Tage die Erinnerung behalten wird
-     * Formel: Wichtigkeit × 7 Tage
-     * @param importance Aktuelle Wichtigkeit (1-10)
-     * @return Anzahl der Tage
-     */
-    public int getRetentionDays(int importance) {
-        return importance * 7;
     }
 
     /**

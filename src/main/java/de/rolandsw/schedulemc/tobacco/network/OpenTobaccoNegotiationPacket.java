@@ -78,6 +78,9 @@ public class OpenTobaccoNegotiationPacket {
 
             final boolean finalHasCooldown = hasCooldown;
 
+            // The screen reads personality and wallet of the NPC on the client
+            npc.sendDataTo(player);
+
             // Öffne Negotiation GUI mit Cooldown-Status
             NetworkHooks.openScreen(player, new MenuProvider() {
                 @Override

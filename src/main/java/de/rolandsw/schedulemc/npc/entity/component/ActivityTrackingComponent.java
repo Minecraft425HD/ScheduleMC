@@ -93,10 +93,6 @@ public class ActivityTrackingComponent implements NPCComponent {
     // API
     // ═══════════════════════════════════════════════════════════
 
-    public NPCActivityStatus getCurrentStatus() {
-        return currentStatus;
-    }
-
     @Override
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();

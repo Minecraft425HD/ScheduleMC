@@ -6,7 +6,6 @@ import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.server.MinecraftServer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -117,99 +116,6 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
         });
     }
 
-    /**
-     * Holt bestehende Relationship (oder null)
-     */
-    @Nullable
-    public NPCRelationship getRelationship(UUID npcId, UUID playerId) {
-        return relationships.get(makeKey(npcId, playerId));
-    }
-
-    /**
-     * Holt alle Relationships eines Spielers
-     */
-    public List<NPCRelationship> getPlayerRelationships(UUID playerId) {
-        Set<UUID> npcIds = playerToNPCs.get(playerId);
-        if (npcIds == null) {
-            return Collections.emptyList();
-        }
-
-        List<NPCRelationship> result = new ArrayList<>();
-        for (UUID npcId : npcIds) {
-            NPCRelationship rel = getRelationship(npcId, playerId);
-            if (rel != null) {
-                result.add(rel);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Holt alle Relationships eines NPCs
-     */
-    public List<NPCRelationship> getNPCRelationships(UUID npcId) {
-        Set<UUID> playerIds = npcToPlayers.get(npcId);
-        if (playerIds == null) {
-            return Collections.emptyList();
-        }
-
-        List<NPCRelationship> result = new ArrayList<>();
-        for (UUID playerId : playerIds) {
-            NPCRelationship rel = getRelationship(npcId, playerId);
-            if (rel != null) {
-                result.add(rel);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Löscht Relationship
-     */
-    public void removeRelationship(UUID npcId, UUID playerId) {
-        String key = makeKey(npcId, playerId);
-        if (relationships.remove(key) != null) {
-            // Update Indices
-            Set<UUID> npcs = playerToNPCs.get(playerId);
-            if (npcs != null) npcs.remove(npcId);
-
-            Set<UUID> players = npcToPlayers.get(npcId);
-            if (players != null) players.remove(playerId);
-
-            markDirty();
-        }
-    }
-
-    /**
-     * Löscht alle Relationships eines Spielers
-     */
-    public void removePlayerRelationships(UUID playerId) {
-        Set<UUID> npcIds = playerToNPCs.remove(playerId);
-        if (npcIds != null) {
-            for (UUID npcId : npcIds) {
-                relationships.remove(makeKey(npcId, playerId));
-                Set<UUID> players = npcToPlayers.get(npcId);
-                if (players != null) players.remove(playerId);
-            }
-            markDirty();
-        }
-    }
-
-    /**
-     * Löscht alle Relationships eines NPCs
-     */
-    public void removeNPCRelationships(UUID npcId) {
-        Set<UUID> playerIds = npcToPlayers.remove(npcId);
-        if (playerIds != null) {
-            for (UUID playerId : playerIds) {
-                relationships.remove(makeKey(npcId, playerId));
-                Set<UUID> npcs = playerToNPCs.get(playerId);
-                if (npcs != null) npcs.remove(npcId);
-            }
-            markDirty();
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // HELPER METHODS
     // ═══════════════════════════════════════════════════════════
@@ -222,34 +128,12 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
     // STATISTICS
     // ═══════════════════════════════════════════════════════════
 
-    public int getTotalRelationships() {
-        return relationships.size();
-    }
-
     public int getPlayerCount() {
         return playerToNPCs.size();
     }
 
     public int getNPCCount() {
         return npcToPlayers.size();
-    }
-
-    /**
-     * Gibt Top N freundlichste Relationships für Spieler zurück
-     */
-    public List<NPCRelationship> getTopFriendlyRelationships(UUID playerId, int limit) {
-        List<NPCRelationship> all = getPlayerRelationships(playerId);
-        all.sort((a, b) -> Integer.compare(b.getRelationshipLevel(), a.getRelationshipLevel()));
-        return all.subList(0, Math.min(limit, all.size()));
-    }
-
-    /**
-     * Gibt Top N feindlichste Relationships für Spieler zurück
-     */
-    public List<NPCRelationship> getTopHostileRelationships(UUID playerId, int limit) {
-        List<NPCRelationship> all = getPlayerRelationships(playerId);
-        all.sort((a, b) -> Integer.compare(a.getRelationshipLevel(), b.getRelationshipLevel()));
-        return all.subList(0, Math.min(limit, all.size()));
     }
 
     // ═══════════════════════════════════════════════════════════

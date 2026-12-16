@@ -57,13 +57,6 @@ public class MushroomPlantData {
     }
 
     /**
-     * Gibt benötigtes maximales Lichtlevel zurück
-     */
-    public int getRequiredMaxLight() {
-        return isIncubating() ? type.getMaxLightIncubation() : type.getMaxLightFruiting();
-    }
-
-    /**
      * Prüft ob in dieser Phase Wasser benötigt wird
      */
     public boolean needsWater() {
@@ -202,10 +195,6 @@ public class MushroomPlantData {
 
     public void applyQualityBooster() {
         this.hasQualityBooster = true;
-    }
-
-    public int getFlushCount() {
-        return flushCount;
     }
 
     public int getCurrentFlush() {

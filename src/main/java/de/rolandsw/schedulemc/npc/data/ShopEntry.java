@@ -58,16 +58,8 @@ public class ShopEntry {
         return stock;
     }
 
-    public void setStock(int stock) {
-        this.stock = stock;
-    }
-
     public int getRequiredLevel() {
         return requiredLevel;
-    }
-
-    public void setRequiredLevel(int requiredLevel) {
-        this.requiredLevel = requiredLevel;
     }
 
     public void reduceStock(int amount) {

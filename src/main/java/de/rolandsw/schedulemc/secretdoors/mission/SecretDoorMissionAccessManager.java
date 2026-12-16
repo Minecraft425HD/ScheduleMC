@@ -28,26 +28,6 @@ public final class SecretDoorMissionAccessManager {
     private SecretDoorMissionAccessManager() {
     }
 
-    public static void grantTemporaryLockAccess(UUID playerUUID, String lockId) {
-        if (playerUUID == null || lockId == null || lockId.isBlank()) {
-            return;
-        }
-        TEMP_LOCK_ACCESS.computeIfAbsent(playerUUID, ignored -> ConcurrentHashMap.newKeySet())
-            .add(lockId.trim());
-    }
-
-    public static void revokeTemporaryLockAccess(UUID playerUUID, String lockId) {
-        if (playerUUID == null || lockId == null || lockId.isBlank()) {
-            return;
-        }
-        Set<String> set = TEMP_LOCK_ACCESS.get(playerUUID);
-        if (set == null) return;
-        set.remove(lockId.trim());
-        if (set.isEmpty()) {
-            TEMP_LOCK_ACCESS.remove(playerUUID);
-        }
-    }
-
     public static void clearPlayerAccess(UUID playerUUID) {
         if (playerUUID == null) return;
         TEMP_LOCK_ACCESS.remove(playerUUID);

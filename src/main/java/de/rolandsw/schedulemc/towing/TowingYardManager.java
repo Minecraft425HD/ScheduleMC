@@ -50,6 +50,31 @@ public class TowingYardManager {
     private static final ParkingSpotPersistenceManager persistence =
         new ParkingSpotPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_towing_parking_spots.json"), gson);
 
+    /** Client-side summary (plotId -> {free, total}) received from a dedicated server; null if none. */
+    private static volatile Map<String, int[]> clientYards;
+
+    /** Server side: summary of all towing yards for the client sync. */
+    public static String toSummaryJson() {
+        com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+        for (String plotId : getAllTowingYards()) {
+            com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+            a.add(countFreeSpots(plotId));
+            a.add(countTotalSpots(plotId));
+            root.add(plotId, a);
+        }
+        return root.toString();
+    }
+
+    /** Client side: replaces the yard summary (parking spots themselves stay on the server). */
+    public static void applyClientSummary(String json) {
+        Map<String, int[]> map = new ConcurrentHashMap<>();
+        for (Map.Entry<String, com.google.gson.JsonElement> e : com.google.gson.JsonParser.parseString(json).getAsJsonObject().entrySet()) {
+            com.google.gson.JsonArray a = e.getValue().getAsJsonArray();
+            map.put(e.getKey(), new int[]{a.get(0).getAsInt(), a.get(1).getAsInt()});
+        }
+        clientYards = map;
+    }
+
     public static void load() {
         persistence.load();
     }
@@ -87,15 +112,6 @@ public class TowingYardManager {
     }
 
     /**
-     * Removes a parking spot
-     */
-    public static void removeParkingSpot(UUID spotId) {
-        parkingSpots.remove(spotId);
-        markDirty();
-        LOGGER.info("Removed parking spot {}", spotId);
-    }
-
-    /**
      * Finds a free parking spot at a specific towing yard
      */
     @Nullable
@@ -111,6 +127,8 @@ public class TowingYardManager {
      * Gets all towing yards (distinct plot IDs with at least one spot)
      */
     public static List<String> getAllTowingYards() {
+        Map<String, int[]> remote = clientYards;
+        if (remote != null && parkingSpots.isEmpty()) return new ArrayList<>(remote.keySet());
         return parkingSpots.values().stream()
             .map(TowingYardParkingSpot::getTowingYardPlotId)
             .distinct()
@@ -118,18 +136,14 @@ public class TowingYardManager {
     }
 
     /**
-     * Gets parking spots at a towing yard
-     */
-    public static List<TowingYardParkingSpot> getSpotsAtYard(String towingYardPlotId) {
-        return parkingSpots.values().stream()
-            .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
-            .collect(Collectors.toList());
-    }
-
-    /**
      * Counts free spots at a towing yard
      */
     public static int countFreeSpots(String towingYardPlotId) {
+        Map<String, int[]> remote = clientYards;
+        if (remote != null && parkingSpots.isEmpty()) {
+            int[] v = remote.get(towingYardPlotId);
+            return v == null ? 0 : v[0];
+        }
         return (int) parkingSpots.values().stream()
             .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
             .filter(spot -> !spot.isOccupied())
@@ -140,27 +154,14 @@ public class TowingYardManager {
      * Counts total spots at a towing yard
      */
     public static int countTotalSpots(String towingYardPlotId) {
+        Map<String, int[]> remote = clientYards;
+        if (remote != null && parkingSpots.isEmpty()) {
+            int[] v = remote.get(towingYardPlotId);
+            return v == null ? 0 : v[1];
+        }
         return (int) parkingSpots.values().stream()
             .filter(spot -> spot.getTowingYardPlotId().equals(towingYardPlotId))
             .count();
-    }
-
-    /**
-     * Gets vehicles owned by a player across all towing yards
-     */
-    public static List<TowingYardParkingSpot> getPlayerVehicles(UUID playerId) {
-        return parkingSpots.values().stream()
-            .filter(TowingYardParkingSpot::isOccupied)
-            .filter(spot -> playerId.equals(spot.getOwnerPlayerId()))
-            .collect(Collectors.toList());
-    }
-
-    /**
-     * Gets a parking spot by ID
-     */
-    @Nullable
-    public static TowingYardParkingSpot getSpot(UUID spotId) {
-        return parkingSpots.get(spotId);
     }
 
     /**
@@ -239,53 +240,6 @@ public class TowingYardManager {
             .sum();
     }
 
-    /**
-     * Gets number of towing operations in the last X days
-     */
-    public static int getTowingCount(String towingYardPlotId, long currentTime, int days) {
-        List<TowingTransaction> transactions = towingTransactions.getOrDefault(towingYardPlotId, new ArrayList<>());
-        List<TowingTransaction> snapshot;
-        synchronized (transactions) { snapshot = new ArrayList<>(transactions); }
-        return (int) snapshot.stream()
-            .filter(t -> !t.isOlderThan(currentTime, days))
-            .count();
-    }
-
-    /**
-     * Gets average revenue per towing operation
-     */
-    public static double getAverageRevenue(String towingYardPlotId, long currentTime, int days) {
-        List<TowingTransaction> transactions = towingTransactions.getOrDefault(towingYardPlotId, new ArrayList<>());
-        List<TowingTransaction> snapshot;
-        synchronized (transactions) { snapshot = new ArrayList<>(transactions); }
-        List<TowingTransaction> recent = snapshot.stream()
-            .filter(t -> !t.isOlderThan(currentTime, days))
-            .toList();
-
-        if (recent.isEmpty()) {
-            return 0.0;
-        }
-
-        double total = recent.stream().mapToDouble(TowingTransaction::getYardRevenue).sum();
-        return total / recent.size();
-    }
-
-    /**
-     * Cleans up old transactions (older than 30 days)
-     */
-    public static void cleanupOldTransactions(long currentTime) {
-        // BUG FIX: Die Listen in towingTransactions sind plain ArrayLists.
-        // removeIf() auf einer ArrayList ist nicht thread-safe, wenn recordTransaction()
-        // gleichzeitig auf dieselbe Liste schreibt. Daher wird der Zugriff auf jede
-        // Liste einzeln synchronisiert.
-        for (List<TowingTransaction> transactions : towingTransactions.values()) {
-            synchronized (transactions) {
-                transactions.removeIf(t -> t.isOlderThan(currentTime, 30));
-            }
-        }
-        markDirty();
-    }
-
     // ═══════════════════════════════════════════════════════════
     // TOWING INVOICE MANAGEMENT
     // ═══════════════════════════════════════════════════════════
@@ -313,19 +267,6 @@ public class TowingYardManager {
         markDirty();
         LOGGER.info("Created towing invoice {} for player {} ({}€)", invoice.getInvoiceId(), playerId, amount);
         return invoice;
-    }
-
-    /**
-     * Gets an unpaid invoice by vehicle ID
-     */
-    @Nullable
-    public static TowingInvoiceData getUnpaidInvoice(UUID playerId, UUID vehicleId) {
-        return unpaidInvoices.values().stream()
-            .filter(i -> i.getPlayerId().equals(playerId))
-            .filter(i -> i.getVehicleId().equals(vehicleId))
-            .filter(i -> !i.isPaid())
-            .findFirst()
-            .orElse(null);
     }
 
     /**
@@ -365,6 +306,7 @@ public class TowingYardManager {
      * Clears all 3 static collections (parking spots, transactions, invoices).
      */
     public static void clearAll() {
+        clientYards = null;
         int spotCount = parkingSpots.size();
         int transactionCount = towingTransactions.values().stream()
             .mapToInt(List::size)
@@ -398,10 +340,17 @@ public class TowingYardManager {
         boolean engineWasRunning;
     }
 
+    /** Complete persisted state of the towing system. */
+    static class TowingSaveData {
+        Map<String, ParkingSpotSaveData> parkingSpots = new HashMap<>();
+        List<TowingInvoiceData> invoices = new ArrayList<>();
+        Map<String, List<TowingTransaction>> transactions = new HashMap<>();
+    }
+
     /**
      * Persistence manager
      */
-    private static class ParkingSpotPersistenceManager extends AbstractPersistenceManager<Map<String, ParkingSpotSaveData>> {
+    private static class ParkingSpotPersistenceManager extends AbstractPersistenceManager<TowingSaveData> {
 
         public ParkingSpotPersistenceManager(java.util.function.Supplier<File> dataFile, Gson gson) {
             super(dataFile, gson);
@@ -409,11 +358,31 @@ public class TowingYardManager {
 
         @Override
         protected Type getDataType() {
-            return new TypeToken<Map<String, ParkingSpotSaveData>>(){}.getType();
+            return new TypeToken<TowingSaveData>(){}.getType();
         }
 
         @Override
-        protected void onDataLoaded(Map<String, ParkingSpotSaveData> data) {
+        protected void onDataLoaded(TowingSaveData saved) {
+            // Player-bound data: unpaid invoices and the transaction log of every yard
+            unpaidInvoices.clear();
+            towingTransactions.clear();
+            if (saved != null) {
+                if (saved.invoices != null) {
+                    for (TowingInvoiceData invoice : saved.invoices) {
+                        if (invoice != null && invoice.getInvoiceId() != null && invoice.getPlayerId() != null && !invoice.isPaid()) {
+                            unpaidInvoices.put(invoice.getInvoiceId(), invoice);
+                        }
+                    }
+                }
+                if (saved.transactions != null) {
+                    saved.transactions.forEach((yard, list) -> {
+                        if (yard != null && list != null) {
+                            towingTransactions.put(yard, new ArrayList<>(list));
+                        }
+                    });
+                }
+            }
+            Map<String, ParkingSpotSaveData> data = saved == null ? null : saved.parkingSpots;
             int invalidCount = 0;
             int correctedCount = 0;
 
@@ -541,7 +510,7 @@ public class TowingYardManager {
         }
 
         @Override
-        protected Map<String, ParkingSpotSaveData> getCurrentData() {
+        protected TowingSaveData getCurrentData() {
             Map<String, ParkingSpotSaveData> saveMap = new HashMap<>();  // NOPMD
 
             parkingSpots.forEach((spotId, spot) -> {
@@ -564,7 +533,15 @@ public class TowingYardManager {
                 saveMap.put(spotId.toString(), saveData);
             });
 
-            return saveMap;
+            TowingSaveData result = new TowingSaveData();
+            result.parkingSpots = saveMap;
+            result.invoices = new ArrayList<>(unpaidInvoices.values());
+            towingTransactions.forEach((yard, list) -> {
+                synchronized (list) {
+                    result.transactions.put(yard, new ArrayList<>(list));
+                }
+            });
+            return result;
         }
 
         @Override
@@ -583,11 +560,14 @@ public class TowingYardManager {
         @Override
         protected void onCriticalLoadFailure() {
             parkingSpots.clear();
+            unpaidInvoices.clear();
+            towingTransactions.clear();
         }
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
     public static void resetForNewWorld() {
+        clientYards = null;
         parkingSpots.clear();
         towingTransactions.clear();
         unpaidInvoices.clear();

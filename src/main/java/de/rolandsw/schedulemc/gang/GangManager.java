@@ -10,10 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
 import de.rolandsw.schedulemc.economy.EconomyManager;
-import de.rolandsw.schedulemc.level.ProducerLevel;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.Locale;
@@ -344,6 +342,10 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
                 name.isEmpty() ? gang.getName() : name, gang.getGangId());
         markDirty();
         awardGangXP(playerUUID, GangXPSource.TERRITORY_CAPTURED, 1);
+        ServerPlayer claimer = server != null ? server.getPlayerList().getPlayer(playerUUID) : null;
+        if (claimer != null) {
+            de.rolandsw.schedulemc.mission.MissionEventBridge.fireTerritoryCapture(claimer);
+        }
         return TerritoryResult.OK;
     }
 

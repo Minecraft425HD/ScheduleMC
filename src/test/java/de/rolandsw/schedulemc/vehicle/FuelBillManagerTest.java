@@ -9,7 +9,6 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Unit-Tests für FuelBillManager — testet die In-Memory-Logik ohne Datei-I/O.

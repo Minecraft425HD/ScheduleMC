@@ -4,7 +4,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -225,10 +224,8 @@ public class NPCData {
     public void setSkinFileName(String skinFileName) { this.skinFileName = skinFileName; }
 
     public NPCType getNpcType() { return npcType; }
-    public void setNpcType(NPCType npcType) { this.npcType = npcType; }
 
     public MerchantCategory getMerchantCategory() { return merchantCategory; }
-    public void setMerchantCategory(MerchantCategory merchantCategory) { this.merchantCategory = merchantCategory; }
 
     public BankCategory getBankCategory() { return bankCategory; }
     public void setBankCategory(BankCategory bankCategory) { this.bankCategory = bankCategory; }
@@ -239,20 +236,8 @@ public class NPCData {
     public UUID getNpcUUID() { return npcUUID; }
 
     public List<String> getMissionIds() { return missionIds; }
-    public void setMissionIds(List<String> missionIds) {
-        this.missionIds = missionIds != null ? missionIds : new ArrayList<>();
-    }
 
-    public List<DialogEntry> getDialogEntries() { return dialogEntries; }
     public void addDialogEntry(DialogEntry entry) { dialogEntries.add(entry); }
-
-    public DialogEntry getCurrentDialog() {
-        if (dialogEntries.isEmpty()) {
-            return new DialogEntry(Component.translatable("npc.dialog.fallback").getString(), "");
-        }
-        if (currentDialogIndex >= dialogEntries.size()) currentDialogIndex = 0;
-        return dialogEntries.get(currentDialogIndex);
-    }
 
     public void nextDialog() {
         currentDialogIndex = (currentDialogIndex + 1) % Math.max(1, dialogEntries.size());
@@ -374,8 +359,6 @@ public class NPCData {
         }
         public String getText() { return text; }
         public void setText(String text) { this.text = text; }
-        public String getResponse() { return response; }
-        public void setResponse(String response) { this.response = response; }
     }
 
     public static class NPCBehavior {
@@ -402,7 +385,6 @@ public class NPCData {
         public boolean canMove() { return canMove; }
         public void setCanMove(boolean canMove) { this.canMove = canMove; }
         public boolean shouldLookAtPlayer() { return lookAtPlayer; }
-        public void setLookAtPlayer(boolean lookAtPlayer) { this.lookAtPlayer = lookAtPlayer; }
         public float getMovementSpeed() { return movementSpeed; }
         public void setMovementSpeed(float movementSpeed) { this.movementSpeed = movementSpeed; }
     }

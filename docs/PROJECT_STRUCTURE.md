@@ -569,7 +569,6 @@ ScheduleMC/
 │   │   │   │   ├── screen/
 │   │   │   │   │   └── ATMScreen.java
 │   │   │   │   ├── AntiExploitManager.java
-│   │   │   │   ├── BatchTransactionManager.java
 │   │   │   │   ├── BlockShopCatalog.java
 │   │   │   │   ├── CreditLoan.java
 │   │   │   │   ├── CreditLoanManager.java
@@ -1208,7 +1207,6 @@ ScheduleMC/
 │   │   │   │   │   │   ├── DefaultDialogueTrees.java
 │   │   │   │   │   │   ├── DialogueAction.java
 │   │   │   │   │   │   ├── DialogueCondition.java
-│   │   │   │   │   │   ├── DialogueConsequenceSystem.java
 │   │   │   │   │   │   ├── DialogueContext.java
 │   │   │   │   │   │   ├── DialogueManager.java
 │   │   │   │   │   │   ├── DialogueNode.java
@@ -1235,7 +1233,6 @@ ScheduleMC/
 │   │   │   │   │   │   ├── FactionManager.java
 │   │   │   │   │   │   ├── FactionRelation.java
 │   │   │   │   │   │   ├── NPCInteractionManager.java
-│   │   │   │   │   │   ├── NPCSocialInteractionManager.java
 │   │   │   │   │   │   ├── Rumor.java
 │   │   │   │   │   │   ├── RumorNetwork.java
 │   │   │   │   │   │   └── RumorType.java
@@ -1357,28 +1354,18 @@ ScheduleMC/
 │   │   │   ├── production/
 │   │   │   │   ├── blockentity/
 │   │   │   │   │   ├── AbstractItemHandlerBlockEntity.java
-│   │   │   │   │   ├── AbstractProcessingBlockEntity.java
 │   │   │   │   │   ├── PlantPotBlockEntity.java
-│   │   │   │   │   └── UnifiedProcessingBlockEntity.java
 │   │   │   │   ├── blocks/
-│   │   │   │   │   ├── AbstractPlantBlock.java
-│   │   │   │   │   ├── AbstractProcessingBlock.java
 │   │   │   │   │   └── PlantPotBlock.java
 │   │   │   │   ├── config/
-│   │   │   │   │   ├── ProductionConfig.java
-│   │   │   │   │   └── ProductionRegistry.java
 │   │   │   │   ├── core/
 │   │   │   │   │   ├── DrugType.java
-│   │   │   │   │   ├── GenericPlantData.java
-│   │   │   │   │   ├── GenericQuality.java
 │   │   │   │   │   ├── PotType.java
 │   │   │   │   │   ├── ProductionQuality.java
-│   │   │   │   │   ├── ProductionStage.java
 │   │   │   │   │   └── ProductionType.java
 │   │   │   │   ├── data/
 │   │   │   │   │   └── PlantPotData.java
 │   │   │   │   ├── events/
-│   │   │   │   │   └── ProductionEventManager.java
 │   │   │   │   ├── growth/
 │   │   │   │   │   ├── AbstractPlantGrowthHandler.java
 │   │   │   │   │   ├── CannabisGrowthHandler.java
@@ -1594,15 +1581,12 @@ ScheduleMC/
 │   │   │   ├── util/
 │   │   │   │   ├── AbstractPersistenceManager.java
 │   │   │   │   ├── BackupManager.java
-│   │   │   │   ├── CircuitBreaker.java
 │   │   │   │   ├── ConfigCache.java
 │   │   │   │   ├── EventHelper.java
 │   │   │   │   ├── GsonHelper.java
 │   │   │   │   ├── HealthCheckManager.java
-│   │   │   │   ├── HotReloadableConfig.java
 │   │   │   │   ├── IncrementalSaveManager.java
 │   │   │   │   ├── InputValidation.java
-│   │   │   │   ├── LocaleHelper.java
 │   │   │   │   ├── ModConstants.java
 │   │   │   │   ├── MoneyFormat.java
 │   │   │   │   ├── MoneyText.java
@@ -1614,14 +1598,11 @@ ScheduleMC/
 │   │   │   │   ├── RateLimiter.java
 │   │   │   │   ├── SaveableWrapper.java
 │   │   │   │   ├── ServerLang.java
-│   │   │   │   ├── ServiceRegistry.java
 │   │   │   │   ├── SmokeEmitter.java
 │   │   │   │   ├── ThreadPoolManager.java
-│   │   │   │   ├── TickThrottler.java
 │   │   │   │   ├── Tx.java
 │   │   │   │   ├── UUIDHelper.java
 │   │   │   │   ├── VersionChecker.java
-│   │   │   │   ├── VersionedData.java
 │   │   │   │   ├── WorldLifecycle.java
 │   │   │   │   └── WorldPaths.java
 │   │   │   ├── utility/
@@ -1978,8 +1959,6 @@ ScheduleMC/
 │       │   ├── production/
 │       │   │   ├── nbt/
 │       │   │   │   └── PlantSerializerTest.java
-│       │   │   ├── GenericProductionSystemTest.java
-│       │   │   ├── GenericQualityLookupTest.java
 │       │   │   └── ProductionSizeTest.java
 │       │   ├── region/
 │       │   │   ├── PlotManagerTest.java

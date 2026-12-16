@@ -38,10 +38,6 @@ public enum CoffeeRoastLevel {
         return priceMultiplier;
     }
 
-    public int getRoastTemperature() {
-        return roastTemperature;
-    }
-
     public String getFlavorProfile() {
         return flavorProfile;
     }

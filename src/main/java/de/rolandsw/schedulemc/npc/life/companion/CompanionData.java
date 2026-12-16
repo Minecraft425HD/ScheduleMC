@@ -134,15 +134,6 @@ public class CompanionData {
     }
 
     /**
-     * Setzt den Begleiter auf "Warten"
-     */
-    public void setWaiting(BlockPos position) {
-        this.state = CompanionState.WAITING;
-        this.currentCommand = CompanionCommand.STAY;
-        this.waitPosition = position;
-    }
-
-    /**
      * Gibt einen Befehl
      */
     public boolean giveCommand(CompanionCommand command) {
@@ -310,16 +301,6 @@ public class CompanionData {
     }
 
     /**
-     * Prüft ob das Inventar voll ist
-     */
-    public boolean isInventoryFull() {
-        for (ItemStack stack : inventory) {
-            if (stack.isEmpty()) return false;
-        }
-        return true;
-    }
-
-    /**
      * Leert das Inventar
      */
     public void clearInventory() {
@@ -363,13 +344,6 @@ public class CompanionData {
 
     public boolean isSummonable() { return summonable; }
     public int getRespawnCooldown() { return respawnCooldown; }
-
-    /**
-     * Berechnet die aktuelle Angriffsstärke
-     */
-    public float getAttackDamage() {
-        return type.getBaseAttack() * (1 + (level - 1) * 0.1f) * type.getCombatMultiplier();
-    }
 
     /**
      * Berechnet die Bewegungsgeschwindigkeit

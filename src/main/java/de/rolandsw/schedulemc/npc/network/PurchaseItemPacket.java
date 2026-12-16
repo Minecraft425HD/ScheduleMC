@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.network;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.BlockShopCatalog;
 import de.rolandsw.schedulemc.level.ProducerLevel;
@@ -10,9 +11,7 @@ import de.rolandsw.schedulemc.vehicle.items.ItemSpawnVehicle;
 import de.rolandsw.schedulemc.vehicle.vehicle.VehiclePurchaseHandler;
 import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.npc.data.MerchantCategory;
-import de.rolandsw.schedulemc.npc.data.NPCData;
 import de.rolandsw.schedulemc.npc.data.ShopEntry;
-import de.rolandsw.schedulemc.npc.data.ShopInventory;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
@@ -40,6 +39,8 @@ import java.util.function.Supplier;
  */
 public class PurchaseItemPacket {
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    /** Bounds for the combined NPC price modifier (personality, relationship, NPC life system). */
 
     private final int merchantEntityId;
     private final int itemIndex;
@@ -150,29 +151,12 @@ public class PurchaseItemPacket {
             }
         }
 
-        // ═══════════════════════════════════════════════════════════
-        // NPC LIFE SYSTEM INTEGRATION: Dynamische Preisanpassung
-        // ═══════════════════════════════════════════════════════════
-        float priceModifier = merchant.getPersonalPriceModifier();
+        // Price = exactly what the shop GUI showed (same ShopPricing code path)
         java.util.UUID merchantUUID = merchant.getNpcData() != null ? merchant.getNpcData().getNpcUUID() : null;
-        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager
-                .getPriceModifier(merchantUUID, player.getUUID());
-        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getPriceMultiplier();
-
-        // UDPS: Dynamischen Shop-Preis berechnen
-        double dynamicUnitPrice;
-        try {
-            de.rolandsw.schedulemc.economy.ItemCategory shopCategory =
-                    de.rolandsw.schedulemc.economy.ItemCategory.fromMerchantCategory(merchant.getMerchantCategory());
-            dynamicUnitPrice = de.rolandsw.schedulemc.economy.EconomyController.getInstance()
-                    .getDynamicShopPrice(entry.getPrice(), shopCategory, 1);
-        } catch (Exception e) {
-            dynamicUnitPrice = entry.getPrice();
-        }
+        boolean discountApplicable = de.rolandsw.schedulemc.npc.shop.ShopPricing.discountApplicable(merchant);
 
         // SICHERHEIT: Berechne mit long um Overflow zu erkennen
-        long basePriceLong = (long) Math.ceil(dynamicUnitPrice) * safeQuantity;
-        long totalPriceLong = (long) (basePriceLong * priceModifier);
+        long totalPriceLong = (long) de.rolandsw.schedulemc.npc.shop.ShopPricing.unitPrice(merchant, player, entry) * safeQuantity;
         if (totalPriceLong > Integer.MAX_VALUE) {
             player.sendSystemMessage(Component.translatable("message.shop.total_too_high"));
             return;
@@ -260,12 +244,16 @@ public class PurchaseItemPacket {
         // Transaktion durchführen - EconomyManager.withdraw() ist atomar und prüft Balance
         if (EconomyManager.withdraw(player.getUUID(), totalPrice)) {
             player.getInventory().add(itemToGive);
+            if (discountApplicable) {
+                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.consume(merchantUUID, player.getUUID());
+            }
 
             // Reduziere Lagerbestand (nutze Warehouse-Integration)
             merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
 
             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(merchantUUID, player.getUUID(),
                     rel -> rel.onPurchase(totalPrice));
+            de.rolandsw.schedulemc.npc.events.ShopRobbery.addToTill(merchant, totalPrice);
             de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TRADE_WITH_NPC);
 
             // Personality: generous/friendly NPCs sometimes give the purchase away for free (refund)
@@ -303,7 +291,7 @@ public class PurchaseItemPacket {
 
                 // Bei großen Einkäufen: Spieler als "guter Kunde" merken
                 if (totalPrice > 1000) {
-                    lifeData.getMemory().addPlayerTag(player.getUUID(), "GutKunde");
+                    lifeData.getMemory().addPlayerTag(player.getUUID(), NPCLifeConstants.PlayerTags.GOOD_CUSTOMER);
                 }
             }
 
@@ -312,6 +300,10 @@ public class PurchaseItemPacket {
                 // NPC Life System: Transaktion verarbeiten
                 TradeEventHelper.processPurchase(merchant, player, entry.getItem(),
                     totalPrice, entry.getPrice() * safeQuantity, serverLevel);
+                if (TradeEventHelper.isIllegalItem(entry.getItem())) {
+                    TradeEventHelper.processIllegalPurchase(merchant, player, entry.getItem(),
+                        totalPrice, serverLevel);
+                }
 
                 // WorldEventManager Preismodifikator
                 de.rolandsw.schedulemc.npc.life.world.WorldEventManager worldEventManager =

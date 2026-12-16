@@ -54,14 +54,6 @@ public class KeyRingItem extends Item {
         return true;
     }
 
-    /** Schluessel aus dem Ring entfernen (nach Index). */
-    public static void removeKey(ItemStack ring, int index) {
-        CompoundTag tag = ring.getTag();
-        if (tag == null) return;
-        ListTag keys = tag.getList("Keys", Tag.TAG_COMPOUND);
-        if (index >= 0 && index < keys.size()) keys.remove(index);
-    }
-
     /** Anzahl der Schluessel im Ring. */
     public static int getKeyCount(ItemStack ring) {
         CompoundTag tag = ring.getTag();

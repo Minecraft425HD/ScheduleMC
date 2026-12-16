@@ -233,7 +233,7 @@ A deep and realistic economy simulation with 16 manager classes covering banking
 - **Shop accounts** (`ShopAccountManager`) tracking shop revenue and expenses
 - **Daily rewards**: 50 Euro base + 10 Euro per consecutive login streak day, managed by `DailyRewardManager`
 - **Hospital system** with configurable respawn costs via `RespawnHandler`
-- **Anti-exploit measures** (`AntiExploitManager`) with rate limiting (`RateLimiter`) and batch transaction management (`BatchTransactionManager`)
+- **Anti-exploit measures** (`AntiExploitManager`) with rate limiting (`RateLimiter`)
 - **Memory cleanup** (`MemoryCleanupManager`) for automatic resource management
 - **Risk premium** calculation (`RiskPremium`) for dynamic interest rate adjustments
 
@@ -253,7 +253,6 @@ A deep and realistic economy simulation with 16 manager classes covering banking
 | `RecurringPaymentManager` | Automatic scheduled payment processing |
 | `ShopAccountManager` | Shop revenue, expenses, and profit tracking |
 | `AntiExploitManager` | Detects and blocks common economy exploitation patterns |
-| `BatchTransactionManager` | Groups related transactions for efficiency |
 | `FeeManager` | Transaction fee calculation |
 | `MemoryCleanupManager` | Automatic resource management and cleanup |
 | `PriceManager` | Price range enforcement and management |

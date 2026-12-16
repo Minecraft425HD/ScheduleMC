@@ -19,7 +19,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.Level;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
-import org.lwjgl.system.MemoryUtil;
 
 public class CompressedImageData {
     // OPTIMIERUNG: LRU-Cache mit max. 8 ByteBuffers verhindert Memory Leaks

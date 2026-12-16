@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.economy;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
@@ -10,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -106,12 +104,6 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
             playerPayments.remove(payment);
         }
 
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            player.sendSystemMessage(Component.translatable("manager.recurring.deleted",
-                payment.getToPlayer().toString()));
-        }
-
         save();
         return true;
     }
@@ -127,13 +119,6 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
 
         payment.pause();
 
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            player.sendSystemMessage(Component.translatable("manager.recurring.paused",
-                paymentId
-            ));
-        }
-
         save();
         return true;
     }
@@ -148,13 +133,6 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
         }
 
         payment.resume(currentDay);
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            player.sendSystemMessage(Component.translatable("manager.recurring.resumed",
-                paymentId
-            ));
-        }
 
         save();
         return true;
@@ -236,10 +214,16 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
             return null;
         }
 
-        return playerPayments.stream()
+        // Exact id first; a shortened id only counts when it identifies exactly one payment
+        for (RecurringPayment p : playerPayments) {
+            if (p.getPaymentId().equals(paymentId)) {
+                return p;
+            }
+        }
+        List<RecurringPayment> matches = playerPayments.stream()
             .filter(p -> p.getPaymentId().startsWith(paymentId))
-            .findFirst()
-            .orElse(null);
+            .toList();
+        return matches.size() == 1 ? matches.get(0) : null;
     }
 
     // ========== AbstractPersistenceManager Implementation ==========

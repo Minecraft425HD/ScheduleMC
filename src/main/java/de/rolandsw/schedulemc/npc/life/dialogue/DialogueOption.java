@@ -73,14 +73,6 @@ public class DialogueOption {
     }
 
     /**
-     * Setzt die Wählbarkeits-Bedingung
-     */
-    public DialogueOption enabledWhen(DialogueCondition condition) {
-        this.enabledCondition = condition;
-        return this;
-    }
-
-    /**
      * Setzt den Grund warum die Option nicht wählbar ist
      */
     public DialogueOption disabledReason(String reason) {
@@ -93,16 +85,6 @@ public class DialogueOption {
      */
     public DialogueOption addAction(DialogueAction action) {
         this.actions.add(action);
-        return this;
-    }
-
-    /**
-     * Fügt mehrere Aktionen hinzu
-     */
-    public DialogueOption addActions(DialogueAction... actions) {
-        for (DialogueAction action : actions) {
-            this.actions.add(action);
-        }
         return this;
     }
 
@@ -157,27 +139,6 @@ public class DialogueOption {
         }
     }
 
-    /**
-     * Gibt den verarbeiteten Text zurück (mit Platzhaltern ersetzt)
-     */
-    public String getProcessedText(DialogueContext context) {
-        return context.processText(text);
-    }
-
-    /**
-     * Gibt den verarbeiteten deaktivierten Grund zurück
-     */
-    public String getProcessedDisabledReason(DialogueContext context) {
-        return context.processText(disabledReason);
-    }
-
-    /**
-     * Gibt den verarbeiteten Tooltip zurück
-     */
-    public String getProcessedTooltip(DialogueContext context) {
-        return context.processText(tooltip);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
@@ -195,33 +156,8 @@ public class DialogueOption {
         return targetNodeId;
     }
 
-    public DialogueCondition getVisibilityCondition() {
-        return visibilityCondition;
-    }
-
-    public DialogueCondition getEnabledCondition() {
-        return enabledCondition;
-    }
-
-    public String getDisabledReason() {
-        return disabledReason;
-    }
-
-    public List<DialogueAction> getActions() {
-        return actions;
-    }
-
     public int getPriority() {
         return priority;
-    }
-
-    public String getTooltip() {
-        return tooltip;
-    }
-
-    @Nullable
-    public String getIconId() {
-        return iconId;
     }
 
     // ═══════════════════════════════════════════════════════════

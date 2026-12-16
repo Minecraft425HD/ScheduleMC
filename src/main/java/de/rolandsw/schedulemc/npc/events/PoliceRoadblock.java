@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.npc.events;
 
 import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -23,17 +22,8 @@ public class PoliceRoadblock {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /** Maximale Anzahl Sperren pro Spieler */
-    public static final int MAX_ROADBLOCKS_PER_PLAYER = 2;
-
     /** Dauer einer Sperre in Ticks (5 Minuten) */
     public static final long ROADBLOCK_DURATION_TICKS = 6000L;
-
-    /** Breite der Sperre in Bloecken */
-    private static final int ROADBLOCK_WIDTH = 3;
-
-    /** Hoehe der Sperre in Bloecken */
-    private static final int ROADBLOCK_HEIGHT = 2;
 
     /** Aktive Sperren: Spieler-UUID -> Liste von Roadblock-Daten */
     private static final Map<UUID, List<RoadblockData>> activeRoadblocks = new ConcurrentHashMap<>();
@@ -61,61 +51,6 @@ public class PoliceRoadblock {
         public boolean isExpired(long currentTick) {
             return currentTick >= expirationTick;
         }
-    }
-
-    /**
-     * Erstellt eine Strassensperre an der angegebenen Position
-     *
-     * @param level Die ServerLevel
-     * @param location Position der Sperre
-     * @param targetPlayer UUID des gesuchten Spielers
-     * @return true wenn Sperre erstellt wurde
-     */
-    public static boolean createRoadblock(ServerLevel level, BlockPos location, UUID targetPlayer) {
-        // Pruefe Limit
-        List<RoadblockData> playerBlocks = activeRoadblocks.computeIfAbsent(targetPlayer, k -> new ArrayList<>());
-        if (playerBlocks.size() >= MAX_ROADBLOCKS_PER_PLAYER) {
-            return false;
-        }
-
-        long currentTick = level.getGameTime();
-        RoadblockData roadblock = new RoadblockData(location, currentTick, targetPlayer);
-
-        // Platziere Barrieren (3 breit, 2 hoch)
-        for (int x = -ROADBLOCK_WIDTH / 2; x <= ROADBLOCK_WIDTH / 2; x++) {
-            for (int y = 0; y < ROADBLOCK_HEIGHT; y++) {
-                BlockPos barrierPos = location.offset(x, y, 0);
-
-                // Speichere originalen Block
-                BlockState original = level.getBlockState(barrierPos);
-                if (original.isAir() || original.canBeReplaced()) {
-                    roadblock.originalBlocks.put(barrierPos, original);
-                    roadblock.barrierPositions.add(barrierPos);
-
-                    // Setze Barrier-Block
-                    level.setBlock(barrierPos, Blocks.BARRIER.defaultBlockState(), 3);
-                }
-            }
-        }
-
-        // Auch in Z-Richtung (Kreuzung)
-        for (int z = -ROADBLOCK_WIDTH / 2; z <= ROADBLOCK_WIDTH / 2; z++) {
-            if (z == 0) continue; // Schon gesetzt
-            for (int y = 0; y < ROADBLOCK_HEIGHT; y++) {
-                BlockPos barrierPos = location.offset(0, y, z);
-                BlockState original = level.getBlockState(barrierPos);
-                if (original.isAir() || original.canBeReplaced()) {
-                    roadblock.originalBlocks.put(barrierPos, original);
-                    roadblock.barrierPositions.add(barrierPos);
-                    level.setBlock(barrierPos, Blocks.BARRIER.defaultBlockState(), 3);
-                }
-            }
-        }
-
-        playerBlocks.add(roadblock);
-        LOGGER.info("[ROADBLOCK] Roadblock created at {} for player {}",
-            location.toShortString(), targetPlayer);
-        return true;
     }
 
     /**

@@ -47,20 +47,6 @@ public class NPCNameSyncHandler {
     }
 
     /**
-     * DEPRECATED: Verwendet Delta-Sync stattdessen
-     * @see #broadcastNameAdded(net.minecraft.server.MinecraftServer, String)
-     * @see #broadcastNameRemoved(net.minecraft.server.MinecraftServer, String)
-     */
-    @Deprecated
-    public static void broadcastNameUpdate(net.minecraft.server.MinecraftServer server) {
-        SyncNPCNamesPacket packet = new SyncNPCNamesPacket(NPCNameRegistry.getAllNames());
-
-        for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
-            NPCNetworkHandler.sendToPlayer(packet, player);
-        }
-    }
-
-    /**
      * Sendet Delta-Update wenn ein NPC-Name hinzugefügt wurde
      * OPTIMIERT: Sendet nur den neuen Namen statt aller Namen
      */

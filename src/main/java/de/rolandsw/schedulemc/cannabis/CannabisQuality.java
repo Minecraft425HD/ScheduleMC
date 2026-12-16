@@ -69,21 +69,4 @@ public enum CannabisQuality implements ProductionQuality {
         return POOR;
     }
 
-    /**
-     * Berechnet Qualität basierend auf Trim-Score (0.0 - 1.0)
-     */
-    public static CannabisQuality fromTrimScore(double score) {
-        if (score >= 0.90) return LEGENDARY;
-        if (score >= 0.70) return VERY_GOOD;
-        if (score >= 0.40) return GOOD;
-        return POOR;
-    }
-
-    /**
-     * Berechnet Qualität basierend auf Curing-Zeit: 1 Tag = +1 Qualitätsstufe.
-     */
-    public static CannabisQuality fromCuringTime(int days, CannabisQuality baseQuality) {
-        int newLevel = Math.min(LEGENDARY.level, baseQuality.level + days);
-        return fromLevel(newLevel);
-    }
 }

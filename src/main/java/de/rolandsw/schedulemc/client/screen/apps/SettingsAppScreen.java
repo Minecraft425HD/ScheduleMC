@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.client.screen.apps;
 
 import de.rolandsw.schedulemc.client.screen.ConfirmDialogScreen;
 import de.rolandsw.schedulemc.client.screen.InputDialogScreen;
-import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.network.*;
@@ -40,9 +39,7 @@ public class SettingsAppScreen extends Screen {
     private final Screen parentScreen;
     private static final int WIDTH = 200;
     private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
     private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
 
     // Tab-System
     private int currentTab = 0;
@@ -828,7 +825,7 @@ public class SettingsAppScreen extends Screen {
             // ✅ Lade echten Kontostand von EconomyManager
             double accountBalance = 0.0;
             if (minecraft.player != null) {
-                accountBalance = EconomyManager.getBalance(minecraft.player.getUUID());
+                accountBalance = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID());
             }
 
             guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 50, 0x44228B22);
@@ -898,10 +895,10 @@ public class SettingsAppScreen extends Screen {
             guiGraphics.drawString(this.font, cachedMonthlyCostStr, leftPos + 100, y + 31, 0xFFAA00);
 
             // Reichweite - lade echten Kontostand
-            double currentBalance = minecraft.player != null ? EconomyManager.getBalance(minecraft.player.getUUID()) : 0.0;
+            double currentBalance = minecraft.player != null ? de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID()) : 0.0;
             int daysUntilEmpty = dailyCost > 0 ? (int) (currentBalance / dailyCost) : 999;
-            String reichweiteColor = daysUntilEmpty < 7 ? "§c" : (daysUntilEmpty < 30 ? "§e" : "§a");
-            guiGraphics.drawString(this.font, cachedRange + reichweiteColor + daysUntilEmpty + cachedDays, leftPos + 15, y + 44, 0x888888);
+            String rangeColor = daysUntilEmpty < 7 ? "§c" : (daysUntilEmpty < 30 ? "§e" : "§a");
+            guiGraphics.drawString(this.font, cachedRange + rangeColor + daysUntilEmpty + cachedDays, leftPos + 15, y + 44, 0x888888);
         }
         y += 60;
         contentHeight += 60;

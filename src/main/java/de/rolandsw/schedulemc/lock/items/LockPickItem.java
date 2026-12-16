@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.lock.items;
 
-import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.lock.LockData;
 import de.rolandsw.schedulemc.lock.LockManager;
 import de.rolandsw.schedulemc.lock.LockType;
@@ -16,7 +15,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import org.slf4j.Logger;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -29,7 +27,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * Bei Fehlschlag an Hochsicherheits-Schloessern: Alarm + Fahndung.
  */
 public class LockPickItem extends Item {
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final int MAX_DURABILITY = 15;
 
@@ -84,6 +81,8 @@ public class LockPickItem extends Item {
             door.setOpen(null, level, level.getBlockState(pos), pos, !level.getBlockState(pos).getValue(DoorBlock.OPEN));
 
             player.sendSystemMessage(Component.translatable("lock.pick.success", (int)(chance * 100)));
+            de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
+            reportBreakIn(player, pos, lockData);
         } else {
             player.sendSystemMessage(Component.translatable("lock.pick.failed", (int)(chance * 100)));
 
@@ -99,14 +98,17 @@ public class LockPickItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
+    /** Erfolgreich geoeffnete fremde Tuer = Einbruch (Folgen nur, wenn ihn jemand sieht). */
+    static void reportBreakIn(ServerPlayer player, BlockPos pos, LockData lock) {
+        if (player.getUUID().equals(lock.getOwnerUUID())) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, pos, lock.getOwnerUUID(),
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY.getWantedStars());
+    }
+
     private void triggerAlarm(ServerPlayer player) {
-        // CrimeManager-Integration: Fahndungslevel erhoehen
-        try {
-            long currentDay = player.level().getDayTime() / 24000;
-            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(player.getUUID(), 1, currentDay);
-        } catch (Exception ex) {
-            LOGGER.debug("LockPickItem: CrimeManager unavailable during alarm trigger", ex);
-        }
+        // Alarm = versuchter Einbruch: 1 Stern, Record und Zeugen ueber den einzigen Einstieg
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 1);
     }
 
     @Override

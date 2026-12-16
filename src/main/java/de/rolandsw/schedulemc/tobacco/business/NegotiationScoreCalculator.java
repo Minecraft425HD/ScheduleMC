@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * Zentrale Score-Berechnung für das Verhandlungssystem
  *
- * Score-Komponenten (0-100 Punkte gesamt):
+ * Score-Komponenten (0-100 Punkte total):
  * - Global Reputation:     0-20 Punkte (20%)
  * - NPC Relationship:      0-25 Punkte (25%)
  * - Personality Bonus:     0-15 Punkte (15%)
@@ -153,9 +153,9 @@ public class NegotiationScoreCalculator {
 
         // NPCPersonality Bonus
         int personalityBonus = switch (personality) {
-            case IMPULSIV -> 5;   // Impulsive NPCs kaufen leichter
-            case AUSGEWOGEN -> 3;
-            case SPARSAM -> 0;    // Sparsame NPCs sind kritischer
+            case IMPULSIVE -> 5;   // Impulsive NPCs kaufen leichter
+            case BALANCED -> 3;
+            case THRIFTY -> 0;    // Sparsame NPCs sind kritischer
         };
 
         // NPCPersonalityTrait Bonus
@@ -235,7 +235,7 @@ public class NegotiationScoreCalculator {
         try {
             return NPCPersonality.valueOf(personalityStr);
         } catch (IllegalArgumentException e) {
-            return NPCPersonality.AUSGEWOGEN;
+            return NPCPersonality.BALANCED;
         }
     }
 
@@ -260,40 +260,12 @@ public class NegotiationScoreCalculator {
      * Holt oder erstellt das Addiction Profile des NPCs
      */
     private NPCAddictionProfile getAddictionProfile(CustomNPCEntity npc) {
-        if (npc.getNpcData().getCustomData().contains("addiction_TOBACCO")) {
-            // Profile existiert bereits
-            return NPCAddictionProfile.load(npc.getNpcData().getCustomData());
-        } else {
-            // Neues Profile generieren
-            NPCAddictionProfile profile = NPCAddictionProfile.generateRandom(npc.getRandom());
-            profile.save(npc.getNpcData().getCustomData());
-            return profile;
-        }
+        return NPCAddictionProfile.getOrCreate(npc.getNpcData().getCustomData(), npc.getRandom());
     }
 
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
-
-    public int getGlobalRepScore() {
-        return globalRepScore;
-    }
-
-    public int getNpcRelationScore() {
-        return npcRelationScore;
-    }
-
-    public int getPersonalityScore() {
-        return personalityScore;
-    }
-
-    public int getAddictionScore() {
-        return addictionScore;
-    }
-
-    public int getWalletScore() {
-        return walletScore;
-    }
 
     public int getTotalScore() {
         return totalScore;
@@ -303,24 +275,12 @@ public class NegotiationScoreCalculator {
         return abortRisk;
     }
 
-    public float getGlobalReputation() {
-        return globalReputation;
-    }
-
-    public int getNpcRelationLevel() {
-        return npcRelationLevel;
-    }
-
     public NPCPersonality getPersonality() {
         return personality;
     }
 
     public NPCPersonalityTrait getTrait() {
         return trait;
-    }
-
-    public int getAddictionLevel() {
-        return addictionLevel;
     }
 
     public int getWalletBalance() {

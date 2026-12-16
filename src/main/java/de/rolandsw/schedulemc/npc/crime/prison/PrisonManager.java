@@ -172,6 +172,12 @@ public class PrisonManager {
     }
 
     public boolean imprisonPlayer(ServerPlayer player, int wantedLevel) {
+        return imprisonPlayer(player, wantedLevel, wantedLevel * JAIL_SECONDS_PER_WANTED_LEVEL,
+            wantedLevel * BAIL_MULTIPLIER);
+    }
+
+    /** Inhaftiert mit berechneter Haftzeit und Kaution (aus den Taten, siehe PoliceBalance). */
+    public boolean imprisonPlayer(ServerPlayer player, int wantedLevel, int jailSeconds, double bail) {
         UUID playerId = player.getUUID();
 
         if (isPrisoner(playerId)) {
@@ -186,13 +192,11 @@ public class PrisonManager {
             return false;
         }
 
-        int jailSeconds = wantedLevel * JAIL_SECONDS_PER_WANTED_LEVEL;
         long jailTicks = jailSeconds * 20L;
         long currentTick = player.level().getGameTime();
         long releaseTime = currentTick + jailTicks;
         long bailAvailableAtTick = currentTick + (long)(jailTicks * BAIL_AVAILABLE_AFTER);
 
-        double bail = wantedLevel * BAIL_MULTIPLIER;
         double playerBalance = EconomyManager.getBalance(playerId);
 
         PrisonerData data = new PrisonerData();
@@ -447,20 +451,60 @@ public class PrisonManager {
         LOGGER.info("Prisoner {} online. Remaining: {} seconds", data.playerName, remainingSeconds);
     }
 
+    /** onServerTick runs once per second; every 5th call jailed players receive their bank balance. */
+    private static final int BALANCE_SYNC_EVERY_N_CALLS = 5;
+    private int balanceSyncCounter = 0;
+
     public void onServerTick(long currentTick, net.minecraft.server.level.ServerLevel level) {
+        boolean syncBalance = ++balanceSyncCounter >= BALANCE_SYNC_EVERY_N_CALLS;
+        if (syncBalance) balanceSyncCounter = 0;
         for (var entry : new HashMap<>(prisoners).entrySet()) {
             UUID playerId = entry.getKey();
             PrisonerData data = entry.getValue();
 
             if (offlineRemainingTime.containsKey(playerId)) continue;
 
+            // Keep the bail display current (standing orders, transfers, interest).
+            // Debt prisoners have no bail, so there is nothing to update for them.
+            if (syncBalance && data.bailAmount > 0 && currentTick < data.releaseTime) {
+                ServerPlayer prisoner = level.getServer().getPlayerList().getPlayer(playerId);
+                if (prisoner != null) {
+                    PrisonNetworkHandler.sendToPlayer(
+                        new de.rolandsw.schedulemc.npc.crime.prison.network.UpdatePrisonBalancePacket(
+                            EconomyManager.getBalance(playerId)), prisoner);
+                }
+            }
+
+            ServerPlayer online = level.getServer().getPlayerList().getPlayer(playerId);
+            if (online != null && currentTick < data.releaseTime) {
+                checkEscape(online, data);
+            }
+
             if (currentTick >= data.releaseTime) {
-                ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
+                ServerPlayer player = online;
                 if (player != null) {
                     releasePlayer(player, ReleaseReason.TIME_SERVED);
                 }
             }
         }
+    }
+
+    /** Wer sich zu weit von der Zelle entfernt, wird zurueckgebracht, gemeldet und sitzt laenger. */
+    private void checkEscape(ServerPlayer player, PrisonerData data) {
+        BlockPos cell = data.getCellSpawn();
+        if (!de.rolandsw.schedulemc.npc.crime.PoliceBalance.isPrisonEscape(
+                player.distanceToSqr(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5))) {
+            return;
+        }
+        player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
+        long extra = de.rolandsw.schedulemc.npc.crime.PoliceBalance.PRISON_ESCAPE_EXTRA_SECONDS * 20L;
+        data.releaseTime += extra;
+        data.totalSentenceTicks += extra;
+        player.getPersistentData().putLong("JailReleaseTime", data.releaseTime);
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+            "§c✗ Escape attempt! You were brought back and your sentence was extended."));
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.PRISON_ESCAPE, player.blockPosition(), null);
     }
 
     private void applyPrisonEffects(ServerPlayer player, int seconds) {
@@ -497,15 +541,6 @@ public class PrisonManager {
 
     public int getPrisonerCount() {
         return prisoners.size();
-    }
-
-    public void addCellToPrison(String prisonPlotId, PrisonCell cell) {
-        PlotRegion prison = PlotManager.getPlot(prisonPlotId);
-        if (prison != null && prison.getType() == PlotType.PRISON) {
-            prison.addSubArea(cell);
-            PlotManager.savePlots();
-            LOGGER.info("Cell {} added to prison {}", cell.getCellNumber(), prisonPlotId);
-        }
     }
 
     private void savePrisonerData() {

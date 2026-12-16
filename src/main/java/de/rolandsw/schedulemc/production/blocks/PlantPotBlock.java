@@ -6,12 +6,10 @@ import de.rolandsw.schedulemc.coffee.blocks.CoffeePlantBlock;
 import de.rolandsw.schedulemc.coffee.items.CoffeeSeedlingItem;
 import de.rolandsw.schedulemc.coca.blocks.CocaPlantBlock;
 import de.rolandsw.schedulemc.coca.items.CocaSeedItem;
-import de.rolandsw.schedulemc.coca.items.FreshCocaLeafItem;
 import de.rolandsw.schedulemc.mushroom.items.FreshMushroomItem;
 import de.rolandsw.schedulemc.mushroom.items.ManureBagItem;
 import de.rolandsw.schedulemc.mushroom.items.SporeSyringeItem;
 import de.rolandsw.schedulemc.poppy.blocks.PoppyPlantBlock;
-import de.rolandsw.schedulemc.poppy.items.PoppyPodItem;
 import de.rolandsw.schedulemc.poppy.items.PoppySeedItem;
 import de.rolandsw.schedulemc.production.blockentity.PlantPotBlockEntity;
 import de.rolandsw.schedulemc.production.core.PotType;
@@ -20,7 +18,6 @@ import de.rolandsw.schedulemc.tobacco.items.SoilBagItem;
 import de.rolandsw.schedulemc.tobacco.items.TobaccoSeedItem;
 import de.rolandsw.schedulemc.tobacco.items.WateringCanItem;
 import de.rolandsw.schedulemc.wine.blocks.GrapevineBlock;
-import de.rolandsw.schedulemc.wine.blocks.WineBlocks;
 import de.rolandsw.schedulemc.wine.items.GrapeSeedlingItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -575,7 +572,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 );
 
                 player.getInventory().add(freshMushrooms);
-                de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield);
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield, quality);
                 potBE.setChanged();
                 level.sendBlockUpdated(pos, state, state, 3);
 

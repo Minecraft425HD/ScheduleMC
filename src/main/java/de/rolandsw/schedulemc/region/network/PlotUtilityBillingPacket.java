@@ -48,6 +48,7 @@ public class PlotUtilityBillingPacket {
 
     public static void handle(PlotUtilityBillingPacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             switch (msg.action) {
                 case PAY_ALL -> {
                     double outstanding = PlotUtilityManager.getOutstandingBillsForOwner(player.getUUID());

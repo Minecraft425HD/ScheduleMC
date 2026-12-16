@@ -205,31 +205,4 @@ public class RoomScanner {
         );
     }
 
-    /**
-     * Berechnet ungefähre Raum-Größe in Kubikmetern
-     */
-    public static int calculateRoomVolume(Set<BlockPos> roomBlocks) {
-        if (roomBlocks.isEmpty()) {
-            return 0;
-        }
-
-        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
-        int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
-        int minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
-
-        for (BlockPos pos : roomBlocks) {
-            minX = Math.min(minX, pos.getX());
-            maxX = Math.max(maxX, pos.getX());
-            minY = Math.min(minY, pos.getY());
-            maxY = Math.max(maxY, pos.getY());
-            minZ = Math.min(minZ, pos.getZ());
-            maxZ = Math.max(maxZ, pos.getZ());
-        }
-
-        int width = maxX - minX + 1;
-        int height = maxY - minY + 1;
-        int depth = maxZ - minZ + 1;
-
-        return width * height * depth;
-    }
 }

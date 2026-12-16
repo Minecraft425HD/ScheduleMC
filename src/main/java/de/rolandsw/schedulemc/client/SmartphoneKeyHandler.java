@@ -28,6 +28,7 @@ public class SmartphoneKeyHandler {
         public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
             EventHelper.handleEvent(() -> {
                 event.register(KeyBindings.OPEN_SMARTPHONE);
+                event.register(KeyBindings.SURRENDER);
             }, "onRegisterKeyMappings");
         }
     }
@@ -39,6 +40,11 @@ public class SmartphoneKeyHandler {
     public static void onKeyInput(InputEvent.Key event) {
         EventHelper.handleEvent(() -> {
             Minecraft mc = Minecraft.getInstance();
+
+            if (mc.screen == null && mc.player != null && KeyBindings.SURRENDER.consumeClick()) {
+                de.rolandsw.schedulemc.npc.network.NPCNetworkHandler.sendToServer(
+                    new de.rolandsw.schedulemc.npc.network.SurrenderPacket());
+            }
 
             // Nur verarbeiten wenn im Spiel und kein anderes GUI offen ist
             if (mc.screen == null && KeyBindings.OPEN_SMARTPHONE.consumeClick()) {

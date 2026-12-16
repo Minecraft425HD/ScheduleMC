@@ -1,11 +1,8 @@
 package de.rolandsw.schedulemc.npc.data;
 
-import de.rolandsw.schedulemc.economy.BlockShopCatalog;
 import de.rolandsw.schedulemc.vehicle.items.ModItems;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Definiert Standard-Shop-Items für jede Verkäufer-Kategorie und Service-Kategorie
@@ -32,7 +29,7 @@ public class MerchantShopDefaults {
                 setupGroceryShop(shop);
                 break;
             case STAFF_MANAGEMENT:
-                setupPersonalmanagementShop(shop);
+                setupStaffManagementShop(shop);
                 break;
             case ILLEGAL_DEALER:
                 setupIllegalDealerShop(shop);
@@ -55,14 +52,14 @@ public class MerchantShopDefaults {
             case TOWING_SERVICE:
                 setupTowingServiceShop(shop);
                 break;
-            case PANNENHILFE:
-                setupPannenhilfeShop(shop);
+            case ROADSIDE_ASSISTANCE:
+                setupRoadsideAssistanceShop(shop);
                 break;
             case TAXI:
                 setupTaxiShop(shop);
                 break;
-            case NOTDIENST:
-                setupNotdienstShop(shop);
+            case EMERGENCY_SERVICE:
+                setupEmergencyServiceShop(shop);
                 break;
             default:
                 break;
@@ -119,7 +116,7 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.COOKIE, 32), 25, false, 0));
     }
 
-    private static void setupPersonalmanagementShop(ShopInventory shop) {
+    private static void setupStaffManagementShop(ShopInventory shop) {
         // Werkzeuge & Arbeitsmaterialien - ALLE als Lager-Items (unlimited=false)
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_PICKAXE, 1), 120, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_SHOVEL, 1), 90, false, 0));
@@ -143,14 +140,6 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.ENCHANTED_BOOK, 1), 600, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TNT, 8), 400, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.END_CRYSTAL, 1), 1000, false, 0));
-    }
-
-    public static void setupProductionShop(ShopInventory shop) {
-        for (BlockShopCatalog.BlockCatalogEntry entry : BlockShopCatalog.getInstance().getAllEntries()) {
-            var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(entry.blockId()));
-            if (item == null || item == Items.AIR) continue;
-            shop.addEntry(new ShopEntry(new ItemStack(item), (int) entry.price(), true, 0, entry.requiredLevel()));
-        }
     }
 
     private static void setupCarDealerShop(ShopInventory shop) {
@@ -177,7 +166,7 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_SHOVEL, 1), 90, false, 0));
     }
 
-    private static void setupPannenhilfeShop(ShopInventory shop) {
+    private static void setupRoadsideAssistanceShop(ShopInventory shop) {
         // Pannenhilfe - Werkzeuge & Reparaturmaterial
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_PICKAXE, 1), 120, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_SHOVEL, 1), 90, false, 0));
@@ -200,7 +189,7 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.SADDLE, 1), 250, false, 0));
     }
 
-    private static void setupNotdienstShop(ShopInventory shop) {
+    private static void setupEmergencyServiceShop(ShopInventory shop) {
         // Notdienst - Medizin & Notfall-Items
         shop.addEntry(new ShopEntry(new ItemStack(Items.GOLDEN_APPLE, 1), 200, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.BREAD, 8), 30, false, 0));

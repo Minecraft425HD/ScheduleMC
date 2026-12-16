@@ -58,10 +58,4 @@ public class PlantGrowthHandlerFactory {
         return null; // Keine Pflanze vorhanden
     }
 
-    /**
-     * Prüft ob ein Handler für diese Pflanze existiert
-     */
-    public static boolean hasHandler(PlantPotData potData) {
-        return getHandler(potData) != null;
-    }
 }

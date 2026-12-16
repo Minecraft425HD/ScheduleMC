@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Verwaltet den Wirtschaftszyklus.
  *
  * Der Zyklus durchläuft automatisch 6 Phasen:
- * NORMAL → BOOM → ÜBERHITZUNG → REZESSION → DEPRESSION → ERHOLUNG → NORMAL
+ * NORMAL → BOOM → ÜBERHITZUNG → RECESSION → DEPRESSION → RECOVERY → NORMAL
  *
  * Jede Phase dauert eine bestimmte Anzahl MC-Tage und beeinflusst
  * alle Preise, Gehälter und Event-Wahrscheinlichkeiten.
@@ -130,7 +130,7 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
         currentPhaseTotalDays = remainingDays;
 
         // Prüfe ob ein voller Zyklus abgeschlossen wurde
-        if (currentPhase == EconomyCyclePhase.NORMAL && oldPhase == EconomyCyclePhase.ERHOLUNG) {
+        if (currentPhase == EconomyCyclePhase.NORMAL && oldPhase == EconomyCyclePhase.RECOVERY) {
             completedCycles++;
             LOGGER.info("Full economic cycle #{} completed!", completedCycles);
         }
@@ -236,38 +236,8 @@ public class EconomyCycle implements IncrementalSaveManager.ISaveable {
         return remainingDays;
     }
 
-    public int getTotalDaysElapsed() {
-        return totalDaysElapsed;
-    }
-
-    public int getCompletedCycles() {
-        return completedCycles;
-    }
-
     public double getCurrentMultiplier() {
         return currentMultiplier;
-    }
-
-    /**
-     * Gibt formatierte Zyklus-Info für UI zurück.
-     */
-    public String getCycleInfo() {
-        return String.format(
-                "§6═══ Wirtschaftszyklus ═══\n" +
-                "§7Phase: %s\n" +
-                "§7Verbleibend: §f%d Tage\n" +
-                "§7Preis-Multiplikator: §f%.2fx\n" +
-                "§7Gehalt-Multiplikator: §f%.2fx\n" +
-                "§7Next phase: §f%s\n" +
-                "§7Tag: §f%d §7(Zyklus: §f#%d§7)",
-                currentPhase.getFormattedName(),
-                remainingDays,
-                currentMultiplier,
-                currentPhase.getSalaryMultiplier(),
-                currentPhase.getNextPhase().getFormattedName(),
-                totalDaysElapsed,
-                completedCycles + 1
-        );
     }
 
     // ═══════════════════════════════════════════════════════════

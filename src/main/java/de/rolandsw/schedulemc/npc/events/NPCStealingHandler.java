@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.network.NetworkHooks;
@@ -34,6 +33,13 @@ public class NPCStealingHandler {
             // Prüfe ob es kein Polizist ist
             if (npc.getNpcType() == NPCType.POLICE) {
                 player.displayClientMessage(Component.translatable("message.stealing.cannot_steal_police"), true);
+                event.setCanceled(true);
+                return;
+            }
+
+            // Bewaffnet gegen einen Haendler = Ladenueberfall statt Taschendiebstahl
+            if (player instanceof ServerPlayer robber && ShopRobbery.isRobbable(npc) && ShopRobbery.isArmed(robber)) {
+                ShopRobbery.rob(robber, npc);
                 event.setCanceled(true);
                 return;
             }
@@ -71,6 +77,7 @@ public class NPCStealingHandler {
 
             // Öffne Diebstahl-GUI
             if (player instanceof ServerPlayer serverPlayer) {
+                npc.sendDataTo(serverPlayer);
                 NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
                     (id, playerInventory, p) -> new StealingMenu(id, playerInventory, npc),
                     Component.translatable("message.stealing.attempt_npc", npc.getNpcName())

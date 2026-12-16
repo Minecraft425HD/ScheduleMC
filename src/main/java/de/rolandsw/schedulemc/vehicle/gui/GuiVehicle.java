@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartTireBase;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.TireSeasonType;
 import de.rolandsw.schedulemc.vehicle.util.SereneSeasonsCompat;
 import de.maxhenkel.corelib.inventory.ScreenBase;
 import de.maxhenkel.corelib.math.MathUtils;
@@ -167,7 +166,7 @@ public class GuiVehicle extends ScreenBase<ContainerVehicle> {
         drawRightAligned(g, getSeasonName(), 168, ly, TEXT_DARK);
 
         // === Wartung label ===
-        g.drawString(font, Component.translatable("gui.vehicle.wartung"), 8, 98, TEXT_DARK, false);
+        g.drawString(font, Component.translatable("gui.vehicle.maintenance"), 8, 98, TEXT_DARK, false);
 
         // === Vehicle name + Odometer ===
         if (internalSlots > 0 || externalSlots > 0) {

@@ -98,10 +98,10 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
 
         // Material-Anzeige rechts
         String crystalText = "§f" + menu.getCrystalCount() + "x §bKristalle";
-        String bindeText = "§f" + menu.getBindingAgentCount() + "x §aBinde";
+        String binderText = "§f" + menu.getBindingAgentCount() + "x §aBinde";
 
         graphics.drawString(this.font, crystalText, x + GUI_WIDTH - 90, infoY + 5, 0xFFFFFF, false);
-        graphics.drawString(this.font, bindeText, x + GUI_WIDTH - 90, infoY + 16, 0xFFFFFF, false);
+        graphics.drawString(this.font, binderText, x + GUI_WIDTH - 90, infoY + 16, 0xFFFFFF, false);
     }
 
     private void renderTimingBar(GuiGraphics graphics, int x, int y, float _partialTick) {

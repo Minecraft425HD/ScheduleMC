@@ -57,6 +57,7 @@ public class PlotSalePacket {
      */
     public static void handle(PlotSalePacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             PlotRegion plot = PlotManager.getPlot(msg.plotId);
 
             if (plot == null) {
@@ -88,6 +89,13 @@ public class PlotSalePacket {
                 case RENT:
                     if (msg.price <= 0) {
                         player.sendSystemMessage(Component.translatable("message.plot.price_invalid"));
+                        return;
+                    }
+                    double minRent = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.MIN_RENT_PRICE.get();
+                    if (msg.price < minRent) {
+                        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                            "§cThe daily rent must be at least $%s.",
+                            de.rolandsw.schedulemc.util.MoneyText.number(minRent, 2)));
                         return;
                     }
                     plot.setRentPricePerDay(msg.price);

@@ -261,18 +261,6 @@ public class NPCRelationship {
         return totalPurchases;
     }
 
-    public int getTotalSales() {
-        return totalSales;
-    }
-
-    public int getTimesStolen() {
-        return timesStolen;
-    }
-
-    public int getTimesHelped() {
-        return timesHelped;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // NBT SERIALIZATION
     // ═══════════════════════════════════════════════════════════

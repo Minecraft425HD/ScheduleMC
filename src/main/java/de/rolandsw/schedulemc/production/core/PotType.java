@@ -58,22 +58,11 @@ public enum PotType {
         return soilCapacity;
     }
 
-    public double getConsumptionMultiplier() {
-        return consumptionMultiplier;
-    }
-
     /**
      * Gibt zurück ob dieser Topf automatisch +1 Qualität bei Ernte gibt
      */
     public boolean hasQualityBoost() {
         return hasQualityBoost;
-    }
-
-    /**
-     * Berechnet wie viele Pflanzen in diesem Topf wachsen können
-     */
-    public int getMaxPlants() {
-        return soilCapacity / SOIL_PER_PLANT;
     }
 
     public String getColoredName() {

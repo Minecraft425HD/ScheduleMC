@@ -127,10 +127,6 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
         itemHandler.setStackInSlot(2, outputStack.copy());
     }
 
-    public int getBrewingProgressValue() {
-        return brewingProgress;
-    }
-
     public int getTotalBrewingTime() {
         double speed = getSpeedMultiplier();
         if (speed <= 0) speed = 1.0;

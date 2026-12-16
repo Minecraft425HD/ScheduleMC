@@ -19,6 +19,11 @@ public class ShotgunItem extends GunItem {
     }
 
     @Override
+    public int pelletsPerShot() {
+        return 5;
+    }
+
+    @Override
     public void shootProjectile(Level level, Player player, ItemStack gunStack) {
         for (int i = 0; i < 5; i++) {
             super.shootProjectile(level, player, gunStack);

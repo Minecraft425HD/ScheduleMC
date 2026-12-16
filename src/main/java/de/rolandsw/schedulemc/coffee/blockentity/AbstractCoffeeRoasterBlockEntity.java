@@ -118,12 +118,6 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
         return selectedRoastLevel;
     }
 
-    public float getRoastingPercentage() {
-        if (inputStack.isEmpty()) return 0;
-        int totalTime = getRoastingTimePerBean() * inputStack.getCount();
-        return (float) roastingProgress / totalTime;
-    }
-
     public int getRoastingProgressValue() {
         return roastingProgress;
     }

@@ -91,14 +91,4 @@ public enum MethQuality implements ProductionQuality {
         return POOR;
     }
 
-    /**
-     * Berechnet Qualität basierend auf Temperatur-Performance im ReductionKettle
-     * @param optimalTimePercent Prozentsatz der Zeit im optimalen Temperaturbereich (0.0 - 1.0)
-     */
-    public static MethQuality fromTemperaturePerformance(double optimalTimePercent) {
-        if (optimalTimePercent >= 0.95) return LEGENDARY;
-        if (optimalTimePercent >= 0.80) return VERY_GOOD;
-        if (optimalTimePercent >= 0.60) return GOOD;
-        return POOR;
-    }
 }

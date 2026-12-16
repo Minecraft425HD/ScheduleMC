@@ -15,7 +15,6 @@ import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -97,19 +96,6 @@ public class TransferLimitTracker {
 
         double dailyLimit = ModConfigHandler.COMMON.BANK_TRANSFER_DAILY_LIMIT.get();
         return Math.max(0, dailyLimit - data.totalTransferred);
-    }
-
-    /**
-     * Gibt zurück wie viel heute bereits überwiesen wurde
-     */
-    public double getTodayTransferred(UUID playerUUID) {
-        DailyTransferData data = dailyTransfers.get(playerUUID);
-
-        if (data == null || data.day != currentDay) {
-            return 0.0;
-        }
-
-        return data.totalTransferred;
     }
 
     /**

@@ -1,14 +1,12 @@
 package de.rolandsw.schedulemc.mission.network;
 
 import de.rolandsw.schedulemc.gang.scenario.MissionScenario;
-import de.rolandsw.schedulemc.gang.scenario.ObjectiveType;
 import de.rolandsw.schedulemc.gang.scenario.ScenarioManager;
 import de.rolandsw.schedulemc.gang.scenario.ScenarioObjective;
 import de.rolandsw.schedulemc.mission.MissionCategory;
 import de.rolandsw.schedulemc.mission.MissionDefinition;
 import de.rolandsw.schedulemc.mission.MissionRegistry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -67,7 +65,7 @@ public class SavePlayerMissionPacket {
                 // Feedback
                 MissionDefinition def = MissionRegistry.getById(scenario.getId());
                 String catLabel = def != null
-                        ? (def.getCategory() == MissionCategory.HAUPT ? "Hauptmission" : "Nebenmission")
+                        ? (def.getCategory() == MissionCategory.MAIN ? "main mission" : "side mission")
                         : "?";
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission Editor] '%s' saved! (%s, %s steps, %s)", scenario.getName(), catLabel, scenario.getStepCount(), scenario.getDifficultyStars()));
 
@@ -136,7 +134,7 @@ public class SavePlayerMissionPacket {
         }
 
         MissionCategory category = "STORY_SIDE".equals(scenario.getMissionType())
-                ? MissionCategory.NEBEN : MissionCategory.HAUPT;
+                ? MissionCategory.SIDE : MissionCategory.MAIN;
 
         return new MissionDefinition(
                 scenario.getId(),

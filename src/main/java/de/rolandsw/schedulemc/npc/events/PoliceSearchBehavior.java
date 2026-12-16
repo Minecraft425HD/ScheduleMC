@@ -1,6 +1,9 @@
 package de.rolandsw.schedulemc.npc.events;
 
 import de.rolandsw.schedulemc.config.ModConfigHandler;
+import de.rolandsw.schedulemc.npc.crime.CrimeManager;
+import de.rolandsw.schedulemc.npc.crime.SearchGrid;
+import de.rolandsw.schedulemc.npc.crime.SearchModel;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
@@ -15,6 +18,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -38,7 +42,6 @@ public class PoliceSearchBehavior {
     private static final Map<UUID, BlockPos> lastKnownPositions = new ConcurrentHashMap<>();
 
     // UUID -> Movement Direction (Vec3 als String gespeichert: "x,y,z")
-    private static final Map<UUID, String> movementDirections = new ConcurrentHashMap<>();
 
     // UUID -> Search Start Time (in Ticks)
     private static final Map<UUID, Long> searchTimers = new ConcurrentHashMap<>();
@@ -302,22 +305,9 @@ public class PoliceSearchBehavior {
         searchTimers.put(playerUUID, currentTick);
         activeSearches.put(policeUUID, playerUUID);
 
-        // Speichere Bewegungsrichtung des Spielers
-        Vec3 movement = player.getDeltaMovement();
-        if (movement.lengthSqr() > 0.01) { // Nur wenn sich Spieler bewegt
-            String direction = movement.x + "," + movement.y + "," + movement.z;
-            movementDirections.put(playerUUID, direction);
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug("[POLICE] {} starts search for player {} at {} in direction {}",
-                    police.getNpcName(), player.getName().getString(), player.blockPosition(), movement);
-            }
-        } else {
-            // Spieler steht still - keine bevorzugte Richtung
-            movementDirections.remove(playerUUID);
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug("[POLICE] {} starts search for player {} at {}",
-                    police.getNpcName(), player.getName().getString(), player.blockPosition());
-            }
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug("[POLICE] {} starts search for player {} at {}",
+                police.getNpcName(), player.getName().getString(), player.blockPosition());
         }
     }
 
@@ -356,7 +346,9 @@ public class PoliceSearchBehavior {
         }
 
         long elapsed = currentTick - startTick;
-        long maxDuration = ModConfigHandler.COMMON.POLICE_SEARCH_DURATION_SECONDS.get() * 20L;
+        // Einheiten suchen so lange wie das Suchmodell die Suche für diese Stufe erlaubt
+        long maxDuration = (long) (SearchModel.maxSearchSeconds(CrimeManager.getWantedLevel(playerUUID),
+                CrimeManager.getSearchTuning()) * 20L);
 
         return elapsed >= maxDuration;
     }
@@ -375,6 +367,10 @@ public class PoliceSearchBehavior {
      */
     public static void searchArea(CustomNPCEntity police, UUID playerUUID, long currentTick) {
         BlockPos lastPos = getLastKnownPosition(playerUUID);
+        double[] seen = CrimeManager.getLastKnownPosition(playerUUID);
+        if (lastPos != null && seen != null) {
+            lastPos = new BlockPos((int) seen[0], lastPos.getY(), (int) seen[1]);
+        }
         if (lastPos == null) {
             LOGGER.error("[POLICE] ERROR: No last position for player {}", playerUUID);
             return;
@@ -412,58 +408,30 @@ public class PoliceSearchBehavior {
         }
 
         if (needsNewTarget) {
-            int searchRadius = ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS.get();
+            // Aktueller Suchradius aus dem Suchmodell (wächst mit der Zeit seit der Sichtung);
+            // ohne aktiven Suchkreis gilt der Startradius.
+            double radius = CrimeManager.getSearchTuning().startRadius();
+            int level = CrimeManager.getWantedLevel(playerUUID);
+            if (level > 0 && CrimeManager.isHiding(playerUUID)) {
+                radius = SearchModel.radius(level, CrimeManager.secondsOutOfSight(playerUUID, currentTick),
+                        CrimeManager.getSearchTuning());
+            }
 
-            BlockPos searchTarget;
+            // Raster-Suche: jede Einheit bekommt einen eigenen Sektor
+            List<UUID> searchers = new ArrayList<>();
+            for (Map.Entry<UUID, UUID> e : activeSearches.entrySet()) {
+                if (playerUUID.equals(e.getValue())) searchers.add(e.getKey());
+            }
+            Collections.sort(searchers);
+            int slot = Math.max(0, searchers.indexOf(policeUUID));
+            double[] off = SearchGrid.offset(slot, Math.max(1, searchers.size()), radius,
+                    police.getRandom().nextDouble(), police.getRandom().nextDouble());
+            BlockPos searchTarget = new BlockPos(
+                    lastPos.getX() + (int) off[0], lastPos.getY(), lastPos.getZ() + (int) off[1]);
 
-            // SICHERHEIT: Single get() für atomaren Zugriff
-            String dirStr = movementDirections.get(playerUUID);
-            if (dirStr != null) {
-                // Suche in Bewegungsrichtung des Spielers
-                String[] parts = dirStr.split(",");
-                if (parts.length < 3) {
-                    // Ungültiges Format - verwende zufällige Position statt Crash
-                    int randomX = lastPos.getX() + (police.getRandom().nextInt(searchRadius * 2) - searchRadius);
-                    int randomZ = lastPos.getZ() + (police.getRandom().nextInt(searchRadius * 2) - searchRadius);
-                    searchTarget = new BlockPos(randomX, lastPos.getY(), randomZ);
-                    police.getNavigation().moveTo(searchTarget.getX(), searchTarget.getY(), searchTarget.getZ(), 0.7);
-                    return;
-                }
-                double dirX = Double.parseDouble(parts[0]);
-                double dirZ = Double.parseDouble(parts[2]);
-
-                // Normalisiere die Richtung
-                double length = Math.sqrt(dirX * dirX + dirZ * dirZ);
-                if (length > 0) {
-                    dirX /= length;
-                    dirZ /= length;
-                }
-
-                // Suche hauptsächlich in Bewegungsrichtung (70%) + etwas Zufall (30%)
-                double distance = searchRadius * (0.5 + police.getRandom().nextDouble() * 0.5); // 50-100% des Radius
-                double spread = searchRadius * 0.3; // 30% Streuung
-
-                int spreadInt = Math.max(1, (int)(spread * 2));
-                int targetX = lastPos.getX() + (int)(dirX * distance) + (police.getRandom().nextInt(spreadInt) - spreadInt / 2);
-                int targetZ = lastPos.getZ() + (int)(dirZ * distance) + (police.getRandom().nextInt(spreadInt) - spreadInt / 2);
-
-                searchTarget = new BlockPos(targetX, lastPos.getY(), targetZ);
-
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug("[POLICE] {} searches in movement direction at {} (Radius: {})",
-                        police.getNpcName(), searchTarget, searchRadius);
-                }
-            } else {
-                // Keine Bewegungsrichtung - zufällige Position
-                int randomX = lastPos.getX() + (police.getRandom().nextInt(searchRadius * 2) - searchRadius);
-                int randomZ = lastPos.getZ() + (police.getRandom().nextInt(searchRadius * 2) - searchRadius);
-
-                searchTarget = new BlockPos(randomX, lastPos.getY(), randomZ);
-
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.debug("[POLICE] {} searches randomly at {} (Radius: {})",
-                        police.getNpcName(), searchTarget, searchRadius);
-                }
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug("[POLICE] {} searches sector {}/{} at {} (radius {})",
+                    police.getNpcName(), slot, searchers.size(), searchTarget, radius);
             }
 
             // Stoppe aktuelle Navigation
@@ -501,7 +469,6 @@ public class PoliceSearchBehavior {
 
         lastKnownPositions.remove(playerUUID);
         searchTimers.remove(playerUUID);
-        movementDirections.remove(playerUUID);
         indoorCache.remove(playerUUID);
         windowCache.remove(playerUUID);
 
@@ -549,7 +516,6 @@ public class PoliceSearchBehavior {
             // Entferne alle Daten für diesen Spieler
             lastKnownPositions.remove(playerUUID);
             searchTimers.remove(playerUUID);
-            movementDirections.remove(playerUUID);
 
             // Entferne alle NPCs, die diesen Spieler suchen
             activeSearches.entrySet().removeIf(entry -> playerUUID.equals(entry.getValue()));

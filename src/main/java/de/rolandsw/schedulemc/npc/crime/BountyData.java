@@ -60,24 +60,14 @@ public class BountyData {
         this.claimedAt = 0;
     }
 
-    // Getters
-    public String getBountyId() { return bountyId; }
     public UUID getTargetUUID() { return targetUUID; }
     public double getAmount() { return amount; }
     @Nullable public UUID getPlacedBy() { return placedBy; }
     public String getReason() { return reason; }
     public long getTimestamp() { return timestamp; }
-    public long getExpiresAt() { return expiresAt; }
     public boolean isClaimed() { return claimed; }
     @Nullable public UUID getClaimedBy() { return claimedBy; }
     public long getClaimedAt() { return claimedAt; }
-
-    /**
-     * Setzt Ablaufdatum (in Millisekunden)
-     */
-    public void setExpiresAt(long expiresAt) {
-        this.expiresAt = expiresAt;
-    }
 
     /**
      * Erhöht Kopfgeld
@@ -121,16 +111,6 @@ public class BountyData {
      */
     public String getFormattedDate() {
         return FORMATTER.format(Instant.ofEpochMilli(timestamp));
-    }
-
-    /**
-     * Gibt formatiertes Ablauf-Datum zurück
-     */
-    public String getFormattedExpiresAt() {
-        if (expiresAt == 0) {
-            return "§7Nie";
-        }
-        return FORMATTER.format(Instant.ofEpochMilli(expiresAt));
     }
 
     /**

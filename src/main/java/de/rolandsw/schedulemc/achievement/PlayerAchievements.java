@@ -38,9 +38,7 @@ public class PlayerAchievements {
 
     // Getters
     public UUID getPlayerUUID() { return playerUUID; }
-    public Set<String> getUnlockedAchievements() { return new HashSet<>(unlockedAchievements); }
     public Map<String, Double> getProgress() { return new HashMap<>(progress); }
-    public Map<String, Long> getUnlockTimestamps() { return new HashMap<>(unlockTimestamps); }
     public double getTotalPointsEarned() { return totalPointsEarned; }
     public long getCleanSinceDay() { return cleanSinceDay; }
     public void setCleanSinceDay(long day) { this.cleanSinceDay = day; }
@@ -97,21 +95,4 @@ public class PlayerAchievements {
         return unlockedAchievements.size();
     }
 
-    /**
-     * Gibt Unlock-Timestamp zurück
-     */
-    public long getUnlockTimestamp(String achievementId) {
-        return unlockTimestamps.getOrDefault(achievementId, 0L);
-    }
-
-    /**
-     * Gibt Fortschritts-Prozentsatz zurück (0.0 - 1.0)
-     */
-    public double getProgressPercentage(String achievementId, double requirement) {
-        if (isUnlocked(achievementId)) {
-            return 1.0;
-        }
-        double current = getProgress(achievementId);
-        return Math.min(1.0, current / requirement);
-    }
 }

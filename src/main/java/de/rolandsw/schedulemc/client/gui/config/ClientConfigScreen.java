@@ -53,12 +53,12 @@ public class ClientConfigScreen extends Screen {
         .build();
         this.addRenderableWidget(thirdPersonButton);
 
-        boolean fahrenheit = ModConfigHandler.VEHICLE_CLIENT.tempInFarenheit.get();
+        boolean fahrenheit = ModConfigHandler.VEHICLE_CLIENT.tempInFahrenheit.get();
         tempUnitButton = Button.builder(
             Component.literal(ConfigLabel.t("Temp: ") + (fahrenheit ? "§e°F" : "§b°C")),
             button -> {
-                boolean current = ModConfigHandler.VEHICLE_CLIENT.tempInFarenheit.get();
-                ModConfigHandler.VEHICLE_CLIENT.tempInFarenheit.set(!current);
+                boolean current = ModConfigHandler.VEHICLE_CLIENT.tempInFahrenheit.get();
+                ModConfigHandler.VEHICLE_CLIENT.tempInFahrenheit.set(!current);
                 ModConfigHandler.CLIENT_SPEC.save();
                 button.setMessage(Component.literal(ConfigLabel.t("Temp: ") + (!current ? "§e°F" : "§b°C")));
             }

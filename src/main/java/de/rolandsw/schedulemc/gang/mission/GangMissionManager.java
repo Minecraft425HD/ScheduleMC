@@ -16,7 +16,6 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -105,6 +104,9 @@ public class GangMissionManager {
                 if (now >= nextReset || lastReset == 0) {
                     generateMissions(gangId, type);
                     resets.put(type, now);
+                    if (type == MissionType.WEEKLY) {
+                        resetWeeklyStats(gangId);
+                    }
                 }
             }
 
@@ -170,6 +172,24 @@ public class GangMissionManager {
                     && !mission.isCompleted()) {
                 boolean justCompleted = mission.addProgress(amount);
                 if (justCompleted) {
+                    onMissionCompleted(gangId, mission);
+                }
+            }
+        }
+    }
+
+    /**
+     * Tracks a distinct value (e.g. a product type): each value counts only once per mission.
+     */
+    public void trackDistinct(UUID gangId, String trackingKey, String value) {
+        List<GangMission> missions = gangMissions.get(gangId);
+        if (missions == null) return;
+
+        for (GangMission mission : missions) {
+            if (mission.getTrackingKey().equals(trackingKey)
+                    && mission.getTrackingMode() == MissionTemplate.TrackingMode.INCREMENTAL
+                    && !mission.isCompleted()) {
+                if (mission.addDistinct(value)) {
                     onMissionCompleted(gangId, mission);
                 }
             }
@@ -257,19 +277,6 @@ public class GangMissionManager {
     }
 
     /**
-     * Prueft ob alle Missionen eines Typs abgeschlossen sind (Bonus).
-     */
-    public boolean isBonusComplete(UUID gangId, MissionType type) {
-        List<GangMission> missions = gangMissions.get(gangId);
-        if (missions == null) return false;
-
-        long completed = missions.stream()
-                .filter(m -> m.getType() == type && m.isCompleted())
-                .count();
-        return completed >= type.getMissionCount();
-    }
-
-    /**
      * Prueft ob der Bonus bereits eingeloest wurde.
      */
     public boolean isBonusClaimed(UUID gangId, MissionType type) {
@@ -296,14 +303,6 @@ public class GangMissionManager {
                 .toList();
     }
 
-    public int getCompletedCount(UUID gangId) {
-        return (int) getMissions(gangId).stream().filter(GangMission::isCompleted).count();
-    }
-
-    public int getTotalCount(UUID gangId) {
-        return getMissions(gangId).size();
-    }
-
     /**
      * Berechnet verbleibende MS bis zum naechsten Reset fuer einen MissionType.
      */
@@ -315,22 +314,13 @@ public class GangMissionManager {
         return Math.max(0, nextReset - System.currentTimeMillis());
     }
 
-    public WeeklyStats getWeeklyStats(UUID gangId) {
-        return weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
+    /** New week: the weekly statistics of the gang start from zero. */
+    void resetWeeklyStats(UUID gangId) {
+        weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats()).reset();
     }
 
-    /**
-     * Setzt woechentliche Stats zurueck (wird bei Wochen-Reset aufgerufen).
-     */
-    public void resetWeeklyStats(UUID gangId) {
-        WeeklyStats stats = weeklyStats.get(gangId);
-        if (stats != null) {
-            stats.previousWeeks.add(0, new WeekSnapshot(stats));
-            while (stats.previousWeeks.size() > 3) {
-                stats.previousWeeks.remove(stats.previousWeeks.size() - 1);
-            }
-            stats.reset();
-        }
+    public WeeklyStats getWeeklyStats(UUID gangId) {
+        return weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -344,6 +334,23 @@ public class GangMissionManager {
         trackProgress(gangId, "GANG_XP", amount);
         WeeklyStats stats = weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
         stats.xpGained = (int) Math.min((long) stats.xpGained + amount, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Wird aufgerufen wenn ein Gang-Mitglied Geld verdient (Verkauf, Beute).
+     */
+    public void onMoneyEarned(UUID gangId, int amount) {
+        if (amount <= 0) return;
+        trackProgress(gangId, "EARN", amount);
+        WeeklyStats stats = weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
+        stats.moneyEarned = (int) Math.min((long) stats.moneyEarned + amount, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Wird aufgerufen wenn die Gang einen Perk freischaltet.
+     */
+    public void onPerkUnlocked(UUID gangId) {
+        trackProgress(gangId, "UNLOCK_PERK", 1);
     }
 
     /**
@@ -368,22 +375,6 @@ public class GangMissionManager {
     }
 
     /**
-     * Wird aufgerufen wenn ein Perk freigeschaltet wird.
-     */
-    public void onPerkUnlocked(UUID gangId) {
-        trackProgress(gangId, "UNLOCK_PERK", 1);
-    }
-
-    /**
-     * Wird aufgerufen wenn Geld verdient wird (Umsatz).
-     */
-    public void onMoneyEarned(UUID gangId, int amount) {
-        trackProgress(gangId, "EARN", amount);
-        WeeklyStats stats = weeklyStats.computeIfAbsent(gangId, k -> new WeeklyStats());
-        stats.moneyEarned = (int) Math.min((long) stats.moneyEarned + amount, Integer.MAX_VALUE);
-    }
-
-    /**
      * Wird aufgerufen wenn Beitraege kassiert werden.
      */
     public void onFeesCollected(UUID gangId, int amount) {
@@ -402,7 +393,6 @@ public class GangMissionManager {
         public int hourlyCompleted;
         public int dailyCompleted;
         public int weeklyCompleted;
-        public List<WeekSnapshot> previousWeeks = new ArrayList<>();
 
         void reset() {
             xpGained = 0;
@@ -413,9 +403,6 @@ public class GangMissionManager {
             weeklyCompleted = 0;
         }
 
-        public int getTotalCompleted() {
-            return hourlyCompleted + dailyCompleted + weeklyCompleted;
-        }
     }
 
     public static class WeekSnapshot {
@@ -462,6 +449,7 @@ public class GangMissionManager {
                     sm.progress = m.getCurrentProgress();
                     sm.completed = m.isCompleted();
                     sm.claimed = m.isClaimed();
+                    if (!m.getDistinctValues().isEmpty()) sm.seen = new ArrayList<>(m.getDistinctValues());
                     saved.missions.add(sm);
                 }
 
@@ -513,11 +501,13 @@ public class GangMissionManager {
                 for (SavedMission sm : saved.missions) {
                     try {
                         MissionTemplate tpl = MissionTemplate.valueOf(sm.templateName);
-                        missions.add(new GangMission(
+                        GangMission restored = new GangMission(
                                 sm.id, tpl, sm.description, sm.target,
                                 sm.xp, sm.money, sm.createdAt,
                                 sm.progress, sm.completed, sm.claimed
-                        ));
+                        );
+                        restored.restoreDistinctValues(sm.seen);
+                        missions.add(restored);
                     } catch (IllegalArgumentException exception) {
                         // Template wurde entfernt, Mission ueberspringen
                         LOGGER.warn("Skipping mission {} because template '{}' is invalid or removed", sm.id, sm.templateName, exception);
@@ -556,5 +546,6 @@ public class GangMissionManager {
         int target, xp, money, progress;
         long createdAt;
         boolean completed, claimed;
+        List<String> seen;
     }
 }

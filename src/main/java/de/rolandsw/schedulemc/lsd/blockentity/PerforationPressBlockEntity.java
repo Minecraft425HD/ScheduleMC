@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.lsd.BlotterDesign;
 import de.rolandsw.schedulemc.lsd.LSDDosage;
 import de.rolandsw.schedulemc.lsd.items.BlotterItem;
 import de.rolandsw.schedulemc.lsd.items.BlotterPaperItem;
-import de.rolandsw.schedulemc.lsd.items.LSDItems;
 import de.rolandsw.schedulemc.lsd.items.LSDSolutionItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -64,14 +63,6 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         blotterPaperCount = Math.min(blotterPaperCount + 1, 16);
         setChanged();
         return true;
-    }
-
-    /**
-     * Setzt das Blotter-Design
-     */
-    public void setDesign(BlotterDesign design) {
-        this.selectedDesign = design;
-        setChanged();
     }
 
     /**
@@ -185,7 +176,6 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     public boolean hasPaper() { return blotterPaperCount > 0; }
     public int getBlotterPaperCount() { return blotterPaperCount; }
     public BlotterDesign getSelectedDesign() { return selectedDesign; }
-    public ItemStack getLsdSolution() { return lsdSolution; }
     public float getProgress() { return (float) pressProgress / PRESS_TIME; }
 
     public int getExpectedTabs() {

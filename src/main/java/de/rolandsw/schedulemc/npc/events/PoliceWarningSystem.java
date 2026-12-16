@@ -31,8 +31,10 @@ public class PoliceWarningSystem {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /** Verwarnungs-Timeout in Ticks (10 Sekunden) */
-    public static final int WARNING_TIMEOUT_TICKS = 200;
+    /** Verwarnungs-Timeout in Ticks (aus der Config, Standard 10 Sekunden) */
+    private static int warningTimeoutTicks() {
+        return de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.POLICE_WARNING_TIMEOUT_SECONDS.get() * 20;
+    }
 
     /** Maximale Bewegung waehrend Verwarnung (Bloecke) */
     private static final double MAX_MOVEMENT_DURING_WARNING = 3.0;
@@ -77,7 +79,8 @@ public class PoliceWarningSystem {
      * @return true wenn Verwarnung angemessen (Level 1-2)
      */
     public static boolean shouldWarnInsteadOfPursue(int wantedLevel) {
-        return wantedLevel >= 1 && wantedLevel <= 2;
+        return de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.POLICE_WARNING_ENABLED.get()
+            && wantedLevel >= 1 && wantedLevel <= 2;
     }
 
     /**
@@ -105,15 +108,16 @@ public class PoliceWarningSystem {
 
         // Warnungen senden
         player.sendSystemMessage(Component.translatable("event.police.warning_stop"));
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(police, "overhead.police.stop", de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.WARNING);
         player.sendSystemMessage(Component.translatable("event.police.warning_timer",
-            WARNING_TIMEOUT_TICKS / 20));
+            warningTimeoutTicks() / 20));
         player.sendSystemMessage(Component.translatable("event.police.warning_comply"));
 
         // Polizei bleibt stehen
         police.getNavigation().stop();
 
-        LOGGER.info("[WARNING] {} verwarnt {} - 10 Sekunden Frist",
-            police.getNpcName(), player.getName().getString());
+        LOGGER.info("[WARNING] {} verwarnt {} - {} Sekunden Frist",
+            police.getNpcName(), player.getName().getString(), warningTimeoutTicks() / 20);
         return true;
     }
 
@@ -149,38 +153,41 @@ public class PoliceWarningSystem {
             player.sendSystemMessage(Component.translatable("event.police.warning_fled"));
 
             // Extra Stern fuer Flucht
-            long currentDay = player.level().getDayTime() / 24000;
-            CrimeManager.addWantedLevel(playerUUID, 1, currentDay,
-                CrimeType.EVADING_POLICE, player.blockPosition());
+            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(
+                player, CrimeType.EVADING_POLICE, player.blockPosition(), null);
 
             LOGGER.info("[WARNING] {} ist geflohen - extra Stern", player.getName().getString());
             return WarningStatus.FLED;
         }
 
-        if (elapsed >= WARNING_TIMEOUT_TICKS) {
+        if (elapsed >= warningTimeoutTicks()) {
             // Timer abgelaufen, Spieler hat sich ergeben
             data.status = WarningStatus.COMPLIED;
             activeWarnings.remove(playerUUID);
 
             // Nur Geldstrafe, kein Gefaengnis
             int wantedLevel = CrimeManager.getWantedLevel(playerUUID);
-            double fine = wantedLevel * 500.0;
+            double fine = wantedLevel * de.rolandsw.schedulemc.npc.crime.PoliceBalance.FINE_FLOOR_PER_STAR;
+            double paid = PoliceCash.payFine(playerUUID, fine);
+            if (paid > 0) {
+                de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(paid), "Police warning fine");
+            }
 
             player.sendSystemMessage(Component.translatable("event.police.warning_complied"));
             player.sendSystemMessage(Component.translatable("event.police.warning_fine_only",
-                de.rolandsw.schedulemc.util.MoneyText.number(fine, 2)));
+                de.rolandsw.schedulemc.util.MoneyText.number(paid, 2)));
 
             // Wanted-Level reduzieren (nicht komplett loeschen)
             CrimeManager.setWantedLevel(playerUUID, Math.max(0, wantedLevel - 1));
 
-            LOGGER.info("[WARNING] {} hat sich ergeben - nur Geldstrafe ({}€)",
-                player.getName().getString(), fine);
+            LOGGER.info("[WARNING] {} complied - fine only ({})",
+                player.getName().getString(), paid);
             return WarningStatus.COMPLIED;
         }
 
         // Timer laeuft noch
         if (elapsed % 40 == 0) { // Alle 2 Sekunden
-            int remaining = (int) ((WARNING_TIMEOUT_TICKS - elapsed) / 20);
+            int remaining = (int) ((warningTimeoutTicks() - elapsed) / 20);
             player.sendSystemMessage(Component.translatable("event.police.warning_remaining", remaining));
         }
 
@@ -207,7 +214,7 @@ public class PoliceWarningSystem {
     public static void cleanup(long currentTick) {
         activeWarnings.entrySet().removeIf(entry -> {
             long elapsed = currentTick - entry.getValue().issuedTick;
-            return elapsed > WARNING_TIMEOUT_TICKS * 2; // Safety-Cleanup
+            return elapsed > warningTimeoutTicks() * 2; // Safety-Cleanup
         });
     }
 }

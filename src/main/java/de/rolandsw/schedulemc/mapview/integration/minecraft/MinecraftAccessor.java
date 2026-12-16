@@ -46,14 +46,6 @@ public class MinecraftAccessor {
             : player.zo + (player.getZ() - player.zo) * MapViewConstants.getMinecraft().getFrameTime();
     }
 
-    public static double yCoordDouble() {
-        var player = Minecraft.getInstance().player;
-        if (player == null) return 0;
-        return MapViewConstants.getMinecraft().screen != null && MapViewConstants.getMinecraft().screen.isPauseScreen()
-            ? player.getY()
-            : player.yo + (player.getY() - player.yo) * MapViewConstants.getMinecraft().getFrameTime();
-    }
-
     public static float rotationYaw() {
         Entity camera = MapViewConstants.getMinecraft().getCameraEntity();
         if (camera == null) return 0;

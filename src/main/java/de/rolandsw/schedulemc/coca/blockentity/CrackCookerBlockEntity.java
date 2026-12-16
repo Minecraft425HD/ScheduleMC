@@ -32,7 +32,7 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
     public static final int GOOD_WINDOW_END = 52;
 
     private int cocaineGrams = 0;
-    private int baking_powderCount = 0;
+    private int bakingPowderCount = 0;
     private CocaType cocaType = CocaType.BOLIVIAN;
     private TobaccoQuality inputQuality = TobaccoQuality.GOOD;
 
@@ -69,7 +69,7 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
         if (!stack.is(CocaItems.BAKING_POWDER.get())) return false;
         if (isMinigameActive || !outputItem.isEmpty()) return false;
 
-        baking_powderCount += stack.getCount();
+        bakingPowderCount += stack.getCount();
         setChanged();
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
@@ -78,7 +78,7 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
     }
 
     public boolean canStartCooking() {
-        return cocaineGrams >= 1 && baking_powderCount >= 1 && !isMinigameActive && outputItem.isEmpty();
+        return cocaineGrams >= 1 && bakingPowderCount >= 1 && !isMinigameActive && outputItem.isEmpty();
     }
 
     public boolean startCooking(UUID playerUUID) {
@@ -133,7 +133,7 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
         outputItem = CrackRockItem.create(cocaType, quality, crackWeight);
 
         cocaineGrams = 0;
-        baking_powderCount = Math.max(0, baking_powderCount - 1);
+        bakingPowderCount = Math.max(0, bakingPowderCount - 1);
 
         isMinigameActive = false;
         startCookTime = -1L;
@@ -187,26 +187,16 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
         return isMinigameActive;
     }
 
-    public void cancelCooking() {
-        isMinigameActive = false;
-        waitingForRemove = false;
-        startCookTime = -1L;
-        activePlayer = null;
-        setChanged();
-    }
-
     // Getters
     public int getCocaineGrams() { return cocaineGrams; }
-    public int getBakingPowderCount() { return baking_powderCount; }
+    public int getBakingPowderCount() { return bakingPowderCount; }
     public boolean isMinigameActive() { return isMinigameActive; }
-    public boolean isWaitingForRemove() { return waitingForRemove; }
 
     public int getCookTick() {
         if (!isMinigameActive || startCookTime < 0 || level == null) return 0;
         return (int) Math.min(level.getDayTime() - startCookTime, COOK_CYCLE_TICKS);
     }
 
-    public float getCookProgress() { return (float) getCookTick() / COOK_CYCLE_TICKS; }
     public boolean hasOutput() { return !outputItem.isEmpty(); }
     public CocaType getCocaType() { return cocaType; }
     public double getLastTimingScore() { return lastTimingScore; }
@@ -224,7 +214,7 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putInt("CocaineGrams", cocaineGrams);
-        tag.putInt("Backpulver", baking_powderCount);
+        tag.putInt("BakingPowder", bakingPowderCount);
         tag.putString("CocaType", cocaType.name());
         tag.putString("InputQuality", inputQuality.name());
         tag.putBoolean("MinigameActive", isMinigameActive);
@@ -245,7 +235,7 @@ public class CrackCookerBlockEntity extends BlockEntity implements IUtilityConsu
     public void load(CompoundTag tag) {
         super.load(tag);
         cocaineGrams = tag.getInt("CocaineGrams");
-        baking_powderCount = tag.getInt("Backpulver");
+        bakingPowderCount = tag.getInt("BakingPowder");
         try { cocaType = CocaType.valueOf(tag.getString("CocaType")); }
         catch (IllegalArgumentException e) { cocaType = CocaType.BOLIVIAN; }
         try { inputQuality = TobaccoQuality.valueOf(tag.getString("InputQuality")); }

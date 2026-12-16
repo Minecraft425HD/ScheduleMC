@@ -5,8 +5,6 @@ import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.slf4j.Logger;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Cache für häufig abgefragte Config-Werte
@@ -115,11 +113,6 @@ public class ConfigCache {
     // ═══════════════════════════════════════════════════════════
     // ECONOMY GETTER
     // ═══════════════════════════════════════════════════════════
-
-    public static double getEconomyStartBalance() {
-        refreshIfNeeded();
-        return economyStartBalance;
-    }
 
     private ConfigCache() {
         throw new UnsupportedOperationException("Utility class");

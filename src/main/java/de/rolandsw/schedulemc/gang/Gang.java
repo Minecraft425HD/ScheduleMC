@@ -194,11 +194,6 @@ public class Gang {
         pendingInvites.remove(playerUUID);
     }
 
-    public void cleanExpiredInvites() {
-        long now = System.currentTimeMillis();
-        pendingInvites.entrySet().removeIf(e -> now > e.getValue());
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PERKS
     // ═══════════════════════════════════════════════════════════
@@ -242,10 +237,6 @@ public class Gang {
 
     public boolean removeTerritory(long chunkKey) {
         return territories.remove(chunkKey);
-    }
-
-    public boolean ownsTerritory(long chunkKey) {
-        return territories.contains(chunkKey);
     }
 
     public int getTerritoryCount() {

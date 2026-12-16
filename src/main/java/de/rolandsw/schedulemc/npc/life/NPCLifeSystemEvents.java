@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler;
 import de.rolandsw.schedulemc.util.ModConstants;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -175,21 +174,6 @@ public class NPCLifeSystemEvents {
     // ═══════════════════════════════════════════════════════════
     // UTILITY
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Prüft ob das Life-System für ein Level aktiv ist
-     */
-    public static boolean isSystemActive(Level level) {
-        if (!(level instanceof ServerLevel serverLevel)) return false;  // NOPMD
-        return NPCLifeSystemIntegration.get(serverLevel).isEnabled();
-    }
-
-    /**
-     * Aktiviert/Deaktiviert das System für ein Level
-     */
-    public static void setSystemActive(ServerLevel level, boolean active) {
-        NPCLifeSystemIntegration.get(level).setEnabled(active);
-    }
 
     /**
      * Erzwingt sofortiges Speichern für ein Level

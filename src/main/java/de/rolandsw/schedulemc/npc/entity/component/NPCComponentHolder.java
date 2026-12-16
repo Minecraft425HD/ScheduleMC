@@ -51,18 +51,6 @@ public class NPCComponentHolder {
     }
 
     /**
-     * Entfernt eine Komponente.
-     */
-    public void removeComponent(String componentId, CustomNPCEntity entity) {
-        NPCComponent removed = components.remove(componentId);
-        if (removed != null) {
-            byType.remove(removed.getClass());
-            tickCounters.remove(componentId);
-            removed.onRemoved(entity);
-        }
-    }
-
-    /**
      * Holt eine Komponente nach Typ.
      */
     @SuppressWarnings("unchecked")
@@ -77,20 +65,6 @@ public class NPCComponentHolder {
     @Nullable
     public NPCComponent getComponent(String id) {
         return components.get(id);
-    }
-
-    /**
-     * Prueft ob eine Komponente vorhanden ist.
-     */
-    public boolean hasComponent(Class<? extends NPCComponent> type) {
-        return byType.containsKey(type);
-    }
-
-    /**
-     * Gibt alle Komponenten zurueck.
-     */
-    public Collection<NPCComponent> getAllComponents() {
-        return components.values();
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -160,17 +134,4 @@ public class NPCComponentHolder {
     // DIAGNOSTICS
     // ═══════════════════════════════════════════════════════════
 
-    public int getComponentCount() {
-        return components.size();
-    }
-
-    public String getComponentList() {
-        StringBuilder sb = new StringBuilder();
-        for (Map.Entry<String, NPCComponent> entry : components.entrySet()) {
-            sb.append(entry.getKey())
-              .append(" (interval: ").append(entry.getValue().getUpdateInterval()).append("t)")
-              .append(", ");
-        }
-        return sb.length() > 0 ? sb.substring(0, sb.length() - 2) : "none";
-    }
 }

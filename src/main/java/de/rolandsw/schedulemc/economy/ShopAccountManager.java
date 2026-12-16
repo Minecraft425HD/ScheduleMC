@@ -50,13 +50,6 @@ public class ShopAccountManager {
     }
 
     /**
-     * Entfernt Shop-Konto
-     */
-    public static void removeAccount(String shopId) {
-        accounts.remove(shopId);
-    }
-
-    /**
      * Tickt alle Shop-Konten
      */
     public static void tickAll(Level level) {
@@ -77,14 +70,6 @@ public class ShopAccountManager {
                 tickAll(overworld);
             }
         });
-    }
-
-    /**
-     * Gibt Liste aller Shop-IDs zurück (Read-only View)
-     * Optimierung: Keine Kopie mehr, nutzt unmodifiable view
-     */
-    public static List<String> getAllShopIds() {
-        return Collections.unmodifiableList(new ArrayList<>(accounts.keySet()));
     }
 
     /**

@@ -2,17 +2,15 @@ package de.rolandsw.schedulemc.client.screen.apps;
 
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.CreditLoan;
-import de.rolandsw.schedulemc.economy.CreditLoanManager;
-import de.rolandsw.schedulemc.economy.EconomyManager;
-import de.rolandsw.schedulemc.economy.RecurringPayment;
 import de.rolandsw.schedulemc.economy.RecurringPaymentInterval;
-import de.rolandsw.schedulemc.economy.RecurringPaymentManager;
 import de.rolandsw.schedulemc.economy.Transaction;
-import de.rolandsw.schedulemc.economy.TransactionHistory;
 import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
 import de.rolandsw.schedulemc.economy.network.RequestBankDataPacket;
 import de.rolandsw.schedulemc.npc.network.BankTransferPacket;
 import de.rolandsw.schedulemc.npc.network.CreateRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.DeleteRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.PauseRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.ResumeRecurringPaymentPacket;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,7 +22,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Bank-App - Kontoverwaltung auf dem Smartphone
@@ -41,9 +38,7 @@ public class BankAppScreen extends Screen {
     private final Screen parentScreen;
     private static final int WIDTH = 240;
     private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
     private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
 
     // Tab-System
     private int currentTab = 0;
@@ -58,15 +53,15 @@ public class BankAppScreen extends Screen {
     private String cachedBalanceStr;
     private String cachedIncomeStr;
     private String cachedExpenseStr;
-    private String cachedBilanzStr;
-    private String cachedBilanzColor;
+    private String cachedNetStr;
+    private String cachedNetColor;
     private String cachedTitleStr;
     private String cachedBalanceTitleStr;
     private String cachedBalanceStatusStr;
     private String cachedStatisticsStr;
     private String cachedIncomeLabel;
     private String cachedExpenseLabel;
-    private String cachedBilanzLabel;
+    private String cachedNetLabel;
     private String cachedAvailableLabel;
     private String cachedRecipientLabel;
     private String cachedAmountLabel;
@@ -75,6 +70,14 @@ public class BankAppScreen extends Screen {
     private String[] getTabNames() {
         return cachedTabNames;
     }
+
+    // Click areas of the pause/resume/delete buttons of the standing order list (rebuilt every frame)
+    private record RecurringAction(int x1, int y1, int x2, int y2, String paymentId, int action) {}
+    private final java.util.List<RecurringAction> recurringActions = new java.util.ArrayList<>();
+    private int recurringListTop;
+    private int lastMouseX;
+    private int lastMouseY;
+    private int recurringListBottom;
 
     // Scrolling
     private int scrollOffset = 0;
@@ -135,7 +138,7 @@ public class BankAppScreen extends Screen {
         this.cachedStatisticsStr = Component.translatable("gui.app.bank.statistics").getString();
         this.cachedIncomeLabel = Component.translatable("gui.app.bank.income").getString();
         this.cachedExpenseLabel = Component.translatable("gui.app.bank.expenses").getString();
-        this.cachedBilanzLabel = Component.translatable("gui.app.bank.balance_calc").getString();
+        this.cachedNetLabel = Component.translatable("gui.app.bank.balance_calc").getString();
         this.cachedAvailableLabel = Component.translatable("gui.app.bank.available").getString();
         this.cachedRecipientLabel = Component.translatable("gui.app.bank.recipient_name").getString();
         this.cachedAmountLabel = Component.translatable("gui.app.bank.amount_label").getString();
@@ -275,9 +278,9 @@ public class BankAppScreen extends Screen {
         cachedBalanceStr = "\u00a76\u00a7l" + de.rolandsw.schedulemc.util.MoneyFormat.format(balance);
         cachedIncomeStr = "\u00a7f+" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalIncome);
         cachedExpenseStr = "\u00a7f-" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalExpenses);
-        double bilanz = totalIncome - totalExpenses;
-        cachedBilanzColor = bilanz >= 0 ? "\u00a7a" : "\u00a7c";
-        cachedBilanzStr = cachedBilanzColor + de.rolandsw.schedulemc.util.MoneyFormat.format(bilanz);
+        double net = totalIncome - totalExpenses;
+        cachedNetColor = net >= 0 ? "\u00a7a" : "\u00a7c";
+        cachedNetStr = cachedNetColor + de.rolandsw.schedulemc.util.MoneyFormat.format(net);
         cachedBalanceStatusStr = balance >= 0
             ? ("\u00a7a" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_positive").getString() : ""))
             : ("\u00a7c" + (cachedBalanceTitleStr != null ? Component.translatable("gui.app.bank.balance_overdraft").getString() : ""));
@@ -409,6 +412,8 @@ public class BankAppScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        lastMouseX = mouseX;
+        lastMouseY = mouseY;
         renderBackground(guiGraphics);
 
         // Smartphone-Hintergrund
@@ -438,7 +443,7 @@ public class BankAppScreen extends Screen {
             case 0 -> renderAccountTab(guiGraphics, contentY, contentEndY);
             case 1 -> renderHistoryTab(guiGraphics, contentY, contentEndY);
             case 2 -> renderTransferTab(guiGraphics, contentY, contentEndY);
-            case 3 -> renderDauerauftraegeTab(guiGraphics, contentY, contentEndY);
+            case 3 -> renderRecurringTab(guiGraphics, contentY, contentEndY);
             default -> {}
         }
 
@@ -503,8 +508,8 @@ public class BankAppScreen extends Screen {
 
         // Bilanz - PERFORMANCE: gecachte Strings
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedBilanzLabel, leftPos + 15, y, 0xFFFFFF);
-            guiGraphics.drawString(this.font, cachedBilanzStr, leftPos + 110, y, 0xFFFFFF);
+            guiGraphics.drawString(this.font, cachedNetLabel, leftPos + 15, y, 0xFFFFFF);
+            guiGraphics.drawString(this.font, cachedNetStr, leftPos + 110, y, 0xFFFFFF);
         }
         y += 15;
         contentHeight += 15;
@@ -604,7 +609,7 @@ public class BankAppScreen extends Screen {
     // TAB 4: DAUERAUFTRÄGE
     // ═══════════════════════════════════════════════════════════
 
-    private void renderDauerauftraegeTab(GuiGraphics guiGraphics, int startY, int endY) {
+    private void renderRecurringTab(GuiGraphics guiGraphics, int startY, int endY) {
         // ═══════════════════════════════════════════════════════════
         // FIXED SECTION: Form (kein Scrolling, bleibt mit EditBoxes aligned)
         // ═══════════════════════════════════════════════════════════
@@ -614,15 +619,13 @@ public class BankAppScreen extends Screen {
 
         // Limit-Anzeige (10er-Limit prüfen)
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.level != null && mc.level.getServer() != null) {
-            RecurringPaymentManager manager = RecurringPaymentManager.getInstance(mc.level.getServer());
-            java.util.List<RecurringPayment> payments = manager.getPayments(mc.player.getUUID());
+        if (mc.player != null) {
+            // Data comes from the server through ClientBankDataCache (works on dedicated servers, too)
             int maxPerPlayer = ModConfigHandler.COMMON.RECURRING_MAX_PER_PLAYER.get();
 
             // Kredit zählt auch als Dauerauftrag
-            CreditLoanManager loanManager = CreditLoanManager.getInstance(mc.level.getServer());
-            int creditCount = loanManager.hasActiveLoan(mc.player.getUUID()) ? 1 : 0;
-            int totalCount = payments.size() + creditCount;
+            int creditCount = ClientBankDataCache.getActiveLoan() != null ? 1 : 0;
+            int totalCount = ClientBankDataCache.getRecurringPayments().size() + creditCount;
 
             String limitStr = totalCount + "/" + maxPerPlayer;
             int limitColor = totalCount >= maxPerPlayer ? 0xFF5555 : 0x00AA00;
@@ -651,6 +654,9 @@ public class BankAppScreen extends Screen {
         // ═══════════════════════════════════════════════════════════
 
         int listStartY = startY + 165;  // Start der scrollbaren Liste
+        recurringActions.clear();
+        recurringListTop = listStartY - 15;
+        recurringListBottom = endY;
         int y = listStartY - scrollOffset;
         int contentHeight = 0;
 
@@ -670,13 +676,9 @@ public class BankAppScreen extends Screen {
 
         // Liste anzeigen (wenn Server verfügbar)
         Minecraft mcList = Minecraft.getInstance();
-        if (mcList.player != null && mcList.level != null && mcList.level.getServer() != null) {
-            RecurringPaymentManager manager = RecurringPaymentManager.getInstance(mcList.level.getServer());
-            java.util.List<RecurringPayment> payments = manager.getPayments(mcList.player.getUUID());
-
-            // Kredit-Dauerauftrag anzeigen (wenn vorhanden)
-            CreditLoanManager loanManager = CreditLoanManager.getInstance(mcList.level.getServer());
-            CreditLoan activeLoan = loanManager.getLoan(mcList.player.getUUID());
+        if (mcList.player != null) {
+            java.util.List<ClientBankDataCache.RecurringPaymentData> payments = ClientBankDataCache.getRecurringPayments();
+            ClientBankDataCache.CreditLoanData activeLoan = ClientBankDataCache.getActiveLoan();
 
             boolean hasAnyPayments = !payments.isEmpty() || activeLoan != null;
 
@@ -696,18 +698,19 @@ public class BankAppScreen extends Screen {
 
                         // Kredit-Symbol und Typ
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_title").getString(), leftPos + 15, y + 3, 0xFFAA00);
-                        guiGraphics.drawString(this.font, "§f" + activeLoan.getType().getDisplayName().getString(), leftPos + 80, y + 3, 0xFFFFFF);
+                        guiGraphics.drawString(this.font, "§f" + CreditLoan.CreditLoanType.valueOf(activeLoan.loanType).getDisplayName().getString(), leftPos + 80, y + 3, 0xFFFFFF);
 
                         // Tägliche Rate
-                        String dailyStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.getDailyPayment());
+                        String dailyStr = "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.dailyPayment);
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_daily").getString() + dailyStr, leftPos + 15, y + 15, 0xFFFFFF);
 
                         // Restbetrag und Fortschritt
-                        String remainingStr = "§c" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.getRemaining());
+                        String remainingStr = "§c" + de.rolandsw.schedulemc.util.MoneyFormat.format(activeLoan.remainingAmount);
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.credit_remaining").getString() + remainingStr, leftPos + 15, y + 27, 0xFFFFFF);
 
                         // Fortschrittsbalken
-                        int progress = activeLoan.getProgressPercent();
+                        int progress = activeLoan.totalAmount <= 0 ? 100
+                            : (int) Math.max(0, Math.min(100, Math.round((1.0 - activeLoan.remainingAmount / activeLoan.totalAmount) * 100)));
                         int barWidth = 60;
                         int filledWidth = (barWidth * progress) / 100;
                         guiGraphics.fill(leftPos + 145, y + 28, leftPos + 145 + barWidth, y + 34, 0xFF333333);
@@ -718,31 +721,36 @@ public class BankAppScreen extends Screen {
                     contentHeight += 50;
                 }
                 // Zeige ALLE Daueraufträge mit vollständigen Informationen
-                for (RecurringPayment payment : payments) {
+                for (ClientBankDataCache.RecurringPaymentData payment : payments) {
                     if (y >= listStartY - 50 && y < endY) {
                         // Box für jeden Eintrag
                         guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 45, 0x44333333);
 
                         // Empfänger (voller Name wenn möglich)
-                        String recipientStr = payment.getToPlayer().toString();
-                        if (recipientStr.length() > 30) {
-                            recipientStr = recipientStr.substring(0, 27) + "...";
+                        String recipientStr = payment.recipientName;
+                        if (recipientStr.length() > 22) {
+                            recipientStr = recipientStr.substring(0, 19) + "...";
                         }
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_to").getString() + recipientStr, leftPos + 15, y + 3, 0xFFFFFF);
 
                         // Betrag
-                        String amountStr = "§6" + de.rolandsw.schedulemc.util.MoneyFormat.format(payment.getAmount());
+                        String amountStr = "§6" + de.rolandsw.schedulemc.util.MoneyFormat.format(payment.amount);
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_amount").getString() + amountStr, leftPos + 15, y + 15, 0xFFFFFF);
 
                         // Intervall
-                        String intervalName = RecurringPaymentInterval.fromDays(payment.getIntervalDays()).getDisplayName();
+                        String intervalName = RecurringPaymentInterval.fromDays(payment.intervalDays).getDisplayName();
                         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.payment_interval").getString() + intervalName, leftPos + 15, y + 27, 0xFFFFFF);
 
                         // Status
-                        String statusStr = payment.isActive() ?
+                        String statusStr = payment.isActive ?
                             Component.translatable("gui.app.bank.payment_status_active").getString() :
                             Component.translatable("gui.app.bank.payment_status_paused").getString();
                         guiGraphics.drawString(this.font, statusStr, leftPos + 145, y + 27, 0xFFFFFF);
+
+                        // Actions: pause/resume and delete
+                        int bx = leftPos + WIDTH - 50;
+                        drawRecurringButton(guiGraphics, bx, y + 3, payment.isActive ? "\u23F8" : "\u25B6", payment.paymentId, payment.isActive ? 0 : 1, y, endY);
+                        drawRecurringButton(guiGraphics, bx + 20, y + 3, "\u2716", payment.paymentId, 2, y, endY);
                     }
                     y += 50;
                     contentHeight += 50;
@@ -760,6 +768,38 @@ public class BankAppScreen extends Screen {
         // MaxScroll: Nur basierend auf dem sichtbaren Bereich der Liste
         int visibleListHeight = endY - listStartY;
         maxScroll = Math.max(0, contentHeight - visibleListHeight);
+    }
+
+    /** Draws a small button of a standing order row and remembers its click area (0 = pause, 1 = resume, 2 = delete). */
+    private void drawRecurringButton(GuiGraphics g, int bx, int by, String label, String paymentId, int action, int rowY, int endY) {
+        int w = 18;
+        int h = 12;
+        if (by < recurringListTop || by + h > endY) {
+            return; // partly scrolled out - not clickable
+        }
+        int mx = lastMouseX;
+        int my = lastMouseY;
+        boolean hover = mx >= bx && mx < bx + w && my >= by && my < by + h;
+        g.fill(bx, by, bx + w, by + h, hover ? 0xFF666666 : 0xFF3A3A3A);
+        g.drawCenteredString(this.font, label, bx + w / 2, by + 2, action == 2 ? 0xFF5555 : 0xFFFFFF);
+        recurringActions.add(new RecurringAction(bx, by, bx + w, by + h, paymentId, action));
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (currentTab == 3 && button == 0) {
+            for (RecurringAction a : recurringActions) {
+                if (mouseX >= a.x1() && mouseX < a.x2() && mouseY >= a.y1() && mouseY < a.y2()) {
+                    switch (a.action()) {
+                        case 0 -> NPCNetworkHandler.sendToServer(new PauseRecurringPaymentPacket(a.paymentId()));
+                        case 1 -> NPCNetworkHandler.sendToServer(new ResumeRecurringPaymentPacket(a.paymentId()));
+                        default -> NPCNetworkHandler.sendToServer(new DeleteRecurringPaymentPacket(a.paymentId()));
+                    }
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     // ═══════════════════════════════════════════════════════════

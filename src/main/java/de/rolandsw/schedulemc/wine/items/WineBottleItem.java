@@ -32,10 +32,6 @@ public class WineBottleItem extends Item {
         this.volumeLiters = volumeLiters;
     }
 
-    public double getVolumeLiters() {
-        return volumeLiters;
-    }
-
     /**
      * Erstellt Weinflasche mit allen Attributen
      */

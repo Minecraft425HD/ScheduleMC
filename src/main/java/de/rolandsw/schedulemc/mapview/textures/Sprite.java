@@ -23,11 +23,6 @@ public class Sprite {
         this.textureAtlas = textureAtlas;
     }
 
-    public static Sprite spriteFromIdentifier(ResourceLocation ResourceLocation, TextureAtlas textureAtlas) {
-        String name = ResourceLocation.toString();
-        return spriteFromString(name, textureAtlas);
-    }
-
     public static Sprite spriteFromString(Object name, TextureAtlas textureAtlas) {
         return new Sprite(name, textureAtlas);
     }
@@ -92,14 +87,6 @@ public class Sprite {
 
     public NativeImage getTextureData() {
         return this.imageData;
-    }
-
-    public void setIconWidth(int width) {
-        this.width = width;
-    }
-
-    public void setIconHeight(int height) {
-        this.height = height;
     }
 
     public void setTextureData(NativeImage imageData) {

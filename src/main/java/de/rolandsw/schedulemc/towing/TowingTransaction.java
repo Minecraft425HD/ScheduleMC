@@ -45,20 +45,8 @@ public class TowingTransaction {
         return towingYardPlotId;
     }
 
-    public double getTotalCost() {
-        return totalCost;
-    }
-
-    public double getPlayerPaid() {
-        return playerPaid;
-    }
-
     public double getYardRevenue() {
         return yardRevenue;
-    }
-
-    public MembershipTier getMembershipTier() {
-        return membershipTier;
     }
 
     /**

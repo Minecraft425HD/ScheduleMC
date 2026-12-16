@@ -7,8 +7,6 @@ import org.slf4j.Logger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
@@ -207,41 +205,4 @@ public class PlotProtectionHandler {
         }, "onExplosion");
     }
 
-    /**
-     * Hilfsmethode: Gibt Plot-Info für Spieler zurück
-     */
-    public static String getPlotInfo(BlockPos pos) {
-        PlotRegion plot = PlotManager.getPlotAt(pos);
-
-        if (plot == null) {
-            return Component.translatable("message.plot.info_no_plot").getString();
-        }
-
-        StringBuilder info = new StringBuilder();
-        String plotName = plot.getPlotName();
-        if (plotName == null || plotName.isEmpty()) {
-            plotName = Component.translatable("plot.unnamed").getString();
-        }
-        info.append("§e").append(plotName).append('\n');
-
-        String ownerName = plot.hasOwner() ? plot.getOwnerName() : Component.translatable("plot.no_owner").getString();
-        info.append(Component.translatable("message.plot.info_owner", ownerName).getString()).append('\n');
-
-        if (plot.isForSale()) {
-            info.append(Component.translatable("message.plot.info_for_sale", plot.getSalePrice()).getString()).append('\n');
-        }
-
-        if (plot.isForRent()) {
-            info.append(Component.translatable("message.plot.info_for_rent", plot.getRentPricePerDay()).getString()).append('\n');
-        }
-
-        if (plot.isRented()) {
-            info.append(Component.translatable("message.plot.info_rented_days", plot.getRentDaysLeft()).getString()).append('\n');
-        }
-
-        info.append(Component.translatable("message.plot.info_rating", plot.getRatingStars(), plot.getRatingCount()).getString()).append('\n');
-        info.append(Component.translatable("message.plot.info_size", plot.getVolume()).getString());
-
-        return info.toString();
-    }
 }

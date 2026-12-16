@@ -141,11 +141,6 @@ public class CreditLoan {
     public double getRemaining() { return remaining; }
     public double getDailyPayment() { return dailyPayment; }
     public double getTotalInterest() { return totalInterest; }
-    public UUID getGuarantorUUID() { return guarantorUUID; }
-
-    public void setGuarantorUUID(UUID guarantorUUID) {
-        this.guarantorUUID = guarantorUUID;
-    }
 
     /**
      * Kredittypen mit erweiterten Optionen
@@ -180,13 +175,6 @@ public class CreditLoan {
 
         public net.minecraft.network.chat.Component getDescription() {
             return net.minecraft.network.chat.Component.translatable("enum.credit_loan_type.desc." + this.name().toLowerCase(Locale.ROOT));
-        }
-
-        /**
-         * Formatiert den Zinssatz für die Anzeige
-         */
-        public String getInterestRateString() {
-            return String.format("%.0f%%", baseInterestRate * 100);
         }
 
     }

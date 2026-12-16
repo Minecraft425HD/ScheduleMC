@@ -83,10 +83,6 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
             this.requiredItems = requiredItems;
         }
 
-        public int getGrams() {
-            return grams;
-        }
-
         public int getRequiredItems() {
             return requiredItems;
         }
@@ -163,15 +159,6 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
     public void setPackageSize(PackageSize size) {
         this.selectedSize = size;
         setChanged();
-    }
-
-    public PackageSize getSelectedSize() {
-        return selectedSize;
-    }
-
-    public float getPackagingPercentage() {
-        if (coffeeInput.isEmpty() || packageInput.isEmpty()) return 0;
-        return (float) packagingProgress / 200; // 200 Ticks = 10 Sekunden
     }
 
     public boolean canPackage() {

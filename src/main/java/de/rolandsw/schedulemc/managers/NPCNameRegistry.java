@@ -89,26 +89,6 @@ public class NPCNameRegistry {
         }
     }
 
-    /**
-     * Entfernt einen NPC anhand seiner Entity-ID
-     *
-     * @param entityId Die Entity-ID
-     */
-    public static void unregisterByEntityId(int entityId) {
-        String nameToRemove = null;
-
-        for (Map.Entry<String, Integer> entry : nameToEntityId.entrySet()) {
-            if (entry.getValue() == entityId) {
-                nameToRemove = entry.getKey();
-                break;
-            }
-        }
-
-        if (nameToRemove != null) {
-            unregisterName(nameToRemove);
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // SUCHE & VALIDIERUNG
     // ═══════════════════════════════════════════════════════════

@@ -12,7 +12,6 @@ import de.rolandsw.schedulemc.items.PlotSelectionTool;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.PlotType;
-import de.rolandsw.schedulemc.region.blocks.PlotBlocks;
 import de.rolandsw.schedulemc.commands.CommandExecutor;
 import de.rolandsw.schedulemc.util.InputValidation;
 import de.rolandsw.schedulemc.util.RateLimiter;
@@ -30,7 +29,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -204,6 +202,21 @@ public class PlotCommand {
                         .then(Commands.literal("info")
                                 .executes(PlotCommand::warehouseInfo)))
 
+                // /plot rental offer <pricePerDay> | rent <days> | extend <days> | cancel | list | income
+                .then(Commands.literal("rental")
+                        .then(Commands.literal("offer")
+                                .then(Commands.argument("pricePerDay", DoubleArgumentType.doubleArg(0.01))
+                                        .executes(PlotCommand::setForRent)))
+                        .then(Commands.literal("rent")
+                                .then(Commands.argument("days", IntegerArgumentType.integer(1, 365))
+                                        .executes(ctx -> rentalAction(ctx, false))))
+                        .then(Commands.literal("extend")
+                                .then(Commands.argument("days", IntegerArgumentType.integer(1, 365))
+                                        .executes(ctx -> rentalAction(ctx, true))))
+                        .then(Commands.literal("cancel").executes(PlotCommand::rentalCancel))
+                        .then(Commands.literal("list").executes(PlotCommand::rentalList))
+                        .then(Commands.literal("income").executes(PlotCommand::rentalIncome)))
+
                 // /plot setpurchasable <true|false>
                 .then(Commands.literal("setpurchasable")
                         .requires(source -> source.hasPermission(2))
@@ -310,100 +323,6 @@ public class PlotCommand {
                 ), true);
             });
     }
-
-    private static int buyPlot(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.buy.error",
-            player -> {
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                executeBuyPlot(ctx, player, plot);
-            });
-    }
-
-    private static int buyPlotById(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.buy.error_id",
-            player -> {
-                String plotId = StringArgumentType.getString(ctx, "plotId");
-                PlotRegion plot = PlotManager.getPlot(plotId);
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_found").getString());
-                    return;
-                }
-
-                executeBuyPlot(ctx, player, plot);
-            });
-    }
-
-    private static int executeBuyPlot(CommandContext<CommandSourceStack> ctx, ServerPlayer player, PlotRegion plot) {
-        if (plot.hasOwner()) {
-            ctx.getSource().sendFailure(Component.translatable("command.plot.buy.already_owned"));
-            return 0;
-        }
-
-        double price = plot.getPrice();
-
-        if (EconomyManager.getBalance(player.getUUID()) < price) {
-            ctx.getSource().sendFailure(Component.translatable("command.plot.buy.not_enough_money",
-                de.rolandsw.schedulemc.util.MoneyText.number(price, 2), de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
-            ));
-            return 0;
-        }
-
-        EconomyManager.withdraw(player.getUUID(), price);
-        plot.setOwner(player.getUUID(), player.getName().getString());
-        PlotManager.markDirty();
-
-        // Gebe Plot-Info-Block
-        ItemStack infoBlock = new ItemStack(PlotBlocks.PLOT_INFO_BLOCK_ITEM.get());
-        player.getInventory().add(infoBlock);
-
-        String plotName = plot.getPlotName();
-        if (plotName == null || plotName.isEmpty()) {
-            plotName = Component.translatable("plot.unnamed").getString();
-        }
-        final String finalPlotName = plotName;
-        final double finalPrice = price;
-        ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.buy.success",
-            finalPlotName, de.rolandsw.schedulemc.util.MoneyText.number(finalPrice, 2), de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
-        ), false);
-
-        return 1;
-    }
-    
-    private static int listPlots(CommandContext<CommandSourceStack> ctx) {
-        List<PlotRegion> plots = PlotManager.getPlots();
-
-        if (plots.isEmpty()) {
-            ctx.getSource().sendFailure(Component.translatable("command.plot.list.none"));
-            return 0;
-        }
-
-        ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.list.header"), false);
-
-        for (PlotRegion plot : plots) {
-            Component status = plot.hasOwner() ? Component.translatable("command.plot.list.occupied") : Component.translatable("command.plot.list.free");
-            Component price = plot.hasOwner() && plot.isForSale() ?
-                Component.translatable("command.plot.list.for_sale") : Component.literal("");
-
-            String plotName = plot.getPlotName();
-            if (plotName == null || plotName.isEmpty()) {
-                plotName = Component.translatable("plot.unnamed").getString();
-            }
-            final String finalPlotName = plotName;
-
-            ctx.getSource().sendSuccess(() -> status.copy().append(" §e" + finalPlotName +
-                " §7(§f" + plot.getVolume() + " ").append(Component.translatable("command.plot.list.blocks")).append("§7)").append(price)
-            , false);
-        }
-
-        return 1;
-    }
     
     private static int plotInfo(CommandContext<CommandSourceStack> ctx) {
         return CommandExecutor.executePlayerCommand(ctx, "command.plot.info.error",
@@ -471,29 +390,6 @@ public class PlotCommand {
             });
     }
 
-    private static int setPlotDescription(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.description.error",
-            player -> {
-                String description = StringArgumentType.getString(ctx, "description");
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
-                    return;
-                }
-
-                plot.setDescription(description);
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.description.success", description), false);
-            });
-    }
-
     private static int trustPlayer(CommandContext<CommandSourceStack> ctx) {
         return CommandExecutor.executePlayerCommand(ctx, "command.plot.trust.error",
             player -> {
@@ -554,139 +450,6 @@ public class PlotCommand {
             });
     }
 
-    private static int listTrusted(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.trustlist.error",
-            player -> {
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                List<String> trusted = new ArrayList<>(plot.getTrustedPlayers());
-
-                if (trusted.isEmpty()) {
-                    ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.trustlist.none"), false);
-                    return;
-                }
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.trustlist.header"), false);
-
-                for (String uuidStr : trusted) {
-                    ctx.getSource().sendSuccess(() -> Component.literal("§7• §b" + uuidStr), false);
-                }
-            });
-    }
-
-    private static int sellPlot(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.sell.error",
-            player -> {
-                double price = DoubleArgumentType.getDouble(ctx, "price");
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
-                    return;
-                }
-
-                plot.setForSale(true);
-                plot.setSalePrice(price);
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.sell.success",
-                    de.rolandsw.schedulemc.util.MoneyText.number(price, 2)
-                ), false);
-            });
-    }
-
-    private static int unsellPlot(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.unsell.error",
-            player -> {
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
-                    return;
-                }
-
-                plot.setForSale(false);
-                plot.setSalePrice(0);
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.unsell.success"), false);
-            });
-    }
-
-    private static int transferPlot(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.transfer.error",
-            player -> {
-                ServerPlayer newOwner = EntityArgument.getPlayer(ctx, "player");
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
-                    return;
-                }
-
-                plot.setOwner(newOwner.getUUID(), newOwner.getName().getString());
-                plot.setForSale(false);
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.transfer.success",
-                    newOwner.getName().getString()
-                ), false);
-            });
-    }
-
-    private static int abandonPlot(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.abandon.error",
-            player -> {
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
-                    return;
-                }
-
-                double refund = plot.getPrice() * 0.5;
-                EconomyManager.deposit(player.getUUID(), refund);
-
-                plot.setOwnerUUID("");
-                plot.setOwnerName(null);
-                plot.setForSale(false);
-                plot.setSalePrice(0);
-                plot.setForRent(false);
-                plot.setRentPricePerDay(0);
-                plot.clearTrustedPlayers();
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.abandon.success",
-                    de.rolandsw.schedulemc.util.MoneyText.number(refund, 2), de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(player.getUUID()), 2)
-                ), false);
-            });
-    }
-
     private static int setForRent(CommandContext<CommandSourceStack> ctx) {
         return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
             player -> {
@@ -703,6 +466,14 @@ public class PlotCommand {
                     return;
                 }
 
+                double minRent = de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.MIN_RENT_PRICE.get();
+                if (pricePerDay < minRent) {
+                    CommandExecutor.sendFailure(ctx.getSource(), de.rolandsw.schedulemc.util.Tx.c(
+                        "The daily rent must be at least $%s.",
+                        de.rolandsw.schedulemc.util.MoneyText.number(minRent, 2)).getString());
+                    return;
+                }
+
                 plot.setForRent(true);
                 plot.setRentPricePerDay(pricePerDay);
                 PlotManager.markDirty();
@@ -713,130 +484,82 @@ public class PlotCommand {
             });
     }
 
-    private static int cancelRent(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rentcancel.error",
+    private static int rentalAction(CommandContext<CommandSourceStack> ctx, boolean extend) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
             player -> {
+                int days = IntegerArgumentType.getInteger(ctx, "days");
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
                 if (plot == null) {
                     CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
                     return;
                 }
+                de.rolandsw.schedulemc.managers.RentManager.RentResult result = extend
+                    ? de.rolandsw.schedulemc.managers.RentManager.extendRent(plot, player.getUUID(), days)
+                    : de.rolandsw.schedulemc.managers.RentManager.rentPlot(plot, player.getUUID(), days);
+                if (result != de.rolandsw.schedulemc.managers.RentManager.RentResult.OK) {
+                    CommandExecutor.sendFailure(ctx.getSource(), result.message().getString());
+                    return;
+                }
+                if (extend) {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§aRent extended by %s day(s) for plot %s.", days, plot.getPlotName()), false);
+                } else {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§aPlot %s rented for %s day(s).", plot.getPlotName(), days), false);
+                }
+            });
+    }
 
-                if (!plot.isOwnedBy(player.getUUID())) {
+    private static int rentalCancel(CommandContext<CommandSourceStack> ctx) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
+            player -> {
+                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
+                if (plot == null) {
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    return;
+                }
+                if (!plot.isRented()) {
+                    CommandExecutor.sendFailure(ctx.getSource(),
+                        de.rolandsw.schedulemc.managers.RentManager.RentResult.NOT_RENTED.message().getString());
+                    return;
+                }
+                // Besitzer oder Admin beenden die Miete (keine Rueckerstattung)
+                if (!plot.isOwnedBy(player.getUUID()) && !player.hasPermissions(2)) {
                     CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
                     return;
                 }
-
-                plot.setForRent(false);
-                plot.setRentPricePerDay(0);
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rentcancel.success"), false);
+                de.rolandsw.schedulemc.managers.RentManager.cancelRent(plot);
+                ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                    "§eThe rental of plot %s has ended.", plot.getPlotName()), false);
             });
     }
 
-    private static int rentPlot(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rentplot.error",
+    private static int rentalList(CommandContext<CommandSourceStack> ctx) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
             player -> {
-                int days = IntegerArgumentType.getInteger(ctx, "days");
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
+                var mine = de.rolandsw.schedulemc.managers.RentManager.getPlayerRentedPlots(player.getUUID());
+                var available = de.rolandsw.schedulemc.managers.RentManager.getAvailableRentPlots();
+                ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                    "§6Rented by you: %s | Available for rent: %s", mine.size(), available.size()), false);
+                for (PlotRegion p : mine) {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§7- §e%s §7(%s h left)", p.getPlotName(), p.getRentHoursLeft()), false);
                 }
-
-                executeRentPlot(ctx, player, plot, days);
+                for (PlotRegion p : available) {
+                    ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                        "§7- §a%s §7($%s/day)", p.getPlotName(),
+                        de.rolandsw.schedulemc.util.MoneyText.number(p.getRentPricePerDay(), 2)), false);
+                }
             });
     }
 
-    private static int rentPlotById(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rentplot.error_id",
+    private static int rentalIncome(CommandContext<CommandSourceStack> ctx) {
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rent.error",
             player -> {
-                int days = IntegerArgumentType.getInteger(ctx, "days");
-                String plotId = StringArgumentType.getString(ctx, "plotId");
-
-                PlotRegion plot = PlotManager.getPlot(plotId);
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_found").getString());
-                    return;
-                }
-
-                executeRentPlot(ctx, player, plot, days);
-            });
-    }
-
-    private static int executeRentPlot(CommandContext<CommandSourceStack> ctx, ServerPlayer player, PlotRegion plot, int days) {
-        if (!plot.isForRent() || plot.isRented()) {
-            ctx.getSource().sendFailure(Component.translatable("command.plot.rentplot.not_available"));
-            return 0;
-        }
-
-        double totalCost = plot.getRentPricePerDay() * days;
-
-        if (EconomyManager.getBalance(player.getUUID()) < totalCost) {
-            ctx.getSource().sendFailure(Component.translatable("command.plot.rentplot.not_enough_money",
-                de.rolandsw.schedulemc.util.MoneyText.number(totalCost, 2)
-            ));
-            return 0;
-        }
-
-        EconomyManager.withdraw(player.getUUID(), totalCost);
-        UUID ownerUUID = plot.getOwnerUUIDAsUUID();
-        if (ownerUUID != null) {
-            EconomyManager.deposit(ownerUUID, totalCost);
-        }
-
-        long rentEndTime = System.currentTimeMillis() + (days * 24L * 60L * 60L * 1000L);
-        plot.setRenterUUID(player.getUUID().toString());
-        plot.setRentEndTime(rentEndTime);
-        PlotManager.markDirty();
-
-        final int finalDays = days;
-        final double finalTotalCost = totalCost;
-        ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rentplot.success",
-            finalDays, de.rolandsw.schedulemc.util.MoneyText.number(finalTotalCost, 2)
-        ), false);
-
-        return 1;
-    }
-    
-    private static int extendRent(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, "command.plot.rentextend.error",
-            player -> {
-                int days = IntegerArgumentType.getInteger(ctx, "days");
-                PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
-
-                if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
-                    return;
-                }
-
-                if (plot.getRenterUUID() == null || !plot.getRenterUUID().equals(player.getUUID().toString())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.rentextend.not_renting").getString());
-                    return;
-                }
-
-                double totalCost = plot.getRentPricePerDay() * days;
-
-                if (EconomyManager.getBalance(player.getUUID()) < totalCost) {
-                    ctx.getSource().sendFailure(Component.translatable("command.plot.rentextend.not_enough_money"));
-                    return;
-                }
-
-                EconomyManager.withdraw(player.getUUID(), totalCost);
-                UUID ownerUUID = plot.getOwnerUUIDAsUUID();
-                if (ownerUUID != null) {
-                    EconomyManager.deposit(ownerUUID, totalCost);
-                }
-
-                long additionalTime = days * 24L * 60L * 60L * 1000L;
-                plot.setRentEndTime(plot.getRentEndTime() + additionalTime);
-                PlotManager.markDirty();
-
-                ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.rentextend.success"), false);
+                double income = de.rolandsw.schedulemc.managers.RentManager.calculateRentIncome(player.getUUID());
+                ctx.getSource().sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c(
+                    "§6Outstanding rent income from your plots: $%s",
+                    de.rolandsw.schedulemc.util.MoneyText.number(income, 2)), false);
             });
     }
 

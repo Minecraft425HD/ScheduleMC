@@ -37,13 +37,6 @@ public class MessageManager {
     }
 
     /**
-     * Saves all conversations to JSON file
-     */
-    public static void saveMessages() {
-        persistence.save();
-    }
-
-    /**
      * Saves only if changes are present
      */
     public static void saveIfNeeded() {
@@ -52,6 +45,79 @@ public class MessageManager {
 
     private static void markDirty() {
         persistence.markDirty();
+    }
+
+    private static volatile long serverClockOffset;
+
+    /** Client side: server time minus client time, so "5m ago" labels do not depend on the client clock. */
+    public static void setServerClockOffset(long offsetMs) {
+        serverClockOffset = offsetMs;
+    }
+
+    /** Current time on the server's clock as far as the client knows it (message timestamps are server time). */
+    public static long serverNow() {
+        return System.currentTimeMillis() + serverClockOffset;
+    }
+
+    /** Messages per conversation / conversations per player that go into a client sync. */
+    private static final int SYNC_MAX_MESSAGES = 100;
+    private static final int SYNC_MAX_CONVERSATIONS = 50;
+
+    /** Server side: the player's conversations for the client sync (newest conversations first). */
+    public static String toSnapshotJson(UUID playerUUID) {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        List<Conversation> list = getConversations(playerUUID);
+        for (Conversation c : list.subList(0, Math.min(list.size(), SYNC_MAX_CONVERSATIONS))) {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("id", c.getParticipantUUID().toString());
+            o.addProperty("name", c.getParticipantName());
+            o.addProperty("player", c.isPlayerParticipant());
+            o.addProperty("rep", c.getReputation());
+            o.addProperty("last", c.getLastMessageTime());
+            o.addProperty("read", c.getLastReadTime());
+            com.google.gson.JsonArray msgs = new com.google.gson.JsonArray();
+            List<Message> all = c.getMessages();
+            for (Message m : all.subList(Math.max(0, all.size() - SYNC_MAX_MESSAGES), all.size())) {
+                com.google.gson.JsonObject mo = new com.google.gson.JsonObject();
+                mo.addProperty("from", m.getSenderUUID().toString());
+                mo.addProperty("n", m.getSenderName());
+                mo.addProperty("c", m.getContent());
+                mo.addProperty("t", m.getTimestamp());
+                mo.addProperty("p", m.isPlayerSender());
+                msgs.add(mo);
+            }
+            o.add("msgs", msgs);
+            arr.add(o);
+        }
+        return arr.toString();
+    }
+
+    /**
+     * Client side: merges the synced conversations into the local ones. Existing {@link Conversation}
+     * objects are updated in place (an open chat keeps its reference); synced conversations that
+     * disappeared on the server are removed, empty local ones are kept.
+     */
+    public static void applyClientSnapshot(UUID playerUUID, String json) {
+        Map<UUID, Conversation> local = playerConversations.computeIfAbsent(playerUUID, k -> new ConcurrentHashMap<>());
+        Set<UUID> seen = new HashSet<>();
+        for (com.google.gson.JsonElement el : com.google.gson.JsonParser.parseString(json).getAsJsonArray()) {
+            com.google.gson.JsonObject o = el.getAsJsonObject();
+            UUID id = UUID.fromString(o.get("id").getAsString());
+            seen.add(id);
+            List<Message> msgs = new ArrayList<>();
+            for (com.google.gson.JsonElement me : o.getAsJsonArray("msgs")) {
+                com.google.gson.JsonObject mo = me.getAsJsonObject();
+                msgs.add(new Message(UUID.fromString(mo.get("from").getAsString()), mo.get("n").getAsString(),
+                    mo.get("c").getAsString(), mo.get("t").getAsLong(), mo.get("p").getAsBoolean()));
+            }
+            Conversation conv = local.get(id);
+            if (conv == null) {
+                conv = new Conversation(id, o.get("name").getAsString(), o.get("player").getAsBoolean());
+                local.put(id, conv);
+            }
+            conv.replaceMessages(msgs, o.get("last").getAsLong(), o.get("rep").getAsInt(), o.get("read").getAsLong());
+        }
+        local.entrySet().removeIf(e -> !seen.contains(e.getKey()) && e.getValue().getMessageCount() > 0);
     }
 
     /**
@@ -72,6 +138,8 @@ public class MessageManager {
         addMessageToConversation(toUUID, fromUUID, fromName, isFromPlayer, message);
 
         markDirty();
+        de.rolandsw.schedulemc.messaging.network.PhoneSyncHandler.requestSync(fromUUID);
+        de.rolandsw.schedulemc.messaging.network.PhoneSyncHandler.requestSync(toUUID);
         LOGGER.debug("Message sent from {} to {}", fromName, toName);
     }
 
@@ -85,6 +153,19 @@ public class MessageManager {
                 k -> new Conversation(participantUUID, participantName, isPlayerParticipant));
 
         conv.addMessage(message);
+        // What you write yourself is read
+        if (message.getSenderUUID().equals(ownerUUID)) {
+            conv.markAsRead();
+        }
+    }
+
+    /** Marks the conversation of the player with the participant as read (persisted). */
+    public static void markConversationRead(UUID playerUUID, UUID participantUUID) {
+        Conversation conv = getConversation(playerUUID, participantUUID);
+        if (conv != null && conv.getUnreadCount() > 0) {
+            conv.markAsRead();
+            markDirty();
+        }
     }
 
     /**
@@ -138,50 +219,6 @@ public class MessageManager {
     }
 
     /**
-     * Marks all conversations for a player as read
-     */
-    public static void markAllAsRead(UUID playerUUID) {
-        Map<UUID, Conversation> convMap = playerConversations.get(playerUUID);
-        if (convMap == null) return;
-        convMap.values().forEach(Conversation::markAsRead);
-    }
-
-    /**
-     * Deletes a specific message (identified by timestamp) from a conversation
-     */
-    public static boolean deleteMessage(UUID playerUUID, UUID participantUUID, long timestamp) {
-        Map<UUID, Conversation> convMap = playerConversations.get(playerUUID);
-        if (convMap == null) return false;
-        Conversation conv = convMap.get(participantUUID);
-        if (conv == null) return false;
-        boolean removed = conv.removeMessage(timestamp);
-        if (removed) markDirty();
-        return removed;
-    }
-
-    /**
-     * Deletes all messages in a conversation
-     */
-    public static void deleteAllMessages(UUID playerUUID, UUID participantUUID) {
-        Map<UUID, Conversation> convMap = playerConversations.get(playerUUID);
-        if (convMap == null) return;
-        Conversation conv = convMap.get(participantUUID);
-        if (conv != null) {
-            conv.clearMessages();
-            markDirty();
-        }
-    }
-
-    /**
-     * Returns total message count for a player across all conversations
-     */
-    public static int getTotalMessageCount(UUID playerUUID) {
-        Map<UUID, Conversation> convMap = playerConversations.get(playerUUID);
-        if (convMap == null) return 0;
-        return convMap.values().stream().mapToInt(Conversation::getMessageCount).sum();
-    }
-
-    /**
      * Returns health status
      */
     public static boolean isHealthy() {
@@ -210,6 +247,7 @@ public class MessageManager {
         String participantName;
         boolean isPlayerParticipant;
         int reputation;
+        Long lastReadTime; // null in old saves
         List<MessageData> messages;
     }
 
@@ -378,6 +416,12 @@ public class MessageManager {
                                 });
                             }
 
+                            if (convData.lastReadTime != null) {
+                                conv.setLastReadTime(Math.max(0, convData.lastReadTime));
+                            } else {
+                                conv.markAsRead(); // old save without read state: nothing is unread
+                            }
+
                             convMap.put(participantUUID, conv);
                         } catch (IllegalArgumentException e) {
                             LOGGER.error("Invalid participant UUID: {}", participantKey, e);
@@ -412,6 +456,7 @@ public class MessageManager {
                     data.participantName = conv.getParticipantName();
                     data.isPlayerParticipant = conv.isPlayerParticipant();
                     data.reputation = conv.getReputation();
+                    data.lastReadTime = conv.getLastReadTime();
                     data.messages = new ArrayList<>();
 
                     conv.getMessages().forEach(msg -> {

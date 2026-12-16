@@ -14,7 +14,6 @@ import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.function.Consumer;
 
 /**
  * Hilfsklasse für Datenpersistenz - eliminiert ~165 Zeilen duplizierten Code pro Manager
@@ -193,16 +192,6 @@ public class PersistenceHelper {
 
             return SaveResult.failure("Save failed: " + e.getMessage());
         }
-    }
-
-    /**
-     * Speichert Daten mit Transformation (z.B. UUID -> String Konvertierung)
-     */
-    public static <T, S> SaveResult saveWithTransform(File file, Gson gson, T data,
-                                                       java.util.function.Function<T, S> transformer,
-                                                       String componentName) {
-        S transformed = transformer.apply(data);
-        return save(file, gson, transformed, componentName);
     }
 
     // ========== Private Hilfsmethoden ==========

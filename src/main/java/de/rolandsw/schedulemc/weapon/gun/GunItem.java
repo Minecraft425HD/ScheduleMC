@@ -5,14 +5,12 @@ import de.rolandsw.schedulemc.weapon.attachment.BaseAttachmentItem;
 import de.rolandsw.schedulemc.weapon.attachment.WeaponAttachments;
 import de.rolandsw.schedulemc.weapon.entity.WeaponBulletEntity;
 import de.rolandsw.schedulemc.weapon.item.WeaponItems;
-import de.rolandsw.schedulemc.weapon.particle.WeaponParticles;
 import de.rolandsw.schedulemc.weapon.sound.WeaponSounds;
 import de.rolandsw.schedulemc.weapon.upgrade.BaseFireModeUpgradeItem;
 import de.rolandsw.schedulemc.weapon.upgrade.FireModeUpgradeType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -120,12 +118,6 @@ public abstract class GunItem extends Item {
         return false;
     }
 
-    public boolean hasAttachment(ItemStack gunStack) {
-        if (!gunStack.hasTag()) return false;
-        CompoundTag tag = gunStack.getTag();
-        return tag.contains(TAG_ATTACHMENT_1) || tag.contains(TAG_ATTACHMENT_2);
-    }
-
     public boolean hasAttachmentType(ItemStack gunStack, Attachment.Type type) {
         if (!gunStack.hasTag()) return false;
         String name = type.name();
@@ -146,11 +138,6 @@ public abstract class GunItem extends Item {
             if (a != null) result.add(a);
         }
         return result;
-    }
-
-    public Attachment getAttachment(ItemStack gunStack) {
-        List<Attachment> atts = getAttachments(gunStack);
-        return atts.isEmpty() ? null : atts.get(0);
     }
 
     @Override
@@ -286,7 +273,7 @@ public abstract class GunItem extends Item {
 
         float baseDamage = properties.getBaseDamage();
         if (ammoType == WeaponItems.AMMO_AP.get()) baseDamage *= 0.8;
-        else if (ammoType == WeaponItems.AMMO_RUBBER.get()) baseDamage *= 0.3;
+        // Gummimunition: die Daempfung (x0,3) und die Effekte setzt das Geschoss (WeaponBulletEntity) - hier nicht doppelt
         for (Attachment a : attachments) baseDamage *= a.getDamageMultiplier();
 
         Attachment firstAttachment = attachments.isEmpty() ? null : attachments.get(0);
@@ -319,7 +306,46 @@ public abstract class GunItem extends Item {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 WeaponSounds.GUN_SHOT.get(), SoundSource.PLAYERS, volume, 1.0F);
 
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            boolean silenced = false;
+            for (Attachment a : attachments) {
+                if (a.getType() == Attachment.Type.SILENCER) silenced = true;
+            }
+            de.rolandsw.schedulemc.npc.life.witness.PerceptionService.noise(serverLevel, player.position(),
+                silenced ? de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.SILENCED_SHOT
+                         : de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.GUNSHOT, player);
+        }
+
         // Muzzle flash particles disabled
+    }
+
+    /** Anzahl Projektile pro Schuss (Schrotflinte: 5). */
+    public int pelletsPerShot() {
+        return 1;
+    }
+
+    /**
+     * Schuss durch ein beliebiges Lebewesen (z. B. Polizei-NPC): gleiche Geschosse, Reichweite und Basisschaden
+     * wie bei Spielern, aber ohne Magazin und Aufsaetze.
+     *
+     * @param aim              Zielrichtung (normiert)
+     * @param damageMultiplier Faktor auf den Basisschaden der Waffe
+     * @param spread           Streuung je Achse (0 = perfekt)
+     */
+    public void shootAs(Level level, net.minecraft.world.entity.LivingEntity shooter, Vec3 aim, Item ammoType,
+                        float damageMultiplier, double spread) {
+        for (int i = 0; i < pelletsPerShot(); i++) {
+            WeaponBulletEntity bullet = new WeaponBulletEntity(level, shooter,
+                    properties.getBaseDamage() * damageMultiplier, ammoType, null, getConfigRange());
+            bullet.shoot(
+                    aim.x + (level.random.nextDouble() - 0.5) * spread,
+                    aim.y + (level.random.nextDouble() - 0.5) * spread,
+                    aim.z + (level.random.nextDouble() - 0.5) * spread,
+                    3.0F, 0F);
+            level.addFreshEntity(bullet);
+        }
+        level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(),
+                WeaponSounds.GUN_SHOT.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
     }
 
     public boolean canShoot(ItemStack stack, Player player) {

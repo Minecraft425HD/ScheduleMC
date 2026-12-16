@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.economy;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.MemoryType;
@@ -92,10 +93,10 @@ public class TradeEventHelper {
             // Unfaire Transaktion
             if (playerIsBuying && price < basePrice * 0.7f) {
                 // Spieler hat zu wenig bezahlt (durch Verhandlung?)
-                lifeData.getMemory().addPlayerTag(playerUUID, "Geizig");
+                lifeData.getMemory().addPlayerTag(playerUUID, "Stingy");
             } else if (!playerIsBuying && price > basePrice * 1.5f) {
                 // Spieler hat zu viel verlangt
-                lifeData.getMemory().addPlayerTag(playerUUID, "Habgierig");
+                lifeData.getMemory().addPlayerTag(playerUUID, "Greedy");
             }
         } else {
             // Faire Transaktion - positive Auswirkung
@@ -204,7 +205,7 @@ public class TradeEventHelper {
         // Positive Tags
         lifeData.getMemory().addPlayerTag(playerUUID, "Generous");
         if (estimatedValue >= 500) {
-            lifeData.getMemory().addPlayerTag(playerUUID, "Wohlwollend");
+            lifeData.getMemory().addPlayerTag(playerUUID, "Benevolent");
         }
 
         // Positive Emotion
@@ -245,7 +246,7 @@ public class TradeEventHelper {
         );
 
         // Negative Tags
-        lifeData.getMemory().addPlayerTag(playerUUID, "Dieb");
+        lifeData.getMemory().addPlayerTag(playerUUID, NPCLifeConstants.PlayerTags.THIEF);
         lifeData.getMemory().addPlayerTag(playerUUID, "Unreliable");
 
         // Negative Emotion
@@ -277,9 +278,7 @@ public class TradeEventHelper {
         String itemId = item.getItem().getDescriptionId().toLowerCase();
 
         return itemId.contains("drug") ||
-               itemId.contains("droge") ||
                itemId.contains("cocaine") ||
-               itemId.contains("kokain") ||
                itemId.contains("heroin") ||
                itemId.contains("weed") ||
                itemId.contains("cannabis") ||

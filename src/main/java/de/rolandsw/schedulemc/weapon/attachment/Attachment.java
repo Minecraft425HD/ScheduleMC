@@ -20,7 +20,6 @@ public class Attachment {
 
     public Type getType() { return type; }
     public float getDamageMultiplier() { return damageMultiplier; }
-    public float getSpreadMultiplier() { return spreadMultiplier; }
     public float getAccuracyMultiplier() { return accuracyMultiplier; }
     public float getSoundMultiplier() { return soundMultiplier; }
 }

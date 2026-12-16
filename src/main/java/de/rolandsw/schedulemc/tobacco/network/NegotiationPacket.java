@@ -22,7 +22,6 @@ import de.rolandsw.schedulemc.util.PacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
@@ -281,6 +280,32 @@ public class NegotiationPacket {
                 // Quest-System: Melde erfolgreiche Verhandlung
                 QuestEventHandler.reportSuccessfulNegotiation(player, npc);
 
+                // Missionen: Verkauf an NPC zaehlen
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireItemSoldToNpc(player, 1);
+                // Gang missions: sale, variety, trade and tip (price above the fair price)
+                de.rolandsw.schedulemc.gang.mission.GangMissionHooks.sold(player.getUUID(),
+                        drugType + ":" + variantStr, 1, drugType != DrugType.TOBACCO);
+                de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) price);
+                if (response.getFairPrice() > 0) {
+                    de.rolandsw.schedulemc.gang.mission.GangMissionHooks.tip(player.getUUID(),
+                            (int) Math.max(0, price - response.getFairPrice() * combinedModifier));
+                }
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
+                reportIllegalDeal(player, npc, drugType, offeredGrams);
+
+                // Sucht: je nach Droge waechst die Abhaengigkeit des NPCs schneller oder langsamer
+                var addictionData = npc.getNpcData().getCustomData();
+                var addiction = de.rolandsw.schedulemc.tobacco.business.NPCAddictionProfile.getOrCreate(addictionData, npc.getRandom());
+                addiction.onPurchase(drugType, offeredGrams);
+                addiction.save(addictionData);
+
+                // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)
+                if (player.level() instanceof ServerLevel saleLevel) {
+                    de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processSale(
+                            npc, player, soldItem, (int) price,
+                            Math.max(1, (int) Math.round(adjustedOfferedPrice)), saleLevel);
+                }
+
                 // Life-System: Koordiniere Manager-Updates
                 if (player.level() instanceof ServerLevel serverLevel) {
                     NPCLifeSystemIntegration integration = NPCLifeSystemIntegration.get(serverLevel);
@@ -311,10 +336,39 @@ public class NegotiationPacket {
                 };
             }
 
+            // Antwort des Kunden auch als Sprechblase (in der Sprache des Verkaeufers)
+            Component spoken = Component.Serializer.fromJson(response.getMessage());
+            if (spoken != null) {
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayLiteral(npc, de.rolandsw.schedulemc.util.ServerLang.render(
+                    de.rolandsw.schedulemc.util.PlayerLanguage.get(player.getUUID()), spoken),
+                    de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.NORMAL);
+            }
+
             ModNetworking.sendToClient(
                 new NegotiationResponsePacket(response, maxRounds),
                 player
             );
         });
+    }
+
+    private static final de.rolandsw.schedulemc.npc.crime.CrimeThrottle DEAL_THROTTLE =
+        new de.rolandsw.schedulemc.npc.crime.CrimeThrottle();
+    private static final long DEAL_COOLDOWN_TICKS = 60 * 20L;
+
+    /**
+     * Strafbar ist nur, was {@link de.rolandsw.schedulemc.production.core.DrugLaw} so einstuft (Tabak ab 50 g,
+     * Cannabis ab 5 g, Kokain/Heroin/Pilze jede Menge). Folgen nur, wenn jemand hinsieht: Sterne sofort bei Polizei in
+     * Sichtweite, sonst erst bei einer Zeugenmeldung.
+     */
+    private static void reportIllegalDeal(net.minecraft.server.level.ServerPlayer player, de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc,
+                                          DrugType drugType, double grams) {
+        if (!de.rolandsw.schedulemc.production.core.DrugLaw.isIllegal(drugType, grams)) return;
+        if (!DEAL_THROTTLE.tryAcquire("deal:" + player.getUUID(), player.level().getGameTime(), DEAL_COOLDOWN_TICKS)) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeType type =
+            de.rolandsw.schedulemc.production.core.DrugLaw.isLarge(drugType, grams)
+                ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
+                : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, type, npc.blockPosition(),
+            npc.getNpcData() != null ? npc.getNpcData().getNpcUUID() : null, type.getWantedStars());
     }
 }

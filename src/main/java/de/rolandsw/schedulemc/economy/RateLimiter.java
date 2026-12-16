@@ -38,17 +38,6 @@ public class RateLimiter {
     }
 
     /**
-     * Gibt verbleibende Zeit bis zur nächsten Transaktion zurück (in Sekunden)
-     */
-    public static int getSecondsUntilNextTransaction(UUID playerUUID) {
-        TransactionTracker tracker = trackers.get(playerUUID);
-        if (tracker == null) {
-            return 0;
-        }
-        return tracker.getSecondsUntilNext();
-    }
-
-    /**
      * Gibt Anzahl der Transaktionen in der letzten Minute zurück
      */
     public static int getTransactionCount(UUID playerUUID) {
@@ -85,25 +74,6 @@ public class RateLimiter {
         public int getTransactionCount() {
             cleanOldTimestamps();
             return timestamps.size();
-        }
-
-        public int getSecondsUntilNext() {
-            cleanOldTimestamps();
-            if (timestamps.size() < MAX_TRANSACTIONS_PER_MINUTE) {
-                return 0;
-            }
-
-            // Ältester Timestamp + 1 Minute = wann nächste Transaktion möglich
-            Long oldest = timestamps.peekFirst();
-            if (oldest == null) {
-                return 0;
-            }
-
-            long nextAllowed = oldest + MINUTE_IN_MILLIS;
-            long now = System.currentTimeMillis();
-            long diff = nextAllowed - now;
-
-            return (int) Math.ceil(diff / 1000.0);
         }
 
         public boolean isEmpty() {

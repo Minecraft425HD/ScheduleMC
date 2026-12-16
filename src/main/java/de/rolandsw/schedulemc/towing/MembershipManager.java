@@ -3,7 +3,6 @@ package de.rolandsw.schedulemc.towing;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
@@ -28,6 +27,31 @@ public class MembershipManager {
 
     private static final MembershipPersistenceManager persistence =
         new MembershipPersistenceManager(() -> de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_towing_memberships.json"), gson);
+
+    /** Server side: the player's own membership for the client sync. */
+    public static String toSnapshotJson(UUID playerId) {
+        MembershipData d = getMembership(playerId);
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("tier", d.getTier().name());
+        o.addProperty("active", d.isActive());
+        // Relative to the server clock so the client clock does not matter
+        long now = System.currentTimeMillis();
+        o.addProperty("sinceStart", now - d.getSubscriptionStartDate());
+        o.addProperty("untilNext", d.getNextPaymentDate() == 0 ? 0 : d.getNextPaymentDate() - now);
+        o.addProperty("tows", d.getTowsThisPeriod());
+        return o.toString();
+    }
+
+    /** Client side: stores the membership received from a dedicated server. */
+    public static void applyClientSnapshot(UUID playerId, String json) {
+        com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        MembershipData d = new MembershipData(playerId, MembershipTier.valueOf(o.get("tier").getAsString()));
+        long now = System.currentTimeMillis();
+        long untilNext = o.get("untilNext").getAsLong();
+        d.restore(o.get("active").getAsBoolean(), now - o.get("sinceStart").getAsLong(),
+            untilNext == 0 ? 0 : now + untilNext, o.get("tows").getAsInt());
+        memberships.put(playerId, d);
+    }
 
     public static void load() {
         persistence.load();
@@ -162,29 +186,6 @@ public class MembershipManager {
             shopAccount.addRevenue(level, feePerYard, source);
             LOGGER.debug("Distributed {}€ (gross) to towing yard {} from {} (19% sales tax will be deducted)",
                 feePerYard, yardPlotId, source);
-        }
-    }
-
-    /**
-     * Sends warning to player if payment is due soon
-     */
-    public static void sendPaymentWarnings(ServerPlayer player) {
-        MembershipData data = getMembership(player.getUUID());
-        if (!data.isActive() || data.getTier() == MembershipTier.NONE) {
-            return;
-        }
-
-        int daysLeft = data.getDaysUntilPayment();
-        double fee = data.getTier().getMonthlyFee();
-
-        if (daysLeft == 3) {
-            player.sendSystemMessage(Component.translatable("towing.membership.warning.3days",
-                Component.translatable(data.getTier().getTranslationKey()),
-                de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
-        } else if (daysLeft == 1) {
-            player.sendSystemMessage(Component.translatable("towing.membership.warning.1day",
-                Component.translatable(data.getTier().getTranslationKey()),
-                de.rolandsw.schedulemc.util.MoneyText.number(fee, 2)));
         }
     }
 

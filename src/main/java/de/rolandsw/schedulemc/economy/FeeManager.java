@@ -86,13 +86,6 @@ public class FeeManager {
     }
 
     /**
-     * Prüft ob Spieler sich ATM-Gebühr leisten kann
-     */
-    public static boolean canAffordATMFee(UUID playerUUID) {
-        return EconomyManager.getBalance(playerUUID) >= ATM_FEE;
-    }
-
-    /**
      * Prüft ob Spieler sich Transfer + Gebühr leisten kann
      */
     public static boolean canAffordTransfer(UUID playerUUID, double transferAmount) {
@@ -101,14 +94,4 @@ public class FeeManager {
         return EconomyManager.getBalance(playerUUID) >= totalCost;
     }
 
-    /**
-     * Gibt Gebühren-Info als formatierten Text zurück
-     */
-    public static String getFeeInfo() {
-        return "§e§l" + net.minecraft.network.chat.Component.translatable("ui.fees.title").getString() + "\n" +
-            "§7" + net.minecraft.network.chat.Component.translatable("ui.fees.atm", String.format("§c%.2f", ATM_FEE)).getString() + "\n" +
-            "§7" + net.minecraft.network.chat.Component.translatable("ui.fees.transfer",
-                String.format("§c%.1f", getTransferFeePercentage() * 100),
-                String.format("§7%.2f", getMinTransferFee())).getString();
-    }
 }

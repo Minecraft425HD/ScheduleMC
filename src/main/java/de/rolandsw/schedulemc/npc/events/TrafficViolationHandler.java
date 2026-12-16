@@ -1,20 +1,16 @@
 package de.rolandsw.schedulemc.npc.events;
 
 import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.npc.crime.CrimeManager;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.witness.CrimeType;
-import de.rolandsw.schedulemc.npc.life.witness.WitnessManager;
-import net.minecraft.server.level.ServerLevel;
+import de.rolandsw.schedulemc.npc.life.witness.CrimeReporter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,12 +71,9 @@ public class TrafficViolationHandler {
         violationCooldowns.put(driverUUID, System.currentTimeMillis());
 
         // Verkehrsdelikt registrieren
-        long currentDay = driver.level().getDayTime() / 24000;
-
         if (event.getAmount() > 5.0f) {
             // Schwere Kollision -> Hit and Run
-            CrimeManager.addWantedLevel(driverUUID, 2, currentDay,
-                CrimeType.HIT_AND_RUN, npc.blockPosition());
+            CrimeReporter.commit(driver, CrimeType.HIT_AND_RUN, npc.blockPosition(), null);
 
             driver.sendSystemMessage(
                 net.minecraft.network.chat.Component.translatable("event.traffic.hit_and_run"));
@@ -89,8 +82,7 @@ public class TrafficViolationHandler {
                 driver.getName().getString(), npc.getNpcName());
         } else {
             // Leichte Kollision -> Ruecksichtsloses Fahren
-            CrimeManager.addWantedLevel(driverUUID, 1, currentDay,
-                CrimeType.RECKLESS_DRIVING, npc.blockPosition());
+            CrimeReporter.commit(driver, CrimeType.RECKLESS_DRIVING, npc.blockPosition(), null);
 
             driver.sendSystemMessage(
                 net.minecraft.network.chat.Component.translatable("event.traffic.reckless_driving"));
@@ -99,13 +91,6 @@ public class TrafficViolationHandler {
                 driver.getName().getString(), npc.getNpcName());
         }
 
-        // WitnessManager informieren
-        if (driver.level() instanceof ServerLevel serverLevel) {
-            WitnessManager witnessManager = WitnessManager.getManager(serverLevel);
-            CrimeType crimeType = event.getAmount() > 5.0f
-                ? CrimeType.HIT_AND_RUN : CrimeType.RECKLESS_DRIVING;
-            witnessManager.registerCrime(driver, crimeType, npc.blockPosition(), serverLevel, null);
-        }
     }
 
     /**

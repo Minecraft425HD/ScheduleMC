@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.lang.reflect.Type;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -88,15 +87,6 @@ public class PlayerSettingsManager {
     public static PlayerSettings getSettings(UUID playerUUID) {
         String uuidStr = playerUUID.toString();
         return settingsMap.computeIfAbsent(uuidStr, k -> new PlayerSettings(playerUUID));
-    }
-
-    /**
-     * Aktualisiert die Einstellungen für einen Spieler
-     */
-    public static void updateSettings(UUID playerUUID, PlayerSettings settings) {
-        settings.setPlayerUUID(playerUUID.toString());
-        settingsMap.put(playerUUID.toString(), settings);
-        needsSave = true;
     }
 
     /**

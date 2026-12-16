@@ -57,6 +57,7 @@ public class TerritoryTracker {
             // die Benachrichtigung unterdrückt, was zu wiederholtem Triggern führt.
             if (currentTerritory != null) {
                 de.rolandsw.schedulemc.gang.GangEffects.onEnterTerritory(player, currentTerritory);
+                de.rolandsw.schedulemc.mission.MissionEventBridge.onDistrictEntered(player, currentTerritory.getName());
                 lastTerritory.put(player.getUUID(), currentTerritory);
             } else {
                 lastTerritory.remove(player.getUUID());
@@ -164,14 +165,6 @@ public class TerritoryTracker {
     public static void cleanupPlayer(UUID playerUUID) {
         lastTerritory.remove(playerUUID);
         lastNotificationTime.remove(playerUUID);
-    }
-
-    /**
-     * Cleanup aller Spieler (Server Stop)
-     */
-    public static void cleanupAll() {
-        lastTerritory.clear();
-        lastNotificationTime.clear();
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

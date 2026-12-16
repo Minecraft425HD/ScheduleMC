@@ -358,13 +358,6 @@ public class HealthCheckManager {
     }
 
     /**
-     * Prüft ob alle Systeme gesund sind
-     */
-    public static boolean isAllHealthy() {
-        return getOverallHealth() == SystemHealth.HEALTHY;
-    }
-
-    /**
      * Loggt einen Health-Check in die Console
      */
     public static void logHealthCheck() {

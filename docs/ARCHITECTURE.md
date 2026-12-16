@@ -165,7 +165,6 @@ The most complex manager system, implementing a full banking/financial ecosystem
 - `UnifiedPriceCalculator`, `PriceManager`, `PriceBounds` -- dynamic pricing
 - `EconomyCycle`, `EconomyCyclePhase`, `EconomicEvent` -- economy simulation
 - `GlobalEconomyTracker`, `DailyRevenueRecord` -- economic tracking
-- `BatchTransactionManager` -- bulk transaction optimization
 - `AntiExploitManager` -- exploit prevention (daily volume limits, mass-sell detection)
 - `MemoryCleanupManager` -- offline player data cleanup
 - `RateLimiter` -- request throttling
@@ -278,27 +277,17 @@ vehicle/
 
 **Dependencies:** CoreLib (`de.maxhenkel.corelib:corelib:1.20.1-1.1.1`) for networking, OBJ models, and GUI system.
 
-### 2.5 production/ -- Generic Production Framework (39 files)
+### 2.5 production/ -- Shared Production Building Blocks
 
-A reusable framework that all 14 production modules build upon.
+Shared pieces (plant pot, growth handlers, NBT serializers, packaging) used by the production modules.
 
 ```
 production/
   ProductionSize.java
   blockentity/
-    AbstractProcessingBlockEntity.java  -- Template method for processing
     PlantPotBlockEntity.java            -- Plant pot logic
-    UnifiedProcessingBlockEntity.java   -- Unified processing system
   blocks/
-    AbstractPlantBlock.java             -- Base plant growth block
-    AbstractProcessingBlock.java        -- Base processing block
     PlantPotBlock.java                  -- Plant pot block
-  config/
-    ProductionConfig.java               -- Builder-pattern configuration
-    ProductionRegistry.java             -- Central production type registry
-  core/
-    DrugType.java, GenericPlantData.java, GenericQuality.java,
-    PotType.java, ProductionQuality.java, ProductionStage.java, ProductionType.java
   data/
     PlantPotData.java
   growth/
@@ -313,21 +302,6 @@ production/
     PlantSerializer.java                -- NBT serialization interface
     PlantSerializerFactory.java         -- Factory for serializers
     TobaccoPlantSerializer.java
-```
-
-**ProductionConfig.Builder** enables declarative production type definition:
-
-```java
-new ProductionConfig.Builder("tobacco_virginia", "Virginia Tobacco")
-    .category(ProductionCategory.PLANT)
-    .basePrice(15.0)
-    .growthTicks(4800)
-    .baseYield(4)
-    .requiresLight(true)
-    .minLightLevel(10)
-    .addProcessingStage("drying", new ProcessingStageConfig(...))
-    .qualityTiers(GenericQuality.createStandard4TierSystem())
-    .build();
 ```
 
 ### 2.6 Individual Production Modules (14 modules, 622 files total)
@@ -622,25 +596,6 @@ Centralized backup system used by all persistence managers.
 - **Cleanup:** Automatically removes oldest backups beyond limit
 - **Recovery:** `restoreFromBackup()` finds the most recent backup by modification date
 
-### VersionedData
-
-Enables data format migration between mod versions.
-
-```java
-// Saving: wrap data with version
-JsonObject wrapper = VersionedData.wrap(dataJson, 2);
-// Result: { "dataVersion": 2, "data": { ... } }
-
-// Loading: unwrap with automatic migration
-VersionedData.Result result = VersionedData.unwrap(reader, 2, migrator);
-```
-
-**Migration flow:**
-- Version matches current: return data as-is
-- Version older: invoke migrator function with `MigrationContext(data, fromVersion, toVersion)`
-- No version field: treat as legacy (version 0), apply migrator if available
-- Version newer than current: return error (downgrade not supported)
-
 ---
 
 ## 4. Networking Architecture
@@ -800,21 +755,6 @@ Replaces 47 ad-hoc thread creations across the codebase with 5 managed pools:
 - Double-checked locking with volatile fields for lazy initialization
 - Graceful shutdown with 10s timeout then force shutdown
 
-### TickThrottler -- TPS Protection
-
-Simple counter-based throttle that reduces tick processing frequency:
-
-```java
-private final TickThrottler throttler = new TickThrottler(20); // 1x/second
-
-public void tick() {
-    if (!throttler.shouldTick()) return;  // Skip 19 out of 20 ticks
-    // Expensive logic runs only 1x/second
-}
-```
-
-**Performance impact:** PlantPotBlockEntity calls reduced from 200,000/sec to 10,000/sec (-95%).
-
 ### RateLimiter -- Request Throttling
 
 Located in `de.rolandsw.schedulemc.economy.RateLimiter` (economy-specific) and `de.rolandsw.schedulemc.util.RateLimiter` (general-purpose).
@@ -832,22 +772,6 @@ Player disconnects --> markPlayerOffline(uuid)
   |     Player still offline? --> Clean up RAM cache
   |     Player reconnected? --> Cancel cleanup
 ```
-
-### BatchTransactionManager -- Batch Economy Operations
-
-Fluent API for batching multiple economy transactions:
-
-```java
-BatchTransactionManager.create()
-    .deposit(uuid1, 100.0)
-    .deposit(uuid2, 50.0)
-    .withdraw(uuid3, 75.0)
-    .transfer(uuid4, uuid5, 200.0)
-    .execute();
-// markDirty() called once instead of per-transaction
-```
-
-**Performance gain:** 66-90% improvement for bulk transactions.
 
 ---
 
@@ -880,20 +804,16 @@ public static AntiExploitManager getInstance() {
 
 - **`PlantSerializerFactory`** -- Creates plant-type-specific NBT serializers
 - **`PlantGrowthHandlerFactory`** -- Creates growth handlers per plant species
-- **`BatchTransactionManager.create()`** -- Static factory for batch builders
 - **Entity factories** -- NPC entity creation through Forge entity type registration
 
 ### Template Method
 
 - **`AbstractPersistenceManager<T>`** -- Defines save/load skeleton; subclasses implement `getDataType()`, `onDataLoaded()`, `getCurrentData()`, `onCriticalLoadFailure()`
-- **`AbstractProcessingBlockEntity`** -- Defines processing tick skeleton; subclasses implement specific processing logic
-- **`AbstractPlantBlock`** -- Defines growth tick skeleton; subclasses define growth stages
 - **`AbstractPlantGrowthHandler`** -- Defines growth calculation skeleton
 
 ### Strategy
 
 - **Production growth handlers** -- Different `PlantGrowthHandler` implementations per crop (tobacco, cannabis, coca, poppy, mushroom) selected at runtime
-- **Processing stage configs** -- `ProcessingStageConfig` defines per-stage behavior, composed via `ProductionConfig.Builder`
 
 ### Observer
 
@@ -903,7 +823,6 @@ public static AntiExploitManager getInstance() {
 ### Registry
 
 - **Forge `DeferredRegister`** -- Used for all Minecraft registrations (items, blocks, entities, menus, creative tabs)
-- **`ProductionRegistry`** -- Custom registry for production configurations
 - **`UtilityRegistry`** -- Registers default utility types and resolves block references
 
 ### Command
@@ -913,13 +832,8 @@ public static AntiExploitManager getInstance() {
 
 ### Adapter
 
-- **Production adapters** -- Each production module (coffee, wine, etc.) adapts the generic production framework to its specific item/block types
+- **Production adapters** -- Each production module (coffee, wine, etc.) builds on the shared `production/` pieces for its specific item/block types
 - **`SaveableWrapper`** -- Adapts any `Runnable` save function into the `ISaveable` interface for IncrementalSaveManager registration
-
-### Builder
-
-- **`ProductionConfig.Builder`** -- Fluent builder for production type definitions
-- **`BatchTransactionManager`** -- Fluent builder for batch economy transactions
 
 ---
 
@@ -1163,10 +1077,6 @@ util/
   |
   InputValidation             --> Used by: npc/ (names), region/ (plot names),
   |                               territory/ (names), lock/ (codes), commands
-  TickThrottler               --> Used by: production block entities, npc tick logic
-  |
-  VersionedData               --> Used by: any manager needing data migration
-  |
   HealthCheckManager          --> Used by: ScheduleMC (startup health check)
   |
   ConfigCache                 --> Used by: config/ (cached config reads)
@@ -1180,8 +1090,6 @@ util/
   VersionChecker              --> Used by: client/ (update notifications)
   |
   PersistenceHelper           --> Used by: persistence utilities
-  |
-  LocaleHelper                --> Used by: i18n text formatting
 ```
 
 ### Data Flow: Player Sells Item to NPC Shop

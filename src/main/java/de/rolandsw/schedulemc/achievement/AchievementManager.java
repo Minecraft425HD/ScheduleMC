@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -593,23 +592,6 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         return achievements.values().stream()
             .filter(a -> a.getCategory() == category)
             .toList();
-    }
-
-    /**
-     * Setzt alle Achievements eines Spielers zurück
-     */
-    public void resetPlayerAchievements(UUID playerUUID) {
-        playerData.remove(playerUUID);
-        markDirty();
-        save();
-        LOGGER.info("Reset achievements for player {}", playerUUID);
-    }
-
-    /**
-     * Gibt alle Spieler-Daten zurück (für Leaderboard)
-     */
-    public Map<UUID, PlayerAchievements> getAllPlayerData() {
-        return Collections.unmodifiableMap(playerData);
     }
 
     /**

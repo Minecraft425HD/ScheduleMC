@@ -1,14 +1,8 @@
 package de.rolandsw.schedulemc.warehouse.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.economy.ShopAccountManager;
-import de.rolandsw.schedulemc.economy.ShopAccount;
 import de.rolandsw.schedulemc.util.MoneyFormat;
 import de.rolandsw.schedulemc.util.ThreadPoolManager;
-import de.rolandsw.schedulemc.npc.data.NPCData;
-import de.rolandsw.schedulemc.npc.data.ShopEntry;
-import de.rolandsw.schedulemc.npc.data.ShopInventory;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.warehouse.WarehouseBlockEntity;
 import de.rolandsw.schedulemc.warehouse.WarehouseSlot;
@@ -16,12 +10,10 @@ import de.rolandsw.schedulemc.warehouse.client.ClientWarehouseNPCCache;
 import de.rolandsw.schedulemc.warehouse.menu.WarehouseMenu;
 import de.rolandsw.schedulemc.warehouse.network.WarehouseNetworkHandler;
 import de.rolandsw.schedulemc.warehouse.network.packet.*;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,9 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -98,10 +88,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     private static final int STATS_CONTENT_HEIGHT = 400; // Geschätzte Höhe des gesamten Inhalts
     private static final int STATS_VISIBLE_HEIGHT = 180; // Sichtbare Höhe im Tab
 
-    // Input fields
-    private EditBox slotCapacityInput;
     private EditBox maxCapacityInput;
-    private EditBox deliveryIntervalInput;
     private EditBox shopIdInput;
 
     // Item selection overlay
@@ -109,7 +96,6 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     final private List<Item> allItems = new ArrayList<>();
     private List<Item> filteredItems;
     private int itemSelectionScrollOffset = 0;
-    private static final int ITEM_SELECTION_VISIBLE_ROWS = 10;
     private EditBox itemSearchField;
 
     // Clickable areas for NPCs
@@ -801,9 +787,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         String shopId = warehouse.getShopId();
         if (shopId != null) {
-            ShopAccount account = ShopAccountManager.getAccount(shopId);
-            if (account != null) {
-                int netRevenue7Days = account.get7DayNetRevenue();
+            // The account lives on the server; its 7-day net revenue is synced with the block entity
+            if (warehouse.getNetRevenue7Days() != WarehouseBlockEntity.NO_ACCOUNT) {
+                int netRevenue7Days = warehouse.getNetRevenue7Days();
                 graphics.drawString(this.font, Component.translatable("gui.warehouse.net_revenue_7days").getString() + MoneyFormat.format(netRevenue7Days),
                     x + 15, contentY, netRevenue7Days >= 0 ? COLOR_SUCCESS : COLOR_DANGER, false);
                 contentY += 12;

@@ -53,6 +53,16 @@ Alle 29 Call-Site-Dateien migriert. NBT-Keys identisch — Spielstände bleiben 
 
 ---
 
+## Quest-Geber Bank (2026-12-12)
+
+**Status:** BEWUSST SO GELASSEN — nicht erneut vorschlagen
+
+BANK-NPCs haben keinen Dialogbaum (nur MERCHANT, POLICE, CITIZEN, DRUG_DEALER) und können deshalb
+keine Quests vergeben, obwohl `QuestType.canBeGivenBy()` sie für NEGOTIATION vorsieht. Das bleibt so;
+im Code ist es bei `QuestType` und `NPCDialogueProvider` gekennzeichnet.
+
+---
+
 ## Dimension-System
 
 **ScheduleMC nutzt genau eine Dimension (Overworld).**
@@ -84,6 +94,25 @@ Alle 29 Call-Site-Dateien migriert. NBT-Keys identisch — Spielstände bleiben 
 
 ---
 
+## Plot-Sync: Auswahl nicht unit-getestet (2026-12-13)
+
+**Status:** BEWUSST SO GELASSEN — nicht erneut vorschlagen
+
+`PlotSyncHandler.relevantPlots` (welche Plots ein Spieler synchronisiert bekommt) ist nicht per Unit-Test
+abgedeckt, weil es einen `ServerPlayer` braucht. Snapshot/Kompression/Apply sind getestet (`PlotSyncTest`).
+
+---
+
+## Nachrichten-Sync: Mengenlimit (2026-12-13)
+
+**Status:** BEWUSST SO GELASSEN — nicht erneut vorschlagen
+
+`PhoneSyncPacket` überträgt pro Spieler höchstens 50 Chats mit je 100 Nachrichten
+(`MessageManager.SYNC_MAX_CONVERSATIONS` / `SYNC_MAX_MESSAGES`). Ältere Nachrichten bleiben auf dem Server
+gespeichert, sind auf einem dedizierten Server aber im Client nicht sichtbar.
+
+---
+
 ## Dokumentationsstatus
 
 - Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-05**.
@@ -108,5 +137,7 @@ ABSCHLEPPER→TOW_TRUCK_DRIVER).
 
 **Erledigt (2026-06-10):** Alle hartkodierten deutschen User-facing-
 Strings wurden entfernt (Phasen 1-8, siehe docs/I18N_MIGRATION_PLAN.md).
-Guard gegen Rückfälle: `scripts/check-german-strings.sh`.
+Guard gegen Rückfälle: `scripts/check-german-strings.sh` (String-Literale) und
+`scripts/check-german-identifiers.sh` (Java-Identifier, Enum-Konstanten, Lang-Schlüssel, Asset-Namen).
+Mission-IDs sind ebenfalls englisch (`main_*`, `side_*`); der Guard prüft auch snake_case-String-IDs.
 Deutsche Code-Kommentare sind weiterhin erlaubt.

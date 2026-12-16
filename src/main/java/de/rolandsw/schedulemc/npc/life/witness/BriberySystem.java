@@ -5,11 +5,8 @@ import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.MemoryType;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.life.core.NPCTraits;
-import de.rolandsw.schedulemc.npc.life.social.Faction;
 import net.minecraft.server.level.ServerPlayer;
 
-import javax.annotation.Nullable;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -29,9 +26,6 @@ public class BriberySystem {
 
     /** Maximum Multiplikator für Bestechung */
     public static final float MAX_MULTIPLIER = 5.0f;
-
-    /** Basis-Erfolgschance bei fairem Angebot */
-    public static final float BASE_SUCCESS_CHANCE = 0.5f;
 
     /** Ehrlichkeits-Schwelle: NPCs über diesem Wert sind generell nicht bestechlich */
     private static final int HONESTY_UNBRIBEABLE_THRESHOLD = 80;
@@ -328,8 +322,5 @@ public class BriberySystem {
             return this == ACCEPTED;
         }
 
-        public boolean shouldRetry() {
-            return this == WANTS_MORE;
-        }
     }
 }

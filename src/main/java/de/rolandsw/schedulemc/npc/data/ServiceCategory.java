@@ -10,9 +10,9 @@ import java.util.Locale;
  */
 public enum ServiceCategory {
     TOWING_SERVICE,
-    PANNENHILFE,
+    ROADSIDE_ASSISTANCE,
     TAXI,
-    NOTDIENST;
+    EMERGENCY_SERVICE;
 
     public String getDisplayName() {
         return Component.translatable("enum.service_category." + this.name().toLowerCase(Locale.ROOT)).getString();

@@ -3,7 +3,6 @@ import de.rolandsw.schedulemc.config.ModConfigHandler;
 
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.VehicleConstants;
-import de.rolandsw.schedulemc.config.Fuel;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.components.*;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.*;
 import de.rolandsw.schedulemc.vehicle.items.IVehiclePart;
@@ -22,13 +21,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -338,16 +335,8 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         this.vehicleUUID = vehicleUUID;
     }
 
-    public UUID getVehicleUUID() {
-        return vehicleUUID;
-    }
-
     public void setHomeSpawnPoint(BlockPos homeSpawnPoint) {
         this.homeSpawnPoint = homeSpawnPoint;
-    }
-
-    public BlockPos getHomeSpawnPoint() {
-        return homeSpawnPoint;
     }
 
     // Parts system
@@ -759,11 +748,6 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         return isLockedInWorkshop;
     }
 
-    @Nullable
-    public BlockPos getWorkshopPosition() {
-        return workshopPosition;
-    }
-
     public boolean canMove() {
         return !isLockedInWorkshop;
     }
@@ -842,13 +826,13 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         }
 
         // Load workshop locking data
-        if (compound.contains("IsLockedInWerkstatt")) {
-            this.isLockedInWorkshop = compound.getBoolean("IsLockedInWerkstatt");
+        if (compound.contains("IsLockedInWorkshop")) {
+            this.isLockedInWorkshop = compound.getBoolean("IsLockedInWorkshop");
         }
-        if (compound.contains("WerkstattX")) {
-            int x = compound.getInt("WerkstattX");
-            int y = compound.getInt("WerkstattY");
-            int z = compound.getInt("WerkstattZ");
+        if (compound.contains("WorkshopX")) {
+            int x = compound.getInt("WorkshopX");
+            int y = compound.getInt("WorkshopY");
+            int z = compound.getInt("WorkshopZ");
             this.workshopPosition = new BlockPos(x, y, z);
         }
 
@@ -918,11 +902,11 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         compound.putBoolean("SpawnPointReleased", this.spawnPointReleased);
 
         // Save workshop locking data
-        compound.putBoolean("IsLockedInWerkstatt", this.isLockedInWorkshop);
+        compound.putBoolean("IsLockedInWorkshop", this.isLockedInWorkshop);
         if (this.workshopPosition != null) {
-            compound.putInt("WerkstattX", this.workshopPosition.getX());
-            compound.putInt("WerkstattY", this.workshopPosition.getY());
-            compound.putInt("WerkstattZ", this.workshopPosition.getZ());
+            compound.putInt("WorkshopX", this.workshopPosition.getX());
+            compound.putInt("WorkshopY", this.workshopPosition.getY());
+            compound.putInt("WorkshopZ", this.workshopPosition.getZ());
         }
 
         // Save paint color

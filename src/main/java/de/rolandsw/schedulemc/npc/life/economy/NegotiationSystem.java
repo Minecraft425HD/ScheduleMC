@@ -334,14 +334,12 @@ public class NegotiationSystem {
         // Getters
         public CustomNPCEntity getNpc() { return npc; }
         public ServerPlayer getPlayer() { return player; }
-        public int getOriginalPrice() { return originalPrice; }
         public int getCurrentPrice() { return currentPrice; }
         public int getMaxRounds() { return maxRounds; }
         public int getCurrentRound() { return currentRound; }
         public int getCurrentPatience() { return currentPatience; }
         public float getTotalDiscount() { return totalDiscount; }
         public boolean isFinished() { return finished; }
-        public FinishReason getFinishReason() { return finishReason; }
         public boolean isBuying() { return isBuying; }
     }
 }

@@ -249,7 +249,7 @@ public class NPCPurchaseDecision {
             return NPCPersonality.valueOf(personalityStr);
         } catch (IllegalArgumentException e) {
             // Ungültige Persönlichkeit -> Standard
-            return NPCPersonality.AUSGEWOGEN;
+            return NPCPersonality.BALANCED;
         }
     }
 
@@ -296,34 +296,6 @@ public class NPCPurchaseDecision {
 
     public int getDesiredAmount() {
         return desiredAmount;
-    }
-
-    public float getMoodScore() {
-        return moodScore;
-    }
-
-    public float getDemandScore() {
-        return demandScore;
-    }
-
-    public float getReputationScore() {
-        return reputationScore;
-    }
-
-    public float getSatisfactionScore() {
-        return satisfactionScore;
-    }
-
-    public float getDealHistoryScore() {
-        return dealHistoryScore;
-    }
-
-    public float getTimeScore() {
-        return timeScore;
-    }
-
-    public float getRandomBonus() {
-        return randomBonus;
     }
 
     public NPCPersonality getPersonality() {

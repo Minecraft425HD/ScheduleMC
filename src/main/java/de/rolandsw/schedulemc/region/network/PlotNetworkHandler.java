@@ -84,6 +84,13 @@ public class PlotNetworkHandler {
             .encoder(PlotUtilityBillingPacket::encode)
             .consumerMainThread(PlotUtilityBillingPacket::handle)
             .add();
+
+        // Server → Client: relevante Plots (Dedicated-Server hat clientseitig keine Plot-Daten)
+        INSTANCE.messageBuilder(PlotSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(PlotSyncPacket::decode)
+            .encoder(PlotSyncPacket::encode)
+            .consumerMainThread(PlotSyncPacket::handle)
+            .add();
     }
 
     /**

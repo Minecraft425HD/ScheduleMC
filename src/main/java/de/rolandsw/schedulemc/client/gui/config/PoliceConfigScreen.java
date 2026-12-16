@@ -56,10 +56,16 @@ public class PoliceConfigScreen extends Screen {
         // === SEARCH & PURSUIT ===
         configList.addHeader(ConfigLabel.t("§e🔍 SEARCH & PURSUIT"));
         configList.addRow(
-            new IntSlider(0, 0, 180, "Search Duration: %ds",
-                ModConfigHandler.COMMON.POLICE_SEARCH_DURATION_SECONDS, 10, 600),
-            new IntSlider(0, 0, 180, "Search Radius: %d blocks",
-                ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS, 10, 200)
+            new IntSlider(0, 0, 180, "Start Search Radius: %d blocks",
+                ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS, 5, 60),
+            new DoubleSlider(0, 0, 180, "Out-of-Sight Time: x%.2f",
+                ModConfigHandler.COMMON.POLICE_SEARCH_OUT_OF_SIGHT_FACTOR, 0.25, 4.0)
+        );
+        configList.addRow(
+            new DoubleSlider(0, 0, 180, "Final Search Radius: x%.2f",
+                ModConfigHandler.COMMON.POLICE_SEARCH_MAX_RADIUS_FACTOR, 0.25, 4.0),
+            new DoubleSlider(0, 0, 180, "Search Give-Up Time: x%.2f",
+                ModConfigHandler.COMMON.POLICE_SEARCH_MAX_DURATION_FACTOR, 0.25, 4.0)
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Target Update: %ds",
@@ -82,10 +88,9 @@ public class PoliceConfigScreen extends Screen {
         // === RAIDS & SCANNING ===
         configList.addHeader(ConfigLabel.t("§4🏠 RAIDS & SCANNING"));
         configList.addRow(
-            new IntSlider(0, 0, 180, "Raid Radius: %d blocks",
-                ModConfigHandler.COMMON.POLICE_RAID_SCAN_RADIUS, 5, 50),
             new DoubleSlider(0, 0, 180, "Illegal Cash: %.0f€",
-                ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD, 1000, 1000000)
+                ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD, 1000, 1000000),
+            null
         );
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Account Fine: %.0f%%",
@@ -94,10 +99,9 @@ public class PoliceConfigScreen extends Screen {
                 ModConfigHandler.COMMON.POLICE_RAID_MIN_FINE, 100, 100000)
         );
         configList.addRow(
-            new BoolButton(0, 0, 180, ConfigLabel.t("Room Scan"),
-                ModConfigHandler.COMMON.POLICE_ROOM_SCAN_ENABLED),
             new IntSlider(0, 0, 180, "Max Room Size: %d",
-                ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_SIZE, 10, 1000)
+                ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_SIZE, 10, 1000),
+            null
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Scan Depth: %d",
@@ -176,6 +180,41 @@ public class PoliceConfigScreen extends Screen {
             new IntSlider(0, 0, 180, "Poster Min Level: %d",
                 ModConfigHandler.COMMON.POLICE_WANTED_POSTERS_MIN_LEVEL, 1, 5),
             null
+        );
+
+        // === COMBAT ===
+        configList.addHeader(ConfigLabel.t("§c🔫 POLICE COMBAT"));
+        configList.addRow(
+            new BoolButton(0, 0, 180, ConfigLabel.t("Combat"),
+                ModConfigHandler.COMMON.POLICE_COMBAT_ENABLED),
+            new BoolButton(0, 0, 180, ConfigLabel.t("SWAT Units"),
+                ModConfigHandler.COMMON.POLICE_SWAT_ENABLED)
+        );
+        configList.addRow(
+            new DoubleSlider(0, 0, 180, "Damage: x%.2f",
+                ModConfigHandler.COMMON.POLICE_COMBAT_DAMAGE_MULTIPLIER, 0.1, 3.0),
+            new DoubleSlider(0, 0, 180, "Accuracy: x%.2f",
+                ModConfigHandler.COMMON.POLICE_COMBAT_ACCURACY_MULTIPLIER, 0.25, 1.5)
+        );
+
+        // === DIRECTOR ===
+        configList.addHeader(ConfigLabel.t("§b🚓 POLICE DIRECTOR"));
+        configList.addRow(
+            new BoolButton(0, 0, 180, ConfigLabel.t("Director"),
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_ENABLED),
+            new IntSlider(0, 0, 180, "Max Units: %d",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_MAX_UNITS, 4, 64)
+        );
+        configList.addRow(
+            new DoubleSlider(0, 0, 180, "Unit Multiplier: %.2f",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_UNITS_MULTIPLIER, 0.25, 3.0),
+            null
+        );
+        configList.addRow(
+            new IntSlider(0, 0, 180, "Spawn Min: %d",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_SPAWN_MIN_DISTANCE, 30, 120),
+            new IntSlider(0, 0, 180, "Spawn Max: %d",
+                ModConfigHandler.COMMON.POLICE_DIRECTOR_SPAWN_MAX_DISTANCE, 40, 160)
         );
 
         // Back Button

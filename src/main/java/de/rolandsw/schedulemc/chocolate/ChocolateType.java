@@ -103,34 +103,6 @@ public enum ChocolateType implements ProductionType {
     }
 
     /**
-     * Prüft ob dieser Schokoladentyp dunkle Schokolade ist
-     */
-    public boolean isDarkChocolate() {
-        return this == DARK;
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp Milchschokolade ist
-     */
-    public boolean isMilkChocolate() {
-        return this == MILK;
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp weiße Schokolade ist
-     */
-    public boolean isWhiteChocolate() {
-        return this == WHITE;
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp Ruby Schokolade ist (selten & wertvoll)
-     */
-    public boolean isRubyChocolate() {
-        return this == RUBY;
-    }
-
-    /**
      * Gibt den Kakaoanteil zurück (in Prozent)
      */
     public int getCocoaPercentage() {
