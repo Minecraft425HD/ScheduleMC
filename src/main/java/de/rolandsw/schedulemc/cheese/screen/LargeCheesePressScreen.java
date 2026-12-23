@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.cheese.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.cheese.menu.LargeCheesePressMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -10,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 public class LargeCheesePressScreen extends AbstractContainerScreen<LargeCheesePressMenu> {
     public LargeCheesePressScreen(LargeCheesePressMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 130;
+        this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -30,16 +31,14 @@ public class LargeCheesePressScreen extends AbstractContainerScreen<LargeCheeseP
         int y = this.topPos;
 
         // Dark background
-        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF2B2B2B);
-        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, 0xFF4C4C4C);
-        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18, 0xFF1E1E1E);
+        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, UiTheme.LINE);
+        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, UiTheme.BG);
+        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18, UiTheme.SURFACE);
 
         // Slots
-        drawSlot(graphics, x + 56, y + 35);  // Input
-        drawSlot(graphics, x + 116, y + 35); // Output
 
         // Progress bar
-        graphics.fill(x + 76, y + 35, x + 100, y + 51, 0xFF373737);
+        graphics.fill(x + 76, y + 35, x + 100, y + 51, UiTheme.SLOT);
         int progress = menu.getProgress();
         int maxProgress = menu.getMaxProgress();
         if (maxProgress > 0) {
@@ -50,22 +49,16 @@ public class LargeCheesePressScreen extends AbstractContainerScreen<LargeCheeseP
             }
         }
 
-        // Player Inventory
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) {
-                drawSlot(graphics, x + 8 + col * 18, y + 60 + row * 18);
-            }
-        }
 
         // Player Hotbar
-        for (int i = 0; i < 9; i++) {
-            drawSlot(graphics, x + 8 + i * 18, y + 106);
+        for (var slot : menu.slots) {
+            drawSlot(graphics, x + slot.x, y + slot.y);
         }
     }
 
     private void drawSlot(GuiGraphics graphics, int x, int y) {
-        graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        graphics.fill(x, y, x + 16, y + 16, 0xFF373737);
+        graphics.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        graphics.fill(x, y, x + 16, y + 16, UiTheme.SLOT);
     }
 
     @Override

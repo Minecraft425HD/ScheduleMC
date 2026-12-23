@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -65,7 +67,7 @@ public class InputDialogScreen extends Screen {
         setInitialFocus(inputField);
 
         // Bestätigen-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.input_dialog.confirm"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 20, topPos + 80, 90, 20, Component.translatable("gui.input_dialog.confirm"), button -> {
             String value = inputField.getValue().trim();
             if (!value.isEmpty() && validateInput(value)) {
                 onConfirm.accept(value);
@@ -73,17 +75,17 @@ public class InputDialogScreen extends Screen {
                     minecraft.setScreen(parent);
                 }
             }
-        }).bounds(leftPos + 20, topPos + 80, 90, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Abbrechen-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.input_dialog.cancel"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 130, topPos + 80, 90, 20, Component.translatable("gui.input_dialog.cancel"), button -> {
             if (onCancel != null) {
                 onCancel.run();
             }
             if (minecraft != null) {
                 minecraft.setScreen(parent);
             }
-        }).bounds(leftPos + 130, topPos + 80, 90, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void onInputChanged(String text) {
@@ -128,11 +130,11 @@ public class InputDialogScreen extends Screen {
         int topPos = (this.height - dialogHeight) / 2;
 
         // Dialog-Box
-        guiGraphics.fill(leftPos - 2, topPos - 2, leftPos + dialogWidth + 2, topPos + dialogHeight + 2, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + dialogHeight, 0xFF2A2A2A);
+        guiGraphics.fill(leftPos - 2, topPos - 2, leftPos + dialogWidth + 2, topPos + dialogHeight + 2, UiTheme.LINE);
+        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + dialogHeight, UiTheme.BG);
 
         // Titel
-        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + 25, 0xFF1A1A1A);
+        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + 25, UiTheme.SURFACE);
         guiGraphics.drawCenteredString(this.font, "§l" + title, leftPos + dialogWidth / 2, topPos + 8, 0xFFFFFF);
 
         // Beschreibung

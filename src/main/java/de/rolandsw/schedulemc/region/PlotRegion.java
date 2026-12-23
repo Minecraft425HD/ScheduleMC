@@ -165,6 +165,10 @@ public class PlotRegion {
     /**
      * Ist Plot öffentlich?
      */
+    public void setPublic(boolean value) {
+        this.isPublic = value;
+    }
+
     public boolean isPublic() {
         return isPublic;
     }

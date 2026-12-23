@@ -64,7 +64,7 @@ public class WaterTankBlock extends Block implements EntityBlock {
                 }
                 player.displayClientMessage(Component.translatable(
                         "block.water_tank.water_filled", tank.getWaterLevel(), tank.getMaxWater()
-                ), true);
+                ), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_EMPTY, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;
             } else {
@@ -85,7 +85,7 @@ public class WaterTankBlock extends Block implements EntityBlock {
                 }
                 player.displayClientMessage(Component.translatable(
                         "block.water_tank.water_removed", tank.getWaterLevel(), tank.getMaxWater()
-                ), true);
+                ), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_FILL, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;
             } else {
@@ -99,7 +99,7 @@ public class WaterTankBlock extends Block implements EntityBlock {
         // Info anzeigen
         player.displayClientMessage(Component.translatable(
                 "block.water_tank.info", tank.getWaterLevel(), tank.getMaxWater()
-        ), true);
+        ), false);
 
         return InteractionResult.SUCCESS;
     }

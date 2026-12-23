@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.honey.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.honey.menu.CreamingStationMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -31,17 +32,14 @@ public class CreamingStationScreen extends AbstractContainerScreen<CreamingStati
         int y = this.topPos;
 
         // Dark background
-        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF2B2B2B);
-        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, 0xFF4C4C4C);
-        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18, 0xFF1E1E1E);
+        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, UiTheme.LINE);
+        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, UiTheme.BG);
+        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18, UiTheme.SURFACE);
 
         // Slots
-        drawSlot(graphics, x + 44, y + 35);  // Input slot 1
-        drawSlot(graphics, x + 62, y + 35);  // Input slot 2
-        drawSlot(graphics, x + 116, y + 35); // Output slot
 
         // Progress bar background
-        graphics.fill(x + 82, y + 35, x + 110, y + 51, 0xFF373737);
+        graphics.fill(x + 82, y + 35, x + 110, y + 51, UiTheme.SLOT);
 
         // Progress bar fill
         int progress = menu.getProgress();
@@ -54,22 +52,16 @@ public class CreamingStationScreen extends AbstractContainerScreen<CreamingStati
             }
         }
 
-        // Player inventory
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                drawSlot(graphics, x + 8 + j * 18, y + 84 + i * 18);
-            }
-        }
 
         // Player Hotbar
-        for (int i = 0; i < 9; i++) {
-            drawSlot(graphics, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(graphics, x + slot.x, y + slot.y);
         }
     }
 
     private void drawSlot(GuiGraphics graphics, int x, int y) {
-        graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        graphics.fill(x, y, x + 16, y + 16, 0xFF373737);
+        graphics.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        graphics.fill(x, y, x + 16, y + 16, UiTheme.SLOT);
     }
 
     @Override

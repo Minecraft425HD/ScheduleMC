@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -71,15 +72,13 @@ public class NPCBlockListConfigScreen extends Screen {
         fields = List.of(walkableBlocks, roadBlocks);
         refreshFieldLayout();
 
-        this.addRenderableWidget(Button.builder(
-                Component.literal(ConfigLabel.t("Save")),
-                button -> saveAndClose()
-        ).bounds(this.width / 2 - 100, this.height - 34, 98, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 34, 98, 20, 
+                Component.literal(ConfigLabel.t("Save")), button -> saveAndClose()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-                Component.literal(ConfigLabel.t("Back")),
-                button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 + 2, this.height - 34, 98, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 + 2, this.height - 34, 98, 20, 
+                Component.literal(ConfigLabel.t("Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
 
         updateFocusedSuggestion();
     }
@@ -100,7 +99,7 @@ public class NPCBlockListConfigScreen extends Screen {
         for (int i = 0; i < fields.size(); i++) {
             EditBox field = fields.get(i);
             int y       = START_Y + i * ROW_SPACING - scrollOffset;
-            boolean vis = y >= START_Y - 4 && y <= START_Y + listHeight - 18;
+            boolean vis = y >= START_Y && y <= START_Y + listHeight - 18;
             field.setX(FIELD_X);
             field.setY(y);
             field.setWidth(inputWidth);
@@ -231,7 +230,7 @@ public class NPCBlockListConfigScreen extends Screen {
             return;
         }
         String match = findBestMatch(token);
-        focused.setSuggestion(match == null ? "" : match);
+        focused.setSuggestion(match == null || this.font.width(focused.getValue() + match) > focused.getInnerWidth() ? "" : match);
         currentSuggestionText = match == null ? "" : match;
     }
 

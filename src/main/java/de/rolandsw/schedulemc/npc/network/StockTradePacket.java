@@ -29,16 +29,13 @@ public class StockTradePacket {
     }
 
     public enum StockType {
-        GOLD(Items.GOLD_INGOT, "Goldbarren"),
-        DIAMOND(Items.DIAMOND, "Diamant"),
-        EMERALD(Items.EMERALD, "Smaragd");
+        GOLD(Items.GOLD_INGOT),
+        DIAMOND(Items.DIAMOND),
+        EMERALD(Items.EMERALD);
 
         private final Item item;
-        private final String displayName;
-
-        StockType(Item item, String displayName) {
+        StockType(Item item) {
             this.item = item;
-            this.displayName = displayName;
         }
 
         public Item getItem() {
@@ -46,7 +43,7 @@ public class StockTradePacket {
         }
 
         public String getDisplayName() {
-            return displayName;
+            return item.getDescription().getString();
         }
     }
 
@@ -87,6 +84,13 @@ public class StockTradePacket {
                 handleBuy(player, tradedItem, stockType.getDisplayName(), quantity, currentPrice, totalCost);
             } else {
                 handleSell(player, tradedItem, stockType.getDisplayName(), quantity, currentPrice, totalCost);
+            }
+
+            // Solange ein Menü ohne Inventarslots offen ist, erfährt der Client sonst nichts von der Änderung
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(
+                    net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, i,
+                    player.getInventory().getItem(i)));
             }
         });
     }

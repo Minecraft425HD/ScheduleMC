@@ -101,7 +101,8 @@ public enum NPCPersonalityTrait {
     // ═══════════════════════════════════════════════════════════
 
     public String getDisplayName() {
-        return displayName;
+        return net.minecraft.network.chat.Component.translatable(
+            "enum.npc_trait." + name().toLowerCase(java.util.Locale.ROOT)).getString();
     }
 
     public String getColorCode() {

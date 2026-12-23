@@ -1,7 +1,8 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import de.rolandsw.schedulemc.ScheduleMC;
+import de.rolandsw.schedulemc.towing.network.OpenTowingInvoicePacket;
+import de.rolandsw.schedulemc.towing.network.TowingNetworkHandler;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.client.screen.apps.ChatScreen;
 import de.rolandsw.schedulemc.messaging.Conversation;
 import de.rolandsw.schedulemc.messaging.MessageManager;
@@ -20,13 +21,14 @@ import de.rolandsw.schedulemc.client.screen.apps.MissionsAppScreen;
 import de.rolandsw.schedulemc.tobacco.network.ModNetworking;
 import de.rolandsw.schedulemc.tobacco.network.OpenTobaccoNegotiationPacket;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * GUI für NPC Interaktion
@@ -36,87 +38,98 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class NPCInteractionScreen extends AbstractContainerScreen<NPCInteractionMenu> {
 
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/gui/npc_interaction.png");
+    private static final int ROW_H = 26;
 
-    private Button dialogButton;
-    private Button shopBuyButton;
-    private Button shopSellButton;
-    private Button bankerButton;
-    private Button stock_marketButton;
-    private Button creditAdvisorButton;
-    private Button missionButton;
+    /** Visible actions in display order; the number keys press them. */
+    private final List<UiButton> rows = new ArrayList<>();
+
+    private UiButton buyRow;
+    private UiButton invoiceRow;
 
     public NPCInteractionScreen(NPCInteractionMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 100; // Ohne Player-Inventar
+        this.imageWidth = 270;
     }
 
     @Override
     protected void init() {
-        super.init();
-
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-
         CustomNPCEntity npc = menu.getNpc();
-        boolean canMessage = npc != null &&
-            (npc.getNpcType() == NPCType.CITIZEN || npc.getNpcType() == NPCType.MERCHANT);
-        boolean isBank = npc != null && npc.getNpcType() == NPCType.BANK;
-        boolean isCreditAdvisor = isBank && npc != null && npc.getBankCategory() == BankCategory.CREDIT_ADVISOR;
+        NPCType type = npc != null ? npc.getNpcType() : null;
+        BankCategory bank = type == NPCType.BANK ? npc.getBankCategory() : null;
+        boolean sells = type == NPCType.MERCHANT || type == NPCType.TOW_TRUCK_DRIVER;
 
-        // Dialog/Chat Button - opens chat for CITIZEN and MERCHANT, dialog for others
-        Component buttonLabel = canMessage ? Component.translatable("gui.npc.interaction.chat") : Component.translatable("gui.npc.interaction.dialog");
-        dialogButton = addRenderableWidget(Button.builder(buttonLabel, button -> {
-            if (canMessage) {
-                openMessage();
-            } else {
-                openDialog();
-            }
-        }).bounds(x + 8, y + 30, 160, 20).build());
-
-        // Bank-Buttons (nur für BANK NPCs - je nach Kategorie unterschiedlich)
-        bankerButton = addRenderableWidget(Button.builder(Component.translatable("gui.npc.banking"), button -> {
-            openBankerMenu();
-        }).bounds(x + 8, y + 54, 78, 20).build());
-        bankerButton.visible = isBank && !isCreditAdvisor;
-
-        stock_marketButton = addRenderableWidget(Button.builder(Component.translatable("gui.npc.stock_market"), button -> {
-            openStockMarketMenu();
-        }).bounds(x + 90, y + 54, 78, 20).build());
-        stock_marketButton.visible = isBank && !isCreditAdvisor;
-
-        // Kreditberater Button (nur für CREDIT_ADVISOR NPCs)
-        creditAdvisorButton = addRenderableWidget(Button.builder(Component.translatable("gui.npc.apply_credit"), button -> {
-            openCreditAdvisorMenu();
-        }).bounds(x + 8, y + 54, 160, 20).build());
-        creditAdvisorButton.visible = isCreditAdvisor;
-
-        // Shop Verkaufen Button (nicht für Bank-NPCs)
-        shopSellButton = addRenderableWidget(Button.builder(Component.translatable("gui.npc.interaction.sell"), button -> {
-            openShopSell();
-        }).bounds(x + 8, y + 54, 78, 20).build());
-        shopSellButton.visible = !isBank;
-
-        // Shop Kaufen Button (nicht für Bank-NPCs)
-        shopBuyButton = addRenderableWidget(Button.builder(Component.translatable("gui.common.buy"), button -> {
-            openShopBuy();
-        }).bounds(x + 90, y + 54, 78, 20).build());
-        shopBuyButton.visible = !isBank;
-
-        // Deaktiviere Kaufen-Button wenn NPC außerhalb der Arbeitszeiten ist
-        if (npc != null && npc.getNpcData() != null && minecraft != null && minecraft.level != null) {
-            boolean withinWorkingHours = npc.getNpcData().getScheduleData().isWithinWorkingHours(minecraft.level);
-            shopBuyButton.active = withinWorkingHours;
+        rows.clear();
+        buyRow = null;
+        invoiceRow = null;
+        if (sells) {
+            buyRow = addRow("gui.common.buy", "gui.npc.menu.buy.desc", NpcGui.GREEN, this::openShopBuy);
+            updateBuyRow();
+        }
+        if (type == NPCType.TOW_TRUCK_DRIVER) {
+            invoiceRow = addRow("gui.npc.towing_invoice", "gui.npc.menu.invoice.desc", NpcGui.AMBER, this::openTowingInvoice);
+            updateBuyRow();
+        }
+        if (npc != null && npc.getNpcData().hasInventoryAndWallet()) {
+            addRow("gui.npc.interaction.sell", "gui.npc.menu.sell.desc", NpcGui.AMBER, this::openShopSell);
+        }
+        // Only these types have a dialogue tree
+        if (type == NPCType.CITIZEN || type == NPCType.MERCHANT || type == NPCType.POLICE
+                || type == NPCType.DRUG_DEALER) {
+            addRow("gui.npc.interaction.chat", "gui.npc.menu.chat.desc", NpcGui.BLUE, this::openMessage);
+        }
+        if (type == NPCType.BANKER || bank == BankCategory.BANKER) {
+            addRow("gui.npc.banking", "gui.npc.menu.banking.desc", NpcGui.BLUE, this::openBankerMenu);
+        }
+        if (bank == BankCategory.STOCK_MARKET) {
+            addRow("gui.npc.stock_market", "gui.npc.menu.stock.desc", NpcGui.GREEN, this::openStockMarketMenu);
+        }
+        if (bank == BankCategory.CREDIT_ADVISOR) {
+            addRow("gui.npc.apply_credit", "gui.npc.menu.credit.desc", NpcGui.AMBER, this::openCreditAdvisorMenu);
+        }
+        if (npc != null && !npc.getNpcData().getMissionIds().isEmpty()) {
+            addRow("gui.npc.missions", "gui.npc.menu.missions.desc", NpcGui.AMBER, this::openNpcMissions);
         }
 
-        // Missionen-Button (sichtbar wenn NPC Missionen vergeben kann)
-        boolean hasMissions = npc != null && npc.getNpcData() != null && !npc.getNpcData().getMissionIds().isEmpty();
-        missionButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.npc.missions"), button -> openNpcMissions()
-        ).bounds(x + 8, y + 78, 160, 20).build());
-        missionButton.visible = hasMissions;
+        this.imageHeight = NpcGui.HEADER_H + 8 + Math.max(1, rows.size()) * (ROW_H + 2);
+        super.init();
+        for (int i = 0; i < rows.size(); i++) {
+            UiButton row = rows.get(i);
+            row.setPosition(leftPos + 6, topPos + NpcGui.HEADER_H + 6 + i * (ROW_H + 2));
+            addRenderableWidget(row);
+        }
+    }
+
+    /** Buying needs working hours and the merchant standing on its work plot. */
+    private void updateBuyRow() {
+        CustomNPCEntity npc = menu.getNpc();
+        if (buyRow == null || npc == null || minecraft == null || minecraft.level == null) {
+            return;
+        }
+        boolean open = npc.getNpcData().getScheduleData().isWithinWorkingHours(minecraft.level);
+        boolean atWork = npc.isOnWorkPlot();
+        buyRow.active = open && atWork;
+        buyRow.row(Component.translatable(!open ? "gui.npc.menu.closed_now"
+            : atWork ? "gui.npc.menu.buy.desc" : "gui.npc.menu.not_at_work"), NpcGui.GREEN, "1");
+        if (invoiceRow != null) {
+            // Rechnungen gibt es wie Waren nur am Arbeitsplatz waehrend der Arbeitszeit
+            invoiceRow.active = open && atWork;
+            invoiceRow.row(Component.translatable(!open ? "gui.npc.menu.closed_now"
+                : atWork ? "gui.npc.menu.invoice.desc" : "gui.npc.menu.not_at_work"), NpcGui.AMBER, "2");
+        }
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        updateBuyRow();
+    }
+
+    private UiButton addRow(String labelKey, String descriptionKey, int accent, Runnable action) {
+        UiButton row = new UiButton(0, 0, imageWidth - 12, ROW_H, Component.translatable(labelKey),
+            button -> action.run(), UiButton.Style.ROW)
+            .row(Component.translatable(descriptionKey), accent, String.valueOf(rows.size() + 1));
+        rows.add(row);
+        return row;
     }
 
     /**
@@ -125,23 +138,6 @@ public class NPCInteractionScreen extends AbstractContainerScreen<NPCInteraction
     private void openNpcMissions() {
         if (minecraft != null) {
             minecraft.setScreen(new MissionsAppScreen(this));
-        }
-    }
-
-    /**
-     * Öffnet Dialog und zeigt nächsten Dialog-Text an
-     */
-    private void openDialog() {
-        CustomNPCEntity npc = menu.getNpc();
-        if (npc != null && npc.getNpcData() != null) {
-            // Sende Packet an Server: Nächster Dialog
-            NPCNetworkHandler.sendToServer(new NPCActionPacket(
-                menu.getEntityId(),
-                NPCActionPacket.Action.NEXT_DIALOG
-            ));
-
-            // Nächsten Dialog laden
-            npc.getNpcData().nextDialog();
         }
     }
 
@@ -201,6 +197,11 @@ public class NPCInteractionScreen extends AbstractContainerScreen<NPCInteraction
         }
     }
 
+    private void openTowingInvoice() {
+        TowingNetworkHandler.sendToServer(new OpenTowingInvoicePacket(menu.getEntityId()));
+        this.onClose();
+    }
+
     /**
      * Öffnet Banker-Menü
      */
@@ -246,27 +247,44 @@ public class NPCInteractionScreen extends AbstractContainerScreen<NPCInteraction
         this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
-    }    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        // Block E key (inventory key - 69) from closing the screen
-        return keyCode == 69 || super.keyPressed(keyCode, scanCode, modifiers); // Block E key (GLFW_KEY_E)
     }
 
-
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // Number keys 1-9 pick an action
+        int index = keyCode - 49;
+        if (index >= 0 && index < Math.min(9, rows.size())) {
+            UiButton row = rows.get(index);
+            if (row.active) {
+                row.onPress();
+            }
+            return true;
+        }
+        // Block E key (inventory key - 69) from closing the screen
+        return keyCode == 69 || super.keyPressed(keyCode, scanCode, modifiers);
+    }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-        guiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        CustomNPCEntity npc = menu.getNpc();
+        NpcGui.frame(g, leftPos, topPos, imageWidth, imageHeight);
+        NpcGui.header(g, font, leftPos, topPos, imageWidth, npc,
+            Component.literal(npc != null ? npc.getNpcName() : ""), NpcGui.role(npc));
+        if (npc != null && (npc.getNpcType() == NPCType.MERCHANT || npc.getNpcType() == NPCType.TOW_TRUCK_DRIVER)
+                && minecraft != null && minecraft.level != null) {
+            boolean open = npc.getNpcData().getScheduleData().isWithinWorkingHours(minecraft.level);
+            String until = NpcGui.clock(open ? npc.getNpcData().getScheduleData().getWorkEndTime()
+                : npc.getNpcData().getScheduleData().getWorkStartTime());
+            NpcGui.headerRight(g, font, leftPos, topPos, imageWidth,
+                Component.translatable(open ? "gui.npc.menu.open" : "gui.npc.menu.closed").getString(),
+                open ? NpcGui.GREEN : NpcGui.RED,
+                Component.translatable(open ? "gui.npc.menu.until" : "gui.npc.menu.from", until).getString(),
+                NpcGui.MUTED);
+        }
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        CustomNPCEntity npc = menu.getNpc();
-        if (npc != null) {
-            guiGraphics.drawString(this.font, npc.getNpcName(), 8, 6, 0x404040, false);
-        }
+        // Everything is in the header
     }
 }

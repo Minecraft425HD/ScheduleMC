@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.vehicle.gui;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.vehicle.Main;
@@ -27,20 +29,20 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     // Colors
     private static final int COL_BLACK = 0xFF000000;
-    private static final int COL_WHITE = 0xFFFFFFFF;
-    private static final int COL_SHADOW = 0xFF555555;
-    private static final int COL_BG = 0xFFC6C6C6;
-    private static final int COL_CARD_BG = 0xFFAAAAAA;
-    private static final int COL_CART_BG = 0xFFB8B8B8;
-    private static final int COL_TEXT = 0x404040;
-    private static final int COL_TEXT_LIGHT = 0x555555;
-    private static final int COL_GREEN = 0x00AA00;
-    private static final int COL_RED = 0xAA0000;
-    private static final int COL_PRICE = 0x006600;
+    private static final int COL_WHITE = UiTheme.LINE;
+    private static final int COL_SHADOW = 0xFF101114;
+    private static final int COL_BG = UiTheme.BG;
+    private static final int COL_CARD_BG = UiTheme.SURFACE;
+    private static final int COL_CART_BG = UiTheme.SURFACE;
+    private static final int COL_TEXT = 0xE8E6E1;
+    private static final int COL_TEXT_LIGHT = 0x9A9EA6;
+    private static final int COL_GREEN = 0x5FBF7F;
+    private static final int COL_RED = 0xE5635B;
+    private static final int COL_PRICE = 0x7FD093;
     private static final int COL_BAR_GOOD = 0xFF00CC00;
     private static final int COL_BAR_MED = 0xFFCCCC00;
     private static final int COL_BAR_BAD = 0xFFCC0000;
-    private static final int COL_BAR_BG = 0xFF555555;
+    private static final int COL_BAR_BG = UiTheme.SLOT;
 
     private final EntityGenericVehicle vehicle;
     final private VehicleUtils.VehicleRenderer vehicleRenderer;
@@ -90,8 +92,21 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
             "workshop.gui.color.yellow"
     };
 
+    /** Betraege rechtsbuendig, damit auch grosse Kontostaende im Warenkorb bleiben. */
+    private void drawValue(GuiGraphics g, String value, int cartX, int y, int color) {
+        g.drawString(font, value, cartX + 148 - font.width(value), y, color, false);
+    }
+
     private String tr(String key, Object... args) {
-        return Component.translatable(key, args).getString();
+        // Minecraft macht aus %.2f in Sprachdateien %s: Zahlen deshalb hier selbst formatieren
+        int decimals = key.endsWith("_short") || key.contains("status") || key.contains("percent") ? 0 : 2;
+        Object[] text = args.clone();
+        for (int i = 0; i < text.length; i++) {
+            if (text[i] instanceof Double || text[i] instanceof Float) {
+                text[i] = String.format(java.util.Locale.GERMANY, "%." + decimals + "f", ((Number) text[i]).doubleValue());
+            }
+        }
+        return Component.translatable(key, text).getString();
     }
 
     private String getColorName(int index) {
@@ -107,7 +122,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         this.vehicleRenderer = new VehicleUtils.VehicleRenderer(1.0F);
 
         imageWidth = 370;
-        imageHeight = 280;
+        imageHeight = 262;
     }
 
     @Override
@@ -119,38 +134,29 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
         // Tab buttons
         int tabW = 50;
+        int firstTabW = 56;
         int tabH = 16;
         int tabY = topPos + 5;
         int tabX = leftPos + 5;
 
-        addRenderableWidget(Button.builder(
-                Component.translatable("workshop.tab.overview"),
-                b -> switchTab(Tab.OVERVIEW))
-                .bounds(tabX, tabY, tabW, tabH).build());
+        addRenderableWidget(new UiButton(tabX, tabY, firstTabW, tabH, 
+                Component.translatable("workshop.tab.overview"), b -> switchTab(Tab.OVERVIEW), UiButton.Style.NORMAL));
+        tabX += firstTabW + 2;
+
+        addRenderableWidget(new UiButton(tabX, tabY, tabW, tabH, 
+                Component.translatable("workshop.tab.service"), b -> switchTab(Tab.SERVICE), UiButton.Style.NORMAL));
         tabX += tabW + 2;
 
-        addRenderableWidget(Button.builder(
-                Component.translatable("workshop.tab.service"),
-                b -> switchTab(Tab.SERVICE))
-                .bounds(tabX, tabY, tabW, tabH).build());
-        tabX += tabW + 2;
-
-        addRenderableWidget(Button.builder(
-                Component.translatable("workshop.tab.upgrades"),
-                b -> switchTab(Tab.UPGRADE))
-                .bounds(tabX, tabY, tabW + 5, tabH).build());
+        addRenderableWidget(new UiButton(tabX, tabY, tabW + 5, tabH, 
+                Component.translatable("workshop.tab.upgrades"), b -> switchTab(Tab.UPGRADE), UiButton.Style.NORMAL));
         tabX += tabW + 7;
 
-        addRenderableWidget(Button.builder(
-                Component.translatable("workshop.tab.paint"),
-                b -> switchTab(Tab.PAINT))
-                .bounds(tabX, tabY, tabW, tabH).build());
+        addRenderableWidget(new UiButton(tabX, tabY, tabW, tabH, 
+                Component.translatable("workshop.tab.paint"), b -> switchTab(Tab.PAINT), UiButton.Style.NORMAL));
         tabX += tabW + 2;
 
-        tabContainer = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.container.tab"),
-                b -> switchTab(Tab.CONTAINER))
-                .bounds(tabX, tabY, tabW + 5, tabH).build());
+        tabContainer = addRenderableWidget(new UiButton(tabX, tabY, tabW + 5, tabH, 
+                Component.translatable("workshop.container.tab"), b -> switchTab(Tab.CONTAINER), UiButton.Style.NORMAL));
 
         // Service buttons
         initServiceButtons();
@@ -168,57 +174,41 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int btnH = 16;
         int btnX = leftPos + 100;
 
-        btnAddRepair = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_REPAIR)))
-                .bounds(btnX, topPos + 68, btnW, btnH).build());
+        btnAddRepair = addRenderableWidget(new UiButton(btnX, topPos + 68, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_REPAIR)), UiButton.Style.NORMAL));
 
-        btnAddBattery = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_BATTERY)))
-                .bounds(btnX, topPos + 114, btnW, btnH).build());
+        btnAddBattery = addRenderableWidget(new UiButton(btnX, topPos + 114, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_BATTERY)), UiButton.Style.NORMAL));
 
-        btnAddOil = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_OIL)))
-                .bounds(btnX, topPos + 160, btnW, btnH).build());
+        btnAddOil = addRenderableWidget(new UiButton(btnX, topPos + 160, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_OIL)), UiButton.Style.NORMAL));
 
         // Sommer/Winter-Tausch
-        btnTireSeasonSwitch = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.TIRE_SEASON_SWITCH)))
-                .bounds(btnX, topPos + 206, btnW, btnH).build());
+        btnTireSeasonSwitch = addRenderableWidget(new UiButton(btnX, topPos + 206, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.TIRE_SEASON_SWITCH)), UiButton.Style.NORMAL));
     }
 
     private void initUpgradeButtons() {
         int btnW = 96;
         int btnH = 16;
         int btnX = leftPos + 100;
-        int spacing = 48;
+        int spacing = 46;
 
         int motorLevel = getCurrentMotorLevel();
-        btnAddMotor = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_MOTOR, motorLevel + 1)))
-                .bounds(btnX, topPos + 68, btnW, btnH).build());
+        btnAddMotor = addRenderableWidget(new UiButton(btnX, topPos + 68, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_MOTOR, motorLevel + 1)), UiButton.Style.NORMAL));
 
         int tankLevel = getCurrentTankLevel();
-        btnAddTank = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TANK, tankLevel + 1)))
-                .bounds(btnX, topPos + 68 + spacing, btnW, btnH).build());
+        btnAddTank = addRenderableWidget(new UiButton(btnX, topPos + 68 + spacing, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TANK, tankLevel + 1)), UiButton.Style.NORMAL));
 
         int tireIdx = getCurrentTireIndex();
-        btnAddTire = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TIRE, tireIdx + 1)))
-                .bounds(btnX, topPos + 68 + spacing * 2, btnW, btnH).build());
+        btnAddTire = addRenderableWidget(new UiButton(btnX, topPos + 68 + spacing * 2, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TIRE, tireIdx + 1)), UiButton.Style.NORMAL));
 
         int fenderLevel = getCurrentFenderLevel();
-        btnAddFender = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_FENDER, fenderLevel + 1)))
-                .bounds(btnX, topPos + 68 + spacing * 3, btnW, btnH).build());
+        btnAddFender = addRenderableWidget(new UiButton(btnX, topPos + 68 + spacing * 3, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_FENDER, fenderLevel + 1)), UiButton.Style.NORMAL));
 
     }
 
@@ -233,23 +223,19 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
             final int colorIdx = i;
             int col = i % 3;
             int row = i / 3;
-            Button btn = addRenderableWidget(Button.builder(
-                    Component.literal(""),
-                    b -> { selectedPaintColor = colorIdx; updateWidgetVisibility(); })
-                    .bounds(startX + col * (size + gap), startY + row * (size + gap), size, size).build());
+            Button btn = addRenderableWidget(new UiButton(startX + col * (size + gap), startY + row * (size + gap), size, size, 
+                    Component.literal(""), b -> { selectedPaintColor = colorIdx; updateWidgetVisibility(); }, UiButton.Style.NORMAL));
             paintButtons.add(btn);
         }
 
-        btnAddPaint = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> {
+        btnAddPaint = addRenderableWidget(new UiButton(leftPos + 8, topPos + 178, 96, 16, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> {
                     if (selectedPaintColor >= 0 && selectedPaintColor != vehicle.getPaintColor()) {
                         // Remove existing paint item from cart
                         cart.removeIf(item -> item.getType() == WorkshopCartItem.Type.PAINT_CHANGE);
                         addToCart(new WorkshopCartItem(WorkshopCartItem.Type.PAINT_CHANGE, selectedPaintColor));
                     }
-                })
-                .bounds(leftPos + 8, topPos + 178, 96, 16).build());
+                }, UiButton.Style.NORMAL));
     }
 
     private void initContainerButtons() {
@@ -258,26 +244,18 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int btnX = leftPos + 100;
 
         // Install buttons add to cart (checkout required)
-        btnInstallItemContainer = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.CONTAINER_ITEM)))
-                .bounds(btnX, topPos + 80, btnW, btnH).build());
+        btnInstallItemContainer = addRenderableWidget(new UiButton(btnX, topPos + 80, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.CONTAINER_ITEM)), UiButton.Style.NORMAL));
 
         // Remove buttons are direct operations (no cart needed)
-        btnRemoveItemContainer = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.container.remove"),
-                b -> sendContainerRemove(MessageContainerOperation.Operation.REMOVE_ITEM))
-                .bounds(btnX, topPos + 80, btnW, btnH).build());
+        btnRemoveItemContainer = addRenderableWidget(new UiButton(btnX, topPos + 80, btnW, btnH, 
+                Component.translatable("workshop.container.remove"), b -> sendContainerRemove(MessageContainerOperation.Operation.REMOVE_ITEM), UiButton.Style.NORMAL));
 
-        btnInstallFluidContainer = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.add_to_cart"),
-                b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.CONTAINER_FLUID)))
-                .bounds(btnX, topPos + 150, btnW, btnH).build());
+        btnInstallFluidContainer = addRenderableWidget(new UiButton(btnX, topPos + 150, btnW, btnH, 
+                Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.CONTAINER_FLUID)), UiButton.Style.NORMAL));
 
-        btnRemoveFluidContainer = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.container.remove"),
-                b -> sendContainerRemove(MessageContainerOperation.Operation.REMOVE_FLUID))
-                .bounds(btnX, topPos + 150, btnW, btnH).build());
+        btnRemoveFluidContainer = addRenderableWidget(new UiButton(btnX, topPos + 150, btnW, btnH, 
+                Component.translatable("workshop.container.remove"), b -> sendContainerRemove(MessageContainerOperation.Operation.REMOVE_FLUID), UiButton.Style.NORMAL));
     }
 
     private void sendContainerRemove(MessageContainerOperation.Operation operation) {
@@ -297,16 +275,14 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int visibleCount = Math.min(cart.size() - cartScrollOffset, CART_VISIBLE_ITEMS);
         for (int i = 0; i < visibleCount; i++) {
             final int idx = i + cartScrollOffset;
-            Button removeBtn = addRenderableWidget(Button.builder(
-                    Component.literal("\u00D7"),
-                    b -> {
+            Button removeBtn = addRenderableWidget(new UiButton(cartX, cartItemY + i * 14, btnW, btnH, 
+                    Component.literal("\u00D7"), b -> {
                         if (idx < cart.size()) {
                             cart.remove(idx);
                             rebuildCartButtons();
                             updateCheckoutButton();
                         }
-                    })
-                    .bounds(cartX, cartItemY + i * 14, btnW, btnH).build());
+                    }, UiButton.Style.NORMAL));
             cartRemoveButtons.add(removeBtn);
         }
     }
@@ -321,15 +297,11 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int btnH = 20;
         int centerX = leftPos + (imageWidth - 160) / 2 - 80;  // NOPMD
 
-        btnCheckout = addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.checkout"),
-                b -> { sendCheckout(); onClose(); })
-                .bounds(leftPos + 10, topPos + imageHeight - 28, btnW, btnH).build());
+        btnCheckout = addRenderableWidget(new UiButton(leftPos + 10, topPos + imageHeight - 28, btnW, btnH, 
+                Component.translatable("workshop.btn.checkout"), b -> { sendCheckout(); onClose(); }, UiButton.Style.NORMAL));
 
-        addRenderableWidget(Button.builder(
-                Component.translatable("workshop.btn.leave"),
-                b -> onClose())
-                .bounds(leftPos + 180, topPos + imageHeight - 28, btnW, btnH).build());
+        addRenderableWidget(new UiButton(leftPos + 180, topPos + imageHeight - 28, btnW, btnH, 
+                Component.translatable("workshop.btn.leave"), b -> onClose(), UiButton.Style.NORMAL));
 
         updateCheckoutButton();
     }
@@ -364,8 +336,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         if (tabContainer != null) tabContainer.visible = isTruck;
 
         // Service buttons
-        if (btnAddRepair != null) btnAddRepair.visible = isService && !isInCart(WorkshopCartItem.Type.SERVICE_REPAIR);
-        if (btnAddBattery != null) btnAddBattery.visible = isService && !isInCart(WorkshopCartItem.Type.SERVICE_BATTERY);
+        if (btnAddRepair != null) btnAddRepair.visible = isService && !isInCart(WorkshopCartItem.Type.SERVICE_REPAIR) && getDamagePercent() > 0;
+        if (btnAddBattery != null) btnAddBattery.visible = isService && !isInCart(WorkshopCartItem.Type.SERVICE_BATTERY) && getBatteryPercent() < 100;
         if (btnAddOil != null) btnAddOil.visible = isService && !isInCart(WorkshopCartItem.Type.SERVICE_OIL);
 
         // Upgrade buttons
@@ -558,7 +530,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         drawInsetPanel(g, cartX, y + 24, cartW, h - 56, COL_CART_BG);
 
         // Bottom bar
-        drawInsetPanel(g, x + 3, y + h - 30, w - 6, 27, 0xFF9B9B9B);
+        drawInsetPanel(g, x + 3, y + h - 30, w - 6, 27, UiTheme.SURFACE);
     }
 
     private void drawFrame(GuiGraphics g, int x, int y, int w, int h, int bgColor) {
@@ -616,7 +588,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         if (vehicle != null) {
             vehicleRenderer.render(g, vehicle, 75, y + 35, 22);
         }
-        y += 75;
+        y += 62;
 
         // Odometer
         long odo = vehicle.getOdometer();
@@ -694,8 +666,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     private void drawServiceCard(GuiGraphics g, int x, int y, String title, String subtitle, double cost, boolean inCart) {
         // Card background
-        g.fill(x, y, x + 190, y + 40, 0xFF999999);
-        g.fill(x + 1, y + 1, x + 189, y + 39, 0xFFBBBBBB);
+        g.fill(x, y, x + 190, y + 40, UiTheme.LINE);
+        g.fill(x + 1, y + 1, x + 189, y + 39, UiTheme.SURFACE);
 
         g.drawString(font, title, x + 4, y + 3, COL_TEXT, false);
         g.drawString(font, subtitle, x + 4, y + 14, COL_TEXT_LIGHT, false);
@@ -712,7 +684,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
     private void renderUpgradeTab(GuiGraphics g) {
         int x = 8;
         int y = 28;
-        int spacing = 48;
+        int spacing = 46;
 
         g.drawString(font, tr("workshop.gui.upgrade_title"), x, y, COL_TEXT, false);
         y += 16;
@@ -762,8 +734,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
     }
 
     private void drawUpgradeCard(GuiGraphics g, int x, int y, String title, String current, String next, double _cost, boolean isMax, boolean inCart) {
-        g.fill(x, y, x + 190, y + 42, 0xFF999999);
-        g.fill(x + 1, y + 1, x + 189, y + 41, 0xFFBBBBBB);
+        g.fill(x, y, x + 190, y + 42, UiTheme.LINE);
+        g.fill(x + 1, y + 1, x + 189, y + 41, UiTheme.SURFACE);
 
         if (isMax) {
             g.drawString(font, title + "  " + tr("workshop.gui.upgrade.max"), x + 4, y + 3, COL_GREEN, false);
@@ -870,8 +842,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
     }
 
     private void drawContainerCard(GuiGraphics g, int x, int y, String title, String info, boolean installed, boolean hadBefore, boolean inCart) {
-        g.fill(x, y, x + 190, y + 60, 0xFF999999);
-        g.fill(x + 1, y + 1, x + 189, y + 59, 0xFFBBBBBB);
+        g.fill(x, y, x + 190, y + 60, UiTheme.LINE);
+        g.fill(x + 1, y + 1, x + 189, y + 59, UiTheme.SURFACE);
 
         g.drawString(font, title, x + 4, y + 3, COL_TEXT, false);
         g.drawString(font, info, x + 4, y + 14, COL_TEXT_LIGHT, false);
@@ -934,17 +906,17 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
             double total = inspectionFee + itemsTotal;
 
             g.drawString(font, tr("workshop.gui.cart.inspection"), cartX, y, COL_TEXT_LIGHT, false);
-            g.drawString(font, tr("workshop.gui.price_format", inspectionFee), cartX + 90, y, COL_TEXT_LIGHT, false);
+            drawValue(g, tr("workshop.gui.price_format", inspectionFee), cartX, y, COL_TEXT_LIGHT);
             y += 11;
 
             g.drawString(font, tr("workshop.gui.cart.services"), cartX, y, COL_TEXT_LIGHT, false);
-            g.drawString(font, tr("workshop.gui.price_format", itemsTotal), cartX + 90, y, COL_TEXT_LIGHT, false);
+            drawValue(g, tr("workshop.gui.price_format", itemsTotal), cartX, y, COL_TEXT_LIGHT);
             y += 13;
 
             // Total line
             g.fill(cartX, y - 2, cartX + 148, y - 1, COL_TEXT);
             g.drawString(font, tr("workshop.gui.cart.total"), cartX, y, COL_TEXT, false);
-            g.drawString(font, tr("workshop.gui.price_format", total), cartX + 90, y, COL_TEXT, false);
+            drawValue(g, tr("workshop.gui.price_format", total), cartX, y, COL_TEXT);
             y += 16;
 
             // Balance info
@@ -953,12 +925,12 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
                 double afterPayment = balance - total;
 
                 g.drawString(font, tr("workshop.gui.cart.balance"), cartX, y, COL_TEXT_LIGHT, false);
-                g.drawString(font, tr("workshop.gui.price_format", balance), cartX + 90, y, COL_TEXT_LIGHT, false);
+                drawValue(g, tr("workshop.gui.price_format", balance), cartX, y, COL_TEXT_LIGHT);
                 y += 11;
 
                 g.drawString(font, tr("workshop.gui.cart.after"), cartX, y, COL_TEXT_LIGHT, false);
                 int balColor = afterPayment >= 0 ? COL_GREEN : COL_RED;
-                g.drawString(font, tr("workshop.gui.price_format", afterPayment), cartX + 90, y, balColor, false);
+                drawValue(g, tr("workshop.gui.price_format", afterPayment), cartX, y, balColor);
             }
         }
     }

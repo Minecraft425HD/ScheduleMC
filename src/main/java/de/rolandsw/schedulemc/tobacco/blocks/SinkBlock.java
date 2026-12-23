@@ -58,7 +58,7 @@ public class SinkBlock extends Block implements EntityBlock {
 
             player.displayClientMessage(Component.translatable(
                 "message.sink.watering_can_filled"
-            ), true);
+            ), false);
 
             // Spiele Sound ab
             player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_FILL, 1.0f, 1.0f);

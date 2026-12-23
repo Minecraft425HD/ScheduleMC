@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.messaging.Conversation;
 import de.rolandsw.schedulemc.messaging.HeadRenderer;
 import de.rolandsw.schedulemc.messaging.Message;
@@ -50,12 +52,12 @@ public class ChatScreen extends Screen {
     private final int npcEntityId;
 
     // ── Layout constants ─────────────────────────────────────
-    private static final int WIDTH                = 200;
-    private static final int HEIGHT               = 240;
+    private static final int WIDTH                = 220;
+    private static final int HEIGHT               = 256;
     private static final int HEADER_H             = 40;
     private static final int MESSAGES_TOP         = 45;   // = HEADER_H + 5
-    private static final int MESSAGES_H           = 110;  // NPC and player share same area
-    private static final int OVERLAY_START        = 155;  // = MESSAGES_TOP + MESSAGES_H
+    private static final int MESSAGES_H           = 126;
+    private static final int OVERLAY_START        = 171;  // = MESSAGES_TOP + MESSAGES_H
     private static final int MAX_DIALOGUE_BUTTONS = 4;
     private static final int BTN_HEIGHT           = 16;
     private static final int BTN_SPACING          = 19;   // BTN_HEIGHT + 3px gap
@@ -133,7 +135,7 @@ public class ChatScreen extends Screen {
             int buttonBaseY = topPos + OVERLAY_START + 2;
             for (int i = 0; i < MAX_DIALOGUE_BUTTONS; i++) {
                 final int idx = i;
-                Button btn = Button.builder(Component.literal(""), b -> {
+                Button btn = new UiButton(leftPos + 8, buttonBaseY + idx * BTN_SPACING, WIDTH - 16, BTN_HEIGHT, Component.empty(), b -> {
                     if (dialoguePaged && idx == MAX_DIALOGUE_BUTTONS - 1) {
                         dialoguePage++;
                         applyDialogueOptions(lastDialogueOptions);
@@ -143,7 +145,7 @@ public class ChatScreen extends Screen {
                         NPCNetworkHandler.sendToServer(new SelectDialogueOptionPacket(
                             npcEntityId, dialogueOptionIds[idx], dialogueOptionTexts[idx]));
                     }
-                }).bounds(leftPos + 5, buttonBaseY + idx * BTN_SPACING, WIDTH - 10, BTN_HEIGHT).build();
+                }, UiButton.Style.NORMAL);
                 btn.visible = false;
                 dialogueButtons.add(btn);
                 addRenderableWidget(btn);
@@ -157,23 +159,23 @@ public class ChatScreen extends Screen {
         } else {
             // ── Player chat: input row + back button ─────────────────────
             messageInput = new EditBox(this.font,
-                leftPos + 10, topPos + 162, 130, 20,
+                leftPos + 8, topPos + 180, 150, 20,
                 Component.translatable("gui.app.chat.message_hint"));
             messageInput.setMaxLength(100);
             addRenderableWidget(messageInput);
 
-            addRenderableWidget(Button.builder(
+            addRenderableWidget(new UiButton(leftPos + 162, topPos + 180, 50, 20,
                 Component.translatable("gui.app.chat.send"), b -> {
                     if (messageInput != null && !messageInput.getValue().isEmpty()) {
                         sendMessage(messageInput.getValue());
                         messageInput.setValue("");
                     }
-                }).bounds(leftPos + 145, topPos + 162, 45, 20).build());
+                }, UiButton.Style.PRIMARY));
 
-            addRenderableWidget(Button.builder(
-                Component.translatable("gui.achievement_app.back"), b -> {
+            addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18,
+                Component.translatable("gui.common.back"), b -> {
                     if (minecraft != null) minecraft.setScreen(parentScreen);
-                }).bounds(leftPos + 10, topPos + 188, 80, 18).build());
+                }, UiButton.Style.NORMAL));
         }
     }
 
@@ -204,7 +206,7 @@ public class ChatScreen extends Screen {
             dialogueOptionIds[i]   = e.id();
             dialogueOptionTexts[i] = e.text();
             Button btn = dialogueButtons.get(i);
-            btn.setMessage(Component.literal(truncate(e.text(), 26)));
+            btn.setMessage(Component.literal(e.text()));
             btn.visible = true;
         }
         if (dialoguePaged) {
@@ -222,12 +224,9 @@ public class ChatScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
 
-        // Smartphone border
-        g.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        // Chat wallpaper (cream)
-        g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFE7DDD3);
-        // WhatsApp green header
-        g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEADER_H, 0xFF075E54);
+        UiTheme.frame(g, leftPos, topPos, WIDTH, HEIGHT);
+        g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEADER_H, UiTheme.SURFACE);
+        g.fill(leftPos, topPos + HEADER_H, leftPos + WIDTH, topPos + HEADER_H + 1, UiTheme.LINE);
 
         // ← back arrow  (interactive — see mouseClicked)
         g.drawString(this.font, "←", leftPos + 8, topPos + 14, 0xFFFFFFFF, false);
@@ -241,21 +240,15 @@ public class ChatScreen extends Screen {
         g.drawString(this.font, conversation.getParticipantName(),
             headX + 36, topPos + 12, 0xFFFFFFFF, false);
         g.drawString(this.font, cachedOnlineStr,
-            headX + 36, topPos + 24, 0xFFCCCCCC, false);
+            headX + 36, topPos + 24, UiTheme.MUTED, false);
 
         this.renderFrameTime = de.rolandsw.schedulemc.messaging.MessageManager.serverNow();
 
         // Messages
         renderMessages(g, topPos + MESSAGES_TOP, MESSAGES_H);
 
-        // NPC overlay
         if (!conversation.isPlayerParticipant()) {
-            // Teal divider
-            g.fill(leftPos, topPos + OVERLAY_START,
-                   leftPos + WIDTH, topPos + OVERLAY_START + 2, 0xFF128C7E);
-            // Dark semi-transparent panel
-            g.fill(leftPos, topPos + OVERLAY_START + 2,
-                   leftPos + WIDTH, topPos + HEIGHT, 0xCC1B4332);
+            g.fill(leftPos, topPos + OVERLAY_START, leftPos + WIDTH, topPos + OVERLAY_START + 1, UiTheme.LINE);
         }
 
         super.render(g, mouseX, mouseY, partialTick);
@@ -325,20 +318,20 @@ public class ChatScreen extends Screen {
 
         if (mine) {
             int msgX = leftPos + WIDTH - msgWidth - 8;
-            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, 0xFFDCF8C6);
+            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, 0xFF2F4A3A);
             for (int i = 0; i < lines.size(); i++)
                 g.drawString(this.font, lines.get(i),
-                    msgX + padding, y + padding + i * 10, 0xFF000000, false);
+                    msgX + padding, y + padding + i * 10, UiTheme.TEXT, false);
             g.drawString(this.font, timeStr,
-                msgX + msgWidth - timeW - padding, y + msgHeight - 10, 0xFF888888, false);
+                msgX + msgWidth - timeW - padding, y + msgHeight - 10, UiTheme.MUTED, false);
         } else {
             int msgX = leftPos + 8;
-            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, 0xFFFFFFFF);
+            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, UiTheme.SURFACE);
             for (int i = 0; i < lines.size(); i++)
                 g.drawString(this.font, lines.get(i),
-                    msgX + padding, y + padding + i * 10, 0xFF000000, false);
+                    msgX + padding, y + padding + i * 10, UiTheme.TEXT, false);
             g.drawString(this.font, timeStr,
-                msgX + msgWidth - timeW - padding, y + msgHeight - 10, 0xFF888888, false);
+                msgX + msgWidth - timeW - padding, y + msgHeight - 10, UiTheme.MUTED, false);
         }
     }
 
@@ -422,10 +415,6 @@ public class ChatScreen extends Screen {
                 conversation.isPlayerParticipant(),
                 content));
         }
-    }
-
-    private String truncate(String text, int maxLength) {
-        return text.length() > maxLength ? text.substring(0, maxLength - 3) + "..." : text;
     }
 
     private String getMessageTime(long timestamp) {

@@ -435,30 +435,10 @@ public class EconomyController {
      * Extrahiert den durchschnittlichen Multiplikator eines Events.
      */
     private float getAverageEventMultiplier(EconomicEvent event) {
-        // Da PriceManager.createEvent() alle Items mit dem gleichen Multiplikator erstellt,
-        // ist der Durchschnitt = der einheitliche Multiplikator
-        // Wir testen ein paar bekannte Items um den Multiplikator zu finden
-        float testMult = event.getMultiplier(null); // null gibt 1.0f zurück
-        if (testMult != 1.0f) return testMult;
-
-        // Versuche bekannte Items
-        try {
-            var testItems = new net.minecraft.world.item.Item[] {
-                de.rolandsw.schedulemc.cannabis.items.CannabisItems.CURED_BUD.get(),
-                de.rolandsw.schedulemc.coca.items.CocaItems.COCAINE.get(),
-                de.rolandsw.schedulemc.meth.items.MethItems.METH.get(),
-                de.rolandsw.schedulemc.tobacco.items.TobaccoItems.FERMENTED_VIRGINIA_LEAF.get()
-            };
-            for (var item : testItems) {
-                if (item != null && event.affectsItem(item)) {
-                    return event.getMultiplier(item);
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.debug("Error calculating event multiplier: {}", e.getMessage(), e);
-        }
-
-        return 1.0f;
+        return (float) event.getMultipliers().values().stream()
+            .mapToDouble(Float::doubleValue)
+            .average()
+            .orElse(1.0);
     }
 
     /**

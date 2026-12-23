@@ -418,8 +418,10 @@ public class ScheduleMC {
     }
 
     private void onConfigReload(ModConfigEvent event) {
-        // Only the per-world server config feeds these values; it is not available for the other config types
-        if (event.getConfig().getType() == ModConfig.Type.SERVER
+        // Only the per-world server config feeds these values; it is not available for the other config types,
+        // and no longer while it is being unloaded
+        if (!(event instanceof ModConfigEvent.Unloading)
+                && event.getConfig().getType() == ModConfig.Type.SERVER
                 && event.getConfig().getModId().equals(MOD_ID)) {
             de.rolandsw.schedulemc.config.ConfigHooks.apply();
         }
@@ -442,6 +444,7 @@ public class ScheduleMC {
             HealthCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.PerfCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.PoliceDebugCommand.register(event.getDispatcher());
+            de.rolandsw.schedulemc.commands.CityCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.EconomyAdminCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.commands.CompanionCommand.register(event.getDispatcher());
             de.rolandsw.schedulemc.npc.crime.prison.PrisonCommand.register(event.getDispatcher());
@@ -923,6 +926,8 @@ public class ScheduleMC {
     @SubscribeEvent
     public void onServerStopped(ServerStoppedEvent event) {
         de.rolandsw.schedulemc.util.PlayerLanguage.clear();
+        // Bei einem Server-Absturz kommt kein ServerStoppingEvent: Speicher-Zeitplan trotzdem beenden
+        if (saveManager != null) saveManager.stop();
         // The final save happened in onServerStopping; now forget this world completely
         de.rolandsw.schedulemc.util.WorldLifecycle.resetAll();
         de.rolandsw.schedulemc.util.WorldPaths.clear();

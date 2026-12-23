@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.npc.network;
 
 import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
+import de.rolandsw.schedulemc.towing.network.PayTowingInvoicePacket;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.BlockShopCatalog;
 import de.rolandsw.schedulemc.level.ProducerLevel;
@@ -25,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.network.NetworkEvent;
 import org.slf4j.Logger;
 
@@ -107,14 +107,14 @@ public class PurchaseItemPacket {
             return;
         }
 
-        // WICHTIG: Für Tankstellen müssen wir die Bill-Items auch hier hinzufügen, damit die Indizes stimmen!
-        List<ShopEntry> shopItems = new ArrayList<>(merchant.getNpcData().getShopData().getBuyShop().getEntries());
-
-        // Spezialbehandlung für Tankstelle: Füge unbezahlte Rechnungen hinzu (wie in OpenMerchantShopPacket)
-        if (merchant.getMerchantCategory() == MerchantCategory.GAS_STATION) {
-            List<ShopEntry> billEntries = createBillEntries(player);
-            shopItems.addAll(0, billEntries); // Am Anfang einfügen - GLEICHE LOGIK WIE BEIM ÖFFNEN!
+        if (!merchant.isOnWorkPlot()) {
+            player.sendSystemMessage(Component.translatable("message.npc.not_at_workplace")
+                .withStyle(ChatFormatting.RED));
+            return;
         }
+
+        // Same list as the one the client was shown, so the indices match
+        List<ShopEntry> shopItems = OpenMerchantShopPacket.shopEntries(merchant, player);
 
         if (itemIndex < 0 || itemIndex >= shopItems.size()) {
             player.sendSystemMessage(Component.translatable("message.common.invalid_item"));
@@ -122,6 +122,26 @@ public class PurchaseItemPacket {
         }
 
         ShopEntry entry = shopItems.get(itemIndex);
+
+        // Bill rows are not goods: pay the invoice instead of handing out an item
+        String billType = entry.getItem().hasTag() ? entry.getItem().getTag().getString("BillType") : "";
+        switch (billType) {
+            case "NoBill" -> {
+                player.sendSystemMessage(Component.translatable("message.bank.no_outstanding_bills")
+                    .withStyle(ChatFormatting.GREEN));
+                return;
+            }
+            case "FuelBill" -> {
+                processFuelBillPayment(player, merchant, entry, entry.getPrice());
+                return;
+            }
+            case "TowingBill" -> {
+                PayTowingInvoicePacket.payInvoice(player, entry.getItem().getTag().getUUID("InvoiceId"));
+                return;
+            }
+            default -> {
+            }
+        }
 
         // SICHERHEIT: Integer Overflow Prevention
         // Maximale Menge pro Transaktion begrenzen
@@ -185,27 +205,6 @@ public class PurchaseItemPacket {
 
         // HINWEIS: Balance-Prüfung erfolgt atomar in EconomyManager.withdraw()
         // Separate Prüfung hier entfernt wegen TOCTOU Race Condition
-
-        // Spezialbehandlung für Tankrechnungen (Tankstelle)
-        if (merchant.getMerchantCategory() == MerchantCategory.GAS_STATION &&
-            entry.getItem().hasTag() && entry.getItem().getTag() != null) {
-
-            String billType = entry.getItem().getTag().getString("BillType");
-
-            // Prüfe ob es "Keine Rechnungen" ist
-            if ("NoBill".equals(billType)) {
-                player.sendSystemMessage(Component.translatable("message.bank.no_outstanding_bills")
-                    .withStyle(ChatFormatting.GREEN));
-                return;
-            }
-
-            // Prüfe ob es eine echte Rechnung ist
-            if ("FuelBill".equals(billType)) {
-                // Rechnung bezahlen
-                processFuelBillPayment(player, merchant, entry, totalPrice);
-                return;
-            }
-        }
 
         // Spezialbehandlung für Fahrzeuge (Autohändler)
         if (merchant.getMerchantCategory() == MerchantCategory.CAR_DEALER &&
@@ -388,75 +387,5 @@ public class PurchaseItemPacket {
         player.sendSystemMessage(Component.translatable("message.bank.remaining_credit_label").withStyle(ChatFormatting.GRAY)
             .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GREEN));
-    }
-
-    /**
-     * Erstellt Shop-Einträge für unbezahlte Rechnungen (kopiert von OpenMerchantShopPacket)
-     */
-    private List<ShopEntry> createBillEntries(ServerPlayer player) {
-        List<ShopEntry> billEntries = new ArrayList<>();
-
-        // Alle Tankstellen durchgehen
-        for (UUID fuelStationId : FuelStationRegistry.getAllFuelStationIds()) {
-            List<FuelBillManager.UnpaidBill> unpaidBills = FuelBillManager.getUnpaidBills(player.getUUID(), fuelStationId);
-
-            if (!unpaidBills.isEmpty()) {
-                // Summiere alle unbezahlten Rechnungen für diese Tankstelle
-                int totalFueled = 0;
-                double totalCost = 0.0;
-
-                for (FuelBillManager.UnpaidBill bill : unpaidBills) {
-                    totalFueled += bill.amountFueled;
-                    totalCost += bill.totalCost;
-                }
-
-                // Erstelle Bill-Item
-                String stationName = FuelStationRegistry.getDisplayName(fuelStationId);
-                ItemStack billItem = new ItemStack(Items.PAPER);
-                CompoundTag tag = billItem.getOrCreateTag();
-                tag.putString("BillType", "FuelBill");
-                tag.putUUID("FuelStationId", fuelStationId);
-                tag.putInt("TotalFueled", totalFueled);
-                tag.putDouble("TotalCost", totalCost);
-
-                // Setze Namen mit Formatierung
-                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Fuel invoice - %s", stationName)
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-
-                // Erstelle Shop-Entry (Preis ist die Rechnungssumme)
-                ShopEntry billEntry = new ShopEntry(
-                    billItem,
-                    (int) Math.ceil(totalCost), // Preis aufgerundet
-                    true, // Unbegrenzt verfügbar (ist ja eine Rechnung)
-                    1     // Stock: 1
-                );
-
-                billEntries.add(billEntry);
-            }
-        }
-
-        // WICHTIG: Wenn keine Rechnungen vorhanden, zeige trotzdem ein Papier-Item
-        if (billEntries.isEmpty()) {
-            ItemStack noBillItem = new ItemStack(Items.PAPER);
-            CompoundTag tag = noBillItem.getOrCreateTag();
-            tag.putString("BillType", "NoBill");
-            tag.putDouble("TotalCost", 0.0);
-
-            // Setze Namen: Keine offenen Rechnungen
-            noBillItem.setHoverName(Component.translatable("message.bank.no_open_bills")
-                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
-
-            // Erstelle Shop-Entry mit Preis 0
-            ShopEntry noBillEntry = new ShopEntry(
-                noBillItem,
-                0, // Preis: 0€
-                true,
-                1
-            );
-
-            billEntries.add(noBillEntry);
-        }
-
-        return billEntries;
     }
 }

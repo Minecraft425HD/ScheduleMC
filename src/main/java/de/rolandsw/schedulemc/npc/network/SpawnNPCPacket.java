@@ -165,7 +165,7 @@ public class SpawnNPCPacket {
     /**
      * Richtet typ-spezifische Dialoge ein
      */
-    private static void setupDialogForType(NPCData data, String npcName, NPCType npcType, MerchantCategory merchantCategory, BankCategory bankCategory, ServiceCategory serviceCategory) {
+    public static void setupDialogForType(NPCData data, String npcName, NPCType npcType, MerchantCategory merchantCategory, BankCategory bankCategory, ServiceCategory serviceCategory) {
         switch (npcType) {
             case CITIZEN:
                 data.addDialogEntry(new NPCData.DialogEntry(Component.translatable("npc.dialog.resident.intro", npcName).getString(), ""));

@@ -81,7 +81,7 @@ public class ChemicalMixerBlock extends Block implements EntityBlock {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.displayClientMessage(Component.translatable("block.chemical_mixer.phosphorus_added", mixer.getIngredientStatus()), true);
+                player.displayClientMessage(Component.translatable("block.chemical_mixer.phosphorus_added", mixer.getIngredientStatus()), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 0.5f, 1.0f);
                 return InteractionResult.SUCCESS;
             } else {
@@ -96,7 +96,7 @@ public class ChemicalMixerBlock extends Block implements EntityBlock {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.displayClientMessage(Component.translatable("block.chemical_mixer.iodine_added", mixer.getIngredientStatus()), true);
+                player.displayClientMessage(Component.translatable("block.chemical_mixer.iodine_added", mixer.getIngredientStatus()), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 0.5f, 0.8f);
                 return InteractionResult.SUCCESS;
             } else {
@@ -137,7 +137,7 @@ public class ChemicalMixerBlock extends Block implements EntityBlock {
                 message = message.append(Component.translatable("block.chemical_mixer.empty"));
             }
 
-            player.displayClientMessage(message, true);
+            player.displayClientMessage(message, false);
             return InteractionResult.SUCCESS;
         }
 

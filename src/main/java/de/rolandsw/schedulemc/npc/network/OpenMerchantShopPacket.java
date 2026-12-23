@@ -16,7 +16,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.network.NetworkEvent;
@@ -47,9 +46,16 @@ public class OpenMerchantShopPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            if (player.level().getEntity(merchantEntityId) instanceof CustomNPCEntity npc) {
+                openShop(player, npc);
+            }
+        });
+    }
+
+    /** Opens the shop of a merchant or towing service, also used by the "I want to buy" dialogue option. */
+    public static void openShop(net.minecraft.server.level.ServerPlayer player, CustomNPCEntity npc) {
             de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TALK_TO_NPC);
-            Entity entity = player.level().getEntity(merchantEntityId);
-            if (entity instanceof CustomNPCEntity npc) {
+            {
                 // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
                 if (npc.getNpcData() == null) {
                     player.sendSystemMessage(Component.translatable("message.npc.data_unavailable")
@@ -62,6 +68,11 @@ public class OpenMerchantShopPacket {
                     // Prüfe ob NPC innerhalb der Arbeitszeiten ist
                     if (!npc.getNpcData().getScheduleData().isWithinWorkingHours(player.level())) {
                         player.sendSystemMessage(Component.translatable("message.npc.outside_working_hours")
+                            .withStyle(ChatFormatting.RED));
+                        return;
+                    }
+                    if (!npc.isOnWorkPlot()) {
+                        player.sendSystemMessage(Component.translatable("message.npc.not_at_workplace")
                             .withStyle(ChatFormatting.RED));
                         return;
                     }
@@ -99,23 +110,7 @@ public class OpenMerchantShopPacket {
                             .withStyle(ChatFormatting.RED));
                         return;
                     }
-                    List<ShopEntry> shopItems = new ArrayList<>(npc.getNpcData().getShopData().getBuyShop().getEntries());
-
-                    // Spezialbehandlung für Tankstelle: Füge unbezahlte Rechnungen hinzu
-                    if (npc.getMerchantCategory() == MerchantCategory.GAS_STATION) {
-                        List<ShopEntry> billEntries = createFuelBillEntries(player);
-                        shopItems.addAll(0, billEntries); // Am Anfang einfügen
-                    }
-
-                    // Spezialbehandlung für Abschlepper: Füge Towing-Rechnungen hinzu
-                    // Slot 0 ist IMMER für Rechnungen reserviert (nur erste Rechnung anzeigen)
-                    if (npc.getNpcType() == NPCType.TOW_TRUCK_DRIVER) {
-                        List<ShopEntry> towingBillEntries = createTowingBillEntries(player);
-                        // Füge nur den ersten Eintrag ein (entweder erste Rechnung oder "Keine Rechnungen")
-                        if (!towingBillEntries.isEmpty()) {
-                            shopItems.add(0, towingBillEntries.get(0)); // Nur Slot 0
-                        }
-                    }
+                    List<ShopEntry> shopItems = shopEntries(npc, player);
 
                     // Determine display name based on NPC type
                     String displayName = npc.getNpcType() == NPCType.MERCHANT
@@ -165,13 +160,34 @@ public class OpenMerchantShopPacket {
                     });
                 }
             }
-        });
+    }
+
+    /**
+     * The rows of a merchant's shop. Opening and buying both use this list, so the row index
+     * sent by the client points at the same entry on the server.
+     */
+    static List<ShopEntry> shopEntries(CustomNPCEntity npc, ServerPlayer player) {
+        List<ShopEntry> shopItems = new ArrayList<>(npc.getNpcData().getShopData().getBuyShop().getEntries());
+
+        // Gas station: unpaid fuel bills come first
+        if (npc.getMerchantCategory() == MerchantCategory.GAS_STATION) {
+            shopItems.addAll(0, createFuelBillEntries(player));
+        }
+
+        // Towing: slot 0 is always the oldest unpaid invoice (or the "no invoices" note)
+        if (npc.getNpcType() == NPCType.TOW_TRUCK_DRIVER) {
+            List<ShopEntry> towingBillEntries = createTowingBillEntries(player);
+            if (!towingBillEntries.isEmpty()) {
+                shopItems.add(0, towingBillEntries.get(0));
+            }
+        }
+        return shopItems;
     }
 
     /**
      * Erstellt Shop-Einträge für unbezahlte Tankrechnungen
      */
-    private List<ShopEntry> createFuelBillEntries(ServerPlayer player) {
+    private static List<ShopEntry> createFuelBillEntries(ServerPlayer player) {
         List<ShopEntry> billEntries = new ArrayList<>();
 
         // Alle Tankstellen durchgehen
@@ -241,7 +257,7 @@ public class OpenMerchantShopPacket {
     /**
      * Erstellt Shop-Einträge für unbezahlte Abschlepprechnungen
      */
-    private List<ShopEntry> createTowingBillEntries(ServerPlayer player) {
+    private static List<ShopEntry> createTowingBillEntries(ServerPlayer player) {
         List<ShopEntry> billEntries = new ArrayList<>();
 
         // Hole unbezahlte Abschlepprechnungen

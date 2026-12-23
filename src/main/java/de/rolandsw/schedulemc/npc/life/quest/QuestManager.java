@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.quest;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.npc.data.NPCType;
@@ -13,6 +14,7 @@ import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import org.slf4j.Logger;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
+import de.rolandsw.schedulemc.util.NbtTypeAdapter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +37,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * - Quest-Belohnungen verteilen
  */
 public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestManagerData> {
+
+    /** QuestProgress holds ItemStack rewards, so it is stored through its NBT form */
+    static final Gson GSON = GsonHelper.get().newBuilder()
+        .registerTypeAdapter(QuestProgress.class, NbtTypeAdapter.of(QuestProgress::save, QuestProgress::load))
+        .create();
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -94,7 +101,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
     private QuestManager(MinecraftServer server) {
         super(
             de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_quests.json"),
-            GsonHelper.get()
+            GSON
         );
         load();
         registerDefaultTemplates();  // NOPMD

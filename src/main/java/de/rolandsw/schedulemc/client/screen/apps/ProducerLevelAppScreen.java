@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.level.LevelRequirements;
 import de.rolandsw.schedulemc.level.UnlockCategory;
 import de.rolandsw.schedulemc.level.client.ClientProducerLevelCache;
@@ -28,7 +31,7 @@ public class ProducerLevelAppScreen extends Screen {
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 260;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
     private static final int SCROLL_SPEED = 15;
 
@@ -78,7 +81,7 @@ public class ProducerLevelAppScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // Register listener for cache updates
         ClientProducerLevelCache.setUpdateListener(this::onCacheUpdated);
@@ -128,7 +131,7 @@ public class ProducerLevelAppScreen extends Screen {
         Component backLabel = currentView == ViewMode.OVERVIEW
                 ? Component.translatable("gui.app.level.back")
                 : Component.translatable("gui.app.level.back_to_overview");
-        addRenderableWidget(Button.builder(backLabel, button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, backLabel, button -> {
             if (currentView == ViewMode.OVERVIEW) {
                 if (minecraft != null) {
                     minecraft.setScreen(parentScreen);
@@ -145,12 +148,12 @@ public class ProducerLevelAppScreen extends Screen {
                 scrollOffset = 0;
                 initButtons();
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Refresh-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.level.refresh"), button -> {
+        addRenderableWidget(new UiButton(leftPos + WIDTH - 98, topPos + HEIGHT - 23, 90, 18, Component.translatable("gui.common.refresh"), button -> {
             refreshData();
-        }).bounds(leftPos + WIDTH - 30, topPos + HEIGHT - 30, 20, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void refreshData() {
@@ -173,16 +176,10 @@ public class ProducerLevelAppScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, cachedTitleStr, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitleStr);
 
         int contentY = topPos + 32;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
         switch (currentView) {
             case OVERVIEW -> renderOverviewView(guiGraphics, contentY, contentEndY);
@@ -240,12 +237,12 @@ public class ProducerLevelAppScreen extends Screen {
         }
 
         double unlockPercent = total > 0 ? (double) unlocked / total * 100.0 : 0;
-        String unlockText = String.format(cachedUnlockedRatioPatternStr, unlocked, total, unlockPercent);
+        String unlockText = String.format(cachedUnlockedRatioPatternStr, unlocked, total, String.format("%.0f", (double) unlockPercent));
         guiGraphics.drawCenteredString(this.font, unlockText, leftPos + WIDTH / 2, startY + 52, 0xFFFFFF);
 
         int soldTotal = ClientProducerLevelCache.getTotalItemsSold();
         double revenue = ClientProducerLevelCache.getTotalRevenue();
-        String revenueValue = String.format(cachedRevenueValuePatternStr, revenue);
+        String revenueValue = String.format(cachedRevenueValuePatternStr, String.format("%.0f", (double) revenue));
         String statsText = "\u00A77" + cachedItemsSoldStr + ": \u00A7f" + soldTotal +
                 " \u00A77| " + cachedRevenueStr + ": " + revenueValue;
         guiGraphics.drawCenteredString(this.font, statsText, leftPos + WIDTH / 2, startY + 62, 0xFFFFFF);
@@ -280,7 +277,7 @@ public class ProducerLevelAppScreen extends Screen {
                 guiGraphics.drawString(this.font, countText, leftPos + WIDTH - 18 - countWidth, y + 4, 0xFFFFFF);
 
                 // Beschreibung
-                guiGraphics.drawString(this.font, "\u00A78" + category.getDescription(),
+                guiGraphics.drawString(this.font, UiTheme.fit(this.font, "\u00A78" + category.getDescription(), WIDTH - 36),
                         leftPos + 15, y + 16, 0x888888);
             }
             y += CATEGORY_ROW_HEIGHT;
@@ -474,7 +471,7 @@ public class ProducerLevelAppScreen extends Screen {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
 
         int contentY = topPos + 32;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
         // Klick auf Kategorie-Zeile in OVERVIEW
         if (currentView == ViewMode.OVERVIEW) {

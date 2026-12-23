@@ -37,7 +37,7 @@ public class MediumAgingChamberMenu extends AbstractContainerMenu {
         // 9 slots in 3x3 grid
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                addSlot(new SlotItemHandler(h, j + i * 3, 44 + j * 18, 17 + i * 18));
+                addSlot(new SlotItemHandler(h, j + i * 3, 44 + j * 18, 22 + i * 18));
             }
         }
         for (int i = 0; i < 3; i++) {

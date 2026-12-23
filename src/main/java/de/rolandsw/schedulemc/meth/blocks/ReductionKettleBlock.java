@@ -67,7 +67,7 @@ public class ReductionKettleBlock extends Block implements EntityBlock {
                 if (!player.isCreative()) {
                     heldItem.shrink(1);
                 }
-                player.displayClientMessage(Component.translatable("block.meth.paste_added"), true);
+                player.displayClientMessage(Component.translatable("block.meth.paste_added"), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_FILL_LAVA, 0.5f, 1.0f);
                 return InteractionResult.SUCCESS;
             } else {
@@ -100,7 +100,7 @@ public class ReductionKettleBlock extends Block implements EntityBlock {
             // Status anzeigen
             player.displayClientMessage(Component.translatable("block.meth.status_header").append(Component.literal("\n"))
                     .append(Component.translatable("block.meth.status_temp", kettle.getTemperatureInt(), kettle.getTemperatureZone())).append(Component.literal("\n"))
-                    .append(Component.translatable("block.meth.add_paste_hint")), true);
+                    .append(Component.translatable("block.meth.add_paste_hint")), false);
             return InteractionResult.SUCCESS;
         }
 

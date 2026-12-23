@@ -34,8 +34,7 @@ public class ApiaryMenu extends AbstractContainerMenu {
     private void addSlots(Inventory inv) {
         if (blockEntity == null) return;
         var h = blockEntity.getItemHandler();
-        addSlot(new SlotItemHandler(h, 0, 62, 35)); // Output slot 1
-        addSlot(new SlotItemHandler(h, 1, 98, 35)); // Output slot 2
+        addSlot(new SlotItemHandler(h, 0, 80, 35)); // Output slot
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
                 addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
@@ -59,8 +58,8 @@ public class ApiaryMenu extends AbstractContainerMenu {
         Slot s = slots.get(i);
         if (!s.hasItem()) return ItemStack.EMPTY;
         ItemStack st = s.getItem(), c = st.copy();
-        if (i < 2) {
-            if (!moveItemStackTo(st, 2, slots.size(), true)) return ItemStack.EMPTY;
+        if (i < 1) {
+            if (!moveItemStackTo(st, 1, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             return ItemStack.EMPTY; // Cannot move into output slots
         }

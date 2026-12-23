@@ -315,7 +315,9 @@ public class NegotiationPacket {
                 // Erfolgsmeldung mit aktuellem Wallet-Wert
                 if (walletItem.getItem() instanceof CashItem) {
                     double walletValue = WalletManager.getBalance(player.getUUID());
-                    String drugName = drugType.getDisplayName();
+                    // Crack is booked as COCAINE but is its own product to the player
+                    String drugName = "CRACK".equals(PackagedDrugItem.getItemType(soldItem))
+                        ? "Crack" : drugType.getDisplayName();
                     player.sendSystemMessage(Component.translatable("message.negotiation.sale_success", offeredGrams, drugName, de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
                     player.sendSystemMessage(Component.translatable("message.tobacco.wallet_summary", de.rolandsw.schedulemc.util.MoneyText.number(walletValue, 2), npc.getNpcData().getWallet()));
                 }

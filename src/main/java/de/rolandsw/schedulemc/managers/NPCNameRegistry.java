@@ -123,19 +123,31 @@ public class NPCNameRegistry {
      * @return Der gefundene CustomNPCEntity oder null
      */
     public static CustomNPCEntity findNPCByName(String name, ServerLevel level) {
-        Integer entityId = getEntityId(name);
-        if (entityId == null) return null;
-
-        Entity entity = level.getEntity(entityId);
-        if (entity instanceof CustomNPCEntity) {
-            return (CustomNPCEntity) entity;
+        if (name == null) return null;
+        String wanted = name.trim();
+        Integer entityId = getEntityId(wanted);
+        if (entityId != null && level.getEntity(entityId) instanceof CustomNPCEntity npc
+                && wanted.equals(npc.getNpcName())) {
+            return npc;
         }
 
-        // Entity existiert nicht mehr → Aufräumen
-        LOGGER.warn("NPC not found for registered name: {} (ID: {})", name, entityId);
-        unregisterName(name);
-
+        // Entity IDs are only valid until the world is reloaded: search by name and remember the new ID.
+        // Nothing is removed if there is no match, the NPC may simply be in an unloaded chunk.
+        for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof CustomNPCEntity npc && wanted.equals(npc.getNpcName())) {
+                nameToEntityId.put(wanted, npc.getId());
+                dirty = true;
+                return npc;
+            }
+        }
         return null;
+    }
+
+    /** Called when a registered NPC is loaded again and therefore has a new entity ID. */
+    public static void updateEntityId(String name, int entityId) {
+        if (name != null && nameToEntityId.replace(name.trim(), entityId) != null) {
+            dirty = true;
+        }
     }
 
     /**

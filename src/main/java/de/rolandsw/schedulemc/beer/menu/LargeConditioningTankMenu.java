@@ -37,7 +37,7 @@ public class LargeConditioningTankMenu extends AbstractContainerMenu {
 
         // 4x4 grid for 16 slots
         int startX = 53;
-        int startY = 8;
+        int startY = 22;
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 4; col++) {
                 int index = row * 4 + col;
@@ -52,14 +52,14 @@ public class LargeConditioningTankMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inv) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 104 + i * 18));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory inv) {
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inv, i, 8 + i * 18, 142));
+            addSlot(new Slot(inv, i, 8 + i * 18, 162));
         }
     }
 

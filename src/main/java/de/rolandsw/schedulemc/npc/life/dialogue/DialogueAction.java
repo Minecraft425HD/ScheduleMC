@@ -219,8 +219,10 @@ public class DialogueAction {
             "open_trade",
             "Open trade menu",
             (ctx, npc) -> {
-                ctx.setFlag("open_trade_menu");
                 ctx.endDialogue();
+                if (ctx.getPlayer() != null) {
+                    de.rolandsw.schedulemc.npc.network.OpenMerchantShopPacket.openShop(ctx.getPlayer(), npc);
+                }
             }
         );
     }

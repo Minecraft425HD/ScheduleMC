@@ -64,7 +64,7 @@ public class VacuumDryerBlock extends Block implements EntityBlock {
                 }
                 player.displayClientMessage(Component.translatable(
                         "block.meth.vacuum_input", dryer.getActiveSlots()
-                ), true);
+                ), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE, 0.5f, 1.5f);
                 return InteractionResult.SUCCESS;
             } else {

@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.towing.MembershipManager;
 import de.rolandsw.schedulemc.towing.MembershipData;
@@ -26,8 +29,8 @@ import java.util.UUID;
 public class TowingServiceAppScreen extends Screen {
 
     private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
     private static final int VEHICLE_ITEM_HEIGHT = 60;
 
@@ -67,7 +70,7 @@ public class TowingServiceAppScreen extends Screen {
         cachedRequestText = Component.translatable("gui.app.towing.request").getString();
 
         this.leftPos = (this.width - WIDTH) / 2;
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         if (minecraft != null && minecraft.player != null) {
             this.playerId = minecraft.player.getUUID();
@@ -76,18 +79,18 @@ public class TowingServiceAppScreen extends Screen {
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.back"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 60, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Mitgliedschaft-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.towing.membership"), button -> {
+        addRenderableWidget(new UiButton(leftPos + WIDTH - 118, topPos + HEIGHT - 23, 110, 18, Component.translatable("gui.app.towing.membership"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(new MembershipSelectionScreen(this, membership));
             }
-        }).bounds(leftPos + 80, topPos + HEIGHT - 30, 110, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void loadVehicles() {
@@ -168,15 +171,7 @@ public class TowingServiceAppScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone border
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-
-        // White background
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFFFFFFF);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 35, 0xFFF8F8F8);
-        guiGraphics.drawString(this.font, "\u00a70\u00a7l" + cachedTitleText, leftPos + 10, topPos + 13, 0x000000, false);
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitleText);
 
         // Membership status area
         int membershipY = topPos + 40;
@@ -184,14 +179,16 @@ public class TowingServiceAppScreen extends Screen {
 
         // Vehicle list
         int vehicleListY = membershipY + 45;
-        int vehicleListHeight = HEIGHT - 120;
+        int vehicleListHeight = HEIGHT - 115;
 
         if (vehicles.isEmpty()) {
             guiGraphics.drawCenteredString(this.font,
                 cachedNoVehiclesText,
                 leftPos + WIDTH / 2, vehicleListY + 20, 0xFF999999);
         } else {
+            guiGraphics.enableScissor(leftPos, vehicleListY, leftPos + WIDTH, vehicleListY + vehicleListHeight);
             renderVehicleList(guiGraphics, vehicleListY, vehicleListHeight, mouseX, mouseY);
+            guiGraphics.disableScissor();
         }
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -199,25 +196,25 @@ public class TowingServiceAppScreen extends Screen {
 
     private void renderMembershipStatus(GuiGraphics guiGraphics, int y) {
         // Background for membership card
-        guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 40, 0xFFF0F0F0);
+        guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 40, UiTheme.SURFACE);
 
         if (membership != null && membership.isActive()) {
             MembershipTier tier = membership.getTier();
             String tierName = Component.translatable(tier.getTranslationKey()).getString();
             int coverage = tier.getCoveragePercent();
 
-            guiGraphics.drawString(this.font, "§0§l" + tierName, leftPos + 15, y + 5, 0x000000, false);
-            guiGraphics.drawString(this.font, "§7" + Component.translatable("gui.app.towing.coverage", coverage).getString(),
-                leftPos + 15, y + 18, 0xFF666666, false);
+            guiGraphics.drawString(this.font, "§l" + tierName, leftPos + 15, y + 5, UiTheme.TEXT, false);
+            guiGraphics.drawString(this.font, "" + Component.translatable("gui.app.towing.coverage", coverage).getString(),
+                leftPos + 15, y + 18, UiTheme.MUTED, false);
 
             int daysUntilPayment = membership.getDaysUntilPayment();
-            guiGraphics.drawString(this.font, "§7" + Component.translatable("gui.app.towing.next_payment", daysUntilPayment).getString(),
-                leftPos + 15, y + 28, 0xFF666666, false);
+            guiGraphics.drawString(this.font, "" + Component.translatable("gui.app.towing.next_payment", daysUntilPayment).getString(),
+                leftPos + 15, y + 28, UiTheme.MUTED, false);
         } else {
-            guiGraphics.drawString(this.font, "§0§l" + cachedTierNoneText,
-                leftPos + 15, y + 5, 0x000000, false);
-            guiGraphics.drawString(this.font, "§7" + cachedNoCoverageText,
-                leftPos + 15, y + 18, 0xFF666666, false);
+            guiGraphics.drawString(this.font, "§l" + cachedTierNoneText,
+                leftPos + 15, y + 5, UiTheme.TEXT, false);
+            guiGraphics.drawString(this.font, "" + cachedNoCoverageText,
+                leftPos + 15, y + 18, UiTheme.MUTED, false);
         }
     }
 
@@ -239,14 +236,14 @@ public class TowingServiceAppScreen extends Screen {
         int itemX = x + 10;
 
         // Background
-        guiGraphics.fill(itemX, y, itemX + itemWidth, y + VEHICLE_ITEM_HEIGHT - 5, 0xFFF8F8F8);
+        guiGraphics.fill(itemX, y, itemX + itemWidth, y + VEHICLE_ITEM_HEIGHT - 5, UiTheme.SURFACE);
 
         // Border
-        guiGraphics.fill(itemX, y + VEHICLE_ITEM_HEIGHT - 6, itemX + itemWidth, y + VEHICLE_ITEM_HEIGHT - 5, 0xFFE0E0E0);
+        guiGraphics.fill(itemX, y + VEHICLE_ITEM_HEIGHT - 6, itemX + itemWidth, y + VEHICLE_ITEM_HEIGHT - 5, UiTheme.LINE);
 
         // Vehicle name/type
         String vehicleName = vehicleInfo.getDisplayName();
-        guiGraphics.drawString(this.font, "§0§l" + vehicleName, itemX + 5, y + 5, 0x000000, false);
+        guiGraphics.drawString(this.font, "§l" + vehicleName, itemX + 5, y + 5, UiTheme.TEXT, false);
 
         // Damage display with color coding
         int damage = (int) vehicleInfo.damage;
@@ -271,7 +268,7 @@ public class TowingServiceAppScreen extends Screen {
         boolean isHovering = mouseX >= buttonX && mouseX <= buttonX + 70 &&
                             mouseY >= buttonY && mouseY <= buttonY + 35;
 
-        int buttonColor = isHovering ? 0xFF3399FF : 0xFF0066CC;
+        int buttonColor = isHovering ? 0xFF379659 : 0xFF2F7D4A;
         guiGraphics.fill(buttonX, buttonY, buttonX + 70, buttonY + 35, buttonColor);
 
         guiGraphics.drawCenteredString(this.font,
@@ -312,7 +309,7 @@ public class TowingServiceAppScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) { // Left click
+        if (button == 0 && mouseY >= topPos + 85 && mouseY < topPos + HEIGHT - 29) { // Left click
             int vehicleListY = topPos + 85;
 
             for (int i = 0; i < vehicles.size(); i++) {
@@ -341,9 +338,9 @@ public class TowingServiceAppScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (!vehicles.isEmpty() && vehicles.size() * VEHICLE_ITEM_HEIGHT > HEIGHT - 120) {
+        if (!vehicles.isEmpty() && vehicles.size() * VEHICLE_ITEM_HEIGHT > HEIGHT - 115) {
             scrollOffset -= (int)(delta * 10);
-            scrollOffset = Math.max(0, Math.min(scrollOffset, vehicles.size() * VEHICLE_ITEM_HEIGHT - (HEIGHT - 120)));
+            scrollOffset = Math.max(0, Math.min(scrollOffset, vehicles.size() * VEHICLE_ITEM_HEIGHT - (HEIGHT - 115)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);

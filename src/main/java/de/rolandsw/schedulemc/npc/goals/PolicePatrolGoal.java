@@ -23,9 +23,7 @@ public class PolicePatrolGoal extends Goal {
     private BlockPos wanderTarget;
     private static final double ARRIVAL_THRESHOLD = 2.0D;
     private static final double ARRIVAL_THRESHOLD_SQR = ARRIVAL_THRESHOLD * ARRIVAL_THRESHOLD; // Performance: Distance squared
-    private static final int RECALCULATE_INTERVAL = 100; // Alle 5 Sekunden neu berechnen
     private static final int DISTANCE_CHECK_INTERVAL = 20; // Performance: Distanz-Check nur 1x/Sek statt jeden Tick
-    private int tickCounter = 0;
     private int wanderTickCounter = 0;
     private int distanceCheckCounter = 0;
     private static final int WANDER_INTERVAL = 200; // Alle 10 Sekunden neues Wander-Ziel
@@ -104,16 +102,8 @@ public class PolicePatrolGoal extends Goal {
                 // Setze neues Ziel
                 currentTarget = patrolPoints.get(nextIndex);
                 hasArrived = false;
-                tickCounter = 0;
                 wanderTickCounter = 0;
-
-                // Starte Bewegung zum nächsten Punkt
-                npc.getNavigation().moveTo(
-                    currentTarget.getX() + 0.5,
-                    currentTarget.getY(),
-                    currentTarget.getZ() + 0.5,
-                    npc.getNpcData().getBehavior().getMovementSpeed()
-                );
+                wanderTarget = null;
             }
         }
 
@@ -124,18 +114,12 @@ public class PolicePatrolGoal extends Goal {
     public void start() {
         if (currentTarget != null) {
             hasArrived = false;
-            tickCounter = 0;
             wanderTickCounter = 0;
             distanceCheckCounter = 0;
             wanderTarget = null;
 
             // Gehe zum Patrouillenpunkt
-            npc.getNavigation().moveTo(
-                currentTarget.getX() + 0.5,
-                currentTarget.getY(),
-                currentTarget.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
+            npc.getWalker().walkTo(currentTarget, npc.getNpcData().getBehavior().getMovementSpeed());
         }
     }
 
@@ -145,7 +129,6 @@ public class PolicePatrolGoal extends Goal {
             return;
         }
 
-        tickCounter++;
         wanderTickCounter++;
         distanceCheckCounter++;
 
@@ -162,46 +145,30 @@ public class PolicePatrolGoal extends Goal {
                 // Gerade angekommen - speichere Ankunftszeit (DayTime für /time add Kompatibilität)
                 hasArrived = true;
                 npc.getNpcData().getPoliceData().setPatrolArrivalTime(npc.level().getDayTime());
-                npc.getNavigation().stop();
+                npc.getWalker().stop();
             }
         }
 
+        double speed = npc.getNpcData().getBehavior().getMovementSpeed();
         if (hasArrived) {
             // Am Punkt angekommen - wandere im Radius herum
             if (wanderTickCounter >= WANDER_INTERVAL) {
                 wanderTickCounter = 0;
                 setNewWanderTarget();
             }
-        } else {
-            // Performance-Optimierung: Pfad nur neu berechnen wenn Navigation failed ist
-            // Statt blind alle 100 Ticks neu zu berechnen
-            if (npc.getNavigation().isDone()) {
-                // Navigation ist fertig/failed - neu berechnen
-                npc.getNavigation().moveTo(
-                    currentTarget.getX() + 0.5,
-                    currentTarget.getY(),
-                    currentTarget.getZ() + 0.5,
-                    npc.getNpcData().getBehavior().getMovementSpeed()
-                );
-            } else if (tickCounter >= RECALCULATE_INTERVAL) {
-                // Fallback: Alle 100 Ticks neu berechnen (für stuck-Prevention)
-                tickCounter = 0;
-                npc.getNavigation().moveTo(
-                    currentTarget.getX() + 0.5,
-                    currentTarget.getY(),
-                    currentTarget.getZ() + 0.5,
-                    npc.getNpcData().getBehavior().getMovementSpeed()
-                );
+            if (wanderTarget != null) {
+                npc.getWalker().walkTo(wanderTarget, speed * 0.8); // Etwas langsamer beim Wandern
             }
+        } else {
+            npc.getWalker().walkTo(currentTarget, speed);
         }
     }
 
     @Override
     public void stop() {
-        npc.getNavigation().stop();
+        npc.getWalker().stop();
 
         // Reset state (Index wird jetzt in canContinueToUse() inkrementiert)
-        tickCounter = 0;
         wanderTickCounter = 0;
         distanceCheckCounter = 0;
         currentTarget = null;
@@ -224,13 +191,5 @@ public class PolicePatrolGoal extends Goal {
         int offsetZ = ThreadLocalRandom.current().nextInt(radius * 2 + 1) - radius;
 
         wanderTarget = currentTarget.offset(offsetX, 0, offsetZ);
-
-        // Gehe zum Wander-Ziel
-        npc.getNavigation().moveTo(
-            wanderTarget.getX() + 0.5,
-            wanderTarget.getY(),
-            wanderTarget.getZ() + 0.5,
-            npc.getNpcData().getBehavior().getMovementSpeed() * 0.8 // Etwas langsamer beim Wandern
-        );
     }
 }

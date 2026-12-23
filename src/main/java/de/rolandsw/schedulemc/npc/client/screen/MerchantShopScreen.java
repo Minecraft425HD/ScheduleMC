@@ -1,8 +1,12 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import com.mojang.logging.LogUtils;
+import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
+import de.rolandsw.schedulemc.economy.network.RequestBankDataPacket;
 import de.rolandsw.schedulemc.level.client.ClientProducerLevelCache;
 import de.rolandsw.schedulemc.npc.data.ShopEntry;
+import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.menu.MerchantShopMenu;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import de.rolandsw.schedulemc.npc.network.PurchaseItemPacket;
@@ -41,58 +45,31 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern DIGITS_ONLY = Pattern.compile("\\d*");
 
-    // ─── GUI Dimensionen ─────────────────────────────────────────────
+    // ─── Layout ──────────────────────────────────────────────────────
     private static final int GUI_W = 360;
-    private static final int GUI_H = 230;
+    private static final int GUI_H = 236;
     private static final int VISIBLE_ROWS = 7;
-    private static final int ROW_H = 22;
+    private static final int ROW_H = 24;
+    private static final int LIST_Y = NpcGui.HEADER_H + 4;
+    private static final int FOOTER_H = 26;
 
-    // Spalten-X-Positionen (relativ zum GUI-Ursprung)
-    private static final int COL_ICON   = 8;
-    private static final int COL_NAME   = 28;
-    private static final int COL_PRICE  = 155;
-    private static final int COL_STOCK  = 210;
+    // Spalten relativ zum GUI-Ursprung
+    private static final int COL_ICON   = 10;
+    private static final int COL_NAME   = 32;
+    private static final int COL_PRICE_END = 236;
+    private static final int COL_MINUS  = 244;
     private static final int COL_INPUT  = 260;
-    private static final int COL_TOTAL  = 310;
+    private static final int COL_PLUS   = 296;
+    private static final int COL_TOTAL_END = 348;
 
-    // Header Y
-    private static final int HEADER_Y   = 22;
-    private static final int LIST_Y     = 35;
-    private static final int FOOTER_Y_OFFSET = 25; // von unten
-
-    // ─── Dark Theme Farben ────────────────────────────────────────────
-    private static final int C_BG           = 0xFF1E1E1E;
-    private static final int C_BG_HEADER    = 0xFF2A2A2A;
-    private static final int C_BG_ROW_ODD   = 0xFF252525;
-    private static final int C_BG_ROW_EVEN  = 0xFF2B2B2B;
-    private static final int C_BG_HOVER     = 0xFF333D4A;
-    private static final int C_BG_OOS       = 0xFF3A1A1A; // out of stock
-    private static final int C_BG_FOOTER    = 0xFF212121;
-    private static final int C_BORDER       = 0xFF444444;
-    private static final int C_TEXT         = 0xFFFFFFFF;
-    private static final int C_TEXT_GRAY    = 0xFFAAAAAA;
-    private static final int C_TEXT_DARK    = 0xFF777777;
-    private static final int C_PRICE        = 0xFF55FF55;
-    private static final int C_STOCK        = 0xFFFFAA00;
-    private static final int C_STOCK_OOS    = 0xFFFF5555;
-    private static final int C_TOTAL_POS    = 0xFFFFFF55;
-    private static final int C_ACCENT       = 0xFF4A90E2;
-    private static final int C_SCROLL_BAR   = 0xFF4A90E2;
-    private static final int C_SCROLL_BG    = 0xFF333333;
+    /** Upper limit of the plus button for unlimited stock. */
+    private static final int MAX_QTY = 9999;
 
     // ─── State ────────────────────────────────────────────────────────
     private final List<ShopItemRow> shopItemRows = new ArrayList<>();
     private int scrollOffset = 0;
 
-    // Gecachte Strings
-    private String cachedColItem;
-    private String cachedColPrice;
-    private String cachedColStock;
-    private String cachedColQty;
-    private String cachedColTotal;
-    private String cachedTotalLabel;
-
-    private Button buyButton;
+    private final List<Button> stepButtons = new ArrayList<>();
 
     // ─── Konstruktor ──────────────────────────────────────────────────
 
@@ -108,25 +85,20 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
     protected void init() {
         super.init();
 
-        cachedColItem   = Component.translatable("screen.merchant_shop.column_item").getString();
-        cachedColPrice  = Component.translatable("screen.merchant_shop.column_price").getString();
-        cachedColStock  = Component.translatable("screen.merchant_shop.column_stock").getString();
-        cachedColQty    = Component.translatable("screen.merchant_shop.column_quantity").getString();
-        cachedColTotal  = Component.translatable("screen.merchant_shop.column_total").getString();
-        cachedTotalLabel = Component.translatable("screen.merchant_shop.total_cost").getString();
+        // Balance for the header and the footer
+        NPCNetworkHandler.sendToServer(new RequestBankDataPacket());
 
         loadShopItems();
         rebuildInputFields();
-        addBuyButton();
+        addFooterButtons();
     }
 
-    private void addBuyButton() {
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-        buyButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.common.buy"),
-            btn -> purchaseAllItems()
-        ).bounds(x + GUI_W - 72, y + GUI_H - FOOTER_Y_OFFSET + 2, 64, 18).build());
+    private void addFooterButtons() {
+        int y = topPos + GUI_H - FOOTER_H + 4;
+        addRenderableWidget(new UiButton(leftPos + GUI_W - 140, y, 62, 18,
+            Component.translatable("gui.common.close"), btn -> onClose(), UiButton.Style.NORMAL));
+        addRenderableWidget(new UiButton(leftPos + GUI_W - 72, y, 64, 18,
+            Component.translatable("gui.common.buy"), btn -> purchaseAllItems(), UiButton.Style.PRIMARY));
     }
 
     // ─── Item-Laden ───────────────────────────────────────────────────
@@ -143,7 +115,8 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
             row.requiredLevel  = entry.getRequiredLevel();
             row.locked         = row.requiredLevel > 0 && playerLevel < row.requiredLevel;
             if (row.item.hasTag() && row.item.getTag().contains("BillType")) {
-                row.savedQty = "1";
+                // An open invoice is preselected, the "no invoices" note cannot be chosen
+                row.savedQty = "NoBill".equals(row.item.getTag().getString("BillType")) ? "" : "1";
                 row.isBill   = true;
             }
             shopItemRows.add(row);
@@ -159,8 +132,11 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
             if (row.input != null) { removeWidget(row.input); row.input = null; }
         }
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        stepButtons.forEach(this::removeWidget);
+        stepButtons.clear();
+
+        int x = leftPos;
+        int y = topPos;
         int visible = Math.min(VISIBLE_ROWS, shopItemRows.size() - scrollOffset);
 
         for (int i = 0; i < visible; i++) {
@@ -169,22 +145,22 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
             boolean oos = !row.unlimited && row.stock <= 0;
 
             EditBox box = new EditBox(this.font,
-                x + COL_INPUT, y + LIST_Y + i * ROW_H + 3, 40, 15,
+                x + COL_INPUT + 1, y + LIST_Y + i * ROW_H + 5, 32, 14,
                 Component.translatable("screen.merchant_shop.quantity"));
             box.setMaxLength(4);
 
             if (row.isBill) {
-                box.setValue("1");
+                box.setValue(row.savedQty);
                 box.setEditable(false);
                 box.setTextColor(0xAAAAAA);
             } else if (row.locked) {
                 box.setValue("0");
                 box.setEditable(false);
-                box.setTextColor(C_STOCK_OOS);
+                box.setTextColor(NpcGui.RED);
             } else if (oos) {
                 box.setValue("0");
                 box.setEditable(false);
-                box.setTextColor(C_STOCK_OOS);
+                box.setTextColor(NpcGui.RED);
             } else {
                 box.setValue(row.savedQty);
                 boolean isVehicle = row.item.getItem() instanceof ItemSpawnVehicle;
@@ -199,7 +175,25 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
             }
             row.input = box;
             addRenderableWidget(box);
+            // der Platzhalter "keine offenen Rechnungen" braucht kein Mengenfeld
+            box.visible = !(row.isBill && row.price <= 0);
+
+            if (!row.isBill && !row.locked && !oos) {
+                addStepButton(x + COL_MINUS, y + LIST_Y + i * ROW_H + 5, "-", row, -1);
+                addStepButton(x + COL_PLUS, y + LIST_Y + i * ROW_H + 5, "+", row, 1);
+            }
         }
+    }
+
+    private void addStepButton(int x, int y, String label, ShopItemRow row, int step) {
+        Button button = new UiButton(x, y, 14, 14, Component.literal(label), btn -> {
+            int max = row.item.getItem() instanceof ItemSpawnVehicle ? 1
+                : row.unlimited ? MAX_QTY : Math.min(row.stock, MAX_QTY);
+            int qty = Math.max(0, Math.min(max, parsePositiveIntOrZero(row.input.getValue()) + step));
+            row.input.setValue(qty == 0 ? "" : String.valueOf(qty));
+        }, UiButton.Style.NORMAL);
+        stepButtons.add(button);
+        addRenderableWidget(button);
     }
 
     // ─── Scrollen ─────────────────────────────────────────────────────
@@ -225,7 +219,9 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
         saveInputValues();
         int sent = 0;
 
-        for (int i = 0; i < shopItemRows.size(); i++) {
+        // Bottom up: invoices sit at the top and leave the list once paid, which must not
+        // shift the indices of the rows still to be bought
+        for (int i = shopItemRows.size() - 1; i >= 0; i--) {
             ShopItemRow row = shopItemRows.get(i);
             if (row.locked) continue;
             if (row.savedQty.isEmpty() || "0".equals(row.savedQty)) continue;
@@ -263,51 +259,41 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-
-        // Äußerer Rahmen + Hintergrund
-        g.fill(x - 1, y - 1, x + GUI_W + 1, y + GUI_H + 1, C_BORDER);
-        g.fill(x, y, x + GUI_W, y + GUI_H, C_BG);
-
-        // Header-Bereich
-        g.fill(x, y, x + GUI_W, y + HEADER_Y + 10, C_BG_HEADER);
-        g.fill(x, y + HEADER_Y + 10, x + GUI_W, y + HEADER_Y + 11, C_BORDER);
-
-        // Footer-Bereich
-        int footerY = y + GUI_H - FOOTER_Y_OFFSET;
-        g.fill(x, footerY - 1, x + GUI_W, footerY, C_BORDER);
-        g.fill(x, footerY, x + GUI_W, y + GUI_H, C_BG_FOOTER);
-
-        // Zebrastreifen für sichtbare Zeilen
-        int visible = Math.min(VISIBLE_ROWS, shopItemRows.size() - scrollOffset);
-        for (int i = 0; i < VISIBLE_ROWS; i++) {
-            int rowY = y + LIST_Y + i * ROW_H;
-            int rowColor = (i % 2 == 0) ? C_BG_ROW_EVEN : C_BG_ROW_ODD;
-
-            if (i < visible) {
-                ShopItemRow row = shopItemRows.get(i + scrollOffset);
-                boolean oos = !row.unlimited && row.stock <= 0;
-                if (oos || row.locked) rowColor = C_BG_OOS;
-            }
-
-            // Hover
-            boolean hovered = my >= rowY && my < rowY + ROW_H && mx >= x && mx < x + GUI_W - (hasScrollbar() ? 8 : 0);
-            g.fill(x, rowY, x + GUI_W - (hasScrollbar() ? 8 : 0), rowY + ROW_H,
-                (hovered && i < visible) ? C_BG_HOVER : rowColor);
+        int x = leftPos;
+        int y = topPos;
+        NpcGui.frame(g, x, y, GUI_W, GUI_H);
+        CustomNPCEntity npc = npc();
+        NpcGui.header(g, font, x, y, GUI_W, npc,
+            Component.literal(menu.getCategory().getDisplayName()),
+            Component.literal(npc != null ? npc.getNpcName() : ""));
+        if (ClientBankDataCache.hasData()) {
+            NpcGui.headerRight(g, font, x, y, GUI_W,
+                Component.translatable("screen.merchant_shop.account").getString(), NpcGui.MUTED,
+                MoneyFormat.format(ClientBankDataCache.getBalance()), NpcGui.GREEN);
         }
 
-        // Spalten-Trennlinien (leicht)
-        int lineColor = 0x33FFFFFF;
-        g.fill(x + COL_PRICE - 3,  y + LIST_Y, x + COL_PRICE - 2,  y + LIST_Y + VISIBLE_ROWS * ROW_H, lineColor);
-        g.fill(x + COL_STOCK - 3,  y + LIST_Y, x + COL_STOCK - 2,  y + LIST_Y + VISIBLE_ROWS * ROW_H, lineColor);
-        g.fill(x + COL_INPUT - 3,  y + LIST_Y, x + COL_INPUT - 2,  y + LIST_Y + VISIBLE_ROWS * ROW_H, lineColor);
-        g.fill(x + COL_TOTAL - 3,  y + LIST_Y, x + COL_TOTAL - 2,  y + LIST_Y + VISIBLE_ROWS * ROW_H, lineColor);
+        int visible = Math.min(VISIBLE_ROWS, shopItemRows.size() - scrollOffset);
+        for (int i = 0; i < visible; i++) {
+            ShopItemRow row = shopItemRows.get(i + scrollOffset);
+            int rowY = y + LIST_Y + i * ROW_H;
+            boolean hovered = my >= rowY && my < rowY + ROW_H - 2 && mx >= x && mx < x + GUI_W;
+            boolean chosen = row.input != null && !row.locked && parsePositiveIntOrZero(row.input.getValue()) > 0;
+            g.fill(x + 4, rowY, x + GUI_W - 8, rowY + ROW_H - 2, hovered ? NpcGui.SURFACE_HOVER : NpcGui.SURFACE);
+            if (chosen) {
+                g.fill(x + 4, rowY, x + 7, rowY + ROW_H - 2, NpcGui.GREEN);
+            }
+        }
 
-        // Scrollbar
         if (hasScrollbar()) {
             renderScrollbar(g, x, y);
         }
+        int footerY = y + GUI_H - FOOTER_H;
+        g.fill(x, footerY, x + GUI_W, footerY + 1, NpcGui.LINE);
+    }
+
+    private CustomNPCEntity npc() {
+        return minecraft != null && minecraft.level != null
+            && minecraft.level.getEntity(menu.getEntityId()) instanceof CustomNPCEntity npc ? npc : null;
     }
 
     private boolean hasScrollbar() {
@@ -315,19 +301,13 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
     }
 
     private void renderScrollbar(GuiGraphics g, int x, int y) {
-        int sbX = x + GUI_W - 7;
+        int sbX = x + GUI_W - 6;
         int sbY = y + LIST_Y;
-        int sbH = VISIBLE_ROWS * ROW_H;
-
-        // Track
-        g.fill(sbX, sbY, sbX + 5, sbY + sbH, C_SCROLL_BG);
-
-        // Thumb
-        float ratio  = (float) VISIBLE_ROWS / shopItemRows.size();
-        int thumbH   = Math.max(10, (int)(sbH * ratio));
-        float posRatio = (float) scrollOffset / (shopItemRows.size() - VISIBLE_ROWS);
-        int thumbY   = sbY + (int)((sbH - thumbH) * posRatio);
-        g.fill(sbX + 1, thumbY, sbX + 4, thumbY + thumbH, C_SCROLL_BAR);
+        int sbH = VISIBLE_ROWS * ROW_H - 2;
+        g.fill(sbX, sbY, sbX + 3, sbY + sbH, NpcGui.SURFACE);
+        int thumbH = Math.max(10, sbH * VISIBLE_ROWS / shopItemRows.size());
+        int thumbY = sbY + (sbH - thumbH) * scrollOffset / (shopItemRows.size() - VISIBLE_ROWS);
+        g.fill(sbX, thumbY, sbX + 3, thumbY + thumbH, NpcGui.BLUE);
     }
 
     @Override
@@ -336,73 +316,51 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
         super.render(g, mx, my, partial);
         this.renderTooltip(g, mx, my);
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-
-        // Spalten-Header
-        g.drawString(font, cachedColItem,   x + COL_NAME,  y + HEADER_Y, C_TEXT_DARK, false);
-        g.drawString(font, cachedColPrice,  x + COL_PRICE, y + HEADER_Y, C_TEXT_DARK, false);
-        g.drawString(font, cachedColStock,  x + COL_STOCK, y + HEADER_Y, C_TEXT_DARK, false);
-        g.drawString(font, cachedColQty,    x + COL_INPUT, y + HEADER_Y, C_TEXT_DARK, false);
-        g.drawString(font, cachedColTotal,  x + COL_TOTAL, y + HEADER_Y, C_TEXT_DARK, false);
-
-        // Shop-Zeilen
         int visible = Math.min(VISIBLE_ROWS, shopItemRows.size() - scrollOffset);
         for (int i = 0; i < visible; i++) {
-            ShopItemRow row = shopItemRows.get(i + scrollOffset);
-            renderRow(g, row, x, y + LIST_Y + i * ROW_H, mx, my);
+            renderRow(g, shopItemRows.get(i + scrollOffset), leftPos, topPos + LIST_Y + i * ROW_H);
         }
 
-        // Leere Zeilen-Placeholder (für konsistentes Aussehen)
         if (shopItemRows.isEmpty()) {
-            String empty = Component.translatable("screen.merchant_shop.empty").getString();
-            int ew = font.width(empty);
-            g.drawString(font, empty, x + (GUI_W - ew) / 2, y + LIST_Y + 3 * ROW_H, C_TEXT_GRAY, false);
+            Component empty = Component.translatable("screen.merchant_shop.empty");
+            g.drawString(font, empty, leftPos + (GUI_W - font.width(empty)) / 2, topPos + LIST_Y + 3 * ROW_H,
+                NpcGui.MUTED, false);
         }
 
-        // Footer: Gesamtkosten + Scroll-Indikator
-        renderFooter(g, x, y);
+        renderFooter(g, leftPos, topPos);
     }
 
-    private void renderRow(GuiGraphics g, ShopItemRow row, int x, int rowY, int mx, int my) {
+    private void renderRow(GuiGraphics g, ShopItemRow row, int x, int rowY) {
         boolean oos = !row.unlimited && row.stock <= 0;
-        int nameColor = (oos || row.locked) ? C_STOCK_OOS : C_TEXT;
 
-        // Icon
         g.renderItem(row.item, x + COL_ICON, rowY + 3);
 
-        // Name
-        String name = row.item.getHoverName().getString();
-        // Maximalbreite berücksichtigt ggf. Level-Badge
-        int nameMaxWidth = COL_PRICE - COL_NAME - (row.requiredLevel > 0 ? 32 : 6);
-        if (font.width(name) > nameMaxWidth) {
-            while (font.width(name + "..") > nameMaxWidth && !name.isEmpty())
-                name = name.substring(0, name.length() - 1);
-            name += "..";
+        int nameWidth = COL_PRICE_END - COL_NAME - 50;
+        g.drawString(font, NpcGui.fit(font, row.item.getHoverName().getString(), nameWidth),
+            x + COL_NAME, rowY + 3, oos || row.locked ? NpcGui.MUTED : NpcGui.TEXT, false);
+
+        // Second line: why it cannot be bought, or how many are left
+        Component info;
+        if (row.locked) {
+            info = Component.translatable("screen.merchant_shop.requires_level", row.requiredLevel);
+        } else if (oos) {
+            info = Component.translatable("screen.merchant_shop.sold_out");
+        } else if (row.unlimited) {
+            info = Component.translatable("screen.merchant_shop.unlimited");
+        } else {
+            info = Component.translatable("screen.merchant_shop.in_stock", row.stock);
         }
-        g.drawString(font, name, x + COL_NAME, rowY + 7, nameColor, false);
+        g.drawString(font, info, x + COL_NAME, rowY + 13, oos || row.locked ? NpcGui.RED : NpcGui.DISABLED, false);
 
-        // Level-Badge (rechts neben dem Namen, vor der Preis-Spalte)
-        if (row.requiredLevel > 0) {
-            String badge = de.rolandsw.schedulemc.util.Tx.s("Lvl %s", row.requiredLevel);
-            int badgeColor = row.locked ? 0xFFFF5555 : 0xFF55FF55;
-            g.drawString(font, badge, x + COL_PRICE - font.width(badge) - 2, rowY + 7, badgeColor, false);
-        }
+        String price = MoneyFormat.format(row.price);
+        g.drawString(font, price, x + COL_PRICE_END - font.width(price), rowY + 7, NpcGui.GREEN, false);
 
-        // Preis
-        g.drawString(font, MoneyFormat.format(row.price), x + COL_PRICE, rowY + 7, C_PRICE, false);
-
-        // Vorrat
-        String stockStr = row.unlimited ? "∞" : (oos ? "✗" : String.valueOf(row.stock));
-        int stockColor  = row.unlimited ? C_ACCENT : (oos ? C_STOCK_OOS : C_STOCK);
-        g.drawString(font, stockStr, x + COL_STOCK, rowY + 7, stockColor, false);
-
-        // Gesamtpreis dieser Zeile (live berechnet aus Input)
         if (row.input != null) {
             int qty = parsePositiveIntOrZero(row.input.getValue());
             if (qty > 0) {
                 String rowTotal = MoneyFormat.format((long) row.price * qty);
-                g.drawString(font, rowTotal, x + COL_TOTAL, rowY + 7, C_TOTAL_POS, false);
+                g.drawString(font, rowTotal, x + Math.max(COL_PLUS + 18, COL_TOTAL_END - font.width(rowTotal)),
+                    rowY + 7, NpcGui.TEXT, false);
             }
         }
     }
@@ -410,8 +368,7 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
     private int parsePositiveIntOrZero(String raw) {
         if (raw == null || raw.isBlank()) return 0;
         try {
-            int parsed = Integer.parseInt(raw);
-            return Math.max(0, parsed);
+            return Math.max(0, Integer.parseInt(raw));
         } catch (NumberFormatException ex) {
             return 0;
         }
@@ -419,30 +376,20 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
 
     private void renderFooter(GuiGraphics g, int x, int y) {
         saveInputValues(); // aktuellen Stand für Berechnung sichern
-        int footerY = y + GUI_H - FOOTER_Y_OFFSET;
+        int textY = y + GUI_H - FOOTER_H + 9;
 
-        // Gesamtkosten
         long total = 0;
         for (ShopItemRow row : shopItemRows) {
-            if (!row.savedQty.isEmpty()) {
-                try {
-                    long q = Long.parseLong(row.savedQty);
-                    if (q > 0) total += (long) row.price * q;
-                } catch (NumberFormatException ex) {
-                    total += 0;
-                }
-            }
+            total += (long) row.price * parsePositiveIntOrZero(row.savedQty);
         }
-        g.drawString(font, cachedTotalLabel, x + 8, footerY + 5, C_TEXT_GRAY, false);
-        int tw = font.width(cachedTotalLabel);
-        g.drawString(font, MoneyFormat.format(total), x + 12 + tw, footerY + 5, total > 0 ? C_TOTAL_POS : C_TEXT_DARK, false);
+        String sum = Component.translatable("screen.merchant_shop.total_cost").getString() + " "
+            + MoneyFormat.format(total);
+        g.drawString(font, sum, x + 8, textY, total > 0 ? NpcGui.TEXT : NpcGui.MUTED, false);
 
-        // Scroll-Indikator (Mitte)
-        if (shopItemRows.size() > VISIBLE_ROWS) {
-            int end  = Math.min(scrollOffset + VISIBLE_ROWS, shopItemRows.size());
-            String indicator = (scrollOffset + 1) + "-" + end + " / " + shopItemRows.size();
-            int iw = font.width(indicator);
-            g.drawString(font, indicator, x + (GUI_W - iw) / 2, footerY + 5, C_TEXT_DARK, false);
+        if (total > 0 && ClientBankDataCache.hasData()) {
+            double after = ClientBankDataCache.getBalance() - total;
+            g.drawString(font, Component.translatable("screen.merchant_shop.after", MoneyFormat.format(after)),
+                x + 14 + font.width(sum), textY, after < 0 ? NpcGui.RED : NpcGui.MUTED, false);
         }
     }
 
@@ -450,9 +397,7 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        String cat = Component.translatable("screen.merchant_shop.title_prefix").getString()
-            + menu.getCategory().getDisplayName();
-        g.drawString(font, cat, 8, 7, C_ACCENT, false);
+        // Everything is in the header
     }
 
     // ─── Keys ─────────────────────────────────────────────────────────

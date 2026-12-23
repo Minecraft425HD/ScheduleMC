@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.mapview.presentation.component;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.mapview.presentation.screen.IPopupScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -19,6 +20,8 @@ public class PopupButton extends Button {
         boolean canHover = this.parentScreen.overPopup(mouseX, mouseY);
         int effectiveMouseX = canHover ? mouseX : 0;
         int effectiveMouseY = canHover ? mouseY : 0;
-        super.renderWidget(drawContext, effectiveMouseX, effectiveMouseY, delta);
+        boolean hover = active && effectiveMouseX >= getX() && effectiveMouseX < getX() + width
+            && effectiveMouseY >= getY() && effectiveMouseY < getY() + height;
+        UiButton.draw(drawContext, getX(), getY(), width, height, getMessage().getString(), hover, active, false);
     }
 }

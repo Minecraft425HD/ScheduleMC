@@ -24,7 +24,7 @@ public class TowingServiceRegistry {
         // ADAC-style towing service (Pannenhilfe)
         ServiceContact adac = new ServiceContact(
             "towing_adac",
-            "ADAC Pannenhilfe",
+            "Pannenhilfe",
             ServiceContact.ServiceType.TOWING
         );
         REGISTERED_SERVICES.add(adac);

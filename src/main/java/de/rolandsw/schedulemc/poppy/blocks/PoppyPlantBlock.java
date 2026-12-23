@@ -248,7 +248,7 @@ public class PoppyPlantBlock extends Block {
                                 "block.plant_pot.poppy_harvested",
                                 harvested.getHarvestYield(),
                                 quality.getColoredName()
-                            ).append(qualityBoostMsg), true);
+                            ).append(qualityBoostMsg), false);
 
                             player.playSound(net.minecraft.sounds.SoundEvents.CROP_BREAK, 1.0f, 1.0f);
                         }
@@ -257,7 +257,7 @@ public class PoppyPlantBlock extends Block {
                         player.displayClientMessage(Component.translatable(
                             "block.plant_pot.poppy_not_fully_grown",
                             (plant.getGrowthStage() * 100 / 7)
-                        ), true);
+                        ), false);
                     }
 
                     // Entferne Pflanze aus Topf

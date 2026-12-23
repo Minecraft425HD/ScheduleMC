@@ -161,7 +161,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                     (int)potData.getSoilLevel(),
                     potData.getMaxSoil(),
                     plantsPerBag
-                ), true);
+                ), false);
 
                 player.playSound(net.minecraft.sounds.SoundEvents.GRAVEL_PLACE, 1.0f, 0.8f);
                 return InteractionResult.SUCCESS;
@@ -257,7 +257,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.tobacco_planted",
                 seedItem.getTobaccoType().getColoredName()
-            ), true);
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -303,7 +303,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.cannabis_planted_strain",
                 CannabisSeedItem.getStrain(handStack).getColoredName()
-            ), true);
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -349,7 +349,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.coca_planted",
                 cocaSeedItem.getCocaType().getColoredName()
-            ), true);
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -395,7 +395,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.poppy_planted",
                 poppySeedItem.getPoppyType().getColoredName()
-            ), true);
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -477,7 +477,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.grape_planted",
                 grapeSeedlingItem.getWineType().getDisplayName()
-            ), true);
+            ), false);
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
         }
@@ -512,7 +512,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.mushroom_spores_inoculated",
                 syringeItem.getMushroomType().getColoredName()
-            ), true);
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 1.0f, 1.5f);
             return InteractionResult.SUCCESS;
@@ -538,7 +538,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                         "block.plant_pot.mushroom_not_ready",
                         phase,
                         (mushroom.getGrowthStage() * 100 / 7)
-                    ), true);
+                    ), false);
                 } else {
                     player.displayClientMessage(Component.translatable(
                         "block.plant_pot.mushroom_substrate_exhausted"
@@ -586,7 +586,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                     yield,
                     quality.getColoredName(),
                     flushInfo
-                ).append(qualityBoostMsg), true);
+                ).append(qualityBoostMsg), false);
 
                 player.playSound(net.minecraft.sounds.SoundEvents.FUNGUS_BREAK, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;

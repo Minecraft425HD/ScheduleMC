@@ -2,6 +2,7 @@ package de.rolandsw.schedulemc.npc.goals;
 
 import de.rolandsw.schedulemc.npc.driving.NPCDrivingScheduler;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
+import de.rolandsw.schedulemc.npc.pathfinding.NPCTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
@@ -25,11 +26,9 @@ public class MoveToLeisureGoal extends Goal {
 
     private static final double ARRIVAL_THRESHOLD = 2.0D;
     private static final int LEISURE_RADIUS = 15; // Umkreis von 15 Blöcken
-    private static final int RECALCULATE_INTERVAL = 100; // Alle 5 Sekunden neu berechnen
     private static final int WANDER_INTERVAL = 200; // Alle 10 Sekunden neuen Wander-Punkt wählen
     private static final int LOCATION_CHANGE_INTERVAL = 6000; // Alle 5 Minuten (6000 Ticks) Freizeitort wechseln
 
-    private int tickCounter = 0;
     private int wanderCounter = 0;
     private int locationChangeCounter = 0;
 
@@ -96,7 +95,6 @@ public class MoveToLeisureGoal extends Goal {
             return;
         }
 
-        tickCounter++;
         wanderCounter++;
         locationChangeCounter++;
 
@@ -120,40 +118,17 @@ public class MoveToLeisureGoal extends Goal {
         );
 
         // Wenn NPC noch nicht am Freizeitort ist, gehe dorthin
+        double speed = npc.getNpcData().getBehavior().getMovementSpeed();
         if (distanceToLeisure > LEISURE_RADIUS) {
-            if (tickCounter >= RECALCULATE_INTERVAL) {
-                tickCounter = 0;
-                npc.getNavigation().moveTo(
-                    targetLeisurePos.getX() + 0.5,
-                    targetLeisurePos.getY(),
-                    targetLeisurePos.getZ() + 0.5,
-                    npc.getNpcData().getBehavior().getMovementSpeed()
-                );
-            }
+            npc.getWalker().walkTo(targetLeisurePos, speed);
         } else {
             // NPC ist am Freizeitort - wandere im Umkreis
             if (wanderCounter >= WANDER_INTERVAL) {
                 wanderCounter = 0;
                 selectNewWanderTarget();
             }
-
-            // Bewege zum aktuellen Wander-Ziel
             if (currentWanderTarget != null) {
-                double distanceToWander = npc.position().distanceTo(
-                    new Vec3(currentWanderTarget.getX() + 0.5, currentWanderTarget.getY(), currentWanderTarget.getZ() + 0.5)
-                );
-
-                if (distanceToWander > ARRIVAL_THRESHOLD) {
-                    if (tickCounter >= RECALCULATE_INTERVAL) {
-                        tickCounter = 0;
-                        npc.getNavigation().moveTo(
-                            currentWanderTarget.getX() + 0.5,
-                            currentWanderTarget.getY(),
-                            currentWanderTarget.getZ() + 0.5,
-                            npc.getNpcData().getBehavior().getMovementSpeed()
-                        );
-                    }
-                }
+                npc.getWalker().walkTo(currentWanderTarget, speed);
             }
         }
     }
@@ -166,12 +141,7 @@ public class MoveToLeisureGoal extends Goal {
                 NPCDrivingScheduler.startDriving(npc, targetLeisurePos);
                 return;
             }
-            npc.getNavigation().moveTo(
-                targetLeisurePos.getX() + 0.5,
-                targetLeisurePos.getY(),
-                targetLeisurePos.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
+            npc.getWalker().walkTo(targetLeisurePos, npc.getNpcData().getBehavior().getMovementSpeed());
         }
     }
 
@@ -181,8 +151,7 @@ public class MoveToLeisureGoal extends Goal {
         if (npc.isDriving()) {
             NPCDrivingScheduler.stopDriving(npc);
         }
-        npc.getNavigation().stop();
-        tickCounter = 0;
+        npc.getWalker().stop();
         wanderCounter = 0;
         locationChangeCounter = 0;
         targetLeisurePos = null;
@@ -197,11 +166,17 @@ public class MoveToLeisureGoal extends Goal {
             return;
         }
 
-        // Wähle zufälligen Punkt im Umkreis von LEISURE_RADIUS
-        int offsetX = ThreadLocalRandom.current().nextInt(LEISURE_RADIUS * 2 + 1) - LEISURE_RADIUS;
-        int offsetZ = ThreadLocalRandom.current().nextInt(LEISURE_RADIUS * 2 + 1) - LEISURE_RADIUS;
-
-        currentWanderTarget = targetLeisurePos.offset(offsetX, 0, offsetZ);
+        // Zufälliger Punkt im Umkreis, am liebsten auf einem Gehweg oder Pfad
+        for (int attempt = 0; attempt < 10; attempt++) {
+            int offsetX = ThreadLocalRandom.current().nextInt(LEISURE_RADIUS * 2 + 1) - LEISURE_RADIUS;
+            int offsetZ = ThreadLocalRandom.current().nextInt(LEISURE_RADIUS * 2 + 1) - LEISURE_RADIUS;
+            currentWanderTarget = targetLeisurePos.offset(offsetX, 0, offsetZ);
+            if (npc.level().isEmptyBlock(currentWanderTarget)
+                && NPCTerrain.isPreferred(npc.level(), currentWanderTarget)) {
+                return;
+            }
+        }
+        currentWanderTarget = null;
     }
 
     /**
@@ -216,9 +191,9 @@ public class MoveToLeisureGoal extends Goal {
         long homeTime = npc.getNpcData().getScheduleData().getHomeTime();
 
         // Für CITIZEN: Freizeit = NICHT Heimzeit (sie arbeiten nicht)
-        // Für MERCHANT: Freizeit = NICHT Arbeitszeit UND NICHT Heimzeit
+        // Für alle mit Arbeitsplatz: Freizeit = NICHT Arbeitszeit UND NICHT Heimzeit
         boolean isWorkTime = false;
-        if (npc.getNpcData().getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.MERCHANT
+        if (npc.getNpcData().getNpcType() != de.rolandsw.schedulemc.npc.data.NPCType.CITIZEN
             && npc.getNpcData().getLocationData().getWorkLocation() != null) {
             isWorkTime = isTimeBetween(dayTime, workStart, workEnd);
         }

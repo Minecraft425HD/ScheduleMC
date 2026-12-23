@@ -49,6 +49,9 @@ public class PoliceAIHandler {
     private static final int MAX_ARREST_TIMER_ENTRIES = 1000;
     private static final int MAX_CACHE_ENTRIES = 500; // Max Einträge für LRU-Caches
 
+    /** Last tick an officer was in arrest range of the player. */
+    private static final Map<UUID, Long> arrestHeld = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long ARREST_HOLD_TICKS = 25;
     // UUID -> Arrest Start Time (in Ticks) - mit automatischem Cleanup
     // SICHERHEIT: Collections.synchronizedMap wrapper, da LinkedHashMap nicht thread-safe ist
     private static final Map<UUID, Long> arrestTimers = Collections.synchronizedMap(
@@ -379,6 +382,10 @@ public class PoliceAIHandler {
 
                 // SICHERHEIT: Atomare Operation verhindert Race Condition
                 // wenn mehrere Polizisten gleichzeitig versuchen zu arrestieren
+                Long lastHeld = arrestHeld.put(playerUUID, currentTick);
+                if (lastHeld == null || currentTick - lastHeld > ARREST_HOLD_TICKS) {
+                    arrestTimers.remove(playerUUID);
+                }
                 Long previousStartTick = arrestTimers.putIfAbsent(playerUUID, currentTick);
 
                 // Fesseln: wer stillsteht, verlangsamt ist oder sich ergeben hat, ist nach hoechstens 3 s dran
@@ -407,7 +414,7 @@ public class PoliceAIHandler {
                     PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
                 }
                 lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
-                if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                if (cancelArrest(targetCriminal.getUUID(), currentTick)) {
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
                 }
                 // Verwarnung bei 1-2 Sternen: der Polizist bleibt stehen, bis der Spieler gehorcht oder flieht
@@ -422,7 +429,7 @@ public class PoliceAIHandler {
                     PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
                 }
                 lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
-                if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                if (cancelArrest(targetCriminal.getUUID(), currentTick)) {
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
                 }
                 // Fahrzeugverfolgung wenn Spieler in Fahrzeug, sonst zu Fuss ueber das Verfolgungs-Goal
@@ -440,7 +447,7 @@ public class PoliceAIHandler {
             case SEARCH -> {
                 if (hasTarget) {
                     // Spieler ist versteckt - NICHT ins Gebaeude folgen: Gebiet durchsuchen
-                    if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                    if (cancelArrest(targetCriminal.getUUID(), currentTick)) {
                         targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
                     }
                     if (!searching) {
@@ -456,7 +463,7 @@ public class PoliceAIHandler {
                         lostPlayer.sendSystemMessage(Component.translatable("event.police.searching_area"));
                     }
                     lastPursuitTarget.remove(npc.getUUID());
-                    arrestTimers.remove(lastTarget);
+                    cancelArrest(lastTarget, currentTick);
                 }
             }
             case COMBAT, RETREAT -> {
@@ -466,7 +473,7 @@ public class PoliceAIHandler {
                     PoliceSearchBehavior.stopSearch(npc, targetCriminal.getUUID());
                 }
                 lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
-                if (arrestTimers.remove(targetCriminal.getUUID()) != null) {
+                if (cancelArrest(targetCriminal.getUUID(), currentTick)) {
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
                 }
                 int rank = PoliceCombat.rankOf(npc, targetCriminal);
@@ -491,6 +498,14 @@ public class PoliceAIHandler {
             }
         }
         });
+    }
+
+    /** Drops the running arrest unless an officer has been holding the player within the last second. */
+    private static boolean cancelArrest(UUID player, long currentTick) {
+        Long held = arrestHeld.get(player);
+        if (held != null && currentTick - held <= ARREST_HOLD_TICKS) return false;
+        arrestHeld.remove(player);
+        return arrestTimers.remove(player) != null;
     }
 
     /**
@@ -648,7 +663,8 @@ public class PoliceAIHandler {
 
             long releaseTime = player.getPersistentData().getLong("JailReleaseTime");
 
-        if (releaseTime > 0) {
+        // Only the fallback without a prison sets JailX; inmates of a cell are looked after by PrisonManager
+        if (releaseTime > 0 && player.getPersistentData().contains("JailX")) {
             long currentTime = player.level().getGameTime();
 
             if (currentTime >= releaseTime) {

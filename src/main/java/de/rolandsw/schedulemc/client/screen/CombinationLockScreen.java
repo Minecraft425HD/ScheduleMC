@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
 public class CombinationLockScreen extends Screen {
 
     private static final int PAD_W = 140;
-    private static final int PAD_H = 180;
+    private static final int PAD_H = 212;
     private static final int BTN_SIZE = 28;
     private static final int BTN_GAP = 4;
 

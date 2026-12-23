@@ -105,7 +105,7 @@ public class MoneyCommand {
                 }
                 if (amount > InputValidation.MAX_AMOUNT) {
                     CommandExecutor.sendFailure(source,
-                        Component.translatable("command.money.amount_too_high", InputValidation.MAX_AMOUNT).getString()
+                        Component.translatable("command.money.amount_too_high", String.format("%.0f", (double) InputValidation.MAX_AMOUNT)).getString()
                     );
                     return;
                 }

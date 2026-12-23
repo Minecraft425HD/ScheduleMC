@@ -127,7 +127,7 @@ public class PillPressBlock extends Block implements EntityBlock {
                     .append(Component.translatable("block.mdma.press_binder_count", press.getBindingAgentCount()))
                     .append(Component.literal("\n"))
                     .append(press.canStart() ? Component.translatable("block.mdma.press_ready") : Component.literal(""))
-            , true);
+            , false);
             return InteractionResult.SUCCESS;
         }
 

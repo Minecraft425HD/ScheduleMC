@@ -22,8 +22,6 @@ public class PoliceStationGoal extends Goal {
     private BlockPos stationPos;
     private BlockPos wanderTarget;
     private static final double ARRIVAL_THRESHOLD = 2.0D;
-    private static final int RECALCULATE_INTERVAL = 100; // Alle 5 Sekunden neu berechnen
-    private int tickCounter = 0;
     private int wanderTickCounter = 0;
     private static final int WANDER_INTERVAL = 200; // Alle 10 Sekunden neues Wander-Ziel
     private boolean hasArrived = false;
@@ -91,17 +89,11 @@ public class PoliceStationGoal extends Goal {
     public void start() {
         if (stationPos != null) {
             hasArrived = false;
-            tickCounter = 0;
             wanderTickCounter = 0;
             wanderTarget = null;
 
             // Gehe zur Polizeistation
-            npc.getNavigation().moveTo(
-                stationPos.getX() + 0.5,
-                stationPos.getY(),
-                stationPos.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
+            npc.getWalker().walkTo(stationPos, npc.getNpcData().getBehavior().getMovementSpeed());
         }
     }
 
@@ -111,7 +103,6 @@ public class PoliceStationGoal extends Goal {
             return;
         }
 
-        tickCounter++;
         wanderTickCounter++;
 
         // Prüfe ob am Ziel angekommen
@@ -123,33 +114,27 @@ public class PoliceStationGoal extends Goal {
             // Gerade angekommen - speichere Ankunftszeit
             hasArrived = true;
             npc.getNpcData().getPoliceData().setStationArrivalTime(npc.level().getGameTime());
-            npc.getNavigation().stop();
+            npc.getWalker().stop();
         }
 
+        double speed = npc.getNpcData().getBehavior().getMovementSpeed();
         if (hasArrived) {
             // An der Station - wandere im Radius herum
             if (wanderTickCounter >= WANDER_INTERVAL) {
                 wanderTickCounter = 0;
                 setNewWanderTarget();
             }
-        } else {
-            // Noch unterwegs zur Station - Pfad regelmäßig neu berechnen
-            if (tickCounter >= RECALCULATE_INTERVAL) {
-                tickCounter = 0;
-                npc.getNavigation().moveTo(
-                    stationPos.getX() + 0.5,
-                    stationPos.getY(),
-                    stationPos.getZ() + 0.5,
-                    npc.getNpcData().getBehavior().getMovementSpeed()
-                );
+            if (wanderTarget != null) {
+                npc.getWalker().walkTo(wanderTarget, speed * 0.8); // Etwas langsamer beim Wandern
             }
+        } else {
+            npc.getWalker().walkTo(stationPos, speed);
         }
     }
 
     @Override
     public void stop() {
-        npc.getNavigation().stop();
-        tickCounter = 0;
+        npc.getWalker().stop();
         wanderTickCounter = 0;
         stationPos = null;
         wanderTarget = null;
@@ -171,13 +156,5 @@ public class PoliceStationGoal extends Goal {
         int offsetZ = ThreadLocalRandom.current().nextInt(radius * 2 + 1) - radius;
 
         wanderTarget = stationPos.offset(offsetX, 0, offsetZ);
-
-        // Gehe zum Wander-Ziel
-        npc.getNavigation().moveTo(
-            wanderTarget.getX() + 0.5,
-            wanderTarget.getY(),
-            wanderTarget.getZ() + 0.5,
-            npc.getNpcData().getBehavior().getMovementSpeed() * 0.8 // Etwas langsamer beim Wandern
-        );
     }
 }

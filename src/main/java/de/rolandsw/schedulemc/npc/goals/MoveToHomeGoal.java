@@ -17,8 +17,6 @@ public class MoveToHomeGoal extends Goal {
     private final CustomNPCEntity npc;
     private BlockPos homePos;
     private static final double ARRIVAL_THRESHOLD = 2.0D;
-    private static final int RECALCULATE_INTERVAL = 100; // Alle 5 Sekunden neu berechnen
-    private int tickCounter = 0;
 
     public MoveToHomeGoal(CustomNPCEntity npc) {
         this.npc = npc;
@@ -110,18 +108,7 @@ public class MoveToHomeGoal extends Goal {
             return;
         }
 
-        tickCounter++;
-
-        // Alle 5 Sekunden Pfad neu berechnen
-        if (tickCounter >= RECALCULATE_INTERVAL) {
-            tickCounter = 0;
-            npc.getNavigation().moveTo(
-                homePos.getX() + 0.5,
-                homePos.getY(),
-                homePos.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
-        }
+        npc.getWalker().walkTo(homePos, npc.getNpcData().getBehavior().getMovementSpeed());
     }
 
     @Override
@@ -132,12 +119,7 @@ public class MoveToHomeGoal extends Goal {
                 NPCDrivingScheduler.startDriving(npc, homePos);
                 return;
             }
-            npc.getNavigation().moveTo(
-                homePos.getX() + 0.5,
-                homePos.getY(),
-                homePos.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
+            npc.getWalker().walkTo(homePos, npc.getNpcData().getBehavior().getMovementSpeed());
         }
     }
 
@@ -147,8 +129,7 @@ public class MoveToHomeGoal extends Goal {
         if (npc.isDriving()) {
             NPCDrivingScheduler.stopDriving(npc);
         }
-        npc.getNavigation().stop();
-        tickCounter = 0;
+        npc.getWalker().stop();
     }
 
     /**

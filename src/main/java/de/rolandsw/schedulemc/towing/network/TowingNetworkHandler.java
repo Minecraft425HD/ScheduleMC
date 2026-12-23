@@ -40,6 +40,12 @@ public class TowingNetworkHandler {
             .add();
 
         // Client -> Server: Pay towing invoice
+        INSTANCE.messageBuilder(OpenTowingInvoicePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(OpenTowingInvoicePacket::decode)
+            .encoder(OpenTowingInvoicePacket::encode)
+            .consumerMainThread(OpenTowingInvoicePacket::handle)
+            .add();
+
         INSTANCE.messageBuilder(PayTowingInvoicePacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
             .decoder(PayTowingInvoicePacket::decode)
             .encoder(PayTowingInvoicePacket::encode)

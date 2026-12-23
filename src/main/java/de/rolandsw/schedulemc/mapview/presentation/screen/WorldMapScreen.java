@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.mapview.presentation.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
 import de.rolandsw.schedulemc.mapview.config.WorldMapConfiguration;
 import de.rolandsw.schedulemc.mapview.service.data.WorldMapData;
@@ -96,7 +98,7 @@ public class WorldMapScreen extends PopupScreen {
     float zoomDirectY;
     // Diskrete Zoom-Stufen: 0% (übersicht), 33%, 66%, 100% (block-level)
     private static final float[] ZOOM_LEVELS = {1.0f, 4.0f, 8.0f, 16.0f};
-    private int currentZoomLevel = 1; // Start bei 33% (4.0f)
+    private int currentZoomLevel = 1; // default level (100%)
     private float scScale = 1.0F;
     private float guiToMap = 2.0F;
     private float mapToGui = 0.5F;
@@ -210,7 +212,7 @@ public class WorldMapScreen extends PopupScreen {
             this.closed = false;
         }
 
-        this.screenTitle = editMode ? "Territory Editor" : I18n.get("worldmap.title");
+        this.screenTitle = editMode ? I18n.get("gui.worldmap.editor_title") : I18n.get("worldmap.title");
         this.buildWorldName();
         this.leftMouseButtonDown = false;
         this.sideMargin = 10; // Same for both modes now
@@ -241,18 +243,14 @@ public class WorldMapScreen extends PopupScreen {
             // Clear Territory button (trash icon) - right after colors
             int totalPaletteWidth = types.length * PALETTE_BUTTON_SIZE + (types.length - 1) * PALETTE_PADDING;
             int clearButtonX = paletteStartX + totalPaletteWidth + PALETTE_PADDING * 2;
-            clearTerritoryButton = Button.builder(
-                Component.literal("🗑"),
-                btn -> {
+            clearTerritoryButton = new UiButton(clearButtonX, paletteY, PALETTE_BUTTON_SIZE, PALETTE_BUTTON_SIZE, 
+                Component.literal("🗑"), btn -> {
                     selectedType = null;
                     currentTerritoryName = "";
                     if (territoryNameInput != null) {
                         territoryNameInput.setValue("");
                     }
-                }
-            )
-            .bounds(clearButtonX, paletteY, PALETTE_BUTTON_SIZE, PALETTE_BUTTON_SIZE)
-            .build();
+                }, UiButton.Style.NORMAL);
             addRenderableWidget(clearTerritoryButton);
 
             // Territory Name Input - right after delete button, same Y position
@@ -1109,7 +1107,7 @@ public class WorldMapScreen extends PopupScreen {
             SyncTerritoriesPacket.TerritoryData territory = territories.get(hoveredChunkKey);
 
             if (territory != null && mouseY > this.top && mouseY < this.bottom) {
-                String name = territory.name != null && !territory.name.isEmpty() ? territory.name : "Unbenannt";
+                String name = territory.name != null && !territory.name.isEmpty() ? territory.name : Component.translatable("gui.worldmap.unnamed").getString();
                 Component tooltipText = Component.literal(name);
                 renderTooltip(guiGraphics, tooltipText, mouseX, mouseY);
             }
@@ -1120,8 +1118,8 @@ public class WorldMapScreen extends PopupScreen {
         int zoomDisplayWidth = 50;
         int zoomDisplayX = this.sideMargin + zoomButtonWidth;
         int zoomTextY = this.getHeight() - 23;
-        // Zoom-Prozent: 0%, 33%, 66%, 100%
-        int zoomPercent = currentZoomLevel == 3 ? 100 : currentZoomLevel * 33;
+        // Zoom relative to the default level (100%)
+        int zoomPercent = Math.round(ZOOM_LEVELS[currentZoomLevel] / ZOOM_LEVELS[1] * 100.0f);
         String zoomText = zoomPercent + "%";
         int zoomTextWidth = this.font.width(zoomText);
         // Zentriere Text im reservierten Bereich
@@ -1157,12 +1155,9 @@ public class WorldMapScreen extends PopupScreen {
     }
 
     protected void overlayBackground(GuiGraphics guiGraphics, int startY, int endY, int startAlpha, int endAlpha) {
-        int colorBase = 0x404040;
-        int colorStart = (startAlpha << 24) | colorBase;
-        int colorEnd = (endAlpha << 24) | colorBase;
-        float renderedTextureSize = 32.0F;
-
-        MapViewGuiGraphics.blitFloatGradient(guiGraphics, null, MapViewConstants.getOptionsBackgroundTexture(), 0, startY, this.getWidth(), endY, 0, this.width / renderedTextureSize, 0, endY / renderedTextureSize, colorStart, colorEnd);
+        guiGraphics.fill(0, startY, this.getWidth(), endY, UiTheme.SURFACE);
+        int edge = startY == 0 ? endY - 1 : startY;
+        guiGraphics.fill(0, edge, this.getWidth(), edge + 1, UiTheme.LINE);
     }
 
     @Override

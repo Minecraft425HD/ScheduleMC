@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.towing.MembershipData;
 import de.rolandsw.schedulemc.towing.MembershipTier;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,8 +22,8 @@ public class MembershipSelectionScreen extends Screen {
     private final Screen parentScreen;
     private final MembershipData currentMembership;
 
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
     private static final int TIER_ITEM_HEIGHT = 50;
 
@@ -45,7 +48,7 @@ public class MembershipSelectionScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // PERFORMANCE: Cache all tier translatable strings once in init()
         cachedMembershipHeader = Component.translatable("gui.app.towing.membership").getString();
@@ -61,26 +64,18 @@ public class MembershipSelectionScreen extends Screen {
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.back"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 60, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone border
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-
-        // White background
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFFFFFFF);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 35, 0xFFF8F8F8);
-        guiGraphics.drawString(this.font, "\u00a70\u00a7l" + cachedMembershipHeader, leftPos + 10, topPos + 13, 0x000000, false);
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedMembershipHeader);
 
         // Render tier options
         int contentY = topPos + 45;
@@ -105,24 +100,24 @@ public class MembershipSelectionScreen extends Screen {
         // Background color
         int bgColor;
         if (isCurrentTier) {
-            bgColor = 0xFFE6F3FF;
+            bgColor = 0xFF2B3A4E;
         } else if (isHovering) {
-            bgColor = 0xFFF5F5F5;
+            bgColor = UiTheme.SURFACE_HOVER;
         } else {
-            bgColor = 0xFFFFFFFF;
+            bgColor = UiTheme.SURFACE;
         }
 
         guiGraphics.fill(x, y, x + itemWidth, y + TIER_ITEM_HEIGHT, bgColor);
 
         // Border
-        int borderColor = isCurrentTier ? 0xFF0066CC : 0xFFE0E0E0;
+        int borderColor = isCurrentTier ? 0xFF4FAE6E : UiTheme.LINE;
         guiGraphics.fill(x, y, x + itemWidth, y + 1, borderColor);
         guiGraphics.fill(x, y + TIER_ITEM_HEIGHT - 1, x + itemWidth, y + TIER_ITEM_HEIGHT, borderColor);
 
         // PERFORMANCE: Use cached strings instead of per-frame translations
-        guiGraphics.drawString(this.font, "§0§l" + cachedTierNames[tierIndex], x + 5, y + 5, 0x000000, false);
-        guiGraphics.drawString(this.font, "§7" + cachedCoverageTexts[tierIndex], x + 5, y + 18, 0xFF666666, false);
-        guiGraphics.drawString(this.font, "§7" + cachedFeeTexts[tierIndex], x + 5, y + 30, 0xFF666666, false);
+        guiGraphics.drawString(this.font, "§l" + cachedTierNames[tierIndex], x + 5, y + 5, UiTheme.TEXT, false);
+        guiGraphics.drawString(this.font, "" + cachedCoverageTexts[tierIndex], x + 5, y + 18, UiTheme.MUTED, false);
+        guiGraphics.drawString(this.font, "" + cachedFeeTexts[tierIndex], x + 5, y + 30, UiTheme.MUTED, false);
 
         // Status badge
         if (isCurrentTier) {

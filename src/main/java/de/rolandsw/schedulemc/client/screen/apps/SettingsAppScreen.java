@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.client.screen.ConfirmDialogScreen;
 import de.rolandsw.schedulemc.client.screen.InputDialogScreen;
 import de.rolandsw.schedulemc.region.PlotManager;
@@ -37,8 +40,8 @@ import java.util.Set;
 public class SettingsAppScreen extends Screen {
 
     private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
 
     // Tab-System
@@ -50,7 +53,7 @@ public class SettingsAppScreen extends Screen {
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private static final int SCROLL_SPEED = 15;
-    private static final int CONTENT_HEIGHT = 160;
+    private static final int CONTENT_HEIGHT = 172;
 
     private int leftPos;
     private int topPos;
@@ -199,9 +202,7 @@ public class SettingsAppScreen extends Screen {
         this.waterWarningThreshold = ClientPlayerSettings.waterThreshold;
 
         this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // Cache data
         refreshData();
@@ -267,22 +268,22 @@ public class SettingsAppScreen extends Screen {
         String[] tabKeys = {"gui.app.settings.tab.plot", "gui.app.settings.tab.notification", "gui.app.settings.tab.account"};
         for (int i = 0; i < tabKeys.length; i++) {
             final int tabIndex = i;
-            addRenderableWidget(Button.builder(
-                Component.translatable(tabKeys[i]),
+            UiButton tab = addRenderableWidget(new UiButton(leftPos + 10 + (i * TAB_WIDTH), topPos + 28, TAB_WIDTH - 2, TAB_HEIGHT, Component.translatable(tabKeys[i]),
                 button -> {
                     currentTab = tabIndex;
+                    children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == button); });
                     scrollOffset = 0;
                     refreshData();
-                }
-            ).bounds(leftPos + 10 + (i * TAB_WIDTH), topPos + 30, TAB_WIDTH - 2, TAB_HEIGHT).build());
+                }, UiButton.Style.TAB));
+            tab.setSelected(i == currentTab);
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.back_arrows"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     /**
@@ -311,27 +312,13 @@ public class SettingsAppScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, cachedTitle, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
-
-        // Tab-Hintergrund (aktiver Tab hervorheben)
-        for (int i = 0; i < 3; i++) {
-            int tabX = leftPos + 10 + (i * TAB_WIDTH);
-            int tabY = topPos + 30;
-            if (i == currentTab) {
-                guiGraphics.fill(tabX - 1, tabY - 1, tabX + TAB_WIDTH - 1, tabY + TAB_HEIGHT + 1, 0xFF4A90E2);
-            }
-        }
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitle);
 
         // Content-Bereich
         int contentY = topPos + 55;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
+        guiGraphics.enableScissor(leftPos, contentY, leftPos + WIDTH, contentEndY);
         // Clear clickable regions
         clickableRegions.clear();
 
@@ -343,6 +330,7 @@ public class SettingsAppScreen extends Screen {
             default -> {}
         }
 
+        guiGraphics.disableScissor();
         // Scroll-Indikator
         if (maxScroll > 0) {
             int scrollBarHeight = Math.max(20, CONTENT_HEIGHT * CONTENT_HEIGHT / (CONTENT_HEIGHT + maxScroll));
@@ -984,7 +972,7 @@ public class SettingsAppScreen extends Screen {
 
             // Then check regular clickable regions
             for (ClickableRegion region : clickableRegions) {
-                if (region.contains((int) mouseX, (int) mouseY)) {
+                if (mouseY >= topPos + 55 && mouseY < topPos + HEIGHT - 29 && region.contains((int) mouseX, (int) mouseY)) {
                     region.onClick.run();
                     return true;
                 }

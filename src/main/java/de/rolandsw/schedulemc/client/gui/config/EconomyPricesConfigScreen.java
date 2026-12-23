@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
@@ -182,20 +183,17 @@ public class EconomyPricesConfigScreen extends Screen {
         refreshLayout();
 
         int btnY = this.height - BOTTOM_RESERVE + 16;
-        this.addRenderableWidget(Button.builder(
-            Component.translatable("gui.economy_prices.btn_save"),
-            btn -> saveAll()
-        ).bounds(this.width / 2 - 152, btnY, 100, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 152, btnY, 100, 20, 
+            Component.translatable("gui.economy_prices.btn_save"), btn -> saveAll()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-            Component.translatable("gui.economy_prices.btn_reset"),
-            btn -> resetToDefaults()
-        ).bounds(this.width / 2 - 50, btnY, 100, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 50, btnY, 100, 20, 
+            Component.translatable("gui.economy_prices.btn_reset"), btn -> resetToDefaults()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-            Component.translatable("gui.economy_prices.btn_back"),
-            btn -> minecraft.setScreen(parent)
-        ).bounds(this.width / 2 + 52, btnY, 100, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 + 52, btnY, 100, 20, 
+            Component.translatable("gui.economy_prices.btn_back"), btn -> minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     // ── Layout / Scroll ────────────────────────────────────────────────────────
@@ -209,7 +207,7 @@ public class EconomyPricesConfigScreen extends Screen {
             int rowH = row.isHeader ? HEADER_HEIGHT : ROW_HEIGHT;
             if (!row.isHeader && row.editBox != null) {
                 int boxY    = contentY + (rowH - 18) / 2;
-                boolean vis = boxY + 18 > START_Y && boxY < START_Y + listHeight;
+                boolean vis = boxY >= START_Y && boxY + 18 <= START_Y + listHeight;
                 row.editBox.setY(boxY);
                 row.editBox.setX(fieldX);
                 row.editBox.visible = vis;

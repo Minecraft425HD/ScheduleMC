@@ -244,7 +244,8 @@ public class DialogueContext {
         String result = de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), text);
 
         // Spieler
-        result = result.replace("{player}", player.getName().getString());
+        result = result.replace("{player}", player.getName().getString())
+            .replace("{player_name}", player.getName().getString());
 
         // NPC
         result = result.replace("{npc}", npc.getNpcName());

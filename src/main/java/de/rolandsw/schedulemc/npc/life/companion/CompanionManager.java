@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.companion;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.entity.NPCEntities;
@@ -7,6 +8,7 @@ import de.rolandsw.schedulemc.npc.life.social.Faction;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
+import de.rolandsw.schedulemc.util.NbtTypeAdapter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +33,11 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     // ═══════════════════════════════════════════════════════════
     // SINGLETON
     // ═══════════════════════════════════════════════════════════
+
+    /** CompanionData holds ItemStacks, so it is stored through its NBT form */
+    static final Gson GSON = GsonHelper.get().newBuilder()
+        .registerTypeAdapter(CompanionData.class, NbtTypeAdapter.of(CompanionData::save, CompanionData::load))
+        .create();
 
     private static volatile CompanionManager instance;
     private static final Object INSTANCE_LOCK = new Object();
@@ -91,7 +98,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     private CompanionManager(MinecraftServer server) {
         super(
             de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_companions.json"),
-            GsonHelper.get()
+            GSON
         );
         load();
     }

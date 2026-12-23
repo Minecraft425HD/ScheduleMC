@@ -63,7 +63,7 @@ public class CashItem extends Item {
         // Prüfe ob genug Geld vorhanden
         if (currentValue < PLACE_AMOUNT) {
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.not_enough",
-                de.rolandsw.schedulemc.util.MoneyText.number(currentValue, 0)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(currentValue, 0)), false);
             return InteractionResult.FAIL;
         }
 
@@ -73,7 +73,7 @@ public class CashItem extends Item {
             double blockValue = CashBlock.getValue(level, clickedPos);
 
             if (blockValue >= MAX_PER_BLOCK) {
-                context.getPlayer().displayClientMessage(Component.translatable("message.cash.block_full"), true);
+                context.getPlayer().displayClientMessage(Component.translatable("message.cash.block_full"), false);
                 return InteractionResult.FAIL;
             }
 
@@ -83,7 +83,7 @@ public class CashItem extends Item {
 
             double newValue = CashBlock.getValue(level, clickedPos);
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.added_to_block",
-                de.rolandsw.schedulemc.util.MoneyText.number(newValue, 0)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(newValue, 0)), false);
 
             level.playSound(null, clickedPos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1.0f, 1.2f);
             return InteractionResult.SUCCESS;

@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.warehouse.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.util.MoneyFormat;
 import de.rolandsw.schedulemc.util.ThreadPoolManager;
@@ -44,9 +46,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     private static final int GUI_HEIGHT = 240;
 
     // Farben (Dark Theme)
-    private static final int COLOR_BG = 0xFF2B2B2B;
-    private static final int COLOR_BG_LIGHT = 0xFF3C3C3C;
-    private static final int COLOR_BORDER = 0xFF1A1A1A;
+    private static final int COLOR_BG = UiTheme.BG;
+    private static final int COLOR_BG_LIGHT = UiTheme.SURFACE;
+    private static final int COLOR_BORDER = UiTheme.LINE;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_TEXT_GRAY = 0xFFAAAAAA;
     private static final int COLOR_ACCENT = 0xFF4A90E2;
@@ -171,10 +173,8 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         for (Tab tab : Tab.values()) {
             final Tab finalTab = tab;
-            addRenderableWidget(Button.builder(
-                Component.literal(tab.icon + " ").append(Component.translatable(tab.translationKey)),
-                button -> switchTab(finalTab)
-            ).bounds(tabX, tabY, tabWidth, tabHeight).build());
+            addRenderableWidget(new UiButton(tabX, tabY, tabWidth, tabHeight, 
+                Component.literal(tab.icon + " ").append(Component.translatable(tab.translationKey)), button -> switchTab(finalTab), UiButton.Style.NORMAL));
 
             tabX += tabWidth + 5;
         }
@@ -246,39 +246,39 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             int detailY = y + 40;
 
             // +100 Button
-            addRenderableWidget(Button.builder(Component.literal("+100"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY, 50, 20, Component.literal("+100"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, 100);
-            }).bounds(detailX, detailY, 50, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // +1000 Button
-            addRenderableWidget(Button.builder(Component.literal("+1000"), button -> {
+            addRenderableWidget(new UiButton(detailX + 55, detailY, 55, 20, Component.literal("+1000"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, 1000);
-            }).bounds(detailX + 55, detailY, 55, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // -100 Button
-            addRenderableWidget(Button.builder(Component.literal("-100"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 25, 50, 20, Component.literal("-100"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, -100);
-            }).bounds(detailX, detailY + 25, 50, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // -1000 Button
-            addRenderableWidget(Button.builder(Component.literal("-1000"), button -> {
+            addRenderableWidget(new UiButton(detailX + 55, detailY + 25, 55, 20, Component.literal("-1000"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, -1000);
-            }).bounds(detailX + 55, detailY + 25, 55, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Leeren Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.common.clear"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 55, 105, 20, Component.translatable("gui.common.clear"), button -> {
                 sendClearSlotPacket(selectedSlotIndex);
                 selectedSlotIndex = -1;
                 initTabComponents();
-            }).bounds(detailX, detailY + 55, 105, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Auffüllen Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.auto_fill"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 80, 105, 20, Component.translatable("gui.warehouse.auto_fill"), button -> {
                 int restockAmount = selectedSlot.getRestockAmount();
                 if (restockAmount > 0) {
                     sendModifySlotPacket(selectedSlotIndex, restockAmount);
                 }
-            }).bounds(detailX, detailY + 80, 105, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Max Capacity Input
             maxCapacityInput = new EditBox(this.font, detailX, detailY + 170, 70, 20,
@@ -288,31 +288,31 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             addRenderableWidget(maxCapacityInput);
 
             // Set Max Capacity Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.set"), button -> {
+            addRenderableWidget(new UiButton(detailX + 75, detailY + 170, 30, 20, Component.translatable("gui.warehouse.set"), button -> {
                 int newCapacity = parsePositiveInt(maxCapacityInput.getValue());
                 if (newCapacity > 0) {
                     sendUpdateSlotCapacityPacket(selectedSlotIndex, newCapacity);
                     scheduleRefresh();
                 }
-            }).bounds(detailX + 75, detailY + 170, 30, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Remove Slot Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.remove_slot"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 195, 105, 20, Component.translatable("gui.warehouse.remove_slot"), button -> {
                 sendClearSlotPacket(selectedSlotIndex);
                 selectedSlotIndex = -1;
                 initTabComponents();
-            }).bounds(detailX, detailY + 195, 105, 20).build());
+            }, UiButton.Style.NORMAL));
         }
 
         // Neuer Slot Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.new_slot"), button -> {
+        addRenderableWidget(new UiButton(x + 10, y + 210, 100, 20, Component.translatable("gui.warehouse.new_slot"), button -> {
             openItemSelection();
-        }).bounds(x + 10, y + 210, 100, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Auto-Fill Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.auto_fill"), button -> {
+        addRenderableWidget(new UiButton(x + 115, y + 210, 80, 20, Component.translatable("gui.warehouse.auto_fill"), button -> {
             sendAutoFillPacket();
-        }).bounds(x + 115, y + 210, 80, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void sendModifySlotPacket(int slotIndex, int amount) {
@@ -371,14 +371,14 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         addRenderableWidget(shopIdInput);
 
         // Save Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.save"), button -> {
+        addRenderableWidget(new UiButton(x + 280, y + 210, 100, 20, Component.translatable("gui.common.save"), button -> {
             sendUpdateSettingsPacket();
-        }).bounds(x + 280, y + 210, 100, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Reset Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.reset"), button -> {
+        addRenderableWidget(new UiButton(x + 170, y + 210, 100, 20, Component.translatable("gui.warehouse.reset"), button -> {
             initTabComponents();
-        }).bounds(x + 170, y + 210, 100, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void sendUpdateSettingsPacket() {
@@ -541,16 +541,13 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             // Zeige Hilfetext wenn keine Items vorhanden
             if (warehouse.getUsedSlots() == 0) {
                 int helpY = y + 140;
-                graphics.drawString(this.font, Component.translatable("gui.warehouse.how_to_add").getString(),
-                    x + 270, helpY, COLOR_TEXT_GRAY, false);
-                helpY += 12;
+                graphics.drawWordWrap(this.font, Component.translatable("gui.warehouse.how_to_add"), x + 270, helpY, 122, COLOR_TEXT_GRAY);
+                helpY += this.font.wordWrapHeight(Component.translatable("gui.warehouse.how_to_add"), 122) + 3;
 
-                graphics.drawString(this.font, Component.translatable("gui.warehouse.use_command").getString(),
-                    x + 270, helpY, COLOR_TEXT_GRAY, false);
-                helpY += 12;
+                graphics.drawWordWrap(this.font, Component.translatable("gui.warehouse.use_command"), x + 270, helpY, 122, COLOR_TEXT_GRAY);
+                helpY += this.font.wordWrapHeight(Component.translatable("gui.warehouse.use_command"), 122) + 3;
 
-                graphics.drawString(this.font, Component.translatable("gui.warehouse.command_example").getString(),
-                    x + 270, helpY, COLOR_WARNING, false);
+                graphics.drawWordWrap(this.font, Component.translatable("gui.warehouse.command_example"), x + 270, helpY, 122, COLOR_WARNING);
             }
         }
 
@@ -748,7 +745,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         graphics.fill(barX, contentY, barX + barWidth, contentY + barHeight, COLOR_BG_LIGHT);
         graphics.fill(barX, contentY, barX + filledWidth, contentY + barHeight, COLOR_SUCCESS);
         graphics.drawString(this.font, String.format(Component.translatable("gui.warehouse.utilization").getString(),
-            fillPercentage, usedSlots, totalSlots),
+            String.format("%.0f", fillPercentage), usedSlots, totalSlots),
             barX + 80, contentY + 6, COLOR_TEXT, false);
 
         contentY += 35;

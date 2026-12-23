@@ -100,7 +100,7 @@ public class MicroDoserBlock extends Block implements EntityBlock {
                 message = message.append(Component.translatable("block.micro_doser.progress", (int)(doser.getProgress() * 100)));
             }
 
-            player.displayClientMessage(message, true);
+            player.displayClientMessage(message, false);
             return InteractionResult.SUCCESS;
         }
 

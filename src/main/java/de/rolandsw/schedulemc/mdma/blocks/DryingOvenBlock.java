@@ -73,7 +73,7 @@ public class DryingOvenBlock extends Block implements EntityBlock {
                     .append(Component.translatable("block.mdma.oven_count", oven.getInputCount()))
                     .append(Component.literal("\n"))
                     .append(oven.isActive() ? Component.translatable("gui.block.progress", (int)(oven.getProgress() * 100)) : Component.literal(""))
-            , true);
+            , false);
             return InteractionResult.SUCCESS;
         }
 

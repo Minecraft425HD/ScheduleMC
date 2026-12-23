@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.cannabis.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.cannabis.blockentity.HashPressBlockEntity;
 import de.rolandsw.schedulemc.cannabis.menu.HashPressMenu;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,7 +14,7 @@ public class HashPressScreen extends AbstractContainerScreen<HashPressMenu> {
 
     private static final int COLOR_PROGRESS = 0xFF44AA44;
     private static final int COLOR_HIGHLIGHT = 0xFF66CC66;
-    private static final int COLOR_SEP       = 0xFF3A5A3A;
+    private static final int COLOR_SEP       = UiTheme.LINE;
 
     private static final int BUTTON_X      = 48;
     private static final int BUTTON_Y      = 94;
@@ -32,8 +34,8 @@ public class HashPressScreen extends AbstractContainerScreen<HashPressMenu> {
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     @Override
@@ -42,16 +44,16 @@ public class HashPressScreen extends AbstractContainerScreen<HashPressMenu> {
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, 0xFF1A2B1A);
-        g.fill(x + 2, y + 2, x + 174, y + 164, 0xFF2B3B2B);
-        g.fill(x + 2, y + 2, x + 174, y + 18,  0xFF0E1A0E);
+        g.fill(x,     y,     x + 176, y + 166, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + 164, UiTheme.BG);
+        g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots
         drawSlot(g, x + 22,  y + 30);  // IN (Trim)
         drawSlot(g, x + 134, y + 30);  // OUT (Hash)
 
         // Arrow / press progress area
-        g.fill(x + 54, y + 26, x + 122, y + 52, 0xFF111A11);
+        g.fill(x + 54, y + 26, x + 122, y + 52, UiTheme.SLOT);
         if (menu.isPressing()) {
             int filled = (int)(menu.getPressProgressF() * 68);
             if (filled > 0) {
@@ -73,35 +75,26 @@ public class HashPressScreen extends AbstractContainerScreen<HashPressMenu> {
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
         // Hotbar slots
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
     private void renderButton(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
         boolean hovered = mouseX >= x && mouseX < x + BUTTON_W && mouseY >= y && mouseY < y + BUTTON_H;
         String text;
-        int color;
 
         if (menu.hasOutput()) {
             text = Component.translatable("gui.hash_press.hash_ready").getString();
-            color = 0xFF335533;
         } else if (menu.isPressing()) {
             text  = Component.translatable("gui.hash_press.pressing").getString();
-            color = 0xFF2A3A4A;
         } else if (menu.canStart()) {
             text  = Component.translatable("gui.hash_press.button_start").getString();
-            color = hovered ? 0xFF55DD55 : 0xFF44AA44;
         } else {
             text  = Component.translatable("gui.hash_press.button_start").getString();
-            color = 0xFF2A3A2A;
         }
 
-        g.fill(x + 2, y + 2, x + BUTTON_W + 2, y + BUTTON_H + 2, 0x66000000);
-        g.fill(x - 1, y - 1, x + BUTTON_W + 1, y + BUTTON_H + 1, 0xFF224422);
-        g.fill(x, y, x + BUTTON_W, y + BUTTON_H, color);
-        int tw = font.width(text);
-        g.drawString(font, text, x + BUTTON_W / 2 - tw / 2, y + 6, 0xFFFFFF, true);
+        UiButton.draw(g, x, y, BUTTON_W, BUTTON_H, text, hovered, menu.canStart(), true);
     }
 
     @Override
@@ -115,7 +108,7 @@ public class HashPressScreen extends AbstractContainerScreen<HashPressMenu> {
 
         // Title
         g.drawString(font, Component.translatable("gui.hash_press.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
         // Slot labels
         g.drawString(font, Component.translatable("gui.fermentation.input_label").getString(),

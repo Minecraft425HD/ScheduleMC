@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.CreditLoan;
 import de.rolandsw.schedulemc.economy.RecurringPaymentInterval;
@@ -37,14 +40,15 @@ public class BankAppScreen extends Screen {
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
 
     // Tab-System
     private int currentTab = 0;
+    private boolean recurringForm;
     private static final int TAB_HEIGHT = 22;
     // Tab widths: Account (45), History (45), Transfer (56), Recurring (76)
-    private static final int[] TAB_WIDTHS = {45, 45, 56, 76};
+    private static final int[] TAB_WIDTHS = {42, 52, 50, 64};
 
     // PERFORMANCE: Tab-Namen einmal cachen statt 4x Component.translatable().getString() pro Aufruf
     private String[] cachedTabNames;
@@ -83,7 +87,7 @@ public class BankAppScreen extends Screen {
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private static final int SCROLL_SPEED = 15;
-    private static final int CONTENT_HEIGHT = 140;
+    private static final int CONTENT_HEIGHT = 172;
 
     private int leftPos;
     private int topPos;
@@ -122,9 +126,7 @@ public class BankAppScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // PERFORMANCE: Tab-Namen und statische Labels einmal cachen
         this.cachedTabNames = new String[] {
@@ -151,8 +153,7 @@ public class BankAppScreen extends Screen {
         int currentX = leftPos + 5;
         for (int i = 0; i < getTabNames().length; i++) {
             final int tabIndex = i;
-            addRenderableWidget(Button.builder(
-                Component.literal(getTabNames()[i]),
+            UiButton tab = addRenderableWidget(new UiButton(currentX, topPos + 28, TAB_WIDTHS[i] - 2, TAB_HEIGHT, Component.literal(getTabNames()[i]),
                 button -> {
                     currentTab = tabIndex;
                     scrollOffset = 0;
@@ -160,8 +161,8 @@ public class BankAppScreen extends Screen {
                     refreshData();
                     clearWidgets();
                     init();
-                }
-            ).bounds(currentX, topPos + 30, TAB_WIDTHS[i] - 2, TAB_HEIGHT).build());
+                }, UiButton.Style.TAB));
+            tab.setSelected(i == currentTab);
             currentX += TAB_WIDTHS[i];
         }
 
@@ -182,13 +183,23 @@ public class BankAppScreen extends Screen {
             addRenderableWidget(transferAmountBox);
 
             // Senden-Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.bank.transfer_button"), button -> {
+            addRenderableWidget(new UiButton(leftPos + 15, formY + 67, WIDTH - 30, 20, Component.translatable("gui.bank.transfer_button"), button -> {
                 performTransfer();
-            }).bounds(leftPos + 15, formY + 67, WIDTH - 30, 20).build());
+            }, UiButton.Style.NORMAL));
         }
 
         // Recurring Payment Form (nur in Tab 3)
         if (currentTab == 3) {
+            addRenderableWidget(new UiButton(leftPos + 80, topPos + HEIGHT - 23, 62, 18,
+                Component.translatable(recurringForm ? "gui.app.bank.show_list" : "gui.app.bank.show_form"), button -> {
+                    recurringForm = !recurringForm;
+                    scrollOffset = 0;
+                    transferMessage = "";
+                    clearWidgets();
+                    init();
+                }, UiButton.Style.PRIMARY));
+        }
+        if (currentTab == 3 && recurringForm) {
             int contentY = topPos + 55;  // Gleich wie render()
 
             // Empfänger (Label bei contentY + 25, Box bei contentY + 37)
@@ -204,33 +215,31 @@ public class BankAppScreen extends Screen {
             addRenderableWidget(recurringAmountBox);
 
             // Intervall-Button (Label bei contentY + 93, Button bei contentY + 105)
-            recurringIntervalButton = addRenderableWidget(Button.builder(
-                Component.literal(selectedInterval.getDisplayName()),
+            recurringIntervalButton = addRenderableWidget(new UiButton(leftPos + 15, contentY + 105, WIDTH - 30, 18, Component.literal(selectedInterval.getDisplayName()),
                 button -> {
                     selectedInterval = selectedInterval.next();
                     recurringIntervalButton.setMessage(Component.literal(selectedInterval.getDisplayName()));
-                }
-            ).bounds(leftPos + 15, contentY + 105, WIDTH - 30, 18).build());
+                }, UiButton.Style.NORMAL));
 
             // Erstellen-Button (bei contentY + 127)
-            addRenderableWidget(Button.builder(Component.translatable("gui.bank.create_standing_order"), button -> {
+            addRenderableWidget(new UiButton(leftPos + 15, contentY + 127, WIDTH - 30, 20, Component.translatable("gui.bank.create_standing_order"), button -> {
                 performCreateRecurringPayment();
-            }).bounds(leftPos + 15, contentY + 127, WIDTH - 30, 20).build());
+            }, UiButton.Style.NORMAL));
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.achievement_app.back"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Refresh-Button
-        addRenderableWidget(Button.builder(Component.literal("↻"), button -> {
+        addRenderableWidget(new UiButton(leftPos + WIDTH - 98, topPos + HEIGHT - 23, 90, 18, Component.translatable("gui.common.refresh"), button -> {
             refreshData();
             transferMessage = Component.translatable("message.bank.data_refreshed").getString();
             transferMessageColor = 0x55FF55;
-        }).bounds(leftPos + WIDTH - 30, topPos + HEIGHT - 30, 20, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     /**
@@ -416,29 +425,14 @@ public class BankAppScreen extends Screen {
         lastMouseY = mouseY;
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, "\u00a76\u00a7l" + cachedTitleStr, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
-
-        // Tab-Hintergrund (aktiver Tab hervorheben)
-        int currentX = leftPos + 5;
-        for (int i = 0; i < getTabNames().length; i++) {
-            int tabY = topPos + 30;
-            if (i == currentTab) {
-                guiGraphics.fill(currentX - 1, tabY - 1, currentX + TAB_WIDTHS[i] - 3, tabY + TAB_HEIGHT + 1, 0xFF4A90E2);
-            }
-            currentX += TAB_WIDTHS[i];
-        }
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitleStr);
 
         // Content-Bereich
         int contentY = topPos + 55;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
         // Render Tab-Content
+        guiGraphics.enableScissor(leftPos, contentY, leftPos + WIDTH, contentEndY);
         switch (currentTab) {
             case 0 -> renderAccountTab(guiGraphics, contentY, contentEndY);
             case 1 -> renderHistoryTab(guiGraphics, contentY, contentEndY);
@@ -446,6 +440,7 @@ public class BankAppScreen extends Screen {
             case 3 -> renderRecurringTab(guiGraphics, contentY, contentEndY);
             default -> {}
         }
+        guiGraphics.disableScissor();
 
         // Scroll-Indikator (nicht in Tab 2)
         if (maxScroll > 0 && currentTab != 2) {
@@ -614,8 +609,9 @@ public class BankAppScreen extends Screen {
         // FIXED SECTION: Form (kein Scrolling, bleibt mit EditBoxes aligned)
         // ═══════════════════════════════════════════════════════════
 
+        recurringActions.clear();
         // Überschrift
-        guiGraphics.drawCenteredString(this.font, Component.translatable("gui.app.bank.recurring_title").getString(), leftPos + WIDTH / 2, startY, 0xFFAA00);
+        guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.recurring_title"), leftPos + 15, startY, 0xFFAA00);
 
         // Limit-Anzeige (10er-Limit prüfen)
         Minecraft mc = Minecraft.getInstance();
@@ -629,13 +625,14 @@ public class BankAppScreen extends Screen {
 
             String limitStr = totalCount + "/" + maxPerPlayer;
             int limitColor = totalCount >= maxPerPlayer ? 0xFF5555 : 0x00AA00;
-            guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.limit").getString() + limitStr, leftPos + WIDTH - 70, startY, limitColor, false);
+            guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.limit").getString() + limitStr, leftPos + WIDTH - 75, startY, limitColor, false);
 
             if (totalCount >= maxPerPlayer) {
-                guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.max").getString(), leftPos + WIDTH - 70, startY + 10, 0xFF5555, false);
+                guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.max").getString(), leftPos + WIDTH - 75, startY + 10, 0xFF5555, false);
             }
         }
 
+        if (recurringForm) {
         // Neuer Dauerauftrag Überschrift
         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.new_recurring").getString(), leftPos + 15, startY + 10, 0xFFFFFF);
 
@@ -648,12 +645,15 @@ public class BankAppScreen extends Screen {
         if (!transferMessage.isEmpty()) {
             guiGraphics.drawCenteredString(this.font, transferMessage, leftPos + WIDTH / 2, startY + 152, transferMessageColor);
         }
+        maxScroll = 0;
+        return;
+        }
 
         // ═══════════════════════════════════════════════════════════
         // SCROLLABLE SECTION: Liste (scrollt, wenn zu viele Einträge)
         // ═══════════════════════════════════════════════════════════
 
-        int listStartY = startY + 165;  // Start der scrollbaren Liste
+        int listStartY = startY + 14;  // Start der scrollbaren Liste
         recurringActions.clear();
         recurringListTop = listStartY - 15;
         recurringListBottom = endY;

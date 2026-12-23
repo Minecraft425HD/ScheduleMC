@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.tobacco.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.tobacco.menu.BigFermentationBarrelMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -35,12 +36,11 @@ public class BigFermentationBarrelScreen extends AbstractContainerScreen<BigFerm
         int x = leftPos;
         int y = topPos;
 
-        g.fill(x,     y,     x + imageWidth,     y + imageHeight,     0xFF2B2B2B);
-        g.fill(x + 2, y + 2, x + imageWidth - 2, y + imageHeight - 2, 0xFF4C4C4C);
-        g.fill(x + 2, y + 2, x + imageWidth - 2, y + 18,              0xFF1E1E1E);
+        g.fill(x,     y,     x + imageWidth,     y + imageHeight,     UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + imageWidth - 2, y + imageHeight - 2, UiTheme.BG);
+        g.fill(x + 2, y + 2, x + imageWidth - 2, y + 18,              UiTheme.SURFACE);
 
         drawSlot(g, x + 22,  y + 30);
-        drawSlot(g, x + 134, y + 30);
 
         // Fortschrittsbalken
         g.fill(x + 54, y + 26, x + 122, y + 52, 0xFF1A1A1A);
@@ -64,14 +64,14 @@ public class BigFermentationBarrelScreen extends AbstractContainerScreen<BigFerm
 
         g.fill(x + 8, y + 112, x + 168, y + 113, 0xFF5A5A5A);
 
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 127);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     @Override

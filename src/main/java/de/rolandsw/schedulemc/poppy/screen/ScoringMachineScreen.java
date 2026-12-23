@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.poppy.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.poppy.menu.ScoringMachineMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -12,10 +13,10 @@ import java.util.List;
 
 public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachineMenu> {
 
-    private static final int COLOR_BG        = 0xFF1A2B1A;
-    private static final int COLOR_PANEL     = 0xFF2B3B2B;
-    private static final int COLOR_HEADER    = 0xFF0E1A0E;
-    private static final int COLOR_SEP       = 0xFF3A5A3A;
+    private static final int COLOR_BG        = UiTheme.LINE;
+    private static final int COLOR_PANEL     = UiTheme.BG;
+    private static final int COLOR_HEADER    = UiTheme.SURFACE;
+    private static final int COLOR_SEP       = UiTheme.LINE;
     private static final int COLOR_PROGRESS  = 0xFF44AA44;
     private static final int COLOR_HIGHLIGHT = 0xFF66CC66;
     private static final int COLOR_POWER_ON  = 0xFFCC2222;
@@ -35,8 +36,8 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16, 0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16, UiTheme.SLOT);
     }
 
     @Override
@@ -64,7 +65,7 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
         drawSlot(g, x + 74, y + 30);
 
         // Progress arrow area
-        g.fill(x + 94, y + 26, x + 114, y + 52, 0xFF111A11);
+        g.fill(x + 94, y + 26, x + 114, y + 52, UiTheme.SLOT);
         float progress = menu.getProgressScaled();
         if (progress > 0 && menu.getInputCount() > 0) {
             int filled = (int)(progress * 20);
@@ -78,8 +79,8 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
         g.fill(x + 8, y + 62, x + 168, y + 63, COLOR_SEP);
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
@@ -93,7 +94,7 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
         int y = topPos;
 
         g.drawString(font, Component.translatable("gui.scoring_machine.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
         g.drawString(font, Component.translatable("gui.scoring_machine.power_label").getString(), x + 8, y + 19, menu.hasPower() ? 0xFF4444FF : 0xFF888888, false);
         g.drawString(font, Component.translatable("gui.scoring_machine.input_label").getString(),

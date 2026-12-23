@@ -24,6 +24,7 @@ public class GsonHelper {
      * Shared Gson-Instanz mit Pretty Printing für lesbares JSON
      */
     private static final Gson GSON_PRETTY = new GsonBuilder()
+            .registerTypeAdapterFactory(new de.rolandsw.schedulemc.region.PlotAreaAdapterFactory())
             .setPrettyPrinting()
             .create();
 
@@ -31,6 +32,7 @@ public class GsonHelper {
      * Shared Gson-Instanz ohne Pretty Printing für kompaktes JSON
      */
     private static final Gson GSON_COMPACT = new GsonBuilder()
+            .registerTypeAdapterFactory(new de.rolandsw.schedulemc.region.PlotAreaAdapterFactory())
             .create();
 
     /**

@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.poppy.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.poppy.menu.CookingStationMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -12,13 +13,13 @@ import java.util.List;
 
 public class CookingStationScreen extends AbstractContainerScreen<CookingStationMenu> {
 
-    private static final int COLOR_BG         = 0xFF1A2B1A;
-    private static final int COLOR_PANEL      = 0xFF2B3B2B;
-    private static final int COLOR_HEADER     = 0xFF0E1A0E;
-    private static final int COLOR_SEP        = 0xFF3A5A3A;
+    private static final int COLOR_BG         = UiTheme.LINE;
+    private static final int COLOR_PANEL      = UiTheme.BG;
+    private static final int COLOR_HEADER     = UiTheme.SURFACE;
+    private static final int COLOR_SEP        = UiTheme.LINE;
     private static final int COLOR_PROGRESS   = 0xFF44AA44;
     private static final int COLOR_HIGHLIGHT  = 0xFF66CC66;
-    private static final int COLOR_RES_BG     = 0xFF111A11;
+    private static final int COLOR_RES_BG     = UiTheme.SLOT;
     private static final int COLOR_WATER_FILL = 0xFF2266CC;
     private static final int COLOR_WATER_TOP  = 0xFF44AAFF;
     private static final int COLOR_FUEL_FILL  = 0xFFCC6600;
@@ -37,8 +38,8 @@ public class CookingStationScreen extends AbstractContainerScreen<CookingStation
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16, 0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16, UiTheme.SLOT);
     }
 
     @Override
@@ -100,8 +101,8 @@ public class CookingStationScreen extends AbstractContainerScreen<CookingStation
         g.fill(x + 8, y + 62, x + 168, y + 63, COLOR_SEP);
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
@@ -115,10 +116,8 @@ public class CookingStationScreen extends AbstractContainerScreen<CookingStation
         int y = topPos;
 
         g.drawString(font, Component.translatable("gui.cooking_station.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
-        g.drawString(font, Component.translatable("gui.cooking_station.water_label").getString(), x + 16, y + 19, 0xFF44AAFF, false);
-        g.drawString(font, Component.translatable("gui.cooking_station.fuel_label").getString(), x + 47, y + 19, 0xFFFF8800, false);
         g.drawString(font, Component.translatable("gui.cooking_station.input_label").getString(),
                 x + 78, y + 19, 0xAAAAAA, false);
         g.drawString(font, Component.translatable("gui.cooking_station.output_label").getString(),

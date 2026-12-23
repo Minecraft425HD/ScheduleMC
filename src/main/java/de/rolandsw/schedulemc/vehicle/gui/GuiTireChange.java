@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.vehicle.gui;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartTireBase;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.TireSeasonType;
@@ -25,18 +27,18 @@ import java.util.UUID;
 public class GuiTireChange extends Screen {
 
     private static final int GUI_W = 200;
-    private static final int GUI_H = 148;
+    private static final int GUI_H = 148 + 4;
 
     // Farben (passend zum Rest des Mods)
-    private static final int COL_BG       = 0xFFC6C6C6;
-    private static final int COL_HEADER   = 0xFF404040;
-    private static final int COL_SHADOW   = 0xFF555555;
-    private static final int COL_WHITE    = 0xFFFFFFFF;
-    private static final int COL_SLOT_BG  = 0xFF8B8B8B;
+    private static final int COL_BG       = UiTheme.BG;
+    private static final int COL_HEADER   = UiTheme.SURFACE_HOVER;
+    private static final int COL_SHADOW   = 0xFF101114;
+    private static final int COL_WHITE    = UiTheme.LINE;
+    private static final int COL_SLOT_BG  = UiTheme.SLOT;
     private static final int COL_SEL      = 0x9900BB00; // grüner Highlight
     private static final int COL_COMPAT   = 0x3300BB00; // schwacher grüner Hint
     private static final int COL_WARN     = 0xFFAA0000;
-    private static final int COL_TEXT     = 0x404040;
+    private static final int COL_TEXT     = 0xE8E6E1;
 
     private final UUID vehicleUuid;
     private final TireSeasonType currentTireSeasonType;
@@ -65,11 +67,8 @@ public class GuiTireChange extends Screen {
         int gx = (this.width  - GUI_W) / 2;
         int gy = (this.height - GUI_H) / 2;
 
-        btnSwap = addRenderableWidget(Button.builder(
-                Component.translatable("gui.tire_change.btn.swap"),
-                b -> performSwap())
-                .bounds(gx + (GUI_W - 90) / 2, gy + GUI_H - 26, 90, 20)
-                .build());
+        btnSwap = addRenderableWidget(new UiButton(gx + (GUI_W - 90) / 2, gy + GUI_H - 26, 90, 20, 
+                Component.translatable("gui.tire_change.btn.swap"), b -> performSwap(), UiButton.Style.NORMAL));
 
         updateSwapButton();
     }
@@ -107,9 +106,7 @@ public class GuiTireChange extends Screen {
         if (!isTruck) {
             int outCount = (currentTireSeasonType == TireSeasonType.SUMMER) ? summerSwapCount : winterSwapCount;
             if (outCount >= 1) {
-                g.drawString(font,
-                    Component.translatable("gui.tire_change.warn.worn").getString(),
-                    tx, ty, COL_WARN, false);
+                g.drawWordWrap(font, Component.translatable("gui.tire_change.warn.worn"), tx, ty, GUI_W - 12, COL_WARN);
             }
         }
 
@@ -132,9 +129,7 @@ public class GuiTireChange extends Screen {
 
         // Keine passenden Reifen → Hinweis
         if (!isTruck && selectedSlot < 0) {
-            g.drawString(font,
-                Component.translatable("gui.tire_change.warn.no_tire").getString(),
-                tx, gy + GUI_H - 30, COL_WARN, false);
+            g.drawWordWrap(font, Component.translatable("gui.tire_change.warn.no_tire"), tx, gy + 96, GUI_W - 12, COL_WARN);
         }
 
         super.render(g, mouseX, mouseY, partialTick);

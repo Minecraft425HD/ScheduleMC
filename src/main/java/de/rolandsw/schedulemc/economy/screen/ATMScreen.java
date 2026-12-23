@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.economy.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.economy.menu.ATMMenu;
 import de.rolandsw.schedulemc.economy.network.ATMTransactionPacket;
 import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
@@ -52,15 +54,11 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
         // ═══════════════════════════════════════════════════════════════════════════
         // Mode Buttons (Abheben / Einzahlen)
         // ═══════════════════════════════════════════════════════════════════════════
-        withdrawModeButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.bank.withdraw"),
-            button -> setMode(false)
-        ).bounds(x + 15, y + 55, 80, 20).build());
+        withdrawModeButton = addRenderableWidget(new UiButton(x + 15, y + 55, 80, 20, 
+            Component.translatable("gui.bank.withdraw"), button -> setMode(false), UiButton.Style.NORMAL));
 
-        depositModeButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.bank.deposit"),
-            button -> setMode(true)
-        ).bounds(x + 105, y + 55, 80, 20).build());
+        depositModeButton = addRenderableWidget(new UiButton(x + 105, y + 55, 80, 20, 
+            Component.translatable("gui.bank.deposit"), button -> setMode(true), UiButton.Style.NORMAL));
 
         // ═══════════════════════════════════════════════════════════════════════════
         // Quick Amount Buttons (2 rows x 3 columns)
@@ -80,18 +78,14 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
             int bx = startX + col * (btnWidth + gap);
             int by = startY + row * (btnHeight + gap);
 
-            String label = amount >= 1000 ? MoneyFormat.formatNoDecimal(amount / 1000) + "k" : MoneyFormat.formatNoDecimal(amount);
-            quickButtons[i] = addRenderableWidget(Button.builder(
-                Component.literal(label),
-                button -> executeTransaction(amount)
-            ).bounds(bx, by, btnWidth, btnHeight).build());
+            String label = amount >= 1000 ? MoneyFormat.formatNoDecimal(amount / 1000).replace("€", "k€") : MoneyFormat.formatNoDecimal(amount);
+            quickButtons[i] = addRenderableWidget(new UiButton(bx, by, btnWidth, btnHeight, 
+                Component.literal(label), button -> executeTransaction(amount), UiButton.Style.NORMAL));
         }
 
         // "ALLES" Button (deposit all wallet / withdraw all balance)
-        quickButtons[QUICK_AMOUNTS.length] = addRenderableWidget(Button.builder(
-            Component.translatable("gui.atm.all_button"),
-            button -> executeAllTransaction()
-        ).bounds(x + 15, y + 130, 80, 18).build());
+        quickButtons[QUICK_AMOUNTS.length] = addRenderableWidget(new UiButton(x + 15, y + 130, 80, 18, 
+            Component.translatable("gui.atm.all_button"), button -> executeAllTransaction(), UiButton.Style.NORMAL));
 
         // ═══════════════════════════════════════════════════════════════════════════
         // Amount Input Field
@@ -103,10 +97,8 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
         addRenderableWidget(amountInput);
 
         // Confirm Button for custom amount
-        addRenderableWidget(Button.builder(
-            Component.literal("OK"),
-            button -> executeCustomAmount()
-        ).bounds(x + 130, y + 155, 55, 18).build());
+        addRenderableWidget(new UiButton(x + 130, y + 155, 55, 18, 
+            Component.literal("OK"), button -> executeCustomAmount(), UiButton.Style.NORMAL));
 
         // Set initial mode (Abheben)
         setMode(false);
@@ -212,14 +204,14 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
         int y = (height - imageHeight) / 2;
 
         // Dark background
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFF1A1A2E);
+        graphics.fill(x, y, x + imageWidth, y + imageHeight, UiTheme.BG);
 
         // Header area
-        graphics.fill(x, y, x + imageWidth, y + 22, 0xFF16213E);
+        graphics.fill(x, y, x + imageWidth, y + 22, UiTheme.SURFACE);
 
         // Separator lines
-        graphics.fill(x + 10, y + 78, x + imageWidth - 10, y + 79, 0x44FFFFFF);
-        graphics.fill(x + 10, y + 150, x + imageWidth - 10, y + 151, 0x44FFFFFF);
+        graphics.fill(x + 10, y + 78, x + imageWidth - 10, y + 79, UiTheme.LINE);
+        graphics.fill(x + 10, y + 150, x + imageWidth - 10, y + 151, UiTheme.LINE);
     }
 
     @Override
@@ -234,7 +226,7 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
         int y = (height - imageHeight) / 2;
 
         // Title
-        graphics.drawCenteredString(this.font, "\u00a7l " + Component.translatable("gui.atm.title").getString(), x + imageWidth / 2, y + 7, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, Component.translatable("gui.atm.title").getString(), x + imageWidth / 2, y + 7, 0xFFFFFF);
 
         // Balance Info
         graphics.drawString(this.font, Component.translatable("gui.atm.account_label").getString(), x + 15, y + 28, 0xAAAAAA, false);

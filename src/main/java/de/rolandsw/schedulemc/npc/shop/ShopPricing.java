@@ -59,6 +59,10 @@ public final class ShopPricing {
 
     /** Same as {@link #unitPrice(CustomNPCEntity, ServerPlayer, ShopEntry)} with a precomputed modifier. */
     public static int unitPrice(CustomNPCEntity merchant, ShopEntry entry, float modifier) {
+        // Invoices cost exactly what is owed
+        if (entry.getItem().hasTag() && entry.getItem().getTag().contains("BillType")) {
+            return entry.getPrice();
+        }
         double dynamic;
         try {
             ItemCategory category = ItemCategory.fromMerchantCategory(merchant.getMerchantCategory());

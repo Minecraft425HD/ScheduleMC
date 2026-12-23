@@ -1,74 +1,36 @@
 package de.rolandsw.schedulemc.npc.pathfinding;
 
-import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
-
-import net.minecraft.world.level.block.Block;
-import org.slf4j.Logger;
-
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.level.pathfinder.PathFinder;
 
 /**
- * Custom PathNavigation für NPCs
- * Erlaubt nur Bewegung auf konfigurierten Blocktypen
+ * Custom PathNavigation für NPCs: Türen werden geöffnet, der Weg richtet sich nach {@link NPCNodeEvaluator}.
  */
 public class NPCPathNavigation extends GroundPathNavigation {
-    private static final Logger LOGGER = LogUtils.getLogger();
-
-    private static Set<String> allowedBlocks = ConcurrentHashMap.newKeySet();
-    /** Cache: Block → Walkability-Ergebnis (vermeidet wiederholte ForgeRegistries-Lookups) */
-    private static final Map<Block, Boolean> walkabilityCache = new ConcurrentHashMap<>();
-    private static volatile boolean configDeferredLogged = false;
 
     public NPCPathNavigation(Mob mob, Level level) {
         super(mob, level);
-        loadAllowedBlocks();
-        // Türen öffnen und durchgehen erlauben
         this.setCanOpenDoors(true);
         this.setCanPassDoors(true);
-        // Erlaube Float (Schwimmen/Fliegen falls nötig)
         this.setCanFloat(true);
-        // Treppen und Stufen erlauben - wichtig für Navigation
         this.setCanWalkOverFences(false);
+        // The default node budget is too small to find the way around a row of buildings
+        this.setMaxVisitedNodesMultiplier(8.0F);
     }
 
-    /**
-     * Lädt die erlaubten Blöcke aus der Config
-     */
-    private static void loadAllowedBlocks() {
-        allowedBlocks.clear();
-        if (ModConfigHandler.COMMON != null && ModConfigHandler.COMMON.NPC_WALKABLE_BLOCKS != null) {
-            try {
-                allowedBlocks.addAll(ModConfigHandler.COMMON.NPC_WALKABLE_BLOCKS.get());
-                configDeferredLogged = false;
-            } catch (IllegalStateException e) {
-                if (!configDeferredLogged) {
-                    configDeferredLogged = true;
-                    LOGGER.debug("NPCPathNavigation: config not ready yet, deferring allowedBlocks initialization", e);
-                }
-            }
-        }
-    }
-
-    /**
-     * Prüft, ob eine Position erreichbar ist
-     * Entfernt die restriktive Prüfung, um Treppen-Navigation zu ermöglichen
-     */
     @Override
-    protected boolean canUpdatePath() {
-        return super.canUpdatePath();
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
+        this.nodeEvaluator = new NPCNodeEvaluator();
+        this.nodeEvaluator.setCanPassDoors(true);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     /**
      * Reload Config (kann von außen aufgerufen werden)
      */
     public static void reloadConfig() {
-        loadAllowedBlocks();
-        walkabilityCache.clear();
+        NPCTerrain.reload();
     }
 }

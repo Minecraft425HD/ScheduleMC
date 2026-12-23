@@ -73,7 +73,7 @@ public class ReactionKettleBlock extends Block implements EntityBlock {
                     .append(Component.translatable("block.mdma.reaction_count", kettle.getSafroleCount()))
                     .append(Component.literal("\n"))
                     .append(kettle.isActive() ? Component.translatable("gui.block.progress", (int)(kettle.getProgress() * 100)) : Component.literal(""))
-            , true);
+            , false);
             return InteractionResult.SUCCESS;
         }
 

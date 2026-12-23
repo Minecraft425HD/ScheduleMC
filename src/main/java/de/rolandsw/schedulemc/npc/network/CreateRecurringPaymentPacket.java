@@ -122,6 +122,12 @@ public class CreateRecurringPaymentPacket {
                 return;
             }
 
+            if (player.getUUID().equals(recipientUUID)) {
+                player.sendSystemMessage(Component.translatable("message.bank.cannot_transfer_self")
+                    .withStyle(ChatFormatting.RED));
+                return;
+            }
+
             // Erstelle Dauerauftrag
             String description = interval.getDisplayName() + " an " + recipientName;
 

@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.achievement.*;
 import de.rolandsw.schedulemc.achievement.client.ClientAchievementCache;
@@ -32,7 +35,7 @@ public class AchievementAppScreen extends Screen {
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 260;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
 
     // Views
@@ -74,9 +77,7 @@ public class AchievementAppScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // Register listener for cache updates
         ClientAchievementCache.setUpdateListener(this::onCacheUpdated);
@@ -130,7 +131,7 @@ public class AchievementAppScreen extends Screen {
         Component backLabel = currentView == ViewMode.OVERVIEW ?
             Component.translatable("gui.app.achievement.back") :
             Component.translatable("gui.app.achievement.back_to_overview");
-        addRenderableWidget(Button.builder(backLabel, button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, backLabel, button -> {
             if (currentView == ViewMode.OVERVIEW) {
                 if (minecraft != null) {
                     minecraft.setScreen(parentScreen);
@@ -146,12 +147,12 @@ public class AchievementAppScreen extends Screen {
                 scrollOffset = 0;
                 initButtons();
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Refresh-Button
-        addRenderableWidget(Button.builder(Component.literal("↻"), button -> {
+        addRenderableWidget(new UiButton(leftPos + WIDTH - 98, topPos + HEIGHT - 23, 90, 18, Component.translatable("gui.common.refresh"), button -> {
             refreshData();
-        }).bounds(leftPos + WIDTH - 30, topPos + HEIGHT - 30, 20, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Kategorie-Buttons nur in Overview
         if (currentView == ViewMode.OVERVIEW) {
@@ -166,16 +167,14 @@ public class AchievementAppScreen extends Screen {
                 int x = leftPos + 15 + (col * (btnWidth + 5));
                 int y = btnY + (row * (btnHeight + 5));
 
-                addRenderableWidget(Button.builder(
-                    Component.literal(category.getEmoji() + " ").append(category.getDisplayName()),
+                addRenderableWidget(new UiButton(x, y, btnWidth, btnHeight, Component.empty().append(category.getDisplayName()),
                     button -> {
                         selectedCategory = cat;
                         currentView = ViewMode.CATEGORY;
                         scrollOffset = 0;
                         loadCategoryAchievements();
                         initButtons();
-                    }
-                ).bounds(x, y, btnWidth, btnHeight).build());
+                    }, UiButton.Style.NORMAL));
 
                 col++;
                 if (col >= 2) {
@@ -219,23 +218,19 @@ public class AchievementAppScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, cachedTitleStr, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitleStr);
 
         // Content basierend auf View
         int contentY = topPos + 32;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
+        guiGraphics.enableScissor(leftPos, contentY, leftPos + WIDTH, contentEndY);
         switch (currentView) {
             case OVERVIEW -> renderOverviewView(guiGraphics, contentY, contentEndY);
             case CATEGORY -> renderCategoryView(guiGraphics, contentY, contentEndY);
             case DETAIL -> renderDetailView(guiGraphics, contentY, contentEndY);
         }
+        guiGraphics.disableScissor();
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
@@ -295,6 +290,7 @@ public class AchievementAppScreen extends Screen {
         int y = listStartY - scrollOffset;
         int contentHeight = 0;
 
+        guiGraphics.enableScissor(leftPos, listStartY, leftPos + WIDTH, endY);
         // Achievement-Liste (sortiert nach Tier)
         for (AchievementData ach : currentAchievements) {
             boolean unlocked = ach.isUnlocked();
@@ -338,12 +334,12 @@ public class AchievementAppScreen extends Screen {
                 if (!unlocked) {
                     String rewardString = "§a+" + de.rolandsw.schedulemc.util.MoneyFormat.format(ach.getTier().getRewardMoney());
                     guiGraphics.drawString(this.font, rewardString,
-                        leftPos + WIDTH - 60, y + 28, 0x55FF55);
+                        leftPos + WIDTH - 14 - this.font.width(rewardString), y + 28, 0x55FF55);
                 }
 
                 // Fast fertig Marker
                 if (!unlocked && progressPercent >= 70) {
-                    guiGraphics.drawString(this.font, "§6⚡", leftPos + WIDTH - 25, y + 28, 0xFFAA00);
+                    guiGraphics.drawString(this.font, "§6⚡", leftPos + WIDTH / 2, y + 28, 0xFFAA00);
                 }
             }
             y += 50;
@@ -355,6 +351,8 @@ public class AchievementAppScreen extends Screen {
             guiGraphics.drawCenteredString(this.font, cachedNoAchievementsStr,
                 leftPos + WIDTH / 2, listStartY + 20, 0xAAAAAA);
         }
+
+        guiGraphics.disableScissor();
 
         // Scroll
         int visibleHeight = endY - listStartY;

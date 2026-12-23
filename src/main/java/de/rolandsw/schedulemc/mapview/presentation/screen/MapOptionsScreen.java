@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.mapview.presentation.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
 import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.config.MapOption;
@@ -37,7 +39,8 @@ public class MapOptionsScreen extends BaseMapScreen {
             this.addRenderableWidget(optionButton);
         }
 
-        this.addRenderableWidget(new Button.Builder(Component.translatable("gui.done"), button -> MapViewConstants.getMinecraft().setScreen(this.parent)).bounds(this.getWidth() / 2 - 100, this.getHeight() - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.getWidth() / 2 - 100, this.getHeight() - 28, 200, 20, Component.translatable("gui.done"),
+            button -> MapViewConstants.getMinecraft().setScreen(this.parent), UiButton.Style.NORMAL));
     }
 
     protected void optionClicked(Button par1GuiButton) {
@@ -48,7 +51,12 @@ public class MapOptionsScreen extends BaseMapScreen {
 
     @Override
     public void render(GuiGraphics drawContext, int mouseX, int mouseY, float delta) {
-        drawContext.drawCenteredString(this.font, this.screenTitle, this.getWidth() / 2, 20, 0xFFFFFFFF);
+        int left = this.getWidth() / 2 - 165;
+        int top = this.getHeight() / 6 - 28;
+        drawContext.fill(0, 0, this.getWidth(), this.getHeight(), 0x90000000);
+        UiTheme.frame(drawContext, left, top, 330, 84);
+        drawContext.fill(left, top, left + 330, top + 22, UiTheme.SURFACE);
+        drawContext.drawString(this.font, this.screenTitle, left + 10, top + 7, 0xFFFFFFFF, false);
         super.render(drawContext, mouseX, mouseY, delta);
     }
 }

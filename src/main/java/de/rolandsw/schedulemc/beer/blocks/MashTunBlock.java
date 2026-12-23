@@ -1,5 +1,11 @@
 package de.rolandsw.schedulemc.beer.blocks;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.network.NetworkHooks;
 import de.rolandsw.schedulemc.beer.blockentity.MashTunBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -30,5 +36,17 @@ public class MashTunBlock extends Block implements EntityBlock {
                 mashTun.tick();
             }
         };
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+
+        if (level.getBlockEntity(pos) instanceof MashTunBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, machine, pos);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 }

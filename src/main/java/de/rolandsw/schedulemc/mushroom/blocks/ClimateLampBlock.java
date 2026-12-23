@@ -69,7 +69,7 @@ public class ClimateLampBlock extends Block implements EntityBlock {
             TemperatureMode currentMode = state.getValue(MODE);
             player.displayClientMessage(Component.translatable(
                     "block.climate_lamp.info", tier.getColoredName(), currentMode.getColoredName()
-            ), true);
+            ), false);
             return InteractionResult.SUCCESS;
         }
 

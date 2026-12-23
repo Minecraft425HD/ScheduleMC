@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -48,10 +50,9 @@ public class StealingConfigScreen extends Screen {
             ModConfigHandler.COMMON.STEALING_MAX_ZONE_SIZE, 0.1, 1.0));
 
         // Back Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     @Override
@@ -72,7 +73,7 @@ public class StealingConfigScreen extends Screen {
 
     // === SLIDER CLASSES ===
 
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max;
         private final String format;
@@ -102,7 +103,7 @@ public class StealingConfigScreen extends Screen {
         }
     }
 
-    private static class IntSlider extends AbstractSliderButton {
+    private static class IntSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.IntValue config;
         private final int min, max;
         private final String format;

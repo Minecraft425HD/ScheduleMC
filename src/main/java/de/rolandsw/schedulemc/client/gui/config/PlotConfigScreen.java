@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -59,26 +61,22 @@ public class PlotConfigScreen extends Screen {
 
         // Toggles
         boolean allowTransfer = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("Transfer: ") + (allowTransfer ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))),
-            button -> {
+        this.addRenderableWidget(new UiButton(leftCol, y + s * 3, w, 20, 
+            Component.literal(ConfigLabel.t("Transfer: ") + (allowTransfer ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))), button -> {
                 boolean c = ConfigIO.get(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER);
                 ConfigIO.set(ModConfigHandler.COMMON.ALLOW_PLOT_TRANSFER, !c);
                 ConfigIO.flush();
                 button.setMessage(Component.literal(ConfigLabel.t("Transfer: ") + (!c ? ConfigLabel.t("§aALLOW") : ConfigLabel.t("§cDENY"))));
-            }
-        ).bounds(leftCol, y + s * 3, w, 20).build());
+            }, UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("Block Restrictions ...")),
-            button -> this.minecraft.setScreen(new PlotBlockRestrictionConfigScreen(this))
-        ).bounds(rightCol, y + s * 3, w, 20).build());
+        this.addRenderableWidget(new UiButton(rightCol, y + s * 3, w, 20, 
+            Component.literal(ConfigLabel.t("Block Restrictions ...")), button -> this.minecraft.setScreen(new PlotBlockRestrictionConfigScreen(this))
+        , UiButton.Style.NORMAL));
 
         // Back Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     @Override
@@ -96,7 +94,7 @@ public class PlotConfigScreen extends Screen {
     }
 
     // Slider classes...
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max, multiplier;
         private final String format;
@@ -133,7 +131,7 @@ public class PlotConfigScreen extends Screen {
         }
     }
 
-    private static class IntSlider extends AbstractSliderButton {
+    private static class IntSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.IntValue config;
         private final int min, max;
         private final String format;
@@ -163,7 +161,7 @@ public class PlotConfigScreen extends Screen {
         }
     }
 
-    private static class LongSlider extends AbstractSliderButton {
+    private static class LongSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.LongValue config;
         private final long min, max;
         private final String format;

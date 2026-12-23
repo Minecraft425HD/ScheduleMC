@@ -104,7 +104,7 @@ public class PerforationPressBlock extends Block implements EntityBlock {
                 if (press.startPressing()) {
                     player.displayClientMessage(Component.translatable(
                             "block.lsd.perforation_started", press.getExpectedTabs()
-                    ), true);
+                    ), false);
                     player.playSound(net.minecraft.sounds.SoundEvents.PISTON_EXTEND, 0.5f, 1.0f);
                     return InteractionResult.SUCCESS;
                 }
@@ -126,7 +126,7 @@ public class PerforationPressBlock extends Block implements EntityBlock {
                 message = message.append(Component.translatable("block.lsd.perforation_ready"));
             }
 
-            player.displayClientMessage(message, true);
+            player.displayClientMessage(message, false);
             return InteractionResult.SUCCESS;
         }
 

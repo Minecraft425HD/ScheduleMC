@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.towing.TowingYardManager;
@@ -23,8 +26,8 @@ public class TowingYardSelectionScreen extends Screen {
     private final Screen parentScreen;
     private final TowingServiceAppScreen.VehicleInfo vehicleInfo;
 
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
     private static final int YARD_ITEM_HEIGHT = 55;
 
@@ -49,7 +52,7 @@ public class TowingYardSelectionScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         loadTowingYards();
 
@@ -58,11 +61,11 @@ public class TowingYardSelectionScreen extends Screen {
         cachedNoYards = Component.translatable("gui.app.towing.no_yards").getString();
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.back"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 60, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void loadTowingYards() {
@@ -85,15 +88,7 @@ public class TowingYardSelectionScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone border
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-
-        // White background
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFFFFFFF);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 35, 0xFFF8F8F8);
-        guiGraphics.drawString(this.font, "\u00a70\u00a7l" + cachedSelectYardHeader, leftPos + 10, topPos + 13, 0x000000, false);
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedSelectYardHeader);
 
         // Towing yard list
         int listY = topPos + 45;
@@ -129,31 +124,31 @@ public class TowingYardSelectionScreen extends Screen {
                             mouseY >= y && mouseY <= y + YARD_ITEM_HEIGHT - 5;
 
         // Background
-        int bgColor = isHovering ? 0xFFF0F0F0 : 0xFFFFFFFF;
+        int bgColor = isHovering ? UiTheme.SURFACE_HOVER : UiTheme.SURFACE;
         guiGraphics.fill(itemX, y, itemX + itemWidth, y + YARD_ITEM_HEIGHT - 5, bgColor);
 
         // Border
-        guiGraphics.fill(itemX, y + YARD_ITEM_HEIGHT - 6, itemX + itemWidth, y + YARD_ITEM_HEIGHT - 5, 0xFFE0E0E0);
+        guiGraphics.fill(itemX, y + YARD_ITEM_HEIGHT - 6, itemX + itemWidth, y + YARD_ITEM_HEIGHT - 5, UiTheme.LINE);
 
         // Yard name/plot name
         String yardName = yardInfo.getDisplayName();
-        guiGraphics.drawString(this.font, "§0§l" + yardName, itemX + 5, y + 5, 0x000000, false);
+        guiGraphics.drawString(this.font, "§l" + yardName, itemX + 5, y + 5, UiTheme.TEXT, false);
 
         // Distance
         double distance = calculateDistance(yardInfo);
         String distanceText = Component.translatable("gui.app.towing.distance",
             de.rolandsw.schedulemc.util.MoneyText.number(distance, 0)).getString();
-        guiGraphics.drawString(this.font, "§7" + distanceText, itemX + 5, y + 18, 0xFF666666, false);
+        guiGraphics.drawString(this.font, "" + distanceText, itemX + 5, y + 18, UiTheme.MUTED, false);
 
         // Free spots
         String spotsText = Component.translatable("gui.app.towing.free_spots", yardInfo.freeSpots).getString();
-        guiGraphics.drawString(this.font, "§7" + spotsText, itemX + 5, y + 30, 0xFF666666, false);
+        guiGraphics.drawString(this.font, "" + spotsText, itemX + 5, y + 30, UiTheme.MUTED, false);
 
         // Cost estimate
         double cost = TowingYardManager.calculateTowingCost(distance);
         String costText = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(cost);
         int costX = itemX + itemWidth - font.width(costText) - 5;
-        guiGraphics.drawString(this.font, "§0§l" + costText, costX, y + 18, 0x000000, false);
+        guiGraphics.drawString(this.font, "§l" + costText, costX, y + 18, UiTheme.TEXT, false);
 
         // Arrow indicator
         guiGraphics.drawString(this.font, "›", itemX + itemWidth - 15, y + 5, 0xFFC7C7CC, false);

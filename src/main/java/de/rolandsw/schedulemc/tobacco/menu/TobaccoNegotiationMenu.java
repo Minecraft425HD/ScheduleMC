@@ -29,8 +29,8 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     public static final int HOTBAR_SLOT_COUNT = 9;
 
     // Slot-Positionen im GUI (3x3 Grid)
-    public static final int SLOT_START_X = 8;
-    public static final int SLOT_START_Y = 32;
+    public static final int SLOT_START_X = 11;
+    public static final int SLOT_START_Y = 58;
     public static final int SLOT_SIZE = 18;
     public static final int SLOTS_PER_ROW = 3;
 

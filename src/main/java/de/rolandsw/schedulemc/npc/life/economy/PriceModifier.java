@@ -129,7 +129,9 @@ public class PriceModifier {
         var memory = lifeData.getMemory();
 
         // Stammkunde?
-        int transactionCount = memory.getPlayerProfile(playerUUID).getTotalTransactions();
+        // A first-time customer has no profile yet
+        var profile = memory.getPlayerProfile(playerUUID);
+        int transactionCount = profile == null ? 0 : profile.getTotalTransactions();
         float loyaltyBonus = 0.0f;
         if (transactionCount >= 10) {
             loyaltyBonus = -0.1f; // 10% Rabatt für Stammkunden

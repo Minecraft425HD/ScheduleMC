@@ -88,7 +88,7 @@ public class DistillationApparatusBlock extends Block implements EntityBlock {
                 message = message.append(Component.translatable("block.distillation_apparatus.output_ready", apparatus.getOutputCount()));
             }
 
-            player.displayClientMessage(message, true);
+            player.displayClientMessage(message, false);
             return InteractionResult.SUCCESS;
         }
 

@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.tobacco.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.npc.client.screen.NpcGui;
 import de.rolandsw.schedulemc.npc.data.NPCPersonality;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait;
@@ -22,33 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * GUI für Tabak-Verhandlung mit NPC - Redesigned
- *
- * Layout (Vorschlag C - Vertikal Gestapelt):
- * ┌─────────────────────────────────────────────────────────────┐
- * │                     VERHANDLUNG · [NPC_NAME]                │
- * ├─────────────────────────────────────────────────────────────┤
- * │  ┌────────────────────┐  ┌───────────────────────────────┐ │
- * │  │  INVENTAR (3x3)    │  │  NPC · PERSONALITY · TRAIT    │ │
- * │  │  [0][1][2]         │  │  Sucht: TABAK █████░ 85%      │ │
- * │  │  [3][4][5]         │  │  Wallet: €180                 │ │
- * │  │  [6][7][8]         │  │  Beziehung: +45               │ │
- * │  │                    │  │  SCORE: [████████░░] 73/100   │ │
- * │  │  ▸ Slot X: Xg Type │  │  Risiko: ▓▓░░░░░░░░ 20%       │ │
- * │  │  ▸ Wert: X€        │  │  Stimmung: 😊━━━▲━━━😡 (2/5)  │ │
- * │  └────────────────────┘  └───────────────────────────────┘ │
- * ├─────────────────────────────────────────────────────────────┤
- * │  PREIS-SLIDER                                               │
- * │  10€    15€    20€    25€    30€    35€    40€              │
- * │  🔴━━━━🟡━━━━🟢━━━━🟢━━━━🟡━━━━🔴━━━━🔴                     │
- * │           ▲              ▲                                  │
- * │      NPC-Ziel       Dein Preis                              │
- * │  [ ◀◀ -5€ ]  [ ◀ -1€ ]   26.50€   [ +1€ ▶ ]  [ +5€ ▶▶ ]    │
- * ├─────────────────────────────────────────────────────────────┤
- * │  NPC: "Das ist mir noch etwas zu viel..."                   │
- * │                        [ ANBIETEN ]                         │
- * │  ░░░░░░░░░░░░░░░░ BEREITS GEKAUFT ░░░░░░░░░░░░░░░░░        │
- * └─────────────────────────────────────────────────────────────┘
+ * Negotiation window: goods on the left, the buyer on the right, price slider below.
  */
 public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNegotiationMenu> {
 
@@ -56,41 +31,27 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
     // LAYOUT CONSTANTS
     // ═══════════════════════════════════════════════════════════
 
-    private static final int GUI_WIDTH = 286;
-    private static final int GUI_HEIGHT = 270;
+    private static final int GUI_WIDTH = 340;
+    private static final int GUI_HEIGHT = 236;
 
-    // Inventar-Bereich (links)
-    private static final int INVENTORY_X = 8;
-    private static final int INVENTORY_Y = 24;
-    private static final int INVENTORY_WIDTH = 62;
-    private static final int INVENTORY_HEIGHT = 100;
+    // Panels below the header
+    private static final int PANEL_Y = NpcGui.HEADER_H + 4;
+    private static final int PANEL_H = 94;
+    private static final int INFO_X = 74;
 
-    // NPC-Info-Bereich (rechts)
-    private static final int NPC_INFO_X = 80;
-    private static final int NPC_INFO_Y = 24;
-    private static final int NPC_INFO_WIDTH = 198;
-    private static final int NPC_INFO_HEIGHT = 100;
+    // Price slider
+    private static final int ITEM_Y = 137;
+    private static final int BAR_X = 10;
+    private static final int BAR_Y = 160;
+    private static final int BAR_WIDTH = GUI_WIDTH - 2 * BAR_X;
+    private static final int BAR_HEIGHT = 10;
 
-    // Slider-Bereich
-    private static final int SLIDER_X = 8;
-    private static final int SLIDER_Y = 132;
-    private static final int SLIDER_WIDTH = 270;
-    private static final int SLIDER_HEIGHT = 60;
-
-    // Response-Bereich
     private static final int RESPONSE_Y = 198;
 
-    // Farben
-    private static final int COLOR_BACKGROUND = 0xFF1A1A1A;
-    private static final int COLOR_PANEL = 0xFF2D2D2D;
-    private static final int COLOR_BORDER = 0xFF404040;
-    private static final int COLOR_HEADER = 0xFF3A3A3A;
-    private static final int COLOR_TEXT = 0xFFFFFFFF;
-    private static final int COLOR_TEXT_SECONDARY = 0xFFAAAAAA;
-    private static final int COLOR_GREEN = 0xFF55FF55;
-    private static final int COLOR_YELLOW = 0xFFFFFF55;
-    private static final int COLOR_RED = 0xFFFF5555;
-    private static final int COLOR_SLIDER_BG = 0xFF333333;
+    private static final int COLOR_GREEN = NpcGui.GREEN;
+    private static final int COLOR_YELLOW = NpcGui.AMBER;
+    private static final int COLOR_RED = NpcGui.RED;
+    private static final int COLOR_SLIDER_BG = 0xFF101113;
 
     // ═══════════════════════════════════════════════════════════
     // STATE
@@ -118,9 +79,6 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
     private Button offerButton;
     // Slider state - ersetzt Buttons
     private boolean isDraggingSlider = false;
-    private int sliderBarX;
-    private int sliderBarY;
-    private int sliderBarWidth;
 
     // Response
     private String npcResponse = "";
@@ -151,20 +109,10 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
     protected void init() {
         super.init();
 
-        int x = this.leftPos;
-        int y = this.topPos;
-        int centerX = x + (GUI_WIDTH / 2);
-
-        // Slider-Position berechnen (für Maus-Interaktion)
-        sliderBarX = x + SLIDER_X + 8;
-        sliderBarY = y + SLIDER_Y + 18;
-        sliderBarWidth = SLIDER_WIDTH - 16;
-
-        // Anbieten-Button (einziger Button)
-        offerButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.negotiation.button.offer"),
-            btn -> makeOffer()
-        ).bounds(centerX - 40, y + RESPONSE_Y + 32, 80, 20).build());
+        offerButton = addRenderableWidget(new UiButton(leftPos + GUI_WIDTH - 96, topPos + GUI_HEIGHT - 22, 90, 18,
+            Component.translatable("gui.negotiation.button.offer"), btn -> makeOffer(), UiButton.Style.PRIMARY));
+        addRenderableWidget(new UiButton(leftPos + GUI_WIDTH - 164, topPos + GUI_HEIGHT - 22, 62, 18,
+            Component.translatable("gui.common.close"), btn -> onClose(), UiButton.Style.NORMAL));
         offerButton.active = false;
 
         // Lade initiale NPC-Daten
@@ -334,6 +282,18 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
         currentPrice = Math.max(minPrice, Math.min(maxPrice, currentPrice + delta));
     }
 
+    /** Lehnt der Server ein Angebot ab, kommt keine Antwort: dann das Angebot wieder freigeben. */
+    private int responseTimeout;
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (responseTimeout > 0 && --responseTimeout == 0) {
+            npcResponse = "";
+            updateButtonStates();
+        }
+    }
+
     private void updateButtonStates() {
         boolean canOffer = selectedSlot >= 0 && !hasCooldown && currentPrice > 0;
         offerButton.active = canOffer;
@@ -363,12 +323,14 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
         // Zeige "Warte auf Antwort..." Status
         npcResponse = de.rolandsw.schedulemc.util.Tx.s("Waiting for response...");
         offerButton.active = false;  // Verhindere mehrfaches Klicken
+        responseTimeout = 40;
     }
 
     /**
      * Wird vom Server aufgerufen (via NegotiationResponsePacket) um die GUI zu aktualisieren
      */
     public void updateNegotiationResponse(String message, double counterOffer, float mood, int round, int maxRounds) {
+        responseTimeout = 0;
         this.npcResponse = message;
         this.npcTargetPrice = counterOffer;  // NPC's Gegenangebot als neuer Zielpreis
 
@@ -399,36 +361,18 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
 
     @Override
     protected void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Haupt-Hintergrund
-        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, COLOR_BACKGROUND);
+        NpcGui.frame(graphics, x, y, GUI_WIDTH, GUI_HEIGHT);
+        CustomNPCEntity npc = menu.getNpc();
+        NpcGui.header(graphics, font, x, y, GUI_WIDTH, npc,
+            Component.literal(npc != null ? npc.getNpcName() : "NPC"),
+            Component.translatable("gui.negotiation.header"));
 
-        // Header
-        graphics.fill(x, y, x + GUI_WIDTH, y + 20, COLOR_HEADER);
-
-        // Inventar-Panel
-        renderPanel(graphics, x + INVENTORY_X - 2, y + INVENTORY_Y - 2, INVENTORY_WIDTH + 4, INVENTORY_HEIGHT + 4);
-
-        // NPC-Info-Panel
-        renderPanel(graphics, x + NPC_INFO_X - 2, y + NPC_INFO_Y - 2, NPC_INFO_WIDTH + 4, NPC_INFO_HEIGHT + 4);
-
-        // Slider-Panel
-        renderPanel(graphics, x + SLIDER_X - 2, y + SLIDER_Y - 2, SLIDER_WIDTH + 4, SLIDER_HEIGHT + 4);
-
-        // Response-Panel
-        renderPanel(graphics, x + 6, y + RESPONSE_Y - 2, GUI_WIDTH - 12, 50);
-
-        // Slot-Hintergründe rendern
+        graphics.fill(x + 6, y + PANEL_Y, x + INFO_X - 4, y + PANEL_Y + PANEL_H, NpcGui.SURFACE);
+        graphics.fill(x + INFO_X, y + PANEL_Y, x + GUI_WIDTH - 6, y + PANEL_Y + PANEL_H, NpcGui.SURFACE);
         renderSlotBackgrounds(graphics, x, y);
-    }
-
-    private void renderPanel(GuiGraphics graphics, int x, int y, int width, int height) {
-        graphics.fill(x, y, x + width, y + height, COLOR_BORDER);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, COLOR_PANEL);
     }
 
     private void renderSlotBackgrounds(GuiGraphics graphics, int baseX, int baseY) {
@@ -436,179 +380,119 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
             Slot slot = menu.slots.get(i);
             int slotX = baseX + slot.x - 1;
             int slotY = baseY + slot.y - 1;
-
-            // Highlight für ausgewählten Slot
-            if (i == selectedSlot) {
-                graphics.fill(slotX, slotY, slotX + 18, slotY + 18, COLOR_GREEN);
-            } else if (menu.isSlotValid(i)) {
-                graphics.fill(slotX, slotY, slotX + 18, slotY + 18, 0xFF555555);
-            } else {
-                graphics.fill(slotX, slotY, slotX + 18, slotY + 18, 0xFF333333);
-            }
-
-            // Innerer Slot-Hintergrund
-            graphics.fill(slotX + 1, slotY + 1, slotX + 17, slotY + 17, 0xFF1A1A1A);
+            int border = i == selectedSlot ? COLOR_GREEN : menu.isSlotValid(i) ? 0xFF555A64 : NpcGui.LINE;
+            graphics.fill(slotX, slotY, slotX + 18, slotY + 18, border);
+            graphics.fill(slotX + 1, slotY + 1, slotX + 17, slotY + 17, COLOR_SLIDER_BG);
         }
     }
 
     @Override
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
-        // Titel
-        CustomNPCEntity npc = menu.getNpc();
-        String npcName = npc != null ? npc.getNpcName() : "NPC";
-        String title = Component.translatable("gui.negotiation.title", npcName).getString();
-        int titleWidth = font.width(title);
-        graphics.drawString(font, title, (GUI_WIDTH - titleWidth) / 2, 6, COLOR_TEXT, false);
-
-        // Inventar-Bereich
         renderInventorySection(graphics);
-
-        // NPC-Info-Bereich
         renderNPCInfoSection(graphics);
-
-        // Slider-Bereich
         renderSliderSection(graphics);
-
-        // Response-Bereich
         renderResponseSection(graphics);
     }
 
     private void renderInventorySection(GuiGraphics graphics) {
-        int x = INVENTORY_X;
-        int y = INVENTORY_Y + INVENTORY_HEIGHT - 22;
-
-        if (selectedSlot >= 0) {
-            ItemStack stack = menu.getSelectedItem();
-            if (!stack.isEmpty() && stack.getItem() instanceof PackagedDrugItem) {
-                int weight = PackagedDrugItem.getWeight(stack);
-                String variantStr = PackagedDrugItem.getVariant(stack);
-                String typeDisplay = "Unknown";
-                if (variantStr != null) {
-                    String[] vp = variantStr.split("\\.");
-                    if (vp.length >= 2) typeDisplay = vp[1];
-                }
-                String qualityStr = PackagedDrugItem.getQuality(stack);
-                String qualityDisplay = "";
-                if (qualityStr != null) {
-                    String[] qp = qualityStr.split("\\.");
-                    if (qp.length >= 2) qualityDisplay = qp[1];
-                }
-
-                graphics.drawString(font, Component.translatable("gui.negotiation.selected_item",
-                    weight, typeDisplay, qualityDisplay).getString(), x, y, COLOR_TEXT, false);
-                graphics.drawString(font, Component.translatable("gui.negotiation.fair_price",
-                    de.rolandsw.schedulemc.util.MoneyText.number(fairPrice, 2)).getString(), x, y + 11, COLOR_TEXT_SECONDARY, false);
-            }
-        } else {
-            graphics.drawString(font, Component.translatable("gui.negotiation.select_item").getString(),
-                x, y, COLOR_TEXT_SECONDARY, false);
+        ItemStack stack = selectedSlot >= 0 ? menu.getSelectedItem() : ItemStack.EMPTY;
+        if (stack.isEmpty() || !(stack.getItem() instanceof PackagedDrugItem)) {
+            graphics.drawString(font, Component.translatable("gui.negotiation.select_item"),
+                BAR_X, ITEM_Y, NpcGui.MUTED, false);
+            return;
         }
+        var variant = PackagedDrugItem.parseVariant(PackagedDrugItem.getVariant(stack));
+        String typeDisplay = variant != null ? variant.getDisplayName()
+            : PackagedDrugItem.getDrugType(stack).getDisplayName();
+        String qualityDisplay = PackagedDrugItem.parseQuality(PackagedDrugItem.getQuality(stack)).getDisplayName();
+
+        graphics.drawString(font, Component.translatable("gui.negotiation.selected_item",
+            PackagedDrugItem.getWeight(stack), typeDisplay, qualityDisplay), BAR_X, ITEM_Y, NpcGui.TEXT, false);
+        String fair = Component.translatable("gui.negotiation.fair_price",
+            de.rolandsw.schedulemc.util.MoneyText.number(fairPrice, 2)).getString();
+        graphics.drawString(font, fair, GUI_WIDTH - BAR_X - font.width(fair), ITEM_Y, NpcGui.MUTED, false);
     }
 
     private void renderNPCInfoSection(GuiGraphics graphics) {
-        int x = NPC_INFO_X;
-        int y = NPC_INFO_Y;
+        int x = INFO_X + 6;
+        int y = PANEL_Y + 5;
+        int right = GUI_WIDTH - 12;
+        int barX = x + 76;
 
-        // Persönlichkeit & Trait
-        String personalityStr = personality != null ? personality.name() : "?";
+        String personalityStr = personality == null ? "?" : Component.translatable(
+            "enum.npc_personality." + personality.name().toLowerCase(java.util.Locale.ROOT)).getString();
         String traitStr = trait != null ? trait.getDisplayName() : "?";
-        graphics.drawString(font, personalityStr + " · " + traitStr, x, y, COLOR_TEXT, false);
+        graphics.drawString(font, NpcGui.fit(font, personalityStr + " · " + traitStr, right - x),
+            x, y, NpcGui.TEXT, false);
 
-        // Suchtlevel
+        y += 15;
+        graphics.drawString(font, Component.translatable("gui.negotiation.wallet", walletBalance),
+            x, y, NpcGui.MUTED, false);
+        String relation = Component.translatable("gui.negotiation.relation",
+            (relationLevel >= 0 ? "+" : "") + relationLevel).getString();
+        graphics.drawString(font, relation, right - font.width(relation), y, NpcGui.MUTED, false);
+
+        y += 15;
+        renderStat(graphics, Component.translatable("gui.negotiation.addiction_label"),
+            addictionLevel, "%", COLOR_RED, x, barX, y, right);
         y += 14;
-        String addictionStr = Component.translatable("gui.negotiation.addiction", addictionLevel).getString();
-        graphics.drawString(font, addictionStr, x, y, COLOR_TEXT_SECONDARY, false);
-        renderProgressBar(graphics, x + 90, y, 100, 8, addictionLevel / 100.0f, COLOR_RED);
-
-        // Wallet
-        y += 14;
-        graphics.drawString(font, Component.translatable("gui.negotiation.wallet", walletBalance).getString(),
-            x, y, COLOR_TEXT_SECONDARY, false);
-
-        // Beziehung
-        y += 14;
-        String relationStr = (relationLevel >= 0 ? "+" : "") + relationLevel;
-        graphics.drawString(font, Component.translatable("gui.negotiation.relation", relationStr).getString(),
-            x, y, COLOR_TEXT_SECONDARY, false);
-
-        // Score
-        y += 16;
         int score = scoreData != null ? scoreData.getTotalScore() : 50;
-        graphics.drawString(font, Component.translatable("gui.negotiation.score").getString(), x, y, COLOR_TEXT, false);
-        renderProgressBar(graphics, x + 60, y, 105, 10, score / 100.0f, getScoreColor(score));
-        graphics.drawString(font, score + "/100", x + 168, y, COLOR_TEXT, false);
-
-        // Risiko
-        y += 16;
-        int risk = scoreData != null ? scoreData.getAbortRisk() : 20;
-        graphics.drawString(font, Component.translatable("gui.negotiation.risk").getString(), x, y, COLOR_TEXT_SECONDARY, false);
-        renderProgressBar(graphics, x + 60, y, 70, 8, risk / 100.0f, COLOR_RED);
-        graphics.drawString(font, risk + "%", x + 135, y, COLOR_TEXT_SECONDARY, false);
-
-        // Stimmung
+        renderStat(graphics, Component.translatable("gui.negotiation.score"),
+            score, "/100", getScoreColor(score), x, barX, y, right);
         y += 14;
-        renderMoodIndicator(graphics, x, y);
+        int risk = scoreData != null ? scoreData.getAbortRisk() : 20;
+        renderStat(graphics, Component.translatable("gui.negotiation.risk"),
+            risk, "%", COLOR_RED, x, barX, y, right);
+        y += 14;
+        int mood = Math.round(serverMood);
+        renderStat(graphics, Component.translatable("gui.negotiation.mood", serverRound, serverMaxRounds),
+            mood, "%", getScoreColor(mood), x, barX, y, right);
+    }
+
+    private void renderStat(GuiGraphics graphics, Component label, int value, String unit, int color,
+                            int x, int barX, int y, int right) {
+        graphics.drawString(font, NpcGui.fit(font, label.getString(), barX - x - 4), x, y, NpcGui.MUTED, false);
+        renderProgressBar(graphics, barX, y, right - barX - 44, 8, value / 100.0f, color);
+        String text = value + unit;
+        graphics.drawString(font, text, right - font.width(text), y, NpcGui.TEXT, false);
     }
 
     private void renderSliderSection(GuiGraphics graphics) {
-        int x = SLIDER_X;
-        int y = SLIDER_Y;
+        graphics.fill(BAR_X, BAR_Y, BAR_X + BAR_WIDTH, BAR_Y + BAR_HEIGHT, COLOR_SLIDER_BG);
 
-        // Slider-Leiste
-        int sliderWidth = SLIDER_WIDTH - 16;
-        int sliderX = x + 8;
-        int sliderY = y + 20;
-
-        // Slider-Hintergrund
-        graphics.fill(sliderX, sliderY, sliderX + sliderWidth, sliderY + 12, COLOR_SLIDER_BG);
-
-        if (selectedSlot >= 0 && maxPrice > minPrice) {
-            // Preis-Zonen rendern
-            renderPriceZones(graphics, sliderX, sliderY, sliderWidth);
-
-            // NPC-Zielpreis Marker (Dreieck unten)
-            int npcTargetPos = (int) ((npcTargetPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
-            graphics.fill(sliderX + npcTargetPos - 1, sliderY + 12, sliderX + npcTargetPos + 1, sliderY + 16, COLOR_YELLOW);
-            graphics.drawString(font,de.rolandsw.schedulemc.util.Tx.s("NPC"), sliderX + npcTargetPos - 8, sliderY + 17, COLOR_YELLOW, false);
-
-            // Spieler-Preis Griff (großer Griff für Drag)
-            int playerPos = (int) ((currentPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
-            int handleWidth = 8;
-            int handleHeight = 20;
-            int handleX = sliderX + playerPos - handleWidth / 2;
-            int handleY = sliderY - 4;
-
-            // Griff-Umrandung
-            graphics.fill(handleX - 1, handleY - 1, handleX + handleWidth + 1, handleY + handleHeight + 1, COLOR_BORDER);
-            // Griff-Körper
-            int handleColor = isDraggingSlider ? 0xFFFFFFFF : 0xFFDDDDDD;
-            graphics.fill(handleX, handleY, handleX + handleWidth, handleY + handleHeight, handleColor);
-            // Griff-Linien (für visuelles Feedback)
-            graphics.fill(handleX + 2, handleY + 5, handleX + handleWidth - 2, handleY + 6, COLOR_BORDER);
-            graphics.fill(handleX + 2, handleY + 9, handleX + handleWidth - 2, handleY + 10, COLOR_BORDER);
-            graphics.fill(handleX + 2, handleY + 13, handleX + handleWidth - 2, handleY + 14, COLOR_BORDER);
-
-            // Preis-Labels (0%, 100%, 200%)
-            graphics.drawString(font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0), sliderX, y + 6, COLOR_TEXT_SECONDARY, false);
-            String fairStr = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fairPrice);
-            int fairPos = (int) ((fairPrice - minPrice) / (maxPrice - minPrice) * sliderWidth);
-            graphics.drawString(font, fairStr, sliderX + fairPos - font.width(fairStr) / 2, y + 6, COLOR_GREEN, false);
-            String maxStr = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(maxPrice);
-            graphics.drawString(font, maxStr, sliderX + sliderWidth - font.width(maxStr), y + 6, COLOR_TEXT_SECONDARY, false);
-
-            // Aktueller Preis (zentriert, größer)
-            String priceStr = de.rolandsw.schedulemc.util.MoneyFormat.format(currentPrice);
-            int priceWidth = font.width(priceStr);
-            graphics.drawString(font, priceStr, (GUI_WIDTH - priceWidth) / 2, y + 44, COLOR_TEXT, false);
-
-            // Prozent-Anzeige
-            int percent = (int) ((currentPrice / fairPrice) * 100);
-            String percentStr = "(" + percent + "%)";
-            graphics.drawString(font, percentStr, (GUI_WIDTH - font.width(percentStr)) / 2, y + 54, COLOR_TEXT_SECONDARY, false);
-        } else {
-            graphics.drawString(font, Component.translatable("gui.negotiation.select_first").getString(),
-                sliderX, sliderY + 2, COLOR_TEXT_SECONDARY, false);
+        if (selectedSlot < 0 || maxPrice <= minPrice) {
+            graphics.drawString(font, Component.translatable("gui.negotiation.select_first"),
+                BAR_X, BAR_Y + 16, NpcGui.MUTED, false);
+            return;
         }
+        renderPriceZones(graphics, BAR_X, BAR_Y, BAR_WIDTH);
+
+        // Scale: zero, fair price, maximum
+        int labelY = BAR_Y - 12;
+        String zero = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0);
+        graphics.drawString(font, zero, BAR_X, labelY, NpcGui.MUTED, false);
+        String fair = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fairPrice);
+        graphics.drawString(font, fair, pricePos(fairPrice) - font.width(fair) / 2, labelY, COLOR_GREEN, false);
+        String max = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(maxPrice);
+        graphics.drawString(font, max, BAR_X + BAR_WIDTH - font.width(max), labelY, NpcGui.MUTED, false);
+
+        int target = pricePos(npcTargetPrice);
+        graphics.fill(target - 1, BAR_Y + BAR_HEIGHT, target + 1, BAR_Y + BAR_HEIGHT + 4, COLOR_YELLOW);
+        graphics.drawString(font, de.rolandsw.schedulemc.util.Tx.s("NPC"), target - 8, BAR_Y + BAR_HEIGHT + 5,
+            COLOR_YELLOW, false);
+
+        int handle = pricePos(currentPrice);
+        graphics.fill(handle - 3, BAR_Y - 3, handle + 3, BAR_Y + BAR_HEIGHT + 3,
+            isDraggingSlider ? 0xFFFFFFFF : NpcGui.TEXT);
+
+        String price = de.rolandsw.schedulemc.util.MoneyFormat.format(currentPrice)
+            + "  (" + (int) ((currentPrice / fairPrice) * 100) + "%)";
+        graphics.drawString(font, price, (GUI_WIDTH - font.width(price)) / 2, BAR_Y + 24, NpcGui.TEXT, false);
+    }
+
+    private int pricePos(double price) {
+        double share = (price - minPrice) / (maxPrice - minPrice);
+        return BAR_X + (int) (Math.max(0, Math.min(1, share)) * BAR_WIDTH);
     }
 
     private void renderPriceZones(GuiGraphics graphics, int sliderX, int sliderY, int sliderWidth) {
@@ -627,30 +511,25 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
         int yellowHighPos = (int) (Math.min(1, (yellowHigh - minPrice) / (maxPrice - minPrice)) * sliderWidth);
 
         // Rote Zonen (außen)
-        graphics.fill(sliderX, sliderY, sliderX + yellowLowPos, sliderY + 12, COLOR_RED);
-        graphics.fill(sliderX + yellowHighPos, sliderY, sliderX + sliderWidth, sliderY + 12, COLOR_RED);
+        graphics.fill(sliderX, sliderY, sliderX + yellowLowPos, sliderY + BAR_HEIGHT, COLOR_RED);
+        graphics.fill(sliderX + yellowHighPos, sliderY, sliderX + sliderWidth, sliderY + BAR_HEIGHT, COLOR_RED);
 
         // Gelbe Zonen
-        graphics.fill(sliderX + yellowLowPos, sliderY, sliderX + greenLowPos, sliderY + 12, COLOR_YELLOW);
-        graphics.fill(sliderX + greenHighPos, sliderY, sliderX + yellowHighPos, sliderY + 12, COLOR_YELLOW);
+        graphics.fill(sliderX + yellowLowPos, sliderY, sliderX + greenLowPos, sliderY + BAR_HEIGHT, COLOR_YELLOW);
+        graphics.fill(sliderX + greenHighPos, sliderY, sliderX + yellowHighPos, sliderY + BAR_HEIGHT, COLOR_YELLOW);
 
         // Grüne Zone
-        graphics.fill(sliderX + greenLowPos, sliderY, sliderX + greenHighPos, sliderY + 12, COLOR_GREEN);
+        graphics.fill(sliderX + greenLowPos, sliderY, sliderX + greenHighPos, sliderY + BAR_HEIGHT, COLOR_GREEN);
     }
 
     private void renderResponseSection(GuiGraphics graphics) {
-        int x = 10;
-        int y = RESPONSE_Y;
-
         if (hasCooldown) {
-            // Cooldown-Warnung
-            String cooldownText = Component.translatable("gui.negotiation.cooldown_active").getString();
-            int textWidth = font.width(cooldownText);
-            graphics.drawString(font, cooldownText, (GUI_WIDTH - textWidth) / 2, y + 4, COLOR_RED, false);
+            graphics.drawWordWrap(font, Component.translatable("gui.negotiation.cooldown_active"),
+                BAR_X, RESPONSE_Y, BAR_WIDTH, COLOR_RED);
         } else if (!npcResponse.isEmpty()) {
-            // NPC-Antwort
             String prefix = Component.translatable("gui.negotiation.npc_says").getString();
-            graphics.drawString(font, prefix + " \"" + npcResponse + "\"", x, y + 4, COLOR_TEXT_SECONDARY, false);
+            graphics.drawWordWrap(font, Component.literal(prefix + " \"" + npcResponse + "\""),
+                BAR_X, RESPONSE_Y, BAR_WIDTH, NpcGui.TEXT);
         }
     }
 
@@ -662,43 +541,6 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
         graphics.fill(x, y, x + width, y + height, COLOR_SLIDER_BG);
         int filledWidth = (int) (width * Math.max(0, Math.min(1, progress)));
         graphics.fill(x, y, x + filledWidth, y + height, color);
-    }
-
-    private void renderMoodIndicator(GuiGraphics graphics, int x, int y) {
-        // Nutze Server-synchronisierte Werte
-        int round = serverRound;
-        int maxRounds = serverMaxRounds;
-        float mood = serverMood;
-
-        // Stimmungs-Leiste
-        int barWidth = 100;
-        graphics.drawString(font, "\uD83D\uDE0A", x, y, COLOR_GREEN, false); // Happy emoji
-        graphics.fill(x + 12, y + 2, x + 12 + barWidth, y + 8, COLOR_SLIDER_BG);
-
-        // Mood-Position (0 = rechts/sauer, 100 = links/glücklich)
-        int moodPos = (int) ((100 - mood) / 100.0f * barWidth);
-
-        // Farbe basierend auf Stimmung
-        int moodColor;
-        if (mood > 70) {
-            moodColor = COLOR_GREEN;
-        } else if (mood > 40) {
-            moodColor = COLOR_YELLOW;
-        } else {
-            moodColor = COLOR_RED;
-        }
-
-        // Größerer Mood-Marker
-        graphics.fill(x + 12 + moodPos - 2, y - 1, x + 12 + moodPos + 2, y + 11, moodColor);
-
-        graphics.drawString(font, "\uD83D\uDE21", x + 14 + barWidth, y, COLOR_RED, false); // Angry emoji
-
-        // Runden-Anzeige
-        graphics.drawString(font, "(" + round + "/" + maxRounds + ")", x + 130, y, COLOR_TEXT_SECONDARY, false);
-
-        // Mood-Prozent anzeigen
-        String moodStr = String.format("%.0f%%", mood);
-        graphics.drawString(font, moodStr, x + 160, y, moodColor, false);
     }
 
     private int getScoreColor(int score) {
@@ -755,8 +597,8 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
      */
     private boolean isMouseOverSlider(double mouseX, double mouseY) {
         if (selectedSlot < 0) return false;
-        return mouseX >= sliderBarX && mouseX <= sliderBarX + sliderBarWidth &&
-               mouseY >= sliderBarY - 4 && mouseY <= sliderBarY + 16;
+        return mouseX >= leftPos + BAR_X && mouseX <= leftPos + BAR_X + BAR_WIDTH
+            && mouseY >= topPos + BAR_Y - 4 && mouseY <= topPos + BAR_Y + BAR_HEIGHT + 4;
     }
 
     /**
@@ -766,7 +608,7 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
         if (selectedSlot < 0 || maxPrice <= minPrice) return;
 
         // Berechne Position als Prozentsatz (0-1)
-        double relativeX = (mouseX - sliderBarX) / sliderBarWidth;
+        double relativeX = (mouseX - leftPos - BAR_X) / BAR_WIDTH;
         relativeX = Math.max(0.0, Math.min(1.0, relativeX));
 
         // Konvertiere zu Preis

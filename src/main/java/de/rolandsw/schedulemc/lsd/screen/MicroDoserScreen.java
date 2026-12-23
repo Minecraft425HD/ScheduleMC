@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.lsd.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.lsd.LSDDosage;
 import de.rolandsw.schedulemc.lsd.menu.MicroDoserMenu;
 import net.minecraft.client.gui.GuiGraphics;
@@ -50,11 +51,11 @@ public class MicroDoserScreen extends AbstractContainerScreen<MicroDoserMenu> {
         int y = this.topPos;
 
         // Haupthintergrund
-        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, 0xFF1A1A2E);
-        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + GUI_HEIGHT - 3, 0xFF2D2D44);
+        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, UiTheme.LINE);
+        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + GUI_HEIGHT - 3, UiTheme.BG);
 
         // Header
-        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + 22, 0xFF16213E);
+        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + 22, UiTheme.SURFACE);
 
         // Slider rendern
         renderSlider(graphics, x + SLIDER_X, y + SLIDER_Y, mouseX, mouseY);
@@ -102,7 +103,7 @@ public class MicroDoserScreen extends AbstractContainerScreen<MicroDoserMenu> {
 
         // Info-Box
         int infoY = y + 85;
-        graphics.fill(x + 30, infoY, x + GUI_WIDTH - 30, infoY + 20, 0xFF16213E);
+        graphics.fill(x + 30, infoY, x + GUI_WIDTH - 30, infoY + 20, UiTheme.SURFACE);
 
         // Dosierung anzeigen
         String dosageText = Component.translatable("gui.micro_doser.dose_display", micrograms, dosage.getDisplayName()).getString();
@@ -164,7 +165,7 @@ public class MicroDoserScreen extends AbstractContainerScreen<MicroDoserMenu> {
         int y = this.topPos;
 
         // Titel
-        graphics.drawString(this.font, Component.translatable("gui.micro_doser.title").getString(), x + 10, y + 8, 0xFFDD88FF, true);
+        graphics.drawString(this.font, Component.translatable("gui.micro_doser.title").getString(), x + 10, y + 8, 0xFFFFFF, false);
 
         // Beschreibung
         graphics.drawString(this.font, Component.translatable("gui.micro_doser.select_dosage").getString(), x + 30, y + 35, 0xAAAAAA, false);

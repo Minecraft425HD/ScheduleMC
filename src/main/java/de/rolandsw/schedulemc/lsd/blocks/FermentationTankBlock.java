@@ -82,7 +82,7 @@ public class FermentationTankBlock extends Block implements EntityBlock {
                     .append(Component.translatable("block.lsd.fermentation_count", tank.getErgotCount()))
                     .append(Component.literal("\n"))
                     .append(tank.isActive() ? Component.translatable("block.lsd.fermentation_progress", (int)(tank.getProgress() * 100)) : tank.hasOutput() ? Component.translatable("block.lsd.fermentation_ready", tank.getOutputCount()) : Component.literal(""))
-            , true);
+            , false);
             return InteractionResult.SUCCESS;
         }
 

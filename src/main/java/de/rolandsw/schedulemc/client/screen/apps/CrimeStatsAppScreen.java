@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.npc.crime.CrimeManager;
 import de.rolandsw.schedulemc.npc.network.WantedListSyncPacket;
 import de.rolandsw.schedulemc.npc.network.WantedListSyncPacket.WantedPlayerInfo;
@@ -28,8 +31,8 @@ import java.util.UUID;
 public class CrimeStatsAppScreen extends Screen {
 
     private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
 
     // Tab-System
@@ -41,7 +44,7 @@ public class CrimeStatsAppScreen extends Screen {
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private static final int SCROLL_SPEED = 15;
-    private static final int CONTENT_HEIGHT = 140;
+    private static final int CONTENT_HEIGHT = 172;
 
     private int leftPos;
     private int topPos;
@@ -105,9 +108,7 @@ public class CrimeStatsAppScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // PERFORMANCE: Cache all translatable strings once in init()
         this.cachedTabNames = new String[]{
@@ -162,29 +163,29 @@ public class CrimeStatsAppScreen extends Screen {
         String[] tabNames = getTabNames();
         for (int i = 0; i < tabNames.length; i++) {
             final int tabIndex = i;
-            addRenderableWidget(Button.builder(
-                Component.literal(tabNames[i]),
+            UiButton tab = addRenderableWidget(new UiButton(leftPos + 5 + (i * TAB_WIDTH), topPos + 28, TAB_WIDTH - 2, TAB_HEIGHT, Component.literal(tabNames[i]),
                 button -> {
                     currentTab = tabIndex;
+                    children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == button); });
                     scrollOffset = 0;
                     refreshData();
                     if (tabIndex == 1) requestRecord();
-                }
-            ).bounds(leftPos + 5 + (i * TAB_WIDTH), topPos + 30, TAB_WIDTH - 2, TAB_HEIGHT).build());
+                }, UiButton.Style.TAB));
+            tab.setSelected(i == currentTab);
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.achievement_app.back"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Refresh-Button
-        addRenderableWidget(Button.builder(Component.translatable("app.crime_stats.refresh"), button -> {
+        addRenderableWidget(new UiButton(leftPos + WIDTH - 98, topPos + HEIGHT - 23, 90, 18, Component.translatable("gui.common.refresh"), button -> {
             refreshData();
             if (currentTab == 1) requestRecord();
-        }).bounds(leftPos + WIDTH - 30, topPos + HEIGHT - 30, 20, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     /**
@@ -218,28 +219,14 @@ public class CrimeStatsAppScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, cachedHeaderStr, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
-
-        // Tab-Hintergrund (aktiver Tab hervorheben)
-        for (int i = 0; i < getTabNames().length; i++) {
-            int tabX = leftPos + 5 + (i * TAB_WIDTH);
-            int tabY = topPos + 30;
-            if (i == currentTab) {
-                guiGraphics.fill(tabX - 1, tabY - 1, tabX + TAB_WIDTH - 1, tabY + TAB_HEIGHT + 1, 0xFF4A90E2);
-            }
-        }
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedHeaderStr);
 
         // Content-Bereich
         int contentY = topPos + 55;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
         // Render Tab-Content
+        guiGraphics.enableScissor(leftPos, contentY, leftPos + WIDTH, contentEndY);
         switch (currentTab) {
             case 0 -> renderStatusTab(guiGraphics, contentY, contentEndY);
             case 1 -> renderRecordTab(guiGraphics, contentY, contentEndY);
@@ -247,6 +234,7 @@ public class CrimeStatsAppScreen extends Screen {
             case 3 -> renderWantedTab(guiGraphics, contentY, contentEndY);
             default -> {}
         }
+        guiGraphics.disableScissor();
 
         // Scroll-Indikator
         if (maxScroll > 0) {

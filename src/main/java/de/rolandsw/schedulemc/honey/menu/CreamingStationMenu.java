@@ -34,9 +34,8 @@ public class CreamingStationMenu extends AbstractContainerMenu {
     private void addSlots(Inventory inv) {
         if (blockEntity == null) return;
         var h = blockEntity.getItemHandler();
-        addSlot(new SlotItemHandler(h, 0, 44, 35)); // Input slot 1
-        addSlot(new SlotItemHandler(h, 1, 62, 35)); // Input slot 2
-        addSlot(new SlotItemHandler(h, 2, 116, 35)); // Output slot
+        addSlot(new SlotItemHandler(h, 0, 44, 35)); // Input slot
+        addSlot(new SlotItemHandler(h, 1, 116, 35)); // Output slot
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
                 addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
@@ -60,10 +59,10 @@ public class CreamingStationMenu extends AbstractContainerMenu {
         Slot s = slots.get(i);
         if (!s.hasItem()) return ItemStack.EMPTY;
         ItemStack st = s.getItem(), c = st.copy();
-        if (i < 3) {
-            if (!moveItemStackTo(st, 3, slots.size(), true)) return ItemStack.EMPTY;
+        if (i < 2) {
+            if (!moveItemStackTo(st, 2, slots.size(), true)) return ItemStack.EMPTY;
         } else {
-            if (!moveItemStackTo(st, 0, 2, false)) return ItemStack.EMPTY;
+            if (!moveItemStackTo(st, 0, 1, false)) return ItemStack.EMPTY;
         }
         if (st.isEmpty()) s.set(ItemStack.EMPTY);
         else s.setChanged();

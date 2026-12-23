@@ -75,7 +75,7 @@ public class TobaccoBottleHandler {
 
                 player.displayClientMessage(Component.translatable(
                     "block.tobacco_bottle.fertilizer_applied"
-                ), true);
+                ), false);
             }
 
             // ═══════════════════════════════════════════════════════════
@@ -94,7 +94,7 @@ public class TobaccoBottleHandler {
 
                 player.displayClientMessage(Component.translatable(
                     "block.tobacco_bottle.growth_booster_applied"
-                ), true);
+                ), false);
             }
 
             // ═══════════════════════════════════════════════════════════
@@ -114,7 +114,7 @@ public class TobaccoBottleHandler {
                 player.displayClientMessage(Component.translatable(
                     "block.tobacco_bottle.quality_booster_applied",
                     plant.getQuality().getColoredName()
-                ), true);
+                ), false);
             }
 
             // Flasche verbrauchen

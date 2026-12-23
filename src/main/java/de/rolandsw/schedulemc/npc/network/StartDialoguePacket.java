@@ -45,6 +45,11 @@ public class StartDialoguePacket {
             DialogueManager mgr = DialogueManager.getInstance();
             if (mgr == null) return;
 
+            // Closing the chat does not end the conversation: talking to somebody else starts a new one
+            if (mgr.isInDialogue(player) && mgr.getActiveDialogue(player).getNpc() != npc) {
+                mgr.endDialogue(player);
+            }
+
             DialogueContext context;
             if (mgr.isInDialogue(player)) {
                 // Bereits im Dialog → einfach aktuelle Optionen erneut senden

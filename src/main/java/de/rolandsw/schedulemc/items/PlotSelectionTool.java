@@ -60,7 +60,7 @@ public class PlotSelectionTool extends Item {
         player.displayClientMessage(Component.translatable(
             "message.plot.tool.pos2_set",
             pos.getX(), pos.getY(), pos.getZ()
-        ), true);
+        ), false);
        
         // Sound abspielen
         player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);

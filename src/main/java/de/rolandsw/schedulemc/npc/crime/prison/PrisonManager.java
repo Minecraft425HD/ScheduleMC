@@ -220,6 +220,7 @@ public class PrisonManager {
 
         applyPrisonEffects(player, jailSeconds);
 
+        player.getPersistentData().remove("JailX"); // left over from the fallback jail
         player.getPersistentData().putBoolean("IsInPrison", true);
         player.getPersistentData().putLong("JailReleaseTime", releaseTime);
         player.getPersistentData().putInt("JailCellNumber", cell.getCellNumber());
@@ -295,6 +296,7 @@ public class PrisonManager {
 
         instance.applyPrisonEffects(player, jailSeconds);
 
+        player.getPersistentData().remove("JailX"); // left over from the fallback jail
         player.getPersistentData().putBoolean("IsInPrison", true);
         player.getPersistentData().putLong("JailReleaseTime", releaseTime);
         player.getPersistentData().putInt("JailCellNumber", cell.getCellNumber());
@@ -432,6 +434,7 @@ public class PrisonManager {
         BlockPos cellSpawn = data.getCellSpawn();
         player.teleportTo(cellSpawn.getX() + 0.5, cellSpawn.getY(), cellSpawn.getZ() + 0.5);
 
+        player.getPersistentData().remove("JailX"); // left over from the fallback jail
         player.getPersistentData().putBoolean("IsInPrison", true);
         player.getPersistentData().putLong("JailReleaseTime", data.releaseTime);
 

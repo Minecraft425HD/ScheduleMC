@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.messaging.Conversation;
 import de.rolandsw.schedulemc.messaging.HeadRenderer;
 import de.rolandsw.schedulemc.messaging.MessageManager;
@@ -21,8 +24,8 @@ public class ContactDetailScreen extends Screen {
 
     private final Screen parentScreen;
     private final PlayerTracker.PlayerContact contact;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 256;
     private static final int MARGIN_TOP = 5;
     private int leftPos;
     private int topPos;
@@ -44,15 +47,15 @@ public class ContactDetailScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         cachedDetailTitle = Component.translatable("gui.app.contact.detail_title").getString();
 
-        int buttonY = topPos + 140;
+        int buttonY = topPos + 138;
         int buttonWidth = WIDTH - 40;
 
         // Option 1: Nachricht senden (Opens chat)
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.contact.message"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 20, buttonY, buttonWidth, 24, Component.translatable("gui.app.contact.message"), button -> {
             if (minecraft != null && minecraft.player != null) {
                 // Get or create conversation
                 Conversation conversation = MessageManager.getOrCreateConversation(
@@ -65,10 +68,10 @@ public class ContactDetailScreen extends Screen {
                 // Open chat screen
                 minecraft.setScreen(new ChatScreen(this, conversation));
             }
-        }).bounds(leftPos + 20, buttonY, buttonWidth, 30).build());
+        }, UiButton.Style.NORMAL));
 
         // Option 2: Spieler Info - zeigt zuletzt gesehen Zeitpunkt
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.contact.info"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 20, buttonY + 28, buttonWidth, 24, Component.translatable("gui.app.contact.info"), button -> {
             if (minecraft != null && minecraft.player != null) {
                 long lastSeen = contact.getLastSeen();
                 String lastSeenStr = lastSeen > 0
@@ -76,10 +79,10 @@ public class ContactDetailScreen extends Screen {
                     : "Unknown";
                 minecraft.player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§b%s§r - Last seen: §e%s", contact.getName(), lastSeenStr));
             }
-        }).bounds(leftPos + 20, buttonY + 40, buttonWidth, 30).build());
+        }, UiButton.Style.NORMAL));
 
         // Option 3: Zu Favoriten hinzufügen
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.contact.favorite"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 20, buttonY + 56, buttonWidth, 24, Component.translatable("gui.app.contact.favorite"), button -> {
             if (minecraft != null && minecraft.player != null) {
                 boolean added = favorites.add(contact.getUuid());
                 if (added) {
@@ -89,29 +92,21 @@ public class ContactDetailScreen extends Screen {
                     minecraft.player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§e%s removed from favorites.", contact.getName()));
                 }
             }
-        }).bounds(leftPos + 20, buttonY + 80, buttonWidth, 30).build());
+        }, UiButton.Style.NORMAL));
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.back"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone border (dark frame)
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-
-        // White background
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFFFFFFF);
-
-        // Header (iOS-style)
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 35, 0xFFF8F8F8);
-        guiGraphics.drawString(this.font, "\u00a70\u00a7l" + cachedDetailTitle, leftPos + 10, topPos + 13, 0x000000, false);
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedDetailTitle);
 
         // Profile section
         int profileY = topPos + 50;
@@ -123,8 +118,8 @@ public class ContactDetailScreen extends Screen {
 
         // Name
         int nameY = profileY + headSize + 10;
-        guiGraphics.drawCenteredString(this.font, "§0§l" + contact.getName(),
-            leftPos + WIDTH / 2, nameY, 0x000000);
+        guiGraphics.drawCenteredString(this.font, "§l" + contact.getName(),
+            leftPos + WIDTH / 2, nameY, UiTheme.TEXT);
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
     }

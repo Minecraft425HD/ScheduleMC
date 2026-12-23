@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.vehicle.gui;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.blocks.tileentity.TileEntityFuelStation;
@@ -26,20 +28,20 @@ public class GuiFuelStation extends ScreenBase<ContainerFuelStation> {
 
     // Frame colors
     private static final int COL_BLACK = 0xFF000000;
-    private static final int COL_WHITE = 0xFFFFFFFF;
-    private static final int COL_SHADOW = 0xFF555555;
-    private static final int COL_BG = 0xFFC6C6C6;
+    private static final int COL_WHITE = UiTheme.LINE;
+    private static final int COL_SHADOW = 0xFF101114;
+    private static final int COL_BG = UiTheme.BG;
 
     // Card colors
-    private static final int COL_CARD_BG = 0xFFAAAAAA;
-    private static final int COL_CARD_HEADER = 0xFF404040;
+    private static final int COL_CARD_BG = UiTheme.SURFACE;
+    private static final int COL_CARD_HEADER = UiTheme.SURFACE_HOVER;
 
     // Bar colors
-    private static final int COL_BAR_BG = 0xFF8B8B8B;
+    private static final int COL_BAR_BG = UiTheme.SLOT;
     private static final int COL_BAR_FILL = 0xFF00AA00;
 
     // Text colors
-    private static final int TEXT_DARK = 0x404040;
+    private static final int TEXT_DARK = 0xE8E6E1;
     private static final int TEXT_WHITE = 0xFFFFFF;
     private static final int TEXT_GREEN = 0x55FF55;
     private static final int TEXT_GRAY = 0x888888;
@@ -62,17 +64,17 @@ public class GuiFuelStation extends ScreenBase<ContainerFuelStation> {
         super.init();
 
         // START button: left half
-        buttonStart = addRenderableWidget(Button.builder(Component.translatable("button.vehicle.start"), button -> {
+        buttonStart = addRenderableWidget(new UiButton(leftPos + 8, topPos + 150, 75, 20, Component.translatable("button.vehicle.start"), button -> {
             fuelStation.setFueling(true);
             fuelStation.sendStartFuelPacket(true);
-        }).bounds(leftPos + 8, topPos + 150, 75, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // STOP button: right half
-        buttonStop = addRenderableWidget(Button.builder(Component.translatable("button.vehicle.stop"), button -> {
+        buttonStop = addRenderableWidget(new UiButton(leftPos + 93, topPos + 150, 75, 20, Component.translatable("button.vehicle.stop"), button -> {
             fuelStation.setFueling(false);
             fuelStation.sendStartFuelPacket(false);
             minecraft.setScreen(null);
-        }).bounds(leftPos + 93, topPos + 150, 75, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     @Override
@@ -181,14 +183,14 @@ public class GuiFuelStation extends ScreenBase<ContainerFuelStation> {
 
         // Day price line (highlighted green if active)
         // morningPrice = Cent pro 10mB → pro 1000mB = morningPrice Euro
-        String dayText = String.format(Component.translatable("fuel_station.day_price_format").getString(), (double) morningPrice);
+        String dayText = String.format(Component.translatable("fuel_station.day_price_format").getString(), String.format("%.2f", (double) morningPrice));
         g.drawString(font, dayText, 8, 81, isDay ? TEXT_GREEN : TEXT_GRAY, false);
         if (isDay) {
             drawRightAligned(g, "\u25C0", 168, 81, TEXT_GREEN);
         }
 
         // Night price line
-        String nightText = String.format(Component.translatable("fuel_station.night_price_format").getString(), (double) eveningPrice);
+        String nightText = String.format(Component.translatable("fuel_station.night_price_format").getString(), String.format("%.2f", (double) eveningPrice));
         g.drawString(font, nightText, 8, 93, !isDay ? TEXT_GREEN : TEXT_GRAY, false);
         if (!isDay) {
             drawRightAligned(g, "\u25C0", 168, 93, TEXT_GREEN);

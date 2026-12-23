@@ -27,6 +27,7 @@ import de.rolandsw.schedulemc.npc.goals.PolicePatrolGoal;
 import de.rolandsw.schedulemc.npc.goals.PoliceStationGoal;
 import de.rolandsw.schedulemc.npc.menu.NPCInteractionMenu;
 import de.rolandsw.schedulemc.npc.pathfinding.NPCPathNavigation;
+import de.rolandsw.schedulemc.npc.pathfinding.NPCWalker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -74,6 +75,8 @@ public class CustomNPCEntity extends PathfinderMob {
         SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BANK_CATEGORY_ORDINAL =
         SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> ON_WORK_PLOT =
+        SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SERVICE_CATEGORY_ORDINAL =
         SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> PERSONALITY =
@@ -127,6 +130,12 @@ public class CustomNPCEntity extends PathfinderMob {
     private int activityStatusUpdateCounter = 0;
     private static final int ACTIVITY_STATUS_UPDATE_INTERVAL = 100; // Alle 100 Ticks (5 Sekunden)
 
+    private final NPCWalker walker = new NPCWalker(this);
+
+    public NPCWalker getWalker() {
+        return walker;
+    }
+
     public CustomNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         this.npcData = new NPCData();
@@ -156,6 +165,7 @@ public class CustomNPCEntity extends PathfinderMob {
         this.entityData.define(NPC_TYPE_ORDINAL, 0); // CITIZEN
         this.entityData.define(MERCHANT_CATEGORY_ORDINAL, 0); // HARDWARE_STORE
         this.entityData.define(BANK_CATEGORY_ORDINAL, 0); // BANKER
+        this.entityData.define(ON_WORK_PLOT, false);
         this.entityData.define(SERVICE_CATEGORY_ORDINAL, 0); // TOWING_SERVICE
         this.entityData.define(PERSONALITY, NPCPersonality.BALANCED.name()); // Standard-Persönlichkeit
         this.entityData.define(ACTIVITY_STATUS, NPCActivityStatus.ROAMING.ordinal()); // Standard: Unterwegs
@@ -190,7 +200,16 @@ public class CustomNPCEntity extends PathfinderMob {
         this.goalSelector.addGoal(6, new MoveToLeisureGoal(this)); // Zu Freizeitorten gehen (Freizeit)
 
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F)); // Spieler anschauen
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, CustomNPCEntity.class, 6.0F)); // Andere NPCs ansehen
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this)); // Zufällig umschauen
+    }
+
+    /** NPCs do not push each other: two of them would jam in a doorway or on a narrow sidewalk. */
+    @Override
+    protected void doPush(net.minecraft.world.entity.Entity other) {
+        if (!(other instanceof CustomNPCEntity)) {
+            super.doPush(other);
+        }
     }
 
     @Override
@@ -338,6 +357,7 @@ public class CustomNPCEntity extends PathfinderMob {
             playerLookupCounter++;
             if (playerLookupCounter >= PLAYER_LOOKUP_INTERVAL) {
                 playerLookupCounter = 0;
+                this.entityData.set(ON_WORK_PLOT, checkOnWorkPlot());
 
                 if (npcData.getBehavior().shouldLookAtPlayer()) {
                     Player nearestPlayer = this.level().getNearestPlayer(this, 8.0D);
@@ -463,6 +483,22 @@ public class CustomNPCEntity extends PathfinderMob {
         return distance < 25; // 5 Blöcke Radius
     }
 
+    /** Whether the NPC stands on the plot it works on. Merchants only sell there. */
+    public boolean isOnWorkPlot() {
+        return level().isClientSide ? this.entityData.get(ON_WORK_PLOT) : checkOnWorkPlot();
+    }
+
+    private boolean checkOnWorkPlot() {
+        net.minecraft.core.BlockPos workPos = npcData.getLocationData().getWorkLocation();
+        if (workPos == null) {
+            return false;
+        }
+        de.rolandsw.schedulemc.region.PlotRegion plot =
+            de.rolandsw.schedulemc.region.PlotManager.getPlotAt(workPos);
+        // Without a plot around the work location, standing close to it counts
+        return plot != null ? plot.contains(blockPosition()) : isAtWorkLocation();
+    }
+
     /**
      * Prüft ob der NPC zuhause ist
      */
@@ -535,6 +571,9 @@ public class CustomNPCEntity extends PathfinderMob {
     @Override
     public void onAddedToWorld() {
         super.onAddedToWorld();
+        if (!level().isClientSide) {
+            NPCNameRegistry.updateEntityId(getNpcName(), getId());
+        }
 
         // Nur Server-Side registrieren
         if (!this.level().isClientSide && this.level() instanceof ServerLevel) {

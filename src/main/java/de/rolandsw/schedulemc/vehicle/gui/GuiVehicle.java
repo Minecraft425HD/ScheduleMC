@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.vehicle.gui;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
@@ -22,23 +23,23 @@ public class GuiVehicle extends ScreenBase<ContainerVehicle> {
 
     // Frame colors (3D beveled Minecraft style)
     private static final int COL_BLACK = 0xFF000000;
-    private static final int COL_WHITE = 0xFFFFFFFF;
-    private static final int COL_SHADOW = 0xFF555555;
-    private static final int COL_BG = 0xFFC6C6C6;
+    private static final int COL_WHITE = UiTheme.LINE;
+    private static final int COL_SHADOW = 0xFF101114;
+    private static final int COL_BG = UiTheme.BG;
 
     // Card colors
-    private static final int COL_CARD_BG = 0xFFAAAAAA;
-    private static final int COL_CARD_HEADER = 0xFF404040;
-    private static final int COL_SLOT_BG = 0xFF8B8B8B;
+    private static final int COL_CARD_BG = UiTheme.SURFACE;
+    private static final int COL_CARD_HEADER = UiTheme.SURFACE_HOVER;
+    private static final int COL_SLOT_BG = UiTheme.SLOT;
 
     // Bar colors
-    private static final int COL_BAR_BG = 0xFF555555;
+    private static final int COL_BAR_BG = UiTheme.SLOT;
     private static final int COL_GREEN = 0xFF00CC00;
     private static final int COL_YELLOW = 0xFFCCCC00;
     private static final int COL_RED = 0xFFCC0000;
 
     // Text colors
-    private static final int TEXT_DARK = 0x404040;
+    private static final int TEXT_DARK = 0xE8E6E1;
     private static final int TEXT_WHITE = 0xFFFFFF;
     private static final int TEXT_LIGHT = 0xDDDDDD;
 

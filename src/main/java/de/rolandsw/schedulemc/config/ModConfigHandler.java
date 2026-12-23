@@ -120,6 +120,7 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.BooleanValue OVERHEAD_SPEECH_ENABLED;
         public final ForgeConfigSpec.IntValue OVERHEAD_MAX_DISTANCE;
         public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> NPC_WALKABLE_BLOCKS;
+        public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> NPC_ROAD_BLOCKS;
 
         // ═══════════════════════════════════════════════════════════
         // MAP NAVIGATION SYSTEM
@@ -634,23 +635,27 @@ public class ModConfigHandler {
                     .defineInRange("overhead_max_distance", 24, 8, 64);
 
             NPC_WALKABLE_BLOCKS = builder
-                    .comment("Block types NPCs are allowed to walk on (example: minecraft:stone, minecraft:grass_block)")
-                    .defineList("walkable_blocks",
+                    .comment("Sidewalk and path blocks: NPCs prefer to walk on these")
+                    .defineList("preferred_blocks",
                         java.util.Arrays.asList(
+                            "minecraft:smooth_stone",
+                            "minecraft:smooth_stone_slab",
                             "minecraft:stone",
-                            "minecraft:grass_block",
-                            "minecraft:dirt",
                             "minecraft:cobblestone",
+                            "minecraft:stone_bricks",
+                            "minecraft:bricks",
+                            "minecraft:polished_andesite",
+                            "minecraft:polished_diorite",
+                            "minecraft:polished_granite",
+                            "minecraft:light_gray_concrete",
+                            "minecraft:gravel",
+                            "minecraft:dirt_path",
                             "minecraft:oak_planks",
                             "minecraft:spruce_planks",
                             "minecraft:birch_planks",
                             "minecraft:jungle_planks",
                             "minecraft:acacia_planks",
                             "minecraft:dark_oak_planks",
-                            "minecraft:gravel",
-                            "minecraft:sand",
-                            "minecraft:stone_bricks",
-                            "minecraft:bricks",
                             "minecraft:oak_stairs",
                             "minecraft:spruce_stairs",
                             "minecraft:birch_stairs",
@@ -661,6 +666,15 @@ public class ModConfigHandler {
                             "minecraft:cobblestone_stairs",
                             "minecraft:brick_stairs",
                             "minecraft:stone_brick_stairs"
+                        ),
+                        obj -> obj instanceof String);
+            NPC_ROAD_BLOCKS = builder
+                    .comment("Road surface blocks: NPCs only step on these to cross")
+                    .defineList("road_blocks",
+                        java.util.Arrays.asList(
+                            "minecraft:gray_concrete",
+                            "minecraft:yellow_concrete",
+                            "minecraft:black_concrete"
                         ),
                         obj -> obj instanceof String);
 

@@ -63,7 +63,7 @@ public class CrystallizerBlock extends Block implements EntityBlock {
                 }
                 player.displayClientMessage(Component.translatable(
                         "block.meth.crystallizer_input", crystal.getActiveSlots()
-                ), true);
+                ), false);
                 player.playSound(net.minecraft.sounds.SoundEvents.GLASS_PLACE, 0.5f, 1.2f);
                 return InteractionResult.SUCCESS;
             } else {

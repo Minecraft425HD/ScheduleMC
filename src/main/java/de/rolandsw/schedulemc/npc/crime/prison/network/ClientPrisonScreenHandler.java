@@ -42,7 +42,7 @@ public class ClientPrisonScreenHandler {
 
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                Component.translatable("message.prison.released", reason),
+                Component.translatable("message.prison.released", Component.translatable(reason)),
                 false
             );
         }

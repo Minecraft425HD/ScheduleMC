@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -37,6 +39,8 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
         // Create scrollable config list
         this.configList = new ConfigList(this.minecraft, this.width, this.height, 55, this.height - 55, 25);
+        this.configList.setRenderBackground(false);
+        this.configList.setRenderTopAndBottom(false);
         this.addWidget(this.configList);
 
         // === RENT SYSTEM ===
@@ -178,10 +182,9 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // Back Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     @Override
@@ -345,7 +348,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
     // === SLIDER & BUTTON CLASSES ===
 
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max, multiplier;
         private final String format;
@@ -382,7 +385,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         }
     }
 
-    private static class IntSlider extends AbstractSliderButton {
+    private static class IntSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.IntValue config;
         private final int min, max;
         private final String format;
@@ -412,13 +415,13 @@ public class AdvancedEconomyConfigScreen extends Screen {
         }
     }
 
-    private static class BoolButton extends Button {
+    private static class BoolButton extends UiButton {
         private final net.minecraftforge.common.ForgeConfigSpec.BooleanValue config;
         private final String label;
 
         public BoolButton(int x, int y, int w, String label,
                          net.minecraftforge.common.ForgeConfigSpec.BooleanValue config) {
-            super(x, y, w, 20, Component.empty(), btn -> {}, DEFAULT_NARRATION);
+            super(x, y, w, 20, Component.empty(), btn -> {}, UiButton.Style.NORMAL);
             this.config = config;
             this.label = label;
             updateMessage();

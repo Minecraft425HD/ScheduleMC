@@ -35,6 +35,8 @@ public class SurrenderPacket {
             }
             if (PoliceSurrender.isSurrendered(player.getUUID(), now)) return;
             PoliceSurrender.surrender(player.getUUID(), now);
+            // Surrendering ends a running warning, otherwise it would end as "complied, fine only" before the arrest
+            de.rolandsw.schedulemc.npc.events.PoliceWarningSystem.clearWarning(player.getUUID());
             PoliceCombat.clearResisting(player.getUUID());
             player.sendSystemMessage(Component.translatable("event.police.surrender"));
             de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(player, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.SURRENDERING);

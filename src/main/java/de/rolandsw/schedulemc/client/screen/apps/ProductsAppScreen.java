@@ -1,96 +1,50 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.production.items.PackagedDrugItem;
+import de.rolandsw.schedulemc.util.MoneyText;
+import net.minecraft.world.item.ItemStack;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-/**
- * Produkte App - Produktkatalog anzeigen
- */
+/** Products app: the packaged goods the player carries, with their base value. */
 @OnlyIn(Dist.CLIENT)
-public class ProductsAppScreen extends Screen {
-
-    private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240; // Reduziert von 320 (10% kleiner)
-    private static final int MARGIN_TOP = 5;
-    private int leftPos;
-    private int topPos;
-
-    // PERFORMANCE: Cache static translatable strings
-    private String cachedTitle;
-    private String cachedProductCatalog;
-    private String cachedAvailableProducts;
-    private String cachedProductA;
-    private String cachedProductB;
+public class ProductsAppScreen extends PhoneScreen {
 
     public ProductsAppScreen(Screen parent) {
-        super(Component.translatable("gui.app.products.title"));
-        this.parentScreen = parent;
+        super(Component.translatable("gui.app.products.title"), parent);
     }
 
     @Override
-    protected void init() {
-        super.init();
-
-        this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
-
-        // Cache translatable strings
-        this.cachedTitle = Component.translatable("gui.app.products.title").getString();
-        this.cachedProductCatalog = Component.translatable("gui.app.products.product_catalog").getString();
-        this.cachedAvailableProducts = Component.translatable("gui.app.products.available_products").getString();
-        this.cachedProductA = Component.translatable("gui.app.products.product_a").getString();
-        this.cachedProductB = Component.translatable("gui.app.products.product_b").getString();
-
-        // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.products.back"), button -> {
-            if (minecraft != null) {
-                minecraft.setScreen(parentScreen);
+    protected int renderContent(GuiGraphics g, int y, int mouseX, int mouseY) {
+        if (minecraft == null || minecraft.player == null) {
+            return 0;
+        }
+        int lineY = y + 4;
+        double total = 0;
+        for (ItemStack stack : minecraft.player.getInventory().items) {
+            if (!(stack.getItem() instanceof PackagedDrugItem)) {
+                continue;
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics);
-
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 30, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, "\u00a76\u00a7l" + cachedTitle, leftPos + WIDTH / 2, topPos + 12, 0xFFFFFF);
-
-        // Content-Bereich
-        int contentY = topPos + 40;
-        guiGraphics.drawCenteredString(this.font, cachedProductCatalog, leftPos + WIDTH / 2, contentY, 0xFFFFFF);
-        contentY += 20;
-
-        // Platzhalter für Produkte
-        guiGraphics.drawString(this.font, cachedAvailableProducts, leftPos + 20, contentY, 0xAAAAAA);
-        contentY += 15;
-        guiGraphics.drawString(this.font, cachedProductA, leftPos + 25, contentY, 0xFFFFFF);
-        contentY += 12;
-        guiGraphics.drawString(this.font, cachedProductB, leftPos + 25, contentY, 0xFFFFFF);
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-    }    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        // Block E key (inventory key - 69) from closing the screen
-        return keyCode == 69 || super.keyPressed(keyCode, scanCode, modifiers); // Block E key (GLFW_KEY_E)
-    }
-
-
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
+            double value = PackagedDrugItem.calculatePrice(stack) * stack.getCount();
+            total += value;
+            g.fill(leftPos + 4, lineY, leftPos + WIDTH - 4, lineY + 26, UiTheme.SURFACE);
+            g.renderItem(stack, leftPos + 9, lineY + 5);
+            g.drawString(font, UiTheme.fit(font, stack.getHoverName().getString(), WIDTH - 46),
+                leftPos + 31, lineY + 4, UiTheme.TEXT, false);
+            g.drawString(font, Component.literal(stack.getCount() + " × · ").append(MoneyText.number(value, 2)).append("€"),
+                leftPos + 31, lineY + 15, UiTheme.GREEN, false);
+            lineY += 28;
+        }
+        if (lineY == y + 4) {
+            return note(g, y, Component.translatable("gui.app.products.none"));
+        }
+        g.drawString(font, Component.translatable("gui.app.products.total", MoneyText.number(total, 2)),
+            leftPos + 10, lineY + 4, UiTheme.MUTED, false);
+        return lineY + 18 - y;
     }
 }
