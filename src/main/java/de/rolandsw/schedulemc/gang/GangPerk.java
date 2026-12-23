@@ -82,10 +82,10 @@ public enum GangPerk {
         this.description = description;
     }
 
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
     public PerkBranch getBranch() { return branch; }
     public int getRequiredGangLevel() { return requiredGangLevel; }
-    public String getDescription() { return description; }
+    public String getDescription() { return de.rolandsw.schedulemc.util.Tx.s(description); }
 
     /**
      * Prueft ob dieser Perk mit dem gegebenen Gang-Level und Punktestand freigeschaltet werden kann.
@@ -113,8 +113,8 @@ public enum GangPerk {
             this.description = description;
         }
 
-        public String getDisplayName() { return displayName; }
+        public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
         public String getColorCode() { return colorCode; }
-        public String getDescription() { return description; }
+        public String getDescription() { return de.rolandsw.schedulemc.util.Tx.s(description); }
     }
 }

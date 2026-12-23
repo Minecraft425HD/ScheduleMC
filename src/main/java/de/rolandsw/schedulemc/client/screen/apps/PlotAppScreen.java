@@ -288,7 +288,7 @@ public class PlotAppScreen extends Screen {
                 updateButtonVisibility();
             }, UiButton.Style.NORMAL));
 
-        payBillsButton = addRenderableWidget(new UiButton(leftPos + 90, topPos + HEIGHT - 55, 100, 18, Component.translatable("gui.app.plot.button.pay_bills"),
+        payBillsButton = addRenderableWidget(new UiButton(leftPos + 90, topPos + HEIGHT - 55, 140, 18, Component.translatable("gui.app.plot.button.pay_bills"),
             button -> {
                 PlotNetworkHandler.sendToServer(PlotUtilityBillingPacket.payAll());
                 refreshData();
@@ -819,7 +819,7 @@ public class PlotAppScreen extends Screen {
                     if (plotName == null || plotName.isEmpty()) {
                         plotName = cachedUnnamed;
                     }
-                    guiGraphics.drawString(this.font, "§7" + plotName, leftPos + 15, y + 3, 0xAAAAAA);
+                    guiGraphics.drawString(this.font, "§7" + de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, plotName, 118), leftPos + 15, y + 3, 0xAAAAAA);
                     guiGraphics.drawString(this.font, String.format("§e%.2f", cost) + cachedCurrencySymbol, leftPos + 140, y + 3, 0xFFAA00);
                     guiGraphics.drawString(this.font, Component.translatable("ui.plot.utility_display",
                         de.rolandsw.schedulemc.util.MoneyText.number(elec, 0),

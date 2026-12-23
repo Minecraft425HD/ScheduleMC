@@ -37,7 +37,7 @@ public class PlotRenamePacket {
      */
     public static PlotRenamePacket decode(FriendlyByteBuf buffer) {
         String plotId = buffer.readUtf(256);
-        String newName = buffer.readUtf(32);
+        String newName = buffer.readUtf(256);
         return new PlotRenamePacket(plotId, newName);
     }
 

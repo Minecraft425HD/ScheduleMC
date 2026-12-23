@@ -44,7 +44,7 @@ public class PlotTrustPacket {
      */
     public static PlotTrustPacket decode(FriendlyByteBuf buffer) {
         String plotId = buffer.readUtf(256);
-        String playerName = buffer.readUtf(16); // MC username max 16 chars
+        String playerName = buffer.readUtf(256);
         TrustAction action = buffer.readEnum(TrustAction.class);
         return new PlotTrustPacket(plotId, playerName, action);
     }
@@ -74,13 +74,19 @@ public class PlotTrustPacket {
                 return;
             }
 
-            // Prüfe ob Spieler existiert (online oder offline via UserCache)
-            com.mojang.authlib.GameProfile profile = player.server.getProfileCache().get(msg.playerName).orElse(null);
-            if (profile == null) {
+            // Zum Entfernen schickt das Handy die UUID aus der Liste, sonst einen Spielernamen
+            java.util.UUID listed = null;
+            if (msg.action == TrustAction.REMOVE && plot.getTrustedPlayers().contains(msg.playerName)) {
+                listed = java.util.UUID.fromString(msg.playerName);
+            }
+            com.mojang.authlib.GameProfile profile = listed != null ? null
+                : player.server.getProfileCache().get(msg.playerName).orElse(null);
+            if (listed == null && profile == null) {
                 player.sendSystemMessage(Component.translatable("message.plot.player_not_seen", msg.playerName));
                 return;
             }
-            java.util.UUID targetUUID = profile.getId();
+            java.util.UUID targetUUID = listed != null ? listed : profile.getId();
+            String targetName = listed != null ? plot.getTrustedName(msg.playerName) : profile.getName();
 
             switch (msg.action) {
                 case ADD:
@@ -96,6 +102,7 @@ public class PlotTrustPacket {
                     }
 
                     plot.addTrustedPlayer(targetUUID);
+                    plot.rememberTrustedName(targetUUID, targetName);
                     PlotManager.savePlots();
 
                     player.sendSystemMessage(Component.translatable("message.plot.player_trust_added", msg.playerName));
@@ -103,14 +110,14 @@ public class PlotTrustPacket {
 
                 case REMOVE:
                     if (!plot.getTrustedPlayers().contains(targetUUID.toString())) {
-                        player.sendSystemMessage(Component.translatable("message.plot.player_not_trusted", msg.playerName));
+                        player.sendSystemMessage(Component.translatable("message.plot.player_not_trusted", targetName));
                         return;
                     }
 
                     plot.removeTrustedPlayer(targetUUID);
                     PlotManager.savePlots();
 
-                    player.sendSystemMessage(Component.translatable("message.plot.player_trust_removed", msg.playerName));
+                    player.sendSystemMessage(Component.translatable("message.plot.player_trust_removed", targetName));
                     break;
             }
         });

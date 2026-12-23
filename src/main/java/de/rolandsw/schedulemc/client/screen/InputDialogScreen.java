@@ -24,6 +24,7 @@ public class InputDialogScreen extends Screen {
     private final Consumer<String> onConfirm;
     private final Runnable onCancel;
     private final InputType inputType;
+    private int maxLength;
 
     private EditBox inputField;
 
@@ -49,6 +50,12 @@ public class InputDialogScreen extends Screen {
         this(parent, title, description, inputType, onConfirm, null);
     }
 
+    /** Longest text the field accepts; must match what the server allows. */
+    public InputDialogScreen limit(int characters) {
+        this.maxLength = characters;
+        return this;
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -61,7 +68,7 @@ public class InputDialogScreen extends Screen {
         // Input-Feld
         inputField = new EditBox(this.font, leftPos + 20, topPos + 50, dialogWidth - 40, 20,
             Component.translatable("gui.dialog.input_label"));
-        inputField.setMaxLength(inputType == InputType.TEXT ? 200 : 20);
+        inputField.setMaxLength(maxLength > 0 ? maxLength : inputType == InputType.TEXT ? 200 : 20);
         inputField.setResponder(this::onInputChanged);
         addRenderableWidget(inputField);
         setInitialFocus(inputField);

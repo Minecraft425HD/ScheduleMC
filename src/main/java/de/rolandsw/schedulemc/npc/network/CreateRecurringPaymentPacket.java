@@ -45,7 +45,7 @@ public class CreateRecurringPaymentPacket {
      */
     public static CreateRecurringPaymentPacket decode(FriendlyByteBuf buf) {
         return new CreateRecurringPaymentPacket(
-            buf.readUtf(16), // MC username max 16 chars
+            buf.readUtf(256), // handle() meldet unbekannte Namen
             buf.readDouble(),
             buf.readInt()
         );

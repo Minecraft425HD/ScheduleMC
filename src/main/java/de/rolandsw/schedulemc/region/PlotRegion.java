@@ -226,6 +226,19 @@ public class PlotRegion {
     // VERKAUF
     // ═══════════════════════════════════════════════════════════
 
+    /** Namen zu den vertrauten Spielern, damit das Handy keine UUIDs anzeigen muss. */
+    private java.util.Map<String, String> trustedNames;
+
+    public void rememberTrustedName(java.util.UUID player, String name) {
+        if (trustedNames == null) trustedNames = new java.util.HashMap<>();
+        trustedNames.put(player.toString(), name);
+    }
+
+    public String getTrustedName(String player) {
+        String name = trustedNames == null ? null : trustedNames.get(player);
+        return name != null ? name : player.substring(0, Math.min(8, player.length()));
+    }
+
     public boolean isForSale() { return forSale; }
     // setForSale() ist am Ende der Klasse überschrieben (respektiert PlotType)
 

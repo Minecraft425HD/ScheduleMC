@@ -35,7 +35,7 @@ public class BankTransferPacket {
      */
     public static BankTransferPacket decode(FriendlyByteBuf buf) {
         return new BankTransferPacket(
-            buf.readUtf(16), // MC username max 16 chars
+            buf.readUtf(256), // handle() meldet unbekannte Namen
             buf.readDouble()
         );
     }

@@ -29,7 +29,7 @@ public enum MissionType {
         this.bonusMoney = bonusMoney;
     }
 
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
     public int getMissionCount() { return missionCount; }
     public String getIcon() { return icon; }
     public int getBonusXP() { return bonusXP; }

@@ -172,7 +172,7 @@ public class BankAppScreen extends Screen {
 
             // Empfänger
             transferRecipientBox = new EditBox(this.font, leftPos + 15, formY, WIDTH - 30, 18, Component.translatable("message.bank.recipient"));
-            transferRecipientBox.setMaxLength(100);
+            transferRecipientBox.setMaxLength(16);
             transferRecipientBox.setHint(Component.translatable("gui.bank.player_name_hint"));
             addRenderableWidget(transferRecipientBox);
 
@@ -204,7 +204,7 @@ public class BankAppScreen extends Screen {
 
             // Empfänger (Label bei contentY + 25, Box bei contentY + 37)
             recurringRecipientBox = new EditBox(this.font, leftPos + 15, contentY + 37, WIDTH - 30, 18, Component.translatable("message.bank.recipient"));
-            recurringRecipientBox.setMaxLength(100);
+            recurringRecipientBox.setMaxLength(16);
             recurringRecipientBox.setHint(Component.translatable("gui.bank.player_name_hint"));
             addRenderableWidget(recurringRecipientBox);
 

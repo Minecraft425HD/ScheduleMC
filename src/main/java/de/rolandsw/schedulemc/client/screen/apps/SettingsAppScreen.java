@@ -489,7 +489,7 @@ public class SettingsAppScreen extends Screen {
         } else {
             for (String trusted : trustedPlayers) {
                 if (y >= startY - 30 && y < endY + 30) {
-                    guiGraphics.drawString(this.font, "§a● §f" + trusted, leftPos + 20, y, 0xFFFFFF);
+                    guiGraphics.drawString(this.font, "§a● §f" + currentPlot.getTrustedName(trusted), leftPos + 20, y, 0xFFFFFF);
 
                     // ✅ Remove button
                     int btnX = leftPos + WIDTH - 50;
@@ -511,7 +511,7 @@ public class SettingsAppScreen extends Screen {
                 minecraft.setScreen(new InputDialogScreen(this, Component.translatable("gui.app.settings.trust_player").getString(), Component.translatable("gui.app.settings.enter_username").getString(),
                     InputDialogScreen.InputType.TEXT, playerName -> {
                         PlotNetworkHandler.sendToServer(new PlotTrustPacket(plotId, playerName, PlotTrustPacket.TrustAction.ADD));
-                    }));
+                    }).limit(16));
             }));
         }
         y += 30;
@@ -545,7 +545,7 @@ public class SettingsAppScreen extends Screen {
                 minecraft.setScreen(new InputDialogScreen(this, Component.translatable("gui.app.settings.rename_plot").getString(), Component.translatable("gui.app.settings.enter_new_name").getString(),
                     InputDialogScreen.InputType.TEXT, newName -> {
                         PlotNetworkHandler.sendToServer(new PlotRenamePacket(plotId, newName));
-                    }));
+                    }).limit(32));
             }));
         }
         y += 25;
@@ -588,7 +588,7 @@ public class SettingsAppScreen extends Screen {
                 minecraft.setScreen(new InputDialogScreen(this, Component.translatable("gui.app.settings.description_label").getString(), Component.translatable("gui.app.settings.enter_description").getString(),
                     InputDialogScreen.InputType.TEXT, description -> {
                         PlotNetworkHandler.sendToServer(new PlotDescriptionPacket(plotId, description));
-                    }));
+                    }).limit(16));
             }));
         }
         y += 30;

@@ -36,7 +36,7 @@ public class PlotDescriptionPacket {
      */
     public static PlotDescriptionPacket decode(FriendlyByteBuf buffer) {
         String plotId = buffer.readUtf(256);
-        String description = buffer.readUtf(16);
+        String description = buffer.readUtf(256); // zu lange Texte beantwortet handle() mit einer Meldung
         return new PlotDescriptionPacket(plotId, description);
     }
 

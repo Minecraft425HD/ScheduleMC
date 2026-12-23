@@ -149,11 +149,25 @@ public class GangAppScreen extends Screen {
 
     @Override
     protected void rebuildWidgets() {
+        // neue Serverdaten bauen die Seite neu auf: schon Getipptes behalten
+        EditBox[] old = {createNameInput, createTagInput, inviteInput, feeInput};
+        String[] typed = new String[old.length];
+        for (int i = 0; i < old.length; i++) typed[i] = old[i] == null ? "" : old[i].getValue();
         clearWidgets();
         createNameInput = null;
         createTagInput = null;
         inviteInput = null;
         feeInput = null;
+
+        buildWidgets();
+
+        EditBox[] built = {createNameInput, createTagInput, inviteInput, feeInput};
+        for (int i = 0; i < built.length; i++) {
+            if (built[i] != null) built[i].setValue(typed[i]);
+        }
+    }
+
+    private void buildWidgets() {
 
         if (!hasGang) {
             buildNoGangWidgets();
@@ -168,13 +182,13 @@ public class GangAppScreen extends Screen {
                 if (minecraft != null) minecraft.setScreen(parentScreen);
             }, UiButton.Style.NORMAL));
         } else {
-            addRenderableWidget(new UiButton(leftPos + 5, footerY, 55, 18, de.rolandsw.schedulemc.util.Tx.c("§f◀ Inbox"), b -> {
+            addRenderableWidget(new UiButton(leftPos + 5, footerY, 20, 18, Component.literal("\u25C0"), b -> {
                 navigateTo(SubPage.INBOX);
             }, UiButton.Style.NORMAL));
         }
 
         // Refresh-Button (alle Seiten)
-        addRenderableWidget(new UiButton(leftPos + WIDTH - 25, footerY, 20, 18, Component.literal("\u21BB"), b -> {
+        addRenderableWidget(new UiButton(leftPos + 179, footerY, 57, 18, Component.translatable("gui.app.gang.reload"), b -> {
             GangNetworkHandler.sendToServer(new RequestGangDataPacket());
             GangNetworkHandler.sendToServer(new RequestGangListPacket());
         }, UiButton.Style.NORMAL));
@@ -226,12 +240,12 @@ public class GangAppScreen extends Screen {
         if (data == null) return;
 
         if (data.canInvite()) {
-            inviteInput = new EditBox(this.font, leftPos + 63, footerY, 100, 18, de.rolandsw.schedulemc.util.Tx.c("Invite"));
-            inviteInput.setMaxLength(32);
+            inviteInput = new EditBox(this.font, leftPos + 29, footerY, 66, 18, de.rolandsw.schedulemc.util.Tx.c("Invite"));
+            inviteInput.setMaxLength(16);
             inviteInput.setHint(de.rolandsw.schedulemc.util.Tx.c("Invite..."));
             addRenderableWidget(inviteInput);
 
-            addRenderableWidget(new UiButton(leftPos + 166, footerY, 18, 18, Component.literal("\u00A7a+"), b -> {
+            addRenderableWidget(new UiButton(leftPos + 98, footerY, 18, 18, Component.literal("\u00A7a+"), b -> {
                 if (inviteInput != null && !inviteInput.getValue().trim().isEmpty()) {
                     sendActionAndRefresh(GangActionPacket.inviteByName(inviteInput.getValue().trim()));
                     inviteInput.setValue("");
@@ -239,7 +253,7 @@ public class GangAppScreen extends Screen {
             }, UiButton.Style.NORMAL));
         }
 
-        addRenderableWidget(new UiButton(leftPos + 187, footerY, 48, 18, de.rolandsw.schedulemc.util.Tx.c("§cLeave"), b -> {
+        addRenderableWidget(new UiButton(leftPos + 119, footerY, 57, 18, de.rolandsw.schedulemc.util.Tx.c("§cLeave"), b -> {
             sendActionAndRefresh(GangActionPacket.leave());
         }, UiButton.Style.NORMAL));
     }
@@ -248,20 +262,20 @@ public class GangAppScreen extends Screen {
         SyncGangDataPacket data = ClientGangCache.getMyGangData();
         if (data == null || !data.canDisband()) return;
 
-        feeInput = new EditBox(this.font, leftPos + 63, footerY, 45, 18, de.rolandsw.schedulemc.util.Tx.c("Fee"));
+        feeInput = new EditBox(this.font, leftPos + 29, footerY, 45, 18, de.rolandsw.schedulemc.util.Tx.c("Fee"));
         feeInput.setMaxLength(5);
         feeInput.setHint(Component.literal(String.valueOf(data.getWeeklyFee())));
         feeInput.setFilter(s -> DIGITS_ONLY.matcher(s).matches());
         addRenderableWidget(feeInput);
 
-        addRenderableWidget(new UiButton(leftPos + 110, footerY, 18, 18, Component.literal("\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0).replaceAll("[0-9.,\\s]", "")), b -> {
+        addRenderableWidget(new UiButton(leftPos + 77, footerY, 18, 18, Component.literal("\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(0).replaceAll("[0-9.,\\s]", "")), b -> {
             if (feeInput != null && !feeInput.getValue().trim().isEmpty()) {
                 sendActionAndRefresh(GangActionPacket.setFee(Integer.parseInt(feeInput.getValue().trim())));
                 feeInput.setValue("");
             }
         }, UiButton.Style.NORMAL));
 
-        addRenderableWidget(new UiButton(leftPos + 132, footerY, 52, 18, de.rolandsw.schedulemc.util.Tx.c("§4Disband"), b -> {
+        addRenderableWidget(new UiButton(leftPos + 98, footerY, 62, 18, de.rolandsw.schedulemc.util.Tx.c("§4Disband"), b -> {
             sendActionAndRefresh(GangActionPacket.disband());
         }, UiButton.Style.NORMAL));
     }
@@ -451,14 +465,14 @@ public class GangAppScreen extends Screen {
         int onlineCount = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
 
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2302", 0xFFFF8800,
-                "Gang HQ", "\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()) + " \u00A78bank | Lv." + data.getGangLevel(),
+                "Gang HQ", de.rolandsw.schedulemc.util.Tx.s("§a%s §8bank | Lv.%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), data.getGangLevel()),
                 0xFF1A1400);
 
         // Zeile 2: Missions
         String missionPreview = done >= total && total > 0 ? "\u00A7aBelohnungen abholen!" :
                 "\u00A7a" + done + "/" + total + " \u00A78erledigt | " + getShortTimerString(data);
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2606", 0xFFFFFF55,
-                "Missions", missionPreview,
+                de.rolandsw.schedulemc.util.Tx.s("Missions"), missionPreview,
                 0xFF141A00);
 
         // Zeile 3: Rivalen
@@ -470,20 +484,20 @@ public class GangAppScreen extends Screen {
 
         // Zeile 4: Members
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u263A", 0xFF55AAFF,
-                "Members", "\u00A7a" + onlineCount + " online \u00A78| " + data.getMemberCount() + "/" + data.getMaxMembers(),
+                de.rolandsw.schedulemc.util.Tx.s("Members"), "\u00A7a" + onlineCount + " online \u00A78| " + data.getMemberCount() + "/" + data.getMaxMembers(),
                 0xFF001020);
 
         // Zeile 5: Perks
         int freePerks = data.getAvailablePerkPoints();
-        String perkInfo = freePerks > 0 ? "\u00A7a" + freePerks + " points available!" :
-                "\u00A78" + data.getUnlockedPerks().size() + "/" + GangLevelRequirements.getAvailablePerkPoints(data.getGangLevel()) + " unlocked";
+        String perkInfo = freePerks > 0 ? de.rolandsw.schedulemc.util.Tx.s("§a%s points available!", freePerks) :
+                de.rolandsw.schedulemc.util.Tx.s("§8%s/%s unlocked", data.getUnlockedPerks().size(), GangLevelRequirements.getAvailablePerkPoints(data.getGangLevel()));
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2726", 0xFFFF55FF,
-                "Perks & Upgrades", perkInfo,
+                de.rolandsw.schedulemc.util.Tx.s("Perks & Upgrades"), perkInfo,
                 freePerks > 0 ? 0xFF1A0A1A : 0xFF140014);
 
         // Zeile 6: Weekly report
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2261", 0xFF55FF55,
-                "Weekly report", "\u00A7a+" + data.getWeekXPGained() + " XP \u00A78| \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekMoneyEarned()),
+                de.rolandsw.schedulemc.util.Tx.s("Weekly report"), "\u00A7a+" + data.getWeekXPGained() + " XP \u00A78| \u00A7a+" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getWeekMoneyEarned()),
                 0xFF001A00);
 
         return y - startY + scrollOffset;
@@ -506,7 +520,7 @@ public class GangAppScreen extends Screen {
             // Titel + Subtitle
             int textX = rowLeft + iconBoxSize + 10;
             g.drawString(this.font, "\u00A7f\u00A7l" + title, textX, y + 5, 0xFFFFFF);
-            g.drawString(this.font, subtitle, textX, y + 17, 0xAAAAAA);
+            g.drawString(this.font, UiTheme.fit(this.font, subtitle, rowRight - textX - 12), textX, y + 17, 0xAAAAAA);
 
             // Pfeil rechts (>)
             g.drawString(this.font, "\u00A77\u25B6", rowRight - 12, y + 10, 0xAAAAAA);
@@ -563,8 +577,8 @@ public class GangAppScreen extends Screen {
             double mult = switch (myRank) { case 4 -> 0.0; case 3 -> 0.10; case 2 -> 0.50; default -> 1.0; };
             int myFee = (int) Math.ceil(fee * mult);
             String feeText = myFee > 0
-                    ? "\u00A78Fee: \u00A7e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee) + "/week \u00A77(yours: \u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(myFee) + "\u00A77)"
-                    : "\u00A78Fee: \u00A7e" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee) + "/week \u00A77(you: \u00A7aexempt\u00A77)";
+                    ? de.rolandsw.schedulemc.util.Tx.s("§8Fee: §e%s/week §7(yours: §a%s§7)", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee), de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(myFee))
+                    : de.rolandsw.schedulemc.util.Tx.s("§8Fee: §e%s/week §7(you: §aexempt§7)", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(fee));
             g.drawString(this.font, feeText, leftPos + 15, y, 0xFFFFFF);
         } else {
             g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Fee: §ano fee"), leftPos + 15, y, 0xFFFFFF);

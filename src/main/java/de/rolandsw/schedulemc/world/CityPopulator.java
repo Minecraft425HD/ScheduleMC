@@ -112,6 +112,8 @@ final class CityPopulator {
         return name.toString();
     }
 
+    private static final double TOWING_YARD_PRICE = 25_000.0;
+
     private void createWorkPlots() {
         for (CityPlan.Workplace work : CityPlan.Workplace.values()) {
             PlotType type = switch (work) {
@@ -125,6 +127,13 @@ final class CityPopulator {
                 work.front() + 6 * work.depth, 0);
             // Customers must be able to open the door
             plot.setPublic(work != CityPlan.Workplace.PRISON);
+            // Von den Stadtgrundstuecken ist nur der Abschlepphof zu kaufen
+            if (work == CityPlan.Workplace.TOWING_SERVICE) {
+                plot.setPurchasable(null);
+                plot.setPrice(TOWING_YARD_PRICE);
+            } else {
+                plot.setPurchasable(false);
+            }
             workPlots.put(work, plot);
         }
     }

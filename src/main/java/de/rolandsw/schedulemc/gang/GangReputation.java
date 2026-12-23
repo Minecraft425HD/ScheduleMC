@@ -26,7 +26,7 @@ public enum GangReputation {
         this.starCount = starCount;
     }
 
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
     public String getColorCode() { return colorCode; }
     public int getRequiredLevel() { return requiredLevel; }
     public int getStarCount() { return starCount; }
@@ -72,6 +72,6 @@ public enum GangReputation {
     }
 
     public String getFormattedName() {
-        return colorCode + displayName;
+        return colorCode + getDisplayName();
     }
 }
