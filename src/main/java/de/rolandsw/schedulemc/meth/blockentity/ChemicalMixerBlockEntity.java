@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.meth.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.meth.MethQuality;
 import de.rolandsw.schedulemc.meth.items.EphedrineItem;
 import de.rolandsw.schedulemc.meth.items.IodineItem;
@@ -23,7 +25,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Chemie-Mixer - Erster Schritt der Meth-Herstellung
  * Kombiniert: Ephedrine/Pseudoephedrine + Roter Phosphor + Iodine → Meth-Paste
  */
-public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -349,5 +351,37 @@ public class ChemicalMixerBlockEntity extends BlockEntity implements IUtilityCon
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.ephedrine",
+                s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.EphedrineItem
+                    || s.getItem() instanceof de.rolandsw.schedulemc.meth.items.PseudoephedrineItem,
+                FedMachine.units(this::addEphedrine), () -> FedMachine.batches(ephedrineSlots)),
+            new FedMachine.Input("gui.machine.slot.phosphorus", s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.RedPhosphorusItem,
+                FedMachine.units(this::addPhosphorus),
+                () -> FedMachine.batches(phosphorusSlots)),
+            new FedMachine.Input("gui.machine.slot.iodine", s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.IodineItem,
+                FedMachine.units(this::addIodine),
+                () -> FedMachine.batches(iodineSlots)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return FedMachine.batches(outputSlots);
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractAllOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getAverageProgress())};
     }
 }

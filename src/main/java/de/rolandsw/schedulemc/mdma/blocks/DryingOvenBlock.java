@@ -1,13 +1,12 @@
 package de.rolandsw.schedulemc.mdma.blocks;
 
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.mdma.blockentity.DryingOvenBlockEntity;
-import de.rolandsw.schedulemc.mdma.items.MDMABaseItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -44,39 +43,9 @@ public class DryingOvenBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof DryingOvenBlockEntity oven)) return InteractionResult.PASS;
-
-        ItemStack heldItem = player.getItemInHand(hand);
-
-        if (heldItem.getItem() instanceof MDMABaseItem) {
-            if (oven.addMDMABase(heldItem)) {
-                if (!player.isCreative()) heldItem.shrink(1);
-                player.displayClientMessage(Component.translatable(
-                        "block.mdma.oven_input", oven.getInputCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
+        if (level.getBlockEntity(pos) instanceof DryingOvenBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            FeedMachineMenu.open(serverPlayer, machine);
         }
-
-        if (heldItem.isEmpty()) {
-            if (oven.hasOutput()) {
-                ItemStack output = oven.extractOutput();
-                if (!player.getInventory().add(output)) player.drop(output, false);
-                player.displayClientMessage(Component.translatable(
-                        "block.mdma.oven_output", output.getCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
-
-            player.displayClientMessage(Component.translatable("gui.trocknung.status_header").append(Component.literal("\n"))
-                    .append(Component.translatable("block.mdma.oven_count", oven.getInputCount()))
-                    .append(Component.literal("\n"))
-                    .append(oven.isActive() ? Component.translatable("gui.block.progress", (int)(oven.getProgress() * 100)) : Component.literal(""))
-            , false);
-            return InteractionResult.SUCCESS;
-        }
-
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 }

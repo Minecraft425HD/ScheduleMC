@@ -254,20 +254,14 @@ class AbstractPersistenceManagerTest {
     @Test
     @DisplayName("Should report unhealthy status after save failure")
     void testUnhealthyStatusAfterSaveFailure() {
-        // Arrange - Make file read-only to cause save failure
-        // (wirkungslos als root, z.B. in Containern -> Test dann überspringen)
-        org.junit.jupiter.api.Assumptions.assumeFalse(
-            "root".equals(System.getProperty("user.name")),
-            "setWritable(false) has no effect when running as root");
-        testFile.getParentFile().setWritable(false);
+        // Arrange - a non-empty directory in place of the file makes the save fail on every OS
+        testFile.delete();
+        new File(testFile, "blocker").mkdirs();
         manager.data.put("key", "value");
         manager.markDirty();
 
         // Act
         manager.save();
-
-        // Cleanup
-        testFile.getParentFile().setWritable(true);
 
         // Assert
         assertThat(manager.isHealthy()).isFalse();

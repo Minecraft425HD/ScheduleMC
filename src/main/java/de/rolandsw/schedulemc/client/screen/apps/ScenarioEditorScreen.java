@@ -76,12 +76,12 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] DIFFICULTIES = {"1 - Easy", "2 - Normal", "3 - Medium", "4 - Hard", "5 - Extreme"};
     private static final String[] ENTITY_TYPES = {"zombie", "skeleton", "spider", "creeper", "enderman",
             "witch", "pillager", "vindicator", "ravager", "phantom"};
-    private static final String[] VEHICLE_TYPES = {"AUTO", "MOTORRAD", "LKW", "BUS", "BOOT", "HELIKOPTER"};
-    private static final String[] OUTFIT_TYPES = {"POLIZIST", "ARZT", "BAUARBEITER", "GESCHAEFTSMANN",
-            "LIEFERANT", "MECHANIKER"};
-    private static final String[] METHOD_TYPES = {"ABLENKUNG", "BESTECHUNG", "FALSCHALARM", "GERAEUSCH", "KOEDER"};
-    private static final String[] EVENT_TYPES = {"POLIZEI_KONTROLLE", "ROBBERY", "UNFALL", "BRAND",
-            "STROMAUSFALL", "UNWETTER"};
+    private static final String[] VEHICLE_TYPES = {"CAR", "MOTORCYCLE", "TRUCK", "BUS", "BOAT", "HELICOPTER"};
+    private static final String[] OUTFIT_TYPES = {"POLICE_OFFICER", "DOCTOR", "CONSTRUCTION_WORKER", "BUSINESSPERSON",
+            "COURIER", "MECHANIC"};
+    private static final String[] METHOD_TYPES = {"DISTRACTION", "BRIBE", "FALSE_ALARM", "NOISE", "BAIT"};
+    private static final String[] EVENT_TYPES = {"POLICE_CHECK", "ROBBERY", "ACCIDENT", "FIRE",
+            "POWER_OUTAGE", "STORM"};
     private static final String[] COLOR_TYPES = {"WHITE", "RED", "GREEN", "BLUE", "YELLOW", "PURPLE", "ORANGE", "GRAY"};
 
     // Separierte Gang- und Story-Typen fuer den zweigeteilten Selektor
@@ -691,8 +691,24 @@ public class ScenarioEditorScreen extends Screen {
                 }
                 yield val;
             }
-            default -> val;
+            default -> valueLabel(def.widget(), val);
         };
+    }
+
+    /** Gespeichert wird der technische Wert, angezeigt seine Uebersetzung. */
+    private static String valueLabel(ParamWidget widget, String raw) {
+        String prefix = switch (widget) {
+            case DROPDOWN_NPC_TYPE -> "enum.npc_type.";
+            case DROPDOWN_MERCHANT_CAT -> "enum.merchant_category.";
+            case DROPDOWN_BANK_CAT -> "enum.bank_category.";
+            case DROPDOWN_SERVICE_CAT -> "enum.service_category.";
+            case DROPDOWN_PLOT_TYPE -> "enum.plot_type.";
+            case DROPDOWN_ENTITY -> "entity.minecraft.";
+            case DROPDOWN_VEHICLE, DROPDOWN_OUTFIT, DROPDOWN_METHOD, DROPDOWN_EVENT, DROPDOWN_COLOR, DROPDOWN_TRACKING_KEY -> "gui.scenario.value.";
+            default -> null;
+        };
+        if (prefix == null || raw.isEmpty()) return raw;
+        return net.minecraft.network.chat.Component.translatable(prefix + raw.toLowerCase(java.util.Locale.ROOT)).getString();
     }
 
     // ─── STATUS BAR ───
@@ -838,7 +854,7 @@ public class ScenarioEditorScreen extends Screen {
             int iy = dd.y() + 2 + row * 12;
             boolean hover = mx >= dd.x() && mx < dd.x() + dd.w() && my >= iy && my < iy + 12;
             if (hover) g.fill(dd.x() + 1, iy, dd.x() + dd.w() - 1, iy + 12, C_DD_HOVER);
-            g.drawString(this.font, UiTheme.fit(this.font, dd.items()[row + paramDDScroll], dd.w() - 10),
+            g.drawString(this.font, UiTheme.fit(this.font, valueLabel(dd.def().widget(), dd.items()[row + paramDDScroll]), dd.w() - 10),
                 dd.x() + 3, iy + 2, 0xDDDDDD);
         }
 
@@ -911,6 +927,7 @@ public class ScenarioEditorScreen extends Screen {
             } else if (def.widget() == ParamWidget.DROPDOWN_LOCK) {
                 for (var l : serverLocks) if (l.lockId().equals(val)) { val = l.lockId() + " (" + l.lockType() + ")"; break; }
             }
+            val = valueLabel(def.widget(), val);
             lines.add("\u00A77" + def.label() + ": \u00A7f" + (val.isEmpty() ? "-" : val));
         }
         if (obj.getNextObjectiveId() != null) lines.add(de.rolandsw.schedulemc.util.Tx.s("\u00A78\u2192 connected"));

@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.meth.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.meth.MethQuality;
 import de.rolandsw.schedulemc.meth.items.CrystalMethItem;
 import de.rolandsw.schedulemc.meth.items.MethItem;
@@ -21,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Trocknet Kristall-Meth (feucht) zu fertigem Meth
  * Passiver Prozess - keine aktive Interaktion nötig
  */
-public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -279,5 +281,39 @@ public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsu
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.crystal", s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.CrystalMethItem,
+                FedMachine.units(this::addCrystalMeth),
+                () -> FedMachine.batches(pending())));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return FedMachine.batches(outputs);
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractAllOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getAverageProgress())};
+    }
+
+    /** Batches that are still being processed. */
+    private ItemStack[] pending() {
+        ItemStack[] open = new ItemStack[inputs.length];
+        for (int i = 0; i < inputs.length; i++) {
+            open[i] = outputs[i].isEmpty() ? inputs[i] : ItemStack.EMPTY;
+        }
+        return open;
     }
 }

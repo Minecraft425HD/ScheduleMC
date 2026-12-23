@@ -12,7 +12,7 @@ public class WineBottlingStationScreen extends AbstractContainerScreen<WineBottl
 
     public WineBottlingStationScreen(WineBottlingStationMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 130;
+        this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

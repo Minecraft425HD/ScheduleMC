@@ -15,7 +15,7 @@ public class MediumDryingRackScreen extends AbstractContainerScreen<MediumDrying
 
     public MediumDryingRackScreen(MediumDryingRackMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 108;
+        this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

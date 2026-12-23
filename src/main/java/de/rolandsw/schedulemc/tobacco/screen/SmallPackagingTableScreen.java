@@ -19,7 +19,7 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
 
     public SmallPackagingTableScreen(SmallPackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 190;  // Erhöht für mehr Platz
+        this.imageHeight = 250;  // Erhöht für mehr Platz
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

@@ -91,6 +91,7 @@ public class ClientModEvents {
                 forgeEvents.registerPacketsPublic();
 
                 MenuScreens.register(EconomyMenuTypes.ATM_MENU.get(), ATMScreen::new);
+                MenuScreens.register(ModMenuTypes.FEED_MACHINE_MENU.get(), de.rolandsw.schedulemc.production.machine.FeedMachineScreen::new);
                 MenuScreens.register(ModMenuTypes.SMALL_PACKAGING_TABLE_MENU.get(), SmallPackagingTableScreen::new);
                 MenuScreens.register(ModMenuTypes.MEDIUM_PACKAGING_TABLE_MENU.get(), MediumPackagingTableScreen::new);
                 MenuScreens.register(ModMenuTypes.LARGE_PACKAGING_TABLE_MENU.get(), LargePackagingTableScreen::new);

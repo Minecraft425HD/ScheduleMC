@@ -984,7 +984,7 @@ public class ScenarioTemplates {
         ScenarioObjective protect = new ScenarioObjective("o2", ObjectiveType.PROTECT_NPC, CX, y);
         protect.setParam("npc_name", ""); protect.setParam("duration", "300"); y += STEP;
         ScenarioObjective drive = new ScenarioObjective("o3", ObjectiveType.DRIVE_TO, CX, y);
-        drive.setParam("plot_id", ""); drive.setParam("vehicle_type", "AUTO"); y += STEP;
+        drive.setParam("plot_id", ""); drive.setParam("vehicle_type", "CAR"); y += STEP;
         ScenarioObjective evade = new ScenarioObjective("o4", ObjectiveType.EVADE_POLICE, CX, y);
         evade.setParam("wanted_level", "3"); evade.setParam("duration", "120"); y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);

@@ -1,5 +1,9 @@
 package de.rolandsw.schedulemc.mdma.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.PillColor;
 import de.rolandsw.schedulemc.mdma.PillDesign;
@@ -31,7 +35,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * - Perfekt = Beste Qualität
  * - Zu spät = Pille ungleichmäßig (mittlere Qualität)
  */
-public class PillPressBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class PillPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private boolean lastActiveState = false;
 
@@ -196,7 +200,7 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         if (isMinigameActive && waitingForPress) {
-            minigameTick = Math.min(minigameTick + 1, PERFECT_WINDOW_START);
+            minigameTick = Math.min(minigameTick + 1, PRESS_CYCLE_TICKS);
 
             // Timeout - automatisch schlechte Qualität
             if (minigameTick >= PRESS_CYCLE_TICKS) {
@@ -317,5 +321,67 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.crystal", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.MDMACrystalItem,
+                FedMachine.units(this::addMDMACrystal),
+                () -> crystalCount > 0 ? de.rolandsw.schedulemc.mdma.items.MDMACrystalItem.create(inputQuality, crystalCount) : ItemStack.EMPTY),
+            new FedMachine.Input("gui.machine.slot.binder", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.BindingAgentItem,
+                FedMachine.units(this::addBindingAgent),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.BINDING_AGENT.get(), bindingAgentCount)),
+            new FedMachine.Input("gui.machine.slot.dye",
+                s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.PillDyeItem,
+                (carried, player, onlyOne) -> {
+                    if (addPillDye(carried) && !player.isCreative()) {
+                        carried.shrink(1);
+                    }
+                    return carried;
+                }, () -> ItemStack.EMPTY));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputItem.copy();
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{0, selectedDesign.ordinal(), selectedColor.ordinal(), canStart() ? 1 : 0, isMinigameActive() ? 1 : 0};
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        String color = de.rolandsw.schedulemc.mdma.PillColor.values()[values[2]].getColoredName().getString();
+        return List.of(Component.translatable("gui.machine.color", color),
+            Component.translatable(values[3] == 1 ? "gui.machine.ready" : "gui.machine.idle"));
+    }
+
+    @Override
+    public List<FedMachine.Action> actions(int[] values) {
+        String design = de.rolandsw.schedulemc.mdma.PillDesign.values()[values[1]].getColoredName().getString();
+        return List.of(
+            new FedMachine.Action(Component.translatable("gui.machine.action.design", design), values[4] == 0),
+            new FedMachine.Action(Component.translatable("gui.machine.action.press"), values[3] == 1));
+    }
+
+    @Override
+    public void runAction(int id, ServerPlayer player) {
+        if (id == 0 && !isMinigameActive()) {
+            cycleDesign();
+        } else if (id == 1 && startMinigame(player.getUUID())) {
+            net.minecraftforge.network.NetworkHooks.openScreen(player, new net.minecraft.world.SimpleMenuProvider(
+                (containerId, inventory, p) -> new de.rolandsw.schedulemc.mdma.menu.PillPressMenu(containerId, inventory, this),
+                Component.translatable("block.schedulemc.pill_press")), worldPosition);
+        }
     }
 }

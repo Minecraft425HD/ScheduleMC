@@ -56,9 +56,12 @@ public class LargePackagingTableMenu extends AbstractContainerMenu {
         }
 
         // Player Hotbar
-        for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 168));
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 168 + row * 18));
+            }
         }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(playerInventory, i, 8 + i * 18, 226));
     }
 
     @Override

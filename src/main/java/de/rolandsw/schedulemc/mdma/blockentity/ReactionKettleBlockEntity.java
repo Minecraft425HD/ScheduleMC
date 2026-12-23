@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.mdma.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.items.MDMABaseItem;
 import de.rolandsw.schedulemc.mdma.items.SafroleItem;
@@ -21,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Synthetisiert Safrol zu MDMA-Base
  * Passiver Prozess - keine aktive Interaktion nötig
  */
-public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -160,5 +162,30 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.safrole", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.SafroleItem,
+                FedMachine.units(this::addSafrole),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.SAFROLE.get(), safroleCount)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputCount > 0 ? de.rolandsw.schedulemc.mdma.items.MDMABaseItem.create(outputQuality, outputCount) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress())};
     }
 }

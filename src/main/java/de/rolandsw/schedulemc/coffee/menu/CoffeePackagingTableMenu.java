@@ -72,9 +72,12 @@ public class CoffeePackagingTableMenu extends AbstractContainerMenu {
         });
 
         // Player Hotbar (nur Schnellzugriffsleiste)
-        for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 122));
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 122 + row * 18));
+            }
         }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(playerInventory, i, 8 + i * 18, 180));
     }
 
     /**

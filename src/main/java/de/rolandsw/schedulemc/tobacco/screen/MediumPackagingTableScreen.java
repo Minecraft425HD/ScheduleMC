@@ -26,7 +26,7 @@ public class MediumPackagingTableScreen extends AbstractContainerScreen<MediumPa
 
     public MediumPackagingTableScreen(MediumPackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 190;
+        this.imageHeight = 250;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

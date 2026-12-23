@@ -15,7 +15,7 @@ public class BigDryingRackScreen extends AbstractContainerScreen<BigDryingRackMe
 
     public BigDryingRackScreen(BigDryingRackMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 108;
+        this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

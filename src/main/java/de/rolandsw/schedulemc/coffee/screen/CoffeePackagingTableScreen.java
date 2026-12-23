@@ -19,7 +19,7 @@ public class CoffeePackagingTableScreen extends AbstractContainerScreen<CoffeePa
 
     public CoffeePackagingTableScreen(CoffeePackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 146;
+        this.imageHeight = 204;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

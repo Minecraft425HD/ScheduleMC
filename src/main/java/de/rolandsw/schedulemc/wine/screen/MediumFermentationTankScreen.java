@@ -12,7 +12,7 @@ public class MediumFermentationTankScreen extends AbstractContainerScreen<Medium
 
     public MediumFermentationTankScreen(MediumFermentationTankMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 130;
+        this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

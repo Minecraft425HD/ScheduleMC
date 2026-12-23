@@ -1,14 +1,12 @@
 package de.rolandsw.schedulemc.lsd.blocks;
 
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.lsd.blockentity.PerforationPressBlockEntity;
-import de.rolandsw.schedulemc.lsd.items.BlotterPaperItem;
-import de.rolandsw.schedulemc.lsd.items.LSDSolutionItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -47,89 +45,9 @@ public class PerforationPressBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof PerforationPressBlockEntity press)) return InteractionResult.PASS;
-
-        ItemStack heldItem = player.getItemInHand(hand);
-
-        // LSD-Lösung hinzufügen
-        if (heldItem.getItem() instanceof LSDSolutionItem) {
-            if (press.addLSDSolution(heldItem)) {
-                if (!player.isCreative()) heldItem.shrink(1);
-                player.displayClientMessage(Component.translatable(
-                        "block.lsd.perforation_solution"
-                ), true);
-                player.playSound(net.minecraft.sounds.SoundEvents.BOTTLE_EMPTY, 0.5f, 1.0f);
-                return InteractionResult.SUCCESS;
-            }
+        if (level.getBlockEntity(pos) instanceof PerforationPressBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            FeedMachineMenu.open(serverPlayer, machine);
         }
-
-        // Blotter-Papier hinzufügen
-        if (heldItem.getItem() instanceof BlotterPaperItem) {
-            if (press.addBlotterPaper(heldItem)) {
-                if (!player.isCreative()) heldItem.shrink(1);
-                player.displayClientMessage(Component.translatable(
-                        "block.lsd.perforation_paper", press.getBlotterPaperCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
-        }
-
-        // Leere Hand
-        if (heldItem.isEmpty()) {
-            // Output entnehmen
-            if (press.hasOutput()) {
-                ItemStack output = press.extractOutput();
-                if (!player.getInventory().add(output)) {
-                    player.drop(output, false);
-                }
-                player.displayClientMessage(Component.translatable(
-                        "block.lsd.perforation_output", output.getCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
-
-            // Schleichen = Design wechseln
-            if (player.isShiftKeyDown() && !press.isPressing()) {
-                press.cycleDesign();
-                player.displayClientMessage(Component.translatable(
-                        "block.lsd.perforation_design", press.getSelectedDesign().getColoredName(), press.getSelectedDesign().getSymbol()
-                ), true);
-                player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.5f, 1.0f);
-                return InteractionResult.SUCCESS;
-            }
-
-            // Starten wenn bereit
-            if (press.hasSolution() && press.hasPaper() && !press.isPressing()) {
-                if (press.startPressing()) {
-                    player.displayClientMessage(Component.translatable(
-                            "block.lsd.perforation_started", press.getExpectedTabs()
-                    ), false);
-                    player.playSound(net.minecraft.sounds.SoundEvents.PISTON_EXTEND, 0.5f, 1.0f);
-                    return InteractionResult.SUCCESS;
-                }
-            }
-
-            // Status
-            net.minecraft.network.chat.MutableComponent message = Component.translatable("block.perforation_press.title")
-                    .append(Component.literal("\n"))
-                    .append(Component.translatable("block.perforation_press.design", press.getSelectedDesign().getColoredName(), press.getSelectedDesign().getSymbol()))
-                    .append(Component.literal("\n"))
-                    .append(Component.translatable("block.lsd.perforation_paper_count", press.getBlotterPaperCount()))
-                    .append(Component.literal("\n"))
-                    .append(Component.translatable("block.perforation_press.solution", (press.hasSolution() ? "✓" : "✗")))
-                    .append(Component.literal("\n"));
-
-            if (press.isPressing()) {
-                message = message.append(Component.translatable("block.perforation_press.progress", (int)(press.getProgress() * 100)));
-            } else if (press.hasSolution() && press.hasPaper()) {
-                message = message.append(Component.translatable("block.lsd.perforation_ready"));
-            }
-
-            player.displayClientMessage(message, false);
-            return InteractionResult.SUCCESS;
-        }
-
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 }

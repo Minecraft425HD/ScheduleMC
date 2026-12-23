@@ -96,7 +96,12 @@ public class CuringJarMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerHotbar(Inventory inv) {
-        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 142));
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 142 + row * 18));
+            }
+        }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 200));
     }
 
     @Override

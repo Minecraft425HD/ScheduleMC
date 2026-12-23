@@ -22,7 +22,7 @@ public class BigFermentationBarrelScreen extends AbstractContainerScreen<BigFerm
 
     public BigFermentationBarrelScreen(BigFermentationBarrelMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        this.imageHeight = 166;
+        this.imageHeight = 209;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

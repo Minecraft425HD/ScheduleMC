@@ -1,5 +1,9 @@
 package de.rolandsw.schedulemc.meth.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.meth.MethQuality;
 import de.rolandsw.schedulemc.meth.items.MethPasteItem;
 import de.rolandsw.schedulemc.meth.items.RawMethItem;
@@ -30,7 +34,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * 120-150°C = gefährlich, niedrigere Qualität
  * > 150°C = EXPLOSION!
  */
-public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -456,5 +460,51 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.paste", s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.MethPasteItem,
+                FedMachine.units(this::addMethPaste),
+                () -> outputItem.isEmpty() ? inputItem.copy() : ItemStack.EMPTY));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputItem.copy();
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgressPercent()), getTemperatureInt(), hasInput() && !hasOutput() ? 1 : 0};
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        return List.of(FedMachine.progressLine(values), Component.translatable("gui.machine.temperature", values[1]));
+    }
+
+    @Override
+    public List<FedMachine.Action> actions(int[] values) {
+        return List.of(new FedMachine.Action(Component.translatable("gui.machine.action.heat"), values[2] == 1));
+    }
+
+    @Override
+    public void runAction(int id, ServerPlayer player) {
+        if (id != 0 || !hasInput() || hasOutput()) {
+            return;
+        }
+        setActivePlayer(player.getUUID());
+        net.minecraftforge.network.NetworkHooks.openScreen(player, new net.minecraft.world.SimpleMenuProvider(
+            (containerId, inventory, p) -> new de.rolandsw.schedulemc.meth.menu.ReductionKettleMenu(containerId, inventory, this),
+            Component.translatable("block.schedulemc.reduction_kettle")), worldPosition);
     }
 }

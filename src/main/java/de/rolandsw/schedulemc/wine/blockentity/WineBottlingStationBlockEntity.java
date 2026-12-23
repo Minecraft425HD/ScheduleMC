@@ -149,9 +149,10 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
 
             if (bottlingProgress >= bottlingTime) {
                 de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
+                // Wein ohne Daten (z.B. aus dem Kreativmenue) darf den Server nicht abstuerzen lassen
                 ItemStack filledBottle = WineBottleItem.create(
-                        wineType,
-                        quality,
+                        wineType != null ? wineType : WineType.RIESLING,
+                        quality != null ? quality : WineQuality.POOR,
                         ageLevel != null ? ageLevel : WineAgeLevel.YOUNG,
                         processingMethod,
                         bottleSize,

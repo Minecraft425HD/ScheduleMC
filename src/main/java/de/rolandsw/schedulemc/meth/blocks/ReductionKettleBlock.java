@@ -1,18 +1,12 @@
 package de.rolandsw.schedulemc.meth.blocks;
 
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
 import de.rolandsw.schedulemc.meth.blockentity.ReductionKettleBlockEntity;
-import de.rolandsw.schedulemc.meth.items.MethPasteItem;
-import de.rolandsw.schedulemc.meth.menu.ReductionKettleMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -21,7 +15,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -56,74 +49,12 @@ public class ReductionKettleBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof ReductionKettleBlockEntity kettle)) return InteractionResult.PASS;
-
-        ItemStack heldItem = player.getItemInHand(hand);
-
-        // Meth-Paste hinzufügen
-        if (heldItem.getItem() instanceof MethPasteItem) {
-            if (kettle.addMethPaste(heldItem)) {
-                if (!player.isCreative()) {
-                    heldItem.shrink(1);
-                }
-                player.displayClientMessage(Component.translatable("block.meth.paste_added"), false);
-                player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_FILL_LAVA, 0.5f, 1.0f);
-                return InteractionResult.SUCCESS;
-            } else {
-                player.displayClientMessage(Component.translatable("block.meth.kettle_full"), true);
-                return InteractionResult.FAIL;
-            }
+        if (level.getBlockEntity(pos) instanceof ReductionKettleBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            FeedMachineMenu.open(serverPlayer, machine);
         }
-
-        // Leere Hand
-        if (heldItem.isEmpty()) {
-            // Produkt entnehmen wenn fertig
-            if (kettle.hasOutput()) {
-                ItemStack output = kettle.extractOutput();
-                if (!output.isEmpty()) {
-                    if (!player.getInventory().add(output)) {
-                        player.drop(output, false);
-                    }
-                    player.displayClientMessage(Component.translatable("block.meth.output_taken"), true);
-                    player.playSound(net.minecraft.sounds.SoundEvents.ITEM_PICKUP, 1.0f, 1.0f);
-                    return InteractionResult.SUCCESS;
-                }
-            }
-
-            // GUI öffnen wenn Input vorhanden
-            if (kettle.hasInput()) {
-                openGui(player, kettle, pos);
-                return InteractionResult.SUCCESS;
-            }
-
-            // Status anzeigen
-            player.displayClientMessage(Component.translatable("block.meth.status_header").append(Component.literal("\n"))
-                    .append(Component.translatable("block.meth.status_temp", kettle.getTemperatureInt(), kettle.getTemperatureZone())).append(Component.literal("\n"))
-                    .append(Component.translatable("block.meth.add_paste_hint")), false);
-            return InteractionResult.SUCCESS;
-        }
-
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 
-    private void openGui(Player player, ReductionKettleBlockEntity kettle, BlockPos pos) {
-        if (!(player instanceof ServerPlayer serverPlayer)) return;
-
-        kettle.setActivePlayer(player.getUUID());
-
-        NetworkHooks.openScreen(serverPlayer, new MenuProvider() {
-            @Override
-            public Component getDisplayName() {
-                return Component.translatable("block.schedulemc.reduction_kettle");
-            }
-
-            @Override
-            public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-                return new ReductionKettleMenu(containerId, playerInventory, kettle);
-            }
-        }, pos);
-    }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {

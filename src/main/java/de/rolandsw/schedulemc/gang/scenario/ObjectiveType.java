@@ -37,7 +37,7 @@ public enum ObjectiveType {
     DRIVE_TO("Drive to destination", "A", 0xFF2E86C1, Category.MOVEMENT,
             new ParamDef[]{
                     new ParamDef("plot_id", "Destination", "", ParamWidget.DROPDOWN_PLOT),
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE)
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE)
             }),
     ENTER_BUILDING("Enter building", "E", 0xFF2471A3, Category.MOVEMENT,
             new ParamDef[]{
@@ -49,7 +49,7 @@ public enum ObjectiveType {
             }),
     MEET_AT_VEHICLE("Go to vehicle", "V", 0xFF1F618D, Category.MOVEMENT,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Location", "", ParamWidget.DROPDOWN_PLOT)
             }),
     SWIM_TO("Swim to underwater location", "~", 0xFF117A65, Category.MOVEMENT,
@@ -237,7 +237,7 @@ public enum ObjectiveType {
             }),
     ROB_ARMORED_CAR("Rob armored truck", "\u26A0", 0xFF6E2C0A, Category.ROBBERY,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Truck type", "LKW", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Truck type", "TRUCK", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("difficulty", "Difficulty", "4", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
     ROB_PHARMACY("Rob pharmacy", "+", 0xFF78281F, Category.ROBBERY,
@@ -304,7 +304,7 @@ public enum ObjectiveType {
             }),
     OUTRUN_VEHICLE("Shake off pursuers", "\uD83C\uDFC3", 0xFF76448A, Category.SURVIVAL,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Pursuer type", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Pursuer type", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("time_limit", "Time limit (s)", "90", ParamWidget.NUMBER)
             }),
 
@@ -445,7 +445,7 @@ public enum ObjectiveType {
     RANDOM_EVENT("Random event", "?", 0xFF839192, Category.MISC,
             new ParamDef[]{
                     new ParamDef("chance", "Chance (%)", "50", ParamWidget.NUMBER),
-                    new ParamDef("event_type", "Event", "POLIZEI_KONTROLLE", ParamWidget.DROPDOWN_EVENT)
+                    new ParamDef("event_type", "Event", "POLICE_CHECK", ParamWidget.DROPDOWN_EVENT)
             }),
     SEND_MESSAGE("Send message", "N", 0xFFAAB7B8, Category.MISC,
             new ParamDef[]{
@@ -510,7 +510,7 @@ public enum ObjectiveType {
     // ═══════════════════════════════════════════════════════════
     CHASE_VEHICLE("Chase vehicle", "V", 0xFF1565C0, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("duration", "Duration (s)", "120", ParamWidget.NUMBER)
             }),
     RACE("Drive race", "R", 0xFF1976D2, Category.VEHICLE,
@@ -520,33 +520,33 @@ public enum ObjectiveType {
             }),
     VEHICLE_DELIVERY("Deliver vehicle", "D", 0xFF1E88E5, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Destination", "", ParamWidget.DROPDOWN_PLOT)
             }),
     ESCAPE_IN_VEHICLE("Flee in vehicle", "\uD83D\uDE97", 0xFF1565C0, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Escape location", "", ParamWidget.DROPDOWN_PLOT)
             }),
     PARK_VEHICLE("Park vehicle", "P", 0xFF1451A8, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Parking spot", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("radius", "Radius", "5", ParamWidget.NUMBER)
             }),
     HIJACK_VEHICLE("Hijack vehicle", "H", 0xFF123E88, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
     REPAIR_VEHICLE("Repair vehicle", "\uD83D\uDD27", 0xFF0F3470, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Workshop", "", ParamWidget.DROPDOWN_PLOT)
             }),
     FUEL_VEHICLE("Refuel vehicle", "\u26FD", 0xFF0D2A58, Category.VEHICLE,
             new ParamDef[]{
-                    new ParamDef("vehicle_type", "Vehicle", "AUTO", ParamWidget.DROPDOWN_VEHICLE),
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Gas station", "", ParamWidget.DROPDOWN_PLOT)
             }),
 
@@ -560,12 +560,12 @@ public enum ObjectiveType {
             }),
     DISGUISE("Disguise", "V", 0xFF607D8B, Category.STEALTH,
             new ParamDef[]{
-                    new ParamDef("outfit", "Outfit", "POLIZIST", ParamWidget.DROPDOWN_OUTFIT)
+                    new ParamDef("outfit", "Outfit", "POLICE_OFFICER", ParamWidget.DROPDOWN_OUTFIT)
             }),
     DISTRACT_NPC("Distract NPC", "A", 0xFF78909C, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
-                    new ParamDef("method", "Method", "ABLENKUNG", ParamWidget.DROPDOWN_METHOD)
+                    new ParamDef("method", "Method", "DISTRACTION", ParamWidget.DROPDOWN_METHOD)
             }),
     TAIL_NPC("Tail NPC", "\uD83D\uDC64", 0xFF4D6570, Category.STEALTH,
             new ParamDef[]{
@@ -591,7 +591,7 @@ public enum ObjectiveType {
     SILENTLY_ELIMINATE("Take out silently", "\uD83E\uDD35", 0xFF1C2A33, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
-                    new ParamDef("method", "Method", "ABLENKUNG", ParamWidget.DROPDOWN_METHOD)
+                    new ParamDef("method", "Method", "DISTRACTION", ParamWidget.DROPDOWN_METHOD)
             }),
 
     // ═══════════════════════════════════════════════════════════
@@ -770,7 +770,7 @@ public enum ObjectiveType {
     INTIMIDATE_NPC("Intimidate NPC", "\uD83D\uDCAA", 0xFF4527A0, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
-                    new ParamDef("method", "Method", "ABLENKUNG", ParamWidget.DROPDOWN_METHOD),
+                    new ParamDef("method", "Method", "DISTRACTION", ParamWidget.DROPDOWN_METHOD),
                     new ParamDef("goal", "Goal (SCHWEIGEN/KOOPERATION/FLUCHT)", "KOOPERATION", ParamWidget.TEXT)
             }),
     BEFRIEND_NPC("Befriend NPC", "\uD83E\uDD1D", 0xFF3D1A91, Category.SOCIAL,

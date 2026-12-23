@@ -107,6 +107,24 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
                 return slot == 0 && stack.getItem() instanceof DriedTobaccoLeafItem;
             }
 
+            /** Menus place items with this method; without it they would vanish from the barrel. */
+            @Override
+            public void setStackInSlot(int slot, @NotNull ItemStack stack) {
+                ItemStack current = getStackInSlot(slot);
+                if (!current.isEmpty() && !ItemStack.isSameItemSameTags(current, stack)) {
+                    extractItem(slot, current.getCount(), false);
+                    current = ItemStack.EMPTY;
+                }
+                int difference = stack.getCount() - current.getCount();
+                if (difference > 0 && slot == 0) {
+                    ItemStack added = stack.copy();
+                    added.setCount(difference);
+                    insertItem(slot, added, false);
+                } else if (difference < 0) {
+                    extractItem(slot, -difference, false);
+                }
+            }
+
             @Override
             public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
                 if (slot != 0 || stack.isEmpty() || !(stack.getItem() instanceof DriedTobaccoLeafItem)) {

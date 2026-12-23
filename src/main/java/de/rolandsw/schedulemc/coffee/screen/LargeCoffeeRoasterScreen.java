@@ -18,7 +18,7 @@ public class LargeCoffeeRoasterScreen extends AbstractContainerScreen<LargeCoffe
 
     public LargeCoffeeRoasterScreen(LargeCoffeeRoasterMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 140;
+        this.imageHeight = 166;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

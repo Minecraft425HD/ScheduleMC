@@ -77,7 +77,9 @@ public class MessageNotificationOverlay {
         int boxWidth = notification.boxWidth;
         int boxHeight = 40;
         int x = (screenWidth - boxWidth) / 2;
-        int y = 10;
+        // unter die Fahndungsanzeige ausweichen, solange sie sichtbar ist
+        int y = de.rolandsw.schedulemc.npc.crime.CrimeManager.getClientWantedLevel() > 0
+            || de.rolandsw.schedulemc.npc.crime.CrimeManager.getClientEscapeTime() > 0 ? 70 : 10;
 
         int alphaValue = (int)(alpha * 255);
         int bgColor = (alphaValue << 24) | 0x1C1C1C;

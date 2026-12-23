@@ -27,7 +27,7 @@ public class RefineryScreen extends AbstractContainerScreen<RefineryMenu> {
     public RefineryScreen(RefineryMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth  = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 224;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 

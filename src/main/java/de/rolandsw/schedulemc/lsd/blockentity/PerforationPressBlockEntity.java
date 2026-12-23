@@ -1,5 +1,9 @@
 package de.rolandsw.schedulemc.lsd.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.lsd.BlotterDesign;
 import de.rolandsw.schedulemc.lsd.LSDDosage;
 import de.rolandsw.schedulemc.lsd.items.BlotterItem;
@@ -22,7 +26,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Perforations-Presse - Vierter und letzter Schritt der LSD-Herstellung
  * Träufelt LSD-Lösung auf Blotter-Papier und stanzt in Tabs
  */
-public class PerforationPressBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class PerforationPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private static final int PRESS_TIME = 100; // 5 Sekunden pro Batch
     private static final int TABS_PER_PAPER = 9; // 9 Tabs pro Blotter-Papier (3x3)
@@ -239,5 +243,62 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.solution",
+                s -> s.getItem() instanceof de.rolandsw.schedulemc.lsd.items.LSDSolutionItem,
+                (carried, player, onlyOne) -> {
+                    if (addLSDSolution(carried) && !player.isCreative()) {
+                        carried.shrink(1);
+                    }
+                    return carried;
+                }, () -> lsdSolution.copy()),
+            new FedMachine.Input("gui.machine.slot.paper", s -> s.getItem() instanceof de.rolandsw.schedulemc.lsd.items.BlotterPaperItem,
+                FedMachine.units(this::addBlotterPaper),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.BLOTTER_PAPER.get(), blotterPaperCount)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputItem.copy();
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress()), selectedDesign.ordinal(),
+            hasSolution() && hasPaper() && !isPressing() && !hasOutput() ? 1 : 0, getExpectedTabs(), isPressing() ? 1 : 0};
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        return List.of(FedMachine.progressLine(values),
+            Component.translatable("gui.machine.expected_tabs", values[3]));
+    }
+
+    @Override
+    public List<FedMachine.Action> actions(int[] values) {
+        String design = de.rolandsw.schedulemc.lsd.BlotterDesign.values()[values[1]].getColoredName().getString();
+        return List.of(
+            new FedMachine.Action(Component.translatable("gui.machine.action.design", design), values[4] == 0),
+            new FedMachine.Action(Component.translatable("gui.machine.action.press"), values[2] == 1));
+    }
+
+    @Override
+    public void runAction(int id, ServerPlayer player) {
+        if (id == 0 && !isPressing()) {
+            cycleDesign();
+        } else if (id == 1) {
+            startPressing();
+        }
     }
 }

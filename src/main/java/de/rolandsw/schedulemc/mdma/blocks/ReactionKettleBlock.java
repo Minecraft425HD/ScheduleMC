@@ -1,13 +1,12 @@
 package de.rolandsw.schedulemc.mdma.blocks;
 
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.mdma.blockentity.ReactionKettleBlockEntity;
-import de.rolandsw.schedulemc.mdma.items.SafroleItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -44,39 +43,9 @@ public class ReactionKettleBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof ReactionKettleBlockEntity kettle)) return InteractionResult.PASS;
-
-        ItemStack heldItem = player.getItemInHand(hand);
-
-        if (heldItem.getItem() instanceof SafroleItem) {
-            if (kettle.addSafrole(heldItem)) {
-                if (!player.isCreative()) heldItem.shrink(1);
-                player.displayClientMessage(Component.translatable(
-                        "block.mdma.reaction_input", kettle.getSafroleCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
+        if (level.getBlockEntity(pos) instanceof ReactionKettleBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            FeedMachineMenu.open(serverPlayer, machine);
         }
-
-        if (heldItem.isEmpty()) {
-            if (kettle.hasOutput()) {
-                ItemStack output = kettle.extractOutput();
-                if (!player.getInventory().add(output)) player.drop(output, false);
-                player.displayClientMessage(Component.translatable(
-                        "block.mdma.reaction_output", output.getCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
-
-            player.displayClientMessage(Component.translatable("gui.reaktion.status_header").append(Component.literal("\n"))
-                    .append(Component.translatable("block.mdma.reaction_count", kettle.getSafroleCount()))
-                    .append(Component.literal("\n"))
-                    .append(kettle.isActive() ? Component.translatable("gui.block.progress", (int)(kettle.getProgress() * 100)) : Component.literal(""))
-            , false);
-            return InteractionResult.SUCCESS;
-        }
-
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 }
