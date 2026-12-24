@@ -86,21 +86,24 @@ public class SyncPlayerMissionsPacket {
 
     public static void handle(SyncPlayerMissionsPacket msg, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() ->
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> handleClient(msg))
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientOnly.apply(msg))
         );
         ctx.get().setPacketHandled(true);
     }
 
-    private static void handleClient(SyncPlayerMissionsPacket msg) {
-        List<MissionScenario> scenarios = ScenarioManager.listFromJson(msg.scenariosJson);
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.screen instanceof ScenarioEditorScreen editor) {
-            // Aktualisiere den bereits offenen Editor mit Spieler-Szenarien
-            editor.loadPlayerScenarios(scenarios, msg.npcNames, msg.plots, msg.locks);
-        } else {
-            // Oeffne Editor direkt im Spieler-Modus
-            mc.setScreen(new ScenarioEditorScreen(
-                    new ArrayList<>(), scenarios, msg.npcNames, msg.plots, msg.locks));
+    /** Eigene Klasse: ein dedizierter Server laedt sie nie und damit auch keine Fensterklassen. */
+    private static final class ClientOnly {
+        static void apply(SyncPlayerMissionsPacket msg) {
+            List<MissionScenario> scenarios = ScenarioManager.listFromJson(msg.scenariosJson);
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.screen instanceof ScenarioEditorScreen editor) {
+                // Aktualisiere den bereits offenen Editor mit Spieler-Szenarien
+                editor.loadPlayerScenarios(scenarios, msg.npcNames, msg.plots, msg.locks);
+            } else {
+                // Oeffne Editor direkt im Spieler-Modus
+                mc.setScreen(new ScenarioEditorScreen(
+                        new ArrayList<>(), scenarios, msg.npcNames, msg.plots, msg.locks));
+            }
         }
     }
 }

@@ -39,17 +39,19 @@ public class OpenCodeEntryPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-                Minecraft.getInstance().setScreen(new CombinationLockScreen(
-                        lockId, false,
-                        enteredCode -> {
-                            // Code an Server senden
-                            LockNetworkHandler.sendToServer(new CodeEntryPacket(
-                                    lockId, doorPos, dimension, enteredCode));
-                        }
-                ));
-            });
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientOnly.open(lockId, doorPos, dimension));
         });
         ctx.get().setPacketHandled(true);
+    }
+
+    /** Eigene Klasse: ein dedizierter Server laedt sie nie und damit auch keine Fensterklassen. */
+    private static final class ClientOnly {
+        static void open(String lockId, net.minecraft.core.BlockPos doorPos, String dimension) {
+            Minecraft.getInstance().setScreen(new CombinationLockScreen(
+                    lockId, false,
+                    // Code an Server senden
+                    enteredCode -> LockNetworkHandler.sendToServer(new CodeEntryPacket(
+                            lockId, doorPos, dimension, enteredCode))));
+        }
     }
 }

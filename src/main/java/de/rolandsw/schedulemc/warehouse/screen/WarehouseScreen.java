@@ -1360,7 +1360,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
                 // Cache alle NPCs die wir finden
                 ClientWarehouseNPCCache.putNPC(npc.getUUID(), npc.getNpcName());
 
-                if (npc.getNpcData().getNpcUUID().equals(npcUUID)) {
+                if (npc.getUUID().equals(npcUUID)) {
                     return npc.getNpcName();
                 }
             }

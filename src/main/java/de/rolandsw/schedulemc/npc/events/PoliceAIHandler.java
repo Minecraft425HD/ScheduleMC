@@ -60,7 +60,7 @@ public class PoliceAIHandler {
 
     /** Last tick an officer was in arrest range of the player. */
     private static final Map<UUID, Long> arrestHeld = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final long ARREST_HOLD_TICKS = 25;
+    private static final long ARREST_HOLD_TICKS = 45;
     private static final double ARREST_SLACK = 1.5;
     // UUID -> Arrest Start Time (in Ticks) - mit automatischem Cleanup
     // SICHERHEIT: Collections.synchronizedMap wrapper, da LinkedHashMap nicht thread-safe ist
@@ -541,17 +541,6 @@ public class PoliceAIHandler {
         // Feature 8: Verwarnung aufloesen
         PoliceWarningSystem.clearWarning(player.getUUID());
 
-        // Feature 2: FIX BountyManager claim bei Festnahme
-        try {
-            de.rolandsw.schedulemc.npc.crime.BountyManager bountyManager =
-                de.rolandsw.schedulemc.npc.crime.BountyManager.getInstance();
-            if (bountyManager != null) {
-                bountyManager.settleByArrest(player.getUUID());
-            }
-        } catch (Exception e) {
-            LOGGER.debug("BountyManager claim failed: {}", e.getMessage(), e);
-        }
-
         // Feature 3: Strassensperren fuer diesen Spieler entfernen
         if (player.level() instanceof ServerLevel sLevel) {
             PoliceRoadblock.removeAllForPlayer(sLevel, player.getUUID());
@@ -586,6 +575,17 @@ public class PoliceAIHandler {
         } else {
             // Keine illegalen Items - normale Verfolgung (max 2 Polizisten)
             PoliceBackupSystem.registerPolice(player.getUUID(), police.getUUID(), false);
+        }
+
+        // Feature 2: FIX BountyManager claim bei Festnahme
+        try {
+            de.rolandsw.schedulemc.npc.crime.BountyManager bountyManager =
+                de.rolandsw.schedulemc.npc.crime.BountyManager.getInstance();
+            if (bountyManager != null) {
+                bountyManager.settleByArrest(player.getUUID());
+            }
+        } catch (Exception e) {
+            LOGGER.debug("BountyManager claim failed: {}", e.getMessage(), e);
         }
 
         // Strafe aus den Taten (CrimeRecords), nicht aus einer Sternformel
@@ -636,6 +636,7 @@ public class PoliceAIHandler {
             BlockPos jailPos = player.getRespawnPosition() != null ?
                 player.getRespawnPosition() : player.blockPosition();
 
+            player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
             player.teleportTo(jailPos.getX(), jailPos.getY(), jailPos.getZ());
 
             long releaseTime = player.level().getGameTime() + (jailTimeSeconds * 20L);
@@ -709,6 +710,7 @@ public class PoliceAIHandler {
                 int jailZ = player.getPersistentData().getInt("JailZ");
 
                 if (player.distanceToSqr(jailX, jailY, jailZ) > 100) {
+                    player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
                     player.teleportTo(jailX, jailY, jailZ);
                     player.sendSystemMessage(Component.translatable("event.police.escape_prevented"));
                 }

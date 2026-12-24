@@ -109,6 +109,22 @@ public class NPCEntityRegistry {
      * @param level Das ServerLevel
      * @return Der gefundene CustomNPCEntity oder null
      */
+    public static CustomNPCEntity getNPCByDataId(UUID npcDataId, ServerLevel level) {
+        if (npcDataId == null || level == null) {
+            return null;
+        }
+        Map<UUID, CustomNPCEntity> worldNPCs = npcsByWorld.get(getWorldKey(level));
+        if (worldNPCs == null) {
+            return null;
+        }
+        for (CustomNPCEntity npc : worldNPCs.values()) {
+            if (npc.getNpcData() != null && npcDataId.equals(npc.getNpcData().getNpcUUID())) {
+                return npc;
+            }
+        }
+        return null;
+    }
+
     public static CustomNPCEntity getNPCByUUID(UUID uuid, ServerLevel level) {
         if (uuid == null || level == null) {
             return null;

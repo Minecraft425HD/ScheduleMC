@@ -52,6 +52,11 @@ public class RoomScanner {
         int maxRoomSize = ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_SIZE.get();
         int maxSearchDepth = ModConfigHandler.COMMON.POLICE_ROOM_SCAN_MAX_DEPTH.get();
 
+        // Wer auf Acker, Trampelpfad oder Stufen steht, hat die Fuesse "im" Bodenblock
+        if (!isPassableBlock(level, start)) {
+            start = start.above();
+        }
+
         queue.add(start);
         visited.add(start);
 

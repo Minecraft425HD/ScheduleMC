@@ -333,14 +333,8 @@ public class ScheduleMC {
         context.registerConfig(ModConfig.Type.SERVER, WeaponConfig.SPEC, "schedulemc-weapons.toml");
 
         // Register config screen (client-side only)
-        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () -> {
-            context.registerExtensionPoint(
-                net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
-                () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory(
-                    (minecraft, screen) -> new de.rolandsw.schedulemc.client.gui.ConfigScreen(screen)
-                )
-            );
-        });
+        net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT, () -> () ->
+            de.rolandsw.schedulemc.client.ClientConfigScreenRegistration.register(context));
 
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new BlockProtectionHandler());

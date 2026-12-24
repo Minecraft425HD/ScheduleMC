@@ -223,6 +223,7 @@ public class PrisonManager {
         endPursuit(playerId);
 
         BlockPos spawn = cell.getSpawnPosition();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 
         applyPrisonEffects(player, jailSeconds);
@@ -300,6 +301,7 @@ public class PrisonManager {
         endPursuit(playerId);
 
         BlockPos spawn = cell.getSpawnPosition();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 
         instance.applyPrisonEffects(player, jailSeconds);
@@ -357,6 +359,7 @@ public class PrisonManager {
         // Vor das Gefaengnis setzen: auf dem Gelaende gilt Betreten verboten
         if (prison != null) {
             BlockPos exit = exitOf(player.serverLevel(), prison);
+            player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
             player.teleportTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
         }
         player.getPersistentData().putLong(RELEASED_AT, player.level().getGameTime());
@@ -445,6 +448,7 @@ public class PrisonManager {
         long bailAvailableAtTick = bailTick(data);
 
         BlockPos cellSpawn = data.getCellSpawn();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(cellSpawn.getX() + 0.5, cellSpawn.getY(), cellSpawn.getZ() + 0.5);
 
         player.getPersistentData().remove("JailX"); // left over from the fallback jail
@@ -544,6 +548,7 @@ public class PrisonManager {
         PrisonerData data = prisoners.get(player.getUUID());
         if (data == null) return;
         BlockPos cell = data.getCellSpawn();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
         long remaining = Math.max(0, data.releaseTime - player.level().getGameTime());
         applyPrisonEffects(player, (int) (remaining / 20));
@@ -563,6 +568,7 @@ public class PrisonManager {
                 player.distanceToSqr(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5))) {
             return;
         }
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
         long extra = de.rolandsw.schedulemc.npc.crime.PoliceBalance.PRISON_ESCAPE_EXTRA_SECONDS * 20L;
         data.releaseTime += extra;

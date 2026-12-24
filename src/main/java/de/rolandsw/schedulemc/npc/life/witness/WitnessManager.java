@@ -160,7 +160,10 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             if (WitnessCallRules.willCall(ThreadLocalRandom.current().nextDouble(), callChance)) {
                 report.setWillCall(true);
                 report.startCall(WitnessCallRules.callSeconds(ThreadLocalRandom.current().nextDouble()));
-                criminal.sendSystemMessage(Tx.c("§e⚠ A witness is calling the police! Silence them before the call goes through."));
+                // Mehrere Zeugen: die Warnung kommt nur einmal
+                if (newReports.stream().noneMatch(WitnessReport::willCall)) {
+                    criminal.sendSystemMessage(Tx.c("§e⚠ A witness is calling the police! Silence them before the call goes through."));
+                }
             }
 
             // Report speichern
@@ -349,7 +352,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             for (WitnessReport report : new ArrayList<>(entry.getValue())) {
                 if (!report.hasRunningCall()) continue;
                 CustomNPCEntity witness = de.rolandsw.schedulemc.managers.NPCEntityRegistry
-                    .getNPCByUUID(report.getWitnessNPCUUID(), level);
+                    .getNPCByDataId(report.getWitnessNPCUUID(), level); // Berichte speichern die Daten-ID
                 boolean knockedOut = witness != null && witness.getPersistentData().getBoolean("IsKnockedOut");
                 boolean threatened = witness != null && criminal != null
                     && WitnessCallRules.isThreatened(witness.distanceTo(criminal),

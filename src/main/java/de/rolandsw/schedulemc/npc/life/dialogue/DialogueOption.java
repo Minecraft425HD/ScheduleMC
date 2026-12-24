@@ -19,7 +19,7 @@ public class DialogueOption {
     // ═══════════════════════════════════════════════════════════
 
     private final String id;
-    private final String text;
+    private String text;
 
     /** ID des Zielnodes (null = Dialog beenden) */
     @Nullable
@@ -175,10 +175,7 @@ public class DialogueOption {
      * Setzt den Text der Option (für Builder-Pattern)
      */
     public DialogueOption setText(String text) {
-        // Da text final ist, erstellen wir eine neue Instanz - aber für Fluent API
-        // speichern wir den Text temporär im tooltip Feld (welches überschrieben werden kann)
-        // Alternativ: Nutze Reflection oder mache text nicht-final
-        // Hier: Wir nehmen an, dass builder() mit leerem Text und setText() die API ist
+        this.text = text;
         return this;
     }
 

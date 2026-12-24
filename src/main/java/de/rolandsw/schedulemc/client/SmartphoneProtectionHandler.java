@@ -45,7 +45,7 @@ public class SmartphoneProtectionHandler {
                     event.setCanceled(true);
 
                     // Angreifer: 1 Stern, Record, Zeugen
-                    de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(attacker, de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
+                    de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(attacker, de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
                         attacker.blockPosition(), serverVictim.getUUID(), 1);
 
                     // Benachrichtige beide Spieler

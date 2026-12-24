@@ -480,7 +480,7 @@ public class DialogueAction {
                     de.rolandsw.schedulemc.npc.life.witness.BriberySystem.calculateMinimumBribe(npc, report));
                 var player = ctx.getPlayer();
                 if (player != null) {
-                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
                         de.rolandsw.schedulemc.npc.life.witness.BriberySystem.getBribeHint(npc, report)));
                 }
             }

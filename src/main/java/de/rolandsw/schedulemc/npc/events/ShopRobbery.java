@@ -96,7 +96,7 @@ public final class ShopRobbery {
             merchant.getLifeData().getMemory().addMemory(player.getUUID(), MemoryType.CRIME_VICTIM,
                 "Robbed the register for " + loot, 10);
         }
-        player.sendSystemMessage(Tx.c("§c§lRobbery! §fThe clerk hands over §6%s §fand calls the police.", loot));
+        player.sendSystemMessage(Tx.c("§c§lRobbery! §fThe clerk hands over §6%s §fand calls the police.", de.rolandsw.schedulemc.util.MoneyText.of(loot, 0)));
         de.rolandsw.schedulemc.npc.overhead.NPCOverhead.say(merchant, "overhead.merchant.robbed", de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.ALERT);
         de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(merchant, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.CALLING_POLICE);
     }
