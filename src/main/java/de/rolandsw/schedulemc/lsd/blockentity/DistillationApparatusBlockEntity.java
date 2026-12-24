@@ -21,7 +21,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Destillations-Apparat - Zweiter Schritt der LSD-Herstellung
  * Destilliert Ergot-Kultur zu reiner Lysergsäure
  */
-public class DistillationApparatusBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class DistillationApparatusBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int DISTILLATION_TIME = 800; // 40 Sekunden
     private static final int CAPACITY = 4;
@@ -44,6 +44,8 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
         if (!(stack.getItem() instanceof ErgotCultureItem)) return false;
         if (ergotCount >= CAPACITY) return false;
         if (outputCount > 0) return false;
+
+        distillationProgress = distillationProgress * ergotCount / (ergotCount + 1); // Nachlegen verlaengert anteilig
 
         ergotCount = Math.min(ergotCount + 1, CAPACITY);
         if (distillationProgress == 0) {
@@ -157,6 +159,19 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
     }
 
     // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(LSDItems.ERGOT_CULTURE.get(), ergotCount));
+        contents.add(FedMachine.stack(LSDItems.LYSERGIC_ACID.get(), outputCount));
+        ergotCount = 0;
+        outputCount = 0;
+        distillationProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
 
     @Override
     public List<FedMachine.Input> inputs() {

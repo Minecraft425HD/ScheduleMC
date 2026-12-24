@@ -25,7 +25,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Präzise Dosierung der Lysergsäure zu LSD-Lösung
  * Hat GUI mit Dosierungs-Slider (50-300 μg)
  */
-public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int PROCESS_TIME = 200; // 10 Sekunden
 
@@ -48,6 +48,8 @@ public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsum
         if (!(stack.getItem() instanceof LysergicAcidItem)) return false;
         if (lysergic_acidCount >= 16) return false;
         if (!outputItem.isEmpty()) return false;
+
+        processProgress = processProgress * lysergic_acidCount / (lysergic_acidCount + 1); // Nachlegen verlaengert anteilig
 
         lysergic_acidCount = Math.min(lysergic_acidCount + 1, 16);
         setChanged();
@@ -156,7 +158,7 @@ public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsum
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Lysergsaeure", lysergic_acidCount);
+        tag.putInt("LysergicAcid", lysergic_acidCount);
         tag.putInt("DosageSlider", dosageSlider);
         tag.putInt("Progress", processProgress);
         tag.putBoolean("Processing", isProcessing);
@@ -171,7 +173,7 @@ public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsum
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        lysergic_acidCount = tag.getInt("Lysergsaeure");
+        lysergic_acidCount = tag.getInt("LysergicAcid");
         dosageSlider = tag.getInt("DosageSlider");
         processProgress = tag.getInt("Progress");
         isProcessing = tag.getBoolean("Processing");
@@ -193,6 +195,19 @@ public class MicroDoserBlockEntity extends BlockEntity implements IUtilityConsum
     }
 
     // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.LYSERGIC_ACID.get(), lysergic_acidCount));
+        contents.add(outputItem);
+        lysergic_acidCount = 0;
+        outputItem = ItemStack.EMPTY;
+        isProcessing = false;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
 
     @Override
     public List<FedMachine.Input> inputs() {

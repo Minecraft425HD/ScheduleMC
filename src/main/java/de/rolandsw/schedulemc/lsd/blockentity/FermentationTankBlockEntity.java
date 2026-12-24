@@ -21,7 +21,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Fermentations-Tank - Erster Schritt der LSD-Herstellung
  * Fermentiert Mutterkorn zu Ergot-Kultur
  */
-public class FermentationTankBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class FermentationTankBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int FERMENTATION_TIME = 1200; // 60 Sekunden
     private static final int CAPACITY = 8;
@@ -44,6 +44,8 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
         if (!(stack.getItem() instanceof ErgotItem)) return false;
         if (ergotCount >= CAPACITY) return false;
         if (outputCount > 0) return false; // Erst Output entnehmen
+
+        fermentationProgress = fermentationProgress * ergotCount / (ergotCount + 1); // Nachlegen verlaengert anteilig
 
         ergotCount = Math.min(ergotCount + 1, CAPACITY);
         if (fermentationProgress == 0) {
@@ -158,6 +160,19 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
     }
 
     // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(LSDItems.ERGOT.get(), ergotCount));
+        contents.add(FedMachine.stack(LSDItems.ERGOT_CULTURE.get(), outputCount));
+        ergotCount = 0;
+        outputCount = 0;
+        fermentationProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
 
     @Override
     public List<FedMachine.Input> inputs() {

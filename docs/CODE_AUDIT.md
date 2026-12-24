@@ -24,6 +24,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - 40 Maschinen holten nach Strom-/Wasserausfall die ganze Ausfallzeit nach
 - Minigames Reduktionskessel, Mikrodosierer, Tablettenpresse wirkten nur auf dem Client (Meth/LSD/MDMA nicht herstellbar)
 - Meth: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Reinheit im Tooltip sprang, feste Texte
+- LSD: Presse konnte mehr als 64 Blotter erzeugen (beim Speichern verloren), Nachlegen kurz vor Ende, Inhalte beim Abbauen verloren; Tooltip versprach Konsum
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -33,7 +34,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: lsd, mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -825,38 +826,38 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] lock/network/OpenCodeEntryPacket.java (55)
 
 ### lsd
-- [ ] lsd/BlotterDesign.java (50)
-- [ ] lsd/LSDDosage.java (111)
+- [x] lsd/BlotterDesign.java (50)
+- [x] lsd/LSDDosage.java (111)
 
 ### lsd/blockentity
-- [ ] lsd/blockentity/DistillationApparatusBlockEntity.java (180)
-- [ ] lsd/blockentity/FermentationTankBlockEntity.java (181)
-- [ ] lsd/blockentity/LSDBlockEntities.java (41)
-- [ ] lsd/blockentity/MicroDoserBlockEntity.java (237)
-- [ ] lsd/blockentity/PerforationPressBlockEntity.java (304)
+- [x] lsd/blockentity/DistillationApparatusBlockEntity.java (180)
+- [x] lsd/blockentity/FermentationTankBlockEntity.java (181)
+- [x] lsd/blockentity/LSDBlockEntities.java (41)
+- [x] lsd/blockentity/MicroDoserBlockEntity.java (237)
+- [x] lsd/blockentity/PerforationPressBlockEntity.java (304)
 
 ### lsd/blocks
-- [ ] lsd/blocks/DistillationApparatusBlock.java (53)
-- [ ] lsd/blocks/FermentationTankBlock.java (53)
-- [ ] lsd/blocks/LSDBlocks.java (88)
-- [ ] lsd/blocks/MicroDoserBlock.java (54)
-- [ ] lsd/blocks/PerforationPressBlock.java (53)
+- [x] lsd/blocks/DistillationApparatusBlock.java (53)
+- [x] lsd/blocks/FermentationTankBlock.java (53)
+- [x] lsd/blocks/LSDBlocks.java (88)
+- [x] lsd/blocks/MicroDoserBlock.java (54)
+- [x] lsd/blocks/PerforationPressBlock.java (53)
 
 ### lsd/items
-- [ ] lsd/items/BlotterItem.java (100)
-- [ ] lsd/items/BlotterPaperItem.java (29)
-- [ ] lsd/items/ErgotCultureItem.java (29)
-- [ ] lsd/items/ErgotItem.java (29)
-- [ ] lsd/items/LSDItems.java (46)
-- [ ] lsd/items/LSDSolutionItem.java (90)
-- [ ] lsd/items/LysergicAcidItem.java (31)
+- [x] lsd/items/BlotterItem.java (100)
+- [x] lsd/items/BlotterPaperItem.java (29)
+- [x] lsd/items/ErgotCultureItem.java (29)
+- [x] lsd/items/ErgotItem.java (29)
+- [x] lsd/items/LSDItems.java (46)
+- [x] lsd/items/LSDSolutionItem.java (90)
+- [x] lsd/items/LysergicAcidItem.java (31)
 
 ### lsd/menu
-- [ ] lsd/menu/LSDMenuTypes.java (21)
-- [ ] lsd/menu/MicroDoserMenu.java (136)
+- [x] lsd/menu/LSDMenuTypes.java (21)
+- [x] lsd/menu/MicroDoserMenu.java (136)
 
 ### lsd/screen
-- [ ] lsd/screen/MicroDoserScreen.java (243)
+- [x] lsd/screen/MicroDoserScreen.java (243)
 
 ### managers
 - [ ] managers/DailyRewardManager.java (325)

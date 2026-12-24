@@ -26,10 +26,11 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Perforations-Presse - Vierter und letzter Schritt der LSD-Herstellung
  * Träufelt LSD-Lösung auf Blotter-Papier und stanzt in Tabs
  */
-public class PerforationPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class PerforationPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int PRESS_TIME = 100; // 5 Sekunden pro Batch
     private static final int TABS_PER_PAPER = 9; // 9 Tabs pro Blotter-Papier (3x3)
+    private static final int MAX_TABS = 64; // ein Stapel Blotter
 
     private boolean lastActiveState = false;
     private ItemStack lsdSolution = ItemStack.EMPTY;
@@ -139,7 +140,8 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
                 // Berechne wie viele Blotter wir machen können
                 int possibleFromPaper = blotterPaperCount * TABS_PER_PAPER;
                 int possibleFromCharges = charges;
-                int actualTabs = Math.min(possibleFromPaper, possibleFromCharges);
+                // mehr als ein Stapel wuerde beim Speichern verloren gehen
+                int actualTabs = Math.min(Math.min(possibleFromPaper, possibleFromCharges), MAX_TABS);
 
                 // Verbrauche Ressourcen
                 int paperUsed = (int) Math.ceil((double) actualTabs / TABS_PER_PAPER);
@@ -189,7 +191,7 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         if (lsdSolution.isEmpty() || blotterPaperCount <= 0) return 0;
         int fromPaper = blotterPaperCount * TABS_PER_PAPER;
         int fromCharges = LSDSolutionItem.getCharges(lsdSolution);
-        return Math.min(fromPaper, fromCharges);
+        return Math.min(Math.min(fromPaper, fromCharges), MAX_TABS);
     }
 
     @Override
@@ -203,7 +205,7 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         if (!lsdSolution.isEmpty()) {
             CompoundTag solutionTag = new CompoundTag();
             lsdSolution.save(solutionTag);
-            tag.put("LSDLoesung", solutionTag);
+            tag.put("LSDSolution", solutionTag);
         }
         tag.putInt("BlotterPaper", blotterPaperCount);
         tag.putString("Design", selectedDesign.name());
@@ -220,7 +222,7 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        lsdSolution = tag.contains("LSDLoesung") ? ItemStack.of(tag.getCompound("LSDLoesung")) : ItemStack.EMPTY;
+        lsdSolution = tag.contains("LSDSolution") ? ItemStack.of(tag.getCompound("LSDSolution")) : ItemStack.EMPTY;
         blotterPaperCount = tag.getInt("BlotterPaper");
         if (tag.contains("Design")) {
             try {
@@ -249,6 +251,21 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     }
 
     // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(lsdSolution);
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.BLOTTER_PAPER.get(), blotterPaperCount));
+        contents.add(outputItem);
+        lsdSolution = ItemStack.EMPTY;
+        blotterPaperCount = 0;
+        outputItem = ItemStack.EMPTY;
+        isPressing = false;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
 
     @Override
     public List<FedMachine.Input> inputs() {
