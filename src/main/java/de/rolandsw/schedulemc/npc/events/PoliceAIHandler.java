@@ -618,8 +618,9 @@ public class PoliceAIHandler {
 
         if (!imprisoned) {
             // Fallback: Alte Logik wenn kein Gefängnis verfügbar
+            // Ohne Gefaengnis und Bett an Ort und Stelle festhalten (0/0/0 waere im Untergrund)
             BlockPos jailPos = player.getRespawnPosition() != null ?
-                player.getRespawnPosition() : BlockPos.ZERO;
+                player.getRespawnPosition() : player.blockPosition();
 
             player.teleportTo(jailPos.getX(), jailPos.getY(), jailPos.getZ());
 
