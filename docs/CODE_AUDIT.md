@@ -49,6 +49,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Abschleppen: Stellplaetze wurden nie frei, Fahren ohne Spritverbrauch, doppelte Zaehlung, Mitgliedschaft nie verlaengert/nicht kuendbar, deutsche Gebietstitel fest im Code
 - KRITISCH: Tuerschloesser umgehbar (Werkzeug/falscher Schluessel oeffnete Holztueren), Schluessel fuer Holztueren nie herstellbar, Doppelschloss ohne Schluessel per Code
 - Geheimtueren/Schalter/Aufzug: Fremde konnten Tarnung aendern und Aufzuege anbinden; "getrennt"-Meldung bei voller Verknuepfungsliste
+- Erfolge/Level-Meldungen wurden auf dem Server uebersetzt bzw. waren fest Englisch; Drogenverkauf zaehlte nicht fuer "Grossverdiener"
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -71,20 +72,20 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] ScheduleMC.java (1032)
 
 ### achievement
-- [ ] achievement/Achievement.java (78)
-- [ ] achievement/AchievementCategory.java (38)
-- [ ] achievement/AchievementDefaults.java (86)
-- [ ] achievement/AchievementManager.java (698)
-- [ ] achievement/AchievementTier.java (46)
-- [ ] achievement/AchievementTracker.java (278)
-- [ ] achievement/PlayerAchievements.java (98)
+- [x] achievement/Achievement.java (78)
+- [x] achievement/AchievementCategory.java (38)
+- [x] achievement/AchievementDefaults.java (86)
+- [x] achievement/AchievementManager.java (698)
+- [x] achievement/AchievementTier.java (46)
+- [x] achievement/AchievementTracker.java (278)
+- [x] achievement/PlayerAchievements.java (98)
 
 ### achievement/client
-- [ ] achievement/client/ClientAchievementCache.java (225)
+- [x] achievement/client/ClientAchievementCache.java (225)
 
 ### achievement/network
-- [ ] achievement/network/AchievementData.java (97)
-- [ ] achievement/network/AchievementNetworkHandler.java (85)
+- [x] achievement/network/AchievementData.java (97)
+- [x] achievement/network/AchievementNetworkHandler.java (85)
 - [x] achievement/network/RequestAchievementConfigPacket.java (52)
 - [x] achievement/network/RequestAchievementDataPacket.java (87)
 - [x] achievement/network/SaveAchievementConfigPacket.java (71)
@@ -585,7 +586,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] config/network/SaveConfigValuesPacket.java (150)
 
 ### data
-- [ ] data/DailyReward.java (96)
+- [x] data/DailyReward.java (96)
 
 ### economy
 - [ ] economy/AntiExploitManager.java (221)
@@ -809,22 +810,22 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] items/PlotSelectionTool.java (149)
 
 ### level
-- [ ] level/LevelRequirements.java (154)
-- [ ] level/ProducerLevel.java (369)
-- [ ] level/ProducerLevelData.java (200)
-- [ ] level/UnlockCategory.java (46)
-- [ ] level/Unlockable.java (161)
-- [ ] level/XPSource.java (95)
+- [x] level/LevelRequirements.java (154)
+- [x] level/ProducerLevel.java (369)
+- [x] level/ProducerLevelData.java (200)
+- [x] level/UnlockCategory.java (46)
+- [x] level/Unlockable.java (161)
+- [x] level/XPSource.java (95)
 
 ### level/client
-- [ ] level/client/ClientProducerLevelCache.java (197)
+- [x] level/client/ClientProducerLevelCache.java (197)
 
 ### level/network
 - [x] level/network/LevelUpNotificationPacket.java (78)
-- [ ] level/network/ProducerLevelNetworkHandler.java (59)
+- [x] level/network/ProducerLevelNetworkHandler.java (59)
 - [x] level/network/RequestProducerLevelDataPacket.java (87)
 - [x] level/network/SyncProducerLevelDataPacket.java (123)
-- [ ] level/network/UnlockableData.java (70)
+- [x] level/network/UnlockableData.java (70)
 
 ### lock
 - [x] lock/DoorLockHandler.java (252)
@@ -1622,34 +1623,34 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] production/nbt/TobaccoPlantSerializer.java (77)
 
 ### region
-- [ ] region/PlotArea.java (298)
-- [ ] region/PlotAreaAdapterFactory.java (49)
-- [ ] region/PlotCache.java (365)
+- [x] region/PlotArea.java (298)
+- [x] region/PlotAreaAdapterFactory.java (49)
+- [x] region/PlotCache.java (365)
 - [x] region/PlotManager.java (770)
 - [x] region/PlotProtectionHandler.java (208)
-- [ ] region/PlotRegion.java (673)
-- [ ] region/PlotSpatialIndex.java (200)
-- [ ] region/PlotType.java (49)
+- [x] region/PlotRegion.java (673)
+- [x] region/PlotSpatialIndex.java (200)
+- [x] region/PlotType.java (49)
 
 ### region/blocks
-- [ ] region/blocks/PlotBlocks.java (44)
-- [ ] region/blocks/PlotInfoBlock.java (83)
+- [x] region/blocks/PlotBlocks.java (44)
+- [x] region/blocks/PlotInfoBlock.java (83)
 
 ### region/network
 - [x] region/network/PlotAbandonPacket.java (103)
 - [x] region/network/PlotDescriptionPacket.java (74)
-- [ ] region/network/PlotNetworkHandler.java (102)
+- [x] region/network/PlotNetworkHandler.java (102)
 - [x] region/network/PlotPurchasePacket.java (170)
 - [x] region/network/PlotRatingPacket.java (82)
 - [x] region/network/PlotRenamePacket.java (84)
 - [x] region/network/PlotSalePacket.java (117)
-- [ ] region/network/PlotSyncHandler.java (128)
+- [x] region/network/PlotSyncHandler.java (128)
 - [x] region/network/PlotSyncPacket.java (94)
 - [x] region/network/PlotTrustPacket.java (125)
 - [x] region/network/PlotUtilityBillingPacket.java (79)
 
 ### region
-- [ ] region/package-info.java (56)
+- [x] region/package-info.java (56)
 
 ### secretdoors
 - [x] secretdoors/SecretDoorCommand.java (150)

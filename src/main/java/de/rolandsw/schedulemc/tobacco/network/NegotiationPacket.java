@@ -295,6 +295,7 @@ public class NegotiationPacket {
                             (int) Math.max(0, price - response.getFairPrice() * combinedModifier));
                 }
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMoneyEarned(player.getUUID(), price);
                 reportIllegalDeal(player, npc, drugType, offeredGrams);
 
                 // Sucht: je nach Droge waechst die Abhaengigkeit des NPCs schneller oder langsamer

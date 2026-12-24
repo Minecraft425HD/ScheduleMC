@@ -1,4 +1,8 @@
 {
+  "message.level.up_count": "%s new unlocks!",
+  "message.level.up_keep": "Keep it up!",
+  "message.level.up_new": "New: %s",
+  "message.level.up_title": "★ Reached level %s!",
   "message.secret_door.link_full": "No more links possible (maximum %s).",
   "t.you_can_only_lock_doors_on_your_own_plot_01692298": "§cYou can only lock doors on your own plot.",
   "t.this_tool_is_designed_for_dual_locks_use_c22db5e9": "§cThis tool is designed for dual locks! Use a code cracker or omni hack.",

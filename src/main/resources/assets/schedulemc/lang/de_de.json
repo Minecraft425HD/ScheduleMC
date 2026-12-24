@@ -1,4 +1,8 @@
 {
+  "message.level.up_count": "%s neue Freischaltungen!",
+  "message.level.up_keep": "Weiter so!",
+  "message.level.up_new": "Neu: %s",
+  "message.level.up_title": "★ Level %s erreicht!",
   "message.secret_door.link_full": "Verknüpfungen voll (höchstens %s).",
   "t.you_can_only_lock_doors_on_your_own_plot_01692298": "§cDu kannst nur Türen auf deinem eigenen Grundstück abschließen.",
   "t.this_tool_is_designed_for_dual_locks_use_c22db5e9": "§cDieses Werkzeug ist für Doppelschlösser gedacht! Nimm einen Code-Knacker oder Omni-Hack.",

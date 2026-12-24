@@ -62,14 +62,15 @@ public class LevelUpNotificationPacket {
     @OnlyIn(Dist.CLIENT)
     private void handleClient() {
         // Zeige Level-Up Notification
-        String title = "\u2605 Reached level " + newLevel + "!";
+        String title = net.minecraft.network.chat.Component.translatable("message.level.up_title", newLevel).getString();
         String message;
         if (newUnlockNames.isEmpty()) {
-            message = "Keep it up!";
+            message = net.minecraft.network.chat.Component.translatable("message.level.up_keep").getString();
         } else if (newUnlockNames.size() == 1) {
-            message = "New: " + newUnlockNames.get(0);
+            message = net.minecraft.network.chat.Component.translatable("message.level.up_new",
+                net.minecraft.network.chat.Component.translatable(newUnlockNames.get(0))).getString();
         } else {
-            message = newUnlockNames.size() + " new unlocks!";
+            message = net.minecraft.network.chat.Component.translatable("message.level.up_count", newUnlockNames.size()).getString();
         }
 
         MessageNotificationOverlay.showNotification(title, message);

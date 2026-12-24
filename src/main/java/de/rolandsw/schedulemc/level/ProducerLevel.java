@@ -149,17 +149,16 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
                 if (!newUnlocks.isEmpty()) {
                     player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§lNew unlocks:"));
                     for (Unlockable unlock : newUnlocks) {
-                        player.sendSystemMessage(Component.literal(
-                                "  §a✔ " + unlock.getCategory().getColorCode() +
-                                unlock.getDescription()
-                        ));
+                        player.sendSystemMessage(Component.literal("  §a✔ " + unlock.getCategory().getColorCode())
+                                .append(Component.translatable("gui.app.level.unlock."
+                                    + unlock.name().toLowerCase(java.util.Locale.ROOT) + ".desc")));
                     }
                 }
 
                 // Smartphone-Notification senden
                 List<String> unlockDescriptions = new ArrayList<>();
                 for (Unlockable unlock : newUnlocks) {
-                    unlockDescriptions.add(unlock.getDescription());
+                    unlockDescriptions.add("gui.app.level.unlock." + unlock.name().toLowerCase(java.util.Locale.ROOT) + ".desc");
                 }
                 ProducerLevelNetworkHandler.sendToPlayer(
                         new LevelUpNotificationPacket(newLevel, unlockDescriptions), player);

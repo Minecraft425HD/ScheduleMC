@@ -80,8 +80,17 @@ public class AchievementData {
 
     // Getters
     public String getId() { return id; }
-    public String getName() { return name; }
-    public String getDescription() { return description; }
+    // Im Client uebersetzen: der Server kennt die Sprache des Spielers nicht
+    public String getName() { return translated("name", name); }
+    public String getDescription() { return translated("desc", description); }
+
+    private String translated(String part, String fallback) {
+        String key = "achievement." + id.toLowerCase(java.util.Locale.ROOT) + "." + part;
+        String amount = requirement == Math.floor(requirement)
+            ? String.format("%,d", (long) requirement) : String.format("%,.2f", requirement);
+        String text = net.minecraft.network.chat.Component.translatable(key, amount).getString();
+        return text.equals(key) ? fallback : text;
+    }
     public AchievementCategory getCategory() {
         try { return AchievementCategory.valueOf(categoryName); }
         catch (IllegalArgumentException e) { return CATEGORIES[0]; }
