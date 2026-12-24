@@ -297,7 +297,10 @@ public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
                 // Schließe GUI nach 2 Sekunden
                 ThreadPoolManager.schedule(() -> {
                     if (minecraft != null) {
-                        minecraft.execute(this::onClose);
+                        // nur schliessen, wenn der Spieler inzwischen nichts anderes geoeffnet hat
+                        minecraft.execute(() -> {
+                            if (minecraft.screen == this) onClose();
+                        });
                     }
                 }, 2000L, TimeUnit.MILLISECONDS);
             } else {

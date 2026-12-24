@@ -1292,15 +1292,15 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/driving/NPCVehicleAssignment.java (131)
 
 ### npc/entity
-- [ ] npc/entity/CustomNPCEntity.java (981)
-- [ ] npc/entity/NPCEntities.java (23)
+- [x] npc/entity/CustomNPCEntity.java (981)
+- [x] npc/entity/NPCEntities.java (23)
 
 ### npc/entity/component
-- [ ] npc/entity/component/ActivityTrackingComponent.java (113)
-- [ ] npc/entity/component/DrivingComponent.java (99)
-- [ ] npc/entity/component/NPCComponent.java (59)
-- [ ] npc/entity/component/NPCComponentHolder.java (137)
-- [ ] npc/entity/component/TradingComponent.java (117)
+- [x] npc/entity/component/ActivityTrackingComponent.java (113)
+- [x] npc/entity/component/DrivingComponent.java (99)
+- [x] npc/entity/component/NPCComponent.java (59)
+- [x] npc/entity/component/NPCComponentHolder.java (137)
+- [x] npc/entity/component/TradingComponent.java (117)
 
 ### npc/events
 - [x] npc/events/ArrestRules.java (42)
@@ -1340,14 +1340,14 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/events/TrafficViolationHandler.java (105)
 
 ### npc/goals
-- [ ] npc/goals/MoveToHomeGoal.java (146)
-- [ ] npc/goals/MoveToLeisureGoal.java (225)
-- [ ] npc/goals/MoveToWorkGoal.java (151)
-- [ ] npc/goals/PoliceCombatGoal.java (222)
-- [ ] npc/goals/PolicePatrolGoal.java (195)
-- [ ] npc/goals/PolicePursuitGoal.java (79)
-- [ ] npc/goals/PoliceStationGoal.java (160)
-- [ ] npc/goals/QuestEscortGoal.java (103)
+- [x] npc/goals/MoveToHomeGoal.java (146)
+- [x] npc/goals/MoveToLeisureGoal.java (225)
+- [x] npc/goals/MoveToWorkGoal.java (151)
+- [x] npc/goals/PoliceCombatGoal.java (222)
+- [x] npc/goals/PolicePatrolGoal.java (195)
+- [x] npc/goals/PolicePursuitGoal.java (79)
+- [x] npc/goals/PoliceStationGoal.java (160)
+- [x] npc/goals/QuestEscortGoal.java (103)
 
 ### npc/items
 - [x] npc/items/EntityRemoverItem.java (123)
@@ -1492,17 +1492,17 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/network/WantedListSyncPacket.java (81)
 
 ### npc/overhead
-- [ ] npc/overhead/NPCOverhead.java (110)
-- [ ] npc/overhead/NPCOverheadClient.java (51)
-- [ ] npc/overhead/NPCOverheadClientEvents.java (29)
+- [x] npc/overhead/NPCOverhead.java (110)
+- [x] npc/overhead/NPCOverheadClient.java (51)
+- [x] npc/overhead/NPCOverheadClientEvents.java (29)
 - [x] npc/overhead/NPCOverheadPacket.java (57)
-- [ ] npc/overhead/NPCOverheadRenderer.java (79)
-- [ ] npc/overhead/NPCStatusHandler.java (57)
-- [ ] npc/overhead/NPCStatusRules.java (39)
-- [ ] npc/overhead/OverheadRules.java (129)
-- [ ] npc/overhead/OverheadStatus.java (37)
-- [ ] npc/overhead/QuestMarkerHandler.java (20)
-- [ ] npc/overhead/QuestMarkerRules.java (22)
+- [x] npc/overhead/NPCOverheadRenderer.java (79)
+- [x] npc/overhead/NPCStatusHandler.java (57)
+- [x] npc/overhead/NPCStatusRules.java (39)
+- [x] npc/overhead/OverheadRules.java (129)
+- [x] npc/overhead/OverheadStatus.java (37)
+- [x] npc/overhead/QuestMarkerHandler.java (20)
+- [x] npc/overhead/QuestMarkerRules.java (22)
 
 ### npc/pathfinding
 - [x] npc/pathfinding/NPCNodeEvaluator.java (78)
@@ -1518,7 +1518,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/personality/NPCRelationshipManager.java (312)
 
 ### npc/shop
-- [ ] npc/shop/ShopPricing.java (77)
+- [x] npc/shop/ShopPricing.java (77)
 
 ### package-info.java
 - [ ] package-info.java (42)
