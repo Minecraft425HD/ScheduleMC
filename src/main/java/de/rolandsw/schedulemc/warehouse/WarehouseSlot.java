@@ -41,7 +41,7 @@ public class WarehouseSlot {
             return 0; // Falsches Item
         }
 
-        int space = maxCapacity - currentStock;
+        int space = Math.max(0, maxCapacity - currentStock); // Kapazitaet kann nachtraeglich gesenkt worden sein
         int toAdd = Math.min(amount, space);
         currentStock += toAdd;
         return toAdd;
@@ -110,7 +110,7 @@ public class WarehouseSlot {
         if (allowedItem == null || unlimited) {
             return 0; // Keine Lieferung für unlimited Items!
         }
-        return maxCapacity - currentStock;
+        return Math.max(0, maxCapacity - currentStock);
     }
 
     /**
@@ -136,6 +136,9 @@ public class WarehouseSlot {
     }
 
     public void load(CompoundTag tag) {
+        allowedItem = null;
+        currentStock = 0;
+        unlimited = false;
         if (tag.contains("Item")) {
             String itemIdStr = tag.getString("Item");
             ResourceLocation itemId = ResourceLocation.parse(itemIdStr);

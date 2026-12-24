@@ -117,6 +117,19 @@ public class DynamicMarketManager {
     // UPDATE SYSTEM
     // ═══════════════════════════════════════════════════════════
 
+    /** Echter Handel mit einem NPC; legt den Artikel beim ersten Mal mit dem gezahlten Stueckpreis an. */
+    public void recordTrade(Item item, double unitPrice, int amount, boolean playerBought) {
+        if (!enabled || amount <= 0 || unitPrice <= 0 || item == net.minecraft.world.item.Items.AIR) return;
+        MarketData data = marketData.computeIfAbsent(item, k ->
+            new MarketData(k, unitPrice, supplyDemandFactor, minPriceMultiplier, maxPriceMultiplier));
+        if (playerBought) {
+            data.onItemBought(amount);
+        } else {
+            data.onItemSold(amount);
+        }
+        dirty = true;
+    }
+
     /**
      * Wird jeden Tick aufgerufen (vom Server)
      */

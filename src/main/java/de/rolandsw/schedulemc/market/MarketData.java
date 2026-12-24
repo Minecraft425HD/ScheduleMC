@@ -89,6 +89,12 @@ public class MarketData {
     // SUPPLY & DEMAND UPDATES
     // ═══════════════════════════════════════════════════════════
 
+    /** Ein Spieler hat beim NPC gekauft: die Nachfrage steigt. */
+    public void onItemBought(int amount) {
+        demand += amount;
+        updatePrice();
+    }
+
     /**
      * Item wurde verkauft (erhöht Supply)
      */

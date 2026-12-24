@@ -833,6 +833,8 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.npc.events.PoliceAIHandler.updatePlayerCache(server, currentTick);
             de.rolandsw.schedulemc.npc.events.PoliceAIHandler.updatePoliceCache(server, currentTick);
 
+            de.rolandsw.schedulemc.market.DynamicMarketManager.getInstance().tick();
+
             // Economy Systems - Tick every server tick for day tracking
             if (server.overworld() != null) {
                 long dayTime = server.overworld().getDayTime();

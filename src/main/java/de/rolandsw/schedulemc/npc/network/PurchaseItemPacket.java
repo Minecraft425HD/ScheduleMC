@@ -256,6 +256,8 @@ public class PurchaseItemPacket {
             }
 
             // Reduziere Lagerbestand (nutze Warehouse-Integration)
+            de.rolandsw.schedulemc.market.DynamicMarketManager.getInstance()
+                    .recordTrade(itemToGive.getItem(), (double) totalPrice / quantity, quantity, true);
             merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
 
             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(merchantUUID, player.getUUID(),

@@ -105,34 +105,48 @@ public class WarehouseBlockEntity extends BlockEntity {
      * Fügt Items hinzu (Admin-Befüllung)
      */
     public int addItem(Item item, int amount) {
+        int total = 0;
+        boolean assigned = false;
         for (WarehouseSlot slot : slots) {
-            if (slot.canAccept(item) && !slot.isFull()) {
-                int added = slot.addStock(item, amount);
-                if (added > 0) {
-                    setChanged();
-                    syncToClient();
-                    return added;
+            if (slot.getAllowedItem() == item) {
+                assigned = true;
+                total += slot.addStock(item, amount - total);
+            }
+        }
+        if (!assigned) {
+            for (WarehouseSlot slot : slots) {
+                if (slot.isEmpty()) {
+                    total = slot.addStock(item, amount);
+                    break;
                 }
             }
         }
-        return 0; // Kein Platz
+        if (total > 0) {
+            setChanged();
+            syncToClient();
+        }
+        return total; // 0 = Kein Platz
     }
 
     /**
      * Entfernt Items (Verkauf)
      */
     public int removeItem(Item item, int amount) {
+        int total = 0;
         for (WarehouseSlot slot : slots) {
-            if (slot.getAllowedItem() == item) {
-                int removed = slot.removeStock(amount);
-                if (removed > 0) {
-                    setChanged();
-                    syncToClient();
-                    return removed;
+            if (total < amount && slot.getAllowedItem() == item) {
+                total += slot.removeStock(amount - total);
+                if (slot.getAllowedItem() == null) {
+                    // Ausverkauft: das Fach bleibt dem Artikel zugeordnet, damit nachgeliefert wird
+                    slot.addStock(item, 0);
                 }
             }
         }
-        return 0; // Item nicht gefunden
+        if (total > 0) {
+            setChanged();
+            syncToClient();
+        }
+        return total;
     }
 
     /**
@@ -146,12 +160,13 @@ public class WarehouseBlockEntity extends BlockEntity {
      * Gibt aktuellen Stock zurück
      */
     public int getStock(Item item) {
+        int total = 0;
         for (WarehouseSlot slot : slots) {
             if (slot.getAllowedItem() == item) {
-                return slot.getStock();
+                total += slot.getStock();
             }
         }
-        return 0;
+        return total;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -259,7 +274,7 @@ public class WarehouseBlockEntity extends BlockEntity {
                 // UDPS: Dynamischer Lieferpreis statt statischem Preis
                 double dynamicCost = DeliveryPriceConfig.getDynamicPrice(item, restockAmount);
                 totalCostDynamic += dynamicCost;
-                toDeliver.put(item, restockAmount);
+                toDeliver.merge(item, restockAmount, Integer::sum);
                 LOGGER.debug("  Slot needs restock: item={}, amount={}, dynamicCost={}€ (base={}€/stk)",
                     item.getDescription().getString(), restockAmount, dynamicCost,
                     DeliveryPriceConfig.getBasePrice(item));
@@ -573,9 +588,12 @@ public class WarehouseBlockEntity extends BlockEntity {
         }
 
         // Lade Verkäufer
+        // Auch leere Listen uebernehmen (Client-Sync)
+        linkedSellers.clear();
+        expenses.clear();
+
         if (tag.contains("Sellers")) {
             String sellersStr = tag.getString("Sellers");
-            linkedSellers.clear();
             if (!sellersStr.isEmpty()) {
                 for (String uuidStr : sellersStr.split(",")) {
                     try {
@@ -616,7 +634,6 @@ public class WarehouseBlockEntity extends BlockEntity {
         // Lade Ausgaben
         if (tag.contains("Expenses")) {
             ListTag expensesList = tag.getList("Expenses", 10);
-            expenses.clear();
             for (int i = 0; i < expensesList.size(); i++) {
                 CompoundTag expenseTag = expensesList.getCompound(i);
                 expenses.add(ExpenseEntry.load(expenseTag));

@@ -278,6 +278,9 @@ public class NegotiationPacket {
                 currentDay = player.level().getDayTime() / 24000;
                 npc.getNpcData().getCustomData().putLong("LastTobaccoSale_" + player.getStringUUID(), currentDay);
 
+                de.rolandsw.schedulemc.market.DynamicMarketManager.getInstance()
+                        .recordTrade(soldItem.getItem(), price, 1, false);
+
                 // Quest-System: Melde erfolgreiche Verhandlung
                 QuestEventHandler.reportSuccessfulNegotiation(player, npc);
 

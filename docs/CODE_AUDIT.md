@@ -42,6 +42,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Geld aus dem Dispo an andere (Dauerauftrag, Gang-Kasse, Sparkonto, Kopfgeld, Miete, Grundstueckskauf) gesperrt; Einkaeufe im Dispo bleiben (Entscheidung offen)
 - Krankenhaus-Spawn und Gebuehr nicht gespeichert, ohne Spawn Teleport nach 0/64/0; Shop-Konten nie gespeichert
 - KRITISCH: Fremde konnten auf deinem Grundstueck Maschinen/Faesser/Hopper leeren, Lava giessen, Feuer legen; Explosionen von aussen zerstoerten
+- Lager: ausverkaufte Artikel wurden nie nachgeliefert; doppelt belegte Faecher bezahlt, nicht beliefert; Client sah geleerte Faecher/Verkaeufer weiter
+- /market zeigte immer 0 Artikel (kein Handel gemeldet, Takt nie aufgerufen)
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -1032,10 +1034,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] mapview/util/WorldUpdateListener.java (22)
 
 ### market
-- [ ] market/DynamicMarketManager.java (483)
+- [x] market/DynamicMarketManager.java (483)
 - [x] market/MarketCommand.java (177)
-- [ ] market/MarketData.java (287)
-- [ ] market/SeasonalPriceModifier.java (240)
+- [x] market/MarketData.java (287)
+- [x] market/SeasonalPriceModifier.java (240)
 
 ### mdma
 - [x] mdma/MDMAQuality.java (84)
@@ -2015,25 +2017,25 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] vehicle/vehicle/VehicleSpawnRegistry.java (192)
 
 ### warehouse
-- [ ] warehouse/ExpenseEntry.java (70)
-- [ ] warehouse/WarehouseBlock.java (169)
-- [ ] warehouse/WarehouseBlockEntity.java (670)
-- [ ] warehouse/WarehouseBlocks.java (44)
-- [ ] warehouse/WarehouseManager.java (328)
-- [ ] warehouse/WarehouseSlot.java (150)
+- [x] warehouse/ExpenseEntry.java (70)
+- [x] warehouse/WarehouseBlock.java (169)
+- [x] warehouse/WarehouseBlockEntity.java (670)
+- [x] warehouse/WarehouseBlocks.java (44)
+- [x] warehouse/WarehouseManager.java (328)
+- [x] warehouse/WarehouseSlot.java (150)
 
 ### warehouse/client
-- [ ] warehouse/client/ClientWarehouseNPCCache.java (49)
+- [x] warehouse/client/ClientWarehouseNPCCache.java (49)
 
 ### warehouse/commands
 - [x] warehouse/commands/WarehouseCommand.java (397)
 
 ### warehouse/menu
-- [ ] warehouse/menu/WarehouseMenu.java (69)
-- [ ] warehouse/menu/WarehouseMenuTypes.java (21)
+- [x] warehouse/menu/WarehouseMenu.java (69)
+- [x] warehouse/menu/WarehouseMenuTypes.java (21)
 
 ### warehouse/network
-- [ ] warehouse/network/WarehouseNetworkHandler.java (92)
+- [x] warehouse/network/WarehouseNetworkHandler.java (92)
 
 ### warehouse/network/packet
 - [x] warehouse/network/packet/AddItemToSlotPacket.java (155)

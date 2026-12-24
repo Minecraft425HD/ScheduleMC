@@ -55,7 +55,7 @@ public class MarketCommand {
             MarketData.PriceTrend trend = data.getPriceTrend();
 
             source.sendSuccess(() -> Component.translatable("command.market.item_price",
-                data.getItemName(),
+                Component.translatable(data.getItemName()),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2),
                 trend.getColorCode(),
                 trend.getSymbol(),
@@ -93,7 +93,7 @@ public class MarketCommand {
         List<MarketData> rising = manager.getTrendingUpItems(5);
         for (MarketData data : rising) {
             source.sendSuccess(() -> Component.translatable("command.market.trending_up",
-                data.getItemName(),
+                Component.translatable(data.getItemName()),
                 de.rolandsw.schedulemc.util.MoneyText.number(data.getPriceChangePercent(), 1),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2)
             ), false);
@@ -104,7 +104,7 @@ public class MarketCommand {
         List<MarketData> falling = manager.getTrendingDownItems(5);
         for (MarketData data : falling) {
             source.sendSuccess(() -> Component.translatable("command.market.trending_down",
-                data.getItemName(),
+                Component.translatable(data.getItemName()),
                 de.rolandsw.schedulemc.util.MoneyText.number(data.getPriceChangePercent(), 1),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2)
             ), false);
@@ -166,7 +166,7 @@ public class MarketCommand {
 
             source.sendSuccess(() -> Component.translatable("command.market.top_volume",
                 rank,
-                data.getItemName(),
+                Component.translatable(data.getItemName()),
                 de.rolandsw.schedulemc.util.MoneyText.of(data.getCurrentPrice(), 2),
                 de.rolandsw.schedulemc.util.MoneyText.number(data.getPriceMultiplier(), 2)
             ), false);

@@ -192,18 +192,6 @@ public class WarehouseManager {
     /**
      * Block Break Event - Auto-deregistriere entfernte Warehouses
      */
-    @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        EventHelper.handleBlockBreak(event, player -> {
-            if (!(event.getLevel() instanceof ServerLevel level)) return;
-
-            BlockEntity be = level.getBlockEntity(event.getPos());
-            if (be instanceof WarehouseBlockEntity) {
-                unregisterWarehouse(level, event.getPos());
-            }
-        });
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PERSISTENCE
     // ═══════════════════════════════════════════════════════════
