@@ -108,6 +108,15 @@ public class KeyItem extends Item {
         return key;
     }
 
+    /** Ein geschnittener Schluessel heisst nicht mehr "Rohling". */
+    @Override
+    public Component getName(ItemStack stack) {
+        if (!isBlank(stack) && stack.getTag() != null) {
+            return Component.translatable("item.schedulemc.cut_key", stack.getTag().getString("lock_id"));
+        }
+        return super.getName(stack);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();

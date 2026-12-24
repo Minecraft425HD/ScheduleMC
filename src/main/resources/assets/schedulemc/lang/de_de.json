@@ -6226,5 +6226,6 @@
   "transaction.workshop_order": "Werkstattauftrag: %s Leistungen",
   "transaction.transfer_to": "Überweisung an %s",
   "transaction.transfer_from": "Überweisung von %s",
-  "item.schedulemc.pasteurized_milk": "Pasteurisierte Milch"
+  "item.schedulemc.pasteurized_milk": "Pasteurisierte Milch",
+  "item.schedulemc.cut_key": "Schlüssel (%s)"
 }
