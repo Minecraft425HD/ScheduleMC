@@ -27,6 +27,64 @@ public class TextureArtGen {
         garden();
         smokePuff();
         machines();
+        npcSkins();
+    }
+
+    // ── NPC-Skins (64x64, Aufteilung eines Spieler-Skins) ─────────
+
+    /** Die vier Seiten eines Koerperteils: rechts, vorn, links, hinten nebeneinander. */
+    static void limb(int u, int v, int width, int depth, int height, int rgb) {
+        rect(u + depth, v, width, depth, shade(rgb, 18));
+        rect(u + depth + width, v, width, depth, shade(rgb, -35));
+        rect(u, v + depth, depth, height, shade(rgb, -14));
+        rect(u + depth, v + depth, width, height, rgb);
+        rect(u + depth + width, v + depth, depth, height, shade(rgb, -14));
+        rect(u + depth * 2 + width, v + depth, width, height, shade(rgb, -24));
+    }
+
+    static void npcSkin(boolean police, String name) throws Exception {
+        img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int skin = 0xD9A57A, hair = police ? 0x1C2746 : 0x4A2E1A;
+        int shirt = police ? 0x233A70 : 0x3E7A52, legs = police ? 0x1A2038 : 0x3B4A66, shoes = 0x1E1A18;
+        // Kopf: Gesicht, darueber Haare bzw. Muetze
+        limb(0, 0, 8, 8, 8, skin);
+        rect(8, 0, 8, 8, hair);
+        rect(0, 8, 32, police ? 3 : 2, hair);
+        rect(24, 8, 8, police ? 4 : 6, hair);
+        if (police) {
+            rect(8, 10, 8, 1, 0x0E1220);
+            rect(11, 8, 2, 2, 0xF2C14E);
+        }
+        rect(9, 12, 2, 1, 0xFFFFFF);
+        rect(13, 12, 2, 1, 0xFFFFFF);
+        px(10, 12, 0x2A3A55);
+        px(13, 12, 0x2A3A55);
+        rect(11, 14, 2, 1, 0x9A6248);
+        // Rumpf
+        limb(16, 16, 8, 4, 12, shirt);
+        rect(20, 30, 8, 2, police ? 0x14161C : 0x5E3A1C);
+        rect(23, 30, 2, 2, 0xC9A24A);
+        rect(23, 20, 2, 2, skin);
+        if (police) {
+            rect(21, 22, 2, 2, 0xF2C14E);
+            rect(24, 22, 1, 8, 0x14161C);
+        } else {
+            rect(24, 22, 1, 8, shade(shirt, -30));
+        }
+        // Arme: kurzer bzw. langer Aermel, Hand in Hautfarbe
+        limb(40, 16, 4, 4, 12, shirt);
+        rect(40, police ? 29 : 25, 16, police ? 3 : 7, skin);
+        rect(48, 16, 4, 4, shade(skin, -35));
+        // Beine mit Schuhen
+        limb(0, 16, 4, 4, 12, legs);
+        rect(0, 29, 16, 3, shoes);
+        rect(8, 16, 4, 4, shoes);
+        ImageIO.write(img, "png", new File(assets.resolve("textures/entity/npc/" + name + ".png").toString()));
+    }
+
+    static void npcSkins() throws Exception {
+        npcSkin(false, "default");
+        npcSkin(true, "police");
     }
 
     // ── Geldautomat, Aufzug, Industrieboden ───────────────────────
@@ -240,7 +298,7 @@ public class TextureArtGen {
     }
 
     static void px(int x, int y, int rgb) {
-        if (x >= 0 && y >= 0 && x < 32 && y < 32) img.setRGB(x, y, 0xFF000000 | rgb);
+        if (x >= 0 && y >= 0 && x < img.getWidth() && y < img.getHeight()) img.setRGB(x, y, 0xFF000000 | rgb);
     }
 
     static void rect(int x, int y, int w, int h, int rgb) {

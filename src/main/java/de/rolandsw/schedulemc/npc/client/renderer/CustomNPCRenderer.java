@@ -24,6 +24,8 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
     // Cached ResourceLocations (Performance-Optimierung)
     private static final ResourceLocation DEFAULT_SKIN =
         ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/entity/npc/default.png");
+    private static final ResourceLocation POLICE_SKIN =
+        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/entity/npc/police.png");
     private static final ResourceLocation STEVE_SKIN =
         ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png");
     private static final ResourceLocation ALEX_SKIN =
@@ -51,14 +53,16 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
         }
 
         // Prüfe, ob es ein Custom Skin ist (endet mit .png)
-        if (skinFileName.endsWith(".png")) {
+        ResourceLocation skin = skinFileName.endsWith(".png")
             // Lade den Custom Skin dynamisch (mit Cache)
-            return customSkinCache.computeIfAbsent(skinFileName,
-                CustomSkinManager::loadCustomSkin);
-        }
+            ? customSkinCache.computeIfAbsent(skinFileName, CustomSkinManager::loadCustomSkin)
+            : DEFAULT_SKIN;
 
-        // Fallback zu default skin
-        return DEFAULT_SKIN;
+        // Polizisten ohne eigenen Skin tragen Uniform
+        if (DEFAULT_SKIN.equals(skin) && entity.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE) {
+            return POLICE_SKIN;
+        }
+        return skin;
     }
 
     @Override
