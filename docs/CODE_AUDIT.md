@@ -55,24 +55,25 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Gang: Rauswurf nach 6 Minuten statt 6 Wochen, Stellvertreter konnte Boss degradieren, Gebiete/Kasse aufgeloester Gangs verloren, langer Gebietsname sprengte Sync
 - Gang-Auftraege zahlten anders als angezeigt, Bonus nie ausgezahlt; Namensschilder mit Gang-Info riesig und unausgerichtet
 - KRITISCH: Story-Missionen verschwanden nach jedem Neustart samt Fortschritt; ohne Zaehlbedingung nie abschliessbar
-- Offen: Der Missionseditor bietet ~180 Bausteine an, das Spiel fuehrt ~17 aus (Editor warnt jetzt beim Speichern)
+- Missionseditor: nur ~17 der ~180 Bausteine wurden ausgefuehrt (jetzt alle, 150 Faelle im Spiel bestanden)
 - Schuldhaft mit 0 Euro Kaution freikaufbar; Festnahme ohne Gefaengnis teleportierte nach 0/0/0
-- Offen: Gang-Szenarien "aktiv in Rotation" werden nirgends ausgefuehrt
+- Gang-Szenarien "aktiv in Rotation" liefen nie (jetzt als Auftraege in der Gang-App)
 - Fahrzeuge: Oelwechsel wirkungslos, Gratis-Tanken ausserhalb von Shops und per Kanister, falsche Tankgroessen
 - Client: Regler boten Werte an, die die Config ablehnt; Preis-Editor ohne Wirkung fuer Meth/MDMA/LSD; Spieler blieben nach Schliessen einer Handy-App angriffsgeschuetzt; doppelte Waehrungszeichen; Gang-App teils deutsch, Kopfzeilen-Klick warf Mitglieder raus; Listen und Texte ragten aus Fenstern
 - Karte: NPC-Punkte waren nie sichtbar (Kreise wurden verworfen); Zielfahne, Suchkreis und NPCs falsch skaliert
 - Assets: Ventilator-, Kakaoschalen-, Ale-Hefe- und Fernbedienungs-Modell fehlerhaft; 14 Fahrzeug-Gegenstaende ohne Namen
 
 ### Noch offen aus den Befunden
-- Reifehoehlen zeigen im Fenster kein Alter; einige nicht angezeigte Enum-Namen sind intern noch gemischt deutsch/englisch
+- Einige nicht angezeigte Enum-Namen sind intern noch gemischt deutsch/englisch
+- Entscheidung offen: Einkaeufe im Dispo bleiben erlaubt
 
 ## Arbeitsstand
 
-Alle Dateien gelesen (Stand 2026-12-24). Im Spiel geprueft: Maschinen-Durchlauf, Abbau-Drops (150 Bloecke),
-Korrekturtests, Karte mit NPC-Punkten, mehrere Handy-Apps und Einstellungsfenster, Gegenstandsnamen und Modelle.
+Alle Dateien gelesen (Stand 2026-12-24). Im Spiel geprueft: alle 148 Bloecke angeklickt (107 Fenster angesehen), alle
+Handy-Apps, 150 Missionsfaelle, 212 Befehle, Schutz/Schloesser/Gefaengnis/Gang (28 Pruefungen), Lieferungen,
+Ladenbesitz, Bank, Werkstatt, Abschleppen, Karte und Navigation, Abbau-Drops.
 
-Nur kompiliert bzw. unit-getestet, noch nicht im Spiel: viele Korrekturen an Befehlen, Wirtschaft, Schutz,
-Lager, Abschleppen, Schloessern, Erfolgen, Gang, Missionen, Gefaengnis, Fahrzeugen und Zielfahne/Suchkreis.
+Nicht im Spiel pruefbar gewesen: Mehrspieler mit zwei echten Spielern und dedizierter Server.
 
 ## Dateien
 
