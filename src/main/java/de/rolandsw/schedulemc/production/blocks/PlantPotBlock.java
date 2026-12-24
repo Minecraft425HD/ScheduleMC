@@ -533,7 +533,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             if (!mushroom.canHarvest()) {
                 if (!mushroom.isFullyGrown()) {
-                    String phase = mushroom.isIncubating() ? "Inkubation" : "Fruchtung";
+                    Component phase = Component.translatable(mushroom.isIncubating()
+                        ? "block.plant_pot.phase_incubation" : "block.plant_pot.phase_fruiting");
                     player.displayClientMessage(Component.translatable(
                         "block.plant_pot.mushroom_not_ready",
                         phase,
@@ -564,6 +565,10 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
                     quality = quality.upgrade();
                 }
+                var lamp = potBE.matchingClimateLamp();
+                if (lamp != null && level.random.nextDouble() < lamp.getQualityBonus()) {
+                    quality = quality.upgrade();
+                }
 
                 ItemStack freshMushrooms = FreshMushroomItem.create(
                     harvested.getType(),
@@ -572,6 +577,9 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 );
 
                 player.getInventory().add(freshMushrooms);
+                if (!freshMushrooms.isEmpty()) {
+                    popResource(level, pos, freshMushrooms);
+                }
                 de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield, quality);
                 potBE.setChanged();
                 level.sendBlockUpdated(pos, state, state, 3);
@@ -580,7 +588,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
                     Component.translatable("block.plant_pot.mushroom_remaining_flushes", remainingFlushes).getString() :
                     Component.translatable("block.plant_pot.mushroom_last_flush").getString();
 
-                String qualityBoostMsg = potType.hasQualityBoost() ? " §d(+1 quality!)" : "";
+                Component qualityBoostMsg = potType.hasQualityBoost()
+                    ? Component.translatable("block.plant_pot.quality_boost") : Component.empty();
                 player.displayClientMessage(Component.translatable(
                     "block.plant_pot.mushroom_harvested",
                     yield,

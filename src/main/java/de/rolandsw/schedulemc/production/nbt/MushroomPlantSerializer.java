@@ -57,6 +57,7 @@ public class MushroomPlantSerializer implements PlantSerializer {
                         plantTag.getString("Quality"), ex);
             }
             plant.setGrowthStage(plantTag.getInt("GrowthStage"));
+            plant.setTicksGrown(plantTag.getInt("TicksGrown"));
             plant.setCurrentFlush(plantTag.getInt("CurrentFlush"));
         }
     }

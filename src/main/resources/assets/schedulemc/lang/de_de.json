@@ -1,4 +1,6 @@
 {
+  "block.plant_pot.phase_incubation": "Inkubation",
+  "block.plant_pot.phase_fruiting": "Fruchtung",
   "enum.meth_color.poor": "weiß",
   "enum.meth_color.good": "gelblich",
   "enum.meth_color.very_good": "bläulich",

@@ -153,6 +153,11 @@ public class MushroomPlantData {
         return growthStage;
     }
 
+    /** Fuer das Laden aus NBT. */
+    public void setTicksGrown(int ticks) {
+        this.ticksGrown = Math.max(0, ticks);
+    }
+
     public void setGrowthStage(int stage) {
         this.growthStage = Math.min(7, Math.max(0, stage));
     }

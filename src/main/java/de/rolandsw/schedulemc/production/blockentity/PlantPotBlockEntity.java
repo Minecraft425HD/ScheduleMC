@@ -73,7 +73,8 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
                     if (!handler.canGrow(level, worldPosition, potData)) {  // NOPMD
                         // Licht nicht ausreichend
                     } else {
-                        double lightSpeedMultiplier = getLightSpeedMultiplier();
+                        double lightSpeedMultiplier = potData.hasMushroomPlant()
+                        ? getMushroomSpeedMultiplier() : getLightSpeedMultiplier();
                         if (lightSpeedMultiplier <= 0) {
                             // Kein Licht (Nacht oder innen ohne Growlight): kein Wachstum
                         } else {
@@ -204,8 +205,17 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         }
 
         // Pflanzen-Daten laden (Strategy Pattern - eliminiert ~130 Zeilen Duplikation)
+        // Aussaat beim Laden darf nicht an verbrauchter Erde scheitern
+        double savedSoil = potData.getSoilLevelExact();
+        boolean savedHasSoil = potData.hasSoil();
+        potData.setSoilLevel(potData.getMaxSoil());
         for (PlantSerializer serializer : PlantSerializerFactory.getAllSerializers()) {
             serializer.loadPlant(potData, tag);
+        }
+
+        potData.setSoilLevel(savedHasSoil ? savedSoil : 0);
+        if (tag.contains("SoilLevelAtPlanting")) {
+            potData.setSoilLevelAtPlanting(tag.getDouble("SoilLevelAtPlanting"));
         }
 
         // Mist-Status laden (falls nicht durch Pilz gesetzt)
@@ -223,6 +233,29 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         }
     }
 
+
+    /** Pilze wachsen im Dunkeln; die Lichtgrenze prueft der MushroomGrowthHandler. */
+    private double getMushroomSpeedMultiplier() {
+        var lamp = matchingClimateLamp();
+        return 0.5 * (1.0 + (lamp == null ? 0.0 : lamp.getGrowthBonus()));
+    }
+
+    /** Beste Klimalampe neben dem Topf, deren Modus zur Pilzsorte passt, sonst null. */
+    public de.rolandsw.schedulemc.mushroom.blocks.ClimateLampTier matchingClimateLamp() {
+        if (level == null || !potData.hasMushroomPlant()) return null;
+        var needed = de.rolandsw.schedulemc.mushroom.blockentity.ClimateLampBlockEntity
+            .modeFor(potData.getMushroomPlant().getType());
+        de.rolandsw.schedulemc.mushroom.blocks.ClimateLampTier best = null;
+        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (level.getBlockEntity(worldPosition.relative(direction))
+                    instanceof de.rolandsw.schedulemc.mushroom.blockentity.ClimateLampBlockEntity lamp
+                    && lamp.getCurrentMode() == needed
+                    && (best == null || lamp.getTier().ordinal() > best.ordinal())) {
+                best = lamp.getTier();
+            }
+        }
+        return best;
+    }
 
     /**
      * Berechnet Wachstumsgeschwindigkeits-Multiplikator basierend auf Licht

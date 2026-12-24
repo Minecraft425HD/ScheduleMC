@@ -42,6 +42,11 @@ public class CannabisPlantData {
         return growthStage;
     }
 
+    /** Fuer das Laden aus NBT. */
+    public void setTicksGrown(int ticks) {
+        this.ticksGrown = Math.max(0, ticks);
+    }
+
     public void setGrowthStage(int stage) {
         this.growthStage = Math.max(0, Math.min(7, stage));
     }

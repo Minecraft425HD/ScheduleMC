@@ -28,6 +28,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - MDMA: Qualitaet ueber Nachlegen aufwertbar, Nachlegen kurz vor Ende, Inhalte beim Abbauen verloren
 - KRITISCH: 124 Bloecke (alle Maschinen, Toepfe, Lampen, Gestelle) liessen beim Abbauen nichts fallen (keine Beute-Tabellen); im Spiel geprueft, 150 Varianten liefern genau 1 Item
 - Pilze: mittlere/grosse Klimalampe wurde nach dem Neuladen zur kleinen
+- KRITISCH: Pflanzen verloren beim Neuladen Daten, wenn wenig Erde uebrig war; Duenger/Booster wirkten bei jedem Laden erneut; Wachstum begann wieder bei null
+- Pilze wuchsen im Dunkeln nicht; Klimalampen ohne Wirkung (Boni jetzt aktiv, Licht gedimmt); volle Taschen verloren die Ernte
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -37,7 +39,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: production, utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: utility, weapon, fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -1549,56 +1551,56 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] poppy/screen/ScoringMachineScreen.java (148)
 
 ### production
-- [ ] production/ProductionSize.java (58)
+- [x] production/ProductionSize.java (58)
 
 ### production/blockentity
-- [ ] production/blockentity/AbstractItemHandlerBlockEntity.java (87)
-- [ ] production/blockentity/PlantPotBlockEntity.java (268)
+- [x] production/blockentity/AbstractItemHandlerBlockEntity.java (87)
+- [x] production/blockentity/PlantPotBlockEntity.java (268)
 
 ### production/blocks
-- [ ] production/blocks/PlantPotBlock.java (620)
+- [x] production/blocks/PlantPotBlock.java (620)
 
 ### production/core
-- [ ] production/core/DrugAddiction.java (73)
-- [ ] production/core/DrugLaw.java (98)
-- [ ] production/core/DrugType.java (49)
-- [ ] production/core/PotType.java (85)
-- [ ] production/core/ProductionQuality.java (57)
-- [ ] production/core/ProductionType.java (111)
+- [x] production/core/DrugAddiction.java (73)
+- [x] production/core/DrugLaw.java (98)
+- [x] production/core/DrugType.java (49)
+- [x] production/core/PotType.java (85)
+- [x] production/core/ProductionQuality.java (57)
+- [x] production/core/ProductionType.java (111)
 
 ### production/data
-- [ ] production/data/PlantPotData.java (514)
+- [x] production/data/PlantPotData.java (514)
 
 ### production/growth
-- [ ] production/growth/AbstractPlantGrowthHandler.java (84)
-- [ ] production/growth/CannabisGrowthHandler.java (36)
-- [ ] production/growth/CocaGrowthHandler.java (36)
-- [ ] production/growth/CoffeeGrowthHandler.java (33)
-- [ ] production/growth/GrapeGrowthHandler.java (33)
-- [ ] production/growth/MushroomGrowthHandler.java (67)
-- [ ] production/growth/PlantGrowthHandler.java (53)
-- [ ] production/growth/PlantGrowthHandlerFactory.java (61)
-- [ ] production/growth/PoppyGrowthHandler.java (36)
-- [ ] production/growth/TobaccoGrowthHandler.java (36)
+- [x] production/growth/AbstractPlantGrowthHandler.java (84)
+- [x] production/growth/CannabisGrowthHandler.java (36)
+- [x] production/growth/CocaGrowthHandler.java (36)
+- [x] production/growth/CoffeeGrowthHandler.java (33)
+- [x] production/growth/GrapeGrowthHandler.java (33)
+- [x] production/growth/MushroomGrowthHandler.java (67)
+- [x] production/growth/PlantGrowthHandler.java (53)
+- [x] production/growth/PlantGrowthHandlerFactory.java (61)
+- [x] production/growth/PoppyGrowthHandler.java (36)
+- [x] production/growth/TobaccoGrowthHandler.java (36)
 
 ### production/items
-- [ ] production/items/PackagedDrugItem.java (385)
+- [x] production/items/PackagedDrugItem.java (385)
 
 ### production/machine
-- [ ] production/machine/FedMachine.java (108)
-- [ ] production/machine/FeedMachineMenu.java (222)
-- [ ] production/machine/FeedMachineScreen.java (115)
+- [x] production/machine/FedMachine.java (108)
+- [x] production/machine/FeedMachineMenu.java (222)
+- [x] production/machine/FeedMachineScreen.java (115)
 
 ### production/nbt
-- [ ] production/nbt/CannabisPlantSerializer.java (78)
-- [ ] production/nbt/CocaPlantSerializer.java (70)
-- [ ] production/nbt/CoffeePlantSerializer.java (70)
-- [ ] production/nbt/GrapePlantSerializer.java (59)
-- [ ] production/nbt/MushroomPlantSerializer.java (73)
-- [ ] production/nbt/PlantSerializer.java (39)
-- [ ] production/nbt/PlantSerializerFactory.java (49)
-- [ ] production/nbt/PoppyPlantSerializer.java (70)
-- [ ] production/nbt/TobaccoPlantSerializer.java (77)
+- [x] production/nbt/CannabisPlantSerializer.java (78)
+- [x] production/nbt/CocaPlantSerializer.java (70)
+- [x] production/nbt/CoffeePlantSerializer.java (70)
+- [x] production/nbt/GrapePlantSerializer.java (59)
+- [x] production/nbt/MushroomPlantSerializer.java (73)
+- [x] production/nbt/PlantSerializer.java (39)
+- [x] production/nbt/PlantSerializerFactory.java (49)
+- [x] production/nbt/PoppyPlantSerializer.java (70)
+- [x] production/nbt/TobaccoPlantSerializer.java (77)
 
 ### region
 - [ ] region/PlotArea.java (298)

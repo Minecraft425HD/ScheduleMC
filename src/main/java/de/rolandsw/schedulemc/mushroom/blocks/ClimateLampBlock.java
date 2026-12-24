@@ -90,8 +90,8 @@ public class ClimateLampBlock extends Block implements EntityBlock {
     public int getLightEmission(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
         TemperatureMode mode = state.getValue(MODE);
         return switch (mode) {
-            case COLD -> 4;   // Leichtes blaues Licht
-            case WARM -> 8;   // Wärmeres Licht
+            case COLD -> 2;   // Leichtes blaues Licht
+            case WARM -> 3;   // schwach, damit die Pilze daneben dunkel bleiben
             case OFF -> 0;
         };
     }

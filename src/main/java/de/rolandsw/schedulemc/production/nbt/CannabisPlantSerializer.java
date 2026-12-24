@@ -50,6 +50,9 @@ public class CannabisPlantSerializer implements PlantSerializer {
 
         CannabisPlantData plant = potData.getCannabisPlant();
         if (plant != null) {
+            if (plantTag.getBoolean("HasFertilizer")) plant.applyFertilizer();
+            if (plantTag.getBoolean("HasGrowthBooster")) plant.applyGrowthBooster();
+            if (plantTag.getBoolean("HasQualityBooster")) plant.applyQualityBooster();
             try {
                 plant.setQuality(CannabisQuality.valueOf(plantTag.getString("Quality")));
             } catch (IllegalArgumentException ex) {
@@ -57,12 +60,9 @@ public class CannabisPlantSerializer implements PlantSerializer {
                         plantTag.getString("Quality"), ex);
             }
             plant.setGrowthStage(plantTag.getInt("GrowthStage"));
-            // CannabisPlantData uses incrementTicks not setTicksGrown; restore via direct field approach not available
+            plant.setTicksGrown(plantTag.getInt("TicksGrown"));
             // Skip ticksGrown restoration - growthStage is more important
 
-            if (plantTag.getBoolean("HasFertilizer")) plant.applyFertilizer();
-            if (plantTag.getBoolean("HasGrowthBooster")) plant.applyGrowthBooster();
-            if (plantTag.getBoolean("HasQualityBooster")) plant.applyQualityBooster();
         }
     }
 
