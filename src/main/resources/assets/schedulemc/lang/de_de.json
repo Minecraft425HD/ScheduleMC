@@ -6225,5 +6225,6 @@
   "transaction.wage": "Lohn",
   "transaction.workshop_order": "Werkstattauftrag: %s Leistungen",
   "transaction.transfer_to": "Überweisung an %s",
-  "transaction.transfer_from": "Überweisung von %s"
+  "transaction.transfer_from": "Überweisung von %s",
+  "item.schedulemc.pasteurized_milk": "Pasteurisierte Milch"
 }

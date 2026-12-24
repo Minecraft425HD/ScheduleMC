@@ -142,6 +142,9 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
                 if (quality == null) {
                     quality = CheeseQuality.determineQuality(1.0, ThreadLocalRandom.current());
                 }
+                if (PasteurizedMilk.is(milkInput) && quality == CheeseQuality.POOR) {
+                    quality = CheeseQuality.GOOD; // keimfreie Milch ergibt nie schlechten Kaese
+                }
 
                 // Curdling complete: Milk + Rennet → Cheese Curd
                 int curdCount = milkInput.getCount() * 4; // 1 bucket = 4 curds

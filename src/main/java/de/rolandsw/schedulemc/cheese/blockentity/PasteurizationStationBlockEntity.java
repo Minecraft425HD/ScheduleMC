@@ -53,7 +53,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
 
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-                return slot == 0 && stack.getItem() == Items.MILK_BUCKET;
+                return slot == 0 && stack.getItem() == Items.MILK_BUCKET && !PasteurizedMilk.is(stack);
             }
 
             @Override
@@ -118,7 +118,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
             if (pasteurizationProgress >= getTotalPasteurizationTime()) {
                 de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Pasteurization complete: Raw Milk → Pasteurized Milk
-                ItemStack pasteurizedMilk = new ItemStack(Items.MILK_BUCKET, inputStack.getCount());
+                ItemStack pasteurizedMilk = PasteurizedMilk.create(inputStack.getCount());
 
                 outputStack = pasteurizedMilk;
                 inputStack = ItemStack.EMPTY;

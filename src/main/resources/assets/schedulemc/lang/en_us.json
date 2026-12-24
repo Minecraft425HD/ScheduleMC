@@ -6225,5 +6225,6 @@
   "transaction.wage": "Wage",
   "transaction.workshop_order": "Workshop order: %s services",
   "transaction.transfer_to": "Transfer to %s",
-  "transaction.transfer_from": "Transfer from %s"
+  "transaction.transfer_from": "Transfer from %s",
+  "item.schedulemc.pasteurized_milk": "Pasteurized Milk"
 }
