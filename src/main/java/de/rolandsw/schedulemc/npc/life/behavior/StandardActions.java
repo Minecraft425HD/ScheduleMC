@@ -67,7 +67,7 @@ public class StandardActions {
 
             // Flucht-Ziel berechnen
             Vec3 fleePos = npc.position().add(fleeDirection.scale(FLEE_DISTANCE));
-            fleeTarget = new BlockPos((int) fleePos.x, (int) fleePos.y, (int) fleePos.z);
+            fleeTarget = BlockPos.containing(fleePos.x, fleePos.y, fleePos.z);
 
             // Navigation starten
             npc.getNavigation().moveTo(fleeTarget.getX(), fleeTarget.getY(), fleeTarget.getZ(), 1.3);
@@ -95,7 +95,7 @@ public class StandardActions {
                     fleeDirection = npcPos.subtract(threatPos).normalize();
 
                     Vec3 newFleePos = npc.position().add(fleeDirection.scale(FLEE_DISTANCE));
-                    fleeTarget = new BlockPos((int) newFleePos.x, (int) newFleePos.y, (int) newFleePos.z);
+                    fleeTarget = BlockPos.containing(newFleePos.x, newFleePos.y, newFleePos.z);
                     npc.getNavigation().moveTo(fleeTarget.getX(), fleeTarget.getY(), fleeTarget.getZ(), 1.3);
                 }
             }
@@ -112,7 +112,7 @@ public class StandardActions {
                     ).normalize();
 
                     Vec3 newFleePos = npc.position().add(fleeDirection.scale(FLEE_DISTANCE / 2));
-                    fleeTarget = new BlockPos((int) newFleePos.x, (int) newFleePos.y, (int) newFleePos.z);
+                    fleeTarget = BlockPos.containing(newFleePos.x, newFleePos.y, newFleePos.z);
                     npc.getNavigation().moveTo(fleeTarget.getX(), fleeTarget.getY(), fleeTarget.getZ(), 1.3);
                     stuckCounter = 0;
                 }

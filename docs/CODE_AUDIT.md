@@ -37,6 +37,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Fahrzeuge: fremde Fahrzeuge in der Werkstatt aenderbar, Tanken/Lenken ohne Pruefung, Reifenstapel verschwand; Nebenkosten-Schulden gingen an den Kaeufer ueber
 - Apartments: Kaution folgte der aktuellen Miete (Geldschleife), bei Raeumung verloren
 - Befehle: /gang create und accept ohne Level und Gebuehr, /lock code durchprobierbar aus jeder Entfernung
+- Blockkoordinaten bei negativen Werten falsch gerundet (Nebenkostenbefehl, Flucht, Fahrzeug, Suche)
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -46,7 +47,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: Netzwerk/Befehle (commands, *Packet), fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: Wirtschaft (economy, market, managers), Grundstuecke (region), Speichern
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -73,11 +74,11 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 ### achievement/network
 - [ ] achievement/network/AchievementData.java (97)
 - [ ] achievement/network/AchievementNetworkHandler.java (85)
-- [ ] achievement/network/RequestAchievementConfigPacket.java (52)
-- [ ] achievement/network/RequestAchievementDataPacket.java (87)
-- [ ] achievement/network/SaveAchievementConfigPacket.java (71)
-- [ ] achievement/network/SyncAchievementConfigPacket.java (49)
-- [ ] achievement/network/SyncAchievementDataPacket.java (81)
+- [x] achievement/network/RequestAchievementConfigPacket.java (52)
+- [x] achievement/network/RequestAchievementDataPacket.java (87)
+- [x] achievement/network/SaveAchievementConfigPacket.java (71)
+- [x] achievement/network/SyncAchievementConfigPacket.java (49)
+- [x] achievement/network/SyncAchievementDataPacket.java (81)
 
 ### beer
 - [x] beer/BeerAgeLevel.java (56)
@@ -401,7 +402,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### client/network
 - [ ] client/network/SmartphoneNetworkHandler.java (38)
-- [ ] client/network/SmartphoneStatePacket.java (38)
+- [x] client/network/SmartphoneStatePacket.java (38)
 
 ### client/screen
 - [ ] client/screen/CombinationLockScreen.java (172)
@@ -547,16 +548,16 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] coffee/screen/WetProcessingStationScreen.java (113)
 
 ### commands
-- [ ] commands/AdminCommand.java (90)
-- [ ] commands/CityCommand.java (33)
-- [ ] commands/CommandExecutor.java (193)
-- [ ] commands/CompanionCommand.java (148)
-- [ ] commands/EconomyAdminCommand.java (167)
-- [ ] commands/HealthCommand.java (359)
-- [ ] commands/MoneyCommand.java (239)
-- [ ] commands/PerfCommand.java (84)
-- [ ] commands/PlotCommand.java (1202)
-- [ ] commands/PoliceDebugCommand.java (77)
+- [x] commands/AdminCommand.java (90)
+- [x] commands/CityCommand.java (33)
+- [x] commands/CommandExecutor.java (193)
+- [x] commands/CompanionCommand.java (148)
+- [x] commands/EconomyAdminCommand.java (167)
+- [x] commands/HealthCommand.java (359)
+- [x] commands/MoneyCommand.java (239)
+- [x] commands/PerfCommand.java (84)
+- [x] commands/PlotCommand.java (1202)
+- [x] commands/PoliceDebugCommand.java (77)
 
 ### config
 - [ ] config/ClientConfig.java (27)
@@ -569,8 +570,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] config/TobaccoConfig.java (194)
 
 ### config/network
-- [ ] config/network/ClientLanguagePacket.java (35)
-- [ ] config/network/SaveConfigValuesPacket.java (150)
+- [x] config/network/ClientLanguagePacket.java (35)
+- [x] config/network/SaveConfigValuesPacket.java (150)
 
 ### data
 - [ ] data/DailyReward.java (96)
@@ -630,8 +631,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] economy/blocks/EconomyBlocks.java (60)
 
 ### economy/commands
-- [ ] economy/commands/HospitalCommand.java (72)
-- [ ] economy/commands/StateCommand.java (108)
+- [x] economy/commands/HospitalCommand.java (72)
+- [x] economy/commands/StateCommand.java (108)
 
 ### economy/events
 - [ ] economy/events/CashSlotRestrictionHandler.java (194)
@@ -646,13 +647,13 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] economy/menu/EconomyMenuTypes.java (21)
 
 ### economy/network
-- [ ] economy/network/ATMTransactionPacket.java (90)
+- [x] economy/network/ATMTransactionPacket.java (90)
 - [ ] economy/network/ClientBankDataCache.java (545)
 - [ ] economy/network/EconomyNetworkHandler.java (56)
-- [ ] economy/network/RequestATMDataPacket.java (50)
-- [ ] economy/network/RequestBankDataPacket.java (205)
-- [ ] economy/network/SyncATMDataPacket.java (63)
-- [ ] economy/network/SyncFullBankDataPacket.java (387)
+- [x] economy/network/RequestATMDataPacket.java (50)
+- [x] economy/network/RequestBankDataPacket.java (205)
+- [x] economy/network/SyncATMDataPacket.java (63)
+- [x] economy/network/SyncFullBankDataPacket.java (387)
 
 ### economy
 - [ ] economy/package-info.java (61)
@@ -676,7 +677,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### gang
 - [ ] gang/Gang.java (374)
-- [ ] gang/GangCommand.java (523)
+- [x] gang/GangCommand.java (523)
 - [ ] gang/GangEffects.java (209)
 - [ ] gang/GangLevelRequirements.java (92)
 - [ ] gang/GangManager.java (679)
@@ -699,17 +700,17 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] gang/mission/MissionType.java (87)
 
 ### gang/network
-- [ ] gang/network/GangActionPacket.java (347)
+- [x] gang/network/GangActionPacket.java (347)
 - [ ] gang/network/GangNetworkHandler.java (98)
 - [ ] gang/network/GangSyncHelper.java (101)
-- [ ] gang/network/OpenScenarioEditorPacket.java (130)
+- [x] gang/network/OpenScenarioEditorPacket.java (130)
 - [ ] gang/network/PlayerGangInfo.java (124)
-- [ ] gang/network/RequestGangDataPacket.java (137)
-- [ ] gang/network/RequestGangListPacket.java (94)
-- [ ] gang/network/SaveScenarioPacket.java (59)
-- [ ] gang/network/SyncAllPlayerGangInfoPacket.java (59)
-- [ ] gang/network/SyncGangDataPacket.java (302)
-- [ ] gang/network/SyncGangListPacket.java (100)
+- [x] gang/network/RequestGangDataPacket.java (137)
+- [x] gang/network/RequestGangListPacket.java (94)
+- [x] gang/network/SaveScenarioPacket.java (59)
+- [x] gang/network/SyncAllPlayerGangInfoPacket.java (59)
+- [x] gang/network/SyncGangDataPacket.java (302)
+- [x] gang/network/SyncGangListPacket.java (100)
 
 ### gang/scenario
 - [ ] gang/scenario/MissionScenario.java (173)
@@ -808,15 +809,15 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] level/client/ClientProducerLevelCache.java (197)
 
 ### level/network
-- [ ] level/network/LevelUpNotificationPacket.java (78)
+- [x] level/network/LevelUpNotificationPacket.java (78)
 - [ ] level/network/ProducerLevelNetworkHandler.java (59)
-- [ ] level/network/RequestProducerLevelDataPacket.java (87)
-- [ ] level/network/SyncProducerLevelDataPacket.java (123)
+- [x] level/network/RequestProducerLevelDataPacket.java (87)
+- [x] level/network/SyncProducerLevelDataPacket.java (123)
 - [ ] level/network/UnlockableData.java (70)
 
 ### lock
 - [ ] lock/DoorLockHandler.java (252)
-- [ ] lock/LockCommand.java (228)
+- [x] lock/LockCommand.java (228)
 - [ ] lock/LockData.java (109)
 - [ ] lock/LockManager.java (261)
 - [ ] lock/LockType.java (133)
@@ -833,9 +834,9 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] lock/items/OmniHackItem.java (50)
 
 ### lock/network
-- [ ] lock/network/CodeEntryPacket.java (149)
+- [x] lock/network/CodeEntryPacket.java (149)
 - [ ] lock/network/LockNetworkHandler.java (42)
-- [ ] lock/network/OpenCodeEntryPacket.java (55)
+- [x] lock/network/OpenCodeEntryPacket.java (55)
 
 ### lsd
 - [x] lsd/BlotterDesign.java (50)
@@ -876,7 +877,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] managers/NPCEntityRegistry.java (262)
 - [ ] managers/NPCNameRegistry.java (287)
 - [ ] managers/RentManager.java (230)
-- [ ] managers/TutorialCommand.java (33)
+- [x] managers/TutorialCommand.java (33)
 - [ ] managers/TutorialManager.java (322)
 
 ### mapview
@@ -925,8 +926,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 ### mapview/integration/forge/forge
 - [ ] mapview/integration/forge/forge/ForgeEvents.java (129)
 - [ ] mapview/integration/forge/forge/ForgePacketBridge.java (11)
-- [ ] mapview/integration/forge/forge/MapViewSettingsChannelHandlerForge.java (14)
-- [ ] mapview/integration/forge/forge/MapViewWorldIdChannelHandlerForge.java (14)
+- [x] mapview/integration/forge/forge/MapViewSettingsChannelHandlerForge.java (14)
+- [x] mapview/integration/forge/forge/MapViewWorldIdChannelHandlerForge.java (14)
 
 ### mapview/integration/minecraft
 - [ ] mapview/integration/minecraft/MinecraftAccessor.java (54)
@@ -1028,7 +1029,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### market
 - [ ] market/DynamicMarketManager.java (483)
-- [ ] market/MarketCommand.java (177)
+- [x] market/MarketCommand.java (177)
 - [ ] market/MarketData.java (287)
 - [ ] market/SeasonalPriceModifier.java (240)
 
@@ -1073,13 +1074,13 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] messaging/MessageNotificationOverlay.java (128)
 
 ### messaging/network
-- [ ] messaging/network/DialogueStatePacket.java (92)
-- [ ] messaging/network/MarkConversationReadPacket.java (32)
+- [x] messaging/network/DialogueStatePacket.java (92)
+- [x] messaging/network/MarkConversationReadPacket.java (32)
 - [ ] messaging/network/MessageNetworkHandler.java (66)
 - [ ] messaging/network/PhoneSyncHandler.java (66)
-- [ ] messaging/network/PhoneSyncPacket.java (65)
-- [ ] messaging/network/ReceiveMessagePacket.java (60)
-- [ ] messaging/network/SendMessagePacket.java (106)
+- [x] messaging/network/PhoneSyncPacket.java (65)
+- [x] messaging/network/ReceiveMessagePacket.java (60)
+- [x] messaging/network/SendMessagePacket.java (106)
 
 ### meth
 - [x] meth/MethQuality.java (94)
@@ -1134,13 +1135,13 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] mission/editor/MissionEditorSecretDataCollector.java (72)
 
 ### mission/network
-- [ ] mission/network/MissionActionPacket.java (63)
+- [x] mission/network/MissionActionPacket.java (63)
 - [ ] mission/network/MissionNetworkHandler.java (85)
-- [ ] mission/network/RequestMissionsPacket.java (34)
-- [ ] mission/network/RequestPlayerMissionsPacket.java (84)
-- [ ] mission/network/SavePlayerMissionPacket.java (153)
-- [ ] mission/network/SyncMissionsPacket.java (54)
-- [ ] mission/network/SyncPlayerMissionsPacket.java (106)
+- [x] mission/network/RequestMissionsPacket.java (34)
+- [x] mission/network/RequestPlayerMissionsPacket.java (84)
+- [x] mission/network/SavePlayerMissionPacket.java (153)
+- [x] mission/network/SyncMissionsPacket.java (54)
+- [x] mission/network/SyncPlayerMissionsPacket.java (106)
 
 ### mission/proximity
 - [ ] mission/proximity/NPCProximityChecker.java (191)
@@ -1178,7 +1179,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] mushroom/items/SporeSyringeItem.java (43)
 
 ### network
-- [ ] network/AbstractPacket.java (130)
+- [x] network/AbstractPacket.java (130)
 
 ### npc/bank
 - [ ] npc/bank/StockMarketData.java (379)
@@ -1211,17 +1212,17 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] npc/client/screen/StockMarketScreen.java (406)
 
 ### npc/commands
-- [ ] npc/commands/AdminToolsCommand.java (89)
-- [ ] npc/commands/NPCCommand.java (1240)
+- [x] npc/commands/AdminToolsCommand.java (89)
+- [x] npc/commands/NPCCommand.java (1240)
 
 ### npc/crime
-- [ ] npc/crime/BountyCommand.java (224)
+- [x] npc/crime/BountyCommand.java (224)
 - [ ] npc/crime/BountyData.java (171)
 - [ ] npc/crime/BountyHunterHandler.java (25)
 - [ ] npc/crime/BountyManager.java (402)
 - [ ] npc/crime/CrimeManager.java (576)
 - [ ] npc/crime/CrimeRecord.java (114)
-- [ ] npc/crime/CrimeRecordCommand.java (131)
+- [x] npc/crime/CrimeRecordCommand.java (131)
 - [ ] npc/crime/CrimeThrottle.java (50)
 - [ ] npc/crime/PoliceBalance.java (99)
 - [ ] npc/crime/SearchGrid.java (34)
@@ -1235,7 +1236,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### npc/crime/prison
 - [ ] npc/crime/prison/PrisonCell.java (69)
-- [ ] npc/crime/prison/PrisonCommand.java (308)
+- [x] npc/crime/prison/PrisonCommand.java (308)
 - [ ] npc/crime/prison/PrisonEventHandler.java (88)
 - [ ] npc/crime/prison/PrisonManager.java (604)
 
@@ -1244,11 +1245,11 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### npc/crime/prison/network
 - [ ] npc/crime/prison/network/ClientPrisonScreenHandler.java (62)
-- [ ] npc/crime/prison/network/ClosePrisonScreenPacket.java (40)
-- [ ] npc/crime/prison/network/OpenPrisonScreenPacket.java (67)
-- [ ] npc/crime/prison/network/PayBailPacket.java (34)
+- [x] npc/crime/prison/network/ClosePrisonScreenPacket.java (40)
+- [x] npc/crime/prison/network/OpenPrisonScreenPacket.java (67)
+- [x] npc/crime/prison/network/PayBailPacket.java (34)
 - [ ] npc/crime/prison/network/PrisonNetworkHandler.java (71)
-- [ ] npc/crime/prison/network/UpdatePrisonBalancePacket.java (37)
+- [x] npc/crime/prison/network/UpdatePrisonBalancePacket.java (37)
 
 ### npc/data
 - [ ] npc/data/BankCategory.java (26)
@@ -1431,50 +1432,50 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] npc/menu/StockMarketMenu.java (61)
 
 ### npc/network
-- [ ] npc/network/ApplyCreditLoanPacket.java (137)
-- [ ] npc/network/BankDepositPacket.java (104)
-- [ ] npc/network/BankTransferPacket.java (200)
-- [ ] npc/network/BankWithdrawPacket.java (90)
+- [x] npc/network/ApplyCreditLoanPacket.java (137)
+- [x] npc/network/BankDepositPacket.java (104)
+- [x] npc/network/BankTransferPacket.java (200)
+- [x] npc/network/BankWithdrawPacket.java (90)
 - [ ] npc/network/ClientCreditScreenHandler.java (36)
-- [ ] npc/network/CreateRecurringPaymentPacket.java (175)
-- [ ] npc/network/CriminalRecordPacket.java (85)
-- [ ] npc/network/DeleteRecurringPaymentPacket.java (71)
+- [x] npc/network/CreateRecurringPaymentPacket.java (175)
+- [x] npc/network/CriminalRecordPacket.java (85)
+- [x] npc/network/DeleteRecurringPaymentPacket.java (71)
 - [ ] npc/network/DeltaSyncNPCNamesPacket.java (65)
 - [ ] npc/network/NPCActionPacket.java (186)
 - [ ] npc/network/NPCNetworkHandler.java (291)
-- [ ] npc/network/OpenBankerMenuPacket.java (54)
-- [ ] npc/network/OpenCreditAdvisorMenuPacket.java (66)
-- [ ] npc/network/OpenMerchantShopPacket.java (320)
-- [ ] npc/network/OpenStockMarketMenuPacket.java (53)
-- [ ] npc/network/PauseRecurringPaymentPacket.java (63)
-- [ ] npc/network/PurchaseItemPacket.java (391)
-- [ ] npc/network/RepayCreditLoanPacket.java (79)
-- [ ] npc/network/RequestCreditDataPacket.java (66)
-- [ ] npc/network/RequestCriminalRecordPacket.java (43)
-- [ ] npc/network/RequestStockDataPacket.java (78)
-- [ ] npc/network/ResumeRecurringPaymentPacket.java (63)
-- [ ] npc/network/SavingsDepositPacket.java (141)
-- [ ] npc/network/SavingsWithdrawPacket.java (123)
-- [ ] npc/network/SelectDialogueOptionPacket.java (90)
-- [ ] npc/network/SpawnNPCPacket.java (212)
-- [ ] npc/network/StartDialoguePacket.java (110)
-- [ ] npc/network/StealingAttemptPacket.java (423)
-- [ ] npc/network/StockTradePacket.java (314)
-- [ ] npc/network/SurrenderPacket.java (45)
-- [ ] npc/network/SyncCreditDataPacket.java (81)
-- [ ] npc/network/SyncNPCBalancePacket.java (53)
-- [ ] npc/network/SyncNPCDataPacket.java (48)
+- [x] npc/network/OpenBankerMenuPacket.java (54)
+- [x] npc/network/OpenCreditAdvisorMenuPacket.java (66)
+- [x] npc/network/OpenMerchantShopPacket.java (320)
+- [x] npc/network/OpenStockMarketMenuPacket.java (53)
+- [x] npc/network/PauseRecurringPaymentPacket.java (63)
+- [x] npc/network/PurchaseItemPacket.java (391)
+- [x] npc/network/RepayCreditLoanPacket.java (79)
+- [x] npc/network/RequestCreditDataPacket.java (66)
+- [x] npc/network/RequestCriminalRecordPacket.java (43)
+- [x] npc/network/RequestStockDataPacket.java (78)
+- [x] npc/network/ResumeRecurringPaymentPacket.java (63)
+- [x] npc/network/SavingsDepositPacket.java (141)
+- [x] npc/network/SavingsWithdrawPacket.java (123)
+- [x] npc/network/SelectDialogueOptionPacket.java (90)
+- [x] npc/network/SpawnNPCPacket.java (212)
+- [x] npc/network/StartDialoguePacket.java (110)
+- [x] npc/network/StealingAttemptPacket.java (423)
+- [x] npc/network/StockTradePacket.java (314)
+- [x] npc/network/SurrenderPacket.java (45)
+- [x] npc/network/SyncCreditDataPacket.java (81)
+- [x] npc/network/SyncNPCBalancePacket.java (53)
+- [x] npc/network/SyncNPCDataPacket.java (48)
 - [ ] npc/network/SyncNPCNamesPacket.java (35)
-- [ ] npc/network/SyncStockDataPacket.java (157)
-- [ ] npc/network/UpdateShopItemsPacket.java (201)
-- [ ] npc/network/WantedLevelSyncPacket.java (68)
-- [ ] npc/network/WantedListSyncPacket.java (81)
+- [x] npc/network/SyncStockDataPacket.java (157)
+- [x] npc/network/UpdateShopItemsPacket.java (201)
+- [x] npc/network/WantedLevelSyncPacket.java (68)
+- [x] npc/network/WantedListSyncPacket.java (81)
 
 ### npc/overhead
 - [ ] npc/overhead/NPCOverhead.java (110)
 - [ ] npc/overhead/NPCOverheadClient.java (51)
 - [ ] npc/overhead/NPCOverheadClientEvents.java (29)
-- [ ] npc/overhead/NPCOverheadPacket.java (57)
+- [x] npc/overhead/NPCOverheadPacket.java (57)
 - [ ] npc/overhead/NPCOverheadRenderer.java (79)
 - [ ] npc/overhead/NPCStatusHandler.java (57)
 - [ ] npc/overhead/NPCStatusRules.java (39)
@@ -1511,8 +1512,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 ### player/network
 - [ ] player/network/ClientPlayerSettings.java (35)
 - [ ] player/network/PlayerSettingsNetworkHandler.java (57)
-- [ ] player/network/PlayerSettingsPacket.java (65)
-- [ ] player/network/SyncPlayerSettingsPacket.java (62)
+- [x] player/network/PlayerSettingsPacket.java (65)
+- [x] player/network/SyncPlayerSettingsPacket.java (62)
 
 ### poppy
 - [x] poppy/PoppyType.java (87)
@@ -1624,23 +1625,23 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] region/blocks/PlotInfoBlock.java (83)
 
 ### region/network
-- [ ] region/network/PlotAbandonPacket.java (103)
-- [ ] region/network/PlotDescriptionPacket.java (74)
+- [x] region/network/PlotAbandonPacket.java (103)
+- [x] region/network/PlotDescriptionPacket.java (74)
 - [ ] region/network/PlotNetworkHandler.java (102)
-- [ ] region/network/PlotPurchasePacket.java (170)
-- [ ] region/network/PlotRatingPacket.java (82)
-- [ ] region/network/PlotRenamePacket.java (84)
-- [ ] region/network/PlotSalePacket.java (117)
+- [x] region/network/PlotPurchasePacket.java (170)
+- [x] region/network/PlotRatingPacket.java (82)
+- [x] region/network/PlotRenamePacket.java (84)
+- [x] region/network/PlotSalePacket.java (117)
 - [ ] region/network/PlotSyncHandler.java (128)
-- [ ] region/network/PlotSyncPacket.java (94)
-- [ ] region/network/PlotTrustPacket.java (125)
-- [ ] region/network/PlotUtilityBillingPacket.java (79)
+- [x] region/network/PlotSyncPacket.java (94)
+- [x] region/network/PlotTrustPacket.java (125)
+- [x] region/network/PlotUtilityBillingPacket.java (79)
 
 ### region
 - [ ] region/package-info.java (56)
 
 ### secretdoors
-- [ ] secretdoors/SecretDoorCommand.java (150)
+- [x] secretdoors/SecretDoorCommand.java (150)
 - [ ] secretdoors/SecretDoorEventHandler.java (141)
 - [ ] secretdoors/SecretDoors.java (129)
 
@@ -1674,7 +1675,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] secretdoors/mission/SecretDoorMissionAccessManager.java (92)
 
 ### territory
-- [ ] territory/MapCommand.java (79)
+- [x] territory/MapCommand.java (79)
 - [ ] territory/Territory.java (103)
 - [ ] territory/TerritoryManager.java (256)
 - [ ] territory/TerritoryTracker.java (175)
@@ -1682,10 +1683,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### territory/network
 - [ ] territory/network/ClientMapScreenOpener.java (23)
-- [ ] territory/network/OpenMapEditorPacket.java (34)
-- [ ] territory/network/SetTerritoryPacket.java (102)
-- [ ] territory/network/SyncTerritoriesPacket.java (135)
-- [ ] territory/network/SyncTerritoryDeltaPacket.java (120)
+- [x] territory/network/OpenMapEditorPacket.java (34)
+- [x] territory/network/SetTerritoryPacket.java (102)
+- [x] territory/network/SyncTerritoriesPacket.java (135)
+- [x] territory/network/SyncTerritoryDeltaPacket.java (120)
 - [ ] territory/network/TerritoryNetworkHandler.java (79)
 
 ### tobacco
@@ -1815,10 +1816,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] towing/menu/TowingMenuTypes.java (25)
 
 ### towing/network
-- [ ] towing/network/ChangeMembershipPacket.java (68)
-- [ ] towing/network/OpenTowingInvoicePacket.java (67)
-- [ ] towing/network/PayTowingInvoicePacket.java (98)
-- [ ] towing/network/RequestTowingPacket.java (188)
+- [x] towing/network/ChangeMembershipPacket.java (68)
+- [x] towing/network/OpenTowingInvoicePacket.java (67)
+- [x] towing/network/PayTowingInvoicePacket.java (98)
+- [x] towing/network/RequestTowingPacket.java (188)
 - [ ] towing/network/TowingNetworkHandler.java (59)
 
 ### towing/screen
@@ -1837,7 +1838,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] util/MoneyFormat.java (45)
 - [ ] util/MoneyText.java (39)
 - [ ] util/NbtTypeAdapter.java (44)
-- [ ] util/PacketHandler.java (172)
+- [x] util/PacketHandler.java (172)
 - [ ] util/PerformanceMonitor.java (196)
 - [ ] util/PersistenceHelper.java (262)
 - [ ] util/PlayerLanguage.java (32)
@@ -1976,19 +1977,19 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] vehicle/items/VehicleSpawnTool.java (149)
 
 ### vehicle/net
-- [ ] vehicle/net/MessageCenterVehicle.java (65)
-- [ ] vehicle/net/MessageCenterVehicleClient.java (68)
-- [ ] vehicle/net/MessageContainerOperation.java (292)
-- [ ] vehicle/net/MessageControlVehicle.java (73)
-- [ ] vehicle/net/MessageCrash.java (61)
-- [ ] vehicle/net/MessageOpenTireChange.java (70)
-- [ ] vehicle/net/MessageStartFuel.java (59)
-- [ ] vehicle/net/MessageStarting.java (72)
-- [ ] vehicle/net/MessageSyncTileEntity.java (66)
-- [ ] vehicle/net/MessageTireSwap.java (172)
-- [ ] vehicle/net/MessageVehicleGui.java (56)
-- [ ] vehicle/net/MessageVehicleHorn.java (69)
-- [ ] vehicle/net/MessageWorkshopCheckout.java (388)
+- [x] vehicle/net/MessageCenterVehicle.java (65)
+- [x] vehicle/net/MessageCenterVehicleClient.java (68)
+- [x] vehicle/net/MessageContainerOperation.java (292)
+- [x] vehicle/net/MessageControlVehicle.java (73)
+- [x] vehicle/net/MessageCrash.java (61)
+- [x] vehicle/net/MessageOpenTireChange.java (70)
+- [x] vehicle/net/MessageStartFuel.java (59)
+- [x] vehicle/net/MessageStarting.java (72)
+- [x] vehicle/net/MessageSyncTileEntity.java (66)
+- [x] vehicle/net/MessageTireSwap.java (172)
+- [x] vehicle/net/MessageVehicleGui.java (56)
+- [x] vehicle/net/MessageVehicleHorn.java (69)
+- [x] vehicle/net/MessageWorkshopCheckout.java (388)
 - [ ] vehicle/net/WorkshopCartItem.java (100)
 
 ### vehicle/sounds
@@ -2021,7 +2022,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] warehouse/client/ClientWarehouseNPCCache.java (49)
 
 ### warehouse/commands
-- [ ] warehouse/commands/WarehouseCommand.java (397)
+- [x] warehouse/commands/WarehouseCommand.java (397)
 
 ### warehouse/menu
 - [ ] warehouse/menu/WarehouseMenu.java (69)
@@ -2031,14 +2032,14 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] warehouse/network/WarehouseNetworkHandler.java (92)
 
 ### warehouse/network/packet
-- [ ] warehouse/network/packet/AddItemToSlotPacket.java (155)
-- [ ] warehouse/network/packet/AddSellerPacket.java (165)
-- [ ] warehouse/network/packet/AutoFillPacket.java (63)
-- [ ] warehouse/network/packet/ClearSlotPacket.java (58)
-- [ ] warehouse/network/packet/ModifySlotPacket.java (81)
-- [ ] warehouse/network/packet/RemoveSellerPacket.java (62)
-- [ ] warehouse/network/packet/UpdateSettingsPacket.java (81)
-- [ ] warehouse/network/packet/UpdateSlotCapacityPacket.java (65)
+- [x] warehouse/network/packet/AddItemToSlotPacket.java (155)
+- [x] warehouse/network/packet/AddSellerPacket.java (165)
+- [x] warehouse/network/packet/AutoFillPacket.java (63)
+- [x] warehouse/network/packet/ClearSlotPacket.java (58)
+- [x] warehouse/network/packet/ModifySlotPacket.java (81)
+- [x] warehouse/network/packet/RemoveSellerPacket.java (62)
+- [x] warehouse/network/packet/UpdateSettingsPacket.java (81)
+- [x] warehouse/network/packet/UpdateSlotCapacityPacket.java (65)
 
 ### warehouse/screen
 - [ ] warehouse/screen/WarehouseScreen.java (1355)

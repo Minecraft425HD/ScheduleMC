@@ -369,7 +369,7 @@ public class PoliceSearchBehavior {
         BlockPos lastPos = getLastKnownPosition(playerUUID);
         double[] seen = CrimeManager.getLastKnownPosition(playerUUID);
         if (lastPos != null && seen != null) {
-            lastPos = new BlockPos((int) seen[0], lastPos.getY(), (int) seen[1]);
+            lastPos = BlockPos.containing(seen[0], lastPos.getY(), seen[1]);
         }
         if (lastPos == null) {
             LOGGER.error("[POLICE] ERROR: No last position for player {}", playerUUID);

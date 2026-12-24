@@ -80,7 +80,7 @@ public class UtilityCommand {
         }
 
         Vec3 pos = player.position();
-        PlotRegion plot = PlotManager.getPlotAt(new BlockPos((int) pos.x, (int) pos.y, (int) pos.z));
+        PlotRegion plot = PlotManager.getPlotAt(BlockPos.containing(pos.x, pos.y, pos.z));
 
         if (plot == null) {
             source.sendFailure(Component.translatable("command.utility.not_on_plot"));
@@ -174,7 +174,7 @@ net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx
         }
 
         Vec3 pos = player.position();
-        PlotRegion plot = PlotManager.getPlotAt(new BlockPos((int) pos.x, (int) pos.y, (int) pos.z));
+        PlotRegion plot = PlotManager.getPlotAt(BlockPos.containing(pos.x, pos.y, pos.z));
 
         if (plot == null) {
             source.sendFailure(Component.translatable("command.utility.not_on_plot"));

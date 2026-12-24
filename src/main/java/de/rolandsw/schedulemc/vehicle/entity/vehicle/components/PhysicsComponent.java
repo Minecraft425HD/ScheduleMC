@@ -353,7 +353,7 @@ public class PhysicsComponent extends VehicleComponent {
     }
 
     public float getModifier() {
-        BlockPos pos = new BlockPos((int) vehicle.getX(), (int) (vehicle.getY() - 0.1D), (int) vehicle.getZ());
+        BlockPos pos = BlockPos.containing(vehicle.getX(), vehicle.getY() - 0.1D, vehicle.getZ());
         BlockState state = vehicle.level().getBlockState(pos);
 
         float baseModifier;
