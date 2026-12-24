@@ -47,6 +47,7 @@ public class EconomyBlocks {
     
     public static final RegistryObject<Block> ATM_BLOCK = BLOCKS.register("atm",
         () -> new ATMBlock(BlockBehaviour.Properties.of()
+            .noOcclusion() // das Modell hat Luecken: Nachbarflaechen muessen gezeichnet bleiben
             .strength(5.0f)
             .sound(SoundType.METAL)
             .requiresCorrectToolForDrops()));

@@ -1,6 +1,6 @@
 {
     "parent": "block/cube_all",
     "textures": {
-        "all": "block/iron_block"
+        "all": "schedulemc:block/workshop"
     }
 }
