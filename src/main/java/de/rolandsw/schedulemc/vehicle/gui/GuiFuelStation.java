@@ -210,7 +210,7 @@ public class GuiFuelStation extends ScreenBase<ContainerFuelStation> {
         String costText = de.rolandsw.schedulemc.util.MoneyFormat.format(costCents / 100.0);
         Component costLine = Component.translatable("gui.fuel_station.session_cost",
                 Component.literal(costText).withStyle(ChatFormatting.GOLD))
-                .append(Component.translatable("fuel_station.tax_label").withStyle(ChatFormatting.BLACK));
+                .append(Component.translatable("fuel_station.tax_label").withStyle(ChatFormatting.GRAY));
         g.drawString(font, costLine.getVisualOrderText(), 8, 135, TEXT_DARK, false);
     }
 
