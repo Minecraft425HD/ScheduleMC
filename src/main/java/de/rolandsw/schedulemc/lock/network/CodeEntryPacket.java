@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.lock.LockManager;
 import de.rolandsw.schedulemc.lock.LockType;
 import de.rolandsw.schedulemc.lock.items.KeyItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -102,20 +101,13 @@ public class CodeEntryPacket {
                 lockData.getCode() != null && lockData.getCode().equals(enteredCode));
 
             if (lockData.getCode() != null && lockData.getCode().equals(enteredCode)) {
+                // Doppelschloss: Code allein genuegt nicht
+                if (lockData.getType() == LockType.DUAL && !KeyItem.useHeldKey(player, lockData.getLockId())) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("lock.dual.needs_key_and_code"));
+                    return;
+                }
                 // Code korrekt! Tuer oeffnen
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct!"));
-
-                // DUAL-Lock: Schluessel-Nutzung abziehen (Schluessel wurde zuvor in KeyItem validiert)
-                if (lockData.getType() == LockType.DUAL) {
-                    ItemStack held = player.getMainHandItem();
-                    if (held.getItem() instanceof KeyItem) {
-                        boolean depleted = KeyItem.consumeUse(held);
-                        if (depleted) {
-                            player.getInventory().setItem(player.getInventory().selected, ItemStack.EMPTY);
-                            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7(Key used up)"));
-                        }
-                    }
-                }
 
                 // Tuer oeffnen
                 Level level = player.level();

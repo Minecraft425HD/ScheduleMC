@@ -1,4 +1,8 @@
 {
+  "t.you_can_only_lock_doors_on_your_own_plot_01692298": "§cYou can only lock doors on your own plot.",
+  "t.this_tool_is_designed_for_dual_locks_use_c22db5e9": "§cThis tool is designed for dual locks! Use a code cracker or omni hack.",
+  "t.this_tool_is_too_weak_for_a_dual_lock_us_6534d36e": "§cThis tool is too weak for a dual lock! Use a bypass module or omni hack.",
+  "t.this_tool_does_not_work_on_this_lock_27b4f9f0": "§cThis tool does not work on this lock!",
   "territory.color.color_blue": "Blue",
   "territory.color.color_cyan": "Cyan",
   "territory.color.color_dark_red": "Dark red",

@@ -25,11 +25,6 @@ public class CodeCrackerItem extends HackingToolItem {
     }
 
     @Override
-    protected String getToolName() {
-        return "Code-Cracker";
-    }
-
-    @Override
     protected String getToolColor() {
         return "\u00A7a";
     }

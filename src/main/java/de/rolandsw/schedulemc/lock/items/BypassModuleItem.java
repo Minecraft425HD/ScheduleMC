@@ -25,11 +25,6 @@ public class BypassModuleItem extends HackingToolItem {
     }
 
     @Override
-    protected String getToolName() {
-        return "Bypass-Modul";
-    }
-
-    @Override
     protected String getToolColor() {
         return "\u00A7e";
     }

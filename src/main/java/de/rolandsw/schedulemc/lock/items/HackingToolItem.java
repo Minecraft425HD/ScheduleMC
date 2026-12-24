@@ -42,9 +42,6 @@ public abstract class HackingToolItem extends Item {
     /** Welche Lock-Typen kann dieses Tool hacken? */
     protected abstract boolean canHackLockType(LockType type);
 
-    /** Name des Tools fuer Tooltip. */
-    protected abstract String getToolName();
-
     /** Farbcode des Tool-Namens (z.B. "\u00A7a"). */
     protected abstract String getToolColor();
 
@@ -87,12 +84,11 @@ public abstract class HackingToolItem extends Item {
 
         // Pruefen ob dieses Tool den Lock-Typ hacken kann
         if (!canHackLockType(type)) {
-            String msg = switch (type) {
-                case COMBINATION -> "\u00A7cThis tool is designed for dual locks! Use a code cracker or omni hack.";
-                case DUAL -> "\u00A7cThis tool is too weak for a dual lock! Use a bypass module or omni hack.";
-                default -> "\u00A7cThis tool does not work on this lock!";
-            };
-            player.sendSystemMessage(Component.literal(msg));
+            player.sendSystemMessage(switch (type) {
+                case COMBINATION -> de.rolandsw.schedulemc.util.Tx.c("§cThis tool is designed for dual locks! Use a code cracker or omni hack.");
+                case DUAL -> de.rolandsw.schedulemc.util.Tx.c("§cThis tool is too weak for a dual lock! Use a bypass module or omni hack.");
+                default -> de.rolandsw.schedulemc.util.Tx.c("§cThis tool does not work on this lock!");
+            });
             return InteractionResult.FAIL;
         }
 
@@ -149,7 +145,7 @@ public abstract class HackingToolItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tips, TooltipFlag flag) {
-        tips.add(Component.literal(getToolColor() + getToolName()));
+        tips.add(Component.literal(getToolColor()).append(stack.getHoverName()));
         tips.add(de.rolandsw.schedulemc.util.Tx.c("§7Right-click a code lock"));
         tips.add(de.rolandsw.schedulemc.util.Tx.c("§7Success chance: §a50%%"));
         tips.add(Component.literal(""));

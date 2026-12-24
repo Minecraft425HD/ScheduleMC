@@ -40,12 +40,10 @@ import java.util.List;
 public class KeyItem extends Item {
 
     private final int blankTier;      // 0=Kupfer, 1=Eisen, 2=Netherite
-    private final String tierName;
 
-    public KeyItem(int blankTier, String tierName) {
+    public KeyItem(int blankTier) {
         super(new Properties().stacksTo(1));
         this.blankTier = blankTier;
-        this.tierName = tierName;
     }
 
     /** Prueft ob dieser Stack ein Rohling (ohne lock_id) ist. */
@@ -68,6 +66,27 @@ public class KeyItem extends Item {
         int left = tag.getInt("uses_left") - 1;
         tag.putInt("uses_left", left);
         return left <= 0;
+    }
+
+    /** Verbraucht eine Nutzung eines passenden Schluessels (Hand oder Nebenhand, auch im Ring). */
+    public static boolean useHeldKey(net.minecraft.world.entity.player.Player player, String lockId) {
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof KeyRingItem) {
+                int index = KeyRingItem.findKeyForLock(stack, lockId);
+                if (index >= 0) {
+                    KeyRingItem.consumeKeyUse(stack, index);
+                    return true;
+                }
+            } else if (stack.getItem() instanceof KeyItem && !isExpired(stack)
+                    && stack.getTag() != null && lockId.equals(stack.getTag().getString("lock_id"))) {
+                if (consumeUse(stack)) {
+                    player.setItemInHand(hand, ItemStack.EMPTY);
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Erstellt einen Schluessel-Stack aus einem Rohling fuer ein bestimmtes Schloss. */
@@ -243,7 +262,8 @@ public class KeyItem extends Item {
         CompoundTag tag = stack.getTag();
         if (tag == null || !tag.contains("lock_id")) {
             // Rohling
-            tips.add(Component.translatable("lock.key.blank.tooltip", tierName).withStyle(ChatFormatting.GOLD));
+            tips.add(Component.translatable("lock.key.blank.tooltip",
+                Component.translatable("lock.tier." + (blankTier == 0 ? "copper" : blankTier == 1 ? "iron" : "netherite"))).withStyle(ChatFormatting.GOLD));
             tips.add(Component.translatable("lock.key.blank.tooltip.rightclick"));
             String lockTierKey = "lock.lock_tier." + (blankTier == 0 ? "simple" : blankTier == 1 ? "security" : "high_security");
             tips.add(Component.translatable("lock.key.blank.tooltip.for",

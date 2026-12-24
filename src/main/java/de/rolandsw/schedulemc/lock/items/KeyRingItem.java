@@ -157,6 +157,8 @@ public class KeyRingItem extends Item {
         // Dual-Lock: Code noetig
         if (lockData.getType() == LockType.DUAL) {
             player.sendSystemMessage(Component.translatable("lock.ring.dual_enter_code"));
+            de.rolandsw.schedulemc.lock.network.LockNetworkHandler.sendToPlayer(
+                new de.rolandsw.schedulemc.lock.network.OpenCodeEntryPacket(lockData.getLockId(), pos, dim), player);
             return InteractionResult.SUCCESS;
         }
 

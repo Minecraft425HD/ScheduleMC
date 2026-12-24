@@ -60,6 +60,13 @@ public class DoorLockItem extends Item {
         // Schloss platzieren
         // Admin (OP Level 2+) platziert Schloesser ohne Besitzer (fuer Szenarien/Missionen)
         boolean isAdmin = player.hasPermissions(2);
+        if (!isAdmin) {
+            var plot = de.rolandsw.schedulemc.region.PlotManager.getPlotAt(pos);
+            if (plot == null || !plot.hasAccess(player.getUUID(), pos)) {
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cYou can only lock doors on your own plot."));
+                return InteractionResult.FAIL;
+            }
+        }
         java.util.UUID ownerUUID = isAdmin ? LockData.NO_OWNER : player.getUUID();
         String ownerName = isAdmin ? "[Server]" : player.getGameProfile().getName();
 

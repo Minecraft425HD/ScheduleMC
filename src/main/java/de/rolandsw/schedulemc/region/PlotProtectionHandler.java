@@ -169,7 +169,7 @@ public class PlotProtectionHandler {
                 net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(pos);
                 boolean igniter = event.getItemStack().is(net.minecraft.world.item.Items.FLINT_AND_STEEL)
                     || event.getItemStack().is(net.minecraft.world.item.Items.FIRE_CHARGE);
-                if (igniter || isRestricted(state)) {
+                if (igniter || isRestricted(state) && !hasLock(event.getLevel(), pos, state)) {
 
                     event.setCanceled(true);
                     serverPlayer.sendSystemMessage(Component.translatable("message.plot.belongs_to_owner", plot.getOwnerName()));
@@ -199,6 +199,16 @@ public class PlotProtectionHandler {
             || block instanceof net.minecraft.world.level.block.ButtonBlock
             || block instanceof net.minecraft.world.level.block.LeverBlock
             || block instanceof net.minecraft.world.level.block.AnvilBlock;
+    }
+
+    private static boolean hasLock(net.minecraft.world.level.Level level, BlockPos pos,
+                                   net.minecraft.world.level.block.state.BlockState state) {
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) return false;
+        de.rolandsw.schedulemc.lock.LockManager locks = de.rolandsw.schedulemc.lock.LockManager.getInstance();
+        if (locks == null) return false;
+        BlockPos lower = state.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? pos.below() : pos;
+        return locks.getLock(level.dimension().location().toString(), lower.getX(), lower.getY(), lower.getZ()) != null;
     }
 
     /** Eimer: weder auf fremdem Grund schoepfen oder giessen, noch ausserhalb giessen. */

@@ -46,6 +46,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - /market zeigte immer 0 Artikel (kein Handel gemeldet, Takt nie aufgerufen)
 - Lager-Fenster: Knoepfe ueber Text/ausserhalb, Statistik und NPC-Liste nicht scrollbar, Verkaeuferliste lief ueber
 - Abschleppen: Stellplaetze wurden nie frei, Fahren ohne Spritverbrauch, doppelte Zaehlung, Mitgliedschaft nie verlaengert/nicht kuendbar, deutsche Gebietstitel fest im Code
+- KRITISCH: Tuerschloesser umgehbar (Werkzeug/falscher Schluessel oeffnete Holztueren), Schluessel fuer Holztueren nie herstellbar, Doppelschloss ohne Schluessel per Code
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -824,26 +825,26 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] level/network/UnlockableData.java (70)
 
 ### lock
-- [ ] lock/DoorLockHandler.java (252)
+- [x] lock/DoorLockHandler.java (252)
 - [x] lock/LockCommand.java (228)
-- [ ] lock/LockData.java (109)
-- [ ] lock/LockManager.java (261)
-- [ ] lock/LockType.java (133)
+- [x] lock/LockData.java (109)
+- [x] lock/LockManager.java (261)
+- [x] lock/LockType.java (133)
 
 ### lock/items
-- [ ] lock/items/BypassModuleItem.java (43)
-- [ ] lock/items/CodeCrackerItem.java (43)
-- [ ] lock/items/DoorLockItem.java (119)
-- [ ] lock/items/HackingToolItem.java (158)
-- [ ] lock/items/KeyItem.java (308)
-- [ ] lock/items/KeyRingItem.java (279)
-- [ ] lock/items/LockItems.java (55)
-- [ ] lock/items/LockPickItem.java (126)
-- [ ] lock/items/OmniHackItem.java (50)
+- [x] lock/items/BypassModuleItem.java (43)
+- [x] lock/items/CodeCrackerItem.java (43)
+- [x] lock/items/DoorLockItem.java (119)
+- [x] lock/items/HackingToolItem.java (158)
+- [x] lock/items/KeyItem.java (308)
+- [x] lock/items/KeyRingItem.java (279)
+- [x] lock/items/LockItems.java (55)
+- [x] lock/items/LockPickItem.java (126)
+- [x] lock/items/OmniHackItem.java (50)
 
 ### lock/network
 - [x] lock/network/CodeEntryPacket.java (149)
-- [ ] lock/network/LockNetworkHandler.java (42)
+- [x] lock/network/LockNetworkHandler.java (42)
 - [x] lock/network/OpenCodeEntryPacket.java (55)
 
 ### lsd

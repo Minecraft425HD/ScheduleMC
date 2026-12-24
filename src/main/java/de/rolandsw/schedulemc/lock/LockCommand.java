@@ -88,6 +88,12 @@ public class LockCommand {
         }
         ATTEMPTS.record(user.getUUID(), now, data.getCode() != null && data.getCode().equals(code));
 
+        if (data.getType() == LockType.DUAL && data.getCode() != null && data.getCode().equals(code)
+                && !de.rolandsw.schedulemc.lock.items.KeyItem.useHeldKey(user, data.getLockId())) {
+            src.sendFailure(net.minecraft.network.chat.Component.translatable("lock.dual.needs_key_and_code"));
+            return 0;
+        }
+
         if (data.getCode() != null && data.getCode().equals(code)) {
             src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct! Door unlocked."), false);
             // Tuer oeffnen per Server-Logic
