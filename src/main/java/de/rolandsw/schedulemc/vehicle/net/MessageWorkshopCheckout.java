@@ -133,9 +133,7 @@ public class MessageWorkshopCheckout implements Message<MessageWorkshopCheckout>
                     vehicle.getBatteryComponent().setBatteryLevel(
                             vehicle.getBatteryComponent().getMaxBatteryLevel());
                 }
-                case SERVICE_OIL -> {
-                    // Oil change applied
-                }
+                case SERVICE_OIL -> vehicle.getDamageComponent().resetOil();
                 case UPGRADE_MOTOR -> {
                     Part newMotor = getMotorByLevel(item.getValue());
                     if (newMotor != null && replacePartInInventory(vehicle, PartEngine.class, newMotor)) {

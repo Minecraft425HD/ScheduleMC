@@ -734,10 +734,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### gang/scenario
 - [x] gang/scenario/MissionScenario.java (173)
-- [ ] gang/scenario/ObjectiveType.java (940)
+- [x] gang/scenario/ObjectiveType.java (940)
 - [x] gang/scenario/ScenarioManager.java (226)
 - [x] gang/scenario/ScenarioObjective.java (93)
-- [ ] gang/scenario/ScenarioTemplates.java (1148)
+- [x] gang/scenario/ScenarioTemplates.java (1148)
 
 ### honey
 - [x] honey/HoneyAgeLevel.java (77)

@@ -81,8 +81,8 @@ public class RenderEvents {
     @SubscribeEvent
     public void renderPlayerPre(RenderPlayerEvent.Pre event) {
         EventHelper.handleEvent(() -> {
-            EntityGenericVehicle vehicle = getVehicle();
-            if (vehicle != null) {
+            // der gezeichnete Spieler zaehlt, nicht der eigene
+            if (event.getEntity().getVehicle() instanceof EntityGenericVehicle vehicle) {
                 event.getPoseStack().pushPose();
                 event.getPoseStack().scale(EntityVehicleBase.SCALE_FACTOR, EntityVehicleBase.SCALE_FACTOR, EntityVehicleBase.SCALE_FACTOR);
                 event.getPoseStack().translate(0D, (event.getEntity().getBbHeight() - (event.getEntity().getBbHeight() * EntityVehicleBase.SCALE_FACTOR)) / 1.5D + vehicle.getPlayerYOffset(), 0D);
@@ -93,7 +93,7 @@ public class RenderEvents {
     @SubscribeEvent
     public void renderPlayerPost(RenderPlayerEvent.Post event) {
         EventHelper.handleEvent(() -> {
-            if (getVehicle() != null) {
+            if (event.getEntity().getVehicle() instanceof EntityGenericVehicle) {
                 event.getPoseStack().popPose();
             }
         }, "renderPlayerPost");

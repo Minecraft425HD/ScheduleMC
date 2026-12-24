@@ -100,7 +100,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         this.trading = new SimpleContainer(2);
         this.owner = new UUID(0L, 0L);
         this.storage = FluidStack.EMPTY;
-        this.tradeAmount = 1000;
+        this.tradeAmount = 0; // ohne Tauschhandel wird auf Rechnung getankt
 
         // Registriere Zapfsäule
         if (this.fuelStationId == null) {
@@ -262,7 +262,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
 
             Main.LOGGER.debug("[FuelStation] Current price: {}€ per 10mB (tradeAmount: {})", pricePerUnit, tradeAmount);
 
-            if (tradeAmount <= 0) {
+            // Ohne hinterlegte Tauschware immer auf Rechnung (sonst gaebe es Treibstoff umsonst)
+            if (tradeAmount <= 0 || trading.getItem(0).isEmpty()) {
                 // If no trade amount set, fuel on credit (bill payment system)
                 if (pricePerUnit > 0) {
                     // Find the player who owns the fueling entity
@@ -277,7 +278,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                             totalFueledThisSession = 0;
 
                             // Send welcome message with price
-                            String timeOfDay = getCurrentPrice() == ModConfigHandler.VEHICLE_SERVER.fuelStationMorningPricePer10mb.get() ? "Tag" : "Nacht";
+                            String timeOfDay = getCurrentPrice() == ModConfigHandler.VEHICLE_SERVER.fuelStationMorningPricePer10mb.get() ? "message.fuel.time_day" : "message.fuel.time_night";
                             String stationName = FuelStationRegistry.getDisplayName(fuelStationId);
                             player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
                             player.sendSystemMessage(Component.literal("⛽ ").withStyle(ChatFormatting.YELLOW)
@@ -287,7 +288,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                             player.sendSystemMessage(Component.literal("ID: ").withStyle(ChatFormatting.GRAY)
                                 .append(Component.literal(fuelStationId.toString().substring(0, 8) + "...").withStyle(ChatFormatting.DARK_GRAY)));
                             player.sendSystemMessage(Component.translatable("message.common.current_price_prefix").withStyle(ChatFormatting.GRAY)
-                                .append(Component.literal(timeOfDay).withStyle(ChatFormatting.AQUA))
+                                .append(Component.translatable(timeOfDay).withStyle(ChatFormatting.AQUA))
                                 .append(Component.literal("): ").withStyle(ChatFormatting.GRAY))
                                 .append(de.rolandsw.schedulemc.util.MoneyText.of((double)pricePerUnit, 2).withStyle(ChatFormatting.GREEN))
                                 .append(Component.translatable("vehicle.fuel_station.per_10mb").withStyle(ChatFormatting.GRAY)));
@@ -412,6 +413,13 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
      * Morning (0-12000 ticks / 6:00-18:00): higher price
      * Evening (12000-24000 ticks / 18:00-6:00): lower price
      */
+    /** Kanister an der Zapfsaeule: wird wie Tanken auf Rechnung gestellt. */
+    public void billCanister(Player player, int amount) {
+        if (amount <= 0 || getCurrentPrice() <= 0) return;
+        double cost = getCurrentPrice() / 1000.0 * amount * (1.0 + ModConfigHandler.COMMON.TAX_SALES_RATE.get());
+        sendFuelBillToPlayer(player.getUUID(), amount, cost);
+    }
+
     private int getCurrentPrice() {
         long dayTime = level.getDayTime() % 24000;
 

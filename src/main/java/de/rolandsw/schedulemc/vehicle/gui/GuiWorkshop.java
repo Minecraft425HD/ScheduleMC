@@ -647,7 +647,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
         // Oil card
         drawServiceCard(g, x, y, tr("workshop.gui.service.oil"),
-                tr("workshop.gui.service.oil_hint"),
+                tr("workshop.gui.service.oil_status", vehicle.getDamageComponent().getOilLevel()),
                 ModConfigHandler.COMMON.WORKSHOP_OIL_CHANGE_COST.get(),
                 isInCart(WorkshopCartItem.Type.SERVICE_OIL));
         y += 46;
@@ -1079,12 +1079,15 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
     }
 
     private String getTankNameByLevel(int level) {
-        return switch (level) {
-            case 1 -> tr("workshop.gui.tank.11l");
-            case 2 -> tr("workshop.gui.tank.15l");
-            case 3 -> tr("workshop.gui.tank.20l");
-            default -> "?";
+        int milliBuckets = switch (level) {
+            case 1 -> ModConfigHandler.VEHICLE_SERVER.tankSmallMaxFuel.get();
+            case 2 -> ModConfigHandler.VEHICLE_SERVER.tankMediumMaxFuel.get();
+            case 3 -> ModConfigHandler.VEHICLE_SERVER.tankLargeMaxFuel.get();
+            default -> 0;
         };
+        if (milliBuckets <= 0) return "?";
+        double litres = milliBuckets / 1000.0;
+        return (litres == Math.rint(litres) ? String.valueOf((int) litres) : String.valueOf(litres)) + " L";
     }
 
     private String getTireName() {

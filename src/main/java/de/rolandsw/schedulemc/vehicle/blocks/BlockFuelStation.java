@@ -32,9 +32,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nullable;
 
@@ -91,27 +88,6 @@ public class BlockFuelStation extends BlockOrientableHorizontal {
 
         if (!(te instanceof TileEntityFuelStation station)) {
             return InteractionResult.FAIL;
-        }
-
-        ItemStack stack = player.getItemInHand(handIn);
-
-        if (station.isOwner(player) || !station.hasTrade()) {
-            FluidStack fluidStack = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
-
-            if (!fluidStack.isEmpty()) {
-                boolean success = FluidUtil.interactWithFluidHandler(player, handIn, station);
-                if (success) {
-                    return InteractionResult.SUCCESS;
-                }
-            }
-            IFluidHandler handler = FluidUtil.getFluidHandler(stack).orElse(null);
-
-            if (handler != null) {
-                boolean success1 = FluidUtil.interactWithFluidHandler(player, handIn, station);
-                if (success1) {
-                    return InteractionResult.SUCCESS;
-                }
-            }
         }
 
         if (!player.isShiftKeyDown()) {

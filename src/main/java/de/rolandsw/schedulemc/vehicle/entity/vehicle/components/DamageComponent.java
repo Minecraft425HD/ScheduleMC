@@ -21,11 +21,12 @@ public class DamageComponent extends VehicleComponent {
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(EntityGenericVehicle.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TEMPERATURE = SynchedEntityData.defineId(EntityGenericVehicle.class, EntityDataSerializers.FLOAT);
 
+    private static final EntityDataAccessor<Float> OIL = SynchedEntityData.defineId(EntityGenericVehicle.class, EntityDataSerializers.FLOAT);
     private long lastDamage;
 
-    /** Ölstand (0-100). Sinkt während der Fahrt, verursacht bei 0 Motorschäden. */
-    private float oilLevel = 100.0f;
+    // Oelstand (0-100): sinkt waehrend der Fahrt, bei 0 gibt es Motorschaeden. Synchronisiert fuer die Werkstatt.
     private static final float OIL_MAX = 100.0f;
+    private static final float OIL_LOW = 20.0f;
     /** Ölverbrauch pro Sekunde bei laufendem Motor (voller Tank hält ~2h45min Motorlaufzeit) */
     private static final float OIL_CONSUMPTION_PER_SECOND = 0.01f;
     /** Schaden pro Sekunde bei leerem Ölstand */
@@ -38,6 +39,7 @@ public class DamageComponent extends VehicleComponent {
     public static void defineData(SynchedEntityData entityData) {
         entityData.define(DAMAGE, 0F);
         entityData.define(TEMPERATURE, 0F);
+        entityData.define(OIL, OIL_MAX);
     }
 
     @Override
@@ -72,8 +74,14 @@ public class DamageComponent extends VehicleComponent {
     private void updateOil() {
         PhysicsComponent physics = vehicle.getPhysicsComponent();
         if (physics != null && physics.isStarted()) {
-            oilLevel = Math.max(0.0f, oilLevel - OIL_CONSUMPTION_PER_SECOND);
-            if (oilLevel <= 0.0f) {
+            float before = getOilLevel();
+            float level = Math.max(0.0f, before - OIL_CONSUMPTION_PER_SECOND);
+            setOilLevel(level);
+            if (before >= OIL_LOW && level < OIL_LOW && vehicle.getDriver() != null) {
+                vehicle.getDriver().displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("message.vehicle.oil_low"), false);
+            }
+            if (level <= 0.0f) {
                 addDamage(OIL_EMPTY_DAMAGE_PER_SECOND);
             }
         }
@@ -293,32 +301,36 @@ public class DamageComponent extends VehicleComponent {
     }
 
     public float getOilLevel() {
-        return oilLevel;
+        return vehicle.getEntityData().get(OIL);
+    }
+
+    private void setOilLevel(float level) {
+        vehicle.getEntityData().set(OIL, level);
     }
 
     public float getOilPercentage() {
-        return oilLevel / OIL_MAX;
+        return getOilLevel() / OIL_MAX;
     }
 
     public void resetOil() {
-        oilLevel = OIL_MAX;
+        setOilLevel(OIL_MAX);
     }
 
     public boolean isOilLow() {
-        return oilLevel < 20.0f;
+        return getOilLevel() < OIL_LOW;
     }
 
     @Override
     public void saveAdditionalData(CompoundTag compound) {
         compound.putFloat("damage", getDamage());
         compound.putFloat("temperature", getTemperature());
-        compound.putFloat("oilLevel", oilLevel);
+        compound.putFloat("oilLevel", getOilLevel());
     }
 
     @Override
     public void readAdditionalData(CompoundTag compound) {
         setDamage(compound.getFloat("damage"));
         setTemperature(compound.getFloat("temperature"));
-        oilLevel = compound.contains("oilLevel") ? compound.getFloat("oilLevel") : OIL_MAX;
+        setOilLevel(compound.contains("oilLevel") ? compound.getFloat("oilLevel") : OIL_MAX);
     }
 }

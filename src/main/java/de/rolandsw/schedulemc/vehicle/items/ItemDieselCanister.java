@@ -66,7 +66,12 @@ public class ItemDieselCanister extends Item {
             if (fuelStation.hasTrade()) {
                 return super.useOn(context);
             }
-            boolean success = fillCanister(context.getPlayer().getItemInHand(context.getHand()), fuelStation);
+            ItemStack canister = context.getPlayer().getItemInHand(context.getHand());
+            int before = getFuel(canister);
+            boolean success = fillCanister(canister, fuelStation);
+            if (success && !context.getLevel().isClientSide) {
+                fuelStation.billCanister(context.getPlayer(), getFuel(canister) - before);
+            }
             if (success) {
                 ModSounds.playSound(SoundEvents.BREWING_STAND_BREW, context.getLevel(), context.getClickedPos(), null, SoundSource.BLOCKS);
             }
