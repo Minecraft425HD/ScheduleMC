@@ -137,7 +137,8 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.ENDER_PEARL, 4), 300, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.BLAZE_ROD, 4), 250, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.GHAST_TEAR, 2), 350, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(Items.ENCHANTED_BOOK, 1), 600, false, 0));
+        shop.addEntry(new ShopEntry(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+            new net.minecraft.world.item.enchantment.EnchantmentInstance(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, 3)), 600, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TNT, 8), 400, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.END_CRYSTAL, 1), 1000, false, 0));
     }
@@ -194,7 +195,8 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.GOLDEN_APPLE, 1), 200, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.BREAD, 8), 30, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.COOKED_BEEF, 8), 60, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(Items.POTION, 1), 150, false, 0));
+        shop.addEntry(new ShopEntry(net.minecraft.world.item.alchemy.PotionUtils.setPotion(
+            new ItemStack(Items.POTION), net.minecraft.world.item.alchemy.Potions.HEALING), 150, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TORCH, 32), 20, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.COMPASS, 1), 100, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.WATER_BUCKET, 1), 100, false, 0));

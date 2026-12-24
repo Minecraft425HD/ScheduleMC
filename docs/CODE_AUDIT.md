@@ -1202,9 +1202,9 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] network/AbstractPacket.java (130)
 
 ### npc/bank
-- [ ] npc/bank/StockMarketData.java (379)
-- [ ] npc/bank/StockTradingTracker.java (431)
-- [ ] npc/bank/TransferLimitTracker.java (175)
+- [x] npc/bank/StockMarketData.java (379)
+- [x] npc/bank/StockTradingTracker.java (431)
+- [x] npc/bank/TransferLimitTracker.java (175)
 
 ### npc/client
 - [ ] npc/client/ClientNPCNameCache.java (66)
@@ -1272,24 +1272,24 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/crime/prison/network/UpdatePrisonBalancePacket.java (37)
 
 ### npc/data
-- [ ] npc/data/BankCategory.java (26)
-- [ ] npc/data/MerchantCategory.java (30)
-- [ ] npc/data/MerchantShopDefaults.java (203)
-- [ ] npc/data/NPCData.java (391)
-- [ ] npc/data/NPCLocationData.java (62)
-- [ ] npc/data/NPCPersonality.java (83)
-- [ ] npc/data/NPCPoliceData.java (142)
-- [ ] npc/data/NPCScheduleData.java (92)
-- [ ] npc/data/NPCShopData.java (27)
-- [ ] npc/data/NPCType.java (29)
-- [ ] npc/data/ServiceCategory.java (27)
-- [ ] npc/data/ShopEntry.java (91)
-- [ ] npc/data/ShopInventory.java (52)
+- [x] npc/data/BankCategory.java (26)
+- [x] npc/data/MerchantCategory.java (30)
+- [x] npc/data/MerchantShopDefaults.java (203)
+- [x] npc/data/NPCData.java (391)
+- [x] npc/data/NPCLocationData.java (62)
+- [x] npc/data/NPCPersonality.java (83)
+- [x] npc/data/NPCPoliceData.java (142)
+- [x] npc/data/NPCScheduleData.java (92)
+- [x] npc/data/NPCShopData.java (27)
+- [x] npc/data/NPCType.java (29)
+- [x] npc/data/ServiceCategory.java (27)
+- [x] npc/data/ShopEntry.java (91)
+- [x] npc/data/ShopInventory.java (52)
 
 ### npc/driving
-- [ ] npc/driving/NPCDrivingScheduler.java (216)
-- [ ] npc/driving/NPCDrivingTask.java (90)
-- [ ] npc/driving/NPCVehicleAssignment.java (131)
+- [x] npc/driving/NPCDrivingScheduler.java (216)
+- [x] npc/driving/NPCDrivingTask.java (90)
+- [x] npc/driving/NPCVehicleAssignment.java (131)
 
 ### npc/entity
 - [ ] npc/entity/CustomNPCEntity.java (981)
@@ -1350,32 +1350,32 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] npc/goals/QuestEscortGoal.java (103)
 
 ### npc/items
-- [ ] npc/items/EntityRemoverItem.java (123)
-- [ ] npc/items/NPCItems.java (30)
-- [ ] npc/items/NPCLeisureTool.java (278)
-- [ ] npc/items/NPCLocationTool.java (332)
-- [ ] npc/items/NPCPatrolTool.java (303)
-- [ ] npc/items/NPCSpawnerTool.java (66)
+- [x] npc/items/EntityRemoverItem.java (123)
+- [x] npc/items/NPCItems.java (30)
+- [x] npc/items/NPCLeisureTool.java (278)
+- [x] npc/items/NPCLocationTool.java (332)
+- [x] npc/items/NPCPatrolTool.java (303)
+- [x] npc/items/NPCSpawnerTool.java (66)
 
 ### npc/life
-- [ ] npc/life/NPCLifeConstants.java (234)
-- [ ] npc/life/NPCLifeSystemEvents.java (184)
-- [ ] npc/life/NPCLifeSystemIntegration.java (335)
-- [ ] npc/life/NPCLifeSystemSavedData.java (130)
+- [x] npc/life/NPCLifeConstants.java (234)
+- [x] npc/life/NPCLifeSystemEvents.java (184)
+- [x] npc/life/NPCLifeSystemIntegration.java (335)
+- [x] npc/life/NPCLifeSystemSavedData.java (130)
 
 ### npc/life/behavior
-- [ ] npc/life/behavior/BehaviorAction.java (166)
-- [ ] npc/life/behavior/BehaviorPriority.java (95)
-- [ ] npc/life/behavior/BehaviorState.java (144)
-- [ ] npc/life/behavior/NPCBehaviorEngine.java (427)
-- [ ] npc/life/behavior/StandardActions.java (461)
+- [x] npc/life/behavior/BehaviorAction.java (166)
+- [x] npc/life/behavior/BehaviorPriority.java (95)
+- [x] npc/life/behavior/BehaviorState.java (144)
+- [x] npc/life/behavior/NPCBehaviorEngine.java (427)
+- [x] npc/life/behavior/StandardActions.java (461)
 
 ### npc/life/companion
-- [ ] npc/life/companion/CompanionBehavior.java (430)
-- [ ] npc/life/companion/CompanionData.java (460)
-- [ ] npc/life/companion/CompanionEventHandler.java (338)
-- [ ] npc/life/companion/CompanionManager.java (616)
-- [ ] npc/life/companion/CompanionType.java (160)
+- [x] npc/life/companion/CompanionBehavior.java (430)
+- [x] npc/life/companion/CompanionData.java (460)
+- [x] npc/life/companion/CompanionEventHandler.java (338)
+- [x] npc/life/companion/CompanionManager.java (616)
+- [x] npc/life/companion/CompanionType.java (160)
 
 ### npc/life/core
 - [ ] npc/life/core/EmotionState.java (143)
