@@ -141,7 +141,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
-        if (!maltedGrainStack.isEmpty() && !waterBucketStack.isEmpty() && outputStack.isEmpty()) {
+        if (!maltedGrainStack.isEmpty() && waterBucketStack.is(Items.WATER_BUCKET) && outputStack.isEmpty()) {
             int totalTime = getTotalMashingTime();
             int prevProgress = mashingProgress;
             mashingProgress = Math.min(mashingProgress + (int) ticksPassed, totalTime);
@@ -196,7 +196,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
 
     @Override
     public boolean isActivelyConsuming() {
-        return !maltedGrainStack.isEmpty() && !waterBucketStack.isEmpty() && outputStack.isEmpty();
+        return !maltedGrainStack.isEmpty() && waterBucketStack.is(Items.WATER_BUCKET) && outputStack.isEmpty();
     }
 
     @Override

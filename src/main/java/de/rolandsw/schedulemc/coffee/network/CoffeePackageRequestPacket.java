@@ -34,7 +34,7 @@ public class CoffeePackageRequestPacket {
     public static void handle(CoffeePackageRequestPacket packet, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             BlockEntity be = player.level().getBlockEntity(packet.pos);
-            if (be instanceof CoffeePackagingTableBlockEntity packagingTable) {
+            if (player.distanceToSqr(packet.pos.getCenter()) <= 64 && be instanceof CoffeePackagingTableBlockEntity packagingTable) {
                 CoffeePackagingTableBlockEntity.PackageSize size = switch (packet.weightGrams) {
                     case 250 -> CoffeePackagingTableBlockEntity.PackageSize.SMALL;
                     case 500 -> CoffeePackagingTableBlockEntity.PackageSize.MEDIUM;

@@ -64,7 +64,8 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
 
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-                if (slot == 0) return stack.getItem() == CheeseItems.CHEESE_WHEEL.get();
+                if (slot == 0) return stack.getItem() == CheeseItems.CHEESE_WHEEL.get()
+                    && !(stack.hasTag() && stack.getTag().contains("Packaging"));
                 if (slot == 1) {
                     return stack.getItem() == CheeseItems.CHEESE_CLOTH.get()
                             || stack.getItem() == CheeseItems.WAX_COATING.get()
@@ -154,6 +155,9 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
                 // Output the packaged cheese wheel
                 output = wheelInput.copy();
                 output.setCount(1);
+                // Verpackung merken: verpackte Laibe koennen nicht noch einmal verpackt werden
+                output.getOrCreateTag().putString("Packaging",
+                    net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(packagingInput.getItem()).getPath());
                 itemHandler.setStackInSlot(2, output.copy());
 
                 wheelInput.shrink(1);

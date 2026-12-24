@@ -33,8 +33,8 @@ public class LargeCoffeeRoasterMenu extends AbstractContainerMenu {
         }
         for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 142));
     }
-    public int getProgress() { return blockEntity == null ? 0 : 0; }
-    public int getMaxProgress() { return blockEntity == null ? 1 : 100; }
+    public int getProgress() { return blockEntity == null ? 0 : blockEntity.getRoastingProgressValue(); }
+    public int getMaxProgress() { return blockEntity == null ? 1 : blockEntity.getTotalRoastingTime(); }
     @Override public @NotNull ItemStack quickMoveStack(@NotNull Player p, int i) {
         Slot s = slots.get(i); if (!s.hasItem()) return ItemStack.EMPTY;
         ItemStack st = s.getItem(), c = st.copy();

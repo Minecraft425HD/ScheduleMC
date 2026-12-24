@@ -108,6 +108,10 @@ public class CheeseWheelItem extends Item {
         tooltip.add(Component.translatable("tooltip.cheese.type", type.getDisplayName()));
         tooltip.add(Component.translatable("tooltip.cheese.quality", quality.getDisplayName()));
         tooltip.add(Component.translatable("tooltip.cheese.age_level", ageLevel.getDisplayName()));
+        if (stack.hasTag() && stack.getTag().contains("Packaging")) {
+            tooltip.add(Component.translatable("tooltip.cheese.packaged",
+                Component.translatable("item.schedulemc." + stack.getTag().getString("Packaging"))));
+        }
     }
 
     @Override

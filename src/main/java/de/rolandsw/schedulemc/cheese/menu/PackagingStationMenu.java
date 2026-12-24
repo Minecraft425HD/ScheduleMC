@@ -37,7 +37,6 @@ public class PackagingStationMenu extends AbstractContainerMenu {
         addSlot(new SlotItemHandler(h, 0, 38, 35)); // Cheese wheel input
         addSlot(new SlotItemHandler(h, 1, 62, 35)); // Packaging material input
         addSlot(new SlotItemHandler(h, 2, 116, 35)); // Output 1
-        addSlot(new SlotItemHandler(h, 3, 134, 35)); // Output 2 (for future use)
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
                 addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
@@ -61,8 +60,8 @@ public class PackagingStationMenu extends AbstractContainerMenu {
         Slot s = slots.get(i);
         if (!s.hasItem()) return ItemStack.EMPTY;
         ItemStack st = s.getItem(), c = st.copy();
-        if (i < 4) {
-            if (!moveItemStackTo(st, 4, slots.size(), true)) return ItemStack.EMPTY;
+        if (i < 3) {
+            if (!moveItemStackTo(st, 3, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             if (!moveItemStackTo(st, 0, 2, false)) return ItemStack.EMPTY;
         }

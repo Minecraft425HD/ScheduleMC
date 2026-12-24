@@ -129,7 +129,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
-        if (!milkInput.isEmpty() && !rennetInput.isEmpty() && outputStack.isEmpty()) {
+        if (milkInput.is(Items.MILK_BUCKET) && !rennetInput.isEmpty() && outputStack.isEmpty()) {
             int prevCurdlingProgress = curdlingProgress;
             curdlingProgress = Math.min(curdlingProgress + (int) ticksPassed, getTotalCurdlingTime());
 
@@ -147,7 +147,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
                 outputStack = curd;
 
                 // Consume all milk used for this batch
-                milkInput = ItemStack.EMPTY;
+                milkInput = new ItemStack(Items.BUCKET); // leerer Eimer zurueck
 
                 // Consume one rennet
                 rennetInput.shrink(1);
@@ -181,7 +181,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
 
     @Override
     public boolean isActivelyConsuming() {
-        return !milkInput.isEmpty() && !rennetInput.isEmpty() && outputStack.isEmpty();
+        return milkInput.is(Items.MILK_BUCKET) && !rennetInput.isEmpty() && outputStack.isEmpty();
     }
 
     @Override

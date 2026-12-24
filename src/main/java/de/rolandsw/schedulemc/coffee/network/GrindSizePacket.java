@@ -34,7 +34,7 @@ public class GrindSizePacket {
     public static void handle(GrindSizePacket packet, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             BlockEntity be = player.level().getBlockEntity(packet.pos);
-            if (be instanceof CoffeeGrinderBlockEntity grinder) {
+            if (player.distanceToSqr(packet.pos.getCenter()) <= 64 && be instanceof CoffeeGrinderBlockEntity grinder) {
                 grinder.setGrindSize(packet.grindSize);
             }
         });

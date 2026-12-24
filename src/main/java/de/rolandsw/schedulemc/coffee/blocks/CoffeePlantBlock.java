@@ -119,15 +119,7 @@ public class CoffeePlantBlock extends Block {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             DoubleBlockHalf half = state.getValue(HALF);
-            BlockPos potPos;
-
-            if (half == DoubleBlockHalf.LOWER) {
-                potPos = pos.below();
-            } else {
-                potPos = pos.below(2);  // NOPMD
-                super.playerWillDestroy(level, pos, state, player);
-                return;
-            }
+            BlockPos potPos = half == DoubleBlockHalf.LOWER ? pos.below() : pos.below(2);
 
             var be = level.getBlockEntity(potPos);
             if (be instanceof PlantPotBlockEntity potBE) {
@@ -166,7 +158,7 @@ public class CoffeePlantBlock extends Block {
                 BlockPos lowerPos = pos.below();
                 BlockState lowerState = level.getBlockState(lowerPos);
                 if (lowerState.getBlock() instanceof CoffeePlantBlock) {
-                    level.destroyBlock(lowerPos, false);
+                    level.setBlock(lowerPos, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }

@@ -116,6 +116,9 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
     public void setRoastLevel(CoffeeRoastLevel level) {
         this.selectedRoastLevel = level;
         setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     public CoffeeRoastLevel getSelectedRoastLevel() {

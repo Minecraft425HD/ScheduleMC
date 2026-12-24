@@ -35,7 +35,6 @@ public class SmallAgingCaveMenu extends AbstractContainerMenu {
         if (blockEntity == null) return;
         var h = blockEntity.getItemHandler();
         addSlot(new SlotItemHandler(h, 0, 80, 35)); // Cheese wheel storage
-        addSlot(new SlotItemHandler(h, 1, 116, 35)); // Output (not used, for future)
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
                 addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
@@ -55,8 +54,8 @@ public class SmallAgingCaveMenu extends AbstractContainerMenu {
         Slot s = slots.get(i);
         if (!s.hasItem()) return ItemStack.EMPTY;
         ItemStack st = s.getItem(), c = st.copy();
-        if (i < 2) {
-            if (!moveItemStackTo(st, 2, slots.size(), true)) return ItemStack.EMPTY;
+        if (i < 1) {
+            if (!moveItemStackTo(st, 1, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             if (!moveItemStackTo(st, 0, 1, false)) return ItemStack.EMPTY;
         }

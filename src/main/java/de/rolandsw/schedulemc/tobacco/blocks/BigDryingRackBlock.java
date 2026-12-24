@@ -151,6 +151,15 @@ public class BigDryingRackBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!level.isClientSide && !state.is(newState.getBlock())
+            && level.getBlockEntity(pos) instanceof de.rolandsw.schedulemc.tobacco.blockentity.AbstractDryingRackBlockEntity rack) {
+            de.rolandsw.schedulemc.production.MachineDropHandler.drop(level, pos, rack);
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             RackPart part = state.getValue(PART);

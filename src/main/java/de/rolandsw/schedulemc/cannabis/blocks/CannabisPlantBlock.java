@@ -203,20 +203,8 @@ public class CannabisPlantBlock extends Block {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             DoubleBlockHalf half = state.getValue(HALF);
-            BlockPos potPos;
+            BlockPos potPos = half == DoubleBlockHalf.LOWER ? pos.below() : pos.below(2);
 
-            // Finde Topf-Position (unter der unteren Pflanzenhälfte)
-            if (half == DoubleBlockHalf.LOWER) {
-                potPos = pos.below();
-            } else {
-                // Obere Hälfte wurde abgebaut - Topf ist 2 Blöcke darunter
-                potPos = pos.below(2);  // NOPMD
-                // Bei oberer Hälfte: normale Destroy-Logik (entfernt Pflanze aus Topf)
-                super.playerWillDestroy(level, pos, state, player);
-                return;
-            }
-
-            // Nur untere Hälfte kann geerntet werden
             var be = level.getBlockEntity(potPos);
             if (be instanceof PlantPotBlockEntity potBE) {
                 var potData = potBE.getPotData();
@@ -259,7 +247,8 @@ public class CannabisPlantBlock extends Block {
                             potBE.setChanged();
                             level.sendBlockUpdated(potPos, level.getBlockState(potPos), level.getBlockState(potPos), 3);
 
-                            String qualityBoostMsg = potType.hasQualityBoost() ? " §d(+1 quality!)" : "";
+                            Component qualityBoostMsg = potType.hasQualityBoost()
+                                    ? Component.translatable("block.plant_pot.quality_boost") : Component.empty();
                             player.displayClientMessage(Component.translatable(
                                 "block.plant_pot.cannabis_harvested",
                                 harvested.getHarvestYield(),
@@ -291,7 +280,7 @@ public class CannabisPlantBlock extends Block {
                 BlockPos lowerPos = pos.below();
                 BlockState lowerState = level.getBlockState(lowerPos);
                 if (lowerState.getBlock() instanceof CannabisPlantBlock) {
-                    level.destroyBlock(lowerPos, false); // false = keine Drops
+                    level.setBlock(lowerPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }

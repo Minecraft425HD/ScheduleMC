@@ -287,7 +287,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
 
     @Override
     public boolean isActivelyConsuming() {
-        return !beerSource.isEmpty() && !containerStack.isEmpty() && !capStack.isEmpty();
+        return !beerSource.isEmpty() && !containerStack.isEmpty() && !capStack.isEmpty() && outputStack.isEmpty();
     }
 
     @Override

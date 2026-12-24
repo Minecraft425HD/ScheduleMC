@@ -75,6 +75,9 @@ public class CoffeeGrinderBlockEntity extends AbstractItemHandlerBlockEntity imp
     public void setGrindSize(CoffeeGrindSize size) {
         this.selectedGrindSize = size;
         setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     public CoffeeGrindSize getSelectedGrindSize() { return selectedGrindSize; }
