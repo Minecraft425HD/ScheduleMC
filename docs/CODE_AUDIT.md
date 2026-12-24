@@ -44,6 +44,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - KRITISCH: Fremde konnten auf deinem Grundstueck Maschinen/Faesser/Hopper leeren, Lava giessen, Feuer legen; Explosionen von aussen zerstoerten
 - Lager: ausverkaufte Artikel wurden nie nachgeliefert; doppelt belegte Faecher bezahlt, nicht beliefert; Client sah geleerte Faecher/Verkaeufer weiter
 - /market zeigte immer 0 Artikel (kein Handel gemeldet, Takt nie aufgerufen)
+- Lager-Fenster: Knoepfe ueber Text/ausserhalb, Statistik und NPC-Liste nicht scrollbar, Verkaeuferliste lief ueber
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -2048,7 +2049,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] warehouse/network/packet/UpdateSlotCapacityPacket.java (65)
 
 ### warehouse/screen
-- [ ] warehouse/screen/WarehouseScreen.java (1355)
+- [x] warehouse/screen/WarehouseScreen.java (1355)
 
 ### weapon/attachment
 - [x] weapon/attachment/Attachment.java (25)
