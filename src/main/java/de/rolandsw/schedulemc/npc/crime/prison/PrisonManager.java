@@ -382,6 +382,11 @@ public class PrisonManager {
             return false;
         }
 
+        if (data.bailAmount <= 0) { // Schuldhaft: keine Kaution moeglich
+            player.sendSystemMessage(Component.translatable("message.prison.bail_not_available"));
+            return false;
+        }
+
         if (!isBailAvailable(playerId, player.level().getGameTime())) {
             player.sendSystemMessage(Component.translatable("message.prison.bail_not_available"));
             return false;
@@ -429,7 +434,8 @@ public class PrisonManager {
 
         long currentTick = player.level().getGameTime();
         data.releaseTime = currentTick + remainingTicks;
-        long bailAvailableAtTick = currentTick + (long)(remainingTicks * BAIL_AVAILABLE_AFTER);
+        long bailAvailableAtTick = data.bailAmount <= 0 ? Long.MAX_VALUE
+            : currentTick + (long)(remainingTicks * BAIL_AVAILABLE_AFTER);
 
         BlockPos cellSpawn = data.getCellSpawn();
         player.teleportTo(cellSpawn.getX() + 0.5, cellSpawn.getY(), cellSpawn.getZ() + 0.5);

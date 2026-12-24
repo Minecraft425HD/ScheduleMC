@@ -217,8 +217,8 @@ public class IllegalActivityScanner {
                 if (stack.is(net.minecraft.tags.ItemTags.create(
                         net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("schedulemc", "illegal_weapons")))) {
                     result.weaponCount += stack.getCount();
-                    result.foundIllegalItems.add("[WAFFE] " + stack.getCount() + "x " +
-                        BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                    result.foundIllegalItems.add(Component.translatable("police.scan.weapon",
+                        String.valueOf(stack.getCount()), stack.getHoverName()).getString());
                 }
 
                 // Feature 7: Container-Scanning (Shulker-Boxen)
@@ -291,8 +291,8 @@ public class IllegalActivityScanner {
                             if (containedStack.is(net.minecraft.tags.ItemTags.create(
                                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("schedulemc", "illegal_weapons")))) {
                                 result.weaponCount += containedStack.getCount();
-                                result.foundIllegalItems.add("[CONTAINER-WAFFE] " + containedStack.getCount() + "x " +
-                                    BuiltInRegistries.ITEM.getKey(containedStack.getItem()).toString());
+                                result.foundIllegalItems.add(Component.translatable("police.scan.container_weapon",
+                                    String.valueOf(containedStack.getCount()), containedStack.getHoverName()).getString());
                             }
 
                             // Rekursiv in verschachtelte Container

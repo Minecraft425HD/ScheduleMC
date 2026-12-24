@@ -1,4 +1,7 @@
 {
+  "police.scan.container_weapon": "Weapon in container: %sx %s",
+  "police.scan.weapon": "Weapon: %sx %s",
+  "screen.prison.status_no_bail": "No bail (debt imprisonment)",
   "t.mission_editor_these_blocks_are_not_exec_0764e6ce": "§e[Mission Editor] These blocks are not executed yet, the mission will stop there: %s",
   "t.time_is_up_745f69e0": "Time is up!",
   "t.the_npc_to_protect_was_eliminated_b36f1a8b": "The NPC to protect was eliminated!",

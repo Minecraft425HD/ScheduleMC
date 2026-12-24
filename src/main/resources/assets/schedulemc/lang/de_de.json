@@ -1,4 +1,7 @@
 {
+  "police.scan.container_weapon": "Waffe im Behälter: %sx %s",
+  "police.scan.weapon": "Waffe: %sx %s",
+  "screen.prison.status_no_bail": "Keine Kaution möglich (Schuldhaft)",
   "t.mission_editor_these_blocks_are_not_exec_0764e6ce": "§e[Missionseditor] Diese Bausteine werden noch nicht ausgeführt, die Mission bleibt dort stehen: %s",
   "t.time_is_up_745f69e0": "Die Zeit ist abgelaufen!",
   "t.the_npc_to_protect_was_eliminated_b36f1a8b": "Der zu schützende NPC wurde ausgeschaltet!",

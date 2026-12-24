@@ -18,7 +18,7 @@ public class PrisonCell extends PlotArea {
 
     public PrisonCell(String id, int cellNumber, String parentPlotId,
                       BlockPos minCorner, BlockPos maxCorner, int securityLevel) {
-        super(id, "Zelle " + cellNumber, parentPlotId, minCorner, maxCorner, 0);
+        super(id, "Cell " + cellNumber, parentPlotId, minCorner, maxCorner, 0);
 
         this.cellNumber = cellNumber;
         this.securityLevel = Math.min(5, Math.max(1, securityLevel));

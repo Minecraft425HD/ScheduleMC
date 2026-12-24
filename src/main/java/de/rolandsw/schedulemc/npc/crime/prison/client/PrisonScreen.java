@@ -212,7 +212,10 @@ public class PrisonScreen extends Screen {
         y += 14;
         long currentTick = getCurrentGameTime();
 
-        if (bailAvailable || currentTick >= bailAvailableAtTick) {
+        if (bailAmount <= 0) {
+            graphics.drawString(font, Component.translatable("screen.prison.status_no_bail").getString(),
+                leftPos + 25, y, COLOR_TEXT_GRAY, false);
+        } else if (bailAvailable || currentTick >= bailAvailableAtTick) {
             bailAvailable = true;
             graphics.drawString(font, Component.translatable("screen.prison.status_label").getString(), leftPos + 25, y, COLOR_TEXT_GRAY, false);
             graphics.drawString(font, Component.translatable("screen.prison.status_available").getString(), leftPos + 120, y, COLOR_TEXT_GREEN, false);
@@ -258,6 +261,10 @@ public class PrisonScreen extends Screen {
 
     private void updateBailButton() {
         if (bailButton != null) {
+            if (bailAmount <= 0) { // Schuldhaft
+                bailButton.visible = false;
+                return;
+            }
             boolean canAfford = playerBalance >= bailAmount;
             bailButton.active = bailAvailable && canAfford;
 

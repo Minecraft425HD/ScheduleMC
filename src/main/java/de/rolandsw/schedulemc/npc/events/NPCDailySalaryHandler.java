@@ -45,9 +45,9 @@ public class NPCDailySalaryHandler {
             long currentDay = level.getDayTime() / 24000L;
 
             // Prüfe ob ein neuer Tag begonnen hat (synchronized gegen doppelte Gehaltszahlung)
-            if (currentDay > lastSalaryDay) {
+            if (currentDay != lastSalaryDay) {
                 synchronized (SALARY_LOCK) {
-                    if (currentDay > lastSalaryDay) {
+                    if (currentDay != lastSalaryDay) {
                         lastSalaryDay = currentDay;
                         payAllNPCSalaries(level, currentDay);
                     }
