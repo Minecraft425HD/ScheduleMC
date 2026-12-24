@@ -257,9 +257,20 @@ public class NPCRelationship {
         this.relationshipLevel = Math.max(MIN_RELATIONSHIP, Math.min(MAX_RELATIONSHIP, level));
     }
 
+    void restoreCounts(int purchases, int sales, int stolen, int helped) {
+        this.totalPurchases = purchases;
+        this.totalSales = sales;
+        this.timesStolen = stolen;
+        this.timesHelped = helped;
+    }
+
     public int getTotalPurchases() {
         return totalPurchases;
     }
+
+    public int getTotalSales() { return totalSales; }
+    public int getTimesStolen() { return timesStolen; }
+    public int getTimesHelped() { return timesHelped; }
 
     // ═══════════════════════════════════════════════════════════
     // NBT SERIALIZATION

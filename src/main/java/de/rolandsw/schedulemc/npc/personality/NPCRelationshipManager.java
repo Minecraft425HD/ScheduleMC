@@ -206,6 +206,7 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
                     }
 
                     rel.setRelationshipLevel(sr.relationshipLevel);
+                    rel.restoreCounts(sr.totalPurchases, sr.totalSales, sr.timesStolen, sr.timesHelped);
 
                     String key = makeKey(npcId, playerId);
                     relationships.put(key, rel);
@@ -241,7 +242,7 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
                 rel.getNpcId().toString(),
                 rel.getPlayerId().toString(),
                 rel.getRelationshipLevel()
-            ));
+            ).counts(rel)); 
         }
 
         return data;
@@ -277,6 +278,18 @@ public class NPCRelationshipManager extends AbstractPersistenceManager<NPCRelati
         public String npcId;
         public String playerId;
         public int relationshipLevel;
+        public int totalPurchases;
+        public int totalSales;
+        public int timesStolen;
+        public int timesHelped;
+
+        SerializedRelationship counts(NPCRelationship rel) {
+            this.totalPurchases = rel.getTotalPurchases();
+            this.totalSales = rel.getTotalSales();
+            this.timesStolen = rel.getTimesStolen();
+            this.timesHelped = rel.getTimesHelped();
+            return this;
+        }
 
         public SerializedRelationship(String npcId, String playerId, int relationshipLevel) {
             this.npcId = npcId;
