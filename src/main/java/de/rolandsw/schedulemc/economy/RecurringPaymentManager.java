@@ -81,7 +81,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
         if (player != null) {
             player.sendSystemMessage(Component.translatable("manager.recurring.created",
                 de.rolandsw.schedulemc.util.MoneyText.of(amount, 2),
-                toPlayer.toString()));
+                nameOf(toPlayer)));
         }
 
         save();
@@ -93,6 +93,12 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
     /**
      * Löscht Dauerauftrag
      */
+    private String nameOf(UUID uuid) {
+        var cache = server.getProfileCache();
+        return cache == null ? uuid.toString()
+            : cache.get(uuid).map(com.mojang.authlib.GameProfile::getName).orElse(uuid.toString());
+    }
+
     public boolean deleteRecurringPayment(UUID playerUUID, String paymentId) {
         RecurringPayment payment = findPayment(playerUUID, paymentId);
         if (payment == null) {
@@ -166,13 +172,13 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
                     if (player != null) {
                         player.sendSystemMessage(Component.translatable("manager.recurring.executed",
                             de.rolandsw.schedulemc.util.MoneyText.of(payment.getAmount(), 2),
-                            payment.getToPlayer().toString()));
+                            nameOf(payment.getToPlayer())));
                     }
 
                     if (recipient != null) {
                         recipient.sendSystemMessage(Component.translatable("manager.recurring.received",
                             de.rolandsw.schedulemc.util.MoneyText.of(payment.getAmount(), 2),
-                            playerUUID.toString()));
+                            nameOf(playerUUID)));
                     }
 
                     LOGGER.info("Recurring payment executed: {} -> {} ({}€)",
@@ -184,7 +190,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
                         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
                         if (player != null) {
                             player.sendSystemMessage(Component.translatable("manager.recurring.deactivated",
-                                payment.getToPlayer().toString()));
+                                nameOf(payment.getToPlayer())));
                         }
 
                         LOGGER.warn("Recurring payment deactivated after 3 failures: {} -> {}",

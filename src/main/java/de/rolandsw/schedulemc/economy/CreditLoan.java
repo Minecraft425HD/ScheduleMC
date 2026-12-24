@@ -39,6 +39,9 @@ public class CreditLoan {
     @SerializedName("dailyPayment")
     private final double dailyPayment;
 
+    @SerializedName("lastPaidDay")
+    private long lastPaidDay;
+
     @SerializedName("totalInterest")
     private final double totalInterest; // Gesamte Zinsen
 
@@ -62,6 +65,7 @@ public class CreditLoan {
         this.effectiveInterestRate = effectiveInterestRate;
         this.durationDays = type.getDurationDays();
         this.startDay = currentDay;
+        this.lastPaidDay = currentDay;
 
         // Berechne Gesamtbetrag mit Zinsen
         this.totalInterest = principal * effectiveInterestRate;
@@ -84,6 +88,15 @@ public class CreditLoan {
      * Zahlt tägliche Rate
      * @return true wenn Zahlung erfolgreich, false wenn Kredit bereits abbezahlt
      */
+    /** true, wenn fuer diesen Tag noch keine Rate gebucht wurde (merkt ihn sich). */
+    public boolean claimDay(long day) {
+        if (day == lastPaidDay) {
+            return false;
+        }
+        lastPaidDay = day;
+        return true;
+    }
+
     public boolean payDailyInstallment() {
         if (remaining <= 0) {
             return false;

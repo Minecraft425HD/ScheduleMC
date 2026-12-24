@@ -39,6 +39,9 @@ public class Loan {
     @SerializedName("dailyPayment")
     private final double dailyPayment;
 
+    @SerializedName("lastPaidDay")
+    private long lastPaidDay;
+
     public Loan(UUID playerUUID, LoanType type, long currentDay) {
         // OPTIMIERT: UUIDHelper vermeidet redundante toString() Aufrufe
         this.loanId = UUIDHelper.randomUUIDString();
@@ -48,6 +51,7 @@ public class Loan {
         this.interestRate = type.getInterestRate();
         this.durationDays = type.getDurationDays();
         this.startDay = currentDay;
+        this.lastPaidDay = currentDay;
 
         // Berechne Gesamtbetrag mit Zinsen
         double totalWithInterest = principal * (1 + interestRate);
@@ -68,6 +72,15 @@ public class Loan {
     /**
      * Zahlt tägliche Rate
      */
+    /** true, wenn fuer diesen Tag noch keine Rate gebucht wurde (merkt ihn sich). */
+    public boolean claimDay(long day) {
+        if (day == lastPaidDay) {
+            return false;
+        }
+        lastPaidDay = day;
+        return true;
+    }
+
     public boolean payDailyInstallment() {
         if (remaining <= 0) {
             return false;

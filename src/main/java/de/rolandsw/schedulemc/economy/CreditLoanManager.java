@@ -115,6 +115,9 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
         for (Map.Entry<UUID, CreditLoan> entry : activeLoans.entrySet()) {
             UUID playerUUID = entry.getKey();
             CreditLoan loan = entry.getValue();
+            if (!loan.claimDay(currentDay)) {
+                continue; // heute schon gebucht (z. B. nach Neustart)
+            }
 
             double payment = Math.min(loan.getDailyPayment(), loan.getRemaining());
 
@@ -162,8 +165,8 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
         // Entferne abbezahlte Kredite
         toRemove.forEach(activeLoans::remove);
 
-        if (!toRemove.isEmpty()) {
-            save();
+        if (!activeLoans.isEmpty() || !toRemove.isEmpty()) {
+            save(); // auch Teilzahlungen sichern
         }
     }
 

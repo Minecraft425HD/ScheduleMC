@@ -139,7 +139,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
         double penalty = 0;
         if (!account.isUnlocked(currentDay) && forced) {
-            penalty = amount * 0.10;
+            penalty = amount * ModConfigHandler.COMMON.SAVINGS_EARLY_WITHDRAWAL_PENALTY.get();
         }
 
         if (account.withdraw(amount, currentDay, forced)) {
