@@ -25,6 +25,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Minigames Reduktionskessel, Mikrodosierer, Tablettenpresse wirkten nur auf dem Client (Meth/LSD/MDMA nicht herstellbar)
 - Meth: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Reinheit im Tooltip sprang, feste Texte
 - LSD: Presse konnte mehr als 64 Blotter erzeugen (beim Speichern verloren), Nachlegen kurz vor Ende, Inhalte beim Abbauen verloren; Tooltip versprach Konsum
+- MDMA: Qualitaet ueber Nachlegen aufwertbar, Nachlegen kurz vor Ende, Inhalte beim Abbauen verloren
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -34,7 +35,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -1021,37 +1022,37 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] market/SeasonalPriceModifier.java (240)
 
 ### mdma
-- [ ] mdma/MDMAQuality.java (84)
-- [ ] mdma/PillColor.java (44)
-- [ ] mdma/PillDesign.java (45)
+- [x] mdma/MDMAQuality.java (84)
+- [x] mdma/PillColor.java (44)
+- [x] mdma/PillDesign.java (45)
 
 ### mdma/blockentity
-- [ ] mdma/blockentity/DryingOvenBlockEntity.java (184)
-- [ ] mdma/blockentity/MDMABlockEntities.java (35)
-- [ ] mdma/blockentity/PillPressBlockEntity.java (387)
-- [ ] mdma/blockentity/ReactionKettleBlockEntity.java (191)
+- [x] mdma/blockentity/DryingOvenBlockEntity.java (184)
+- [x] mdma/blockentity/MDMABlockEntities.java (35)
+- [x] mdma/blockentity/PillPressBlockEntity.java (387)
+- [x] mdma/blockentity/ReactionKettleBlockEntity.java (191)
 
 ### mdma/blocks
-- [ ] mdma/blocks/DryingOvenBlock.java (51)
-- [ ] mdma/blocks/MDMABlocks.java (75)
-- [ ] mdma/blocks/PillPressBlock.java (63)
-- [ ] mdma/blocks/ReactionKettleBlock.java (51)
+- [x] mdma/blocks/DryingOvenBlock.java (51)
+- [x] mdma/blocks/MDMABlocks.java (75)
+- [x] mdma/blocks/PillPressBlock.java (63)
+- [x] mdma/blocks/ReactionKettleBlock.java (51)
 
 ### mdma/items
-- [ ] mdma/items/BindingAgentItem.java (28)
-- [ ] mdma/items/EcstasyPillItem.java (97)
-- [ ] mdma/items/MDMABaseItem.java (57)
-- [ ] mdma/items/MDMACrystalItem.java (55)
-- [ ] mdma/items/MDMAItems.java (46)
-- [ ] mdma/items/PillDyeItem.java (56)
-- [ ] mdma/items/SafroleItem.java (29)
+- [x] mdma/items/BindingAgentItem.java (28)
+- [x] mdma/items/EcstasyPillItem.java (97)
+- [x] mdma/items/MDMABaseItem.java (57)
+- [x] mdma/items/MDMACrystalItem.java (55)
+- [x] mdma/items/MDMAItems.java (46)
+- [x] mdma/items/PillDyeItem.java (56)
+- [x] mdma/items/SafroleItem.java (29)
 
 ### mdma/menu
-- [ ] mdma/menu/MDMAMenuTypes.java (21)
-- [ ] mdma/menu/PillPressMenu.java (173)
+- [x] mdma/menu/MDMAMenuTypes.java (21)
+- [x] mdma/menu/PillPressMenu.java (173)
 
 ### mdma/screen
-- [ ] mdma/screen/PillPressScreen.java (303)
+- [x] mdma/screen/PillPressScreen.java (303)
 
 ### messaging
 - [ ] messaging/Conversation.java (113)

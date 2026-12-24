@@ -23,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Synthetisiert Safrol zu MDMA-Base
  * Passiver Prozess - keine aktive Interaktion nötig
  */
-public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -44,6 +44,8 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
     public boolean addSafrole(ItemStack stack) {
         if (!(stack.getItem() instanceof SafroleItem)) return false;
         if (safroleCount >= CAPACITY || outputCount > 0) return false;
+
+        synthesisProgress = synthesisProgress * safroleCount / (safroleCount + 1);
 
         safroleCount = Math.min(safroleCount + 1, CAPACITY);
         if (synthesisProgress == 0) isActive = true;
@@ -168,6 +170,19 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
     }
 
     // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.SAFROLE.get(), safroleCount));
+        contents.add(shownOutput());
+        safroleCount = 0;
+        outputCount = 0;
+        synthesisProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
 
     @Override
     public List<FedMachine.Input> inputs() {

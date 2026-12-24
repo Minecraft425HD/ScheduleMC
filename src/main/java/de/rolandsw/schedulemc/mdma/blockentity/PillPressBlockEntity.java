@@ -35,7 +35,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * - Perfekt = Beste Qualität
  * - Zu spät = Pille ungleichmäßig (mittlere Qualität)
  */
-public class PillPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class PillPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
 
@@ -69,6 +69,8 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     public boolean addMDMACrystal(ItemStack stack) {
         if (!(stack.getItem() instanceof MDMACrystalItem)) return false;
         if (crystalCount >= 16 || !outputItem.isEmpty()) return false;
+
+        if (crystalCount > 0 && inputQuality != MDMACrystalItem.getQuality(stack)) return false;
 
         inputQuality = MDMACrystalItem.getQuality(stack);
         crystalCount = Math.min(crystalCount + 1, 16);
@@ -323,6 +325,21 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     }
 
     // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        if (crystalCount > 0) contents.add(de.rolandsw.schedulemc.mdma.items.MDMACrystalItem.create(inputQuality, crystalCount));
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.BINDING_AGENT.get(), bindingAgentCount));
+        contents.add(outputItem);
+        crystalCount = 0;
+        bindingAgentCount = 0;
+        outputItem = ItemStack.EMPTY;
+        isMinigameActive = false;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
 
     @Override
     public List<FedMachine.Input> inputs() {
