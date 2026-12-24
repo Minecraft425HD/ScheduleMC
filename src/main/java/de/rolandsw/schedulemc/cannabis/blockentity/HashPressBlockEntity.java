@@ -60,7 +60,7 @@ public class HashPressBlockEntity extends BlockEntity implements IUtilityConsume
         if (canAdd <= 0) return 0;
 
         strain = trimStrain;
-        if (trimWeight == 0) trimQuality = addQuality;
+        if (trimWeight == 0 || addQuality.getLevel() < trimQuality.getLevel()) trimQuality = addQuality;
         trimWeight += canAdd;
 
         setChanged();

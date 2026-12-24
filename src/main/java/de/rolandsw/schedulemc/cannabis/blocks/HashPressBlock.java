@@ -63,11 +63,9 @@ public class HashPressBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof HashPressBlockEntity press && press.hasOutput()) {
-                ItemStack hash = press.extractHash();
-                if (!hash.isEmpty()) {
-                    Block.popResource(level, pos, hash);
-                }
+            if (be instanceof HashPressBlockEntity press) {
+                Block.popResource(level, pos, press.getOutputItem().copy());
+                Block.popResource(level, pos, press.getInputDisplayItem());
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);

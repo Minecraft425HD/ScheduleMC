@@ -41,6 +41,16 @@ public class TrimStationBlock extends BaseEntityBlock {
 
     @Nullable
     @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof TrimStationBlockEntity station) {
+            net.minecraft.world.level.block.Block.popResource(level, pos, station.extractInputItem());
+            net.minecraft.world.level.block.Block.popResource(level, pos, station.extractOutputTrimmedBud());
+            net.minecraft.world.level.block.Block.popResource(level, pos, station.extractOutputTrim());
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return null;
     }

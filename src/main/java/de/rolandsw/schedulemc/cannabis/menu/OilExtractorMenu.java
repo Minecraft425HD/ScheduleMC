@@ -153,8 +153,7 @@ public class OilExtractorMenu extends AbstractContainerMenu {
                         setCarried(ItemStack.EMPTY);
                     }
                 } else if (cursor.isEmpty() && blockEntity.getSolventCount() > 0 && !blockEntity.isExtracting()) {
-                    setCarried(blockEntity.getSolventDisplayItem().copy());
-                    blockEntity.clearSolvent();
+                    setCarried(blockEntity.takeSolvent());
                 }
                 return;
             }
@@ -228,38 +227,37 @@ public class OilExtractorMenu extends AbstractContainerMenu {
         } else if (index == SLOT_OUTPUT) {
             if (blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractOil();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
                 ItemStack original = extracted.copy();
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return original;
             }
         } else if (index == SLOT_MATERIAL) {
             if (blockEntity.getMaterialWeight() > 0 && !blockEntity.isExtracting()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack display = blockEntity.getInputDisplayItem().copy();
                 blockEntity.clearMaterial();
-                moveItemStackTo(display, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(display, HOTBAR_START, slots.size(), false);
                 return display;
             }
         } else if (index == SLOT_SOLVENT) {
             if (blockEntity.getSolventCount() > 0 && !blockEntity.isExtracting()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
-                ItemStack display = blockEntity.getSolventDisplayItem().copy();
-                blockEntity.clearSolvent();
-                moveItemStackTo(display, HOTBAR_START, HOTBAR_START + 9, false);
+                ItemStack display = blockEntity.takeSolvent();
+                moveItemStackTo(display, HOTBAR_START, slots.size(), false);
                 return display;
             }
         }

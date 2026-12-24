@@ -59,7 +59,8 @@ public class OilExtractorBlockEntity extends BlockEntity implements IUtilityCons
             // Überlauf verhindern
             if (materialWeight + TrimmedBudItem.getWeight(stack) > MAX_MATERIAL_WEIGHT) return false;
             strain = budStrain;
-            baseQuality = TrimmedBudItem.getQuality(stack);
+            CannabisQuality budQuality = TrimmedBudItem.getQuality(stack);
+            if (materialWeight == 0 || budQuality.getLevel() < baseQuality.getLevel()) baseQuality = budQuality;
             materialWeight += TrimmedBudItem.getWeight(stack);
             isFromBuds = true;
         } else if (stack.getItem() instanceof TrimItem) {
@@ -199,6 +200,18 @@ public class OilExtractorBlockEntity extends BlockEntity implements IUtilityCons
         setChanged();
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
+    /** Entnimmt hoechstens einen Stapel Loesungsmittel; der Rest bleibt in der Maschine. */
+    public ItemStack takeSolvent() {
+        ItemStack stack = getSolventDisplayItem();
+        if (!stack.isEmpty()) {
+            stack.setCount(Math.min(stack.getCount(), stack.getMaxStackSize()));
+            solventCount -= stack.getCount();
+            setChanged();
+            if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+        return stack;
+    }
+
     public void clearSolvent() {
         solventCount = 0;
         setChanged();

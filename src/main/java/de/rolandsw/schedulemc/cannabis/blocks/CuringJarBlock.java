@@ -63,11 +63,9 @@ public class CuringJarBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof CuringJarBlockEntity jar && jar.hasContent()) {
-                ItemStack cured = jar.extractCuredBud();
-                if (!cured.isEmpty()) {
-                    Block.popResource(level, pos, cured);
-                }
+            if (be instanceof CuringJarBlockEntity jar) {
+                Block.popResource(level, pos, jar.getStoredItem().copy());
+                Block.popResource(level, pos, jar.getOutputItem().copy());
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);

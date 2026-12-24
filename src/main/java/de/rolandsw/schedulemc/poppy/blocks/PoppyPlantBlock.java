@@ -115,25 +115,6 @@ public class PoppyPlantBlock extends Block {
         return belowState.getBlock() instanceof PlantPotBlock;
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
-        List<ItemStack> drops = new ArrayList<>();
-
-        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
-            int age = state.getValue(AGE);
-
-            if (age >= 7) {
-                int yield = poppyType.getBaseYield();
-                drops.add(PoppyPodItem.create(poppyType, TobaccoQuality.GOOD, yield));
-            } else if (age >= 4) {
-                int yield = (int) (poppyType.getBaseYield() * 0.5);
-                drops.add(PoppyPodItem.create(poppyType, TobaccoQuality.POOR, yield));
-            }
-        }
-
-        return drops;
-    }
-
     /**
      * Wächst zur nächsten Stufe (wird vom PlantPotBlockEntity aufgerufen)
      */

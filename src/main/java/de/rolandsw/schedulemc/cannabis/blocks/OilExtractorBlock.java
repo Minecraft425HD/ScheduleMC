@@ -63,10 +63,12 @@ public class OilExtractorBlock extends BaseEntityBlock {
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity be = level.getBlockEntity(pos);
-            if (be instanceof OilExtractorBlockEntity extractor && extractor.hasOutput()) {
-                ItemStack oil = extractor.extractOil();
-                if (!oil.isEmpty()) {
-                    Block.popResource(level, pos, oil);
+            if (be instanceof OilExtractorBlockEntity extractor) {
+                Block.popResource(level, pos, extractor.getOutputItem().copy());
+                // Waehrend der Extraktion ist das Material schon im Prozess, sonst zurueckgeben
+                Block.popResource(level, pos, extractor.getInputDisplayItem());
+                for (ItemStack solvent = extractor.takeSolvent(); !solvent.isEmpty(); solvent = extractor.takeSolvent()) {
+                    Block.popResource(level, pos, solvent);
                 }
             }
         }

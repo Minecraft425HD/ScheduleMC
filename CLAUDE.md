@@ -89,7 +89,7 @@ im Code ist es bei `QuestType` und `NPCDialogueProvider` gekennzeichnet.
 **Entscheidungen (Stand 2026-12-05, gegen den Code geprüft):**
 - **Alle 4 Blöcke** öffnen per Rechtsklick ein Menü (`HashPressMenu`, `OilExtractorMenu`, `CuringJarMenu`, `TrimStationMenu`) mit visuellen Input/Output-Slots. Die frühere Shift+RK-Interaktion existiert nicht mehr.
 - Items werden weiterhin direkt in den BlockEntity-Feldern gespeichert (kein Refactoring auf ItemStackHandler).
-- Output wird in BE-Feldern gepuffert; beim Abbauen von HashPress, OilExtractor und CuringJar wird gepufferter Output gedroppt (TrimStation hat keinen `onRemove`).
+- Output wird in BE-Feldern gepuffert; beim Abbauen von HashPress, OilExtractor und CuringJar wird gepufferter Output gedroppt (beim Abbauen werden seit 24.12.2026 alle Inhalte inklusive Zutaten gedroppt, auch bei TrimStation).
 - **Nicht vorschlagen:** TrimStation auf ItemStackHandler umzustellen — bewusst direktes Feld-Storage beibehalten.
 
 ---

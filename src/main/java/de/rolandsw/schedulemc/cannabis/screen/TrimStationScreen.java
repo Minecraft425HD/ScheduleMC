@@ -35,6 +35,7 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
 
     private boolean mouseButtonHeld = false;
     private int     holdTick        = 0;
+    private boolean hoverButton = false;
 
     public TrimStationScreen(TrimStationMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -107,20 +108,18 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
     }
 
     @Override
-    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Auto-click when holding button
-        if (mouseButtonHeld && !getAvailableDriedBud().isEmpty()) {
-            int bx = leftPos + BUTTON_X;
-            int by = topPos  + BUTTON_Y;
-            if (mouseX >= bx && mouseX < bx + BUTTON_W && mouseY >= by && mouseY < by + BUTTON_H) {
-                holdTick++;
-                if (holdTick % 5 == 0) {
-                    java.util.Objects.requireNonNull(this.minecraft).gameMode
-                            .handleInventoryButtonClick(this.menu.containerId, TrimStationMenu.BUTTON_TRIM);
-                }
-            }
+    protected void containerTick() {
+        super.containerTick();
+        if (mouseButtonHeld && hoverButton && !getAvailableDriedBud().isEmpty() && ++holdTick % 4 == 0) {
+            java.util.Objects.requireNonNull(this.minecraft).gameMode
+                    .handleInventoryButtonClick(this.menu.containerId, TrimStationMenu.BUTTON_TRIM);
         }
+    }
 
+    @Override
+    public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        hoverButton = mouseX >= leftPos + BUTTON_X && mouseX < leftPos + BUTTON_X + BUTTON_W
+                && mouseY >= topPos + BUTTON_Y && mouseY < topPos + BUTTON_Y + BUTTON_H;
         renderBackground(g);
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);

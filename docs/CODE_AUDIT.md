@@ -17,6 +17,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Schokolade: Tafelgroesse/Datum ignoriert, Mehrfachverpacken, Rohschluessel im Namen, Kuehltunnel nahm alles, Balken hinter Slots
 - Honig: Reife nach Sekunden statt Minuten, Alter beim Umlegen verloren
 - Tabak: Auspacken wandelte Sorten um, Verpackung ging verloren, Verkauf ohne Geld, Platzhalterwerte im Verhandlungsfenster, fehlende Abstandspruefungen, Flasche an fremden Pflanzen
+- Cannabis/Koka/Mohn: Ernte doppelt; Cannabis: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Loesungsmittel ging verloren, Trimmstation mischte Sorten
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -127,50 +128,50 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] beer/screen/SmallConditioningTankScreen.java (69)
 
 ### cannabis
-- [ ] cannabis/CannabisQuality.java (72)
-- [ ] cannabis/CannabisStrain.java (95)
+- [x] cannabis/CannabisQuality.java (72)
+- [x] cannabis/CannabisStrain.java (95)
 
 ### cannabis/blockentity
-- [ ] cannabis/blockentity/CannabisBlockEntities.java (41)
-- [ ] cannabis/blockentity/CuringJarBlockEntity.java (186)
-- [ ] cannabis/blockentity/HashPressBlockEntity.java (211)
-- [ ] cannabis/blockentity/OilExtractorBlockEntity.java (268)
-- [ ] cannabis/blockentity/TrimStationBlockEntity.java (187)
+- [x] cannabis/blockentity/CannabisBlockEntities.java (41)
+- [x] cannabis/blockentity/CuringJarBlockEntity.java (186)
+- [x] cannabis/blockentity/HashPressBlockEntity.java (211)
+- [x] cannabis/blockentity/OilExtractorBlockEntity.java (268)
+- [x] cannabis/blockentity/TrimStationBlockEntity.java (187)
 
 ### cannabis/blocks
-- [ ] cannabis/blocks/CannabisBlocks.java (84)
-- [ ] cannabis/blocks/CannabisPlantBlock.java (345)
-- [ ] cannabis/blocks/CuringJarBlock.java (75)
-- [ ] cannabis/blocks/HashPressBlock.java (75)
-- [ ] cannabis/blocks/OilExtractorBlock.java (75)
-- [ ] cannabis/blocks/TrimStationBlock.java (57)
+- [x] cannabis/blocks/CannabisBlocks.java (84)
+- [x] cannabis/blocks/CannabisPlantBlock.java (345)
+- [x] cannabis/blocks/CuringJarBlock.java (75)
+- [x] cannabis/blocks/HashPressBlock.java (75)
+- [x] cannabis/blocks/OilExtractorBlock.java (75)
+- [x] cannabis/blocks/TrimStationBlock.java (57)
 
 ### cannabis/data
-- [ ] cannabis/data/CannabisPlantData.java (133)
+- [x] cannabis/data/CannabisPlantData.java (133)
 
 ### cannabis/items
-- [ ] cannabis/items/CannabisItems.java (48)
-- [ ] cannabis/items/CannabisOilItem.java (99)
-- [ ] cannabis/items/CannabisSeedItem.java (61)
-- [ ] cannabis/items/CuredBudItem.java (114)
-- [ ] cannabis/items/DriedBudItem.java (80)
-- [ ] cannabis/items/FreshBudItem.java (80)
-- [ ] cannabis/items/HashItem.java (99)
-- [ ] cannabis/items/TrimItem.java (84)
-- [ ] cannabis/items/TrimmedBudItem.java (95)
+- [x] cannabis/items/CannabisItems.java (48)
+- [x] cannabis/items/CannabisOilItem.java (99)
+- [x] cannabis/items/CannabisSeedItem.java (61)
+- [x] cannabis/items/CuredBudItem.java (114)
+- [x] cannabis/items/DriedBudItem.java (80)
+- [x] cannabis/items/FreshBudItem.java (80)
+- [x] cannabis/items/HashItem.java (99)
+- [x] cannabis/items/TrimItem.java (84)
+- [x] cannabis/items/TrimmedBudItem.java (95)
 
 ### cannabis/menu
-- [ ] cannabis/menu/CannabisMenuTypes.java (33)
-- [ ] cannabis/menu/CuringJarMenu.java (228)
-- [ ] cannabis/menu/HashPressMenu.java (234)
-- [ ] cannabis/menu/OilExtractorMenu.java (292)
-- [ ] cannabis/menu/TrimStationMenu.java (251)
+- [x] cannabis/menu/CannabisMenuTypes.java (33)
+- [x] cannabis/menu/CuringJarMenu.java (228)
+- [x] cannabis/menu/HashPressMenu.java (234)
+- [x] cannabis/menu/OilExtractorMenu.java (292)
+- [x] cannabis/menu/TrimStationMenu.java (251)
 
 ### cannabis/screen
-- [ ] cannabis/screen/CuringJarScreen.java (134)
-- [ ] cannabis/screen/HashPressScreen.java (168)
-- [ ] cannabis/screen/OilExtractorScreen.java (190)
-- [ ] cannabis/screen/TrimStationScreen.java (200)
+- [x] cannabis/screen/CuringJarScreen.java (134)
+- [x] cannabis/screen/HashPressScreen.java (168)
+- [x] cannabis/screen/OilExtractorScreen.java (190)
+- [x] cannabis/screen/TrimStationScreen.java (200)
 
 ### cheese
 - [x] cheese/CheeseAgeLevel.java (51)

@@ -72,6 +72,10 @@ public class TrimStationBlockEntity extends BlockEntity {
 
         lastStrain  = DriedBudItem.getStrain(inputItem);
         lastQuality = DriedBudItem.getQuality(inputItem);
+        if (!fitsOutput(outputTrimmedBud, TrimmedBudItem.create(lastStrain, lastQuality, 1))
+            || !fitsOutput(outputTrim, TrimItem.create(lastStrain, lastQuality, 2))) {
+            return false; // erst die Ausgabe leeren: Sorten und Qualitaeten werden nicht gemischt
+        }
         clickCount++;
 
         if (clickCount >= CLICKS_NEEDED) {
@@ -101,6 +105,11 @@ public class TrimStationBlockEntity extends BlockEntity {
     }
 
     // ─── Output / Extract ────────────────────────────────────────────────────
+
+    private static boolean fitsOutput(ItemStack output, ItemStack added) {
+        return output.isEmpty() || ItemStack.isSameItemSameTags(output, added)
+            && output.getCount() + added.getCount() <= output.getMaxStackSize();
+    }
 
     public boolean hasOutput() {
         return !outputTrimmedBud.isEmpty() || !outputTrim.isEmpty();

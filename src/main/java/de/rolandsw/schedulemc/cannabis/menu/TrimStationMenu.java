@@ -185,40 +185,40 @@ public class TrimStationMenu extends AbstractContainerMenu {
         } else if (index == SLOT_BUD_OUT) {
             if (!blockEntity.getOutputTrimmedBud().isEmpty()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractOutputTrimmedBud();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
                 ItemStack original = extracted.copy();
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return original;
             }
         } else if (index == SLOT_TRIM_OUT) {
             if (!blockEntity.getOutputTrim().isEmpty()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractOutputTrim();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
                 ItemStack original = extracted.copy();
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return original;
             }
         } else if (index == SLOT_INPUT) {
             if (blockEntity.hasInput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractInputItem();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
                 ItemStack original = extracted.copy();
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return original;
             }
         }

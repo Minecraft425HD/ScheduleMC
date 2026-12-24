@@ -118,33 +118,6 @@ public class CocaPlantBlock extends Block {
     }
 
     /**
-     * Drops beim Abbauen
-     */
-    @Override
-    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
-        List<ItemStack> drops = new ArrayList<>();
-
-        // Nur untere Hälfte droppt Items
-        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
-            int age = state.getValue(AGE);
-
-            // Berechne Ertrag basierend auf Wachstumsstufe
-            if (age >= 7) {
-                // Voll ausgewachsen - voller Ertrag
-                int yield = cocaType.getBaseYield();
-                drops.add(FreshCocaLeafItem.create(cocaType, TobaccoQuality.GOOD, yield));
-            } else if (age >= 4) {
-                // Teilweise gewachsen - reduzierter Ertrag
-                int yield = (int) (cocaType.getBaseYield() * 0.5);
-                drops.add(FreshCocaLeafItem.create(cocaType, TobaccoQuality.POOR, yield));
-            }
-            // Stufe 0-3: kein Drop
-        }
-
-        return drops;
-    }
-
-    /**
      * Wächst zur nächsten Stufe (wird vom PlantPotBlockEntity aufgerufen)
      */
     public static void growToStage(Level level, BlockPos potPos, int newAge, CocaType type) {

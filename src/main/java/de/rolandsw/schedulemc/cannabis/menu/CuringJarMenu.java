@@ -176,26 +176,26 @@ public class CuringJarMenu extends AbstractContainerMenu {
         } else if (index == SLOT_OUTPUT) {
             if (blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractCuredBud();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
                 ItemStack original = extracted.copy();
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return original;
             }
         } else if (index == SLOT_INPUT) {
             if (blockEntity.hasContent() && !blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack stored = blockEntity.getStoredItem().copy();
                 blockEntity.clearStoredItem();
-                moveItemStackTo(stored, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(stored, HOTBAR_START, slots.size(), false);
                 return stored;
             }
         }

@@ -119,33 +119,6 @@ public class CannabisPlantBlock extends Block {
 
 
     /**
-     * Drops beim Abbauen
-     */
-    @Override
-    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
-        List<ItemStack> drops = new java.util.ArrayList<>();
-
-        // Nur untere Hälfte droppt Items
-        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
-            int age = state.getValue(AGE);
-
-            // Berechne Ertrag basierend auf Wachstumsstufe
-            if (age >= 7) {
-                // Voll ausgewachsen - voller Ertrag
-                int yield = strain.getBaseYield();
-                drops.add(FreshBudItem.create(strain, CannabisQuality.VERY_GOOD, yield));
-            } else if (age >= 4) {
-                // Teilweise gewachsen - reduzierter Ertrag
-                int yield = (int) (strain.getBaseYield() * 0.5);
-                drops.add(FreshBudItem.create(strain, CannabisQuality.GOOD, yield));
-            }
-            // Stufe 0-3: kein Drop
-        }
-
-        return drops;
-    }
-
-    /**
      * Wächst zur nächsten Stufe (wird vom PlantPotBlockEntity aufgerufen)
      */
     public static void growToStage(Level level, BlockPos potPos, int newAge, CannabisStrain strain) {
