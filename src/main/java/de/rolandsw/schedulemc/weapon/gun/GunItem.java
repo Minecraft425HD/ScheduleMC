@@ -242,6 +242,26 @@ public abstract class GunItem extends Item {
         }
     }
 
+    /** Ob beide Haende die Waffe halten. */
+    public boolean isTwoHanded() {
+        return true;
+    }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        // Schon hier anlegen (beim Erzeugen des Gegenstands): eine Armhaltung, die erst nach dem ersten Zeichnen
+        // eines Spielers entsteht, laesst HumanoidModel abstuerzen
+        var pose = isTwoHanded() ? de.rolandsw.schedulemc.weapon.client.WeaponArmPoses.TWO_HANDED
+                : de.rolandsw.schedulemc.weapon.client.WeaponArmPoses.ONE_HANDED;
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(
+                    net.minecraft.world.entity.LivingEntity entity, InteractionHand hand, ItemStack stack) {
+                return pose;
+            }
+        });
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack gunStack = player.getItemInHand(hand);

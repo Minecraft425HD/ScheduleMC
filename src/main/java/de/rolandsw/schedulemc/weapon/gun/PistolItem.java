@@ -5,6 +5,11 @@ import de.rolandsw.schedulemc.weapon.item.WeaponItems;
 import java.util.Set;
 
 public class PistolItem extends GunItem {
+    @Override
+    public boolean isTwoHanded() {
+        return false;
+    }
+
     public PistolItem() {
         super(new GunProperties.Builder()
                 .durability(400).damage(6).accuracy(0.95).cooldown(10)

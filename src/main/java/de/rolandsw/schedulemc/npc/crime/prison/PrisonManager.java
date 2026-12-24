@@ -351,11 +351,8 @@ public class PrisonManager {
         long servedTicks = Math.min(data.totalSentenceTicks, Math.max(0L, (System.currentTimeMillis() - data.arrestTime) / 50L));
         de.rolandsw.schedulemc.achievement.AchievementTracker.trackPrisonTime(playerId, servedTicks / 24000.0D);
 
-        switch (reason) {
-            case TIME_SERVED, ADMIN_RELEASE -> CrimeManager.clearWantedLevel(playerId);
-            case BAIL_PAID -> CrimeManager.setWantedLevel(playerId,
-                Math.max(0, data.originalWantedLevel - 2));
-        }
+        // Wer entlassen wird (auch auf Kaution), ist nicht mehr gesucht
+        CrimeManager.clearWantedLevel(playerId);
 
         // Vor das Gefaengnis setzen: auf dem Gelaende gilt Betreten verboten
         if (prison != null) {

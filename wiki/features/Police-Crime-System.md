@@ -101,7 +101,7 @@ Other sources (witnessed crimes, traffic violations, police warnings, raids) use
 There are four ways to reduce your wanted level:
 
 1. **Auto-Decay** - -2 stars with every new game day without a new crime (no action required)
-2. **Pay Bail** - `/bail` while imprisoned (available after 33% of the sentence); wanted level drops by 2 (min 0)
+2. **Pay Bail** - `/bail` while imprisoned (available after 33% of the sentence); all wanted stars are removed
 3. **Serve Time** - Complete the prison sentence, wanted level is cleared
 4. **Hide Successfully** - Escape mechanic removes all stars
 5. **Obey a Warning** (1-2 stars) - Stand still until the timer ends, pay the fine, all stars are removed
@@ -340,7 +340,7 @@ Debt prison (from the overdraft system) has no bail.
 1. Check if player is in prison and bail is available (33% of the sentence served)
 2. Deduct bail amount
 3. Release player
-4. Wanted level is reduced by 2 (minimum 0)
+4. All wanted stars are removed
 ```
 
 ### Insufficient Funds

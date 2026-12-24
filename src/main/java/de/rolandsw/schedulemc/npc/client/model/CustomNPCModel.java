@@ -129,15 +129,17 @@ public class CustomNPCModel extends HierarchicalModel<CustomNPCEntity> {
             this.rightArm.zRot = 0.0F;
             this.leftArm.zRot = 0.0F;
 
-            // Waffe gezogen: beide Arme zielen nach vorn, mit dem Kopf nach oben/unten
-            if (entity.getMainHandItem().getItem() instanceof de.rolandsw.schedulemc.weapon.gun.GunItem) {
-                this.rightArm.xRot = -1.5F + this.head.xRot;
-                this.leftArm.xRot = -1.4F + this.head.xRot;
-                this.rightArm.yRot = -0.1F;
-                this.leftArm.yRot = 0.4F;
-            } else {
-                this.rightArm.yRot = 0.0F;
-                this.leftArm.yRot = 0.0F;
+            this.rightArm.yRot = 0.0F;
+            this.leftArm.yRot = 0.0F;
+
+            // Waffe gezogen: zielen wie ein Spieler, Pistolen einhaendig
+            if (entity.getMainHandItem().getItem() instanceof de.rolandsw.schedulemc.weapon.gun.GunItem gun) {
+                this.rightArm.xRot = -(float) (Math.PI / 2) + this.head.xRot;
+                this.rightArm.yRot = -0.1F + this.head.yRot;
+                if (gun.isTwoHanded()) {
+                    this.leftArm.xRot = -(float) (Math.PI / 2) + 0.1F + this.head.xRot;
+                    this.leftArm.yRot = 0.55F + this.head.yRot;
+                }
             }
         }
     }

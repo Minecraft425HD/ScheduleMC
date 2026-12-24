@@ -35,6 +35,9 @@ public class NPCKnockoutHandler {
         EventHelper.handleLivingDamage(event, () -> {
             if (!(event.getEntity() instanceof CustomNPCEntity npc)) return;
 
+        // /kill und die Leere entfernen den NPC wirklich, statt ihn nur zu betaeuben
+        if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+
         // Prüfe ob Angreifer ein Spieler ist
         Player attacker = null;
         if (event.getSource().getEntity() instanceof Player) {

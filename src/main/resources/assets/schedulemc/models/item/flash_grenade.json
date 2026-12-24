@@ -1,6 +1,10 @@
 {
-    "parent": "item/handheld",
-    "textures": {
-        "layer0": "schedulemc:item/flash_grenade"
-    }
+  "parent": "forge:item/default",
+  "loader": "forge:separate_transforms",
+  "base": {"parent": "schedulemc:item/flash_grenade_held"},
+  "perspectives": {
+    "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/flash_grenade"}},
+    "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/flash_grenade"}},
+    "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/flash_grenade"}}
+  }
 }

@@ -81,9 +81,9 @@ public class WeaponClientEventHandler {
 
             int mode = gun.getFireMode(mainHand);
             String modeText = switch (mode) {
-                case 0 -> "Single";
-                case 1 -> "Burst";
-                case 2 -> "Auto";
+                case 0 -> de.rolandsw.schedulemc.util.Tx.s("Single");
+                case 1 -> de.rolandsw.schedulemc.util.Tx.s("Burst");
+                case 2 -> de.rolandsw.schedulemc.util.Tx.s("Auto");
                 default -> "";
             };
             graphics.drawString(mc.font,de.rolandsw.schedulemc.util.Tx.s("Mode: %s", modeText), w - 110, h - 40, 0xFFFF55);
