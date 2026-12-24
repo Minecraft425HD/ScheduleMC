@@ -47,7 +47,7 @@ public class SettingsAppScreen extends Screen {
     // Tab-System
     private int currentTab = 0;
     private static final int TAB_HEIGHT = 22;
-    private static final int TAB_WIDTH = 58;
+    private static final int[] TAB_WIDTHS = {52, 90, 62};
 
     // Scrolling
     private int scrollOffset = 0;
@@ -268,7 +268,9 @@ public class SettingsAppScreen extends Screen {
         String[] tabKeys = {"gui.app.settings.tab.plot", "gui.app.settings.tab.notification", "gui.app.settings.tab.account"};
         for (int i = 0; i < tabKeys.length; i++) {
             final int tabIndex = i;
-            UiButton tab = addRenderableWidget(new UiButton(leftPos + 10 + (i * TAB_WIDTH), topPos + 28, TAB_WIDTH - 2, TAB_HEIGHT, Component.translatable(tabKeys[i]),
+            int tabX = leftPos + 10;
+            for (int k = 0; k < i; k++) tabX += TAB_WIDTHS[k];
+            UiButton tab = addRenderableWidget(new UiButton(tabX, topPos + 28, TAB_WIDTHS[i] - 2, TAB_HEIGHT, Component.translatable(tabKeys[i]),
                 button -> {
                     currentTab = tabIndex;
                     children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == button); });

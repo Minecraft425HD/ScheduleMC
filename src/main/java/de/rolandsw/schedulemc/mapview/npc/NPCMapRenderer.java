@@ -34,6 +34,7 @@ public class NPCMapRenderer {
     // Marker-Größe
     private static final float MARKER_SIZE = 4.0f;
     private static final float MARKER_BORDER = 1.0f;
+    private static final float MINIMAP_MARKER_SCALE = 0.55f; // die Minimap ist nur 64 Pixel breit
 
     // Precomputed sin/cos table for circle rendering (avoids trig per frame per NPC)
     private static final int CIRCLE_SEGMENTS = 16;
@@ -123,7 +124,7 @@ public class NPCMapRenderer {
             float relX = (float) ((npc.getX() - mapCenterX) * pixelsPerBlock);
             float relZ = (float) ((npc.getZ() - mapCenterZ) * pixelsPerBlock);
             if (Math.abs(relX) <= halfWidth && Math.abs(relZ) <= halfHeight) {
-                renderNPCMarkerAt(poseStack, npc, screenCenterX + relX, screenCenterY + relZ);
+                renderNPCMarkerAt(poseStack, npc, screenCenterX + relX, screenCenterY + relZ, 1.0f);
             }
         }
 
@@ -146,13 +147,13 @@ public class NPCMapRenderer {
             return;
         }
 
-        renderNPCMarkerAt(poseStack, npc, relX, relZ);
+        renderNPCMarkerAt(poseStack, npc, relX, relZ, MINIMAP_MARKER_SCALE);
     }
 
     /**
      * Rendert einen NPC-Marker an einer bestimmten Position
      */
-    private void renderNPCMarkerAt(PoseStack poseStack, CustomNPCEntity npc, float x, float y) {
+    private void renderNPCMarkerAt(PoseStack poseStack, CustomNPCEntity npc, float x, float y, float scale) {
         int color = getColorForNPC(npc);
 
         // Pulsierender Effekt
@@ -161,9 +162,11 @@ public class NPCMapRenderer {
 
         poseStack.pushPose();
         poseStack.translate(x, y, 0);
+        poseStack.scale(scale, scale, 1.0f);
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull(); // Kreise laufen im Uhrzeigersinn und wuerden sonst verworfen
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
         Matrix4f matrix = poseStack.last().pose();
@@ -177,6 +180,7 @@ public class NPCMapRenderer {
         // Highlight in der Mitte
         drawCircle(matrix, 0, 0, size * 0.4f, 0xFFFFFFFF, 0.5f);
 
+        RenderSystem.enableCull();
         RenderSystem.disableBlend();
 
         poseStack.popPose();

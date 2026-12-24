@@ -198,6 +198,14 @@ public class ProducerLevelAppScreen extends Screen {
     private static final int OVERVIEW_HEADER_HEIGHT = 90;
     private static final int CATEGORY_ROW_HEIGHT = 30;
 
+    /** Kategorien, in denen es etwas freizuschalten gibt. */
+    private static UnlockCategory[] shownCategories() {
+        if (!ClientProducerLevelCache.isInitialized()) return UnlockCategory.values();
+        return java.util.Arrays.stream(UnlockCategory.values())
+            .filter(category -> ClientProducerLevelCache.getTotalCountForCategory(category) > 0)
+            .toArray(UnlockCategory[]::new);
+    }
+
     private void renderOverviewView(GuiGraphics guiGraphics, int startY, int endY) {
         int level = ClientProducerLevelCache.getCurrentLevel();
         double prog = ClientProducerLevelCache.getProgress();
@@ -253,7 +261,7 @@ public class ProducerLevelAppScreen extends Screen {
 
         guiGraphics.enableScissor(leftPos + 5, listStartY, leftPos + WIDTH - 5, endY);
 
-        UnlockCategory[] categories = UnlockCategory.values();
+        UnlockCategory[] categories = shownCategories();
         int contentHeight = categories.length * CATEGORY_ROW_HEIGHT;
         int y = listStartY - scrollOffset;
 
@@ -479,7 +487,7 @@ public class ProducerLevelAppScreen extends Screen {
             if (mouseX >= leftPos + 10 && mouseX <= leftPos + WIDTH - 10 &&
                     mouseY >= listStartY && mouseY < contentEndY) {
                 int y = listStartY - scrollOffset;
-                UnlockCategory[] categories = UnlockCategory.values();
+                UnlockCategory[] categories = shownCategories();
                 for (UnlockCategory category : categories) {
                     int boxTop = y;
                     int boxBottom = y + CATEGORY_ROW_HEIGHT - 3;

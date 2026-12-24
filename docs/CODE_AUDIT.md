@@ -58,18 +58,21 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Offen: Der Missionseditor bietet ~180 Bausteine an, das Spiel fuehrt ~17 aus (Editor warnt jetzt beim Speichern)
 - Schuldhaft mit 0 Euro Kaution freikaufbar; Festnahme ohne Gefaengnis teleportierte nach 0/0/0
 - Offen: Gang-Szenarien "aktiv in Rotation" werden nirgends ausgefuehrt
+- Fahrzeuge: Oelwechsel wirkungslos, Gratis-Tanken ausserhalb von Shops und per Kanister, falsche Tankgroessen
+- Client: Regler boten Werte an, die die Config ablehnt; Preis-Editor ohne Wirkung fuer Meth/MDMA/LSD; Spieler blieben nach Schliessen einer Handy-App angriffsgeschuetzt; doppelte Waehrungszeichen; Gang-App teils deutsch, Kopfzeilen-Klick warf Mitglieder raus; Listen und Texte ragten aus Fenstern
+- Karte: NPC-Punkte waren nie sichtbar (Kreise wurden verworfen); Zielfahne, Suchkreis und NPCs falsch skaliert
+- Assets: Ventilator-, Kakaoschalen-, Ale-Hefe- und Fernbedienungs-Modell fehlerhaft; 14 Fahrzeug-Gegenstaende ohne Namen
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
 
-## Arbeitsstand (zum Weitermachen nach Unterbrechung)
+## Arbeitsstand
 
-- Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
-- Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
-- Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Offen in economy: EconomyCycle, GlobalEconomyTracker, PriceManager, RateLimiter, TransactionHistory, AntiExploitManager, BlockShopCatalog, ClientBankDataCache, Sync/RequestBankData, ATMScreen. Als naechstes: region (PlotRegion, Index, Cache, Sync), market, util, warehouse, data, towing, territory, lock, secretdoors, achievement, level, messaging, events, player, world, config, mission, gang, npc, client, mapview, vehicle, Wurzeldateien
-- Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
-- Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
+Alle Dateien gelesen (Stand 2026-12-24). Im Spiel geprueft: Maschinen-Durchlauf, Abbau-Drops (150 Bloecke),
+Korrekturtests, Karte mit NPC-Punkten, mehrere Handy-Apps und Einstellungsfenster, Gegenstandsnamen und Modelle.
+
+Nur kompiliert bzw. unit-getestet, noch nicht im Spiel: viele Korrekturen an Befehlen, Wirtschaft, Schutz,
+Lager, Abschleppen, Schloessern, Erfolgen, Gang, Missionen, Gefaengnis, Fahrzeugen und Zielfahne/Suchkreis.
 
 ## Dateien
 

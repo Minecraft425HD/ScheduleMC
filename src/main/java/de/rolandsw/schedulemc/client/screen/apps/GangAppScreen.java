@@ -377,7 +377,7 @@ public class GangAppScreen extends Screen {
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x3355AAFF);
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§b☺ §l§bJoin gang"), cx, cy + 4, 0x55AAFF);
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8└─ Requirement: §eLv.5 §8+ §a%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(2500)), cx + 3, cy + 16, 0x888888);
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8└─ Invitation from a gang member required!"), cx + 3, cy + 28, 0x888888);
+        g.drawString(this.font, UiTheme.fit(this.font, de.rolandsw.schedulemc.util.Tx.s("§8└─ A member has to invite you!"), WIDTH - 22), cx + 3, cy + 28, 0x888888);
 
         cy += 58;
 
