@@ -30,6 +30,9 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Pilze: mittlere/grosse Klimalampe wurde nach dem Neuladen zur kleinen
 - KRITISCH: Pflanzen verloren beim Neuladen Daten, wenn wenig Erde uebrig war; Duenger/Booster wirkten bei jedem Laden erneut; Wachstum begann wieder bei null
 - Pilze wuchsen im Dunkeln nicht; Klimalampen ohne Wirkung (Boni jetzt aktiv, Licht gedimmt); volle Taschen verloren die Ernte
+- Waffen: Schusszahl/Slot ungeprueft vom Client, Spezialmunition ohne Besitz, Auswahl ging beim Nachladen verloren, FOV dauerhaft 70, Dauerfeuer nach Neustart, feste Texte
+- Nebenkosten: Statistik lud Chunks nach, verschwundene Verbraucher zaehlten weiter, Kategorien deutsch
+- Auswahlwerkzeug: Volumen falsch bei Ecken in umgekehrter Richtung
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -39,7 +42,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: Netzwerk/Befehle (commands, *Packet), fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -660,12 +663,12 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] events/PlayerDisconnectHandler.java (94)
 
 ### fan
-- [ ] fan/FanTier.java (37)
+- [x] fan/FanTier.java (37)
 
 ### fan/blocks
-- [ ] fan/blocks/FanBlock.java (119)
-- [ ] fan/blocks/FanBlocks.java (63)
-- [ ] fan/blocks/TallFanBlock.java (113)
+- [x] fan/blocks/FanBlock.java (119)
+- [x] fan/blocks/FanBlocks.java (63)
+- [x] fan/blocks/TallFanBlock.java (113)
 
 ### gang
 - [ ] gang/Gang.java (374)
@@ -786,8 +789,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] honey/screen/SmallAgingChamberScreen.java (68)
 
 ### items
-- [ ] items/ModItems.java (35)
-- [ ] items/PlotSelectionTool.java (149)
+- [x] items/ModItems.java (35)
+- [x] items/PlotSelectionTool.java (149)
 
 ### level
 - [ ] level/LevelRequirements.java (154)
@@ -1142,8 +1145,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] mission/scenario/PlayerMissionScenarioExecutor.java (379)
 
 ### multiblock
-- [ ] multiblock/IMultiblockBooster.java (35)
-- [ ] multiblock/MultiblockHelper.java (151)
+- [x] multiblock/IMultiblockBooster.java (35)
+- [x] multiblock/MultiblockHelper.java (151)
 
 ### mushroom
 - [x] mushroom/MushroomType.java (108)
@@ -1848,16 +1851,16 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] util/package-info.java (50)
 
 ### utility
-- [ ] utility/IUtilityConsumer.java (24)
-- [ ] utility/PlotUtilityData.java (469)
-- [ ] utility/PlotUtilityManager.java (677)
-- [ ] utility/UtilityCategory.java (55)
-- [ ] utility/UtilityConsumptionData.java (65)
-- [ ] utility/UtilityEventHandler.java (130)
-- [ ] utility/UtilityRegistry.java (709)
+- [x] utility/IUtilityConsumer.java (24)
+- [x] utility/PlotUtilityData.java (469)
+- [x] utility/PlotUtilityManager.java (677)
+- [x] utility/UtilityCategory.java (55)
+- [x] utility/UtilityConsumptionData.java (65)
+- [x] utility/UtilityEventHandler.java (130)
+- [x] utility/UtilityRegistry.java (709)
 
 ### utility/commands
-- [ ] utility/commands/UtilityCommand.java (201)
+- [x] utility/commands/UtilityCommand.java (201)
 
 ### vehicle
 - [ ] vehicle/Main.java (234)
@@ -2037,79 +2040,79 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] warehouse/screen/WarehouseScreen.java (1355)
 
 ### weapon/attachment
-- [ ] weapon/attachment/Attachment.java (25)
-- [ ] weapon/attachment/BaseAttachmentItem.java (16)
-- [ ] weapon/attachment/ScopeAttachment.java (35)
-- [ ] weapon/attachment/SilencerAttachment.java (35)
-- [ ] weapon/attachment/WeaponAttachments.java (18)
+- [x] weapon/attachment/Attachment.java (25)
+- [x] weapon/attachment/BaseAttachmentItem.java (16)
+- [x] weapon/attachment/ScopeAttachment.java (35)
+- [x] weapon/attachment/SilencerAttachment.java (35)
+- [x] weapon/attachment/WeaponAttachments.java (18)
 
 ### weapon/client
-- [ ] weapon/client/WeaponClientSetup.java (185)
+- [x] weapon/client/WeaponClientSetup.java (185)
 
 ### weapon/config
-- [ ] weapon/config/WeaponConfig.java (48)
+- [x] weapon/config/WeaponConfig.java (48)
 
 ### weapon/entity
-- [ ] weapon/entity/ThrownWeaponGrenade.java (163)
-- [ ] weapon/entity/WeaponBulletEntity.java (168)
-- [ ] weapon/entity/WeaponEntities.java (28)
+- [x] weapon/entity/ThrownWeaponGrenade.java (163)
+- [x] weapon/entity/WeaponBulletEntity.java (168)
+- [x] weapon/entity/WeaponEntities.java (28)
 
 ### weapon/grenade
-- [ ] weapon/grenade/FlashGrenadeItem.java (5)
-- [ ] weapon/grenade/FragGrenadeItem.java (5)
-- [ ] weapon/grenade/GrenadeItem.java (52)
-- [ ] weapon/grenade/GrenadeType.java (5)
-- [ ] weapon/grenade/SmokeGrenadeItem.java (5)
+- [x] weapon/grenade/FlashGrenadeItem.java (5)
+- [x] weapon/grenade/FragGrenadeItem.java (5)
+- [x] weapon/grenade/GrenadeItem.java (52)
+- [x] weapon/grenade/GrenadeType.java (5)
+- [x] weapon/grenade/SmokeGrenadeItem.java (5)
 
 ### weapon/gun
-- [ ] weapon/gun/Ak47Item.java (23)
-- [ ] weapon/gun/GunItem.java (470)
-- [ ] weapon/gun/GunProperties.java (55)
-- [ ] weapon/gun/Mp5Item.java (23)
-- [ ] weapon/gun/PistolItem.java (23)
-- [ ] weapon/gun/RevolverItem.java (17)
-- [ ] weapon/gun/ShotgunItem.java (32)
-- [ ] weapon/gun/SniperItem.java (17)
+- [x] weapon/gun/Ak47Item.java (23)
+- [x] weapon/gun/GunItem.java (470)
+- [x] weapon/gun/GunProperties.java (55)
+- [x] weapon/gun/Mp5Item.java (23)
+- [x] weapon/gun/PistolItem.java (23)
+- [x] weapon/gun/RevolverItem.java (17)
+- [x] weapon/gun/ShotgunItem.java (32)
+- [x] weapon/gun/SniperItem.java (17)
 
 ### weapon/handler
-- [ ] weapon/handler/WeaponClientEventHandler.java (268)
-- [ ] weapon/handler/WeaponServerEventHandler.java (44)
+- [x] weapon/handler/WeaponClientEventHandler.java (268)
+- [x] weapon/handler/WeaponServerEventHandler.java (44)
 
 ### weapon/item
-- [ ] weapon/item/WeaponItems.java (87)
+- [x] weapon/item/WeaponItems.java (87)
 
 ### weapon/melee
-- [ ] weapon/melee/BaseballBatItem.java (26)
-- [ ] weapon/melee/CombatKnifeItem.java (9)
-- [ ] weapon/melee/MacheteItem.java (43)
-- [ ] weapon/melee/MeleeWeaponItem.java (25)
+- [x] weapon/melee/BaseballBatItem.java (26)
+- [x] weapon/melee/CombatKnifeItem.java (9)
+- [x] weapon/melee/MacheteItem.java (43)
+- [x] weapon/melee/MeleeWeaponItem.java (25)
 
 ### weapon/network
-- [ ] weapon/network/WeaponFirePacket.java (42)
-- [ ] weapon/network/WeaponPackets.java (50)
-- [ ] weapon/network/WeaponReloadPacket.java (31)
-- [ ] weapon/network/WeaponSetAmmoTypePacket.java (49)
-- [ ] weapon/network/WeaponStartAutoFirePacket.java (39)
-- [ ] weapon/network/WeaponStopAutoFirePacket.java (27)
+- [x] weapon/network/WeaponFirePacket.java (42)
+- [x] weapon/network/WeaponPackets.java (50)
+- [x] weapon/network/WeaponReloadPacket.java (31)
+- [x] weapon/network/WeaponSetAmmoTypePacket.java (49)
+- [x] weapon/network/WeaponStartAutoFirePacket.java (39)
+- [x] weapon/network/WeaponStopAutoFirePacket.java (27)
 
 ### weapon/particle
-- [ ] weapon/particle/WeaponParticles.java (22)
+- [x] weapon/particle/WeaponParticles.java (22)
 
 ### weapon/render
-- [ ] weapon/render/WeaponBulletRenderer.java (66)
+- [x] weapon/render/WeaponBulletRenderer.java (66)
 
 ### weapon/sound
-- [ ] weapon/sound/WeaponSounds.java (24)
+- [x] weapon/sound/WeaponSounds.java (24)
 
 ### weapon/upgrade
-- [ ] weapon/upgrade/AutoFireUpgradeItem.java (8)
-- [ ] weapon/upgrade/BaseFireModeUpgradeItem.java (12)
-- [ ] weapon/upgrade/BurstFireUpgradeItem.java (8)
-- [ ] weapon/upgrade/FireModeUpgradeType.java (18)
-- [ ] weapon/upgrade/SingleFireUpgradeItem.java (8)
+- [x] weapon/upgrade/AutoFireUpgradeItem.java (8)
+- [x] weapon/upgrade/BaseFireModeUpgradeItem.java (12)
+- [x] weapon/upgrade/BurstFireUpgradeItem.java (8)
+- [x] weapon/upgrade/FireModeUpgradeType.java (18)
+- [x] weapon/upgrade/SingleFireUpgradeItem.java (8)
 
 ### weapon/util
-- [ ] weapon/util/WeaponNBT.java (6)
+- [x] weapon/util/WeaponNBT.java (6)
 
 ### wine
 - [x] wine/WineAgeLevel.java (49)

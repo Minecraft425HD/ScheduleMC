@@ -82,6 +82,15 @@ public abstract class GunItem extends Item {
         return Set.of(0);
     }
 
+    private static String modeName(int mode) {
+        return net.minecraft.network.chat.Component.translatable("enum.fire_mode." + mode).getString();
+    }
+
+    private static String attachmentName(Attachment.Type type) {
+        return net.minecraft.network.chat.Component
+            .translatable("enum.attachment." + type.name().toLowerCase(java.util.Locale.ROOT)).getString();
+    }
+
     public void cycleFireMode(ItemStack stack, Player player) {
         int current = getFireMode(stack);
         int unlocked = getUnlockedModes(stack);
@@ -91,9 +100,9 @@ public abstract class GunItem extends Item {
             if ((unlocked & (1 << next)) != 0) {
                 stack.getOrCreateTag().putInt(TAG_FIRE_MODE, next);
                 String modeName = switch (next) {
-                    case 0 -> "§aEinzelfeuer";
-                    case 1 -> "§eBurst (3)";
-                    case 2 -> "§cVollauto";
+                    case 0 -> "§a" + modeName(0);
+                    case 1 -> "§e" + modeName(1);
+                    case 2 -> "§c" + modeName(2);
                     default -> "";
                 };
                 player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("Fire mode: %s", modeName), true);
@@ -210,8 +219,8 @@ public abstract class GunItem extends Item {
         other.shrink(1);
         if (!player.level().isClientSide) {
             String name = switch (attachment.getType()) {
-                case SCOPE -> "Visier";
-                case SILENCER -> "Silencer";
+                case SCOPE -> attachmentName(Attachment.Type.SCOPE);
+                case SILENCER -> attachmentName(Attachment.Type.SILENCER);
             };
             player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a%s mounted!", name), true);
         }
@@ -365,18 +374,16 @@ public abstract class GunItem extends Item {
     }
 
     public void reload(Player player, ItemStack gunStack) {
+        if (getCurrentAmmo(gunStack) >= properties.getMaxAmmo()) return;
         if (player.isCreative()) {
             setCurrentAmmo(gunStack, properties.getMaxAmmo());
-            setLoadedAmmoType(gunStack, WeaponItems.AMMO_STANDARD.get());
             return;
         }
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == properties.getAmmoType()) {
-                Item loadedAmmo = stack.getItem();
                 stack.shrink(1);
                 setCurrentAmmo(gunStack, properties.getMaxAmmo());
-                setLoadedAmmoType(gunStack, loadedAmmo);
                 player.playSound(WeaponSounds.RELOAD.get(), 1.0F, 1.0F);
                 return;
             }
@@ -433,19 +440,13 @@ public abstract class GunItem extends Item {
         int ammo = getCurrentAmmo(stack);
         tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Ammo: §a%s/%s", ammo, properties.getMaxAmmo()));
         int mode = getFireMode(stack);
-        String modeStr = switch (mode) {
-            case 0 -> "Einzelfeuer";
-            case 1 -> "Burst";
-            case 2 -> "Vollauto";
-            default -> "";
-        };
-        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Mode: §e%s", modeStr));
+                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Mode: §e%s", modeName(mode)));
         List<Attachment> atts = getAttachments(stack);
         if (!atts.isEmpty()) {
             String names = atts.stream()
                 .map(a -> switch (a.getType()) {
-                    case SCOPE -> "Visier";
-                    case SILENCER -> "Silencer";
+                    case SCOPE -> attachmentName(Attachment.Type.SCOPE);
+                    case SILENCER -> attachmentName(Attachment.Type.SILENCER);
                 })
                 .collect(Collectors.joining(", "));
             tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Attachments: §d%s", names));
@@ -453,8 +454,8 @@ public abstract class GunItem extends Item {
         if (stack.hasTag()) {
             int unlocked = getUnlockedModes(stack);
             List<String> modeNames = new ArrayList<>();
-            if ((unlocked & 2) != 0) modeNames.add("Burst");
-            if ((unlocked & 4) != 0) modeNames.add("Vollauto");
+            if ((unlocked & 2) != 0) modeNames.add(modeName(1));
+            if ((unlocked & 4) != 0) modeNames.add(modeName(2));
             if (!modeNames.isEmpty()) {
                 tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Unlocked modes: §e%s", String.join(", ", modeNames)));
             }

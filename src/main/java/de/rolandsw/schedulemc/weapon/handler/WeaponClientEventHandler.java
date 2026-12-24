@@ -28,6 +28,7 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = ScheduleMC.MOD_ID, value = Dist.CLIENT)
 public class WeaponClientEventHandler {
     private static boolean isScopeZoomed = false;
+    private static int fovBeforeZoom = 70;
     private static boolean isMouseDown = false;
 
     private static long lastFireMs = 0L;
@@ -45,10 +46,8 @@ public class WeaponClientEventHandler {
     private static int selectedAmmoIndex = 0;
 
     private static final String[] AMMO_NAMES = {
-        "Standard-Munition",
-        "Panzerbrechende Munition",
-        "Leuchtspurmunition",
-        "Gummigeschosse"
+        "item.schedulemc.ammo_standard", "item.schedulemc.ammo_ap",
+        "item.schedulemc.ammo_tracer", "item.schedulemc.ammo_rubber"
     };
 
     private static boolean canSendToServer() {
@@ -129,7 +128,7 @@ public class WeaponClientEventHandler {
 
             int textColor = selected ? 0xFFFFAA00 : 0xFFFFFFFF;
             String prefix = selected ? "> " : "  ";
-            graphics.drawString(mc.font, prefix + AMMO_NAMES[i], panelX + 4, entryY + 2, textColor);
+            graphics.drawString(mc.font, prefix + net.minecraft.client.resources.language.I18n.get(AMMO_NAMES[i]), panelX + 4, entryY + 2, textColor);
         }
     }
 
@@ -160,17 +159,18 @@ public class WeaponClientEventHandler {
             if (hasScope) {
                 if (mc.options.keyShift.isDown()) {
                     if (!isScopeZoomed) {
+                        fovBeforeZoom = mc.options.fov().get();
                         mc.options.fov().set(30);
                         isScopeZoomed = true;
                     }
                 } else {
                     if (isScopeZoomed) {
-                        mc.options.fov().set(70);
+                        mc.options.fov().set(fovBeforeZoom);
                         isScopeZoomed = false;
                     }
                 }
             } else if (isScopeZoomed) {
-                mc.options.fov().set(70);
+                mc.options.fov().set(fovBeforeZoom);
                 isScopeZoomed = false;
             }
 
@@ -205,7 +205,7 @@ public class WeaponClientEventHandler {
             }
         } else {
             if (isScopeZoomed) {
-                mc.options.fov().set(70);
+                mc.options.fov().set(fovBeforeZoom);
                 isScopeZoomed = false;
             }
             if (isMouseDown) {

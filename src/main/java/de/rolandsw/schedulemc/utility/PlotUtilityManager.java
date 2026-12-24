@@ -300,7 +300,17 @@ public class PlotUtilityManager {
      * Aktualisiert den Status aller Verbraucher in einem Plot
      */
     private static void updateConsumerStatus(ServerLevel level, PlotUtilityData data) {
-        for (BlockPos pos : data.getConsumerPositions()) {
+        for (BlockPos pos : new ArrayList<>(data.getConsumerPositions())) {
+            if (!level.isLoaded(pos)) continue; // keine Chunks nur fuer die Statistik laden
+
+            // durch Explosion, Befehl o.ae. verschwundene Verbraucher austragen
+            var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(level.getBlockState(pos).getBlock());
+            if (key == null || !key.toString().equals(data.getConsumerBlockId(pos))) {
+                data.removeConsumer(pos);
+                positionCache.remove(pos);
+                continue;
+            }
+
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof IUtilityConsumer consumer) {
                 data.setActiveStatus(pos, consumer.isActivelyConsuming());

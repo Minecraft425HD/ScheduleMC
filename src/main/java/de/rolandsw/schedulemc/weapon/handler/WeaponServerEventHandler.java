@@ -11,6 +11,12 @@ import net.minecraftforge.fml.LogicalSide;
 
 public class WeaponServerEventHandler {
 
+    /** Dauerfeuer darf einen Neustart oder Disconnect nicht ueberleben. */
+    @SubscribeEvent
+    public void onLogin(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        event.getEntity().getPersistentData().remove(WeaponNBT.AUTO_FIRE_ACTIVE);
+    }
+
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.side == LogicalSide.SERVER) {

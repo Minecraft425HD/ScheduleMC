@@ -30,11 +30,12 @@ public class WeaponFirePacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null) return;
-            ItemStack gunStack = msg.slot == -1
-                    ? player.getOffhandItem()
-                    : player.getInventory().getItem(msg.slot);
+            // nur die Waffe in der Hand; die Schusszahl bestimmt der Feuermodus, nicht der Client
+            if (msg.slot != -1 && msg.slot != player.getInventory().selected) return;
+            ItemStack gunStack = msg.slot == -1 ? player.getOffhandItem() : player.getMainHandItem();
             if (gunStack.getItem() instanceof GunItem gun) {
-                gun.performShots(player.level(), player, gunStack, msg.shots);
+                int shots = gun.getFireMode(gunStack) == 1 ? 3 : 1;
+                gun.performShots(player.level(), player, gunStack, Math.max(1, Math.min(shots, msg.shots)));
             }
         });
         ctx.get().setPacketHandled(true);

@@ -28,7 +28,8 @@ public class WeaponStartAutoFirePacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (player == null) return;
-            ItemStack gunStack = msg.slot == -1 ? player.getOffhandItem() : player.getInventory().getItem(msg.slot);
+            if (msg.slot != -1 && msg.slot != player.getInventory().selected) return;
+            ItemStack gunStack = msg.slot == -1 ? player.getOffhandItem() : player.getMainHandItem();
             if (gunStack.getItem() instanceof GunItem) {
                 player.getPersistentData().putBoolean(WeaponNBT.AUTO_FIRE_ACTIVE, true);
                 player.getPersistentData().putInt(WeaponNBT.AUTO_FIRE_GUN_SLOT, msg.slot);

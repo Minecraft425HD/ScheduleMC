@@ -42,7 +42,8 @@ public enum UtilityCategory {
     }
 
     public String getDisplayName() {
-        return displayName;
+        return net.minecraft.network.chat.Component
+            .translatable("enum.utility_category." + name().toLowerCase(java.util.Locale.ROOT)).getString();
     }
 
     public String getIcon() {
@@ -50,6 +51,6 @@ public enum UtilityCategory {
     }
 
     public String getFormattedName() {
-        return icon + " " + displayName;
+        return icon + " " + getDisplayName();
     }
 }

@@ -42,7 +42,13 @@ public class WeaponSetAmmoTypePacket {
             if (index < 0 || index >= AMMO_TYPES.size()) return;
             ItemStack mainHand = player.getMainHandItem();
             if (!(mainHand.getItem() instanceof GunItem gun)) return;
-            gun.setLoadedAmmoType(mainHand, AMMO_TYPES.get(index).get());
+            Item ammo = AMMO_TYPES.get(index).get();
+            if (index != 0 && !player.isCreative() && !player.getInventory().contains(new ItemStack(ammo))) {
+                player.displayClientMessage(net.minecraft.network.chat.Component
+                    .translatable("message.weapon.ammo_missing", ammo.getDescription()), true);
+                return;
+            }
+            gun.setLoadedAmmoType(mainHand, ammo);
         });
         ctx.get().setPacketHandled(true);
     }
