@@ -78,7 +78,9 @@ public class ATMScreen extends AbstractContainerScreen<ATMMenu> {
             int bx = startX + col * (btnWidth + gap);
             int by = startY + row * (btnHeight + gap);
 
-            String label = amount >= 1000 ? MoneyFormat.formatNoDecimal(amount / 1000).replace("€", "k€") : MoneyFormat.formatNoDecimal(amount);
+            String label = amount >= 1000
+                ? Component.translatable("currency.format", (int) (amount / 1000) + "k").getString()
+                : MoneyFormat.formatNoDecimal(amount);
             quickButtons[i] = addRenderableWidget(new UiButton(bx, by, btnWidth, btnHeight, 
                 Component.literal(label), button -> executeTransaction(amount), UiButton.Style.NORMAL));
         }

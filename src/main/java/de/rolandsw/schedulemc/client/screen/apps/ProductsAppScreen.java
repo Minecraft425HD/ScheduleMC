@@ -36,14 +36,14 @@ public class ProductsAppScreen extends PhoneScreen {
             g.renderItem(stack, leftPos + 9, lineY + 5);
             g.drawString(font, UiTheme.fit(font, stack.getHoverName().getString(), WIDTH - 46),
                 leftPos + 31, lineY + 4, UiTheme.TEXT, false);
-            g.drawString(font, Component.literal(stack.getCount() + " × · ").append(MoneyText.number(value, 2)).append("€"),
+            g.drawString(font, Component.literal(stack.getCount() + " × · ").append(MoneyText.of(value, 2)),
                 leftPos + 31, lineY + 15, UiTheme.GREEN, false);
             lineY += 28;
         }
         if (lineY == y + 4) {
             return note(g, y, Component.translatable("gui.app.products.none"));
         }
-        g.drawString(font, Component.translatable("gui.app.products.total", MoneyText.number(total, 2)),
+        g.drawString(font, Component.translatable("gui.app.products.total", MoneyText.of(total, 2)),
             leftPos + 10, lineY + 4, UiTheme.MUTED, false);
         return lineY + 18 - y;
     }
