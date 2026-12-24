@@ -79,6 +79,13 @@ public class NPCDailySalaryHandler {
 
                     // Prüfen ob heute schon Gehalt ausgezahlt wurde
                     if (npc.getNpcData().getLastDailyIncome() < currentDay) {
+                        // Angestellte eines Spielerladens bezahlt der Besitzer
+                        if (npc.getNpcData().getCustomData().hasUUID(
+                                de.rolandsw.schedulemc.delivery.PlayerShopManager.EMPLOYER)) {
+                            de.rolandsw.schedulemc.delivery.PlayerShopManager.payWage(serverLevel, npc);
+                            npc.getNpcData().setLastDailyIncome(currentDay);
+                            continue;
+                        }
                         // Zufälliger Basis-Betrag zwischen 20 und 150
                         int baseIncome = 20 + npc.getRandom().nextInt(131); // 20 + [0-130] = 20-150
                         // UDPS: Gehalt über EconomyController harmonisieren

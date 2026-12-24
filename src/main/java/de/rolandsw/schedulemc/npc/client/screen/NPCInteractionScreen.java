@@ -71,6 +71,15 @@ public class NPCInteractionScreen extends AbstractContainerScreen<NPCInteraction
         if (npc != null && npc.getNpcData().hasInventoryAndWallet()) {
             addRow("gui.npc.interaction.sell", "gui.npc.menu.sell.desc", NpcGui.AMBER, this::openShopSell);
         }
+        if (type == NPCType.MERCHANT && npc.getMerchantCategory()
+                == de.rolandsw.schedulemc.npc.data.MerchantCategory.STAFF_MANAGEMENT) {
+            addRow("gui.npc.hire_staff", "gui.npc.menu.hire.desc", NpcGui.BLUE, () -> {
+                if (minecraft != null) {
+                    minecraft.setScreen(new de.rolandsw.schedulemc.delivery.client.HireStaffScreen(
+                            menu.getEntityId(), this));
+                }
+            });
+        }
         // Only these types have a dialogue tree
         if (type == NPCType.CITIZEN || type == NPCType.MERCHANT || type == NPCType.POLICE
                 || type == NPCType.DRUG_DEALER) {

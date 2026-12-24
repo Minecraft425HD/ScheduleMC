@@ -601,6 +601,14 @@ public class PlotRegion {
         return type == PlotType.SHOP;
     }
 
+    /** Lieferparkplaetze (nur auf Warengrundstuecken). */
+    private java.util.List<BlockPos> deliverySpots;
+
+    public java.util.List<BlockPos> getDeliverySpots() {
+        if (deliverySpots == null) deliverySpots = new java.util.concurrent.CopyOnWriteArrayList<>();
+        return deliverySpots;
+    }
+
     public BlockPos getWarehouseLocation() {
         return warehouseLocation;
     }

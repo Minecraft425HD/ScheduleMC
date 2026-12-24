@@ -173,6 +173,23 @@ public class WarehouseBlockEntity extends BlockEntity {
     // SELLER MANAGEMENT
     // ═══════════════════════════════════════════════════════════
 
+    /** Sortiment eines Spielerladens: Ware -> {Verkaufspreis, Sollbestand}. */
+    private final Map<Item, int[]> assortment = new java.util.LinkedHashMap<>();
+
+    public Map<Item, int[]> getAssortment() {
+        return assortment;
+    }
+
+    public void setAssortmentLine(Item item, int price, int target) {
+        assortment.put(item, new int[]{price, target});
+        setChanged();
+    }
+
+    public void removeAssortmentLine(Item item) {
+        assortment.remove(item);
+        setChanged();
+    }
+
     public void addSeller(UUID sellerId) {
         if (!linkedSellers.contains(sellerId)) {
             linkedSellers.add(sellerId);
@@ -250,6 +267,13 @@ public class WarehouseBlockEntity extends BlockEntity {
      */
     public void performDelivery(Level level) {
         LOGGER.info("Warehouse @ {}: performDelivery() aufgerufen, shopId={}", worldPosition.toShortString(), shopId);
+
+        // Spielerlaeden bezahlen ihren Nachschub selbst, ohne Zuschuss der Staatskasse
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                && de.rolandsw.schedulemc.delivery.PlayerShopManager.ownerOf(serverLevel, this) != null) {
+            de.rolandsw.schedulemc.delivery.PlayerShopManager.restock(serverLevel, this);
+            return;
+        }
 
         // Berechne dynamische Lieferkosten via UDPS
         double totalCostDynamic = 0.0;
@@ -528,6 +552,16 @@ public class WarehouseBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
 
+        ListTag lines = new ListTag();
+        assortment.forEach((item, line) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("Item", String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item)));
+            entry.putInt("Price", line[0]);
+            entry.putInt("Target", line[1]);
+            lines.add(entry);
+        });
+        tag.put("Assortment", lines);
+
         // Speichere Slots
         ListTag slotsList = new ListTag();
         for (int i = 0; i < slots.length; i++) {
@@ -574,6 +608,17 @@ public class WarehouseBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+
+        assortment.clear();
+        ListTag lines = tag.getList("Assortment", 10);
+        for (int i = 0; i < lines.size(); i++) {
+            CompoundTag entry = lines.getCompound(i);
+            var id = net.minecraft.resources.ResourceLocation.tryParse(entry.getString("Item"));
+            if (id != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id)) {
+                assortment.put(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id),
+                        new int[]{entry.getInt("Price"), entry.getInt("Target")});
+            }
+        }
 
         // Lade Slots
         if (tag.contains("Slots")) {

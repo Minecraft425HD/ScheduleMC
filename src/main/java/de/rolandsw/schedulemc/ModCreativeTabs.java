@@ -116,6 +116,7 @@ public class ModCreativeTabs {
                 // WAREHOUSE BLOCKS
                 // ═══════════════════════════════════════════════════════════
                 output.accept(WarehouseBlocks.WAREHOUSE_ITEM.get());
+                output.accept(ModItems.DELIVERY_SPOT_MARKER.get());
 
                 // ═══════════════════════════════════════════════════════════
                 // FAHRZEUGE & WORKSHOP

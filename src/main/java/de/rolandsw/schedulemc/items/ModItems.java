@@ -32,4 +32,7 @@ public class ModItems {
 
     public static final RegistryObject<Item> PACKAGED_DRUG =
         ITEMS.register("packaged_drug", PackagedDrugItem::new);
+
+    public static final RegistryObject<Item> DELIVERY_SPOT_MARKER =
+        ITEMS.register("delivery_spot_marker", de.rolandsw.schedulemc.delivery.DeliverySpotItem::new);
 }

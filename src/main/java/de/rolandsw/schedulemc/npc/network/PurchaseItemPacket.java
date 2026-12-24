@@ -112,6 +112,12 @@ public class PurchaseItemPacket {
             return;
         }
 
+        if (merchant.getNpcData().getCustomData().getBoolean(de.rolandsw.schedulemc.delivery.PlayerShopManager.UNPAID)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                    "§cThe seller has not been paid and does not serve anyone."));
+            return;
+        }
+
         if (!merchant.isOnWorkPlot()) {
             player.sendSystemMessage(Component.translatable("message.npc.not_at_workplace")
                 .withStyle(ChatFormatting.RED));

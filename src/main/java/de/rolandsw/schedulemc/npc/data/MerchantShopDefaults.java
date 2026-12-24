@@ -76,6 +76,11 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.GLOWSTONE, 8), 60, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.LADDER, 8), 25, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TORCH, 32), 20, false, 0));
+        // Fuer eigene Laeden und Lieferungen
+        shop.addEntry(new ShopEntry(new ItemStack(
+                de.rolandsw.schedulemc.warehouse.WarehouseBlocks.WAREHOUSE_ITEM.get()), 750, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(
+                de.rolandsw.schedulemc.items.ModItems.DELIVERY_SPOT_MARKER.get()), 50, false, 0));
     }
 
     private static void setupWeaponsDealerShop(ShopInventory shop) {

@@ -388,6 +388,7 @@ public class ScheduleMC {
             de.rolandsw.schedulemc.territory.network.TerritoryNetworkHandler.register();
             de.rolandsw.schedulemc.gang.network.GangNetworkHandler.register();
             de.rolandsw.schedulemc.mission.network.MissionNetworkHandler.register();
+            de.rolandsw.schedulemc.delivery.network.DeliveryNetworkHandler.register();
             de.rolandsw.schedulemc.lock.network.LockNetworkHandler.register();
             WeaponPackets.register();
 

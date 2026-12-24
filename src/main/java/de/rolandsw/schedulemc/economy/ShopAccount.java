@@ -193,4 +193,19 @@ public class ShopAccount {
     public String getShopId() {
         return shopId;
     }
+
+    /** Guthaben in der Ladenkasse. */
+    public int getBalance() {
+        return shopBalance;
+    }
+
+    public void deposit(int amount) {
+        if (amount > 0) shopBalance += amount;
+    }
+
+    public boolean withdraw(int amount) {
+        if (amount <= 0 || amount > shopBalance) return false;
+        shopBalance -= amount;
+        return true;
+    }
 }
