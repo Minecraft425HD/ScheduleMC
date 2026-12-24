@@ -135,7 +135,7 @@ public class NegotiationSystem {
             if (lifeData != null) {
                 lifeData.getMemory().addMemory(
                     session.getPlayer().getUUID(),
-                    MemoryType.TRANSACTION,
+                    MemoryType.TRADED,
                     "Gute Verhandlung: " + String.format("%.0f%% Rabatt", session.getTotalDiscount() * 100),
                     3
                 );

@@ -94,7 +94,7 @@ public class BriberySystem {
             // NPC-Erinnerung
             lifeData.getMemory().addMemory(
                 player.getUUID(),
-                MemoryType.TRANSACTION,
+                MemoryType.BRIBE_OFFERED,
                 "Bribe accepted: " + offeredAmount,
                 6 // Wichtig
             );
@@ -122,7 +122,7 @@ public class BriberySystem {
                 // Zu wenig - NPC will mehr
                 lifeData.getMemory().addMemory(
                     player.getUUID(),
-                    MemoryType.TRANSACTION,
+                    MemoryType.BRIBE_OFFERED,
                     "Bribe attempt rejected (too little)",
                     4
                 );

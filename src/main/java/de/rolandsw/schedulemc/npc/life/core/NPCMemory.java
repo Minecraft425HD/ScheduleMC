@@ -358,12 +358,7 @@ public class NPCMemory {
 
         if (type == MemoryType.TRANSACTION) {
             // Trade-Wert aus Details extrahieren (falls vorhanden)
-            try {
-                int value = Integer.parseInt(details.replaceAll("[^0-9]", ""));
-                profile.recordTransaction(value);
-            } catch (NumberFormatException ex) {
-                profile.recordTransaction(0);
-            }
+            profile.recordTransaction(tradeValueOf(details));
         } else if (type == MemoryType.CRIME_WITNESSED || type == MemoryType.CRIME_VICTIM) {
             profile.recordCrime();
         } else if (type == MemoryType.HELP_RECEIVED) {
@@ -425,11 +420,7 @@ public class NPCMemory {
 
                     // Trade-Wert extrahieren
                     if (memory.type() == MemoryType.TRANSACTION) {
-                        try {
-                            tradeValue += Integer.parseInt(memory.details().replaceAll("[^0-9]", ""));
-                        } catch (NumberFormatException ex) {
-                            LOGGER.debug("Ignoring malformed transaction detail '{}' in daily summary", memory.details());
-                        }
+                        tradeValue += tradeValueOf(memory.details());
                     }
                 }
 
@@ -456,6 +447,14 @@ public class NPCMemory {
     /**
      * Vergisst alle Erinnerungen eines bestimmten Typs über einen Spieler
      */
+    private static final java.util.regex.Pattern TRADE_VALUE = java.util.regex.Pattern.compile(" for (\\d{1,9})$");
+
+    /** Handelssumme aus dem Text "... for 250"; Ziffern im Itemnamen zaehlen nicht. */
+    static int tradeValueOf(String details) {
+        java.util.regex.Matcher matcher = TRADE_VALUE.matcher(details);
+        return matcher.find() ? Integer.parseInt(matcher.group(1)) : 0;
+    }
+
     public void forget(MemoryType type, UUID subject) {
         List<MemoryEntry> memories = detailMemories.get(subject);
         if (memories != null) {

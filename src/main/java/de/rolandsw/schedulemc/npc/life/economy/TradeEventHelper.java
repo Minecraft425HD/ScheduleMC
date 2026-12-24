@@ -83,9 +83,6 @@ public class TradeEventHelper {
             Math.min(5, 1 + price / 500) // Wichtigkeit basierend auf Wert
         );
 
-        // 2. Profil aktualisieren
-        lifeData.getMemory().getPlayerProfile(playerUUID).recordTransaction(price);
-
         // 3. Fairness bewerten
         boolean wasFair = evaluateFairness(price, basePrice, playerIsBuying);
 
@@ -162,7 +159,7 @@ public class TradeEventHelper {
         // Erinnerung speichern
         lifeData.getMemory().addMemory(
             playerUUID,
-            MemoryType.TRANSACTION,
+            MemoryType.TRADED,
             "Illegaler Kauf: " + item.getHoverName().getString(),
             6 // Wichtig
         );

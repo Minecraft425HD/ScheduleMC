@@ -106,6 +106,8 @@ public class NPCLifeSystemEvents {
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (!(event.level instanceof ServerLevel level)) return;
+        // Die Manager sind global: nur einmal pro Server-Tick fortschreiben, nicht einmal je Dimension
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
 
         // Haupt-System ticken
         NPCLifeSystemIntegration.get(level).tick();
