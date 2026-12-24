@@ -60,6 +60,22 @@ public class MediumAgingCaveScreen extends AbstractContainerScreen<MediumAgingCa
 
         // Title
         graphics.drawString(this.font, Component.translatable("block.schedulemc.medium_aging_cave"), x + 8, y + 6, 0xFFFFFF, false);
+
+        if (!menu.slots.isEmpty() && menu.slots.get(0).hasItem()) {
+            graphics.drawCenteredString(this.font, ageLine(menu.getAgingTicks()), x + this.imageWidth / 2, y + 60, 0xFFFFFF);
+        }
+    }
+
+    private static Component ageLine(int ticks) {
+        var level = de.rolandsw.schedulemc.cheese.CheeseAgeLevel.determineAgeLevel(ticks);
+        var levels = de.rolandsw.schedulemc.cheese.CheeseAgeLevel.values();
+        if (level.ordinal() + 1 >= levels.length) {
+            return Component.translatable("gui.aging.done", level.getDisplayName());
+        }
+        var next = levels[level.ordinal() + 1];
+        int percent = 100 * (ticks - level.getRequiredAgingTicks())
+                / (next.getRequiredAgingTicks() - level.getRequiredAgingTicks());
+        return Component.translatable("gui.aging.progress", level.getDisplayName(), percent, next.getDisplayName());
     }
 
     @Override

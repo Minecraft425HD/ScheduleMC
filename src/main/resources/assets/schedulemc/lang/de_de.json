@@ -60,6 +60,8 @@
   "t.deposit_s_57fa4dc2": "%s einzahlen",
   "t.you_need_s_for_this_e1c16640": "§cDafür brauchst du %s.",
   "t.s_taken_from_the_shop_till_0d2a92f8": "§a%s aus der Ladenkasse genommen.",
+  "gui.aging.done": "§7Reifegrad: %s",
+  "gui.aging.progress": "%s §7· %s%% bis %s",
   "gui.npc.hire_staff": "Personal einstellen",
   "gui.npc.menu.hire.desc": "Verkäufer für deinen eigenen Laden",
   "item.schedulemc.delivery_spot_marker": "Lieferparkplatz-Markierer",

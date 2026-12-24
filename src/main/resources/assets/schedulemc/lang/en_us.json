@@ -60,6 +60,8 @@
   "t.deposit_s_57fa4dc2": "Deposit %s",
   "t.you_need_s_for_this_e1c16640": "§cYou need %s for this.",
   "t.s_taken_from_the_shop_till_0d2a92f8": "§a%s taken from the shop till.",
+  "gui.aging.done": "§7Ripeness: %s",
+  "gui.aging.progress": "%s §7· %s%% to %s",
   "gui.npc.hire_staff": "Hire staff",
   "gui.npc.menu.hire.desc": "Sellers for your own shop",
   "item.schedulemc.delivery_spot_marker": "Delivery Spot Marker",

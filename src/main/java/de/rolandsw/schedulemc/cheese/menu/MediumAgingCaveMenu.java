@@ -17,7 +17,11 @@ public class MediumAgingCaveMenu extends AbstractContainerMenu {
     public MediumAgingCaveMenu(int id, Inventory inv, MediumAgingCaveBlockEntity be) {
         super(CheeseMenuTypes.MEDIUM_AGING_CAVE_MENU.get(), id);
         this.blockEntity = be;
-        this.data = new SimpleContainerData(2);
+        this.data = new ContainerData() {
+            @Override public int get(int index) { return Math.min(be.getAgingTicks(), Short.MAX_VALUE); }
+            @Override public void set(int index, int value) { }
+            @Override public int getCount() { return 1; }
+        };
         addDataSlots(data);
         addSlots(inv);
     }
@@ -26,7 +30,7 @@ public class MediumAgingCaveMenu extends AbstractContainerMenu {
         super(CheeseMenuTypes.MEDIUM_AGING_CAVE_MENU.get(), id);
         BlockEntity be = inv.player.level().getBlockEntity(buf.readBlockPos());
         this.blockEntity = be instanceof MediumAgingCaveBlockEntity e ? e : null;  // NOPMD
-        this.data = new SimpleContainerData(2);
+        this.data = new SimpleContainerData(1);
         addDataSlots(data);
         addSlots(inv);
     }
@@ -46,7 +50,7 @@ public class MediumAgingCaveMenu extends AbstractContainerMenu {
     }
 
     public int getAgingTicks() {
-        return blockEntity == null ? 0 : blockEntity.getAgingTicks();
+        return data.get(0);
     }
 
     @Override
