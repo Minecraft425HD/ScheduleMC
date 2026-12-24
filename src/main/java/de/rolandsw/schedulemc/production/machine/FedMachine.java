@@ -79,6 +79,28 @@ public interface FedMachine {
     }
 
     /** The first filled batch slot, with the number of filled slots as its count. */
+    /**
+     * Fasst Ausgaben gleicher Sorte und Qualitaet zu hoechstens einem Stapel zusammen.
+     * taken erhaelt jeden verwendeten Index.
+     */
+    static ItemStack group(ItemStack[] slots, java.util.function.IntConsumer taken) {
+        ItemStack result = ItemStack.EMPTY;
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack next = slots[i];
+            if (next.isEmpty() || !result.isEmpty() && (!ItemStack.isSameItemSameTags(result, next)
+                    || result.getCount() + next.getCount() > result.getMaxStackSize())) {
+                continue;
+            }
+            if (result.isEmpty()) {
+                result = next.copy();
+            } else {
+                result.grow(next.getCount());
+            }
+            taken.accept(i);
+        }
+        return result;
+    }
+
     static ItemStack batches(ItemStack[] slots) {
         ItemStack shown = ItemStack.EMPTY;
         int count = 0;

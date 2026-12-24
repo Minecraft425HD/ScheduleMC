@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.meth.screen;
 
+import java.util.Objects;
 import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.meth.MethQuality;
 import de.rolandsw.schedulemc.meth.blockentity.ReductionKettleBlockEntity;
@@ -265,6 +266,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
                 mouseY >= y && mouseY < y + BUTTON_HEIGHT) {
                 isButtonPressed = true;
                 menu.setHeating(true);
+                Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 1);
                 return true;
             }
         }
@@ -276,6 +278,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         if (button == 0 && isButtonPressed) {
             isButtonPressed = false;
             menu.setHeating(false);
+            Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
         }
         return super.mouseReleased(mouseX, mouseY, button);
     }
@@ -286,6 +289,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         if (isButtonPressed) {
             isButtonPressed = false;
             menu.setHeating(false);
+            Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
         }
         super.onClose();
     }    @Override

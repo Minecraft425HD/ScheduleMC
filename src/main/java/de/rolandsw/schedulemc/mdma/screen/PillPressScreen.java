@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.mdma.screen;
 
+import java.util.Objects;
 import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.menu.PillPressMenu;
@@ -273,6 +274,7 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
                 mouseY >= buttonY && mouseY < buttonY + BUTTON_HEIGHT) {
                 if (menu.isWaitingForPress() && !hasPressed) {
                     lastScore = menu.pressButton();
+                    Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
                     hasPressed = true;
                     resultShowTicks = 60; // 3 Sekunden Ergebnis anzeigen
                     return true;
@@ -287,6 +289,7 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
         // Leertaste auch als Press
         if (keyCode == 32 && menu.isWaitingForPress() && !hasPressed) {
             lastScore = menu.pressButton();
+            Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
             hasPressed = true;
             resultShowTicks = 60;
             return true;

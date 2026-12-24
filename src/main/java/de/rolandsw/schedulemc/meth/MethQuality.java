@@ -51,12 +51,12 @@ public enum MethQuality implements ProductionQuality {
     }
 
     public String getColorDescription() {
-        return switch (this) {
-            case POOR -> "White";
-            case GOOD -> "Gelblich";
-            case VERY_GOOD -> "Bluish";
-            case LEGENDARY -> "Blau";
-        };
+        return Component.translatable("enum.meth_color." + name().toLowerCase(Locale.ROOT)).getString();
+    }
+
+    /** Text der Temperaturzone im Reduktionskessel. */
+    public static String zoneText(String zone, String format) {
+        return format + Component.translatable("gui.reduction_kettle.zone_" + zone).getString();
     }
 
     @Override

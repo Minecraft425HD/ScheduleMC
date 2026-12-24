@@ -22,6 +22,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Koka: Entnahme mischte Sorten/Qualitaeten, Crack-Kocher wertete Qualitaet auf, Brennstoff verschwendet, Inhalte beim Abbauen verloren
 - Mohn: wie Koka (Mischen, Verschwendung, Verlust beim Abbauen); Ritzmesser-Rezept fehlte
 - 40 Maschinen holten nach Strom-/Wasserausfall die ganze Ausfallzeit nach
+- Minigames Reduktionskessel, Mikrodosierer, Tablettenpresse wirkten nur auf dem Client (Meth/LSD/MDMA nicht herstellbar)
+- Meth: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Reinheit im Tooltip sprang, feste Texte
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -31,7 +33,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: meth, lsd, mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: lsd, mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -1067,39 +1069,39 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] messaging/network/SendMessagePacket.java (106)
 
 ### meth
-- [ ] meth/MethQuality.java (94)
+- [x] meth/MethQuality.java (94)
 
 ### meth/blockentity
-- [ ] meth/blockentity/ChemicalMixerBlockEntity.java (387)
-- [ ] meth/blockentity/CrystallizerBlockEntity.java (312)
-- [ ] meth/blockentity/MethBlockEntities.java (45)
-- [ ] meth/blockentity/ReductionKettleBlockEntity.java (510)
-- [ ] meth/blockentity/VacuumDryerBlockEntity.java (319)
+- [x] meth/blockentity/ChemicalMixerBlockEntity.java (387)
+- [x] meth/blockentity/CrystallizerBlockEntity.java (312)
+- [x] meth/blockentity/MethBlockEntities.java (45)
+- [x] meth/blockentity/ReductionKettleBlockEntity.java (510)
+- [x] meth/blockentity/VacuumDryerBlockEntity.java (319)
 
 ### meth/blocks
-- [ ] meth/blocks/ChemicalMixerBlock.java (57)
-- [ ] meth/blocks/CrystallizerBlock.java (57)
-- [ ] meth/blocks/MethBlocks.java (95)
-- [ ] meth/blocks/ReductionKettleBlock.java (69)
-- [ ] meth/blocks/VacuumDryerBlock.java (57)
+- [x] meth/blocks/ChemicalMixerBlock.java (57)
+- [x] meth/blocks/CrystallizerBlock.java (57)
+- [x] meth/blocks/MethBlocks.java (95)
+- [x] meth/blocks/ReductionKettleBlock.java (69)
+- [x] meth/blocks/VacuumDryerBlock.java (57)
 
 ### meth/items
-- [ ] meth/items/CrystalMethItem.java (63)
-- [ ] meth/items/EphedrineItem.java (29)
-- [ ] meth/items/IodineItem.java (27)
-- [ ] meth/items/MethItem.java (94)
-- [ ] meth/items/MethItems.java (52)
-- [ ] meth/items/MethPasteItem.java (65)
-- [ ] meth/items/PseudoephedrineItem.java (30)
-- [ ] meth/items/RawMethItem.java (65)
-- [ ] meth/items/RedPhosphorusItem.java (30)
+- [x] meth/items/CrystalMethItem.java (63)
+- [x] meth/items/EphedrineItem.java (29)
+- [x] meth/items/IodineItem.java (27)
+- [x] meth/items/MethItem.java (94)
+- [x] meth/items/MethItems.java (52)
+- [x] meth/items/MethPasteItem.java (65)
+- [x] meth/items/PseudoephedrineItem.java (30)
+- [x] meth/items/RawMethItem.java (65)
+- [x] meth/items/RedPhosphorusItem.java (30)
 
 ### meth/menu
-- [ ] meth/menu/MethMenuTypes.java (21)
-- [ ] meth/menu/ReductionKettleMenu.java (196)
+- [x] meth/menu/MethMenuTypes.java (21)
+- [x] meth/menu/ReductionKettleMenu.java (196)
 
 ### meth/screen
-- [ ] meth/screen/ReductionKettleScreen.java (303)
+- [x] meth/screen/ReductionKettleScreen.java (303)
 
 ### mission
 - [ ] mission/MissionCategory.java (20)

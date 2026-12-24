@@ -34,7 +34,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * 120-150°C = gefährlich, niedrigere Qualität
  * > 150°C = EXPLOSION!
  */
-public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -303,6 +303,18 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
     // GETTER für GUI
     // ═══════════════════════════════════════════════════════════
 
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        ItemStack stack = outputItem.isEmpty() ? inputItem : outputItem;
+        if (!stack.isEmpty()) contents.add(stack);
+        inputItem = ItemStack.EMPTY;
+        outputItem = ItemStack.EMPTY;
+        processProgress = 0;
+        setChanged();
+        return contents;
+    }
+
     public float getTemperature() {
         return currentTemperature;
     }
@@ -365,13 +377,13 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
      */
     public String getTemperatureZone() {
         if (currentTemperature < TEMP_OPTIMAL_MIN) {
-            return "§9ZU KALT";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("cold", "§9");
         } else if (currentTemperature <= TEMP_OPTIMAL_MAX) {
-            return "§aOPTIMAL";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("optimal", "§a");
         } else if (currentTemperature <= TEMP_DANGER_MAX) {
-            return "§c⚠ GEFAHR";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("danger", "§c⚠ ");
         } else {
-            return "§4§l☠ KRITISCH!";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("critical", "§4§l☠ ");
         }
     }
 

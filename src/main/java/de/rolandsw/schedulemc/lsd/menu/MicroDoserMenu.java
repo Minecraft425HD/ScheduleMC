@@ -86,14 +86,16 @@ public class MicroDoserMenu extends AbstractContainerMenu {
         this.data.set(DATA_SLIDER, value);
     }
 
-    /**
-     * Startet den Prozess
-     */
-    public boolean startProcess() {
-        if (blockEntity != null) {
-            return blockEntity.startProcess();
-        }
-        return false;
+    public static final int BUTTON_START = 101;
+
+    /** Knopf 0-100 setzt die Dosierung, BUTTON_START startet (auf dem Server). */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (blockEntity == null || blockEntity.isRemoved()) return false;
+        if (id == BUTTON_START) return blockEntity.startProcess();
+        if (id < 0 || id > 100) return false;
+        blockEntity.setDosageSlider(id);
+        return true;
     }
 
     // Getter

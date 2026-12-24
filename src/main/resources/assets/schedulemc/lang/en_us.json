@@ -1,4 +1,12 @@
 {
+  "enum.meth_color.poor": "white",
+  "enum.meth_color.good": "yellowish",
+  "enum.meth_color.very_good": "bluish",
+  "enum.meth_color.legendary": "blue",
+  "gui.reduction_kettle.zone_cold": "TOO COLD",
+  "gui.reduction_kettle.zone_optimal": "OPTIMAL",
+  "gui.reduction_kettle.zone_danger": "DANGER",
+  "gui.reduction_kettle.zone_critical": "CRITICAL!",
   "t.underboss_a0c55e88": "Underboss",
   "t.member_7748ff4e": "Member",
   "t.recruit_dfd613f3": "Recruit",

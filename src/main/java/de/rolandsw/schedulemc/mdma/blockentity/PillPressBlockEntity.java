@@ -127,26 +127,25 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
      * Spieler drückt den Press-Button
      * Gibt Timing-Score zurück (0.0 - 1.0)
      */
+    /** Bewertung eines Tastendrucks zum Zeitpunkt tick (0.1 bis 1.0). */
+    public static double timingScore(int tick) {
+        if (tick >= PERFECT_WINDOW_START && tick <= PERFECT_WINDOW_END) {
+            int perfectCenter = (PERFECT_WINDOW_START + PERFECT_WINDOW_END) / 2;
+            return 1.0 - (Math.abs(tick - perfectCenter) / 10.0) * 0.1;
+        }
+        if (tick >= GOOD_WINDOW_START && tick <= GOOD_WINDOW_END) {
+            return 0.6 + (0.3 * (1.0 - Math.abs(tick - 30) / 15.0));
+        }
+        if (tick < GOOD_WINDOW_START) {
+            return 0.2 + (tick / (double) GOOD_WINDOW_START) * 0.3;
+        }
+        return Math.max(0.1, 0.5 - ((tick - GOOD_WINDOW_END) / 20.0) * 0.4);
+    }
+
     public double pressButton() {
         if (!isMinigameActive || !waitingForPress) return 0;
 
-        // Berechne Timing-Score
-        double score;
-        if (minigameTick >= PERFECT_WINDOW_START && minigameTick <= PERFECT_WINDOW_END) {
-            // Perfekt!
-            int perfectCenter = (PERFECT_WINDOW_START + PERFECT_WINDOW_END) / 2;
-            double distanceFromPerfect = Math.abs(minigameTick - perfectCenter);
-            score = 1.0 - (distanceFromPerfect / 10.0) * 0.1; // 0.9 - 1.0
-        } else if (minigameTick >= GOOD_WINDOW_START && minigameTick <= GOOD_WINDOW_END) {
-            // Gut
-            score = 0.6 + (0.3 * (1.0 - Math.abs(minigameTick - 30) / 15.0));
-        } else if (minigameTick < GOOD_WINDOW_START) {
-            // Zu früh
-            score = 0.2 + (minigameTick / (double) GOOD_WINDOW_START) * 0.3;
-        } else {
-            // Zu spät
-            score = Math.max(0.1, 0.5 - ((minigameTick - GOOD_WINDOW_END) / 20.0) * 0.4);
-        }
+        double score = timingScore(minigameTick);
 
         lastTimingScore = score;
         waitingForPress = false;

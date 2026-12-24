@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.lsd.screen;
 
+import java.util.Objects;
 import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.lsd.LSDDosage;
 import de.rolandsw.schedulemc.lsd.menu.MicroDoserMenu;
@@ -198,7 +199,8 @@ public class MicroDoserScreen extends AbstractContainerScreen<MicroDoserMenu> {
             if (mouseX >= buttonX && mouseX < buttonX + BUTTON_WIDTH &&
                 mouseY >= buttonY && mouseY < buttonY + BUTTON_HEIGHT) {
                 if (menu.getLysergicAcidCount() > 0 && !menu.isProcessing()) {
-                    menu.startProcess();
+                    Objects.requireNonNull(this.minecraft).gameMode
+                        .handleInventoryButtonClick(menu.containerId, MicroDoserMenu.BUTTON_START);
                     return true;
                 }
             }
@@ -227,7 +229,9 @@ public class MicroDoserScreen extends AbstractContainerScreen<MicroDoserMenu> {
     private void updateSliderFromMouse(double mouseX, int sliderX) {
         double relative = (mouseX - sliderX) / SLIDER_WIDTH;
         int value = (int) (Math.max(0, Math.min(1, relative)) * 100);
+        if (value == menu.getSliderValue()) return;
         menu.setSliderValue(value);
+        Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, value);
     }    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // Block E key (inventory key - 69) from closing the screen

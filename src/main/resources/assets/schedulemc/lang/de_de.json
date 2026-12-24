@@ -1,4 +1,12 @@
 {
+  "enum.meth_color.poor": "weiß",
+  "enum.meth_color.good": "gelblich",
+  "enum.meth_color.very_good": "bläulich",
+  "enum.meth_color.legendary": "blau",
+  "gui.reduction_kettle.zone_cold": "ZU KALT",
+  "gui.reduction_kettle.zone_optimal": "OPTIMAL",
+  "gui.reduction_kettle.zone_danger": "GEFAHR",
+  "gui.reduction_kettle.zone_critical": "KRITISCH!",
   "t.underboss_a0c55e88": "Unterboss",
   "t.member_7748ff4e": "Mitglied",
   "t.recruit_dfd613f3": "Anwärter",

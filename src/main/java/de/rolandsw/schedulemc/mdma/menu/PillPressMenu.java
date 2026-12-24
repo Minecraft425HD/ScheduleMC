@@ -91,10 +91,15 @@ public class PillPressMenu extends AbstractContainerMenu {
      * Spieler drückt den Press-Button
      */
     public double pressButton() {
-        if (blockEntity != null) {
-            return blockEntity.pressButton();
-        }
-        return 0;
+        return PillPressBlockEntity.timingScore(getMinigameTick());
+    }
+
+    /** Der Klick selbst wirkt auf dem Server. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id != 0 || blockEntity == null || blockEntity.isRemoved()) return false;
+        blockEntity.pressButton();
+        return true;
     }
 
     // Getter

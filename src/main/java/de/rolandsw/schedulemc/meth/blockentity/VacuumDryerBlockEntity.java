@@ -23,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Trocknet Kristall-Meth (feucht) zu fertigem Meth
  * Passiver Prozess - keine aktive Interaktion nötig
  */
-public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
+public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -75,32 +75,34 @@ public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsu
     /**
      * Extrahiert alles fertige Meth
      */
+    /** Entnimmt Ausgaben gleicher Qualitaet. */
     public ItemStack extractAllOutput() {
-        int totalCount = 0;
-        MethQuality bestQuality = MethQuality.POOR;
-
-        for (int i = 0; i < CAPACITY; i++) {
-            if (!outputs[i].isEmpty()) {
-                MethQuality quality = MethItem.getQuality(outputs[i]);
-                if (quality.getLevel() > bestQuality.getLevel()) {
-                    bestQuality = quality;
-                }
-                totalCount += outputs[i].getCount();
-
-                // Slots leeren
-                outputs[i] = ItemStack.EMPTY;
-                inputs[i] = ItemStack.EMPTY;
-                progress[i] = 0;
-                qualities[i] = MethQuality.POOR;
-            }
-        }
+        ItemStack result = FedMachine.group(outputs, i -> {
+            outputs[i] = ItemStack.EMPTY;
+            inputs[i] = ItemStack.EMPTY;
+            progress[i] = 0;
+            qualities[i] = MethQuality.POOR;
+        });
 
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
+        return result;
+    }
 
-        return totalCount > 0 ? MethItem.create(bestQuality, totalCount) : ItemStack.EMPTY;
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        for (int i = 0; i < CAPACITY; i++) {
+            ItemStack stack = outputs[i].isEmpty() ? inputs[i] : outputs[i];
+            if (!stack.isEmpty()) contents.add(stack);
+            inputs[i] = ItemStack.EMPTY;
+            outputs[i] = ItemStack.EMPTY;
+            progress[i] = 0;
+        }
+        setChanged();
+        return contents;
     }
 
     public void tick() {
@@ -298,7 +300,7 @@ public class VacuumDryerBlockEntity extends BlockEntity implements IUtilityConsu
 
     @Override
     public ItemStack shownOutput() {
-        return FedMachine.batches(outputs);
+        return FedMachine.group(outputs, i -> { });
     }
 
     @Override
