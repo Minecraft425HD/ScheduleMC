@@ -48,6 +48,7 @@ public class TobaccoPotHudOverlay {
     private static String cachedLightSource = "";
     private static boolean cachedHasGrowLight = false;
     private static long lastLightCheckFrame = 0;
+    private static long frameCounter = 0;
     private static final int LIGHT_CHECK_INTERVAL = 5; // Alle 5 Frames statt jeden Frame
 
     @SubscribeEvent
@@ -135,7 +136,7 @@ public class TobaccoPotHudOverlay {
 
         // PERFORMANCE: Growlight/Licht-Check nur bei Position-Wechsel oder alle LIGHT_CHECK_INTERVAL Frames
         BlockPos potPos = potBE.getBlockPos();
-        long currentFrame = lastLightCheckFrame + 1;
+        long currentFrame = ++frameCounter; // jedes gezeichnete Bild
         boolean needsLightRecalc = !potPos.equals(lastLightCheckPos) || (currentFrame - lastLightCheckFrame >= LIGHT_CHECK_INTERVAL);
 
         boolean hasGrowLight;
@@ -237,7 +238,7 @@ public class TobaccoPotHudOverlay {
         // ═══════════════════════════════════════════════════════════
         // Header: Topf-Typ
         // ═══════════════════════════════════════════════════════════
-        String potName = "🏺 " + type.name().toUpperCase() + "-TOPF";
+        String potName = "🏺 " + potBlock.getName().getString();
         String qualityBadge = type.hasQualityBoost() ? "     §d🌟" : "";
         drawScaledText(guiGraphics, mc, potName + qualityBadge, x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT;
@@ -270,7 +271,7 @@ public class TobaccoPotHudOverlay {
         int maxSoil = potData.getMaxSoil();
         int plantsCapacity = currentSoil / PotType.SOIL_PER_PLANT;
 
-        String soilLabel = potData.hasMist() ? "🍄 SUBSTRATE §d" + currentSoil : "🌱 SOIL     §6" + currentSoil;
+        String soilLabel = potData.hasMist() ? de.rolandsw.schedulemc.util.Tx.s("🍄 SUBSTRATE §d%s", currentSoil) : de.rolandsw.schedulemc.util.Tx.s("🌱 SOIL     §6%s", currentSoil);
         drawScaledText(guiGraphics, mc, soilLabel, x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT;
 
@@ -281,7 +282,7 @@ public class TobaccoPotHudOverlay {
         currentY += BAR_HEIGHT + 2;
 
         // Pflanzen-Kapazität
-        String capacityText = "   └─ §7" + plantsCapacity + " Pflanzen";
+        String capacityText = de.rolandsw.schedulemc.util.Tx.s("   └─ §7%s plants", plantsCapacity);
         drawScaledText(guiGraphics, mc, capacityText, x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT + 2;
 
@@ -295,7 +296,7 @@ public class TobaccoPotHudOverlay {
             boolean lightOptional = !de.rolandsw.schedulemc.config.ModConfigHandler.TOBACCO.REQUIRE_LIGHT_FOR_GROWTH.get();
 
             String lightIcon = isGrowLight ? "⚡" : "☀️";
-            String lightText = lightIcon + " LICHT     §e" + lightLevel + "/15";
+            String lightText = de.rolandsw.schedulemc.util.Tx.s("%s LIGHT     §e%s/15", lightIcon, lightLevel);
             String status;
 
             if (lightOptional) {
@@ -345,7 +346,7 @@ public class TobaccoPotHudOverlay {
             // Zeit-Schätzung
             int remainingMinutes = estimateTimeToHarvest(growthStage);
             if (remainingMinutes > 0) {
-                String timeText = "   └─ §7~" + remainingMinutes + "min ⏱️";
+                String timeText = de.rolandsw.schedulemc.util.Tx.s("   └─ §7~%smin ⏱️", remainingMinutes);
                 drawScaledText(guiGraphics, mc, timeText, x + PADDING, currentY, 0xFFFFFF);
             }
         }
@@ -503,29 +504,29 @@ public class TobaccoPotHudOverlay {
      */
     private static String getPlantInfoCompact(PlantPotData potData) {
         if (potData.hasTobaccoPlant()) {
-            return "Tobacco: " + potData.getPlant().getType().getColoredName();
+            return de.rolandsw.schedulemc.util.Tx.s("Tobacco: %s", potData.getPlant().getType().getColoredName());
         }
         if (potData.hasCannabisPlant()) {
-            return "Cannabis: " + potData.getCannabisPlant().getStrain().getColoredName();
+            return de.rolandsw.schedulemc.util.Tx.s("Cannabis: %s", potData.getCannabisPlant().getStrain().getColoredName());
         }
         if (potData.hasCocaPlant()) {
-            return "Coca: " + potData.getCocaPlant().getType().getColoredName();
+            return de.rolandsw.schedulemc.util.Tx.s("Coca: %s", potData.getCocaPlant().getType().getColoredName());
         }
         if (potData.hasPoppyPlant()) {
-            return "Poppy: " + potData.getPoppyPlant().getType().getColoredName();
+            return de.rolandsw.schedulemc.util.Tx.s("Poppy: %s", potData.getPoppyPlant().getType().getColoredName());
         }
         if (potData.hasGrapePlant()) {
-            return "Grape: " + potData.getGrapePlant().getType().getDisplayName();
+            return de.rolandsw.schedulemc.util.Tx.s("Grape: %s", potData.getGrapePlant().getType().getDisplayName());
         }
         if (potData.hasCoffeePlant()) {
-            return "Coffee: " + potData.getCoffeePlant().getType().getColoredName();
+            return de.rolandsw.schedulemc.util.Tx.s("Coffee: %s", potData.getCoffeePlant().getType().getColoredName());
         }
         if (potData.hasMushroomPlant()) {
             var plant = potData.getMushroomPlant();
-            String phase = plant.isIncubating() ? "§8Inkubation" : "§aFruchtung";
-            return "Mushroom: " + potData.getMushroomPlant().getType().getColoredName() + " §7| " + phase;
+            String phase = plant.isIncubating() ? "§8" + de.rolandsw.schedulemc.util.Tx.s("Incubating") : "§a" + de.rolandsw.schedulemc.util.Tx.s("Fruiting");
+            return de.rolandsw.schedulemc.util.Tx.s("Mushroom: %s", potData.getMushroomPlant().getType().getColoredName()) + " §7| " + phase;
         }
-        return "§7Unbekannt";
+        return "§7" + de.rolandsw.schedulemc.util.Tx.s("Unknown");
     }
 
     /**
