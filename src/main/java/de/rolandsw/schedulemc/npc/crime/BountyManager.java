@@ -114,7 +114,8 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         }
 
         // Prüfe Kontostand
-        if (!EconomyManager.withdraw(placerUUID, amount, TransactionType.OTHER,
+        if (!EconomyManager.canCover(placerUUID, amount)
+                || !EconomyManager.withdraw(placerUUID, amount, TransactionType.OTHER,
                 "Bounty on: " + targetUUID)) {
             return false; // Nicht genug Geld
         }

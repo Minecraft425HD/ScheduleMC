@@ -62,7 +62,8 @@ public class PlotTaxService {
 
         int vatPercent = (int) Math.round(vatRate * 100);
 
-        if (!EconomyManager.withdraw(buyerUUID, totalCost, TransactionType.PLOT_PURCHASE,
+        if (!EconomyManager.canCover(buyerUUID, totalCost)
+                || !EconomyManager.withdraw(buyerUUID, totalCost, TransactionType.PLOT_PURCHASE,
                 "Plot purchase incl. " + vatPercent + "% MwSt: " + plotName)) {
             return new BuyerCostResult(false, vatAmount, totalCost);
         }

@@ -69,7 +69,8 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         }
 
         // Prüfe ob genug Geld auf Hauptkonto
-        if (!EconomyManager.withdraw(playerUUID, initialDeposit, TransactionType.SAVINGS_DEPOSIT,
+        if (!EconomyManager.canCover(playerUUID, initialDeposit)
+                || !EconomyManager.withdraw(playerUUID, initialDeposit, TransactionType.SAVINGS_DEPOSIT,
                 "Savings account opened")) {
             return false;
         }
@@ -106,7 +107,8 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         }
 
         // Ziehe von Hauptkonto ab
-        if (!EconomyManager.withdraw(playerUUID, amount, TransactionType.SAVINGS_DEPOSIT,
+        if (!EconomyManager.canCover(playerUUID, amount)
+                || !EconomyManager.withdraw(playerUUID, amount, TransactionType.SAVINGS_DEPOSIT,
                 "Sparkonto-Einzahlung")) {
             return false;
         }

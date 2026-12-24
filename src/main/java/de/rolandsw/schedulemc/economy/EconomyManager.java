@@ -255,6 +255,14 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     }
 
     /**
+     * Reicht das Guthaben (ohne Dispo)? Vor Zahlungen pruefen, die bei anderen Spielern
+     * oder auf Zinskonten landen.
+     */
+    public static boolean canCover(UUID uuid, double amount) {
+        return Double.isFinite(amount) && amount >= 0 && getBalance(uuid) >= amount;
+    }
+
+    /**
      * Zahlt Geld auf ein Konto ein
      */
     public static void deposit(UUID uuid, double amount) {

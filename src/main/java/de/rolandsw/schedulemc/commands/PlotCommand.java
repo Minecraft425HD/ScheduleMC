@@ -903,7 +903,7 @@ public class PlotCommand {
                 double deposit = monthlyCost * 3.0;  // 3x Monatsmiete als Kaution
                 double totalCost = rentCost + deposit;
 
-                if (!EconomyManager.withdraw(player.getUUID(), totalCost)) {
+                if (!EconomyManager.canCover(player.getUUID(), totalCost) || !EconomyManager.withdraw(player.getUUID(), totalCost)) {
                     ctx.getSource().sendFailure(Component.translatable("command.plot.apartment.rent.not_enough_money",
                         de.rolandsw.schedulemc.util.MoneyText.number(totalCost, 2), de.rolandsw.schedulemc.util.MoneyText.number(rentCost, 2), de.rolandsw.schedulemc.util.MoneyText.number(deposit, 2)
                     ));

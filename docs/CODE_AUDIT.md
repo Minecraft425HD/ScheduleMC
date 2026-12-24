@@ -38,6 +38,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Apartments: Kaution folgte der aktuellen Miete (Geldschleife), bei Raeumung verloren
 - Befehle: /gang create und accept ohne Level und Gebuehr, /lock code durchprobierbar aus jeder Entfernung
 - Blockkoordinaten bei negativen Werten falsch gerundet (Nebenkostenbefehl, Flucht, Fahrzeug, Suche)
+- Kredite buchten nach jedem Neustart eine Rate extra; Raten erst beim Abschluss gespeichert; Sparstrafe ignorierte Config; Dauerauftrag zeigte UUIDs
+- Geld aus dem Dispo an andere (Dauerauftrag, Gang-Kasse, Sparkonto, Kopfgeld, Miete, Grundstueckskauf) gesperrt; Einkaeufe im Dispo bleiben (Entscheidung offen)
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter

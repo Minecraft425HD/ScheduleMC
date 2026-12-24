@@ -75,7 +75,8 @@ public class RentManager {
         }
 
         double totalPrice = plot.getRentPricePerDay() * days;
-        if (!EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
+        if (!EconomyManager.canCover(renterUUID, totalPrice)
+                || !EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
                 "Plot rent (" + days + " d): " + plot.getPlotName())) {
             return RentResult.INSUFFICIENT_FUNDS;
         }
@@ -107,7 +108,8 @@ public class RentManager {
 
         UUID ownerUUID = plot.getOwnerUUIDAsUUID();
         double totalPrice = plot.getRentPricePerDay() * additionalDays;
-        if (!EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
+        if (!EconomyManager.canCover(renterUUID, totalPrice)
+                || !EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
                 "Plot rent extension (" + additionalDays + " d): " + plot.getPlotName())) {
             return RentResult.INSUFFICIENT_FUNDS;
         }

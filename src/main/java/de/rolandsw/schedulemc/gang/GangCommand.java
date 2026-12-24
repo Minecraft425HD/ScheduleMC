@@ -321,7 +321,8 @@ public class GangCommand {
             return 1;
         }
         if (mode == 1) {
-            if (!de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(), amount)) {
+            if (!de.rolandsw.schedulemc.economy.EconomyManager.canCover(player.getUUID(), amount)
+                    || !de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(), amount)) {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Not enough money."));
                 return 0;
             }
