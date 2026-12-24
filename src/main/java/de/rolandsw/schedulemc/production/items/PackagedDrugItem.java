@@ -236,6 +236,19 @@ public class PackagedDrugItem extends Item {
     // PRICE CALCULATION
     // ═══════════════════════════════════════════════════════════
 
+    /** Preis-Editor: Meth, MDMA und LSD haben je Qualitätsstufe einen eigenen Eintrag. */
+    private static double configuredPriceFactor(DrugType drugType, ProductionQuality quality) {
+        String[] ids = switch (drugType) {
+            case METH -> new String[] {"METH_STANDARD", "METH_STANDARD", "METH_GOOD", "METH_BLUE_SKY"};
+            case MDMA -> new String[] {"MDMA_POOR", "MDMA_STANDARD", "MDMA_GOOD", "MDMA_PREMIUM"};
+            case LSD -> new String[] {"LSD_WEAK", "LSD_STANDARD", "LSD_STRONG", "LSD_BICYCLE_DAY"};
+            default -> null;
+        };
+        if (ids == null) return 1.0;
+        int level = Math.max(0, Math.min(ids.length - 1, quality.getLevel()));
+        return de.rolandsw.schedulemc.economy.EconomyController.getInstance().getPriceFactor(ids[level]);
+    }
+
     /**
      * Berechnet Verkaufspreis basierend auf Typ, Qualität, Variante und Gewicht
      *
@@ -283,7 +296,7 @@ public class PackagedDrugItem extends Item {
         }
 
         double qualityMultiplier = quality.getPriceMultiplier();
-        return basePricePerGram * weight * qualityMultiplier;
+        return basePricePerGram * weight * qualityMultiplier * configuredPriceFactor(drugType, quality);
     }
 
     // ═══════════════════════════════════════════════════════════

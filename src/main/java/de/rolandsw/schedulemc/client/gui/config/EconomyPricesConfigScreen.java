@@ -67,13 +67,13 @@ public class EconomyPricesConfigScreen extends Screen {
         // METH
         {null, "§b", "gui.economy_prices.cat.meth"},
         {"METH_STANDARD",      "enum.meth_quality.standard"},
-        {"METH_GUT",           "enum.meth_quality.good"},
+        {"METH_GOOD",           "enum.meth_quality.good"},
         {"METH_BLUE_SKY",      "enum.meth_quality.blue_sky"},
         // MDMA
         {null, "§d", "gui.economy_prices.cat.mdma"},
-        {"MDMA_SCHLECHT",      "enum.mdma_quality.poor"},
+        {"MDMA_POOR",      "enum.mdma_quality.poor"},
         {"MDMA_STANDARD",      "enum.mdma_quality.standard"},
-        {"MDMA_GUT",           "enum.mdma_quality.good"},
+        {"MDMA_GOOD",           "enum.mdma_quality.good"},
         {"MDMA_PREMIUM",       "enum.mdma_quality.premium"},
         // LSD
         {null, "§e", "gui.economy_prices.cat.lsd"},
@@ -318,7 +318,7 @@ public class EconomyPricesConfigScreen extends Screen {
     }
 
     private void resetToDefaults() {
-        Map<String, Double> defaults = loadConfigPrices();
+        Map<String, Double> defaults = parsePrices(ModConfigHandler.COMMON.PRODUCT_PRICES.getDefault());
         for (Map.Entry<String, EditBox> e : editBoxes.entrySet()) {
             double val = defaults.getOrDefault(e.getKey(), 0.0);
             e.getValue().setValue(val > 0 ? formatPrice(val) : "");
@@ -328,20 +328,25 @@ public class EconomyPricesConfigScreen extends Screen {
     // ── Hilfsmethoden ──────────────────────────────────────────────────────────
 
     private static Map<String, Double> loadConfigPrices() {
-        Map<String, Double> map = new HashMap<>();
         try {
-            for (String entry : ConfigIO.get(ModConfigHandler.COMMON.PRODUCT_PRICES)) {
-                String[] parts = entry.split("=", 2);
-                if (parts.length == 2) {
-                    try {
-                        map.put(parts[0].trim(), Double.parseDouble(parts[1].trim()));
-                    } catch (NumberFormatException ex) {
-                        LOGGER.warn("Invalid product price in config: '{}'", entry);
-                    }
-                }
-            }
+            return parsePrices(ConfigIO.get(ModConfigHandler.COMMON.PRODUCT_PRICES));
         } catch (Exception ex) {
             LOGGER.warn("Could not read product prices from config", ex);
+            return new HashMap<>();
+        }
+    }
+
+    private static Map<String, Double> parsePrices(List<? extends String> entries) {
+        Map<String, Double> map = new HashMap<>();
+        for (String entry : entries) {
+            String[] parts = entry.split("=", 2);
+            if (parts.length == 2) {
+                try {
+                    map.put(parts[0].trim(), Double.parseDouble(parts[1].trim()));
+                } catch (NumberFormatException ex) {
+                    LOGGER.warn("Invalid product price in config: '{}'", entry);
+                }
+            }
         }
         return map;
     }

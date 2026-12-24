@@ -47,6 +47,7 @@ public class EconomyController {
      * Value: Referenz-Preis pro Einheit
      */
     private final ConcurrentHashMap<String, Double> referencePrices = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Double> defaultPrices = new ConcurrentHashMap<>();
 
     /**
      * Item-zu-Kategorie Mapping für schnellen Lookup.
@@ -342,6 +343,7 @@ public class EconomyController {
      */
     public void registerProduct(String productId, double referencePrice, ItemCategory category) {
         referencePrices.put(productId, referencePrice);
+        defaultPrices.put(productId, referencePrice);
         itemCategories.put(productId, category);
         LOGGER.debug("Product registered: {} = {}€ ({})", productId, referencePrice, category.name());
     }
@@ -351,6 +353,16 @@ public class EconomyController {
      */
     public double getRefPrice(String productId) {
         return referencePrices.getOrDefault(productId, 10.0); // Fallback 10€
+    }
+
+    /**
+     * Verhältnis des eingestellten zum eingebauten Referenzpreis (1.0 = unverändert).
+     * Für Produkte mit eigener Preisformel (Meth, MDMA, LSD).
+     */
+    public double getPriceFactor(String productId) {
+        Double configured = referencePrices.get(productId);
+        Double builtIn = defaultPrices.get(productId);
+        return configured == null || builtIn == null || builtIn <= 0 ? 1.0 : configured / builtIn;
     }
 
     /**
@@ -545,13 +557,13 @@ public class EconomyController {
 
         // ═══ METH ═══
         registerProduct("METH_STANDARD", 30.0, ItemCategory.METH);
-        registerProduct("METH_GUT", 50.0, ItemCategory.METH);
+        registerProduct("METH_GOOD", 50.0, ItemCategory.METH);
         registerProduct("METH_BLUE_SKY", 80.0, ItemCategory.METH);
 
         // ═══ MDMA ═══
-        registerProduct("MDMA_SCHLECHT", 8.0, ItemCategory.MDMA);
+        registerProduct("MDMA_POOR", 8.0, ItemCategory.MDMA);
         registerProduct("MDMA_STANDARD", 18.0, ItemCategory.MDMA);
-        registerProduct("MDMA_GUT", 30.0, ItemCategory.MDMA);
+        registerProduct("MDMA_GOOD", 30.0, ItemCategory.MDMA);
         registerProduct("MDMA_PREMIUM", 50.0, ItemCategory.MDMA);
 
         // ═══ LSD ═══
