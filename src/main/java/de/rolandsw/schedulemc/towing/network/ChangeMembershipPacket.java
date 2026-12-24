@@ -37,17 +37,10 @@ public class ChangeMembershipPacket {
             de.rolandsw.schedulemc.region.network.PlotSyncHandler.requestSync(sender.getUUID());
             MembershipTier newTier = MembershipTier.fromOrdinal(tierOrdinal);
 
-            if (newTier == MembershipTier.NONE) {
-                sender.displayClientMessage(
-                    Component.translatable("towing.error.cannot_select_none"),
-                    false
-                );
-                return;
-            }
 
             boolean success = MembershipManager.changeMembership(sender.getUUID(), newTier, sender.getServer());
 
-            if (success) {
+            if (success && newTier != MembershipTier.NONE) {
                 sender.displayClientMessage(
                     Component.translatable("towing.membership.changed",
                         Component.translatable(newTier.getTranslationKey()),
@@ -55,7 +48,7 @@ public class ChangeMembershipPacket {
                     false
                 );
                 ScheduleMC.LOGGER.info("Player {} changed membership to {}", sender.getName().getString(), newTier.name());
-            } else {
+            } else if (!success) {
                 sender.displayClientMessage(
                     Component.translatable("towing.error.membership_change_failed"),
                     false

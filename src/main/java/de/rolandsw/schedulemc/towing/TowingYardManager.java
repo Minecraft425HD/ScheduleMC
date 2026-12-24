@@ -123,6 +123,16 @@ public class TowingYardManager {
             .orElse(null);
     }
 
+    /** Gibt den Stellplatz frei, sobald das Fahrzeug den Hof verlassen hat oder zerstoert wurde. */
+    public static void releaseSpot(UUID vehicleId) {
+        for (TowingYardParkingSpot spot : parkingSpots.values()) {
+            if (spot.isOccupied() && vehicleId.equals(spot.getVehicleEntityId())) {
+                spot.clear();
+                markDirty();
+            }
+        }
+    }
+
     /**
      * Gets all towing yards (distinct plot IDs with at least one spot)
      */
@@ -467,10 +477,10 @@ public class TowingYardManager {
                             }
 
                             // VALIDATE ORIGINAL DAMAGE (0-1)
-                            if (saveData.originalDamage < 0 || saveData.originalDamage > 1) {
-                                LOGGER.warn("Spot {} has invalid original damage {}, clamping to 0-1",
+                            if (saveData.originalDamage < 0 || saveData.originalDamage > 100) {
+                                LOGGER.warn("Spot {} has invalid original damage {}, clamping to 0-100",
                                     spotId, saveData.originalDamage);
-                                saveData.originalDamage = Math.max(0, Math.min(1, saveData.originalDamage));
+                                saveData.originalDamage = Math.max(0, Math.min(100, saveData.originalDamage));
                             }
 
                             // VALIDATE TOWED TIMESTAMP (>= 0)

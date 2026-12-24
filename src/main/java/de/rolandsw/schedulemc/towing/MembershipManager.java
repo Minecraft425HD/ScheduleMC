@@ -112,7 +112,7 @@ public class MembershipManager {
             }
         } else {
             if (player != null) {
-                player.sendSystemMessage(Component.translatable("towing.membership.cancelled"));
+                player.sendSystemMessage(Component.translatable("towing.membership.cancelled_by_player"));
             }
         }
 
@@ -154,6 +154,10 @@ public class MembershipManager {
         } else {
             data.cancel();
             markDirty();
+            ServerPlayer online = server.getPlayerList().getPlayer(playerId);
+            if (online != null) {
+                online.sendSystemMessage(Component.translatable("towing.membership.cancelled"));
+            }
             LOGGER.info("Membership cancelled for player {} (insufficient funds: {}€)", playerId, fee);
         }
     }
@@ -313,11 +317,8 @@ public class MembershipManager {
                     }
 
                     MembershipData membershipData = new MembershipData(playerId, tier);
-                    membershipData.setActive(saveData.active);
-                    membershipData.setNextPaymentDate(saveData.nextPaymentDate);
-
-                    // Restore tow count directly (O(1) instead of an O(n) increment loop)
-                    membershipData.setTowsThisPeriod(saveData.towsThisPeriod);
+                    membershipData.restore(saveData.active, saveData.subscriptionStartDate,
+                        saveData.nextPaymentDate, saveData.towsThisPeriod);
 
                     memberships.put(playerId, membershipData);
                 } catch (IllegalArgumentException e) {

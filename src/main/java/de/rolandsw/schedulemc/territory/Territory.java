@@ -87,11 +87,11 @@ public class Territory {
             "%s§f %s\n" +
             "§7Chunk: (%d, %d)\n" +
             "§7Owner: %s",
-            type.getDisplayName(),
+            type.getDisplayName().getString(),
             name,
             chunkX,
             chunkZ,
-            ownerUUID != null ? ownerUUID.toString().substring(0, 8) : "Kein"
+            ownerUUID != null ? ownerUUID.toString().substring(0, 8) : "-"
         );
     }
 

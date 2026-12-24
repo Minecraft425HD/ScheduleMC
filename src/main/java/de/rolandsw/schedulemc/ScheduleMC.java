@@ -835,6 +835,11 @@ public class ScheduleMC {
 
             de.rolandsw.schedulemc.market.DynamicMarketManager.getInstance().tick();
 
+            // Abschlepp-Mitgliedschaften: faellige Beitraege einziehen (einmal pro Minute)
+            if (tickCounter % 1200 == 0) {
+                de.rolandsw.schedulemc.towing.MembershipManager.processPayments(System.currentTimeMillis(), server);
+            }
+
             // Economy Systems - Tick every server tick for day tracking
             if (server.overworld() != null) {
                 long dayTime = server.overworld().getDayTime();

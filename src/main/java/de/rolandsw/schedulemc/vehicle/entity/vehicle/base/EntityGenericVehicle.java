@@ -202,6 +202,10 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         } else {
             batteryComponent.serverTick();
 
+            if (isOnTowingYard() && getDriver() != null && Math.abs(getSpeed()) > 0.05F) {
+                leaveTowingYard();
+            }
+
             // Prüfe ob Spawnpunkt freigegeben werden soll (nur alle 20 Ticks = 1 Sekunde)
             if (tickCount % 20 == 0) {
                 checkAndReleaseSpawnPoint();
@@ -305,11 +309,24 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
         kill();
     }
 
+    /** Fahrzeug verlaesst den Abschlepphof: normaler Betrieb, Stellplatz wird frei. */
+    public void leaveTowingYard() {
+        setIsOnTowingYard(false);
+        if (!level().isClientSide()) {
+            de.rolandsw.schedulemc.towing.TowingYardManager.releaseSpot(getUUID());
+        }
+    }
+
     @Override
     public void remove(RemovalReason reason) {
         super.remove(reason);
 
-        if (!level().isClientSide() && vehicleUUID != null) {
+        if (!level().isClientSide() && reason.shouldDestroy()) {
+            de.rolandsw.schedulemc.towing.TowingYardManager.releaseSpot(getUUID());
+        }
+
+        // Nicht beim Entladen des Chunks: das Fahrzeug steht dann noch dort
+        if (!level().isClientSide() && vehicleUUID != null && reason.shouldDestroy()) {
             de.rolandsw.schedulemc.vehicle.vehicle.VehiclePurchaseHandler.onVehicleDestroyed(vehicleUUID);
         }
 

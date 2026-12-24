@@ -45,18 +45,7 @@ public enum TerritoryType {
     /**
      * Gibt Anzeige-Name zurück (Farbe #1, Farbe #2, ...)
      */
-    public String getDisplayName() {
-        return switch (this) {
-            case COLOR_RED -> "Farbe #1 (Rot)";
-            case COLOR_GREEN -> "Color #2 (green)";
-            case COLOR_ORANGE -> "Farbe #3 (Orange)";
-            case COLOR_BLUE -> "Farbe #4 (Blau)";
-            case COLOR_YELLOW -> "Farbe #5 (Gelb)";
-            case COLOR_PURPLE -> "Farbe #6 (Lila)";
-            case COLOR_CYAN -> "Farbe #7 (Cyan)";
-            case COLOR_GRAY -> "Farbe #8 (Grau)";
-            case COLOR_DARK_RED -> "Farbe #9 (Dunkelrot)";
-            case COLOR_LIME -> "Color #10 (light green)";
-        };
+    public net.minecraft.network.chat.Component getDisplayName() {
+        return net.minecraft.network.chat.Component.translatable("territory.color." + name().toLowerCase(java.util.Locale.ROOT));
     }
 }

@@ -433,7 +433,7 @@ public class PhysicsComponent extends VehicleComponent {
 
             // Remove towing yard flag when engine starts (player is taking vehicle from yard)
             if (vehicle.isOnTowingYard()) {
-                vehicle.setIsOnTowingYard(false);
+                vehicle.leaveTowingYard();
             }
 
             // Consume fuel when starting the engine

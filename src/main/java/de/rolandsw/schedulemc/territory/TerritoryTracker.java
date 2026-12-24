@@ -114,22 +114,22 @@ public class TerritoryTracker {
      * KEINE Farbanzeige mehr - nur der Name!
      */
     private static void showTerritoryChange(ServerPlayer player, @Nullable Territory _from, @Nullable Territory to) {
-        String title;
+        net.minecraft.network.chat.Component title;
         String subtitle = ""; // Kein Subtitle mehr
 
         if (to != null) {
             // Territory betreten
             if (to.getName() != null && !to.getName().isEmpty()) {
                 // Custom Name vorhanden -> zeige nur Namen
-                title = to.getName();
+                title = Component.literal(to.getName());
             } else {
                 // Kein Name -> zeige "Unbenanntes Gebiet"
-                title = "Unbenanntes Gebiet";
+                title = Component.translatable("territory.unnamed");
             }
 
         } else {
             // Territory verlassen (jetzt in freiem Gebiet)
-            title = "§7Freies Gebiet";
+            title = Component.translatable("territory.free").withStyle(net.minecraft.ChatFormatting.GRAY);
         }
 
         // Sende Title-Pakete
@@ -139,7 +139,7 @@ public class TerritoryTracker {
     /**
      * Sendet Title + Subtitle an Spieler
      */
-    private static void sendTitle(ServerPlayer player, String title, String subtitle,
+    private static void sendTitle(ServerPlayer player, net.minecraft.network.chat.Component title, String subtitle,
                                   int fadeInTicks, int stayTicks, int fadeOutTicks) {
         // Animation-Packet (Timings)
         player.connection.send(new ClientboundSetTitlesAnimationPacket(
@@ -148,7 +148,7 @@ public class TerritoryTracker {
 
         // Title-Packet
         player.connection.send(new ClientboundSetTitleTextPacket(
-            Component.literal(title)
+            title
         ));
 
         // Subtitle-Packet

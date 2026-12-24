@@ -138,19 +138,17 @@ public class TerritoryManager extends AbstractPersistenceManager<Map<Long, Terri
     /**
      * Gibt Statistiken zurück
      */
-    public String getStatistics() {
+    public net.minecraft.network.chat.Component getStatistics() {
         Map<TerritoryType, Integer> counts = new HashMap<>();  // NOPMD
         for (Territory territory : territories.values()) {
             counts.merge(territory.getType(), 1, Integer::sum);
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Territories: ").append(territories.size()).append('\n');
+        var text = net.minecraft.network.chat.Component.translatable("territory.statistics", territories.size());
         for (Map.Entry<TerritoryType, Integer> entry : counts.entrySet()) {
-            sb.append("  ").append(entry.getKey().getDisplayName())
-              .append(": ").append(entry.getValue()).append('\n');
+            text.append("\n  ").append(entry.getKey().getDisplayName()).append(": " + entry.getValue());
         }
-        return sb.toString();
+        return text;
     }
 
     // ═══════════════════════════════════════════════════════════

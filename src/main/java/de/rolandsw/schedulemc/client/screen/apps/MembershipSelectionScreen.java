@@ -86,6 +86,15 @@ public class MembershipSelectionScreen extends Screen {
         renderTierOption(guiGraphics, MembershipTier.SILVER, 1, contentY + TIER_ITEM_HEIGHT + 5, currentTier, mouseX, mouseY);
         renderTierOption(guiGraphics, MembershipTier.GOLD, 2, contentY + (TIER_ITEM_HEIGHT + 5) * 2, currentTier, mouseX, mouseY);
 
+        if (currentTier != MembershipTier.NONE) {
+            int cancelY = contentY + (TIER_ITEM_HEIGHT + 5) * 3;
+            boolean hover = isOverCancel(mouseX, mouseY);
+            guiGraphics.fill(leftPos + 10, cancelY, leftPos + WIDTH - 10, cancelY + 16,
+                hover ? UiTheme.SURFACE_HOVER : UiTheme.SURFACE);
+            guiGraphics.drawCenteredString(this.font, Component.translatable("towing.membership.cancel_button"),
+                leftPos + WIDTH / 2, cancelY + 4, 0xFFFF6666);
+        }
+
         super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
@@ -130,6 +139,11 @@ public class MembershipSelectionScreen extends Screen {
         }
     }
 
+    private boolean isOverCancel(double mouseX, double mouseY) {
+        int cancelY = topPos + 45 + (TIER_ITEM_HEIGHT + 5) * 3;
+        return mouseX >= leftPos + 10 && mouseX <= leftPos + WIDTH - 10 && mouseY >= cancelY && mouseY <= cancelY + 16;
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) { // Left click
@@ -139,6 +153,11 @@ public class MembershipSelectionScreen extends Screen {
 
             MembershipTier currentTier = currentMembership != null && currentMembership.isActive() ?
                 currentMembership.getTier() : MembershipTier.NONE;
+
+            if (currentTier != MembershipTier.NONE && isOverCancel(mouseX, mouseY)) {
+                requestMembershipChange(MembershipTier.NONE);
+                return true;
+            }
 
             // Check click on each tier
             MembershipTier[] tiers = {MembershipTier.BRONZE, MembershipTier.SILVER, MembershipTier.GOLD};

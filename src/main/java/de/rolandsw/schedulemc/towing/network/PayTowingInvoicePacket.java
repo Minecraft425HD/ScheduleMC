@@ -89,6 +89,8 @@ public class PayTowingInvoicePacket {
             return;
         }
         TowingYardManager.payInvoice(invoiceId);
+        de.rolandsw.schedulemc.economy.ShopAccountManager.getOrCreateAccount(invoice.getTowingYardPlotId())
+            .addRevenue(sender.serverLevel(), (int) Math.round(amount), "Towing invoice");
 
         sender.displayClientMessage(
             Component.translatable("towing.invoice.paid", de.rolandsw.schedulemc.util.MoneyText.number(amount, 0)),

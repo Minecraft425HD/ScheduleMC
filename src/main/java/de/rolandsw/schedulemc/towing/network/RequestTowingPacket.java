@@ -73,6 +73,11 @@ public class RequestTowingPacket {
                 return;
             }
 
+            if (vehicle.isOnTowingYard()) {
+                sender.displayClientMessage(Component.translatable("towing.error.already_on_yard"), false);
+                return;
+            }
+
             // Get towing yard plot
             PlotRegion towingYard = PlotManager.getPlot(towingYardPlotId);
             if (towingYard == null || !towingYard.getType().isTowingYard()) {
@@ -162,12 +167,7 @@ public class RequestTowingPacket {
             );
 
             TowingYardManager.save();
-
-            // Increment tow count for membership
-            if (membership != null) {
-                membership.incrementTows();
-                MembershipManager.save();
-            }
+            MembershipManager.save();
 
             // Send success message
             sender.displayClientMessage(

@@ -45,6 +45,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Lager: ausverkaufte Artikel wurden nie nachgeliefert; doppelt belegte Faecher bezahlt, nicht beliefert; Client sah geleerte Faecher/Verkaeufer weiter
 - /market zeigte immer 0 Artikel (kein Handel gemeldet, Takt nie aufgerufen)
 - Lager-Fenster: Knoepfe ueber Text/ausserhalb, Statistik und NPC-Liste nicht scrollbar, Verkaeuferliste lief ueber
+- Abschleppen: Stellplaetze wurden nie frei, Fahren ohne Spritverbrauch, doppelte Zaehlung, Mitgliedschaft nie verlaengert/nicht kuendbar, deutsche Gebietstitel fest im Code
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -1683,18 +1684,18 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### territory
 - [x] territory/MapCommand.java (79)
-- [ ] territory/Territory.java (103)
-- [ ] territory/TerritoryManager.java (256)
-- [ ] territory/TerritoryTracker.java (175)
-- [ ] territory/TerritoryType.java (62)
+- [x] territory/Territory.java (103)
+- [x] territory/TerritoryManager.java (256)
+- [x] territory/TerritoryTracker.java (175)
+- [x] territory/TerritoryType.java (62)
 
 ### territory/network
-- [ ] territory/network/ClientMapScreenOpener.java (23)
+- [x] territory/network/ClientMapScreenOpener.java (23)
 - [x] territory/network/OpenMapEditorPacket.java (34)
 - [x] territory/network/SetTerritoryPacket.java (102)
 - [x] territory/network/SyncTerritoriesPacket.java (135)
 - [x] territory/network/SyncTerritoryDeltaPacket.java (120)
-- [ ] territory/network/TerritoryNetworkHandler.java (79)
+- [x] territory/network/TerritoryNetworkHandler.java (79)
 
 ### tobacco
 - [x] tobacco/TobaccoQuality.java (91)
@@ -1809,28 +1810,28 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] tobacco/screen/TobaccoNegotiationScreen.java (634)
 
 ### towing
-- [ ] towing/MembershipData.java (123)
-- [ ] towing/MembershipManager.java (383)
-- [ ] towing/MembershipTier.java (83)
-- [ ] towing/TowingInvoiceData.java (127)
-- [ ] towing/TowingServiceRegistry.java (43)
-- [ ] towing/TowingTransaction.java (101)
-- [ ] towing/TowingYardManager.java (576)
-- [ ] towing/TowingYardParkingSpot.java (93)
+- [x] towing/MembershipData.java (123)
+- [x] towing/MembershipManager.java (383)
+- [x] towing/MembershipTier.java (83)
+- [x] towing/TowingInvoiceData.java (127)
+- [x] towing/TowingServiceRegistry.java (43)
+- [x] towing/TowingTransaction.java (101)
+- [x] towing/TowingYardManager.java (576)
+- [x] towing/TowingYardParkingSpot.java (93)
 
 ### towing/menu
-- [ ] towing/menu/TowingInvoiceMenu.java (118)
-- [ ] towing/menu/TowingMenuTypes.java (25)
+- [x] towing/menu/TowingInvoiceMenu.java (118)
+- [x] towing/menu/TowingMenuTypes.java (25)
 
 ### towing/network
 - [x] towing/network/ChangeMembershipPacket.java (68)
 - [x] towing/network/OpenTowingInvoicePacket.java (67)
 - [x] towing/network/PayTowingInvoicePacket.java (98)
 - [x] towing/network/RequestTowingPacket.java (188)
-- [ ] towing/network/TowingNetworkHandler.java (59)
+- [x] towing/network/TowingNetworkHandler.java (59)
 
 ### towing/screen
-- [ ] towing/screen/TowingInvoiceScreen.java (94)
+- [x] towing/screen/TowingInvoiceScreen.java (94)
 
 ### util
 - [x] util/AbstractPersistenceManager.java (337)
