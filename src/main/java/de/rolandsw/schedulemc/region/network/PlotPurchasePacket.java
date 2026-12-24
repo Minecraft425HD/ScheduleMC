@@ -124,6 +124,7 @@ public class PlotPurchasePacket {
 
                         // purchaseTime für neuen Besitzer stempeln + Eigentumsübertrag
                         plot.setPurchaseTime(System.currentTimeMillis());
+                        de.rolandsw.schedulemc.utility.PlotUtilityManager.settleOnOwnerChange(plot.getPlotId(), oldOwnerUUID);
                         plot.setOwner(playerUUID, player.getName().getString());
                         plot.setForSale(false);
                         de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.BUY_PLOT);

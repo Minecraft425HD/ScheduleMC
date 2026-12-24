@@ -30,7 +30,7 @@ public class MessageStartFuel implements Message<MessageStartFuel> {
     public void executeServerSide(NetworkEvent.Context context) {
         BlockEntity te = context.getSender().level().getBlockEntity(pos);
 
-        if (te instanceof TileEntityFuelStation) {
+        if (te instanceof TileEntityFuelStation && context.getSender().distanceToSqr(pos.getCenter()) <= 64) {
             TileEntityFuelStation tank = (TileEntityFuelStation) te;
 
             // Wenn STOP gedrückt wird, erstelle sofort die Rechnung

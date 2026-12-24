@@ -104,7 +104,7 @@ public class MessageTireSwap implements Message<MessageTireSwap> {
         ItemStack outgoingStack = getItemStackForTire(currentTire);
 
         // Neuen Reifen aus Hotbar entfernen
-        player.getInventory().setItem(hotbarSlot, ItemStack.EMPTY);
+        newTireStack.shrink(1);
 
         // Neuen Reifen ins Fahrzeug einbauen
         replacePartInVehicle(vehicle, newTire);
@@ -112,7 +112,9 @@ public class MessageTireSwap implements Message<MessageTireSwap> {
         // Abgebauten Reifen zurücklegen oder löschen
         if (outgoingCount <= 1 && !outgoingStack.isEmpty()) {
             // Erster Ausbau: Reifen in denselben Slot zurücklegen
-            player.getInventory().setItem(hotbarSlot, outgoingStack);
+            if (!player.getInventory().add(outgoingStack)) {
+                player.drop(outgoingStack, false);
+            }
             player.displayClientMessage(
                 Component.translatable("message.tire_swap.success_returned").withStyle(ChatFormatting.GREEN), false);
         } else {

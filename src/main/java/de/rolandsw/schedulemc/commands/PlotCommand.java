@@ -310,6 +310,7 @@ public class PlotCommand {
                     return;
                 }
 
+                de.rolandsw.schedulemc.utility.PlotUtilityManager.settleOnOwnerChange(plot.getPlotId(), plot.getOwnerUUIDAsUUID());
                 plot.setOwner(newOwner.getUUID(), newOwner.getName().getString());
                 PlotManager.markDirty();
 

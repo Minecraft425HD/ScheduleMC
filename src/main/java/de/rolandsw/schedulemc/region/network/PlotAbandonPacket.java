@@ -72,6 +72,7 @@ public class PlotAbandonPacket {
             double stateShare = split[1];
 
             // Plot zurück auf Server-Besitz setzen
+            de.rolandsw.schedulemc.utility.PlotUtilityManager.settleOnOwnerChange(plot.getPlotId(), player.getUUID());
             plot.setOwnerUUID(""); // Leer = Server-owned
             plot.setOwnerName(null);
             plot.setForSale(false);

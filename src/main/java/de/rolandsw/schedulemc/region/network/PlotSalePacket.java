@@ -73,7 +73,7 @@ public class PlotSalePacket {
 
             switch (msg.type) {
                 case SELL:
-                    if (msg.price <= 0) {
+                    if (!Double.isFinite(msg.price) || msg.price <= 0) {
                         player.sendSystemMessage(Component.translatable("message.plot.price_invalid"));
                         return;
                     }
@@ -87,7 +87,7 @@ public class PlotSalePacket {
                     break;
 
                 case RENT:
-                    if (msg.price <= 0) {
+                    if (!Double.isFinite(msg.price) || msg.price <= 0) {
                         player.sendSystemMessage(Component.translatable("message.plot.price_invalid"));
                         return;
                     }

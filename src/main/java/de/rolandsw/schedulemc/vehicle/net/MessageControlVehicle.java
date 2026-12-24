@@ -48,6 +48,10 @@ public class MessageControlVehicle implements Message<MessageControlVehicle> {
 
         EntityGenericVehicle vehicle = (EntityGenericVehicle) e;
 
+        if (!context.getSender().equals(vehicle.getDriver())) {
+            return;
+        }
+
         vehicle.getPhysicsComponent().updateControls(forward, backward, left, right);
     }
 

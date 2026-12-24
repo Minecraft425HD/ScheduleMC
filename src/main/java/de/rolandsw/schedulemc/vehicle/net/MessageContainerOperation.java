@@ -47,7 +47,7 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
         if (player == null) return;
 
         net.minecraft.world.entity.Entity entity = player.level().getEntity(vehicleId);
-        if (!(entity instanceof EntityGenericVehicle vehicle)) {
+        if (!(entity instanceof EntityGenericVehicle vehicle) || player.distanceToSqr(entity) > 100) {
             player.sendSystemMessage(Component.translatable("workshop.container.error").withStyle(ChatFormatting.RED));
             return;
         }

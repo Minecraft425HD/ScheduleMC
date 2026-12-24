@@ -55,6 +55,12 @@ public class MessageWorkshopCheckout implements Message<MessageWorkshopCheckout>
         }
 
         // Find the vehicle
+        // nur das Fahrzeug, fuer das die Werkstatt gerade offen ist
+        if (!(player.containerMenu instanceof de.rolandsw.schedulemc.vehicle.gui.ContainerWorkshop workshop)
+                || workshop.getVehicle() == null || !workshop.getVehicle().getUUID().equals(vehicleUuid)) {
+            return;
+        }
+
         double searchRadius = 50.0;
         net.minecraft.world.phys.Vec3 playerPos = player.position();
         net.minecraft.world.phys.AABB searchBox = new net.minecraft.world.phys.AABB(

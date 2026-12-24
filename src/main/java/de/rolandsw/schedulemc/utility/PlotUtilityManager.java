@@ -582,6 +582,26 @@ public class PlotUtilityManager {
         return paid;
     }
 
+    /**
+     * Besitzerwechsel: Der alte Besitzer zahlt offene Nebenkosten (soweit sein Konto reicht),
+     * der neue faengt bei null an.
+     */
+    public static void settleOnOwnerChange(String plotId, @javax.annotation.Nullable UUID oldOwner) {
+        PlotUtilityData data = plotData.get(plotId);
+        if (data == null) {
+            return;
+        }
+        if (oldOwner != null && data.getOutstandingBill() > 0.0) {
+            double payable = Math.min(data.getOutstandingBill(), Math.max(0.0, EconomyManager.getBalance(oldOwner)));
+            if (payable > 0.0 && EconomyManager.withdraw(oldOwner, payable, TransactionType.OTHER,
+                    "Utility bill on ownership change of plot " + plotId)) {
+                transferUtilityPaymentToState(oldOwner, payable);
+            }
+        }
+        data.resetBilling();
+        dirty = true;
+    }
+
     public static void setAutoPayForOwner(UUID ownerUUID, boolean enabled) {
         for (PlotRegion plot : PlotManager.getPlotsByOwner(ownerUUID)) {
             PlotUtilityData data = plotData.computeIfAbsent(plot.getPlotId(), PlotUtilityData::new);

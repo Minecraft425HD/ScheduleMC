@@ -92,6 +92,7 @@ public class NegotiationPacket {
                 return;
             }
 
+            if (playerSlot < 0 || playerSlot >= player.getInventory().getContainerSize()) return;
             ItemStack playerItem = player.getInventory().getItem(playerSlot);
             if (!(playerItem.getItem() instanceof PackagedDrugItem)) {
                 player.sendSystemMessage(Component.translatable("message.negotiation.not_a_drug_item"));
