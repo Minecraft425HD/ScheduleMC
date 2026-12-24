@@ -901,151 +901,151 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] managers/TutorialManager.java (322)
 
 ### mapview
-- [ ] mapview/MapViewConstants.java (142)
+- [x] mapview/MapViewConstants.java (142)
 
 ### mapview/config
-- [ ] mapview/config/MapOption.java (37)
-- [ ] mapview/config/MapViewConfiguration.java (270)
-- [ ] mapview/config/WorldMapConfiguration.java (125)
+- [x] mapview/config/MapOption.java (37)
+- [x] mapview/config/MapViewConfiguration.java (270)
+- [x] mapview/config/WorldMapConfiguration.java (125)
 
 ### mapview/core/event
-- [ ] mapview/core/event/ChunkProcessEvent.java (39)
-- [ ] mapview/core/event/EventBridgeAdapter.java (20)
-- [ ] mapview/core/event/MapChangeListener.java (12)
-- [ ] mapview/core/event/MapEvent.java (44)
-- [ ] mapview/core/event/MapEventBus.java (73)
-- [ ] mapview/core/event/SettingsManager.java (11)
-- [ ] mapview/core/event/SubSettingsManager.java (10)
+- [x] mapview/core/event/ChunkProcessEvent.java (39)
+- [x] mapview/core/event/EventBridgeAdapter.java (20)
+- [x] mapview/core/event/MapChangeListener.java (12)
+- [x] mapview/core/event/MapEvent.java (44)
+- [x] mapview/core/event/MapEventBus.java (73)
+- [x] mapview/core/event/SettingsManager.java (11)
+- [x] mapview/core/event/SubSettingsManager.java (10)
 
 ### mapview/core/model
-- [ ] mapview/core/model/AbstractMapData.java (426)
-- [ ] mapview/core/model/BiomeData.java (199)
-- [ ] mapview/core/model/BlockModel.java (367)
-- [ ] mapview/core/model/MapChunk.java (109)
+- [x] mapview/core/model/AbstractMapData.java (426)
+- [x] mapview/core/model/BiomeData.java (199)
+- [x] mapview/core/model/BlockModel.java (367)
+- [x] mapview/core/model/MapChunk.java (109)
 
 ### mapview/data/cache
-- [ ] mapview/data/cache/BlockPositionCache.java (20)
-- [ ] mapview/data/cache/EmptyRegionCache.java (83)
-- [ ] mapview/data/cache/RegionCache.java (909)
+- [x] mapview/data/cache/BlockPositionCache.java (20)
+- [x] mapview/data/cache/EmptyRegionCache.java (83)
+- [x] mapview/data/cache/RegionCache.java (909)
 
 ### mapview/data/persistence
-- [ ] mapview/data/persistence/AsyncPersistenceManager.java (40)
-- [ ] mapview/data/persistence/CompressedImageData.java (199)
-- [ ] mapview/data/persistence/CompressedMapData.java (687)
-- [ ] mapview/data/persistence/CompressionUtils.java (51)
-- [ ] mapview/data/persistence/MapStorage.java (24)
+- [x] mapview/data/persistence/AsyncPersistenceManager.java (40)
+- [x] mapview/data/persistence/CompressedImageData.java (199)
+- [x] mapview/data/persistence/CompressedMapData.java (687)
+- [x] mapview/data/persistence/CompressionUtils.java (51)
+- [x] mapview/data/persistence/MapStorage.java (24)
 
 ### mapview/data/repository
-- [ ] mapview/data/repository/MapDataRepository.java (270)
+- [x] mapview/data/repository/MapDataRepository.java (270)
 
 ### mapview/integration
-- [ ] mapview/integration/DebugRenderState.java (19)
-- [ ] mapview/integration/Events.java (7)
-- [ ] mapview/integration/PacketBridge.java (4)
+- [x] mapview/integration/DebugRenderState.java (19)
+- [x] mapview/integration/Events.java (7)
+- [x] mapview/integration/PacketBridge.java (4)
 
 ### mapview/integration/forge/forge
-- [ ] mapview/integration/forge/forge/ForgeEvents.java (129)
-- [ ] mapview/integration/forge/forge/ForgePacketBridge.java (11)
+- [x] mapview/integration/forge/forge/ForgeEvents.java (129)
+- [x] mapview/integration/forge/forge/ForgePacketBridge.java (11)
 - [x] mapview/integration/forge/forge/MapViewSettingsChannelHandlerForge.java (14)
 - [x] mapview/integration/forge/forge/MapViewWorldIdChannelHandlerForge.java (14)
 
 ### mapview/integration/minecraft
-- [ ] mapview/integration/minecraft/MinecraftAccessor.java (54)
+- [x] mapview/integration/minecraft/MinecraftAccessor.java (54)
 
 ### mapview/integration/network
-- [ ] mapview/integration/network/MapViewSettingsS2C.java (56)
-- [ ] mapview/integration/network/WorldIdC2S.java (19)
-- [ ] mapview/integration/network/WorldIdS2C.java (50)
+- [x] mapview/integration/network/MapViewSettingsS2C.java (56)
+- [x] mapview/integration/network/WorldIdC2S.java (19)
+- [x] mapview/integration/network/WorldIdS2C.java (50)
 
 ### mapview/navigation/graph
-- [ ] mapview/navigation/graph/NavigationOverlay.java (269)
-- [ ] mapview/navigation/graph/NavigationPathOverlay.java (172)
-- [ ] mapview/navigation/graph/NavigationTarget.java (276)
-- [ ] mapview/navigation/graph/RoadBlockDetector.java (204)
-- [ ] mapview/navigation/graph/RoadGraph.java (359)
-- [ ] mapview/navigation/graph/RoadGraphBuilder.java (275)
-- [ ] mapview/navigation/graph/RoadNavigationService.java (509)
-- [ ] mapview/navigation/graph/RoadNode.java (158)
-- [ ] mapview/navigation/graph/RoadPathRenderer.java (385)
-- [ ] mapview/navigation/graph/RoadSegment.java (189)
+- [x] mapview/navigation/graph/NavigationOverlay.java (269)
+- [x] mapview/navigation/graph/NavigationPathOverlay.java (172)
+- [x] mapview/navigation/graph/NavigationTarget.java (276)
+- [x] mapview/navigation/graph/RoadBlockDetector.java (204)
+- [x] mapview/navigation/graph/RoadGraph.java (359)
+- [x] mapview/navigation/graph/RoadGraphBuilder.java (275)
+- [x] mapview/navigation/graph/RoadNavigationService.java (509)
+- [x] mapview/navigation/graph/RoadNode.java (158)
+- [x] mapview/navigation/graph/RoadPathRenderer.java (385)
+- [x] mapview/navigation/graph/RoadSegment.java (189)
 
 ### mapview/npc
-- [ ] mapview/npc/NPCActivityStatus.java (50)
-- [ ] mapview/npc/NPCMapRenderer.java (322)
-- [ ] mapview/npc/SearchCircleRenderer.java (86)
+- [x] mapview/npc/NPCActivityStatus.java (50)
+- [x] mapview/npc/NPCMapRenderer.java (322)
+- [x] mapview/npc/SearchCircleRenderer.java (86)
 
 ### mapview/presentation/component
-- [ ] mapview/presentation/component/OptionButton.java (23)
-- [ ] mapview/presentation/component/PopupButton.java (27)
-- [ ] mapview/presentation/component/PopupComponent.java (129)
+- [x] mapview/presentation/component/OptionButton.java (23)
+- [x] mapview/presentation/component/PopupButton.java (27)
+- [x] mapview/presentation/component/PopupComponent.java (129)
 
 ### mapview/presentation/renderer
-- [ ] mapview/presentation/renderer/MapLightingState.java (179)
-- [ ] mapview/presentation/renderer/MapOverlayRenderer.java (113)
-- [ ] mapview/presentation/renderer/MapViewRenderer.java (1671)
+- [x] mapview/presentation/renderer/MapLightingState.java (179)
+- [x] mapview/presentation/renderer/MapOverlayRenderer.java (113)
+- [x] mapview/presentation/renderer/MapViewRenderer.java (1671)
 
 ### mapview/presentation/screen
-- [ ] mapview/presentation/screen/BaseMapScreen.java (68)
-- [ ] mapview/presentation/screen/IPopupScreen.java (12)
-- [ ] mapview/presentation/screen/MapOptionsScreen.java (62)
-- [ ] mapview/presentation/screen/PopupScreen.java (74)
-- [ ] mapview/presentation/screen/WorldMapScreen.java (1513)
+- [x] mapview/presentation/screen/BaseMapScreen.java (68)
+- [x] mapview/presentation/screen/IPopupScreen.java (12)
+- [x] mapview/presentation/screen/MapOptionsScreen.java (62)
+- [x] mapview/presentation/screen/PopupScreen.java (74)
+- [x] mapview/presentation/screen/WorldMapScreen.java (1513)
 
 ### mapview/service/coordination
-- [ ] mapview/service/coordination/LifecycleService.java (88)
-- [ ] mapview/service/coordination/RenderCoordinationService.java (77)
-- [ ] mapview/service/coordination/WorldStateService.java (91)
+- [x] mapview/service/coordination/LifecycleService.java (88)
+- [x] mapview/service/coordination/RenderCoordinationService.java (77)
+- [x] mapview/service/coordination/WorldStateService.java (91)
 
 ### mapview/service/data
-- [ ] mapview/service/data/ConfigNotificationService.java (23)
-- [ ] mapview/service/data/DimensionService.java (60)
-- [ ] mapview/service/data/MapDataManager.java (221)
-- [ ] mapview/service/data/WorldMapData.java (1038)
+- [x] mapview/service/data/ConfigNotificationService.java (23)
+- [x] mapview/service/data/DimensionService.java (60)
+- [x] mapview/service/data/MapDataManager.java (221)
+- [x] mapview/service/data/WorldMapData.java (1038)
 
 ### mapview/service/render
-- [ ] mapview/service/render/ColorCalculationService.java (691)
-- [ ] mapview/service/render/ColorUtils.java (37)
-- [ ] mapview/service/render/LightingCalculator.java (114)
-- [ ] mapview/service/render/OptiFineColorLoader.java (651)
+- [x] mapview/service/render/ColorCalculationService.java (691)
+- [x] mapview/service/render/ColorUtils.java (37)
+- [x] mapview/service/render/LightingCalculator.java (114)
+- [x] mapview/service/render/OptiFineColorLoader.java (651)
 
 ### mapview/service/render/strategy
-- [ ] mapview/service/render/strategy/ChunkScanStrategy.java (32)
-- [ ] mapview/service/render/strategy/ChunkScanStrategyFactory.java (40)
-- [ ] mapview/service/render/strategy/GridScanStrategy.java (28)
-- [ ] mapview/service/render/strategy/SpiralScanStrategy.java (59)
+- [x] mapview/service/render/strategy/ChunkScanStrategy.java (32)
+- [x] mapview/service/render/strategy/ChunkScanStrategyFactory.java (40)
+- [x] mapview/service/render/strategy/GridScanStrategy.java (28)
+- [x] mapview/service/render/strategy/SpiralScanStrategy.java (59)
 
 ### mapview/service/scan
-- [ ] mapview/service/scan/BiomeScanner.java (32)
-- [ ] mapview/service/scan/BlockStateAnalyzer.java (76)
-- [ ] mapview/service/scan/HeightCalculator.java (42)
+- [x] mapview/service/scan/BiomeScanner.java (32)
+- [x] mapview/service/scan/BlockStateAnalyzer.java (76)
+- [x] mapview/service/scan/HeightCalculator.java (42)
 
 ### mapview/textures
-- [ ] mapview/textures/IIconCreator.java (5)
-- [ ] mapview/textures/Sprite.java (119)
-- [ ] mapview/textures/Stitcher.java (304)
-- [ ] mapview/textures/StitcherException.java (9)
-- [ ] mapview/textures/TextureAtlas.java (161)
+- [x] mapview/textures/IIconCreator.java (5)
+- [x] mapview/textures/Sprite.java (119)
+- [x] mapview/textures/Stitcher.java (304)
+- [x] mapview/textures/StitcherException.java (9)
+- [x] mapview/textures/TextureAtlas.java (161)
 
 ### mapview/util
-- [ ] mapview/util/ARGBCompat.java (65)
-- [ ] mapview/util/BiomeColors.java (199)
-- [ ] mapview/util/BlockDatabase.java (148)
-- [ ] mapview/util/ChunkCache.java (212)
-- [ ] mapview/util/DimensionContainer.java (34)
-- [ ] mapview/util/DynamicMoveableTexture.java (172)
-- [ ] mapview/util/EasingUtils.java (13)
-- [ ] mapview/util/GLUtils.java (56)
-- [ ] mapview/util/ImageHelper.java (512)
-- [ ] mapview/util/MapViewGuiGraphics.java (116)
-- [ ] mapview/util/MapViewHelper.java (69)
-- [ ] mapview/util/MapViewPipelines.java (40)
-- [ ] mapview/util/MapViewRenderTypes.java (71)
-- [ ] mapview/util/MessageUtils.java (14)
-- [ ] mapview/util/MutableBlockPos.java (44)
-- [ ] mapview/util/ReflectionUtils.java (61)
-- [ ] mapview/util/ScaledDynamicMutableTexture.java (48)
-- [ ] mapview/util/TextUtils.java (56)
-- [ ] mapview/util/WorldUpdateListener.java (22)
+- [x] mapview/util/ARGBCompat.java (65)
+- [x] mapview/util/BiomeColors.java (199)
+- [x] mapview/util/BlockDatabase.java (148)
+- [x] mapview/util/ChunkCache.java (212)
+- [x] mapview/util/DimensionContainer.java (34)
+- [x] mapview/util/DynamicMoveableTexture.java (172)
+- [x] mapview/util/EasingUtils.java (13)
+- [x] mapview/util/GLUtils.java (56)
+- [x] mapview/util/ImageHelper.java (512)
+- [x] mapview/util/MapViewGuiGraphics.java (116)
+- [x] mapview/util/MapViewHelper.java (69)
+- [x] mapview/util/MapViewPipelines.java (40)
+- [x] mapview/util/MapViewRenderTypes.java (71)
+- [x] mapview/util/MessageUtils.java (14)
+- [x] mapview/util/MutableBlockPos.java (44)
+- [x] mapview/util/ReflectionUtils.java (61)
+- [x] mapview/util/ScaledDynamicMutableTexture.java (48)
+- [x] mapview/util/TextUtils.java (56)
+- [x] mapview/util/WorldUpdateListener.java (22)
 
 ### market
 - [x] market/DynamicMarketManager.java (483)
@@ -1521,7 +1521,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/shop/ShopPricing.java (77)
 
 ### package-info.java
-- [ ] package-info.java (42)
+- [x] package-info.java (42)
 
 ### player
 - [x] player/PlayerSettings.java (53)
