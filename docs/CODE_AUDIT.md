@@ -1417,13 +1417,13 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/life/quest/RedemptionQuestManager.java (420)
 
 ### npc/life/social
-- [ ] npc/life/social/Faction.java (194)
-- [ ] npc/life/social/FactionManager.java (422)
-- [ ] npc/life/social/FactionRelation.java (263)
-- [ ] npc/life/social/NPCInteractionManager.java (256)
-- [ ] npc/life/social/Rumor.java (215)
-- [ ] npc/life/social/RumorNetwork.java (267)
-- [ ] npc/life/social/RumorType.java (153)
+- [x] npc/life/social/Faction.java (194)
+- [x] npc/life/social/FactionManager.java (422)
+- [x] npc/life/social/FactionRelation.java (263)
+- [x] npc/life/social/NPCInteractionManager.java (256)
+- [x] npc/life/social/Rumor.java (215)
+- [x] npc/life/social/RumorNetwork.java (267)
+- [x] npc/life/social/RumorType.java (153)
 
 ### npc/life/witness
 - [ ] npc/life/witness/BriberySystem.java (326)

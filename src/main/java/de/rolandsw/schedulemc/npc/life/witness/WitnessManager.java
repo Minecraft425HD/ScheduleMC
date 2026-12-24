@@ -124,7 +124,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
         }
 
         long currentTime = level.getGameTime();
-        long currentDay = currentTime / 24000;
+        // Tageszaehler wie bei Ablauf und Sternen (Spieltag, nicht Laufzeit der Welt)
+        long currentDay = level.getDayTime() / 24000;
 
         List<WitnessReport> newReports = new ArrayList<>();
 

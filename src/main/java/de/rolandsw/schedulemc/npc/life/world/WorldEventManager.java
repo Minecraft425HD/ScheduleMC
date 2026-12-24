@@ -69,8 +69,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     /** Maximale gleichzeitige Events */
     private static final int MAX_ACTIVE_EVENTS = 3;
 
-    /** Ticks zwischen Event-Checks */
-    private static final int EVENT_CHECK_INTERVAL = 2400; // 2 Minuten
 
     /** Minimale Tage zwischen Events gleichen Typs */
     private static final int EVENT_COOLDOWN_DAYS = 5;
@@ -86,9 +84,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
 
     /** Event-History: Event Type -> letzter Tag */
     private final Map<WorldEventType, Long> eventHistory = new ConcurrentHashMap<>();
-
-    /** Tick-Zähler für Event-Checks (TRANSIENT - nicht persistiert) */
-    private int tickCounter = 0;
 
     /** Letzter geprüfter Tag */
     private long lastCheckedDay = -1;
@@ -114,14 +109,7 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
      * Haupttick - prüft auf neue Events und aktualisiert aktive
      */
     public void tick(ServerLevel level) {
-        tickCounter++;
-
-        // Nur periodisch prüfen
-        if (tickCounter < EVENT_CHECK_INTERVAL) {
-            return;
-        }
-        tickCounter = 0;
-
+        // NPCLifeSystemIntegration ruft nur alle 2400 Ticks auf; ein zweiter Zaehler hier liess Events nie entstehen
         long currentDay = level.getDayTime() / 24000;
 
         // Abgelaufene Events entfernen
@@ -251,8 +239,9 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     private void onEventStart(WorldEvent event) {
         // Market-Condition aktualisieren
         DynamicPriceManager priceManager = DynamicPriceManager.getInstance();
-        if (priceManager != null) {
-            MarketCondition condition = event.getType().getMarketEffect();
+        MarketCondition condition = event.getType().getMarketEffect();
+        // Ereignisse ohne Markteffekt heben eine laufende Marktlage nicht auf
+        if (priceManager != null && condition != MarketCondition.NORMAL) {
             priceManager.setMarketCondition(condition);
         }
 
@@ -283,13 +272,11 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     /**
      * Kündigt ein Event an (z.B. via Chat)
      */
-    private void announceEvent(WorldEvent _event) {
-        // Hier könnte eine Server-weite Nachricht gesendet werden
-        // level.getServer().getPlayerList().broadcastSystemMessage(
-        //     Component.literal("[Event] " + event.getType().getDisplayName() + ": " +
-        //         event.getType().getDescription()),
-        //     false
-        // );
+    private void announceEvent(WorldEvent event) {
+        if (server == null) return;
+        server.getPlayerList().broadcastSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6[Event] §e%s§7: %s",
+            de.rolandsw.schedulemc.util.Tx.c(event.getType().getDisplayName()),
+            de.rolandsw.schedulemc.util.Tx.c(event.getType().getDescription())), false);
     }
 
     // ═══════════════════════════════════════════════════════════

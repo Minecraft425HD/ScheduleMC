@@ -81,6 +81,9 @@ public class UpdateShopItemsPacket {
                     return;
                 }
 
+                // Der Editor kennt keine Level-Anforderung: vor dem Loeschen merken
+                List<ShopEntry> before = new ArrayList<>(npc.getNpcData().getShopData().getBuyShop().getEntries());
+
                 // Lösche alte Shop-Items
                 npc.getNpcData().getShopData().getBuyShop().clear();
 
@@ -92,7 +95,11 @@ public class UpdateShopItemsPacket {
                     int itemStock = stock.get(i);
                     if (!item.isEmpty() && price > 0) {
                         npc.getNpcData().getShopData().getBuyShop().addEntry(
-                            new ShopEntry(item, price, isUnlimited, itemStock));
+                            new ShopEntry(item, price, isUnlimited, itemStock,
+                            before.stream()
+                                .filter(old -> ItemStack.isSameItemSameTags(old.getItem(), item))
+                                .mapToInt(ShopEntry::getRequiredLevel)
+                                .findFirst().orElse(0)));
                     }
                 }
 
