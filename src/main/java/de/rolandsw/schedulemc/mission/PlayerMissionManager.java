@@ -207,9 +207,25 @@ public class PlayerMissionManager {
         List<PlayerMissionDto> dtos = missions.stream()
             .map(m -> m.toDto(player.getUUID()))
             .collect(Collectors.toList());
+        addAvailable(player.getUUID(), missions, dtos);
         MissionNetworkHandler.sendToPlayer(
             new de.rolandsw.schedulemc.mission.network.SyncMissionsPacket(dtos), player
         );
+    }
+
+    /** Missionen, die der Spieler noch nicht hatte und deren Voraussetzungen erfuellt sind. */
+    private static void addAvailable(UUID player, List<PlayerMission> own, List<PlayerMissionDto> dtos) {
+        java.util.Set<String> known = own.stream().map(PlayerMission::getDefinitionId).collect(Collectors.toSet());
+        java.util.Set<String> done = own.stream().filter(m -> m.getStatus() == MissionStatus.CLAIMED)
+                .map(PlayerMission::getDefinitionId).collect(Collectors.toSet());
+        MissionRegistry.getAll().stream()
+                .filter(def -> !known.contains(def.getId()) && done.containsAll(def.getPrerequisiteIds()))
+                .sorted(java.util.Comparator.comparing(MissionDefinition::getId))
+                .forEach(def -> dtos.add(new PlayerMissionDto(def.getId(), def.getId(),
+                        de.rolandsw.schedulemc.util.Tx.p(player, def.getTitle()),
+                        de.rolandsw.schedulemc.util.Tx.p(player, def.getDescription()),
+                        def.getCategory(), MissionStatus.AVAILABLE, 0, def.getTargetAmount(),
+                        def.getXpReward(), def.getMoneyReward(), def.getNpcGiverName())));
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -61,6 +61,7 @@ public class PoliceWarningSystem {
         final double startY;
         final double startZ;
         WarningStatus status;
+        int lastAnnounced = -1;
 
         WarningData(UUID policeUUID, long issuedTick, double x, double y, double z) {
             this.policeUUID = policeUUID;
@@ -188,7 +189,11 @@ public class PoliceWarningSystem {
         // Timer laeuft noch
         if (elapsed % 40 == 0) { // Alle 2 Sekunden
             int remaining = (int) ((warningTimeoutTicks() - elapsed) / 20);
-            player.sendSystemMessage(Component.translatable("event.police.warning_remaining", remaining));
+            // Jeder beteiligte Polizist prueft die Frist; die Meldung kommt nur einmal
+            if (remaining != data.lastAnnounced) {
+                data.lastAnnounced = remaining;
+                player.sendSystemMessage(Component.translatable("event.police.warning_remaining", remaining));
+            }
         }
 
         return WarningStatus.WARNING_ISSUED;
