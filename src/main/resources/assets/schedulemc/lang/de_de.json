@@ -1,4 +1,5 @@
 {
+  "message.lock.wait": "§cZu viele Versuche. Warte einen Moment.",
   "enum.fire_mode.0": "Einzelfeuer",
   "enum.fire_mode.1": "Feuerstoß (3)",
   "enum.fire_mode.2": "Dauerfeuer",

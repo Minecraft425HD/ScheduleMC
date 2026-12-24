@@ -33,6 +33,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Waffen: Schusszahl/Slot ungeprueft vom Client, Spezialmunition ohne Besitz, Auswahl ging beim Nachladen verloren, FOV dauerhaft 70, Dauerfeuer nach Neustart, feste Texte
 - Nebenkosten: Statistik lud Chunks nach, verschwundene Verbraucher zaehlten weiter, Kategorien deutsch
 - Auswahlwerkzeug: Volumen falsch bei Ecken in umgekehrter Richtung
+- KRITISCH (modifizierter Client): Menge 0 gab ein Fahrzeug gratis; totes NPC-Aktionspaket (Entfuehren/Anwerben/Missionen ohne Pruefung) entfernt; Bestehlen/Kaufen/Boerse/NPC-Erzeugen/Bankschalter von ueberall; NaN-Betraege; Code-Schloesser durchprobierbar
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter

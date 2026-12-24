@@ -35,6 +35,8 @@ public class ApplyCreditLoanPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            // nur am Schalter: das Menue muss offen und der NPC in Reichweite sein
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.CreditAdvisorMenu menu) || !menu.stillValid(player)) return;
             // Validiere Kredittyp
             CreditLoan.CreditLoanType[] types = CreditLoan.CreditLoanType.values();
             if (loanTypeOrdinal < 0 || loanTypeOrdinal >= types.length) {

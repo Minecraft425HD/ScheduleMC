@@ -73,7 +73,7 @@ public class SavingsAccount {
      * Hebt Geld ab (nur wenn entsperrt oder mit Strafe)
      */
     public boolean withdraw(double amount, long currentDay, boolean forcedWithdrawal) {
-        if (amount <= 0 || amount > balance) {
+        if (!Double.isFinite(amount) || amount <= 0 || amount > balance) {
             return false;
         }
 

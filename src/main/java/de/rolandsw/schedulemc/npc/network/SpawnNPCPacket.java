@@ -72,6 +72,11 @@ public class SpawnNPCPacket {
         PacketHandler.handleServerPacket(ctx, player -> {
             ServerLevel level = player.serverLevel();
 
+            // nur aus dem Menue des NPC-Werkzeugs heraus
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.NPCSpawnerMenu)) {
+                return;
+            }
+
             // RATE LIMITING: DoS Protection für NPC-Spawning
             if (!npcSpawnLimiter.allowOperation(player.getUUID())) {
                 player.sendSystemMessage(Component.translatable("error.rate_limit.npc_spawn")

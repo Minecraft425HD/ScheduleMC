@@ -11,7 +11,6 @@ import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.menu.NPCInteractionMenu;
 import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
-import de.rolandsw.schedulemc.npc.network.NPCActionPacket;
 import de.rolandsw.schedulemc.npc.network.OpenMerchantShopPacket;
 import de.rolandsw.schedulemc.npc.network.OpenBankerMenuPacket;
 import de.rolandsw.schedulemc.npc.network.OpenStockMarketMenuPacket;

@@ -33,8 +33,10 @@ public class BankDepositPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            // nur am Schalter: das Menue muss offen und der NPC in Reichweite sein
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.BankerMenu menu) || !menu.stillValid(player)) return;
             // Prüfe ob Betrag positiv
-            if (amount <= 0) {
+            if (!Double.isFinite(amount) || amount <= 0) {
                 player.sendSystemMessage(Component.translatable("message.bank.amount_must_positive")
                     .withStyle(ChatFormatting.RED));
                 return;

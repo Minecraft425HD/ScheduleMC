@@ -69,7 +69,7 @@ public class PurchaseItemPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             Entity entity = player.level().getEntity(merchantEntityId);
-            if (entity instanceof CustomNPCEntity merchant) {
+            if (entity instanceof CustomNPCEntity merchant && player.distanceToSqr(merchant) <= 64) {
                 processPurchase(player, merchant, itemIndex, quantity);
             }
         });
@@ -79,6 +79,11 @@ public class PurchaseItemPacket {
      * Verarbeitet den Kauf
      */
     private void processPurchase(ServerPlayer player, CustomNPCEntity merchant, int itemIndex, int quantity) {
+        // Menge 0 oder negativ waere gratis (z. B. ein Fahrzeug)
+        if (quantity <= 0) {
+            return;
+        }
+
         // ═══════════════════════════════════════════════════════════
         // NPC LIFE SYSTEM INTEGRATION: Prüfe ob NPC handeln möchte
         // ═══════════════════════════════════════════════════════════
@@ -209,6 +214,9 @@ public class PurchaseItemPacket {
         // Spezialbehandlung für Fahrzeuge (Autohändler)
         if (merchant.getMerchantCategory() == MerchantCategory.CAR_DEALER &&
             entry.getItem().getItem() instanceof ItemSpawnVehicle) {
+            if (quantity != 1) {
+                return; // es wird genau ein Fahrzeug geliefert
+            }
 
             LOGGER.info("Vehicle purchase packet received: player={}, merchant category={}, item={}",
                 player.getName().getString(), merchant.getMerchantCategory(), entry.getItem().getHoverName().getString());

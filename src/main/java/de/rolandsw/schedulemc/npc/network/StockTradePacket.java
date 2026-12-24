@@ -69,6 +69,8 @@ public class StockTradePacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            // nur beim Boersenmakler
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.StockMarketMenu menu) || !menu.stillValid(player)) return;
             if (quantity <= 0 || quantity > 9999) {
                 player.sendSystemMessage(Component.translatable("message.common.quantity_positive")
                     .withStyle(ChatFormatting.RED));

@@ -54,7 +54,7 @@ public class StealingAttemptPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
                 Entity entity = player.level().getEntity(npcEntityId);
-                if (entity instanceof CustomNPCEntity npc) {
+                if (entity instanceof CustomNPCEntity npc && player.distanceToSqr(npc) <= 36) {
                     // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
                     if (npc.getNpcData() == null) {
                         LOGGER.warn("[STEALING] NPC {} has no NPCData!", npc.getId());
@@ -62,6 +62,13 @@ public class StealingAttemptPacket {
                     }
 
                     long currentDay = player.level().getDayTime() / 24000;
+
+                    // hoechstens ein erfolgreicher Diebstahl je NPC und Tag (der Client meldet den Erfolg)
+                    var custom = npc.getNpcData().getCustomData();
+                    String cooldownKey = "LastSteal_" + player.getStringUUID();
+                    if (custom.contains(cooldownKey) && custom.getLong(cooldownKey) == currentDay) {
+                        return;
+                    }
 
                     de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
                             npc.getNpcData().getNpcUUID(), player.getUUID(),

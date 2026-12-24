@@ -37,7 +37,7 @@ public class SavingsWithdrawPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             // Prüfe ob Betrag positiv
-            if (amount <= 0) {
+            if (!Double.isFinite(amount) || amount <= 0) {
                 player.sendSystemMessage(Component.translatable("message.bank.amount_must_positive")
                     .withStyle(ChatFormatting.RED));
                 return;

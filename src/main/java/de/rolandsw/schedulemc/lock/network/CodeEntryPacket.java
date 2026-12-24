@@ -24,6 +24,10 @@ import java.util.function.Supplier;
  */
 public class CodeEntryPacket {
 
+    /** Gegen Durchprobieren: Wartezeit zwischen Eingaben, nach Fehlversuchen Sperre. */
+    private static final de.rolandsw.schedulemc.lock.CodeAttemptLimiter ATTEMPTS =
+        new de.rolandsw.schedulemc.lock.CodeAttemptLimiter();
+
     /** Ticks bis die Tuer sich automatisch schliesst (3 Sekunden = 60 Ticks). */
     private static final int AUTO_CLOSE_TICKS = 60;
 
@@ -89,6 +93,14 @@ public class CodeEntryPacket {
             }
 
             // Pruefe Code
+            long now = player.level().getGameTime();
+            if (!ATTEMPTS.mayTry(player.getUUID(), now)) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.lock.wait"));
+                return;
+            }
+            ATTEMPTS.record(player.getUUID(), now,
+                lockData.getCode() != null && lockData.getCode().equals(enteredCode));
+
             if (lockData.getCode() != null && lockData.getCode().equals(enteredCode)) {
                 // Code korrekt! Tuer oeffnen
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct!"));

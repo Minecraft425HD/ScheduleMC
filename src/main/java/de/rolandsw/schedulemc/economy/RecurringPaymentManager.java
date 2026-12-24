@@ -61,7 +61,7 @@ public class RecurringPaymentManager extends AbstractPersistenceManager<Map<UUID
             return false;
         }
 
-        if (amount <= 0 || intervalDays < 1) {
+        if (!Double.isFinite(amount) || amount <= 0 || intervalDays < 1) {
             return false;
         }
 
