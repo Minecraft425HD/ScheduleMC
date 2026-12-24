@@ -562,7 +562,9 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        // alles wird in renderBg gezeichnet, sonst wuerden die Karten die Knoepfe verdecken
+        // Karten und Texte stehen in renderBg, sonst wuerden sie die Knoepfe verdecken.
+        // Die Farbfelder gehoeren dagegen auf ihre Knoepfe.
+        if (vehicle != null && currentTab == Tab.PAINT) renderSwatches(g);
     }
 
     private void renderContent(GuiGraphics g) {
@@ -765,6 +767,23 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     // === Tab: Paint ===
 
+    private void renderSwatches(GuiGraphics g) {
+        int[] colorHex = {0xFFFFFF, 0x000000, 0xFF0000, 0x0000FF, 0xFFFF00};
+        int size = 30;
+        int gap = 8;
+        for (int i = 0; i < 5 && i < paintButtons.size(); i++) {
+            int bx = 12 + i % 3 * (size + gap);
+            int by = 60 + i / 3 * (size + gap);
+            g.fill(bx + 1, by + 1, bx + size - 1, by + size - 1, 0xFF000000 | colorHex[i]);
+            if (selectedPaintColor == i) {
+                g.fill(bx - 2, by - 2, bx + size + 2, by, COL_WHITE);
+                g.fill(bx - 2, by + size, bx + size + 2, by + size + 2, COL_WHITE);
+                g.fill(bx - 2, by, bx, by + size, COL_WHITE);
+                g.fill(bx + size, by, bx + size + 2, by + size, COL_WHITE);
+            }
+        }
+    }
+
     private void renderPaintTab(GuiGraphics g) {
         int x = 8;
         int y = 28;
@@ -776,30 +795,9 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         g.drawString(font, tr("workshop.gui.paint.current", getColorName(currentColor)), x, y, COL_TEXT_LIGHT, false);
         y += 18;
 
-        // Paint color swatches (rendered over the buttons)
-        int[] colorHex = {0xFFFFFF, 0x000000, 0xFF0000, 0x0000FF, 0xFFFF00};
         int size = 30;
         int gap = 8;
-        int startX = 12;
         int startY = y;
-
-        for (int i = 0; i < 5 && i < paintButtons.size(); i++) {
-            int col = i % 3;
-            int row = i / 3;
-            int bx = startX + col * (size + gap);
-            int by = startY + row * (size + gap);
-
-            // Color swatch
-            g.fill(bx, by, bx + size, by + size, 0xFF000000 | colorHex[i]);
-
-            // Selection border
-            if (selectedPaintColor == i) {
-                g.fill(bx - 2, by - 2, bx + size + 2, by, COL_WHITE);
-                g.fill(bx - 2, by + size, bx + size + 2, by + size + 2, COL_WHITE);
-                g.fill(bx - 2, by, bx, by + size, COL_WHITE);
-                g.fill(bx + size, by, bx + size + 2, by + size, COL_WHITE);
-            }
-        }
 
         // Cost info below swatches
         int infoY = startY + 2 * (size + gap) + 5;
