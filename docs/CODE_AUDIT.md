@@ -1407,14 +1407,14 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/life/economy/TradeEventHelper.java (301)
 
 ### npc/life/quest
-- [ ] npc/life/quest/Quest.java (397)
-- [ ] npc/life/quest/QuestEventHandler.java (317)
-- [ ] npc/life/quest/QuestManager.java (973)
-- [ ] npc/life/quest/QuestObjective.java (377)
-- [ ] npc/life/quest/QuestProgress.java (358)
-- [ ] npc/life/quest/QuestReward.java (338)
-- [ ] npc/life/quest/QuestType.java (102)
-- [ ] npc/life/quest/RedemptionQuestManager.java (420)
+- [x] npc/life/quest/Quest.java (397)
+- [x] npc/life/quest/QuestEventHandler.java (317)
+- [x] npc/life/quest/QuestManager.java (973)
+- [x] npc/life/quest/QuestObjective.java (377)
+- [x] npc/life/quest/QuestProgress.java (358)
+- [x] npc/life/quest/QuestReward.java (338)
+- [x] npc/life/quest/QuestType.java (102)
+- [x] npc/life/quest/RedemptionQuestManager.java (420)
 
 ### npc/life/social
 - [ ] npc/life/social/Faction.java (194)

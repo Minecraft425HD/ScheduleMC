@@ -69,6 +69,7 @@ public class NPCLifeSystemEvents {
 
         // System entfernen (räumt alle Manager auf)
         NPCLifeSystemIntegration.remove(level);
+        de.rolandsw.schedulemc.npc.life.social.RumorNetwork.remove(level);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -80,14 +81,11 @@ public class NPCLifeSystemEvents {
      */
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        // Alle Systeme für alle Levels speichern und entfernen
+        // Nur vormerken: entfernt wird erst beim Entladen, sonst schreibt der letzte Speichervorgang Standardwerte
         for (ServerLevel level : event.getServer().getAllLevels()) {
             // Daten speichern
             NPCLifeSystemSavedData savedData = NPCLifeSystemSavedData.get(level);
             savedData.forceSave();
-
-            // System entfernen
-            NPCLifeSystemIntegration.remove(level);
         }
     }
 

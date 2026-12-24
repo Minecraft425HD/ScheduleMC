@@ -26,6 +26,10 @@ public class RumorNetwork {
 
     private static final Map<ServerLevel, RumorNetwork> NETWORKS = new ConcurrentHashMap<>();
 
+    public static void remove(ServerLevel level) {
+        NETWORKS.remove(level);
+    }
+
     public static RumorNetwork getNetwork(ServerLevel level) {
         return NETWORKS.computeIfAbsent(level, l -> new RumorNetwork());
     }
