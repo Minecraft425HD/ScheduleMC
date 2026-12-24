@@ -593,11 +593,11 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         for (int i = startIndex; i < endIndex; i++) {
             Transaction tx = transactions.get(i);
 
-            String typeStr = tx.getType().getDisplayName();
-            if (typeStr.length() > 12) typeStr = typeStr.substring(0, 11) + ".";
-            g.drawString(font, typeStr, x + 15, yOffset, NpcGui.TEXT, false);
-
             String amountStr = (tx.getAmount() >= 0 ? "+" : "") + MoneyFormat.formatNoDecimal(tx.getAmount());
+            // Die Art bekommt allen Platz bis zum Betrag
+            g.drawString(font, NpcGui.fit(font, tx.getType().getDisplayName(), 186 - 15 - font.width(amountStr) - 4),
+                x + 15, yOffset, NpcGui.TEXT, false);
+
             g.drawString(font, amountStr, x + 186 - font.width(amountStr), yOffset, tx.getAmount() >= 0 ? NpcGui.GREEN : NpcGui.RED, false);
 
             String balanceStr = MoneyFormat.formatNoDecimal(tx.getBalanceAfter());
