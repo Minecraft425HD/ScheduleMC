@@ -166,22 +166,60 @@ public class PlotProtectionHandler {
 
             // Prüfe Rechte im Plot
             if (!plot.hasAccess(serverPlayer.getUUID(), pos)) {
-                // Nur bei bestimmten Blöcken blocken (Türen, Truhen, etc.)
-                String blockName = event.getLevel().getBlockState(pos).getBlock().getDescriptionId();
-
-                if (blockName.contains("door") ||
-                    blockName.contains("chest") ||
-                    blockName.contains("furnace") ||
-                    blockName.contains("button") ||
-                    blockName.contains("lever") ||
-                    blockName.contains("trapdoor") ||
-                    blockName.contains("fence_gate")) {
+                net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(pos);
+                boolean igniter = event.getItemStack().is(net.minecraft.world.item.Items.FLINT_AND_STEEL)
+                    || event.getItemStack().is(net.minecraft.world.item.Items.FIRE_CHARGE);
+                if (igniter || isRestricted(state)) {
 
                     event.setCanceled(true);
                     serverPlayer.sendSystemMessage(Component.translatable("message.plot.belongs_to_owner", plot.getOwnerName()));
                 }
             }
         });
+    }
+
+    /**
+     * Behaelter, Maschinen, Tueren und Schalter. Dienstleistungen fuer Fremde (Automat,
+     * Tankstelle, Werkstatt, Aufzug, versteckter Schalter) bleiben benutzbar.
+     */
+    private static boolean isRestricted(net.minecraft.world.level.block.state.BlockState state) {
+        net.minecraft.world.level.block.Block block = state.getBlock();
+        if (block instanceof de.rolandsw.schedulemc.economy.blocks.ATMBlock
+                || block instanceof de.rolandsw.schedulemc.vehicle.blocks.BlockFuelStation
+                || block instanceof de.rolandsw.schedulemc.vehicle.blocks.BlockFuelStationTop
+                || block instanceof de.rolandsw.schedulemc.vehicle.blocks.BlockWorkshop
+                || block instanceof de.rolandsw.schedulemc.secretdoors.blocks.ElevatorBlock
+                || block instanceof de.rolandsw.schedulemc.secretdoors.blocks.HiddenSwitchBlock) {
+            return false;
+        }
+        return state.hasBlockEntity()
+            || block instanceof net.minecraft.world.level.block.DoorBlock
+            || block instanceof net.minecraft.world.level.block.TrapDoorBlock
+            || block instanceof net.minecraft.world.level.block.FenceGateBlock
+            || block instanceof net.minecraft.world.level.block.ButtonBlock
+            || block instanceof net.minecraft.world.level.block.LeverBlock
+            || block instanceof net.minecraft.world.level.block.AnvilBlock;
+    }
+
+    /** Eimer: weder auf fremdem Grund schoepfen oder giessen, noch ausserhalb giessen. */
+    @SubscribeEvent
+    public static void onFillBucket(net.minecraftforge.event.entity.player.FillBucketEvent event) {
+        if (!ENABLE_WORLD_PROTECTION || !(event.getEntity() instanceof ServerPlayer player) || player.hasPermissions(2)
+                || !(event.getTarget() instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            return;
+        }
+        boolean scooping = event.getEmptyBucket().is(net.minecraft.world.item.Items.BUCKET);
+        for (BlockPos pos : new BlockPos[]{hit.getBlockPos(), hit.getBlockPos().relative(hit.getDirection())}) {
+            PlotRegion plot = PlotManager.getPlotAt(pos);
+            if (plot == null ? !scooping : !plot.hasAccess(player.getUUID(), pos)) {
+                event.setCanceled(true);
+                player.sendSystemMessage(plot == null
+                    ? Component.translatable("message.plot.cannot_build_buy_plot")
+                    : Component.translatable("message.plot.belongs_to_owner", String.valueOf(plot.getOwnerName())));
+                return;
+            }
+        }
     }
 
     /**
@@ -192,16 +230,8 @@ public class PlotProtectionHandler {
         EventHelper.handleEvent(() -> {
             if (!ENABLE_WORLD_PROTECTION) return;
 
-            BlockPos explosionPos = BlockPos.containing(event.getExplosion().getPosition());
-            PlotRegion plot = PlotManager.getPlotAt(explosionPos);
-
-            if (plot != null) {
-                // Explosion in Plot → Verhindere Block-Schaden
-                event.getAffectedBlocks().clear();
-
-                LOGGER.debug("[PLOT-PROTECTION] Explosion in Plot {} verhindert bei {}",
-                    plot.getPlotId(), explosionPos.toShortString());
-            }
+            // Weltschutz: Explosionen (auch Granaten) zerstoeren keine Bloecke
+            event.getAffectedBlocks().clear();
         }, "onExplosion");
     }
 

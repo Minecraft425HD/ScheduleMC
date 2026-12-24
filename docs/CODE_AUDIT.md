@@ -41,6 +41,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Kredite buchten nach jedem Neustart eine Rate extra; Raten erst beim Abschluss gespeichert; Sparstrafe ignorierte Config; Dauerauftrag zeigte UUIDs
 - Geld aus dem Dispo an andere (Dauerauftrag, Gang-Kasse, Sparkonto, Kopfgeld, Miete, Grundstueckskauf) gesperrt; Einkaeufe im Dispo bleiben (Entscheidung offen)
 - Krankenhaus-Spawn und Gebuehr nicht gespeichert, ohne Spawn Teleport nach 0/64/0; Shop-Konten nie gespeichert
+- KRITISCH: Fremde konnten auf deinem Grundstueck Maschinen/Faesser/Hopper leeren, Lava giessen, Feuer legen; Explosionen von aussen zerstoerten
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
