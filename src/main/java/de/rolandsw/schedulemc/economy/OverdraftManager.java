@@ -313,7 +313,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
             double useWallet = Math.min(wallet, debt);
             WalletManager.removeMoney(playerUUID, useWallet);
             EconomyManager.deposit(playerUUID, useWallet, TransactionType.OVERDRAFT_REPAY_WALLET,
-                "Auto-Ausgleich: Bargeld");
+                "Auto balance: cash");
             debt -= useWallet;
             usedFromWallet = useWallet;
             LOGGER.info("Auto-Repay: Used {}€ from wallet", useWallet);

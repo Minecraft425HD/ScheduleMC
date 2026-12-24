@@ -683,7 +683,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
 
     @Override
     protected String getHealthDetails() {
-        return playerData.size() + " Spieler, " + achievements.size() + " Achievements";
+        return playerData.size() + " players, " + achievements.size() + " Achievements";
     }
 
     @Override

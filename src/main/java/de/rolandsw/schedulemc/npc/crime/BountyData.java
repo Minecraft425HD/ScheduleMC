@@ -118,7 +118,7 @@ public class BountyData {
      */
     public String getPlacedByString() {
         if (placedBy == null) {
-            return "§6Polizei (Automatisch)";
+            return "§6Police (automatic)";
         }
         return "§ePlayer (UUID: " + placedBy.toString().substring(0, 8) + "...)";
     }
@@ -128,7 +128,7 @@ public class BountyData {
      */
     public String getPlacedByString(@Nullable net.minecraft.server.MinecraftServer server) {
         if (placedBy == null) {
-            return "§6Polizei (Automatisch)";
+            return "§6Police (automatic)";
         }
         if (server != null) {
             var gameProfile = server.getProfileCache().get(placedBy).orElse(null);

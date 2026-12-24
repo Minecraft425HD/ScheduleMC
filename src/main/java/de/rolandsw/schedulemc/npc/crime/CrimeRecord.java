@@ -88,7 +88,7 @@ public class CrimeRecord {
      * Gibt formatierte Location zurück
      */
     public String getFormattedLocation() {
-        if (location == null) return "§7Unbekannt";
+        if (location == null) return "§7Unknown";
         return String.format("§7(%d, %d, %d)", location.getX(), location.getY(), location.getZ());
     }
 

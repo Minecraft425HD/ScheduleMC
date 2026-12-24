@@ -74,7 +74,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
 
         // Zahle Kreditsumme aus
         EconomyManager.deposit(playerUUID, type.getAmount(), TransactionType.LOAN_DISBURSEMENT,
-            "Kredit: " + type.name());
+            "Loan: " + type.name());
 
         LOGGER.info("Loan granted: {} {} to {}", type.name(), type.getAmount(), playerUUID);
 
@@ -118,7 +118,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
 
             // Versuche Abbuchung
             if (EconomyManager.withdraw(playerUUID, payment, TransactionType.LOAN_REPAYMENT,
-                    "Kredit-Rate: " + loan.getType().name())) {
+                    "Loan instalment: " + loan.getType().name())) {
 
                 loan.payDailyInstallment();
 
@@ -162,7 +162,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         double remaining = loan.getRemaining();
 
         if (EconomyManager.withdraw(playerUUID, remaining, TransactionType.LOAN_REPAYMENT,
-                "Kredit-Vollauszahlung: " + loan.getType().name())) {
+                "Full loan repayment: " + loan.getType().name())) {
             loan.payOff();
             activeLoans.remove(playerUUID);
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);

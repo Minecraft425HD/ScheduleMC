@@ -220,7 +220,7 @@ public class FactionRelation {
             faction.getDisplayName(),
             reputation,
             standing.getDisplayName(),
-            isMember ? " [Mitglied]" : ""
+            isMember ? " [Member]" : ""
         );
     }
 

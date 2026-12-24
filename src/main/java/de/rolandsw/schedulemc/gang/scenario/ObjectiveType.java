@@ -716,7 +716,7 @@ public enum ObjectiveType {
     MAFIA_TRIAL("Mafia tribunal", "\u2696", 0xFFAD1457, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("plot_id", "Tribunal location", "", ParamWidget.DROPDOWN_PLOT),
-                    new ParamDef("verdict", "Verdict (FREISPRUCH/STRAFE/TOD)", "STRAFE", ParamWidget.TEXT)
+                    new ParamDef("verdict", "Verdict (acquittal/penalty/death)", "STRAFE", ParamWidget.TEXT)
             }),
 
     // ═══════════════════════════════════════════════════════════

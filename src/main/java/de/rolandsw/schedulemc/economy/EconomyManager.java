@@ -431,9 +431,9 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
 
         // Transaction History für beide Seiten
         logTransaction(from, TransactionType.TRANSFER, from, to, -amount,
-            description != null ? "An " + to : null, fromBalance);
+            description != null ? "To " + to : null, fromBalance);
         logTransaction(to, TransactionType.TRANSFER, from, to, amount,
-            description != null ? "Von " + from : null, toBalance);
+            description != null ? "From " + from : null, toBalance);
 
         return true;
     }

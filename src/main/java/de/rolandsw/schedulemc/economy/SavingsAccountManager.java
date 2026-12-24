@@ -353,7 +353,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
     @Override
     protected String getHealthDetails() {
         int totalAccounts = accounts.values().stream().mapToInt(List::size).sum();
-        return totalAccounts + " Sparkonten aktiv";
+        return totalAccounts + " savings accounts active";
     }
 
     @Override

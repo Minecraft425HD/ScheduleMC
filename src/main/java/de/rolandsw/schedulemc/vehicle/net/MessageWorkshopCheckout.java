@@ -113,7 +113,7 @@ public class MessageWorkshopCheckout implements Message<MessageWorkshopCheckout>
 
         // Withdraw from bank account
         if (!EconomyManager.withdraw(player.getUUID(), totalCost, TransactionType.WORKSHOP_FEE,
-                "Workshop-Auftrag: " + cartItems.size() + " Leistungen")) {
+                "Workshop order: " + cartItems.size() + " services")) {
             player.displayClientMessage(
                     Component.translatable("message.workshop.payment_failed").withStyle(ChatFormatting.RED),
                     false
