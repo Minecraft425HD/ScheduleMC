@@ -163,9 +163,51 @@ public class CompanionEventHandler {
 
         // Interaktion registrieren
         companionData.onOwnerInteraction();
+    }
 
-        // Hier könnte ein Companion-GUI geöffnet werden
-        // openCompanionGUI(player, companionData);
+    /**
+     * Oeffnet die Tasche eines beschworenen Begleiters, wenn der Spieler sein Besitzer ist.
+     *
+     * @return true, wenn das Fenster geoeffnet wurde
+     */
+    public static boolean openInventory(ServerPlayer player, CustomNPCEntity npc) {
+        CompanionData data = getCompanionData(npc, player.serverLevel());
+        if (data == null || !player.getUUID().equals(data.getOwnerUUID())) return false;
+
+        CompanionManager manager = CompanionManager.getManager(player.serverLevel());
+        int rows = data.getInventory().size() / 9;
+        var bag = new net.minecraft.world.SimpleContainer(rows * 9) {
+            private boolean loading = true;
+
+            {
+                for (int i = 0; i < getContainerSize(); i++) setItem(i, data.getInventory().get(i).copy());
+                loading = false;
+            }
+
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                if (loading) return;
+                for (int i = 0; i < getContainerSize(); i++) data.getInventory().set(i, getItem(i).copy());
+                manager.markDirty();
+            }
+
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player user) {
+                return npc.isAlive() && user.distanceToSqr(npc) <= 64;
+            }
+        };
+        var menu = switch (rows) {
+            case 1 -> net.minecraft.world.inventory.MenuType.GENERIC_9x1;
+            case 2 -> net.minecraft.world.inventory.MenuType.GENERIC_9x2;
+            case 3 -> net.minecraft.world.inventory.MenuType.GENERIC_9x3;
+            default -> net.minecraft.world.inventory.MenuType.GENERIC_9x4;
+        };
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (id, inventory, user) -> new net.minecraft.world.inventory.ChestMenu(menu, id, inventory, bag, rows),
+                de.rolandsw.schedulemc.util.Tx.c("Bag of %s", data.getName())));
+        data.onOwnerInteraction();
+        return true;
     }
 
     // ═══════════════════════════════════════════════════════════

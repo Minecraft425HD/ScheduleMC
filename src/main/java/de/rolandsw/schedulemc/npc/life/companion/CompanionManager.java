@@ -274,6 +274,17 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         // Erst despawnen
         dismiss(companionUUID);
 
+        // Was er getragen hat, geht an den Besitzer zurueck
+        CompanionData data = allCompanions.get(companionUUID);
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        var owner = server == null ? null : server.getPlayerList().getPlayer(playerUUID);
+        if (data != null && owner != null) {
+            for (var stack : data.getInventory()) {
+                if (!stack.isEmpty() && !owner.getInventory().add(stack.copy())) owner.drop(stack.copy(), false);
+            }
+            data.clearInventory();
+        }
+
         // Aus Listen entfernen
         allCompanions.remove(companionUUID);
         List<UUID> companions = playerCompanions.get(playerUUID);

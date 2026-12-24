@@ -131,12 +131,28 @@ public class DialogueAction {
     // FACTION ACTIONS
     // ═══════════════════════════════════════════════════════════
 
+    /**
+     * Dialog-Belohnungen zaehlen je NPC und Spieler nur einmal pro Spieltag, sonst liesse sich Ruf
+     * durch Wiederholen desselben Gespraechs beliebig sammeln.
+     */
+    private static boolean firstToday(DialogueContext context, CustomNPCEntity npc, String actionId) {
+        if (npc.getNpcData() == null || context.getPlayer() == null) return true;
+        var data = npc.getNpcData().getCustomData();
+        String key = "DialogueReward_" + context.getPlayer().getStringUUID() + "_" + actionId;
+        long today = npc.level().getDayTime() / 24000;
+        if (data.contains(key) && data.getLong(key) == today) return false;
+        data.putLong(key, today);
+        return true;
+    }
+
     public static DialogueAction modifyFactionReputation(Faction faction, int amount) {
+        String id = "faction_rep_" + faction.name() + "_" + amount;
         return new DialogueAction(
-            "faction_rep_" + faction.name() + "_" + amount,
+            id,
             "Reputation " + (amount > 0 ? "+" : "") + amount + " bei " + faction.getDisplayName(),
             (ctx, npc) -> {
-                if (npc.level() instanceof ServerLevel level) {
+                // Abzuege gelten immer
+                if (npc.level() instanceof ServerLevel level && (amount <= 0 || firstToday(ctx, npc, id))) {
                     FactionManager.getManager(level).modifyReputation(
                         ctx.getPlayer().getUUID(), faction, amount
                     );
@@ -146,11 +162,12 @@ public class DialogueAction {
     }
 
     public static DialogueAction modifyNPCFactionReputation(int amount) {
+        String id = "npc_faction_rep_" + amount;
         return new DialogueAction(
-            "npc_faction_rep_" + amount,
+            id,
             "Reputation " + (amount > 0 ? "+" : "") + amount + " bei NPC-Fraktion",
             (ctx, npc) -> {
-                if (npc.level() instanceof ServerLevel level) {
+                if (npc.level() instanceof ServerLevel level && (amount <= 0 || firstToday(ctx, npc, id))) {
                     Faction npcFaction = Faction.forNPCType(npc.getNpcType());
                     FactionManager.getManager(level).modifyReputation(
                         ctx.getPlayer().getUUID(), npcFaction, amount
@@ -881,7 +898,7 @@ public class DialogueAction {
             "Event tracken: " + trackingKey,
             (ctx, npc) -> {
                 var player = ctx.getPlayer();
-                if (player != null) {
+                if (player != null && firstToday(ctx, npc, "track_event_" + trackingKey)) {
                     MissionEventBridge.fireCustom(player, trackingKey, 1);
                 }
             }

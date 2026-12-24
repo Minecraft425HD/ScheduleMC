@@ -228,6 +228,11 @@ public class CustomNPCEntity extends PathfinderMob {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!this.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+            // Der eigene Begleiter oeffnet seine Tasche
+            if (temporaryCompanion && de.rolandsw.schedulemc.npc.life.companion.CompanionEventHandler
+                    .openInventory(serverPlayer, this)) {
+                return InteractionResult.SUCCESS;
+            }
             // Normal: Öffne Interaktions-GUI (auch für TOW_TRUCK_DRIVER)
             // Rechnungen können über die GUI aufgerufen werden
             // Ein Missionsschritt mit diesem NPC geht dem normalen Menue vor
