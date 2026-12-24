@@ -16,6 +16,9 @@ public class GangMission {
     private final int moneyReward;
     private final long createdAt;
 
+    /** Szenario aus dem Missionseditor, sonst null. */
+    private String scenarioId;
+
     private volatile int currentProgress;
     private volatile boolean completed;
     private volatile boolean claimed;
@@ -85,6 +88,17 @@ public class GangMission {
 
     public java.util.Set<String> getDistinctValues() { return distinctValues; }
 
+    public String getScenarioId() { return scenarioId; }
+
+    void setScenarioId(String scenarioId) { this.scenarioId = scenarioId; }
+
+    /** Zwischenstand eines Szenario-Auftrags; fertig wird er erst durch {@link #setProgress}. */
+    void setStepProgress(int steps) {
+        synchronized (this) {
+            if (!completed) currentProgress = Math.max(0, Math.min(steps, targetAmount - 1));
+        }
+    }
+
     void restoreDistinctValues(java.util.Collection<String> values) {
         if (values != null) distinctValues.addAll(values);
     }
@@ -140,7 +154,7 @@ public class GangMission {
         if (template != null && template.getDescriptionTemplate() != null) {
             return de.rolandsw.schedulemc.util.Tx.p(player, template.getDescriptionTemplate(), targetAmount);
         }
-        return description;
+        return de.rolandsw.schedulemc.util.Tx.p(player, description);
     }
     public int getTargetAmount() { return targetAmount; }
     public int getXpReward() { return xpReward; }

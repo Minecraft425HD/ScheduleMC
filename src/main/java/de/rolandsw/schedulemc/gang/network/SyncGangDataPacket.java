@@ -149,6 +149,8 @@ public class SyncGangDataPacket {
             buf.writeInt(mi.moneyReward);
             buf.writeBoolean(mi.completed);
             buf.writeBoolean(mi.claimable);
+            buf.writeBoolean(mi.startable);
+            buf.writeBoolean(mi.running);
         }
 
         // Weekly Stats
@@ -207,7 +209,8 @@ public class SyncGangDataPacket {
             missionList.add(new MissionInfo(
                     buf.readUtf(32), buf.readInt(),
                     buf.readUtf(128), buf.readInt(), buf.readInt(),
-                    buf.readInt(), buf.readInt(), buf.readBoolean(), buf.readBoolean()));
+                    buf.readInt(), buf.readInt(), buf.readBoolean(), buf.readBoolean(),
+                    buf.readBoolean(), buf.readBoolean()));
         }
 
         // Weekly Stats
@@ -294,7 +297,8 @@ public class SyncGangDataPacket {
     public record MissionInfo(String missionId, int missionType,
                                String description, int currentProgress, int targetAmount,
                                int xpReward, int moneyReward,
-                               boolean completed, boolean claimable) {
+                               boolean completed, boolean claimable,
+                               boolean startable, boolean running) {
         public double getProgressPercent() {
             return targetAmount > 0 ? (double) currentProgress / targetAmount : 0;
         }

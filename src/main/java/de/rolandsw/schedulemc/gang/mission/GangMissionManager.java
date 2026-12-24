@@ -108,6 +108,7 @@ public class GangMissionManager {
                         resetWeeklyStats(gangId);
                     }
                 }
+                syncScenarioJob(gang, type);
             }
 
             // Zustandsbasierte Missionen pruefen
@@ -135,7 +136,10 @@ public class GangMissionManager {
         List<GangMission> missions = gangMissions.get(gangId);
         if (missions == null) return;
 
-        // Alte Missionen dieses Typs entfernen
+        // Alte Missionen dieses Typs entfernen (laufende Szenarien abbrechen)
+        missions.stream().filter(m -> m.getType() == type && m.getScenarioId() != null)
+                .forEach(m -> de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine
+                        .stopGangJob(gangId, m.getMissionId()));
         missions.removeIf(m -> m.getType() == type);
 
         // Zufaellige Templates waehlen
@@ -147,6 +151,63 @@ public class GangMissionManager {
         for (int i = 0; i < count; i++) {
             String id = "m_" + missionIdCounter.incrementAndGet();
             missions.add(shuffled.get(i).generate(id));
+        }
+    }
+
+    /**
+     * Aktive Szenarien aus dem Missionseditor kommen je Zeitraum als zusaetzlicher Auftrag dazu;
+     * wird ein Szenario abgeschaltet, verschwindet der noch nicht begonnene Auftrag wieder.
+     */
+    private void syncScenarioJob(Gang gang, MissionType type) {
+        de.rolandsw.schedulemc.gang.scenario.ScenarioManager scenarios =
+                de.rolandsw.schedulemc.gang.scenario.ScenarioManager.getInstance();
+        List<GangMission> missions = gangMissions.get(gang.getGangId());
+        if (scenarios == null || missions == null) return;
+
+        GangMission job = null;
+        for (GangMission mission : missions) {
+            if (mission.getType() == type && mission.getScenarioId() != null) job = mission;
+        }
+        if (job != null) {
+            var scenario = scenarios.getScenario(job.getScenarioId());
+            boolean wanted = scenario != null && scenario.isActive() && type.name().equals(scenario.getMissionType());
+            if (!wanted && !job.isCompleted() && !de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine
+                    .isGangJobRunning(gang.getGangId(), job.getMissionId())) {
+                missions.remove(job);
+            }
+            return;
+        }
+
+        var pool = scenarios.getAllScenarios().stream()
+                .filter(s -> s.isActive() && type.name().equals(s.getMissionType())
+                        && s.getMinGangLevel() <= gang.getGangLevel())
+                .toList();
+        if (pool.isEmpty()) return;
+        var scenario = pool.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.size()));
+        GangMission mission = new GangMission("m_" + missionIdCounter.incrementAndGet(),
+                MissionTemplate.scenarioFor(type), scenario.getName(), Math.max(1, scenario.getStepCount()),
+                scenario.getTotalXP(), scenario.getTotalMoney());
+        mission.setScenarioId(scenario.getId());
+        missions.add(mission);
+    }
+
+    @javax.annotation.Nullable
+    public GangMission getMission(UUID gangId, String missionId) {
+        for (GangMission mission : getMissions(gangId)) {
+            if (mission.getMissionId().equals(missionId)) return mission;
+        }
+        return null;
+    }
+
+    public void setScenarioProgress(UUID gangId, String missionId, int steps) {
+        GangMission mission = getMission(gangId, missionId);
+        if (mission != null) mission.setStepProgress(steps);
+    }
+
+    public void completeScenarioJob(UUID gangId, String missionId) {
+        GangMission mission = getMission(gangId, missionId);
+        if (mission != null && mission.setProgress(mission.getTargetAmount())) {
+            onMissionCompleted(gangId, mission);
         }
     }
 
@@ -452,6 +513,7 @@ public class GangMissionManager {
                     sm.completed = m.isCompleted();
                     sm.claimed = m.isClaimed();
                     if (!m.getDistinctValues().isEmpty()) sm.seen = new ArrayList<>(m.getDistinctValues());
+                    sm.scenarioId = m.getScenarioId();
                     saved.missions.add(sm);
                 }
 
@@ -509,6 +571,7 @@ public class GangMissionManager {
                                 sm.progress, sm.completed, sm.claimed
                         );
                         restored.restoreDistinctValues(sm.seen);
+                        restored.setScenarioId(sm.scenarioId);
                         missions.add(restored);
                     } catch (IllegalArgumentException exception) {
                         // Template wurde entfernt, Mission ueberspringen
@@ -549,5 +612,6 @@ public class GangMissionManager {
         long createdAt;
         boolean completed, claimed;
         List<String> seen;
+        String scenarioId;
     }
 }

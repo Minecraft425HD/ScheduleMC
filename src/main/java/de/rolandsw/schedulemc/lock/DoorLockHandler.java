@@ -157,7 +157,10 @@ public class DoorLockHandler {
         }
 
         // Besitzer darf immer oeffnen
-        if (lockData.isAuthorized(player.getUUID())) return;
+        if (lockData.isAuthorized(player.getUUID())) {
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
+            return;
+        }
 
         // Zahlenschloss: Code-Eingabe GUI oeffnen
         if (lockData.getType() == LockType.COMBINATION) {

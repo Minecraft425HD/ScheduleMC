@@ -674,6 +674,10 @@ public class GangAppScreen extends Screen {
 
                     if (mi.claimable()) {
                         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§e[Collect!]"), leftPos + WIDTH - 60, yPos + 21, 0xFFFF55);
+                    } else if (mi.startable() || mi.running()) {
+                        String label = mi.running() ? de.rolandsw.schedulemc.util.Tx.s("§a[Running]")
+                                : de.rolandsw.schedulemc.util.Tx.s("§b[Start]");
+                        g.drawString(this.font, label, leftPos + WIDTH - 12 - this.font.width(label), yPos + 21, 0xFFFFFF);
                     }
                 }
                 yPos += MISSION_CARD_HEIGHT;
@@ -1049,8 +1053,9 @@ public class GangAppScreen extends Screen {
                 y += 14;
             } else {
                 for (SyncGangDataPacket.MissionInfo mi : missions) {
-                    if (relY >= y && relY < y + MISSION_CARD_HEIGHT && mi.claimable()) {
-                        sendActionAndRefresh(GangActionPacket.claimMission(mi.missionId()));
+                    if (relY >= y && relY < y + MISSION_CARD_HEIGHT && (mi.claimable() || mi.startable())) {
+                        sendActionAndRefresh(mi.claimable() ? GangActionPacket.claimMission(mi.missionId())
+                                : GangActionPacket.startJob(mi.missionId()));
                         return true;
                     }
                     y += MISSION_CARD_HEIGHT;

@@ -85,6 +85,10 @@ public class SendMessagePacket {
                 content
             );
 
+            if (!isRecipientPlayer) {
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(sender, "phone_message", 1, resolvedRecipientName);
+            }
+
             ScheduleMC.LOGGER.debug("Message from {} to {}: {}",
                 sender.getName().getString(), resolvedRecipientName, content);
 

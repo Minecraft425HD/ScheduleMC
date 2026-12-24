@@ -31,6 +31,7 @@ public class MissionEventBridge {
      */
     @SubscribeEvent
     public static void onEntityKill(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer victim) track(victim, "player_died", 1);
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         track(player, "enemy_killed", 1);
     }
@@ -192,5 +193,6 @@ public class MissionEventBridge {
         if (mgr != null) {
             mgr.trackProgress(player, key, amount);
         }
+        de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, key, amount, "");
     }
 }

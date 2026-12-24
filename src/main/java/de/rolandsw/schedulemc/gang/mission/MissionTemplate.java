@@ -84,7 +84,12 @@ public enum MissionTemplate {
     W_WEEKLY_XP(MissionType.WEEKLY, "Collect %d gang XP this week", "GANG_XP",
             TrackingMode.INCREMENTAL, 100, 300, 80, 120, 3000, 3000),
     W_WEEKLY_BALANCE(MissionType.WEEKLY, "Bring the gang bank to $%d", "GANG_BALANCE",
-            TrackingMode.THRESHOLD, 50000, 200000, 100, 150, 5000, 5000);
+            TrackingMode.THRESHOLD, 50000, 200000, 100, 150, 5000, 5000),
+
+    // Auftraege aus dem Missionseditor (Ziel, XP und Geld kommen aus dem Szenario)
+    SCENARIO_HOURLY(MissionType.HOURLY, null, "SCENARIO", TrackingMode.INCREMENTAL, 1, 1, 0, 0, 0, 0),
+    SCENARIO_DAILY(MissionType.DAILY, null, "SCENARIO", TrackingMode.INCREMENTAL, 1, 1, 0, 0, 0, 0),
+    SCENARIO_WEEKLY(MissionType.WEEKLY, null, "SCENARIO", TrackingMode.INCREMENTAL, 1, 1, 0, 0, 0, 0);
 
     public enum TrackingMode {
         /** Fortschritt wird bei Events addiert (z.B. Verkauf +1) */
@@ -145,8 +150,18 @@ public enum MissionTemplate {
      */
     public static MissionTemplate[] getByType(MissionType type) {
         return java.util.Arrays.stream(values())
-                .filter(t -> t.type == type)
+                .filter(t -> t.type == type && !t.isScenario())
                 .toArray(MissionTemplate[]::new);
+    }
+
+    public boolean isScenario() { return "SCENARIO".equals(trackingKey); }
+
+    public static MissionTemplate scenarioFor(MissionType type) {
+        return switch (type) {
+            case HOURLY -> SCENARIO_HOURLY;
+            case DAILY -> SCENARIO_DAILY;
+            case WEEKLY -> SCENARIO_WEEKLY;
+        };
     }
 
     public MissionType getType() { return type; }

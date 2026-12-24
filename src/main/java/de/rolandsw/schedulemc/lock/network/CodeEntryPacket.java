@@ -108,6 +108,7 @@ public class CodeEntryPacket {
                 }
                 // Code korrekt! Tuer oeffnen
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct!"));
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
 
                 // Tuer oeffnen
                 Level level = player.level();

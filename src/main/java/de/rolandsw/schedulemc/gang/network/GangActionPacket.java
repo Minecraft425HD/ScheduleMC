@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public class GangActionPacket {
 
     public enum ActionType {
-        CREATE, INVITE, ACCEPT_INVITE, LEAVE, KICK, PROMOTE, DISBAND, UNLOCK_PERK, SET_FEE, CLAIM_MISSION
+        CREATE, INVITE, ACCEPT_INVITE, LEAVE, KICK, PROMOTE, DISBAND, UNLOCK_PERK, SET_FEE, CLAIM_MISSION, START_JOB
     }
 
     private final ActionType action;
@@ -78,6 +78,10 @@ public class GangActionPacket {
         return new GangActionPacket(ActionType.CLAIM_MISSION, missionId, "", UUID.randomUUID());
     }
 
+    public static GangActionPacket startJob(String missionId) {
+        return new GangActionPacket(ActionType.START_JOB, missionId, "", UUID.randomUUID());
+    }
+
     public void encode(FriendlyByteBuf buf) {
         buf.writeEnum(action);
         buf.writeUtf(stringParam, 64);
@@ -115,6 +119,7 @@ public class GangActionPacket {
                 case UNLOCK_PERK -> handleUnlockPerk(player, manager);
                 case SET_FEE -> handleSetFee(player, manager);
                 case CLAIM_MISSION -> handleClaimMission(player, manager);
+                case START_JOB -> handleStartJob(player, manager);
             }
         });
         ctx.get().setPacketHandled(true);
@@ -300,6 +305,19 @@ public class GangActionPacket {
             }
         } catch (NumberFormatException e) {
             sendError(player, de.rolandsw.schedulemc.util.Tx.c("Invalid amount."));
+        }
+    }
+
+    private void handleStartJob(ServerPlayer player, GangManager manager) {
+        Gang gang = manager.getPlayerGang(player.getUUID());
+        GangMissionManager mm = GangMissionManager.getInstance();
+        if (gang == null || mm == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
+
+        de.rolandsw.schedulemc.gang.mission.GangMission job = mm.getMission(gang.getGangId(), stringParam);
+        if (job == null || job.getScenarioId() == null || job.isCompleted()
+                || !de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine
+                        .startGangJob(player, gang.getGangId(), job.getMissionId(), job.getScenarioId())) {
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("This job cannot be started."));
         }
     }
 

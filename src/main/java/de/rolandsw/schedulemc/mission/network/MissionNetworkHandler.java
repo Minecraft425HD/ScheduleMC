@@ -69,6 +69,13 @@ public class MissionNetworkHandler {
             .encoder(SavePlayerMissionPacket::encode)
             .consumerMainThread(SavePlayerMissionPacket::handle)
             .add();
+
+        // Server → Client: Navigation zum naechsten Missionsziel
+        INSTANCE.messageBuilder(MissionWaypointPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(MissionWaypointPacket::decode)
+            .encoder(MissionWaypointPacket::encode)
+            .consumerMainThread(MissionWaypointPacket::handle)
+            .add();
     }
 
     public static <MSG> void sendToServer(MSG message) {

@@ -512,6 +512,7 @@ public class PoliceAIHandler {
      * Festnahme eines Spielers
      */
     private void arrestPlayer(CustomNPCEntity police, ServerPlayer player, boolean surrendered) {
+        de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "arrested", 1, "");
         int wantedLevel = CrimeManager.getWantedLevel(player.getUUID());
         if (wantedLevel <= 0) return; // Kein Wanted-Level mehr
 

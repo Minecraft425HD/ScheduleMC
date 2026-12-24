@@ -227,6 +227,7 @@ public class KeyItem extends Item {
             DoorBlock door = (DoorBlock) state.getBlock();
             door.setOpen(null, level, state, pos, true);
             player.sendSystemMessage(Component.translatable("lock.key.unlocked"));
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
 
             // Automatisch schliessen nach 3 Sekunden
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {

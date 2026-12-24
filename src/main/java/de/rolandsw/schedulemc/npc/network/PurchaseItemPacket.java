@@ -231,6 +231,8 @@ public class PurchaseItemPacket {
 
             if (success) {
                 LOGGER.info("Vehicle purchase successful, reducing stock");
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "purchase", 1, net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(entry.getItem().getItem()) + "|" + merchant.getNpcName());
                 // Reduziere Lagerbestand (nutze Warehouse-Integration)
                 merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
             } else {
@@ -251,6 +253,8 @@ public class PurchaseItemPacket {
         // Transaktion durchführen - EconomyManager.withdraw() ist atomar und prüft Balance
         if (EconomyManager.withdraw(player.getUUID(), totalPrice)) {
             player.getInventory().add(itemToGive);
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "purchase", quantity, net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getKey(entry.getItem().getItem()) + "|" + merchant.getNpcName());
             if (discountApplicable) {
                 de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.consume(merchantUUID, player.getUUID());
             }

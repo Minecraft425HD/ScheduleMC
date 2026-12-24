@@ -95,6 +95,7 @@ public enum ObjectiveType {
     DELIVER_ITEM("Deliver item", "D", 0xFF8B6914, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("item_id", "Item", "minecraft:paper", ParamWidget.TEXT),
+                    new ParamDef("amount", "Amount", "1", ParamWidget.NUMBER),
                     new ParamDef("plot_id", "Target plot", "", ParamWidget.DROPDOWN_PLOT)
             }),
     PICK_LOCK("Pick lock", "L", 0xFFCCA300, Category.INTERACTION,

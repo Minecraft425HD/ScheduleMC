@@ -230,7 +230,10 @@ public class CustomNPCEntity extends PathfinderMob {
         if (!this.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
             // Normal: Öffne Interaktions-GUI (auch für TOW_TRUCK_DRIVER)
             // Rechnungen können über die GUI aufgerufen werden
-            openInteractionMenu(serverPlayer);
+            // Ein Missionsschritt mit diesem NPC geht dem normalen Menue vor
+            if (hand != InteractionHand.MAIN_HAND || !de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onNpcInteract(serverPlayer, this)) {
+                openInteractionMenu(serverPlayer);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -954,6 +957,10 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     // Verhindern von Schaden (optional - kann angepasst werden)
+    public void setMissionVulnerable(boolean vulnerable) {
+        this.missionVulnerable = vulnerable;
+    }
+
     @Override
     public boolean isInvulnerable() {
         // Im normalen Zustand sind NPCs unverwundbar.

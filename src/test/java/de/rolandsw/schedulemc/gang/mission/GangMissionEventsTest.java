@@ -57,7 +57,8 @@ class GangMissionEventsTest {
     @Test
     void everyIncrementalTemplateIsReachableByAnEvent() {
         for (MissionTemplate t : MissionTemplate.values()) {
-            if (t.getTrackingMode() != MissionTemplate.TrackingMode.INCREMENTAL) continue;
+            // Szenario-Auftraege schliesst die ScenarioEngine ab, nicht ein Spielereignis
+            if (t.getTrackingMode() != MissionTemplate.TrackingMode.INCREMENTAL || t.isScenario()) continue;
             var event = EVENTS.get(t.getTrackingKey());
             assertThat(event).as("event path for %s (%s)", t, t.getTrackingKey()).isNotNull();
 

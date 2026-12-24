@@ -573,6 +573,7 @@ public class ScheduleMC {
             java.nio.file.Path configDir = de.rolandsw.schedulemc.util.WorldPaths.dir();
             de.rolandsw.schedulemc.gang.mission.GangMissionManager.initialize(configDir);
             de.rolandsw.schedulemc.gang.scenario.ScenarioManager.initialize(configDir);
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.initialize(configDir);
             LOGGER.info("Gang System initialized (incl. Mission Manager + Scenario Manager)");
 
             // Player Mission System
@@ -924,7 +925,7 @@ public class ScheduleMC {
 
             // Player-Mission Executor + Proximity-Checker
             try {
-                de.rolandsw.schedulemc.mission.scenario.PlayerMissionScenarioExecutor.tick(server);
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.tick(server);
                 de.rolandsw.schedulemc.mission.proximity.NPCProximityChecker.tick(server);
             } catch (Exception e) {
                 LOGGER.error("PlayerMission: Fehler im Executor/ProximityChecker", e);
@@ -978,6 +979,7 @@ public class ScheduleMC {
             }
 
             // Gang System - Save missions + reset singletons
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.shutdown();
             de.rolandsw.schedulemc.gang.scenario.ScenarioManager.resetInstance();
             de.rolandsw.schedulemc.gang.mission.GangMissionManager.resetInstance();
             de.rolandsw.schedulemc.gang.GangManager.resetInstance();

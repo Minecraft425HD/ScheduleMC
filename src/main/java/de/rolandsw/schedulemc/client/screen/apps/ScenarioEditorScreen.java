@@ -76,7 +76,8 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] DIFFICULTIES = {"1 - Easy", "2 - Normal", "3 - Medium", "4 - Hard", "5 - Extreme"};
     private static final String[] ENTITY_TYPES = {"zombie", "skeleton", "spider", "creeper", "enderman",
             "witch", "pillager", "vindicator", "ravager", "phantom"};
-    private static final String[] VEHICLE_TYPES = {"CAR", "MOTORCYCLE", "TRUCK", "BUS", "BOAT", "HELICOPTER"};
+    // "CAR" steht fuer jedes Fahrzeug der Mod, die uebrigen fuer ein bestimmtes Fahrgestell
+    private static final String[] VEHICLE_TYPES = {"CAR", "LIMOUSINE", "VAN", "TRUCK", "OFFROAD", "LUXURY", "BOAT"};
     private static final String[] OUTFIT_TYPES = {"POLICE_OFFICER", "DOCTOR", "CONSTRUCTION_WORKER", "BUSINESSPERSON",
             "COURIER", "MECHANIC"};
     private static final String[] METHOD_TYPES = {"DISTRACTION", "BRIBE", "FALSE_ALARM", "NOISE", "BAIT"};

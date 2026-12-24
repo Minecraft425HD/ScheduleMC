@@ -253,6 +253,7 @@ public class ScenarioTemplates {
         y += STEP;
         ScenarioObjective deliver = new ScenarioObjective("o3", ObjectiveType.DELIVER_ITEM, CX, y);
         deliver.setParam("item_id", "minecraft:paper"); deliver.setParam("plot_id", "");
+        deliver.setParam("amount", "3");
         y += STEP;
         ScenarioObjective reward = new ScenarioObjective("r0", ObjectiveType.REWARD, CX, y);
         reward.setParam("xp", "80"); reward.setParam("money", "2000");
@@ -284,6 +285,7 @@ public class ScenarioTemplates {
         y += STEP;
         ScenarioObjective deliver = new ScenarioObjective("o3", ObjectiveType.DELIVER_ITEM, CX, y);
         deliver.setParam("item_id", "minecraft:sugar"); deliver.setParam("plot_id", "");
+        deliver.setParam("amount", "10");
         y += STEP;
         ScenarioObjective evade = new ScenarioObjective("o4", ObjectiveType.EVADE_POLICE, CX, y);
         evade.setParam("wanted_level", "2"); evade.setParam("duration", "90");

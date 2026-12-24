@@ -90,6 +90,8 @@ public class RequestGangDataPacket {
             if (mm != null) {
                 UUID gangId = gang.getGangId();
                 for (GangMission m : mm.getMissions(gangId)) {
+                    boolean running = m.getScenarioId() != null && de.rolandsw.schedulemc.mission.scenario.engine
+                            .ScenarioEngine.isGangJobRunning(gangId, m.getMissionId());
                     missionInfos.add(new SyncGangDataPacket.MissionInfo(
                             m.getMissionId(),
                             m.getType().ordinal(),
@@ -99,7 +101,9 @@ public class RequestGangDataPacket {
                             m.getXpReward(),
                             m.getMoneyReward(),
                             m.isCompleted(),
-                            m.isClaimable()
+                            m.isClaimable(),
+                            m.getScenarioId() != null && !m.isCompleted() && !running,
+                            running
                     ));
                 }
 

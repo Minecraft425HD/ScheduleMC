@@ -172,6 +172,7 @@ public class KeyRingItem extends Item {
         DoorBlock door = (DoorBlock) level.getBlockState(pos).getBlock();
         door.setOpen(null, level, level.getBlockState(pos), pos, !level.getBlockState(pos).getValue(DoorBlock.OPEN));
         player.sendSystemMessage(Component.translatable("lock.ring.unlocked"));
+        de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
 
         return InteractionResult.SUCCESS;
     }

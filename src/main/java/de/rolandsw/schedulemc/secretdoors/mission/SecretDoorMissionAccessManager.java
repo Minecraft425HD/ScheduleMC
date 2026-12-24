@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.secretdoors.mission;
 
 import de.rolandsw.schedulemc.gang.scenario.ScenarioObjective;
-import de.rolandsw.schedulemc.mission.scenario.PlayerMissionScenarioExecutor;
+import de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine;
 import de.rolandsw.schedulemc.secretdoors.blockentity.HiddenSwitchBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blockentity.SecretDoorBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -70,7 +70,7 @@ public final class SecretDoorMissionAccessManager {
             return true;
         }
 
-        for (ScenarioObjective objective : PlayerMissionScenarioExecutor.getActiveObjectivesForPlayer(player.getUUID())) {
+        for (ScenarioObjective objective : ScenarioEngine.getActiveObjectivesForPlayer(player.getUUID())) {
             String objectiveLockId = objective.getParam("lock_id");
             if (objectiveLockId != null && objectiveLockId.equalsIgnoreCase(lockId)) {
                 return true;

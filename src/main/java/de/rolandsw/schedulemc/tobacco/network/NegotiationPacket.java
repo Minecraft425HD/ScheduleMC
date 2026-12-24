@@ -286,6 +286,8 @@ public class NegotiationPacket {
 
                 // Missionen: Verkauf an NPC zaehlen
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireItemSoldToNpc(player, 1);
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "sale", 1,
+                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(soldItem.getItem()) + "|" + npc.getNpcName());
                 // Gang missions: sale, variety, trade and tip (price above the fair price)
                 de.rolandsw.schedulemc.gang.mission.GangMissionHooks.sold(player.getUUID(),
                         drugType + ":" + variantStr, 1, drugType != DrugType.TOBACCO);

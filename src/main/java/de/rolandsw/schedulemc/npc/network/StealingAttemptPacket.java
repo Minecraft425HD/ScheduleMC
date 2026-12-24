@@ -80,6 +80,7 @@ public class StealingAttemptPacket {
                         // ═══════════════════════════════════════════
                         ItemStack stolenItem = ItemStack.EMPTY;
                         double stolenMoney = 0.0;
+                        de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "theft", 1, "theft|" + npc.getNpcName());
 
                         if (LOGGER.isDebugEnabled()) {
                             LOGGER.debug("[STEALING] Player: {} - StealType: {}", player.getName().getString(), stealType);

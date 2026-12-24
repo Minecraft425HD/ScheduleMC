@@ -83,6 +83,7 @@ public class LockPickItem extends Item {
             player.sendSystemMessage(Component.translatable("lock.pick.success", (int)(chance * 100)));
             de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
             reportBreakIn(player, pos, lockData);
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
         } else {
             player.sendSystemMessage(Component.translatable("lock.pick.failed", (int)(chance * 100)));
 

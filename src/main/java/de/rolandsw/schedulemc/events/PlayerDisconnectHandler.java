@@ -75,8 +75,7 @@ public class PlayerDisconnectHandler {
             // Cleanup Territory Tracker
             TerritoryTracker.cleanupPlayer(playerUUID);
 
-            // Cleanup Mission Scenario Executor + Proximity Checker
-            de.rolandsw.schedulemc.mission.scenario.PlayerMissionScenarioExecutor.clearPlayerState(playerUUID);
+            // Cleanup Proximity Checker
             de.rolandsw.schedulemc.mission.proximity.NPCProximityChecker.clearPlayerState(playerUUID);
             de.rolandsw.schedulemc.secretdoors.mission.SecretDoorMissionAccessManager.clearPlayerAccess(player);
 
