@@ -47,8 +47,8 @@ public class RefineryScreen extends AbstractContainerScreen<RefineryMenu> {
         int y = topPos;
 
         // Panel background
-        g.fill(x,     y,     x + 176, y + 166, COLOR_BG);
-        g.fill(x + 2, y + 2, x + 174, y + 164, COLOR_PANEL);
+        g.fill(x,     y,     x + 176, y + imageHeight, COLOR_BG);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, COLOR_PANEL);
         g.fill(x + 2, y + 2, x + 174, y + 18,  COLOR_HEADER);
 
         // Fuel bar background (x=8, y=22, 10px wide, 28px tall)

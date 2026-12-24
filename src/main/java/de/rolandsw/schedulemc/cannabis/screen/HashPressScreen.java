@@ -44,8 +44,8 @@ public class HashPressScreen extends AbstractContainerScreen<HashPressMenu> {
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, UiTheme.LINE);
-        g.fill(x + 2, y + 2, x + 174, y + 164, UiTheme.BG);
+        g.fill(x,     y,     x + 176, y + imageHeight, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, UiTheme.BG);
         g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots

@@ -54,8 +54,8 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, UiTheme.LINE);
-        g.fill(x + 2, y + 2, x + 174, y + 164, UiTheme.BG);
+        g.fill(x,     y,     x + 176, y + imageHeight, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, UiTheme.BG);
         g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots (2 inputs left, 1 output right)

@@ -18,9 +18,20 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Honig: Reife nach Sekunden statt Minuten, Alter beim Umlegen verloren
 - Tabak: Auspacken wandelte Sorten um, Verpackung ging verloren, Verkauf ohne Geld, Platzhalterwerte im Verhandlungsfenster, fehlende Abstandspruefungen, Flasche an fremden Pflanzen
 - Cannabis/Koka/Mohn: Ernte doppelt; Cannabis: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Loesungsmittel ging verloren, Trimmstation mischte Sorten
+- Anzeige-Slots (11 Menues): Zahlentaste kopierte Items beliebig oft; diese Fenster liessen die Schnellleiste ausserhalb des Hintergrunds
+- Koka: Entnahme mischte Sorten/Qualitaeten, Crack-Kocher wertete Qualitaet auf, Brennstoff verschwendet, Inhalte beim Abbauen verloren
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
+
+## Arbeitsstand (zum Weitermachen nach Unterbrechung)
+
+- Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
+- Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
+- Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: poppy, meth, lsd, mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
+- Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
+- Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
 ## Dateien
 
@@ -406,54 +417,54 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] client/screen/phone/PhoneScreen.java (141)
 
 ### coca
-- [ ] coca/CocaType.java (95)
-- [ ] coca/CrackQuality.java (81)
+- [x] coca/CocaType.java (95)
+- [x] coca/CrackQuality.java (81)
 
 ### coca/blockentity
-- [ ] coca/blockentity/AbstractExtractionVatBlockEntity.java (348)
-- [ ] coca/blockentity/AbstractRefineryBlockEntity.java (367)
-- [ ] coca/blockentity/BigExtractionVatBlockEntity.java (26)
-- [ ] coca/blockentity/BigRefineryBlockEntity.java (21)
-- [ ] coca/blockentity/CocaBlockEntities.java (71)
-- [ ] coca/blockentity/CrackCookerBlockEntity.java (265)
-- [ ] coca/blockentity/MediumExtractionVatBlockEntity.java (26)
-- [ ] coca/blockentity/MediumRefineryBlockEntity.java (21)
-- [ ] coca/blockentity/SmallExtractionVatBlockEntity.java (21)
-- [ ] coca/blockentity/SmallRefineryBlockEntity.java (21)
+- [x] coca/blockentity/AbstractExtractionVatBlockEntity.java (348)
+- [x] coca/blockentity/AbstractRefineryBlockEntity.java (367)
+- [x] coca/blockentity/BigExtractionVatBlockEntity.java (26)
+- [x] coca/blockentity/BigRefineryBlockEntity.java (21)
+- [x] coca/blockentity/CocaBlockEntities.java (71)
+- [x] coca/blockentity/CrackCookerBlockEntity.java (265)
+- [x] coca/blockentity/MediumExtractionVatBlockEntity.java (26)
+- [x] coca/blockentity/MediumRefineryBlockEntity.java (21)
+- [x] coca/blockentity/SmallExtractionVatBlockEntity.java (21)
+- [x] coca/blockentity/SmallRefineryBlockEntity.java (21)
 
 ### coca/blocks
-- [ ] coca/blocks/BigExtractionVatBlock.java (57)
-- [ ] coca/blocks/BigRefineryBlock.java (59)
-- [ ] coca/blocks/CocaBlocks.java (139)
-- [ ] coca/blocks/CocaPlantBlock.java (344)
-- [ ] coca/blocks/CrackCookerBlock.java (77)
-- [ ] coca/blocks/MediumExtractionVatBlock.java (57)
-- [ ] coca/blocks/MediumRefineryBlock.java (59)
-- [ ] coca/blocks/SmallExtractionVatBlock.java (57)
-- [ ] coca/blocks/SmallRefineryBlock.java (59)
+- [x] coca/blocks/BigExtractionVatBlock.java (57)
+- [x] coca/blocks/BigRefineryBlock.java (59)
+- [x] coca/blocks/CocaBlocks.java (139)
+- [x] coca/blocks/CocaPlantBlock.java (344)
+- [x] coca/blocks/CrackCookerBlock.java (77)
+- [x] coca/blocks/MediumExtractionVatBlock.java (57)
+- [x] coca/blocks/MediumRefineryBlock.java (59)
+- [x] coca/blocks/SmallExtractionVatBlock.java (57)
+- [x] coca/blocks/SmallRefineryBlock.java (59)
 
 ### coca/data
-- [ ] coca/data/CocaPlantData.java (133)
+- [x] coca/data/CocaPlantData.java (133)
 
 ### coca/items
-- [ ] coca/items/BakingPowderItem.java (27)
-- [ ] coca/items/CocaItems.java (77)
-- [ ] coca/items/CocaPasteItem.java (101)
-- [ ] coca/items/CocaSeedItem.java (36)
-- [ ] coca/items/CocaineItem.java (86)
-- [ ] coca/items/CrackRockItem.java (104)
-- [ ] coca/items/FreshCocaLeafItem.java (100)
+- [x] coca/items/BakingPowderItem.java (27)
+- [x] coca/items/CocaItems.java (77)
+- [x] coca/items/CocaPasteItem.java (101)
+- [x] coca/items/CocaSeedItem.java (36)
+- [x] coca/items/CocaineItem.java (86)
+- [x] coca/items/CrackRockItem.java (104)
+- [x] coca/items/FreshCocaLeafItem.java (100)
 
 ### coca/menu
-- [ ] coca/menu/CocaMenuTypes.java (23)
-- [ ] coca/menu/CrackCookerMenu.java (253)
-- [ ] coca/menu/ExtractionVatMenu.java (235)
-- [ ] coca/menu/RefineryMenu.java (239)
+- [x] coca/menu/CocaMenuTypes.java (23)
+- [x] coca/menu/CrackCookerMenu.java (253)
+- [x] coca/menu/ExtractionVatMenu.java (235)
+- [x] coca/menu/RefineryMenu.java (239)
 
 ### coca/screen
-- [ ] coca/screen/CrackCookerScreen.java (266)
-- [ ] coca/screen/ExtractionVatScreen.java (162)
-- [ ] coca/screen/RefineryScreen.java (165)
+- [x] coca/screen/CrackCookerScreen.java (266)
+- [x] coca/screen/ExtractionVatScreen.java (162)
+- [x] coca/screen/RefineryScreen.java (165)
 
 ### coffee
 - [x] coffee/CoffeeGrindSize.java (39)

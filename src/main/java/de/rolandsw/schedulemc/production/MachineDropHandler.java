@@ -5,10 +5,12 @@ import de.rolandsw.schedulemc.production.blockentity.AbstractItemHandlerBlockEnt
 import de.rolandsw.schedulemc.tobacco.blockentity.AbstractDryingRackBlockEntity;
 import de.rolandsw.schedulemc.tobacco.blockentity.AbstractPackagingTableBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -24,14 +26,36 @@ public final class MachineDropHandler {
         if (!(event.getLevel() instanceof Level level) || level.isClientSide) {
             return;
         }
-        BlockEntity be = level.getBlockEntity(event.getPos());
+        dropAt(level, event.getPos());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onExplosion(ExplosionEvent.Detonate event) {
+        if (!event.getLevel().isClientSide) {
+            event.getAffectedBlocks().forEach(pos -> dropAt(event.getLevel(), pos));
+        }
+    }
+
+    private static void dropAt(Level level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof ContentHolder holder) {
+            holder.drainContents().forEach(stack -> popStacks(level, pos, stack));
+            return;
+        }
         // Mehrblock-Gestell und -Tisch droppen in Block.onRemove (der Abbau kann jeden Teil treffen)
         if (!(be instanceof AbstractItemHandlerBlockEntity machine)
             || be instanceof AbstractDryingRackBlockEntity
             || be instanceof AbstractPackagingTableBlockEntity) {
             return;
         }
-        drop(level, event.getPos(), machine);
+        drop(level, pos, machine);
+    }
+
+    private static void popStacks(Level level, BlockPos pos, ItemStack stack) {
+        ItemStack rest = stack.copy();
+        while (!rest.isEmpty()) {
+            Block.popResource(level, pos, rest.split(rest.getMaxStackSize()));
+        }
     }
 
     public static void drop(Level level, BlockPos pos, AbstractItemHandlerBlockEntity machine) {
@@ -49,10 +73,7 @@ public final class MachineDropHandler {
                 Block.popResource(level, pos, taken);
             }
             // Waehrend der Verarbeitung gesperrte Zutaten
-            var rest = handler.getStackInSlot(slot).copy();
-            while (!rest.isEmpty()) {
-                Block.popResource(level, pos, rest.split(rest.getMaxStackSize()));
-            }
+            popStacks(level, pos, handler.getStackInSlot(slot));
         }
     }
 

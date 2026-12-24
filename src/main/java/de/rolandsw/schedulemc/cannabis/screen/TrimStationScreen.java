@@ -67,8 +67,8 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, UiTheme.LINE);
-        g.fill(x + 2, y + 2, x + 174, y + 164, UiTheme.BG);
+        g.fill(x,     y,     x + 176, y + imageHeight, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, UiTheme.BG);
         g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots: 1 input left, 2 output slots side-by-side right

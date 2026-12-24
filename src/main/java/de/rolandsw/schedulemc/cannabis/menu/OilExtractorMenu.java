@@ -129,6 +129,8 @@ public class OilExtractorMenu extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int button, ClickType type, Player player) {
+        // Anzeige-Slots: Zahlentaste wuerde sonst eine Kopie ins Inventar legen
+        if (type == ClickType.SWAP && slotId >= 0 && slotId < HOTBAR_START) return;
         if (blockEntity == null) return;
         if (type == ClickType.PICKUP) {
             ItemStack cursor = getCarried();

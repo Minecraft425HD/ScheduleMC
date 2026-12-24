@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import de.rolandsw.schedulemc.utility.PlotUtilityManager;
 
-public abstract class AbstractExtractionVatBlockEntity extends BlockEntity implements IUtilityConsumer {
+public abstract class AbstractExtractionVatBlockEntity extends BlockEntity implements IUtilityConsumer, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
 
@@ -97,31 +97,45 @@ public abstract class AbstractExtractionVatBlockEntity extends BlockEntity imple
         return false;
     }
 
+    /** Entnimmt nur Ausgaben gleicher Sorte und Qualitaet, hoechstens einen Stapel. */
     public ItemStack extractAllPaste() {
-        int totalCount = 0;
-        CocaType type = null;
-        TobaccoQuality quality = null;
-
+        ItemStack result = ItemStack.EMPTY;
         for (int i = 0; i < getCapacity(); i++) {
-            if (!outputs[i].isEmpty()) {
-                if (type == null) {
-                    type = CocaPasteItem.getType(outputs[i]);
-                    quality = CocaPasteItem.getQuality(outputs[i]);
-                }
-                totalCount += outputs[i].getCount();
-                outputs[i] = ItemStack.EMPTY;
-                inputs[i] = ItemStack.EMPTY;
-                slotStartTime[i] = -1L;
-                cocaTypes[i] = null;
-                qualities[i] = null;
-            }
+            if (!fitsInto(result, outputs[i])) continue;
+            if (result.isEmpty()) result = outputs[i].copy();
+            else result.grow(outputs[i].getCount());
+            outputs[i] = ItemStack.EMPTY;
+            inputs[i] = ItemStack.EMPTY;
+            slotStartTime[i] = -1L;
+            cocaTypes[i] = null;
+            qualities[i] = null;
         }
 
         setChanged();
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
         }
-        return totalCount > 0 ? CocaPasteItem.create(type, quality, totalCount) : ItemStack.EMPTY;
+        return result;
+    }
+
+    private static boolean fitsInto(ItemStack group, ItemStack next) {
+        if (next.isEmpty()) return false;
+        return group.isEmpty() || (ItemStack.isSameItemSameTags(group, next)
+            && group.getCount() + next.getCount() <= group.getMaxStackSize());
+    }
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        for (int i = 0; i < getCapacity(); i++) {
+            if (!inputs[i].isEmpty()) contents.add(inputs[i]);
+            if (!outputs[i].isEmpty()) contents.add(outputs[i]);
+            inputs[i] = ItemStack.EMPTY;
+            outputs[i] = ItemStack.EMPTY;
+            slotStartTime[i] = -1L;
+        }
+        setChanged();
+        return contents;
     }
 
     public void addDiesel(int amount) {
@@ -191,17 +205,13 @@ public abstract class AbstractExtractionVatBlockEntity extends BlockEntity imple
     }
 
     public ItemStack getOutputDisplayItem() {
-        int count = 0;
-        ItemStack template = null;
+        ItemStack result = ItemStack.EMPTY;
         for (int i = 0; i < getCapacity(); i++) {
-            if (!outputs[i].isEmpty()) {
-                if (template == null) template = outputs[i].copy();
-                count += outputs[i].getCount();
-            }
+            if (!fitsInto(result, outputs[i])) continue;
+            if (result.isEmpty()) result = outputs[i].copy();
+            else result.grow(outputs[i].getCount());
         }
-        if (template == null) return ItemStack.EMPTY;
-        template.setCount(count);
-        return template;
+        return result;
     }
 
     public float getAverageExtractionPercentage() {
