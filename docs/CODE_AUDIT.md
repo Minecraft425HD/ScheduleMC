@@ -589,20 +589,20 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] data/DailyReward.java (96)
 
 ### economy
-- [ ] economy/AntiExploitManager.java (221)
-- [ ] economy/BlockShopCatalog.java (106)
+- [x] economy/AntiExploitManager.java (221)
+- [x] economy/BlockShopCatalog.java (106)
 - [x] economy/CreditLoan.java (181)
 - [x] economy/CreditLoanManager.java (298)
-- [ ] economy/CreditScore.java (227)
+- [x] economy/CreditScore.java (227)
 - [x] economy/CreditScoreManager.java (251)
 - [x] economy/DailyRevenueRecord.java (46)
 - [x] economy/EconomicEvent.java (71)
 - [x] economy/EconomyController.java (732)
-- [ ] economy/EconomyCycle.java (326)
+- [x] economy/EconomyCycle.java (326)
 - [x] economy/EconomyCyclePhase.java (184)
 - [x] economy/EconomyManager.java (489)
 - [x] economy/FeeManager.java (97)
-- [ ] economy/GlobalEconomyTracker.java (324)
+- [x] economy/GlobalEconomyTracker.java (324)
 - [x] economy/InterestManager.java (216)
 - [x] economy/ItemCategory.java (138)
 - [x] economy/Loan.java (124)
@@ -612,8 +612,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] economy/PlayerJoinHandler.java (178)
 - [x] economy/PlotTaxService.java (144)
 - [x] economy/PriceBounds.java (87)
-- [ ] economy/PriceManager.java (450)
-- [ ] economy/RateLimiter.java (91)
+- [x] economy/PriceManager.java (450)
+- [x] economy/RateLimiter.java (91)
 - [x] economy/RecurringPayment.java (121)
 - [x] economy/RecurringPaymentEventHandler.java (32)
 - [x] economy/RecurringPaymentInterval.java (47)
@@ -626,7 +626,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] economy/StateAccount.java (149)
 - [x] economy/TaxManager.java (321)
 - [x] economy/Transaction.java (102)
-- [ ] economy/TransactionHistory.java (286)
+- [x] economy/TransactionHistory.java (286)
 - [x] economy/TransactionType.java (58)
 - [x] economy/UnifiedPriceCalculator.java (150)
 - [x] economy/WalletManager.java (244)
@@ -660,7 +660,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### economy/network
 - [x] economy/network/ATMTransactionPacket.java (90)
-- [ ] economy/network/ClientBankDataCache.java (545)
+- [x] economy/network/ClientBankDataCache.java (545)
 - [x] economy/network/EconomyNetworkHandler.java (56)
 - [x] economy/network/RequestATMDataPacket.java (50)
 - [x] economy/network/RequestBankDataPacket.java (205)
@@ -671,7 +671,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] economy/package-info.java (61)
 
 ### economy/screen
-- [ ] economy/screen/ATMScreen.java (267)
+- [x] economy/screen/ATMScreen.java (267)
 
 ### events
 - [ ] events/BlockProtectionHandler.java (783)

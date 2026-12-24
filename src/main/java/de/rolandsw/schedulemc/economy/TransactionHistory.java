@@ -247,13 +247,17 @@ public class TransactionHistory {
             // Erstelle config Verzeichnis falls nicht vorhanden
             Files.createDirectories(savePath.getParent());
 
-            try (Writer writer = Files.newBufferedWriter(savePath)) {
+            java.nio.file.Path temp = savePath.resolveSibling(savePath.getFileName() + ".tmp");
+            try (Writer writer = Files.newBufferedWriter(temp)) {
                 gson.toJson(transactions, writer);
-                needsSave = false;
-
-                LOGGER.debug("Saved {} transactions for {} players",
-                    countTotalTransactions(), transactions.size());
             }
+            // Erst ersetzen, wenn vollstaendig geschrieben (Absturz mitten im Speichern)
+            Files.move(temp, savePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            needsSave = false;
+
+            LOGGER.debug("Saved {} transactions for {} players",
+                countTotalTransactions(), transactions.size());
         } catch (Exception e) {
             LOGGER.error("Failed to save transaction history", e);
         }
