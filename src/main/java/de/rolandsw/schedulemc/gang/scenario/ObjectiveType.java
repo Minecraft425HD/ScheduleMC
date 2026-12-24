@@ -37,7 +37,12 @@ public enum ObjectiveType {
     DRIVE_TO("Drive to destination", "A", 0xFF2E86C1, Category.MOVEMENT,
             new ParamDef[]{
                     new ParamDef("plot_id", "Destination", "", ParamWidget.DROPDOWN_PLOT),
-                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE)
+                    new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
+                    // Ohne Grundstueck kann auch ein Punkt angefahren werden
+                    new ParamDef("x", "X", "0", ParamWidget.COORD),
+                    new ParamDef("y", "Y", "64", ParamWidget.COORD),
+                    new ParamDef("z", "Z", "0", ParamWidget.COORD),
+                    new ParamDef("radius", "Radius", "8", ParamWidget.NUMBER)
             }),
     ENTER_BUILDING("Enter building", "E", 0xFF2471A3, Category.MOVEMENT,
             new ParamDef[]{
@@ -128,7 +133,8 @@ public enum ObjectiveType {
             new ParamDef[]{
                     new ParamDef("npc_name", "Merchant", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("merchant_cat", "Category", "GROCERY", ParamWidget.DROPDOWN_MERCHANT_CAT),
-                    new ParamDef("item_id", "Item", "minecraft:bread", ParamWidget.TEXT)
+                    new ParamDef("item_id", "Item", "minecraft:bread", ParamWidget.TEXT),
+                    new ParamDef("amount", "Amount", "1", ParamWidget.NUMBER)
             }),
     RECEIVE_KEY("Obtain key", "\uD83D\uDD11", 0xFF8E44AD, Category.INTERACTION,
             new ParamDef[]{
@@ -384,7 +390,8 @@ public enum ObjectiveType {
     LAUNDER_MONEY("Money laundering", "L", 0xFFB8860B, Category.ECONOMY,
             new ParamDef[]{
                     new ParamDef("amount", "Amount", "5000", ParamWidget.NUMBER),
-                    new ParamDef("plot_id", "Place", "", ParamWidget.DROPDOWN_PLOT)
+                    new ParamDef("plot_id", "Place", "", ParamWidget.DROPDOWN_PLOT),
+                    new ParamDef("fee_percent", "Fee (%)", "10", ParamWidget.NUMBER)
             }),
     COLLECT_DEBT("Collect debt", "S", 0xFFAA8800, Category.ECONOMY,
             new ParamDef[]{
@@ -628,17 +635,20 @@ public enum ObjectiveType {
     NPC_GIVE_MISSION("Accept job", "\uD83D\uDCCB", 0xFF26C6DA, Category.STORY,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
-                    new ParamDef("dialog_id", "Dialogue ID", "give_mission", ParamWidget.TEXT)
+                    new ParamDef("dialog_id", "Dialogue ID", "give_mission", ParamWidget.TEXT),
+                    new ParamDef("dialog", "What the NPC says", "", ParamWidget.TEXT)
             }),
     NPC_COMPLETE_MISSION("Turn in job", "\u2714", 0xFF00ACC1, Category.STORY,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
-                    new ParamDef("dialog_id", "Dialogue ID", "complete_mission", ParamWidget.TEXT)
+                    new ParamDef("dialog_id", "Dialogue ID", "complete_mission", ParamWidget.TEXT),
+                    new ParamDef("dialog", "What the NPC says", "", ParamWidget.TEXT)
             }),
     MISSION_FAIL_COND("Abort condition", "\u2715", 0xFFEF5350, Category.STORY,
             new ParamDef[]{
                     new ParamDef("condition_key", "Condition", "player_died", ParamWidget.DROPDOWN_TRACKING_KEY),
-                    new ParamDef("threshold", "Threshold", "1", ParamWidget.NUMBER)
+                    new ParamDef("threshold", "Threshold", "1", ParamWidget.NUMBER),
+                    new ParamDef("fail_message", "Error message", "", ParamWidget.TEXT)
             }),
     PLAYER_NOTIFY("Show hint", "\uD83D\uDCAC", 0xFF80DEEA, Category.STORY,
             new ParamDef[]{

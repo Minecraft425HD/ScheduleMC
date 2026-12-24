@@ -51,10 +51,10 @@ final class SocialBlocks {
                     return true;
                 }));
 
-        map.put(ObjectiveType.LAUNDER_MONEY, moneyAtPlot("Sneak at %s to launder %s (10%% fee).", (c, p) -> {
+        map.put(ObjectiveType.LAUNDER_MONEY, moneyAtPlot("Sneak at %s to launder %s.", (c, p) -> {
             int amount = c.num("amount", 5000);
             if (!c.pay(p, amount)) return false;
-            c.receive(p, amount * 9 / 10);
+            c.receive(p, amount - amount * Math.max(0, Math.min(100, c.num("fee_percent", 10))) / 100);
             return true;
         }, "amount", 5000));
 

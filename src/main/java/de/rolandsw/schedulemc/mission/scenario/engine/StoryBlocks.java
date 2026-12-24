@@ -168,19 +168,24 @@ final class StoryBlocks {
                 .of(c -> Tx.c("Pick up the job from %s (right-click).", c.npcName("npc_name")))
                 .onStart(c -> TravelBlocks.waypointNpc(c, "npc_name"))
                 .talk("npc_name", (c, p, npc) -> {
-                    p.sendSystemMessage(Tx.c("§e%s: §fI have a job for you.", npc.getNpcName()));
+                    p.sendSystemMessage(Tx.c("§e%s: §f%s", npc.getNpcName(),
+                            Tx.c(c.str("dialog", "I have a job for you."))));
                     return true;
                 }));
         map.put(ObjectiveType.NPC_COMPLETE_MISSION, Step
                 .of(c -> Tx.c("Report back to %s (right-click).", c.npcName("npc_name")))
                 .onStart(c -> TravelBlocks.waypointNpc(c, "npc_name"))
                 .talk("npc_name", (c, p, npc) -> {
-                    p.sendSystemMessage(Tx.c("§e%s: §fWell done.", npc.getNpcName()));
+                    p.sendSystemMessage(Tx.c("§e%s: §f%s", npc.getNpcName(), Tx.c(c.str("dialog", "Well done."))));
                     return true;
                 }));
 
-        map.put(ObjectiveType.MISSION_FAIL_COND, Step.instant(c ->
-                c.run.failConditions.put(c.str("condition_key", "player_died"), c.num("threshold", 1))));
+        map.put(ObjectiveType.MISSION_FAIL_COND, Step.instant(c -> {
+            String key = c.str("condition_key", "player_died");
+            // Gezaehlt wird ab diesem Schritt
+            c.run.failConditions.put(key, c.run.counters.getOrDefault(key, 0) + c.num("threshold", 1));
+            if (!c.str("fail_message").isEmpty()) c.run.flags.put("fail_" + key, c.str("fail_message"));
+        }));
 
         map.put(ObjectiveType.MISSION_TIMER, Step.instant(c -> {
             c.run.deadline = c.ticks("time_limit", 300);

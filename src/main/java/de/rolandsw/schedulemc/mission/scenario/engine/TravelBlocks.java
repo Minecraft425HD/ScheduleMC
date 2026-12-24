@@ -100,9 +100,13 @@ final class TravelBlocks {
                 .until((c, p) -> p.getY() >= c.num("min_y", 80) && c.onPlot(p, "plot_id", 8)));
 
         map.put(ObjectiveType.DRIVE_TO, Step
-                .of(c -> Tx.c("Drive a vehicle to %s.", c.plotName("plot_id")))
-                .onStart(c -> waypointPlot(c, "plot_id"))
-                .until((c, p) -> driving(c, p) && c.onPlot(p, "plot_id", 8)));
+                .of(c -> Tx.c("Drive a vehicle to %s.", toPoint(c) ? coords(c.pos()) : c.plotName("plot_id")))
+                .onStart(c -> {
+                    if (toPoint(c)) waypoint(c, c.pos());
+                    else waypointPlot(c, "plot_id");
+                })
+                .until((c, p) -> driving(c, p)
+                        && (toPoint(c) ? c.near(p, c.pos(), c.num("radius", 8)) : c.onPlot(p, "plot_id", 8))));
 
         map.put(ObjectiveType.ESCAPE_IN_VEHICLE, Step
                 .of(c -> Tx.c("Flee by vehicle to %s.", c.plotName("plot_id")))
@@ -207,6 +211,11 @@ final class TravelBlocks {
     // ═══════════════════════════════════════════════════════════
     // HILFEN
     // ═══════════════════════════════════════════════════════════
+
+    /** Ohne Grundstueck, aber mit Koordinaten: ein Punkt ist das Ziel. */
+    private static boolean toPoint(BlockContext c) {
+        return !c.hasPlot("plot_id") && (c.num("x", 0) != 0 || c.num("z", 0) != 0);
+    }
 
     static String coords(BlockPos pos) {
         return pos.getX() + " " + pos.getY() + " " + pos.getZ();

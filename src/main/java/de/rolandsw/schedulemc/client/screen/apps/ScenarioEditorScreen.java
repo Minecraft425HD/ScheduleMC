@@ -287,6 +287,7 @@ public class ScenarioEditorScreen extends Screen {
         nameField = new EditBox(this.font, 44, this.height - STATUS_H + 3, 66, 10, de.rolandsw.schedulemc.util.Tx.c("Name"));
         nameField.setMaxLength(30);
         nameField.setValue(currentScenario.getName());
+        nameField.moveCursorToStart();
         nameField.setResponder(s -> currentScenario.setName(s));
         nameField.setBordered(false);
         nameField.setTextColor(0xFFFFFF);

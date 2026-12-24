@@ -546,7 +546,8 @@ public final class ScenarioEngine {
             Integer limit = run.failConditions.get(key);
             if (limit != null && count >= limit) {
                 run.failConditions.remove(key);
-                fail(player.server, run, scenario, Tx.c("An abort condition was met."));
+                fail(player.server, run, scenario,
+                        Tx.c(run.flags.getOrDefault("fail_" + key, "An abort condition was met.")));
             }
         }, (handler, context) -> handler.event(context, player, key, amount, detail));
     }

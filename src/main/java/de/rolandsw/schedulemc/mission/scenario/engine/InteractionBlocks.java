@@ -39,11 +39,13 @@ final class InteractionBlocks {
                 }));
 
         map.put(ObjectiveType.BUY_ITEM, Step
-                .of(c -> Tx.c("Buy %s from %s.", itemName(c.str("item_id")), c.npcName("npc_name")))
+                .of(c -> Tx.c("Buy %s x %s from %s.", c.num("amount", 1), itemName(c.str("item_id")),
+                        c.npcName("npc_name")))
                 .onStart(c -> TravelBlocks.waypointNpc(c, "npc_name"))
                 .onEvent((c, p, key, amount, detail) -> {
                     if (key.equals("purchase") && detail.startsWith(c.str("item_id") + "|") && npcDetail(c, detail)) {
-                        c.done();
+                        c.state.progress += amount;
+                        if (c.state.progress >= c.num("amount", 1)) c.done();
                     }
                 }));
 
