@@ -152,8 +152,7 @@ public class InputValidation {
         }
         // SICHERHEIT: Blockiere System-Dateien
         String lower = trimmed.toLowerCase(Locale.ROOT);
-        if ("con".equals(lower) || "prn".equals(lower) || "aux".equals(lower) ||
-            "nul".equals(lower) || lower.startsWith("com") || lower.startsWith("lpt")) {
+        if (lower.matches("(con|prn|aux|nul|com[0-9]|lpt[0-9])(\\..*)?")) {
             return Result.failure("validation.skin.reserved_filename");
         }
         return Result.success(trimmed);
