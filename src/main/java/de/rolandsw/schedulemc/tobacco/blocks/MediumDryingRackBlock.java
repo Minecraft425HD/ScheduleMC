@@ -161,6 +161,9 @@ public class MediumDryingRackBlock extends Block implements EntityBlock {
 
             // Entferne alle 4 Blöcke
             removeAllParts(level, masterPos, facing);
+            if (!player.isCreative()) {
+                popResource(level, masterPos, new net.minecraft.world.item.ItemStack(this));
+            }
         }
 
         super.playerWillDestroy(level, pos, state, player);

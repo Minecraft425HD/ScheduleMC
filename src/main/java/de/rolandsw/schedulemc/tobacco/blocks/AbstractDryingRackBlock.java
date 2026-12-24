@@ -132,6 +132,9 @@ public abstract class AbstractDryingRackBlock extends Block implements EntityBlo
 
             // Entferne alle 3 Blöcke
             removeAllParts(level, masterPos, facing);
+            if (!player.isCreative()) {
+                popResource(level, masterPos, new net.minecraft.world.item.ItemStack(this));
+            }
         }
 
         super.playerWillDestroy(level, pos, state, player);

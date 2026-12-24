@@ -29,7 +29,9 @@ public class ClimateLampBlockEntity extends BlockEntity implements IUtilityConsu
     }
 
     public ClimateLampBlockEntity(BlockPos pos, BlockState state) {
-        this(pos, state, ClimateLampTier.SMALL);
+        // nach dem Laden muss die Stufe aus dem Block kommen
+        this(pos, state, state.getBlock() instanceof de.rolandsw.schedulemc.mushroom.blocks.ClimateLampBlock lamp
+            ? lamp.getTier() : ClimateLampTier.SMALL);
     }
 
     public ClimateLampTier getTier() {

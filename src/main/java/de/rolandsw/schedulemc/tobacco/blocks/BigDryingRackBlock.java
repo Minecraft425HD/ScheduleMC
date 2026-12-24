@@ -170,6 +170,9 @@ public class BigDryingRackBlock extends Block implements EntityBlock {
 
             // Entferne alle 6 Blöcke
             removeAllParts(level, masterPos, facing);
+            if (!player.isCreative()) {
+                popResource(level, masterPos, new net.minecraft.world.item.ItemStack(this));
+            }
         }
 
         super.playerWillDestroy(level, pos, state, player);

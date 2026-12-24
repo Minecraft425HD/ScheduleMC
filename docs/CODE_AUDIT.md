@@ -26,6 +26,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Meth: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Reinheit im Tooltip sprang, feste Texte
 - LSD: Presse konnte mehr als 64 Blotter erzeugen (beim Speichern verloren), Nachlegen kurz vor Ende, Inhalte beim Abbauen verloren; Tooltip versprach Konsum
 - MDMA: Qualitaet ueber Nachlegen aufwertbar, Nachlegen kurz vor Ende, Inhalte beim Abbauen verloren
+- KRITISCH: 124 Bloecke (alle Maschinen, Toepfe, Lampen, Gestelle) liessen beim Abbauen nichts fallen (keine Beute-Tabellen); im Spiel geprueft, 150 Varianten liefern genau 1 Item
+- Pilze: mittlere/grosse Klimalampe wurde nach dem Neuladen zur kleinen
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -35,7 +37,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: production, utility, weapon, fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -1142,29 +1144,29 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] multiblock/MultiblockHelper.java (151)
 
 ### mushroom
-- [ ] mushroom/MushroomType.java (108)
+- [x] mushroom/MushroomType.java (108)
 
 ### mushroom/blockentity
-- [ ] mushroom/blockentity/ClimateLampBlockEntity.java (155)
-- [ ] mushroom/blockentity/MushroomBlockEntities.java (33)
-- [ ] mushroom/blockentity/WaterTankBlockEntity.java (199)
+- [x] mushroom/blockentity/ClimateLampBlockEntity.java (155)
+- [x] mushroom/blockentity/MushroomBlockEntities.java (33)
+- [x] mushroom/blockentity/WaterTankBlockEntity.java (199)
 
 ### mushroom/blocks
-- [ ] mushroom/blocks/ClimateLampBlock.java (98)
-- [ ] mushroom/blocks/ClimateLampTier.java (54)
-- [ ] mushroom/blocks/MushroomBlocks.java (72)
-- [ ] mushroom/blocks/TemperatureMode.java (51)
-- [ ] mushroom/blocks/WaterTankBlock.java (56)
+- [x] mushroom/blocks/ClimateLampBlock.java (98)
+- [x] mushroom/blocks/ClimateLampTier.java (54)
+- [x] mushroom/blocks/MushroomBlocks.java (72)
+- [x] mushroom/blocks/TemperatureMode.java (51)
+- [x] mushroom/blocks/WaterTankBlock.java (56)
 
 ### mushroom/data
-- [ ] mushroom/data/MushroomPlantData.java (211)
+- [x] mushroom/data/MushroomPlantData.java (211)
 
 ### mushroom/items
-- [ ] mushroom/items/DriedMushroomItem.java (80)
-- [ ] mushroom/items/FreshMushroomItem.java (76)
-- [ ] mushroom/items/ManureBagItem.java (178)
-- [ ] mushroom/items/MushroomItems.java (57)
-- [ ] mushroom/items/SporeSyringeItem.java (43)
+- [x] mushroom/items/DriedMushroomItem.java (80)
+- [x] mushroom/items/FreshMushroomItem.java (76)
+- [x] mushroom/items/ManureBagItem.java (178)
+- [x] mushroom/items/MushroomItems.java (57)
+- [x] mushroom/items/SporeSyringeItem.java (43)
 
 ### network
 - [ ] network/AbstractPacket.java (130)
