@@ -124,9 +124,6 @@ public class HeroinRefineryScreen extends AbstractContainerScreen<HeroinRefinery
                 + String.format("%.1f", prog) + "%",
                 x + 8, y + 85, 0xFFFFFF, false);
 
-        g.drawString(font, Component.translatable("gui.heroin_refinery.inventory_label").getString(),
-                x + 8, y + 130, 0xAAAAAA, false);
-
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
                 de.rolandsw.schedulemc.util.Tx.c("§eAccepted fuels:").getVisualOrderText(),

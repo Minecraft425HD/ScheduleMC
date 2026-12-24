@@ -141,10 +141,6 @@ public class RefineryScreen extends AbstractContainerScreen<RefineryMenu> {
                 + String.format("%.1f", prog) + "%",
                 x + 8, y + 85, 0xFFFFFF, false);
 
-        // Inventar label
-        g.drawString(font, Component.translatable("gui.refinery.inventory_label").getString(),
-                x + 8, y + 130, 0xAAAAAA, false);
-
         // Tooltip: accepted fuels when hovering fuel bar/slot area
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 18 && mouseY < y + 55) {
             List<FormattedCharSequence> tip = List.of(

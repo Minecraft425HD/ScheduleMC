@@ -27,7 +27,7 @@ public class CoffeePackagingTableScreen extends AbstractContainerScreen<CoffeePa
     protected void init() {
         super.init();
 
-        int buttonWidth = 50;
+        int buttonWidth = 54;
         int buttonHeight = 18;
         int centerX = this.leftPos + this.imageWidth / 2;
         int buttonY = this.topPos + 58;
@@ -35,19 +35,19 @@ public class CoffeePackagingTableScreen extends AbstractContainerScreen<CoffeePa
         // 3 Buttons: 250g, 500g, 1kg
         // 250g Button
         this.addRenderableWidget(
-            new UiButton(centerX - 80, buttonY, buttonWidth, buttonHeight, 
+            new UiButton(centerX - 83, buttonY, buttonWidth, buttonHeight, 
                 Component.translatable("gui.coffee.button_250g"), btn -> onPackageButton(250), UiButton.Style.NORMAL)
         );
 
         // 500g Button
         this.addRenderableWidget(
-            new UiButton(centerX - 25, buttonY, buttonWidth, buttonHeight, 
+            new UiButton(centerX - 27, buttonY, buttonWidth, buttonHeight, 
                 Component.translatable("gui.coffee.button_500g"), btn -> onPackageButton(500), UiButton.Style.NORMAL)
         );
 
         // 1kg Button
         this.addRenderableWidget(
-            new UiButton(centerX + 30, buttonY, buttonWidth, buttonHeight, 
+            new UiButton(centerX + 29, buttonY, buttonWidth, buttonHeight, 
                 Component.translatable("gui.coffee.button_1kg"), btn -> onPackageButton(1000), UiButton.Style.NORMAL)
         );
     }

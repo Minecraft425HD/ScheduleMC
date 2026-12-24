@@ -226,9 +226,6 @@ public class CrackCookerScreen extends AbstractContainerScreen<CrackCookerMenu> 
             }
         }
 
-        // Inventar label
-        g.drawString(font, Component.translatable("gui.crack_cooker.inventory_label").getString(),
-                x + 8, y + 130, 0xAAAAAA, false);
     }
 
     @Override

@@ -150,9 +150,6 @@ public class CookingStationScreen extends AbstractContainerScreen<CookingStation
                 + String.format("%.1f", prog) + "%",
                 x + 8, y + 95, 0xFFFFFF, false);
 
-        g.drawString(font, Component.translatable("gui.cooking_station.inventory_label").getString(),
-                x + 8, y + 130, 0xAAAAAA, false);
-
         // Tooltip over water area
         if (mouseX >= x + 5 && mouseX < x + 36 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(

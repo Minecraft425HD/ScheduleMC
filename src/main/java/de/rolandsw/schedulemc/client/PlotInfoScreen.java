@@ -108,7 +108,7 @@ public class PlotInfoScreen extends Screen {
         }, UiButton.Style.NORMAL));
 
         // Kaufen Button (nur wenn zum Verkauf)
-        if (!plot.hasOwner() || plot.isForSale()) {
+        if ((!plot.hasOwner() && plot.isPurchasable()) || plot.isForSale()) {
             addRenderableWidget(new UiButton(leftPos + 10, buttonY, 70, 20, 
                 Component.translatable("gui.plotinfo.button.buy"), button -> {
                     // Sende Purchase-Packet direkt
@@ -257,7 +257,11 @@ public class PlotInfoScreen extends Screen {
         currentY += 60;
 
         // === VERKAUF/MIETE STATUS ===
-        if (!plot.hasOwner()) {
+        if (!plot.hasOwner() && !plot.isPurchasable()) {
+            guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44555555);
+            guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.not_purchasable").getString(), leftPos + 15, currentY + 13, 0xAAAAAA);
+            currentY += 40;
+        } else if (!plot.hasOwner()) {
             // Plot ohne Besitzer = zum Verkauf
             guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44228B22);
             guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.for_sale").getString(), leftPos + 15, currentY + 5, 0x00FF00);

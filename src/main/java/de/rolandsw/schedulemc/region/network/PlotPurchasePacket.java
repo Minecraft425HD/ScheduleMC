@@ -75,7 +75,8 @@ public class PlotPurchasePacket {
                 switch (msg.type) {
                     case BUY:
                         // Prüfe ob Plot kaufbar ist (ohne Besitzer ODER explizit zum Verkauf)
-                        if (plot.hasOwner() && !plot.isForSale()) {
+                        // Oeffentliche und staatliche Grundstuecke ohne Besitzer sind nie kaeuflich
+                        if (plot.hasOwner() ? !plot.isForSale() : !plot.isPurchasable()) {
                             player.sendSystemMessage(Component.translatable("message.plot.not_for_sale"));
                             return;
                         }
