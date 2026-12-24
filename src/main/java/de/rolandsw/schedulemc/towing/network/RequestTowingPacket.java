@@ -101,7 +101,8 @@ public class RequestTowingPacket {
             // Calculate cost
             BlockPos vehiclePos = vehicle.blockPosition();
             BlockPos yardPos = freeSpot.getLocation();
-            double distance = Math.sqrt(vehiclePos.distSqr(yardPos));
+            // Bis zur Hofmitte, damit die Rechnung dem in der App angezeigten Preis entspricht
+            double distance = Math.sqrt(vehiclePos.distSqr(towingYard.getCenter()));
             double totalCost = TowingYardManager.calculateTowingCost(distance);
 
             // Apply membership discount

@@ -148,6 +148,11 @@ public class TowingYardSelectionScreen extends Screen {
 
         // Cost estimate
         double cost = TowingYardManager.calculateTowingCost(distance);
+        var membership = minecraft == null || minecraft.player == null ? null
+            : de.rolandsw.schedulemc.towing.MembershipManager.getMembership(minecraft.player.getUUID());
+        if (membership != null && membership.isActive()) {
+            cost = membership.getTier().calculatePlayerCost(cost);
+        }
         String costText = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(cost);
         int costX = itemX + itemWidth - font.width(costText) - 5;
         guiGraphics.drawString(this.font, "§l" + costText, costX, y + 18, UiTheme.TEXT, false);
@@ -157,14 +162,9 @@ public class TowingYardSelectionScreen extends Screen {
     }
 
     private double calculateDistance(TowingYardInfo yardInfo) {
-        if (minecraft == null || minecraft.player == null) {
-            return 0;
-        }
-
-        BlockPos playerPos = minecraft.player.blockPosition();
-        BlockPos yardCenter = yardInfo.plot.getCenter();
-
-        return Math.sqrt(playerPos.distSqr(yardCenter));
+        // Abgerechnet wird die Strecke des Fahrzeugs, nicht die des Spielers
+        BlockPos vehiclePos = BlockPos.containing(vehicleInfo.x, vehicleInfo.y, vehicleInfo.z);
+        return Math.sqrt(vehiclePos.distSqr(yardInfo.plot.getCenter()));
     }
 
     @Override

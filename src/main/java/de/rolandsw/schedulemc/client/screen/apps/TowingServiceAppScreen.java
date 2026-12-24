@@ -284,7 +284,7 @@ public class TowingServiceAppScreen extends Screen {
         return 0xFF00AA00; // Green
     }
 
-    private double calculateTowingCost(VehicleInfo _vehicleInfo) {
+    private double calculateTowingCost(VehicleInfo vehicleInfo) {
         if (minecraft == null || minecraft.player == null) {
             return 0;
         }
@@ -293,7 +293,8 @@ public class TowingServiceAppScreen extends Screen {
         double distance = TowingYardManager.getAllTowingYards().stream()
             .map(PlotManager::getPlot)
             .filter(plot -> plot != null)
-            .mapToDouble(plot -> Math.sqrt(minecraft.player.blockPosition().distSqr(plot.getCenter())))
+            .mapToDouble(plot -> Math.sqrt(net.minecraft.core.BlockPos.containing(
+                vehicleInfo.x, vehicleInfo.y, vehicleInfo.z).distSqr(plot.getCenter())))
             .min()
             .orElse(100.0); // fallback if no yards are configured yet
 
