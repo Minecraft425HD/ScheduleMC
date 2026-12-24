@@ -79,6 +79,11 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
 
         ItemStack heldItem = player.getItemInHand(hand);
 
+        if (heldItem.getItem() instanceof BlockItem && !be.canEdit(player)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
+            return InteractionResult.SUCCESS;
+        }
+
         // Shift+Rechtsklick mit Block → Tarnung entfernen
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
@@ -143,6 +148,11 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         BlockState doorState = level.getBlockState(doorPos);
         if (!(doorState.getBlock() instanceof AbstractSecretDoorBlock)) {
             player.sendSystemMessage(Component.translatable("message.secret_door.not_a_door"));
+            return;
+        }
+
+        if (!be.getLinkedDoors().contains(doorPos) && be.getLinkedDoorCount() >= HiddenSwitchBlockEntity.MAX_LINKED_DOORS) {
+            player.sendSystemMessage(Component.translatable("message.secret_door.link_full", HiddenSwitchBlockEntity.MAX_LINKED_DOORS));
             return;
         }
 

@@ -41,12 +41,14 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Kredite buchten nach jedem Neustart eine Rate extra; Raten erst beim Abschluss gespeichert; Sparstrafe ignorierte Config; Dauerauftrag zeigte UUIDs
 - Geld aus dem Dispo an andere (Dauerauftrag, Gang-Kasse, Sparkonto, Kopfgeld, Miete, Grundstueckskauf) gesperrt; Einkaeufe im Dispo bleiben (Entscheidung offen)
 - Krankenhaus-Spawn und Gebuehr nicht gespeichert, ohne Spawn Teleport nach 0/64/0; Shop-Konten nie gespeichert
-- KRITISCH: Fremde konnten auf deinem Grundstueck Maschinen/Faesser/Hopper leeren, Lava giessen, Feuer legen; Explosionen von aussen zerstoerten
+- Explosionen von aussen zerstoerten Grundstuecksbloecke; Eimer (Wasser/Lava) waren ungeschuetzt. (Maschinen/Faesser auf gekauften Grundstuecken waren durch BlockProtectionHandler schon geschuetzt.)
+- Verschlossene Tueren: auf fremden Grundstuecken griff kein Dietrich/Schluessel/Code, weil der Grundstuecksschutz zuerst abbrach
 - Lager: ausverkaufte Artikel wurden nie nachgeliefert; doppelt belegte Faecher bezahlt, nicht beliefert; Client sah geleerte Faecher/Verkaeufer weiter
 - /market zeigte immer 0 Artikel (kein Handel gemeldet, Takt nie aufgerufen)
 - Lager-Fenster: Knoepfe ueber Text/ausserhalb, Statistik und NPC-Liste nicht scrollbar, Verkaeuferliste lief ueber
 - Abschleppen: Stellplaetze wurden nie frei, Fahren ohne Spritverbrauch, doppelte Zaehlung, Mitgliedschaft nie verlaengert/nicht kuendbar, deutsche Gebietstitel fest im Code
 - KRITISCH: Tuerschloesser umgehbar (Werkzeug/falscher Schluessel oeffnete Holztueren), Schluessel fuer Holztueren nie herstellbar, Doppelschloss ohne Schluessel per Code
+- Geheimtueren/Schalter/Aufzug: Fremde konnten Tarnung aendern und Aufzuege anbinden; "getrennt"-Meldung bei voller Verknuepfungsliste
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -1651,37 +1653,37 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 
 ### secretdoors
 - [x] secretdoors/SecretDoorCommand.java (150)
-- [ ] secretdoors/SecretDoorEventHandler.java (141)
-- [ ] secretdoors/SecretDoors.java (129)
+- [x] secretdoors/SecretDoorEventHandler.java (141)
+- [x] secretdoors/SecretDoors.java (129)
 
 ### secretdoors/blockentity
-- [ ] secretdoors/blockentity/DoorFillerBlockEntity.java (58)
-- [ ] secretdoors/blockentity/ElevatorBlockEntity.java (268)
-- [ ] secretdoors/blockentity/HiddenSwitchBlockEntity.java (251)
-- [ ] secretdoors/blockentity/SecretDoorBlockEntity.java (362)
+- [x] secretdoors/blockentity/DoorFillerBlockEntity.java (58)
+- [x] secretdoors/blockentity/ElevatorBlockEntity.java (268)
+- [x] secretdoors/blockentity/HiddenSwitchBlockEntity.java (251)
+- [x] secretdoors/blockentity/SecretDoorBlockEntity.java (362)
 
 ### secretdoors/blocks
-- [ ] secretdoors/blocks/AbstractSecretDoorBlock.java (366)
-- [ ] secretdoors/blocks/DoorFillerBlock.java (153)
-- [ ] secretdoors/blocks/ElevatorBlock.java (402)
-- [ ] secretdoors/blocks/HatchBlock.java (39)
-- [ ] secretdoors/blocks/HiddenSwitchBlock.java (234)
-- [ ] secretdoors/blocks/SecretDoorBlock.java (15)
+- [x] secretdoors/blocks/AbstractSecretDoorBlock.java (366)
+- [x] secretdoors/blocks/DoorFillerBlock.java (153)
+- [x] secretdoors/blocks/ElevatorBlock.java (402)
+- [x] secretdoors/blocks/HatchBlock.java (39)
+- [x] secretdoors/blocks/HiddenSwitchBlock.java (234)
+- [x] secretdoors/blocks/SecretDoorBlock.java (15)
 
 ### secretdoors/client
-- [ ] secretdoors/client/DoorFillerBlockEntityRenderer.java (64)
-- [ ] secretdoors/client/ElevatorBlockEntityRenderer.java (38)
-- [ ] secretdoors/client/HiddenSwitchBlockEntityRenderer.java (44)
-- [ ] secretdoors/client/SecretDoorBlockEntityRenderer.java (44)
-- [ ] secretdoors/client/SecretDoorClientEventHandler.java (64)
+- [x] secretdoors/client/DoorFillerBlockEntityRenderer.java (64)
+- [x] secretdoors/client/ElevatorBlockEntityRenderer.java (38)
+- [x] secretdoors/client/HiddenSwitchBlockEntityRenderer.java (44)
+- [x] secretdoors/client/SecretDoorBlockEntityRenderer.java (44)
+- [x] secretdoors/client/SecretDoorClientEventHandler.java (64)
 
 ### secretdoors/items
-- [ ] secretdoors/items/RemoteControlItem.java (261)
+- [x] secretdoors/items/RemoteControlItem.java (261)
 
 ### secretdoors/mission
-- [ ] secretdoors/mission/SecretBlockRegistry.java (54)
-- [ ] secretdoors/mission/SecretCodeGenerator.java (23)
-- [ ] secretdoors/mission/SecretDoorMissionAccessManager.java (92)
+- [x] secretdoors/mission/SecretBlockRegistry.java (54)
+- [x] secretdoors/mission/SecretCodeGenerator.java (23)
+- [x] secretdoors/mission/SecretDoorMissionAccessManager.java (92)
 
 ### territory
 - [x] territory/MapCommand.java (79)

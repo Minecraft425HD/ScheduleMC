@@ -66,6 +66,11 @@ public class RemoteControlItem extends Item {
         // Klick auf Geheimtür
         if (state.getBlock() instanceof AbstractSecretDoorBlock) {
             if (player.isShiftKeyDown()) {
+                if (!getLinkedDoors(stack).contains(pos) && getLinkedDoorCount(stack) >= MAX_LINKED_DOORS) {
+                    player.sendSystemMessage(Component.translatable("message.secret_door.link_full", MAX_LINKED_DOORS));
+                    return InteractionResult.SUCCESS;
+                }
+
                 // Shift+Klick: Tür verknüpfen/trennen
                 boolean linked = toggleLink(stack, pos);
                 if (linked) {

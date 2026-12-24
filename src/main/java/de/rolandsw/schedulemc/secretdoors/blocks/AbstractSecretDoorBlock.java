@@ -275,6 +275,11 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
 
+        if (heldItem.getItem() instanceof BlockItem && !be.canUse(player)) {
+            player.sendSystemMessage(Component.translatable("message.secret_door.no_permission_door"));
+            return InteractionResult.SUCCESS;
+        }
+
         // Shift+Rechtsklick mit Block → Tarnung entfernen
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();

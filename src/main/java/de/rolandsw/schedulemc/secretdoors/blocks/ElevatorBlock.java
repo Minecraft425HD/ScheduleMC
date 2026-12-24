@@ -212,6 +212,11 @@ public class ElevatorBlock extends BaseEntityBlock {
 
         ItemStack held = player.getItemInHand(hand);
 
+        if (held.getItem() instanceof BlockItem && !be.canUse(player)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
+            return InteractionResult.SUCCESS;
+        }
+
         // Shift+Rechtsklick mit Block → Tarnung entfernen (wie bei Türen)
         if (player.isShiftKeyDown() && held.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
@@ -229,6 +234,11 @@ public class ElevatorBlock extends BaseEntityBlock {
             }
 
             // Kein anderer im Linking-Modus → diesen Aufzug umschalten
+            if (!be.canUse(player)) {
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
+                return InteractionResult.SUCCESS;
+            }
+
             boolean newMode = !be.isLinkingMode();
             be.setLinkingMode(newMode);
             if (newMode) {
@@ -347,6 +357,14 @@ public class ElevatorBlock extends BaseEntityBlock {
         int yDist = Math.abs(targetPos.getY() - sourcePos.getY());
         if (yDist > ElevatorBlockEntity.MAX_DISTANCE) {
             player.sendSystemMessage(Component.translatable("message.secret_door.elevator_too_far", ElevatorBlockEntity.MAX_DISTANCE, yDist));
+            sourceBE.setLinkingMode(false);
+            sourceBE.setChanged();
+            return InteractionResult.SUCCESS;
+        }
+
+        // Fremde Aufzuege nicht anbinden
+        if (level.getBlockEntity(targetPos) instanceof ElevatorBlockEntity other && !other.canUse(player)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
             sourceBE.setLinkingMode(false);
             sourceBE.setChanged();
             return InteractionResult.SUCCESS;

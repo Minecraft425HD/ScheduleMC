@@ -723,6 +723,11 @@ public class BlockProtectionHandler {
                 return;
             }
 
+            // Verschlossene Tueren regelt das Schloss (Schluessel, Code, Einbruch)
+            if (de.rolandsw.schedulemc.region.PlotProtectionHandler.hasLock(event.getLevel(), pos, clickedState)) {
+                return;
+            }
+
             // Privater Plot: Nur Besitzer + Trusted
             if (!plot.hasAccess(player.getUUID())) {
                 if (isArsonItem(player.getItemInHand(event.getHand()))) {

@@ -164,12 +164,15 @@ public class PlotProtectionHandler {
                 return;
             }
 
+            // Grundstuecke mit Besitzer regelt BlockProtectionHandler (Gang-Lager, Missionen, Brandstiftung)
+            if (plot.hasOwner()) {
+                return;
+            }
+
             // Prüfe Rechte im Plot
             if (!plot.hasAccess(serverPlayer.getUUID(), pos)) {
                 net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(pos);
-                boolean igniter = event.getItemStack().is(net.minecraft.world.item.Items.FLINT_AND_STEEL)
-                    || event.getItemStack().is(net.minecraft.world.item.Items.FIRE_CHARGE);
-                if (igniter || isRestricted(state) && !hasLock(event.getLevel(), pos, state)) {
+                if (isRestricted(state) && !hasLock(event.getLevel(), pos, state)) {
 
                     event.setCanceled(true);
                     serverPlayer.sendSystemMessage(Component.translatable("message.plot.belongs_to_owner", plot.getOwnerName()));
@@ -178,30 +181,18 @@ public class PlotProtectionHandler {
         });
     }
 
-    /**
-     * Behaelter, Maschinen, Tueren und Schalter. Dienstleistungen fuer Fremde (Automat,
-     * Tankstelle, Werkstatt, Aufzug, versteckter Schalter) bleiben benutzbar.
-     */
+    /** Tueren, Truhen und Schalter auf noch nicht verkauften Grundstuecken. Geheimbloecke regeln sich selbst. */
     private static boolean isRestricted(net.minecraft.world.level.block.state.BlockState state) {
-        net.minecraft.world.level.block.Block block = state.getBlock();
-        if (block instanceof de.rolandsw.schedulemc.economy.blocks.ATMBlock
-                || block instanceof de.rolandsw.schedulemc.vehicle.blocks.BlockFuelStation
-                || block instanceof de.rolandsw.schedulemc.vehicle.blocks.BlockFuelStationTop
-                || block instanceof de.rolandsw.schedulemc.vehicle.blocks.BlockWorkshop
-                || block instanceof de.rolandsw.schedulemc.secretdoors.blocks.ElevatorBlock
-                || block instanceof de.rolandsw.schedulemc.secretdoors.blocks.HiddenSwitchBlock) {
+        if (state.getBlock() instanceof de.rolandsw.schedulemc.secretdoors.blocks.AbstractSecretDoorBlock
+                || state.getBlock() instanceof de.rolandsw.schedulemc.secretdoors.blocks.HiddenSwitchBlock) {
             return false;
         }
-        return state.hasBlockEntity()
-            || block instanceof net.minecraft.world.level.block.DoorBlock
-            || block instanceof net.minecraft.world.level.block.TrapDoorBlock
-            || block instanceof net.minecraft.world.level.block.FenceGateBlock
-            || block instanceof net.minecraft.world.level.block.ButtonBlock
-            || block instanceof net.minecraft.world.level.block.LeverBlock
-            || block instanceof net.minecraft.world.level.block.AnvilBlock;
+        String name = state.getBlock().getDescriptionId();
+        return name.contains("door") || name.contains("chest") || name.contains("furnace") || name.contains("button")
+            || name.contains("lever") || name.contains("fence_gate");
     }
 
-    private static boolean hasLock(net.minecraft.world.level.Level level, BlockPos pos,
+    public static boolean hasLock(net.minecraft.world.level.Level level, BlockPos pos,
                                    net.minecraft.world.level.block.state.BlockState state) {
         if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) return false;
         de.rolandsw.schedulemc.lock.LockManager locks = de.rolandsw.schedulemc.lock.LockManager.getInstance();
