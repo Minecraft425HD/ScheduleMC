@@ -69,6 +69,11 @@ public class RoadBlockDetector {
         if (roadBlocks.isEmpty()) {
             loadDefaults();
         }
+
+        // Fahrbahn und Mittelstreifen der mitgebauten Stadt (CityBuilder) sind immer Strasse, auch in
+        // Welten, deren Konfiguration aelter ist
+        roadBlocks.add(net.minecraft.world.level.block.Blocks.GRAY_CONCRETE);
+        roadBlocks.add(net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE);
     }
 
     /**
