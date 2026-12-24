@@ -89,6 +89,7 @@ public class RequestGangDataPacket {
             GangMissionManager mm = GangMissionManager.getInstance();
             if (mm != null) {
                 UUID gangId = gang.getGangId();
+                mm.refreshScenarioJobs(gang);
                 for (GangMission m : mm.getMissions(gangId)) {
                     boolean running = m.getScenarioId() != null && de.rolandsw.schedulemc.mission.scenario.engine
                             .ScenarioEngine.isGangJobRunning(gangId, m.getMissionId());

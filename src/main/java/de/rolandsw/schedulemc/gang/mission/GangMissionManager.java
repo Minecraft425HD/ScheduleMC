@@ -191,6 +191,12 @@ public class GangMissionManager {
         missions.add(mission);
     }
 
+    /** Gerade aktivierte Szenarien sollen beim Oeffnen der Gang-App schon da sein. */
+    public void refreshScenarioJobs(Gang gang) {
+        if (!gangMissions.containsKey(gang.getGangId())) return;
+        for (MissionType type : MissionType.values()) syncScenarioJob(gang, type);
+    }
+
     @javax.annotation.Nullable
     public GangMission getMission(UUID gangId, String missionId) {
         for (GangMission mission : getMissions(gangId)) {

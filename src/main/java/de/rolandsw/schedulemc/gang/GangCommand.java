@@ -144,7 +144,9 @@ public class GangCommand {
         if (gang != null) {
             de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(),
                 de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_CREATE_COST);
-            sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Gang §%s'%s' [%s]§a founded!", color.getChar(), name, gang.getTag()));
+            // Die Farbe als Stil: ein Farbcode vor einem Platzhalter wirkt nicht ueber die Textteile hinweg
+            sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Gang %s founded!",
+                    net.minecraft.network.chat.Component.literal("'" + name + "' [" + gang.getTag() + "]").withStyle(color)));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             return 1;
         }
