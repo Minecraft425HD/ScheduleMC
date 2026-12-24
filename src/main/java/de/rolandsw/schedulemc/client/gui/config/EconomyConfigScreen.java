@@ -341,13 +341,13 @@ public class EconomyConfigScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             ConfigIO.set(config, val);
             ConfigIO.flush();
         }

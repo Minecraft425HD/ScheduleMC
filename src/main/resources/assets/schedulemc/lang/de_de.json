@@ -1,4 +1,8 @@
 {
+  "config.label.battery_e_2f_2f081b65": "Batterie/%%: §e%s",
+  "config.label.repair_e_2f_1a68dcc3": "Reparatur/%%: §e%s",
+  "config.label.speed_limit_2f_a309b649": "Tempolimit: %s",
+  "config.label.path_update_e_d_ms_8c9bf5c4": "Pfad-Aktualisierung: §e%s ms",
   "t.substrate_s_19fd8843": "🍄 SUBSTRAT §d%s",
   "t.soil_s_e4088a03": "🌱 ERDE     §6%s",
   "t.s_plants_f008848b": "   └─ §7%s Pflanzen",

@@ -35,19 +35,19 @@ public class StealingConfigScreen extends Screen {
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y, w,
             "Indicator Speed: §e%.2f",
-            ModConfigHandler.COMMON.STEALING_INDICATOR_SPEED, 0.01, 1.0));
+            ModConfigHandler.COMMON.STEALING_INDICATOR_SPEED, 0.001, 0.2));
 
         this.addRenderableWidget(new IntSlider(rightCol, y, w,
             "Max Attempts: §e%d",
-            ModConfigHandler.COMMON.STEALING_MAX_ATTEMPTS, 1, 20));
+            ModConfigHandler.COMMON.STEALING_MAX_ATTEMPTS, 1, 10));
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y + s, w,
             "Min Zone: §e%.1f",
-            ModConfigHandler.COMMON.STEALING_MIN_ZONE_SIZE, 0.1, 1.0));
+            ModConfigHandler.COMMON.STEALING_MIN_ZONE_SIZE, 0.01, 0.5));
 
         this.addRenderableWidget(new DoubleSlider(rightCol, y + s, w,
             "Max Zone: §e%.1f",
-            ModConfigHandler.COMMON.STEALING_MAX_ZONE_SIZE, 0.1, 1.0));
+            ModConfigHandler.COMMON.STEALING_MAX_ZONE_SIZE, 0.01, 0.5));
 
         // Back Button
         this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
@@ -121,13 +121,13 @@ public class StealingConfigScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             ConfigIO.set(config, val);
             ConfigIO.flush();
         }
