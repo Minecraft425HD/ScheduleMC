@@ -139,7 +139,7 @@ public final class PoliceCombat {
         long now = level.getGameTime();
         if (magazine(npc, weapon).shot(now)) {
             level.playSound(null, npc.getX(), npc.getY(), npc.getZ(),
-                    WeaponSounds.RELOAD.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+                    gunFor(weapon).reloadSound(), SoundSource.HOSTILE, 1.0F, 1.0F);
         }
         Long last = lastNoise.get(npc.getUUID());
         if (last == null || now - last >= NOISE_COOLDOWN_TICKS) {

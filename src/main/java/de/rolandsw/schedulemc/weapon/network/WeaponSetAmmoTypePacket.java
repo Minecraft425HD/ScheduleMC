@@ -49,6 +49,9 @@ public class WeaponSetAmmoTypePacket {
                 return;
             }
             gun.setLoadedAmmoType(mainHand, ammo);
+            de.rolandsw.schedulemc.weapon.sound.WeaponSounds.play(player.level(), player,
+                    de.rolandsw.schedulemc.weapon.sound.WeaponSounds.MODE_SWITCH.get(),
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.6F);
         });
         ctx.get().setPacketHandled(true);
     }

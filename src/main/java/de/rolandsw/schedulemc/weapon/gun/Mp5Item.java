@@ -20,4 +20,9 @@ public class Mp5Item extends GunItem {
     public Set<Integer> getCompatibleFireModes() {
         return Set.of(0, 1, 2);
     }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent shotSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.SHOT_MP5.get();
+    }
 }

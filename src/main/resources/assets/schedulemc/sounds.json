@@ -103,24 +103,96 @@
         "subtitle": "sound.vehicle.fuel_station_attendant",
         "sounds": [ "schedulemc:fuel_station_attendant_1", "schedulemc:fuel_station_attendant_2", "schedulemc:fuel_station_attendant_3" ]
     },
-    "weapon_gun_shot": {
-        "subtitle": "subtitles.schedulemc.weapon_gun_shot",
-        "sounds": [ "schedulemc:weapon_gun_shot" ]
+    "weapon_shot_pistol": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_pistol",
+        "sounds": [ "schedulemc:weapon/shot_pistol" ]
+    },
+    "weapon_shot_revolver": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_revolver",
+        "sounds": [ "schedulemc:weapon/shot_revolver" ]
+    },
+    "weapon_shot_mp5": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_mp5",
+        "sounds": [ "schedulemc:weapon/shot_mp5" ]
+    },
+    "weapon_shot_ak47": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_ak47",
+        "sounds": [ "schedulemc:weapon/shot_ak47" ]
+    },
+    "weapon_shot_shotgun": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_shotgun",
+        "sounds": [ "schedulemc:weapon/shot_shotgun" ]
+    },
+    "weapon_shot_sniper": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_sniper",
+        "sounds": [ "schedulemc:weapon/shot_sniper" ]
+    },
+    "weapon_shot_silenced": {
+        "subtitle": "subtitles.schedulemc.weapon_shot_silenced",
+        "sounds": [ "schedulemc:weapon/shot_silenced" ]
     },
     "weapon_empty_click": {
         "subtitle": "subtitles.schedulemc.weapon_empty_click",
-        "sounds": [ "schedulemc:weapon_empty_click" ]
+        "sounds": [ "schedulemc:weapon/empty_click" ]
     },
-    "weapon_click": {
-        "subtitle": "subtitles.schedulemc.weapon_click",
-        "sounds": [ "schedulemc:weapon_click" ]
+    "weapon_mode_switch": {
+        "subtitle": "subtitles.schedulemc.weapon_mode_switch",
+        "sounds": [ "schedulemc:weapon/mode_switch" ]
     },
-    "weapon_grenade_explode": {
-        "subtitle": "subtitles.schedulemc.weapon_grenade_explode",
-        "sounds": [ "schedulemc:weapon_grenade_explode" ]
+    "weapon_mount": {
+        "subtitle": "subtitles.schedulemc.weapon_mount",
+        "sounds": [ "schedulemc:weapon/mount" ]
     },
-    "weapon_reload": {
-        "subtitle": "subtitles.schedulemc.weapon_reload",
-        "sounds": [ "schedulemc:weapon_reload" ]
+    "weapon_reload_pistol": {
+        "subtitle": "subtitles.schedulemc.weapon_reload_pistol",
+        "sounds": [ "schedulemc:weapon/reload_pistol" ]
+    },
+    "weapon_reload_rifle": {
+        "subtitle": "subtitles.schedulemc.weapon_reload_rifle",
+        "sounds": [ "schedulemc:weapon/reload_rifle" ]
+    },
+    "weapon_reload_shotgun": {
+        "subtitle": "subtitles.schedulemc.weapon_reload_shotgun",
+        "sounds": [ "schedulemc:weapon/reload_shotgun" ]
+    },
+    "weapon_reload_revolver": {
+        "subtitle": "subtitles.schedulemc.weapon_reload_revolver",
+        "sounds": [ "schedulemc:weapon/reload_revolver" ]
+    },
+    "weapon_impact_block": {
+        "subtitle": "subtitles.schedulemc.weapon_impact_block",
+        "sounds": [ "schedulemc:weapon/impact_block_1", "schedulemc:weapon/impact_block_2", "schedulemc:weapon/impact_block_3" ]
+    },
+    "weapon_impact_flesh": {
+        "subtitle": "subtitles.schedulemc.weapon_impact_flesh",
+        "sounds": [ "schedulemc:weapon/impact_flesh" ]
+    },
+    "weapon_grenade_throw": {
+        "subtitle": "subtitles.schedulemc.weapon_grenade_throw",
+        "sounds": [ "schedulemc:weapon/grenade_throw" ]
+    },
+    "weapon_grenade_frag": {
+        "subtitle": "subtitles.schedulemc.weapon_grenade_frag",
+        "sounds": [ "schedulemc:weapon/grenade_frag" ]
+    },
+    "weapon_grenade_flash": {
+        "subtitle": "subtitles.schedulemc.weapon_grenade_flash",
+        "sounds": [ "schedulemc:weapon/grenade_flash" ]
+    },
+    "weapon_grenade_smoke": {
+        "subtitle": "subtitles.schedulemc.weapon_grenade_smoke",
+        "sounds": [ "schedulemc:weapon/grenade_smoke" ]
+    },
+    "weapon_hit_bat": {
+        "subtitle": "subtitles.schedulemc.weapon_hit_bat",
+        "sounds": [ "schedulemc:weapon/hit_bat" ]
+    },
+    "weapon_hit_knife": {
+        "subtitle": "subtitles.schedulemc.weapon_hit_knife",
+        "sounds": [ "schedulemc:weapon/hit_knife" ]
+    },
+    "weapon_hit_machete": {
+        "subtitle": "subtitles.schedulemc.weapon_hit_machete",
+        "sounds": [ "schedulemc:weapon/hit_machete" ]
     }
 }

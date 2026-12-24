@@ -32,6 +32,9 @@ public class WeaponServerEventHandler {
                     if (gun.canShoot(gunStack, player)) {
                         gun.performShots(player.level(), player, gunStack, 1);
                     } else {
+                        de.rolandsw.schedulemc.weapon.sound.WeaponSounds.play(player.level(), player,
+                                de.rolandsw.schedulemc.weapon.sound.WeaponSounds.EMPTY_CLICK.get(),
+                                net.minecraft.sounds.SoundSource.PLAYERS, 0.8F);
                         player.getPersistentData().remove(WeaponNBT.AUTO_FIRE_ACTIVE);
                     }
                 } else {

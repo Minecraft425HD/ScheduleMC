@@ -23,4 +23,9 @@ public class BaseballBatItem extends MeleeWeaponItem {
         }
         return super.hurtEnemy(stack, target, attacker);
     }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent hitSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.HIT_BAT.get();
+    }
 }

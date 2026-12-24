@@ -2,9 +2,6 @@ package de.rolandsw.schedulemc.weapon.gun;
 
 import de.rolandsw.schedulemc.weapon.config.WeaponConfig;
 import de.rolandsw.schedulemc.weapon.item.WeaponItems;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 public class ShotgunItem extends GunItem {
     public ShotgunItem() {
@@ -24,9 +21,12 @@ public class ShotgunItem extends GunItem {
     }
 
     @Override
-    public void shootProjectile(Level level, Player player, ItemStack gunStack) {
-        for (int i = 0; i < 5; i++) {
-            super.shootProjectile(level, player, gunStack);
-        }
+    public net.minecraft.sounds.SoundEvent shotSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.SHOT_SHOTGUN.get();
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent reloadSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.RELOAD_SHOTGUN.get();
     }
 }

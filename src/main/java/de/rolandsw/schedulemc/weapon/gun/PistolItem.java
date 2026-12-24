@@ -25,4 +25,14 @@ public class PistolItem extends GunItem {
     public Set<Integer> getCompatibleFireModes() {
         return Set.of(0, 1);
     }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent shotSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.SHOT_PISTOL.get();
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent reloadSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.RELOAD_PISTOL.get();
+    }
 }
