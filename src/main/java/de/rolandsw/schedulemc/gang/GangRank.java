@@ -38,7 +38,7 @@ public enum GangRank {
         this.canDisband = canDisband;
     }
 
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
     public String getColorCode() { return colorCode; }
     public int getPriority() { return priority; }
     public boolean canInvite() { return canInvite; }
@@ -80,6 +80,6 @@ public enum GangRank {
     }
 
     public String getFormattedName() {
-        return colorCode + displayName;
+        return colorCode + getDisplayName();
     }
 }

@@ -290,7 +290,7 @@ public class ChatScreen extends Screen {
     /** Height in pixels of the bubble for the given message text. */
     private int bubbleHeight(String content) {
         List<String> lines = wrappedTextCache.computeIfAbsent(
-            content, k -> wrapText(k, WIDTH - 70));
+            content, k -> wrapText(k, WIDTH - 70 - MSG_PADDING * 2));
         return lines.size() * 10 + MSG_PADDING * 2 + 6;
     }
 
@@ -304,7 +304,7 @@ public class ChatScreen extends Screen {
 
         String content = message.getContent();
         List<String> lines = wrappedTextCache.computeIfAbsent(
-            content, k -> wrapText(k, WIDTH - 70));
+            content, k -> wrapText(k, WIDTH - 70 - MSG_PADDING * 2));
 
         int maxLineW = 0;
         for (String l : lines) maxLineW = Math.max(maxLineW, this.font.width(l));

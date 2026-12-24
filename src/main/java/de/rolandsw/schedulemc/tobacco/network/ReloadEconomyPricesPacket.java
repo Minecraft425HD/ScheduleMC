@@ -27,7 +27,7 @@ public class ReloadEconomyPricesPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             // Nur Operatoren (Permission Level ≥ 2) oder Singleplayer-Host
-            if (player.hasPermissions(2) || player.getServer() != null && !player.getServer().isDedicatedServer()) {
+            if (player.hasPermissions(2) || player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile())) {
                 EconomyController.getInstance().applyConfigPrices();
                 player.sendSystemMessage(
                     net.minecraft.network.chat.Component.translatable(

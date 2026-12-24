@@ -587,12 +587,11 @@ public class BankAppScreen extends Screen {
 
         // Transfer-Message
         if (!transferMessage.isEmpty()) {
-            int messageY = startY + 100;
-            // Mehrzeiliger Text wenn zu lang
-            String[] lines = transferMessage.split("\n");
-            for (String line : lines) {
+            // unter Knopf und Hinweis, umbrochen auf die Breite des Handys
+            int messageY = startY + 145;
+            for (var line : this.font.split(Component.literal(transferMessage), WIDTH - 24)) {
                 guiGraphics.drawCenteredString(this.font, line, leftPos + WIDTH / 2, messageY, transferMessageColor);
-                messageY += 12;
+                messageY += 11;
             }
         }
 

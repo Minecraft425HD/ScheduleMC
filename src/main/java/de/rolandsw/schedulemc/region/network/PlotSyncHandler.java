@@ -92,7 +92,7 @@ public class PlotSyncHandler {
 
     private static void sync(ServerPlayer player) {
         // Single player / LAN host: the client reads the server's data directly
-        if (player.getServer() != null && player.getServer().isSingleplayer()) return;
+        if (player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile())) return; // nur der Gastgeber teilt sich den Speicher
 
         byte[] data = null;
         for (int radius : new int[]{NEAR_RADIUS, 64, 0}) {

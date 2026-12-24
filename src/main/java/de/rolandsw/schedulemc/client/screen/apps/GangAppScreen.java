@@ -448,8 +448,8 @@ public class GangAppScreen extends Screen {
             g.drawString(this.font, "\u00A7a" + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), rowLeft + 45, y + 5, 0x55FF55);
             int online = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
             g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§f%s/%s §aonline", online, data.getMemberCount()), rowLeft + 110, y + 5, 0xFFFFFF);
-            g.drawString(this.font, "\u00A76\u2605 " + GangReputation.getForLevel(data.getGangLevel()).getFormattedName(),
-                    rowLeft + 175, y + 5, 0xFFFFFF);
+            String reputation = "\u00A76\u2605 " + GangReputation.getForLevel(data.getGangLevel()).getFormattedName();
+            g.drawString(this.font, reputation, rowRight - this.font.width(reputation) - 4, y + 5, 0xFFFFFF);
         }
         y += 22;
 

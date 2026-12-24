@@ -54,7 +54,7 @@ public class PhoneSyncHandler {
     }
 
     private static void sync(ServerPlayer player) {
-        if (player.getServer() != null && player.getServer().isSingleplayer()) return;
+        if (player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile())) return; // nur der Gastgeber teilt sich den Speicher
         byte[] messages = PlotSyncPacket.compress(MessageManager.toSnapshotJson(player.getUUID()));
         byte[] contacts = PlotSyncPacket.compress(PlayerTracker.toSnapshotJson());
         if (messages.length > PlotSyncPacket.MAX_COMPRESSED_BYTES || contacts.length > PlotSyncPacket.MAX_COMPRESSED_BYTES) return;
