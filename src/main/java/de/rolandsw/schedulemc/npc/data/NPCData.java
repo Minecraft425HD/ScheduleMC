@@ -234,6 +234,7 @@ public class NPCData {
     public void setServiceCategory(ServiceCategory serviceCategory) { this.serviceCategory = serviceCategory; }
 
     public UUID getNpcUUID() { return npcUUID; }
+    public void setNpcUUID(UUID npcUUID) { this.npcUUID = npcUUID; }
 
     public List<String> getMissionIds() { return missionIds; }
 

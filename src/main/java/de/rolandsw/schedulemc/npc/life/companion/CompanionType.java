@@ -29,7 +29,7 @@ public enum CompanionType {
     /**
      * Heiler - Unterstützt und heilt
      */
-    HEALER("Heiler", "Heals and supports you", 0.6f, 0.5f, 1.2f);
+    HEALER("Healer", "Heals and supports you", 0.6f, 0.5f, 1.2f);
 
     // ═══════════════════════════════════════════════════════════
     // DATA

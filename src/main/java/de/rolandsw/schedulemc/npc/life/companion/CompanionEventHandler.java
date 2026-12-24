@@ -248,7 +248,12 @@ public class CompanionEventHandler {
 
         for (CompanionData companion : companions) {
             if (manager.isActive(companion.getCompanionUUID())) {
-                companion.giveCommand(command);
+                if (companion.giveCommand(command) && command == CompanionData.CompanionCommand.STAY) {
+                    CustomNPCEntity entity = manager.summon(player, companion.getCompanionUUID());
+                    if (entity != null) {
+                        companion.setWaitPosition(entity.blockPosition()); // ohne Position laeuft "Warten" ins Leere
+                    }
+                }
             }
         }
     }

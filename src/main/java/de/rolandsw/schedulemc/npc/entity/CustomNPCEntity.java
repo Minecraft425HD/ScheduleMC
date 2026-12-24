@@ -221,7 +221,8 @@ public class CustomNPCEntity extends PathfinderMob {
         return PathfinderMob.createMobAttributes()
             .add(Attributes.MAX_HEALTH, 20.0D)
             .add(Attributes.MOVEMENT_SPEED, 0.3D)
-            .add(Attributes.FOLLOW_RANGE, 32.0D);
+            .add(Attributes.FOLLOW_RANGE, 32.0D)
+            .add(Attributes.ATTACK_DAMAGE, 3.0D); // Begleiter greifen an (doHurtTarget)
     }
 
     @Override
@@ -571,7 +572,7 @@ public class CustomNPCEntity extends PathfinderMob {
     @Override
     public void onAddedToWorld() {
         super.onAddedToWorld();
-        if (!level().isClientSide) {
+        if (!level().isClientSide && !temporaryCompanion) {
             NPCNameRegistry.updateEntityId(getNpcName(), getId());
         }
 
@@ -635,6 +636,22 @@ public class CustomNPCEntity extends PathfinderMob {
     // Getters & Setters
     public NPCData getNpcData() {
         return npcData;
+    }
+
+    /** Beschworene Begleiter gehoeren dem CompanionManager und werden nicht mit der Welt gespeichert. */
+    private boolean temporaryCompanion;
+
+    public void markTemporaryCompanion() {
+        this.temporaryCompanion = true;
+    }
+
+    public boolean isTemporaryCompanion() {
+        return temporaryCompanion;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !temporaryCompanion && super.shouldBeSaved();
     }
 
     public void setNpcData(NPCData data) {

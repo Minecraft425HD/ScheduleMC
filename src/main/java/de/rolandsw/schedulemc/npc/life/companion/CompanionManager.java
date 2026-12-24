@@ -132,8 +132,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         }
 
         // Prüfe Geld
-        long playerMoney = getPlayerMoney(player);
-        if (playerMoney < type.getRecruitmentCost()) {
+        if (de.rolandsw.schedulemc.economy.EconomyManager.getBalance(playerUUID) < type.getRecruitmentCost()) {
             return RecruitmentResult.INSUFFICIENT_FUNDS;
         }
 
@@ -153,7 +152,8 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         UUID playerUUID = player.getUUID();
 
         // Kosten abziehen
-        deductPlayerMoney(player, type.getRecruitmentCost());
+        de.rolandsw.schedulemc.economy.EconomyManager.withdraw(playerUUID, type.getRecruitmentCost(),
+            de.rolandsw.schedulemc.economy.TransactionType.OTHER, "Companion recruitment");
 
         // Begleiter erstellen
         UUID companionUUID = UUID.randomUUID();
@@ -216,9 +216,11 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         ServerLevel level = (ServerLevel) player.level();
         CustomNPCEntity entity = new CustomNPCEntity(NPCEntities.CUSTOM_NPC.get(), level);
         entity.setPos(player.getX() + 1, player.getY(), player.getZ() + 1);
+        // Ohne diese Zuordnung finden die Schadens-/Todes-Ereignisse den Begleiter nicht
+        entity.getNpcData().setNpcUUID(companionUUID);
+        entity.markTemporaryCompanion();
         if (data.getName() != null && !data.getName().isEmpty()) {
-            entity.setCustomName(net.minecraft.network.chat.Component.literal(data.getName()));
-            entity.setCustomNameVisible(true);
+            entity.setNpcName(data.getName());
         }
         // Behavior driver: follows the owner and executes commands (also ticks the companion data)
         entity.goalSelector.addGoal(1, new CompanionBehavior.CompanionFollowGoal(entity, new CompanionBehavior(entity, data)));
@@ -346,7 +348,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
             boolean drivenByGoal = active != null && !active.isRemoved() && data.hasOwner()
                 && data.getState() != CompanionData.CompanionState.INCAPACITATED;
             if (!drivenByGoal) {
-                data.tick();
+                data.tick(20); // Aufruf einmal pro Sekunde
             }
         }
 
@@ -368,23 +370,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     // UTILITY
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Holt das Geld eines Spielers
-     */
-    private long getPlayerMoney(ServerPlayer player) {
-        CompoundTag data = player.getPersistentData().getCompound("ScheduleMC");
-        return data.getLong("wallet");
-    }
 
-    /**
-     * Zieht Geld vom Spieler ab
-     */
-    private void deductPlayerMoney(ServerPlayer player, int amount) {
-        CompoundTag data = player.getPersistentData().getCompound("ScheduleMC");
-        long current = data.getLong("wallet");
-        data.putLong("wallet", Math.max(0, current - amount));
-        player.getPersistentData().put("ScheduleMC", data);
-    }
 
     // ═══════════════════════════════════════════════════════════
     // ABSTRACT PERSISTENCE MANAGER IMPLEMENTATION

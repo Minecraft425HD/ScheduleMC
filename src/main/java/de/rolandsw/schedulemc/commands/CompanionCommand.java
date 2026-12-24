@@ -8,6 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.rolandsw.schedulemc.npc.life.companion.CompanionData;
 import de.rolandsw.schedulemc.npc.life.companion.CompanionEventHandler;
 import de.rolandsw.schedulemc.npc.life.companion.CompanionManager;
+import de.rolandsw.schedulemc.npc.life.companion.CompanionType;
+import de.rolandsw.schedulemc.npc.data.NPCType;
+import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.util.Tx;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -17,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -24,6 +28,7 @@ import java.util.UUID;
 /**
  * Player command to manage recruited companions.
  * <ul>
+ *   <li>{@code /companion recruit <type> [name]} - hire the citizen next to you</li>
  *   <li>{@code /companion list}</li>
  *   <li>{@code /companion summon|dismiss|heal|feed <number>}</li>
  *   <li>{@code /companion order <follow|stay|scout|attack|defend|heal>} - order for all active companions</li>
@@ -36,12 +41,22 @@ public class CompanionCommand {
     public static final int HEAL_COST = 100;
     /** Satisfaction gained from one food item. */
     private static final float FEED_BOOST = 20f;
+    /** Maximum distance to the citizen who is recruited. */
+    private static final double RECRUIT_RANGE = 5.0;
 
     private CompanionCommand() {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("companion")
+                .then(Commands.literal("recruit")
+                        .then(Commands.argument("type", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                                        Arrays.stream(CompanionType.values())
+                                                .map(t -> t.name().toLowerCase(Locale.ROOT)), b))
+                                .executes(ctx -> recruit(ctx, null))
+                                .then(Commands.argument("name", StringArgumentType.string())
+                                        .executes(ctx -> recruit(ctx, StringArgumentType.getString(ctx, "name"))))))
                 .then(Commands.literal("list").executes(CompanionCommand::list))
                 .then(Commands.literal("summon")
                         .then(numberArg().executes(ctx -> run(ctx, Action.SUMMON))))
@@ -65,12 +80,51 @@ public class CompanionCommand {
 
     private enum Action { SUMMON, DISMISS, HEAL, FEED }
 
+    private static int recruit(CommandContext<CommandSourceStack> ctx, String chosenName) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CompanionType type;
+        try {
+            type = CompanionType.valueOf(StringArgumentType.getString(ctx, "type").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            ctx.getSource().sendFailure(Tx.c("Unknown companion type."));
+            return 0;
+        }
+        CustomNPCEntity citizen = player.serverLevel()
+                .getEntitiesOfClass(CustomNPCEntity.class, player.getBoundingBox().inflate(RECRUIT_RANGE),
+                        npc -> npc.getNpcType() == NPCType.CITIZEN && !npc.isTemporaryCompanion())
+                .stream()
+                .min(Comparator.comparingDouble(player::distanceToSqr))
+                .orElse(null);
+        if (citizen == null) {
+            ctx.getSource().sendFailure(Tx.c("Stand next to a citizen to recruit a companion."));
+            return 0;
+        }
+        CompanionManager manager = CompanionManager.getManager(player.serverLevel());
+        CompanionManager.RecruitmentResult result = manager.canRecruit(player, type, citizen);
+        if (result != CompanionManager.RecruitmentResult.SUCCESS) {
+            ctx.getSource().sendFailure(switch (result) {
+                case TOO_MANY_COMPANIONS -> Tx.c("You already have the maximum number of companions.");
+                case INSUFFICIENT_REPUTATION -> Tx.c("Your reputation is too low: you need %s with the citizens.",
+                        type.getRequiredReputation());
+                case INSUFFICIENT_FUNDS -> Tx.c("Recruiting costs $%s - you cannot afford it.", type.getRecruitmentCost());
+                default -> Tx.c("This NPC cannot be recruited.");
+            });
+            return 0;
+        }
+        String name = chosenName == null || chosenName.isBlank() ? type.getDisplayName()
+                : chosenName.substring(0, Math.min(chosenName.length(), 32));
+        manager.recruit(player, type, citizen, name);
+        ctx.getSource().sendSuccess(() -> Tx.c("§a%s joined you for $%s. Call them with /companion summon.",
+                name, type.getRecruitmentCost()), false);
+        return 1;
+    }
+
     private static int list(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         CompanionManager manager = CompanionManager.getManager(player.serverLevel());
         List<CompanionData> companions = manager.getCompanions(player.getUUID());
         if (companions.isEmpty()) {
-            ctx.getSource().sendSuccess(() -> Tx.c("§7You have no companions. Recruit NPCs to get some."), false);
+            ctx.getSource().sendSuccess(() -> Tx.c("§7You have no companions. Stand next to a citizen and use /companion recruit."), false);
             return 0;
         }
         for (int i = 0; i < companions.size(); i++) {
