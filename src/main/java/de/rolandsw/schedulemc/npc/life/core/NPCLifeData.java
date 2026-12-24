@@ -103,6 +103,9 @@ public class NPCLifeData {
 
         this.npcEntity = npc;
 
+        // Emotionsdauern sind in Ticks angegeben, also jeden Tick weiterzaehlen
+        emotions.tick();
+
         ticksSinceUpdate++;
         ticksSinceSafetyUpdate++;
 
@@ -112,9 +115,6 @@ public class NPCLifeData {
 
             // Bedürfnisse aktualisieren
             needs.tick();
-
-            // Emotionen aktualisieren
-            emotions.tick();
         }
 
         // Seltenes Safety-Update (Performance)

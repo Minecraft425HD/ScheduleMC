@@ -65,7 +65,9 @@ public class SavePlayerMissionPacket {
                 // Feedback
                 MissionDefinition def = MissionRegistry.getById(scenario.getId());
                 String catLabel = def != null
-                        ? (def.getCategory() == MissionCategory.MAIN ? "main mission" : "side mission")
+                        ? (def.getCategory() == MissionCategory.MAIN
+                                ? de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), "main mission")
+                                : de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), "side mission"))
                         : "?";
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission Editor] '%s' saved! (%s, %s steps, %s)", scenario.getName(), catLabel, scenario.getStepCount(), scenario.getDifficultyStars()));
 
