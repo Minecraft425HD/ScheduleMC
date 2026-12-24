@@ -465,26 +465,26 @@ public class GangAppScreen extends Screen {
         int onlineCount = (int) data.getMembers().stream().filter(SyncGangDataPacket.GangMemberInfo::online).count();
 
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2302", 0xFFFF8800,
-                "Gang HQ", de.rolandsw.schedulemc.util.Tx.s("§a%s §8bank | Lv.%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), data.getGangLevel()),
+                de.rolandsw.schedulemc.util.Tx.s("Gang HQ"), de.rolandsw.schedulemc.util.Tx.s("§a%s §8bank | Lv.%s", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(data.getGangBalance()), data.getGangLevel()),
                 0xFF1A1400);
 
         // Zeile 2: Missions
-        String missionPreview = done >= total && total > 0 ? "\u00A7aBelohnungen abholen!" :
-                "\u00A7a" + done + "/" + total + " \u00A78erledigt | " + getShortTimerString(data);
+        String missionPreview = done >= total && total > 0 ? "\u00A7a" + de.rolandsw.schedulemc.util.Tx.s("Claim rewards!") :
+                "\u00A7a" + done + "/" + total + " \u00A78" + de.rolandsw.schedulemc.util.Tx.s("done") + " | " + getShortTimerString(data);
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2606", 0xFFFFFF55,
                 de.rolandsw.schedulemc.util.Tx.s("Missions"), missionPreview,
                 0xFF141A00);
 
         // Zeile 3: Rivalen
-        String rivalInfo = ownRank > 0 ? "\u00A7eRang #" + ownRank + " \u00A78| " + gangs.size() + " Gangs"
+        String rivalInfo = ownRank > 0 ? "\u00A7e" + de.rolandsw.schedulemc.util.Tx.s("Rank #%s", ownRank) + " \u00A78| " + de.rolandsw.schedulemc.util.Tx.s("%s gangs", gangs.size())
                 : de.rolandsw.schedulemc.util.Tx.s("§8%s gangs on the server", gangs.size());
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u2694", 0xFFFF5555,
-                "Rivalen", rivalInfo,
+                de.rolandsw.schedulemc.util.Tx.s("Rivals"), rivalInfo,
                 0xFF1A0000);
 
         // Zeile 4: Members
         y = renderInboxRow(g, y, rowLeft, rowRight, "\u263A", 0xFF55AAFF,
-                de.rolandsw.schedulemc.util.Tx.s("Members"), "\u00A7a" + onlineCount + " online \u00A78| " + data.getMemberCount() + "/" + data.getMaxMembers(),
+                de.rolandsw.schedulemc.util.Tx.s("Members"), "\u00A7a" + de.rolandsw.schedulemc.util.Tx.s("%s online", onlineCount) + " \u00A78| " + data.getMemberCount() + "/" + data.getMaxMembers(),
                 0xFF001020);
 
         // Zeile 5: Perks
@@ -621,11 +621,11 @@ public class GangAppScreen extends Screen {
         y += 16;
 
         // Hourly Missions
-        y = renderMissionCategory(g, data, y, 0, "\u00A7e\u00A7l\u23F1 Hourly", 0x33FFAA00);
+        y = renderMissionCategory(g, data, y, 0, "\u00A7e\u00A7l\u23F1 " + de.rolandsw.schedulemc.util.Tx.s("Hourly"), 0x33FFAA00);
         // Daily Missions
-        y = renderMissionCategory(g, data, y, 1, "\u00A7a\u00A7l\u2600 Daily", 0x3300AA00);
+        y = renderMissionCategory(g, data, y, 1, "\u00A7a\u00A7l\u2600 " + de.rolandsw.schedulemc.util.Tx.s("Daily"), 0x3300AA00);
         // Weekly Missions
-        y = renderMissionCategory(g, data, y, 2, "\u00A76\u00A7l\u2605 Weekly", 0x33FF8800);
+        y = renderMissionCategory(g, data, y, 2, "\u00A76\u00A7l\u2605 " + de.rolandsw.schedulemc.util.Tx.s("Weekly"), 0x33FF8800);
 
         return y - startY + scrollOffset;
     }
@@ -652,7 +652,7 @@ public class GangAppScreen extends Screen {
                     g.fill(leftPos + 8, yPos, leftPos + WIDTH - 8, yPos + MISSION_CARD_HEIGHT - 2, bg);
 
                     String icon = mi.claimable() ? "\u00A7a\u2713 " : (mi.completed() ? "\u00A72\u2713 " : "\u00A7e\u25B6 ");
-                    g.drawString(this.font, icon + "\u00A7f" + mi.description(), leftPos + 12, yPos + 2, 0xFFFFFF);
+                    g.drawString(this.font, UiTheme.fit(this.font, icon + "\u00A7f" + mi.description(), WIDTH - 26), leftPos + 12, yPos + 2, 0xFFFFFF);
 
                     // Fortschrittsbalken
                     int barX = leftPos + 12;
@@ -728,9 +728,9 @@ public class GangAppScreen extends Screen {
                 lastThreat = ge.threatLevel();
                 if (y > contentTop - 14 && y < contentBottom + 14) {
                     String tHeader = switch (ge.threatLevel()) {
-                        case 2 -> "\u00A7c\u00A7l\u26A0 HOHE BEDROHUNG";
-                        case 1 -> "\u00A7e\u00A7l\u25CF MITTEL";
-                        default -> "\u00A7a\u00A7l\u25CB NIEDRIG";
+                        case 2 -> "\u00A7c\u00A7l\u26A0 " + de.rolandsw.schedulemc.util.Tx.s("HIGH THREAT");
+                        case 1 -> "\u00A7e\u00A7l\u25CF " + de.rolandsw.schedulemc.util.Tx.s("MEDIUM");
+                        default -> "\u00A7a\u00A7l\u25CB " + de.rolandsw.schedulemc.util.Tx.s("LOW");
                     };
                     g.fill(leftPos + 5, y, leftPos + WIDTH - 5, y + 1, 0x44FFFFFF);
                     y += 4;
@@ -759,7 +759,7 @@ public class GangAppScreen extends Screen {
                             leftPos + 12, y + 2, 0xFFFFFF);
 
                     // Stats-Zeile
-                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Lv.§f%s §8| %s §8| §f%s mem. §8| §f%s fees", ge.level(), ge.reputationName(), ge.memberCount(), ge.territoryCount()),
+                    g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Lv.§f%s §8| %s §8| §f%s mem. §8| §f%s terr.", ge.level(), ge.reputationName(), ge.memberCount(), ge.territoryCount()),
                             leftPos + 12, y + 14, 0x888888);
 
                     y += 32;
@@ -892,7 +892,7 @@ public class GangAppScreen extends Screen {
                 g.drawString(this.font, lvl, leftPos + WIDTH - 15 - this.font.width(lvl), y + 2, 0xFFFFFF);
 
                 String desc = (unlocked ? "\u00A72" : "\u00A78") + perk.getDescription();
-                g.drawString(this.font, desc, leftPos + 13, y + 12, 0x888888);
+                g.drawString(this.font, UiTheme.fit(this.font, desc, WIDTH - 28), leftPos + 13, y + 12, 0x888888);
             }
             y += PERK_ROW_HEIGHT;
         }
@@ -1068,7 +1068,8 @@ public class GangAppScreen extends Screen {
         int myRank = data.getMyRankPriority();
         if (myRank < 3) return false;
 
-        double memberStart = 14; // Header
+        double memberStart = 17; // Abstand oben + Kopfzeile, wie in renderMembers
+        if (relY < memberStart) return false;
         int memberIndex = (int) ((relY - memberStart) / MEMBER_ROW_HEIGHT);
         List<SyncGangDataPacket.GangMemberInfo> members = data.getMembers();
         if (memberIndex < 0 || memberIndex >= members.size()) return false;
@@ -1101,7 +1102,7 @@ public class GangAppScreen extends Screen {
         if (data == null || !data.canManagePerks() || data.getAvailablePerkPoints() <= 0) return false;
         if (mouseX < leftPos + 10 || mouseX > leftPos + WIDTH - 10) return false;
 
-        double perkStart = 12 + (data.canManagePerks() && data.getAvailablePerkPoints() > 0 ? 10 : 0);
+        double perkStart = 15 + (data.canManagePerks() && data.getAvailablePerkPoints() > 0 ? 10 : 0);
         double localY = relY - perkStart;
         if (localY < 0) return false;
 
