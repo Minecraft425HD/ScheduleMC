@@ -57,6 +57,7 @@ public class PrisonCell extends PlotArea {
         );
     }
 
+    public UUID getCurrentInmate() { return currentInmate; }
     public int getCellNumber() { return cellNumber; }
     public int getSecurityLevel() { return securityLevel; }
 

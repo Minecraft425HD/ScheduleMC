@@ -19,7 +19,7 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
 
     public SmallPackagingTableScreen(SmallPackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 250;  // Erhöht für mehr Platz
+        this.imageHeight = 240;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -30,7 +30,7 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
         int buttonWidth = 50;
         int buttonHeight = 18;
         int centerX = this.leftPos + this.imageWidth / 2;
-        int buttonY = this.topPos + 145;  // Unter den Slots
+        int buttonY = this.topPos + 135;  // Unter den Slots
 
         // 3 Buttons: 1g, 5g, Unpack
         // 1g Button
@@ -86,14 +86,14 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
         // Tüten-Slots (2x5 Grid links)
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
-                drawSlot(graphics, x + 8 + col * 18, y + 50 + row * 18);
+                drawSlot(graphics, x + 8 + col * 18, y + 40 + row * 18);
             }
         }
 
         // Gläser-Slots (2x5 Grid rechts)
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
-                drawSlot(graphics, x + 134 + col * 18, y + 50 + row * 18);
+                drawSlot(graphics, x + 134 + col * 18, y + 40 + row * 18);
             }
         }
 

@@ -35,7 +35,7 @@ public class AchievementAppScreen extends Screen {
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 256;
+    private static final int HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
 
     // Views
@@ -156,16 +156,16 @@ public class AchievementAppScreen extends Screen {
 
         // Kategorie-Buttons nur in Overview
         if (currentView == ViewMode.OVERVIEW) {
-            int btnY = topPos + 120;
+            int btnY = topPos + 116;
             int btnWidth = 105;
-            int btnHeight = 28;
+            int btnHeight = 24;
             int col = 0;
             int row = 0;
 
             for (AchievementCategory category : AchievementCategory.values()) {
                 final AchievementCategory cat = category;
                 int x = leftPos + 15 + (col * (btnWidth + 5));
-                int y = btnY + (row * (btnHeight + 5));
+                int y = btnY + (row * (btnHeight + 4));
 
                 addRenderableWidget(new UiButton(x, y, btnWidth, btnHeight, Component.empty().append(category.getDisplayName()),
                     button -> {
@@ -268,7 +268,7 @@ public class AchievementAppScreen extends Screen {
             leftPos + WIDTH / 2, startY + 44, 0xFFFFFF);
 
         // Kategorien-Header
-        guiGraphics.drawString(this.font, cachedCategoriesStr, leftPos + 15, startY + 80, 0xFFAA00);
+        guiGraphics.drawString(this.font, cachedCategoriesStr, leftPos + 15, startY + 72, 0xFFAA00);
 
         // Kategorie-Buttons werden in initButtons() erstellt
     }

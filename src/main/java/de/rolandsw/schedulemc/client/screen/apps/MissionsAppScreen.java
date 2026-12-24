@@ -33,14 +33,14 @@ public class MissionsAppScreen extends Screen {
 
     // Layout
     private static final int APP_WIDTH = 240;
-    private static final int APP_HEIGHT = 256;
+    private static final int APP_HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
     private static final int HEADER_HEIGHT = 30;
     private static final int TAB_HEIGHT = 22;
     private static final int ENTRY_HEIGHT = 56;
     private static final int ENTRY_PADDING = 4;
     private static final int SCROLL_SPEED = 10;
-    private static final int VISIBLE_AREA_HEIGHT = 170;
+    private static final int VISIBLE_AREA_HEIGHT = APP_HEIGHT - HEADER_HEIGHT - TAB_HEIGHT - 35;
 
     private final Screen previousScreen;
     private MissionCategory activeTab = MissionCategory.MAIN;

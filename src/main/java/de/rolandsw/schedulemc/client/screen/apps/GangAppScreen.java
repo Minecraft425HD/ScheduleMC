@@ -36,7 +36,7 @@ public class GangAppScreen extends Screen {
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 256;
+    private static final int HEIGHT = 232;
     private static final int SCROLL_SPEED = 15;
 
     private static final int HEADER_HEIGHT = 28;

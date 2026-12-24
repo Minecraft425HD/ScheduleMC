@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * WhatsApp-style NPC/Player chat screen — Design C (Modernes Overlay).
  *
- * HEIGHT is fixed at 240px (safe for all GUI scales).  topPos is centred
+ * HEIGHT is fixed at 232px so the window fits the smallest scaled screen (240px).  topPos is centred
  * vertically so the panel never falls off-screen.
  *
  * NPC layout (Y relative to topPos):
@@ -53,11 +53,11 @@ public class ChatScreen extends Screen {
 
     // ── Layout constants ─────────────────────────────────────
     private static final int WIDTH                = 220;
-    private static final int HEIGHT               = 256;
+    private static final int HEIGHT               = 232;
     private static final int HEADER_H             = 40;
     private static final int MESSAGES_TOP         = 45;   // = HEADER_H + 5
-    private static final int MESSAGES_H           = 126;
-    private static final int OVERLAY_START        = 171;  // = MESSAGES_TOP + MESSAGES_H
+    private static final int MESSAGES_H           = 107;
+    private static final int OVERLAY_START        = 152;  // = MESSAGES_TOP + MESSAGES_H
     private static final int MAX_DIALOGUE_BUTTONS = 4;
     private static final int BTN_HEIGHT           = 16;
     private static final int BTN_SPACING          = 19;   // BTN_HEIGHT + 3px gap

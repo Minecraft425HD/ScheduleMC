@@ -40,7 +40,7 @@ public class BankAppScreen extends Screen {
 
     private final Screen parentScreen;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 256;
+    private static final int HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
 
     // Tab-System
@@ -87,7 +87,7 @@ public class BankAppScreen extends Screen {
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private static final int SCROLL_SPEED = 15;
-    private static final int CONTENT_HEIGHT = 172;
+    private static final int CONTENT_HEIGHT = HEIGHT - 84;
 
     private int leftPos;
     private int topPos;

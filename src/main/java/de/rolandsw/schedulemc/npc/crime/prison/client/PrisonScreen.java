@@ -20,7 +20,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class PrisonScreen extends Screen {
 
     private static final int BACKGROUND_WIDTH = 300;
-    private static final int BACKGROUND_HEIGHT = 264;
+    private static final int BACKGROUND_HEIGHT = 236;
 
     private static final int COLOR_BACKGROUND = UiTheme.BG;
     private static final int COLOR_HEADER = UiTheme.SURFACE;
@@ -124,7 +124,7 @@ public class PrisonScreen extends Screen {
 
         this.bailButton = addRenderableWidget(new UiButton(
             leftPos + 50,
-            topPos + BACKGROUND_HEIGHT - 62,
+            topPos + BACKGROUND_HEIGHT - 52,
             BACKGROUND_WIDTH - 100,
             20,
             Component.translatable("screen.prison.pay_bail_button"),
@@ -161,7 +161,7 @@ public class PrisonScreen extends Screen {
     }
 
     private void renderCellInfo(GuiGraphics graphics) {
-        int y = topPos + 50;
+        int y = topPos + 40;
 
         graphics.fill(leftPos + 20, y, leftPos + BACKGROUND_WIDTH - 20, y + 70, UiTheme.SURFACE);
 
@@ -193,7 +193,7 @@ public class PrisonScreen extends Screen {
     }
 
     private void renderBailSection(GuiGraphics graphics) {
-        int y = topPos + 130;
+        int y = topPos + 116;
 
         graphics.fill(leftPos + 20, y, leftPos + BACKGROUND_WIDTH - 20, y + 1, UiTheme.LINE);
 
@@ -226,13 +226,13 @@ public class PrisonScreen extends Screen {
             int waitSec = waitSeconds % 60;
 
             graphics.drawString(font, Component.translatable("screen.prison.status_label").getString(), leftPos + 25, y, COLOR_TEXT_GRAY, false);
-            graphics.drawString(font, Component.translatable("screen.prison.status_wait", waitMin, waitSec).getString(),
+            graphics.drawString(font, Component.translatable("screen.prison.status_wait", waitMin, String.format("%02d", waitSec)).getString(),
                 leftPos + 120, y, COLOR_TEXT_GRAY, false);
         }
     }
 
     private void renderHintText(GuiGraphics graphics) {
-        int y = topPos + BACKGROUND_HEIGHT - 35;
+        int y = topPos + BACKGROUND_HEIGHT - 28;
 
         String hint1 = Component.translatable("screen.prison.hint_line1").getString();
         String hint2 = Component.translatable("screen.prison.hint_line2").getString();

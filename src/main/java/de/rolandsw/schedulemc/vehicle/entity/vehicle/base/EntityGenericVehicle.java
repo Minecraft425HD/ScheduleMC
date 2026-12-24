@@ -52,6 +52,19 @@ public class EntityGenericVehicle extends EntityVehicleBase implements Container
     private static final EntityDataAccessor<Boolean> HAS_HAD_ITEM_CONTAINER = SynchedEntityData.defineId(EntityGenericVehicle.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HAS_HAD_FLUID_CONTAINER = SynchedEntityData.defineId(EntityGenericVehicle.class, EntityDataSerializers.BOOLEAN);
 
+    static {
+        // Die Bauteile legen eigene Datenfelder auf dieser Klasse an. Ihre Nummern haengen von der Ladereihenfolge
+        // ab, die auf Server und Client gleich sein muss - deshalb hier fest vorgeben.
+        for (Class<?> component : new Class<?>[]{PhysicsComponent.class, FuelComponent.class, BatteryComponent.class,
+                DamageComponent.class, InventoryComponent.class, SecurityComponent.class}) {
+            try {
+                Class.forName(component.getName(), true, component.getClassLoader());
+            } catch (ClassNotFoundException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
     // Components - lazy initialization to avoid issues with Entity constructor
     private PhysicsComponent physicsComponent;
     private FuelComponent fuelComponent;

@@ -40,14 +40,7 @@ public class PrisonNetworkHandler {
             .consumerMainThread(UpdatePrisonBalancePacket::handle)
             .add();
 
-        // Client-bound packets that don't reference Screen classes
-    }
-
-    /**
-     * Register client-bound packets that reference client-only Screen classes.
-     * Must be called from client-side initialization only to avoid loading Screen classes on the server.
-     */
-    public static void registerClientPackets() {
+        // Auch die Client-Pakete: ohne Anmeldung auf dem Server kann ein dedizierter Server sie nicht senden
         INSTANCE.messageBuilder(OpenPrisonScreenPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
             .decoder(OpenPrisonScreenPacket::decode)
             .encoder(OpenPrisonScreenPacket::encode)

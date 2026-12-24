@@ -25,7 +25,7 @@ public class ContactDetailScreen extends Screen {
     private final Screen parentScreen;
     private final PlayerTracker.PlayerContact contact;
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 256;
+    private static final int HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
     private int leftPos;
     private int topPos;

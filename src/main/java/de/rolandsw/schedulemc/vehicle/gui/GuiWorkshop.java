@@ -122,7 +122,7 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         this.vehicleRenderer = new VehicleUtils.VehicleRenderer(1.0F);
 
         imageWidth = 370;
-        imageHeight = 262;
+        imageHeight = 236;
     }
 
     @Override
@@ -174,18 +174,18 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int btnH = 16;
         int btnX = leftPos + 100;
 
-        btnAddRepair = addRenderableWidget(new UiButton(btnX, topPos + 68, btnW, btnH, 
+        btnAddRepair = addRenderableWidget(new UiButton(btnX, topPos + 60, btnW, btnH, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_REPAIR)), UiButton.Style.NORMAL));
 
-        btnAddBattery = addRenderableWidget(new UiButton(btnX, topPos + 114, btnW, btnH, 
+        btnAddBattery = addRenderableWidget(new UiButton(btnX, topPos + 100, btnW, btnH, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_BATTERY)), UiButton.Style.NORMAL));
 
-        btnAddOil = addRenderableWidget(new UiButton(btnX, topPos + 160, btnW, btnH, 
+        btnAddOil = addRenderableWidget(new UiButton(btnX, topPos + 140, btnW, btnH, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_OIL)), UiButton.Style.NORMAL));
 
         // Sommer/Winter-Tausch
         // Wie bei den Upgrades oben rechts, darunter stehen zwei Textzeilen
-        btnTireSeasonSwitch = addRenderableWidget(new UiButton(leftPos + 106, topPos + 184, 88, 13,
+        btnTireSeasonSwitch = addRenderableWidget(new UiButton(leftPos + 106, topPos + 162, 88, 13,
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.TIRE_SEASON_SWITCH)), UiButton.Style.NORMAL));
     }
 
@@ -193,22 +193,22 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int btnW = 96;
         int btnH = 16;
         int btnX = leftPos + 100;
-        int spacing = 46;
+        int spacing = 40;
 
         int motorLevel = getCurrentMotorLevel();
-        btnAddMotor = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 - 21, 88, 13, 
+        btnAddMotor = addRenderableWidget(new UiButton(leftPos + 106, topPos + 42, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_MOTOR, motorLevel + 1)), UiButton.Style.NORMAL));
 
         int tankLevel = getCurrentTankLevel();
-        btnAddTank = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 + spacing - 21, 88, 13, 
+        btnAddTank = addRenderableWidget(new UiButton(leftPos + 106, topPos + 42 + spacing, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TANK, tankLevel + 1)), UiButton.Style.NORMAL));
 
         int tireIdx = getCurrentTireIndex();
-        btnAddTire = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 + spacing * 2 - 21, 88, 13, 
+        btnAddTire = addRenderableWidget(new UiButton(leftPos + 106, topPos + 42 + spacing * 2, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TIRE, tireIdx + 1)), UiButton.Style.NORMAL));
 
         int fenderLevel = getCurrentFenderLevel();
-        btnAddFender = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 + spacing * 3 - 21, 88, 13, 
+        btnAddFender = addRenderableWidget(new UiButton(leftPos + 106, topPos + 42 + spacing * 3, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_FENDER, fenderLevel + 1)), UiButton.Style.NORMAL));
 
     }
@@ -594,32 +594,32 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
         // Vehicle name
         g.drawString(font, vehicle.getDisplayName().getString(), x, y, COL_TEXT, false);
-        y += 14;
+        y += 11;
 
         // 3D vehicle preview
         vehicleRenderer.tick();
         if (vehicle != null) {
-            vehicleRenderer.render(g, vehicle, 75, y + 35, 22);
+            vehicleRenderer.render(g, vehicle, 75, y + 25, 18);
         }
-        y += 62;
+        y += 42;
 
         // Odometer
         long odo = vehicle.getOdometer();
         String odoFormatted = String.format("%,d", odo).replace(",", tr("workshop.gui.thousand_sep"));
         g.drawString(font, tr("workshop.gui.odometer", odoFormatted), x, y, COL_TEXT, false);
-        y += 14;
+        y += 11;
 
         // Status bars
         g.drawString(font, tr("workshop.gui.condition_header"), x, y, COL_TEXT, false);
-        y += 12;
+        y += 11;
         renderBar(g, x, y, tr("workshop.gui.damage"), 100 - getDamagePercent());
         y += 16;
         renderBar(g, x, y, tr("workshop.gui.battery_label"), getBatteryPercent());
-        y += 18;
+        y += 17;
 
         // Current parts
         g.drawString(font, tr("workshop.gui.parts_header"), x, y, COL_TEXT, false);
-        y += 12;
+        y += 11;
 
         g.drawString(font, tr("workshop.gui.part_motor", getMotorName()), x, y, COL_TEXT_LIGHT, false);
         y += 10;
@@ -642,28 +642,28 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int y = 28;
 
         g.drawString(font, tr("workshop.gui.service_title"), x, y, COL_TEXT, false);
-        y += 16;
+        y += 12;
 
         // Repair card
         drawServiceCard(g, x, y, tr("workshop.gui.service.repair"),
                 tr("workshop.gui.service.repair_status", getDamagePercent()),
                 getDamagePercent() > 0 ? getDamagePercent() * ModConfigHandler.COMMON.WORKSHOP_REPAIR_COST_PER_PERCENT.get() : 0,
                 isInCart(WorkshopCartItem.Type.SERVICE_REPAIR));
-        y += 46;
+        y += 40;
 
         // Battery card
         drawServiceCard(g, x, y, tr("workshop.gui.service.battery"),
                 tr("workshop.gui.service.battery_status", getBatteryPercent()),
                 getBatteryPercent() < 100 ? (100 - getBatteryPercent()) * ModConfigHandler.COMMON.WORKSHOP_BATTERY_COST_PER_PERCENT.get() : 0,
                 isInCart(WorkshopCartItem.Type.SERVICE_BATTERY));
-        y += 46;
+        y += 40;
 
         // Oil card
         drawServiceCard(g, x, y, tr("workshop.gui.service.oil"),
                 tr("workshop.gui.service.oil_status", vehicle.getDamageComponent().getOilLevel()),
                 ModConfigHandler.COMMON.WORKSHOP_OIL_CHANGE_COST.get(),
                 isInCart(WorkshopCartItem.Type.SERVICE_OIL));
-        y += 46;
+        y += 40;
 
         // Sommer/Winter-Tausch (nur für Nicht-LKW mit Sommer/Winterreifen)
         if (!isTruckVehicle() && isSeasonSwitchApplicable()) {
@@ -679,16 +679,16 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     private void drawServiceCard(GuiGraphics g, int x, int y, String title, String subtitle, double cost, boolean inCart) {
         // Card background
-        g.fill(x, y, x + 190, y + 40, UiTheme.LINE);
-        g.fill(x + 1, y + 1, x + 189, y + 39, UiTheme.SURFACE);
+        g.fill(x, y, x + 190, y + 37, UiTheme.LINE);
+        g.fill(x + 1, y + 1, x + 189, y + 36, UiTheme.SURFACE);
 
-        g.drawString(font, title, x + 4, y + 3, COL_TEXT, false);
-        g.drawString(font, subtitle, x + 4, y + 14, COL_TEXT_LIGHT, false);
+        g.drawString(font, title, x + 4, y + 2, COL_TEXT, false);
+        g.drawString(font, subtitle, x + 4, y + 12, COL_TEXT_LIGHT, false);
 
         if (inCart) {
-            g.drawString(font, tr("workshop.gui.in_order"), x + 4, y + 26, COL_GREEN, false);
+            g.drawString(font, tr("workshop.gui.in_order"), x + 4, y + 23, COL_GREEN, false);
         } else {
-            g.drawString(font, tr("workshop.gui.price_format", cost), x + 4, y + 26, COL_PRICE, false);
+            g.drawString(font, tr("workshop.gui.price_format", cost), x + 4, y + 23, COL_PRICE, false);
         }
     }
 
@@ -697,10 +697,10 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
     private void renderUpgradeTab(GuiGraphics g) {
         int x = 8;
         int y = 28;
-        int spacing = 46;
+        int spacing = 40;
 
         g.drawString(font, tr("workshop.gui.upgrade_title"), x, y, COL_TEXT, false);
-        y += 16;
+        y += 12;
 
         // Motor
         int motorLevel = getCurrentMotorLevel();
@@ -748,8 +748,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     /** Titel mit Preis (oben rechts liegt der Knopf), darunter Ist- und Zielzustand. */
     private void drawUpgradeCard(GuiGraphics g, int x, int y, String title, String current, String next, double cost, boolean isMax, boolean inCart) {
-        g.fill(x, y, x + 190, y + 42, UiTheme.LINE);
-        g.fill(x + 1, y + 1, x + 189, y + 41, UiTheme.SURFACE);
+        g.fill(x, y, x + 190, y + 38, UiTheme.LINE);
+        g.fill(x + 1, y + 1, x + 189, y + 37, UiTheme.SURFACE);
 
         if (isMax) {
             g.drawString(font, title + "  " + tr("workshop.gui.upgrade.max"), x + 4, y + 3, COL_GREEN, false);
@@ -758,9 +758,9 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
             g.drawString(font, title, x + 4, y + 3, COL_TEXT, false);
             String price = inCart ? tr("workshop.gui.in_order") : tr("workshop.gui.price_format_short", cost);
             g.drawString(font, price, x + 8 + font.width(title), y + 3, inCart ? COL_GREEN : COL_PRICE, false);
-            g.drawString(font, current, x + 4, y + 17, COL_TEXT_LIGHT, false);
+            g.drawString(font, current, x + 4, y + 15, COL_TEXT_LIGHT, false);
             if (next != null) {
-                g.drawString(font, next, x + 4, y + 28, COL_TEXT_LIGHT, false);
+                g.drawString(font, next, x + 4, y + 26, COL_TEXT_LIGHT, false);
             }
         }
     }

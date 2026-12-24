@@ -26,7 +26,7 @@ public class MediumPackagingTableScreen extends AbstractContainerScreen<MediumPa
 
     public MediumPackagingTableScreen(MediumPackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 250;
+        this.imageHeight = 240;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -41,7 +41,7 @@ public class MediumPackagingTableScreen extends AbstractContainerScreen<MediumPa
         int bw      = 50;
         int bh      = 18;
         int centerX = this.leftPos + this.imageWidth / 2;
-        int bY      = this.topPos + 145;
+        int bY      = this.topPos + 135;
 
         // 10g Button
         this.addRenderableWidget(
@@ -89,7 +89,7 @@ public class MediumPackagingTableScreen extends AbstractContainerScreen<MediumPa
         // Schachteln-Slots – 2 × 5 links, wie Tüten in Small
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
-                drawSlot(g, x + 8 + col * 18, y + 50 + row * 18);
+                drawSlot(g, x + 8 + col * 18, y + 40 + row * 18);
             }
         }
 

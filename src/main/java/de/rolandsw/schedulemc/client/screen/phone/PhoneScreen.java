@@ -15,7 +15,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public abstract class PhoneScreen extends Screen {
 
     public static final int WIDTH = 240;
-    public static final int HEIGHT = 256;
+    public static final int HEIGHT = 232;
     public static final int HEADER = 24;
     public static final int FOOTER = 28;
 

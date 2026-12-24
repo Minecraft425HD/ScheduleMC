@@ -50,7 +50,7 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
     public ShopEditorScreen(ShopEditorMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = 320;
-        this.imageHeight = 250;
+        this.imageHeight = 236;
         this.itemRows = new ArrayList<>();
         this.inventoryLabelY = 10000; // Verstecke Inventar-Label
     }
@@ -68,7 +68,7 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
         // Erstelle Eingabefelder (scrollbar für alle 16 Items)
         createInputFields();
 
-        saveButton = addRenderableWidget(new UiButton(x + imageWidth - 96, y + imageHeight - 22, 90, 18,
+        saveButton = addRenderableWidget(new UiButton(x + imageWidth - 98, y + 9, 90, 18,
             Component.translatable("screen.shop_editor.save_button"), button -> saveShopItems(),
             UiButton.Style.PRIMARY));
     }
@@ -122,10 +122,10 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
                 menu.setItemPrice(finalSlotIndex, price);
             });
 
-            // Unlimited-Toggle Button (zeigt ∞ oder ✓)
+            // Unlimited-Toggle Button (zeigt ∞ oder –)
             boolean initialUnlimited = menu.getItemUnlimited()[slotIndex];
             row.unlimitedToggle = new UiButton(x + TOGGLE_X, rowY, 18, 16,
-                Component.literal(initialUnlimited ? "∞" : "✓"),
+                Component.literal(initialUnlimited ? "∞" : "–"),
                 button -> {
                     // Toggle unlimited status
                     boolean currentUnlimited = menu.getItemUnlimited()[finalSlotIndex];
@@ -133,7 +133,7 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
                     menu.setItemUnlimited(finalSlotIndex, newUnlimited);
 
                     // Update Button-Text
-                    button.setMessage(Component.literal(newUnlimited ? "∞" : "✓"));
+                    button.setMessage(Component.literal(newUnlimited ? "∞" : "–"));
 
                     // Aktiviere/Deaktiviere Stock-Feld basierend auf Unlimited
                     row.stockInput.setEditable(!newUnlimited);

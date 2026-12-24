@@ -27,7 +27,7 @@ public class TowingYardSelectionScreen extends Screen {
     private final TowingServiceAppScreen.VehicleInfo vehicleInfo;
 
     private static final int WIDTH = 240;
-    private static final int HEIGHT = 256;
+    private static final int HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
     private static final int YARD_ITEM_HEIGHT = 55;
 

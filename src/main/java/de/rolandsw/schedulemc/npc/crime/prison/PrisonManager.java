@@ -141,6 +141,11 @@ public class PrisonManager {
             loadPrisonPlots();
         }
         if (prisonPlotIds.isEmpty()) return null;
+        // Das erste Gefaengnis mit Zellen; ein zweites, leeres darf es nicht verdecken
+        for (String id : prisonPlotIds) {
+            PlotRegion plot = PlotManager.getPlot(id);
+            if (plot != null && plot.getSubAreas().stream().anyMatch(a -> a instanceof PrisonCell)) return plot;
+        }
         return PlotManager.getPlot(prisonPlotIds.get(0));
     }
 
@@ -159,6 +164,13 @@ public class PrisonManager {
         }
 
         cells.sort(Comparator.comparingInt(PrisonCell::getCellNumber));
+
+        // Belegt ohne Haftakte (z.B. Absturz zwischen zwei Speicherungen): Zelle wieder freigeben
+        for (PrisonCell cell : cells) {
+            if (!cell.isFree() && (cell.getCurrentInmate() == null || !prisoners.containsKey(cell.getCurrentInmate()))) {
+                cell.releaseInmate();
+            }
+        }
 
         for (PrisonCell cell : cells) {
             if (cell.isFree()) {
@@ -435,7 +447,15 @@ public class PrisonManager {
         UUID playerId = player.getUUID();
         PrisonerData data = prisoners.get(playerId);
 
-        if (data == null) return;
+        if (data == null) {
+            // Vermerk ohne Haftakte (z.B. Absturz zwischen zwei Speicherungen): sonst waere der Spieler nie wieder festnehmbar
+            if (player.getPersistentData().getBoolean("IsInPrison")) {
+                player.getPersistentData().remove("IsInPrison");
+                player.getPersistentData().remove("JailReleaseTime");
+                player.getPersistentData().remove("JailCellNumber");
+            }
+            return;
+        }
 
         Long remainingTicks = offlineRemainingTime.remove(playerId);
         if (remainingTicks == null) {

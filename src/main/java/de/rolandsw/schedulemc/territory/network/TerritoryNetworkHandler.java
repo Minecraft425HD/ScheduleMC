@@ -47,13 +47,8 @@ public class TerritoryNetworkHandler {
             .encoder(SyncTerritoryDeltaPacket::encode)
             .consumerMainThread(SyncTerritoryDeltaPacket::handle)
             .add();
-    }
 
-    /**
-     * Register client-bound packets that reference client-only Screen classes.
-     * Must be called from client-side initialization only to avoid loading Screen classes on the server.
-     */
-    public static void registerClientPackets() {
+        // Auch der Editor: ohne Anmeldung auf dem Server kann ein dedizierter Server das Paket nicht senden
         INSTANCE.messageBuilder(OpenMapEditorPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
             .decoder(OpenMapEditorPacket::decode)
             .encoder(OpenMapEditorPacket::encode)
