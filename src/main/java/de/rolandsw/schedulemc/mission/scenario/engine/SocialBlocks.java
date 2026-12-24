@@ -26,11 +26,11 @@ final class SocialBlocks {
 
     private static void registerEconomy(Map<ObjectiveType, BlockHandler> map) {
         map.put(ObjectiveType.EARN_MONEY, Step
-                .of(c -> Tx.c("Earn %s$ (sales, loot, jobs).", c.num("amount", 1000)))
+                .of(c -> Tx.c("Earn %s (sales, loot, jobs).", de.rolandsw.schedulemc.util.MoneyText.of(c.num("amount", 1000), 0)))
                 .onEvent((c, p, key, amount, detail) -> {
                     if (!key.equals("money_earned")) return;
                     c.state.progress += amount;
-                    c.actionBar(p, "Earned: %s / %s$", c.state.progress, c.num("amount", 1000));
+                    c.actionBar(p, "Earned: %s / %s", de.rolandsw.schedulemc.util.MoneyText.of(c.state.progress, 0), de.rolandsw.schedulemc.util.MoneyText.of(c.num("amount", 1000), 0));
                     if (c.state.progress >= c.num("amount", 1000)) c.done();
                 }));
 
@@ -51,38 +51,38 @@ final class SocialBlocks {
                     return true;
                 }));
 
-        map.put(ObjectiveType.LAUNDER_MONEY, moneyAtPlot("Sneak at %s to launder %s$ (10%% fee).", (c, p) -> {
+        map.put(ObjectiveType.LAUNDER_MONEY, moneyAtPlot("Sneak at %s to launder %s (10%% fee).", (c, p) -> {
             int amount = c.num("amount", 5000);
             if (!c.pay(p, amount)) return false;
             c.receive(p, amount * 9 / 10);
             return true;
         }, "amount", 5000));
 
-        map.put(ObjectiveType.INVEST_MONEY, moneyAtPlot("Sneak at %s to invest %s$.",
+        map.put(ObjectiveType.INVEST_MONEY, moneyAtPlot("Sneak at %s to invest %s.",
                 (c, p) -> c.pay(p, c.num("amount", 5000)), "amount", 5000));
 
-        map.put(ObjectiveType.COLLECT_RENT, moneyAtPlot("Sneak at %s to collect the rent (%s$).", (c, p) -> {
+        map.put(ObjectiveType.COLLECT_RENT, moneyAtPlot("Sneak at %s to collect the rent (%s).", (c, p) -> {
             c.receive(p, c.num("expected_amount", 1000));
             return true;
         }, "expected_amount", 1000));
 
-        map.put(ObjectiveType.EXTORT_BUSINESS, moneyAtPlot("Sneak at %s to extort protection money (%s$).", (c, p) -> {
+        map.put(ObjectiveType.EXTORT_BUSINESS, moneyAtPlot("Sneak at %s to extort protection money (%s).", (c, p) -> {
             c.receive(p, c.num("demand_amount", 3000));
             CrimeBlocks.wanted(c, p, 1);
             return true;
         }, "demand_amount", 3000));
 
-        map.put(ObjectiveType.COLLECT_DEBT, npcMoney("Collect %2$s$ from %1$s (right-click).", "amount", 2000,
+        map.put(ObjectiveType.COLLECT_DEBT, npcMoney("Collect %2$s from %1$s (right-click).", "amount", 2000,
                 (c, p, npc) -> {
                     p.sendSystemMessage(Tx.c("§e%s: §fAll right, here is your money.", npc.getNpcName()));
                     c.receive(p, c.num("amount", 2000));
                     return true;
                 }));
 
-        map.put(ObjectiveType.PAY_NPC, npcMoney("Pay %2$s$ to %1$s (right-click).", "amount", 500,
+        map.put(ObjectiveType.PAY_NPC, npcMoney("Pay %2$s to %1$s (right-click).", "amount", 500,
                 (c, p, npc) -> c.pay(p, c.num("amount", 500))));
 
-        map.put(ObjectiveType.BRIBE_NPC, npcMoney("Bribe %1$s with %2$s$ (right-click).", "bribe_amount", 2000,
+        map.put(ObjectiveType.BRIBE_NPC, npcMoney("Bribe %1$s with %2$s (right-click).", "bribe_amount", 2000,
                 (c, p, npc) -> {
                     if (!c.pay(p, c.num("bribe_amount", 2000))) return false;
                     p.sendSystemMessage(Tx.c("§e%s: §fI didn't see anything.", npc.getNpcName()));
@@ -105,9 +105,9 @@ final class SocialBlocks {
                 .talk("npc_name", (c, p, npc) -> {
                     int target = c.num("target_price", 5000);
                     c.offerChoices(Tx.c("§e%s: §fWhat is your offer?", npc.getNpcName()), List.of(
-                            Tx.c("Offer %s$", target * 60 / 100),
-                            Tx.c("Offer %s$", target * 80 / 100),
-                            Tx.c("Offer %s$", target)));
+                            Tx.c("Offer %s", de.rolandsw.schedulemc.util.MoneyText.of(target * 60 / 100, 0)),
+                            Tx.c("Offer %s", de.rolandsw.schedulemc.util.MoneyText.of(target * 80 / 100, 0)),
+                            Tx.c("Offer %s", de.rolandsw.schedulemc.util.MoneyText.of(target, 0))));
                     return false;
                 })
                 .onChoose((c, option) -> {
@@ -117,7 +117,7 @@ final class SocialBlocks {
                     if (offer < target * (60 + 8 * c.difficulty()) / 100) {
                         c.tell("§cThat is not enough. Talk again.");
                     } else if (p != null && c.pay(p, offer)) {
-                        c.tell("§aDeal for %s$.", offer);
+                        c.tell("§aDeal for %s.", de.rolandsw.schedulemc.util.MoneyText.of(offer, 0));
                         c.done();
                     }
                 }));
@@ -174,7 +174,7 @@ final class SocialBlocks {
                     c.done();
                 }));
 
-        map.put(ObjectiveType.BRIBE_OFFICIAL, npcMoney("Bribe the official %1$s with %2$s$ (right-click).",
+        map.put(ObjectiveType.BRIBE_OFFICIAL, npcMoney("Bribe the official %1$s with %2$s (right-click).",
                 "bribe_amount", 5000, (c, p, npc) -> {
                     if (!c.pay(p, c.num("bribe_amount", 5000))) return false;
                     if ("wanted_reduce".equals(c.str("favor", "wanted_reduce"))) {
@@ -184,7 +184,7 @@ final class SocialBlocks {
                     return true;
                 }));
 
-        map.put(ObjectiveType.COLLECT_TRIBUTE, npcMoney("Collect %2$s$ tribute from %1$s (right-click).", "amount",
+        map.put(ObjectiveType.COLLECT_TRIBUTE, npcMoney("Collect %2$s tribute from %1$s (right-click).", "amount",
                 3000, (c, p, npc) -> {
                     p.sendSystemMessage(Tx.c("§e%s: §fHere is this week's share.", npc.getNpcName()));
                     c.receive(p, c.num("amount", 3000));
@@ -307,7 +307,7 @@ final class SocialBlocks {
 
     private static Step moneyAtPlot(String hint, Deal deal, String amountKey, int fallback) {
         return Step
-                .of(c -> Tx.c(hint, c.plotName("plot_id"), c.num(amountKey, fallback)))
+                .of(c -> Tx.c(hint, c.plotName("plot_id"), de.rolandsw.schedulemc.util.MoneyText.of(c.num(amountKey, fallback), 0)))
                 .onStart(c -> TravelBlocks.waypointPlot(c, "plot_id"))
                 .onTick(c -> {
                     for (ServerPlayer p : c.players) {
@@ -326,7 +326,7 @@ final class SocialBlocks {
 
     private static Step npcMoney(String hint, String amountKey, int fallback, Step.NpcClick deal) {
         return Step
-                .of(c -> Tx.c(hint, c.npcName("npc_name"), c.num(amountKey, fallback)))
+                .of(c -> Tx.c(hint, c.npcName("npc_name"), de.rolandsw.schedulemc.util.MoneyText.of(c.num(amountKey, fallback), 0)))
                 .onStart(c -> TravelBlocks.waypointNpc(c, "npc_name"))
                 .talk("npc_name", deal);
     }

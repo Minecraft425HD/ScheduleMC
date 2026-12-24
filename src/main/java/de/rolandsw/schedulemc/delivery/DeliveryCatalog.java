@@ -18,8 +18,8 @@ import java.util.Map;
 
 /**
  * Was sich bestellen laesst: das Sortiment der legalen Haendler (ohne Fahrzeuge).
- * Einzelhandelspreis = guenstigster Haendlerpreis, Grosshandelspreis = 60 % davon
- * (mindestens der Lieferpreis aus der Konfiguration).
+ * Einzelhandelspreis = guenstigster Haendlerpreis, Grosshandelspreis = 60 % davon.
+ * Ohne Haendlerangebot gilt der Lieferpreis aus der Konfiguration.
  */
 public final class DeliveryCatalog {
 
@@ -75,7 +75,7 @@ public final class DeliveryCatalog {
     public static double wholesale(Item item) {
         Offer offer = offers().get(item);
         double base = DeliveryPriceConfig.getBasePrice(item);
-        return offer == null ? base : Math.max(offer.price() * 0.6 / offer.count(), Math.min(base, offer.unitPrice()));
+        return offer == null ? base : offer.price() * 0.6 / offer.count();
     }
 
     public static double vatRate() {

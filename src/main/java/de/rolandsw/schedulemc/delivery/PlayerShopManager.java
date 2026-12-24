@@ -197,7 +197,7 @@ public final class PlayerShopManager {
                 int amount = value <= 0 ? account.getBalance() : Math.min(value, account.getBalance());
                 if (account.withdraw(amount)) {
                     EconomyManager.deposit(player.getUUID(), amount, TransactionType.OTHER, "Shop withdrawal");
-                    player.sendSystemMessage(Tx.c("§a%s$ taken from the shop till.", amount));
+                    player.sendSystemMessage(Tx.c("§a%s taken from the shop till.", de.rolandsw.schedulemc.util.MoneyText.of(amount, 0)));
                 }
             }
             case "deposit" -> {
@@ -211,7 +211,6 @@ public final class PlayerShopManager {
             default -> {
             }
         }
-        syncSellers(player.serverLevel(), warehouse);
         openScreen(player, warehouse);
     }
 
@@ -250,7 +249,7 @@ public final class PlayerShopManager {
         int fromTill = Math.min(cost, account.getBalance());
         int fromOwner = cost - fromTill;
         if (fromOwner > 0 && !EconomyManager.withdraw(owner, fromOwner, TransactionType.OTHER, "Shop restock")) {
-            tell(player, Tx.c("§c[Shop] No delivery: %s$ are missing.", fromOwner));
+            tell(player, Tx.c("§c[Shop] No delivery: %s are missing.", de.rolandsw.schedulemc.util.MoneyText.of(fromOwner, 0)));
             return false;
         }
         account.withdraw(fromTill);
@@ -258,7 +257,7 @@ public final class PlayerShopManager {
         warehouse.addExpense(level.getGameTime(), cost, "Restock");
         DeliveryManager.payVat(cost);
         DeliveryManager.restock(level, owner, plot, warehouse.getBlockPos(), missing, cost);
-        tell(player, Tx.c("§a[Shop] Restock ordered for %s$ (%s$ from the till).", cost, fromTill));
+        tell(player, Tx.c("§a[Shop] Restock ordered for %s (%s from the till).", de.rolandsw.schedulemc.util.MoneyText.of(cost, 0), de.rolandsw.schedulemc.util.MoneyText.of(fromTill, 0)));
         return true;
     }
 
@@ -300,7 +299,7 @@ public final class PlayerShopManager {
         BlockPos spot = standingSpot(level, plot, warehouse.getBlockPos());
         if (spot == null) return Tx.c("There is no room for a seller next to the warehouse.");
         if (!EconomyManager.withdraw(player.getUUID(), HIRE_FEE, TransactionType.OTHER, "Hiring fee")) {
-            return Tx.c("The placement fee is %s$.", HIRE_FEE);
+            return Tx.c("The placement fee is %s.", de.rolandsw.schedulemc.util.MoneyText.of(HIRE_FEE, 0));
         }
 
         CustomNPCEntity npc = NPCEntities.CUSTOM_NPC.get().create(level);
@@ -322,9 +321,10 @@ public final class PlayerShopManager {
         NPCNameRegistry.saveIfNeeded();
         de.rolandsw.schedulemc.npc.events.NPCNameSyncHandler.broadcastNameAdded(level.getServer(), clean);
 
-        warehouse.addSeller(data.getNpcUUID());
-        syncSellers(level, warehouse);
-        player.sendSystemMessage(Tx.c("§a%s now works for you (wage: %s$ a day).", clean, DAILY_WAGE));
+        // Das Lager fuehrt Verkaeufer unter ihrer Entity-UUID (wie beim manuellen Verknuepfen)
+        warehouse.addSeller(npc.getUUID());
+        refresh(npc);
+        player.sendSystemMessage(Tx.c("§a%s now works for you (wage: %s a day).", clean, de.rolandsw.schedulemc.util.MoneyText.of(DAILY_WAGE, 0)));
         return null;
     }
 
@@ -338,16 +338,21 @@ public final class PlayerShopManager {
         warehouse.removeSeller(seller);
     }
 
-    /** Die Angestellten bieten genau das Sortiment zu den Preisen des Besitzers an. */
-    private static void syncSellers(ServerLevel level, WarehouseBlockEntity warehouse) {
-        for (UUID seller : warehouse.getLinkedSellers()) {
-            CustomNPCEntity npc = npc(level, seller);
-            if (npc == null || !npc.getNpcData().getCustomData().hasUUID(EMPLOYER)) continue;
-            var shop = npc.getNpcData().getShopData().getBuyShop();
-            shop.clear();
-            warehouse.getAssortment().forEach((item, line) ->
-                    shop.addEntry(new ShopEntry(new ItemStack(item), line[0], false, 0)));
+    /**
+     * Angestellte bieten genau das Sortiment zu den Preisen des Besitzers an. Wird vor jedem
+     * Oeffnen des Ladens aufgerufen; fuer andere NPCs passiert nichts.
+     */
+    public static void refresh(CustomNPCEntity npc) {
+        CompoundTag custom = npc.getNpcData().getCustomData();
+        if (!custom.hasUUID(EMPLOYER)
+                || !(npc.level().getBlockEntity(BlockPos.of(custom.getLong(SHOP_POS)))
+                instanceof WarehouseBlockEntity warehouse)) {
+            return;
         }
+        var shop = npc.getNpcData().getShopData().getBuyShop();
+        shop.clear();
+        warehouse.getAssortment().forEach((item, line) ->
+                shop.addEntry(new ShopEntry(new ItemStack(item), line[0], false, 0)));
     }
 
     /** Taeglicher Lohn: erst aus der Ladenkasse, dann vom Konto des Besitzers. */
@@ -358,8 +363,6 @@ public final class PlayerShopManager {
         ShopAccount account = null;
         if (level.getBlockEntity(pos) instanceof WarehouseBlockEntity warehouse && warehouse.getShopId() != null) {
             account = ShopAccountManager.getAccount(warehouse.getShopId());
-            // Sortiment und Preise auffrischen
-            syncSellers(level, warehouse);
         }
         boolean paid = account != null && account.withdraw(DAILY_WAGE);
         if (paid) account.addExpense(level, DAILY_WAGE, "Wage");

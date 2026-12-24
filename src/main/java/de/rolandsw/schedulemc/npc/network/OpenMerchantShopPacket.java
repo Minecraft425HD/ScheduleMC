@@ -167,6 +167,8 @@ public class OpenMerchantShopPacket {
      * sent by the client points at the same entry on the server.
      */
     static List<ShopEntry> shopEntries(CustomNPCEntity npc, ServerPlayer player) {
+        // Angestellte eines Spielerladens: Sortiment frisch aus dem Lager
+        de.rolandsw.schedulemc.delivery.PlayerShopManager.refresh(npc);
         List<ShopEntry> shopItems = new ArrayList<>(npc.getNpcData().getShopData().getBuyShop().getEntries());
 
         // Gas station: unpaid fuel bills come first

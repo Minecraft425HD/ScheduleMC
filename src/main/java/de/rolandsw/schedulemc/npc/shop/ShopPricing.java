@@ -59,6 +59,11 @@ public final class ShopPricing {
 
     /** Same as {@link #unitPrice(CustomNPCEntity, ServerPlayer, ShopEntry)} with a precomputed modifier. */
     public static int unitPrice(CustomNPCEntity merchant, ShopEntry entry, float modifier) {
+        // Angestellte eines Spielerladens verlangen genau den Preis des Besitzers
+        if (merchant.getNpcData() != null && merchant.getNpcData().getCustomData()
+                .hasUUID(de.rolandsw.schedulemc.delivery.PlayerShopManager.EMPLOYER)) {
+            return entry.getPrice();
+        }
         // Invoices cost exactly what is owed
         if (entry.getItem().hasTag() && entry.getItem().getTag().contains("BillType")) {
             return entry.getPrice();

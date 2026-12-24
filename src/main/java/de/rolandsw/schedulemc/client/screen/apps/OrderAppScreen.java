@@ -96,7 +96,7 @@ public class OrderAppScreen extends ActionScreen {
 
         // Warenkorb und Bestellknopf
         int total = total();
-        text(g, Tx.s("Total incl. delivery and VAT: %s$", total), x, y + 3, 140, UiTheme.TEXT);
+        text(g, Tx.s("Total incl. delivery and VAT: %s", de.rolandsw.schedulemc.util.MoneyText.of(total, 0)), x, y + 3, 140, UiTheme.TEXT);
         chip(g, leftPos + WIDTH - 78, y, 70, Tx.s("Order"), true, mouseX, mouseY,
                 cart.isEmpty() ? null : this::placeOrder);
         y += 18;
@@ -108,8 +108,8 @@ public class OrderAppScreen extends ActionScreen {
             for (int i = 0; i < orders.size(); i++) {
                 CompoundTag order = orders.getCompound(i);
                 String status = order.getBoolean("Arrived") ? Tx.s("arrived") : Tx.s("on the way");
-                text(g, Tx.s("%s: %s items, %s$ - %s", order.getString("Plot"), order.getInt("Count"),
-                        order.getInt("Cost"), status), x, y, WIDTH - 16,
+                text(g, Tx.s("%s: %s items, %s - %s", order.getString("Plot"), order.getInt("Count"),
+                        de.rolandsw.schedulemc.util.MoneyText.of(order.getInt("Cost"), 0), status), x, y, WIDTH - 16,
                         order.getBoolean("Arrived") ? UiTheme.GREEN : UiTheme.MUTED);
                 y += 11;
             }
@@ -127,7 +127,7 @@ public class OrderAppScreen extends ActionScreen {
                 icon(g, stack, x, y + 3);
                 int amount = cart.getOrDefault(id, 0);
                 text(g, stack.getHoverName().getString(), x + 20, y + 3, 120, UiTheme.TEXT);
-                text(g, Tx.s("%s pcs: %s$", offer.getInt("Count"), offer.getInt("Price")), x + 20, y + 13, 120,
+                text(g, Tx.s("%s pcs: %s", offer.getInt("Count"), de.rolandsw.schedulemc.util.MoneyText.of(offer.getInt("Price"), 0)), x + 20, y + 13, 120,
                         UiTheme.MUTED);
                 chip(g, leftPos + WIDTH - 68, y + 4, 16, "-", false, mouseX, mouseY, amount == 0 ? null : () -> {
                     if (amount <= 1) cart.remove(id);

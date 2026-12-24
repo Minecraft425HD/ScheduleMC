@@ -140,7 +140,7 @@ final class CrimeBlocks {
                         c.state.data.put("npc", npc.getUUID().toString());
                         c.state.data.put("by", p.getUUID().toString());
                         wanted(c, p, 2);
-                        c.tell("§cRansom demand sent: %s$.", c.num("ransom", 10000));
+                        c.tell("§cRansom demand sent: %s.", de.rolandsw.schedulemc.util.MoneyText.of(c.num("ransom", 10000), 0));
                     }
                     return false;
                 })

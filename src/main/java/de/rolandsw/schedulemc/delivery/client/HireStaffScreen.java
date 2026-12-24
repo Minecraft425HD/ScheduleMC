@@ -60,8 +60,8 @@ public class HireStaffScreen extends ActionScreen {
         // Das Namensfeld scrollt nicht mit
         nameBox.setY(topPos + HEADER + 18);
         if (data == null) return note(g, y, Tx.c("Loading...")) + y - start;
-        for (var line : font.split(Tx.c("Placement fee %s$, then %s$ wage a day.", data.getInt("Fee"),
-                data.getInt("Wage")), WIDTH - 20)) {
+        for (var line : font.split(Tx.c("Placement fee %s, then %s wage a day.", de.rolandsw.schedulemc.util.MoneyText.of(data.getInt("Fee"), 0),
+                de.rolandsw.schedulemc.util.MoneyText.of(data.getInt("Wage"), 0)), WIDTH - 20)) {
             g.drawString(font, line, x, y, UiTheme.TEXT, false);
             y += 10;
         }

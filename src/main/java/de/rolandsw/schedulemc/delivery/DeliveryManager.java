@@ -193,11 +193,11 @@ public final class DeliveryManager {
         if (stacks > MAX_STACKS) return Tx.c("This order is too big for one delivery.");
         order.cost = DeliveryCatalog.gross(net + DELIVERY_FEE);
         if (!EconomyManager.withdraw(player.getUUID(), order.cost, TransactionType.OTHER, "Delivery order")) {
-            return Tx.c("You need %s$ for this order.", order.cost);
+            return Tx.c("You need %s for this order.", de.rolandsw.schedulemc.util.MoneyText.of(order.cost, 0));
         }
         payVat(order.cost);
         add(player.serverLevel(), order, player.getUUID(), plot.getPlotId());
-        player.sendSystemMessage(Tx.c("§aOrder placed for %s$. Delivery in about one minute.", order.cost));
+        player.sendSystemMessage(Tx.c("§aOrder placed for %s. Delivery in about one minute.", de.rolandsw.schedulemc.util.MoneyText.of(order.cost, 0)));
         return null;
     }
 
