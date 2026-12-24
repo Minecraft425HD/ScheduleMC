@@ -588,7 +588,7 @@ public class BankAppScreen extends Screen {
         // Transfer-Message
         if (!transferMessage.isEmpty()) {
             // unter Knopf und Hinweis, umbrochen auf die Breite des Handys
-            int messageY = startY + 145;
+            int messageY = startY + 130;
             for (var line : this.font.split(Component.literal(transferMessage), WIDTH - 24)) {
                 guiGraphics.drawCenteredString(this.font, line, leftPos + WIDTH / 2, messageY, transferMessageColor);
                 messageY += 11;
@@ -596,7 +596,7 @@ public class BankAppScreen extends Screen {
         }
 
         // Info - PERFORMANCE: gecachter String
-        guiGraphics.drawCenteredString(this.font, cachedTransferInfoStr, leftPos + WIDTH / 2, startY + 130, 0x666666);
+        guiGraphics.drawCenteredString(this.font, cachedTransferInfoStr, leftPos + WIDTH / 2, startY + 118, 0x666666);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -632,18 +632,18 @@ public class BankAppScreen extends Screen {
         }
 
         if (recurringForm) {
-        // Neuer Dauerauftrag Überschrift
-        guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.new_recurring").getString(), leftPos + 15, startY + 10, 0xFFFFFF);
+        // Neuer Dauerauftrag Überschrift - an ihrer Stelle erscheint die Meldung, darunter ist kein Platz
+        if (transferMessage.isEmpty()) {
+            guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.new_recurring").getString(), leftPos + 15, startY + 10, 0xFFFFFF);
+        } else {
+            guiGraphics.drawString(this.font, UiTheme.fit(this.font, transferMessage, WIDTH - 30), leftPos + 15, startY + 10, transferMessageColor);
+        }
 
         // Form Labels (direkt über den Input-Feldern - FIXED positions wie EditBoxes)
         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.recipient_label").getString(), leftPos + 15, startY + 25, 0xAAAAAA);
         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.amount_recurring_label").getString(), leftPos + 15, startY + 59, 0xAAAAAA);
         guiGraphics.drawString(this.font, Component.translatable("gui.app.bank.interval_label").getString(), leftPos + 15, startY + 93, 0xAAAAAA);
 
-        // Erfolgsmeldung (unter dem Erstellen-Button)
-        if (!transferMessage.isEmpty()) {
-            guiGraphics.drawCenteredString(this.font, transferMessage, leftPos + WIDTH / 2, startY + 152, transferMessageColor);
-        }
         maxScroll = 0;
         return;
         }

@@ -174,12 +174,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (level.isClientSide) return;
 
         // Alte Füller löschen
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fp = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fp).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
         be.setOpen(false);
 
@@ -245,12 +240,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
      * Alle Füller-Blöcke eines Controllers entfernen.
      */
     public static void removeAllFillers(Level level, BlockPos controllerPos, SecretDoorBlockEntity be) {
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fillerPos = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fillerPos).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fillerPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
     }
 

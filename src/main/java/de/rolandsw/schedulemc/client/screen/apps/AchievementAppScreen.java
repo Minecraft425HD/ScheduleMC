@@ -382,14 +382,14 @@ public class AchievementAppScreen extends Screen {
         // Achievement Name
         String formattedName = ach.getTier().getColorCode() + ach.getTier().getEmoji() + " §f" + ach.getName();
         guiGraphics.drawCenteredString(this.font, formattedName,
-            leftPos + WIDTH / 2, startY + 10, 0xFFFFFF);
+            leftPos + WIDTH / 2, startY + 6, 0xFFFFFF);
 
         // Category
         guiGraphics.drawCenteredString(this.font, "§7" + ach.getCategory().getFormattedName().getString(),
-            leftPos + WIDTH / 2, startY + 25, 0xAAAAAA);
+            leftPos + WIDTH / 2, startY + 18, 0xAAAAAA);
 
         // Description
-        int descY = startY + 45;
+        int descY = startY + 32;
         for (var line : this.font.split(Component.literal("§7" + ach.getDescription()), WIDTH - 24)) {
             guiGraphics.drawCenteredString(this.font, line, leftPos + WIDTH / 2, descY, 0xAAAAAA);
             descY += 10;
@@ -397,7 +397,7 @@ public class AchievementAppScreen extends Screen {
 
         // Big Progress Circle (simplified as bar)
         int barX = leftPos + 30;
-        int barY = startY + 70;
+        int barY = startY + 58;
         int barWidth = WIDTH - 60;
         int barHeight = 15;
         int filledWidth = (int) (barWidth * progressPercent / 100.0);
@@ -416,24 +416,24 @@ public class AchievementAppScreen extends Screen {
         // Progress Numbers
         guiGraphics.drawCenteredString(this.font,
             String.format("§e%.0f §7/ §e%.0f", progress, ach.getRequirement()),
-            leftPos + WIDTH / 2, startY + 95, 0xFFFFFF);
+            leftPos + WIDTH / 2, startY + 80, 0xFFFFFF);
 
         // Status
         String statusText = unlocked ? cachedUnlockedStr : cachedInProgressStr;
         guiGraphics.drawCenteredString(this.font, statusText,
-            leftPos + WIDTH / 2, startY + 115, 0xFFFFFF);
+            leftPos + WIDTH / 2, startY + 96, 0xFFFFFF);
 
         // Reward
         guiGraphics.drawCenteredString(this.font, cachedRewardStr,
-            leftPos + WIDTH / 2, startY + 140, 0xAAAAAA);
+            leftPos + WIDTH / 2, startY + 116, 0xAAAAAA);
         String rewardString = "§a+" + de.rolandsw.schedulemc.util.MoneyFormat.format(ach.getTier().getRewardMoney());
         guiGraphics.drawCenteredString(this.font, rewardString,
-            leftPos + WIDTH / 2, startY + 155, 0x55FF55);
+            leftPos + WIDTH / 2, startY + 128, 0x55FF55);
 
         // Tier Info
         guiGraphics.drawCenteredString(this.font,
             Component.translatable("gui.app.achievement.difficulty", ach.getTier().getFormattedName().getString()).getString(),
-            leftPos + WIDTH / 2, startY + 180, 0xAAAAAA);
+            leftPos + WIDTH / 2, startY + 148, 0xAAAAAA);
     }
 
     // ═══════════════════════════════════════════════════════════

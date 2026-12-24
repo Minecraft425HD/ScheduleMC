@@ -81,7 +81,7 @@ public class CentrifugalExtractorScreen extends AbstractContainerScreen<Centrifu
         int maxProgress = menu.getMaxProgress();
         if (progress > 0 && maxProgress > 0) {
             int percent = (int) (100.0f * progress / maxProgress);
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 78, y + 56, 0xFFFFAA00, false);
+            graphics.drawCenteredString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 84, y + 39, 0xFFFFFF); // im Balken, daneben stehen die Beschriftungen
         }
     }
 

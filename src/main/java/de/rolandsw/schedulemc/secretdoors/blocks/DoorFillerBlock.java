@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.secretdoors.blocks;
 
+import de.rolandsw.schedulemc.secretdoors.SecretDoors;
 import de.rolandsw.schedulemc.secretdoors.blockentity.DoorFillerBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blockentity.ElevatorBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blockentity.SecretDoorBlockEntity;
@@ -103,10 +104,31 @@ public class DoorFillerBlock extends BaseEntityBlock {
     // Abbau → Controller entfernen (Kaskade)
     // ─────────────────────────────────────────────────────────────────
 
+    /**
+     * Waehrend ein Controller seine eigenen Fueller entfernt, darf das keinen Abbau ausloesen: sonst raeumt
+     * der Fueller die Liste, die gerade durchlaufen wird, und reisst den Controller mit.
+     */
+    private static boolean clearing;
+
+    static void clearFillers(Level level, BlockPos controllerPos, Iterable<int[]> offsets) {
+        boolean before = clearing;
+        clearing = true;
+        try {
+            for (int[] offset : offsets) {
+                BlockPos fillerPos = controllerPos.offset(offset[0], offset[1], offset[2]);
+                if (level.getBlockState(fillerPos).is(SecretDoors.DOOR_FILLER.get())) {
+                    level.setBlockAndUpdate(fillerPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }
+            }
+        } finally {
+            clearing = before;
+        }
+    }
+
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos,
                          BlockState newState, boolean moving) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide) {
+        if (!state.is(newState.getBlock()) && !level.isClientSide && !clearing) {
             BlockPos controllerPos = getControllerPos(level, pos);
             if (controllerPos != null) {
                 BlockState controllerState = level.getBlockState(controllerPos);

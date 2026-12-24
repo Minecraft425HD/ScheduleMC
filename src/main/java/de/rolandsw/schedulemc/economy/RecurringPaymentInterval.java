@@ -22,6 +22,11 @@ public enum RecurringPaymentInterval {
         return Component.translatable(translationKey).getString();
     }
 
+    /** Fuer Chat-Nachrichten vom Server: uebersetzt erst beim Spieler. */
+    public Component getName() {
+        return Component.translatable(translationKey);
+    }
+
     public int getDaysInterval() {
         return daysInterval;
     }

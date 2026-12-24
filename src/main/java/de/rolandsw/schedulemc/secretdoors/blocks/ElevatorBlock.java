@@ -118,12 +118,7 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (level.isClientSide) return;
 
         // Alte Filler entfernen
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fp = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fp).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
 
         int y = controllerPos.getY();
@@ -191,12 +186,7 @@ public class ElevatorBlock extends BaseEntityBlock {
     }
 
     public static void removeAllFillers(Level level, BlockPos controllerPos, ElevatorBlockEntity be) {
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fp = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fp).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
     }
 

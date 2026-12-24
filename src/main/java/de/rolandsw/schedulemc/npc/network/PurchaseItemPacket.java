@@ -208,7 +208,7 @@ public class PurchaseItemPacket {
             }
             // Klare Meldung mit Item-Name, angeforderte Menge und verfügbare Menge
             player.sendSystemMessage(Component.translatable("message.shop.warehouse_shortage",
-                entry.getItem().getHoverName().getString(),
+                entry.getItem().getHoverName(),
                 quantity,
                 available));
             return;
@@ -284,7 +284,7 @@ public class PurchaseItemPacket {
 
             player.sendSystemMessage(Component.translatable("network.purchase.success",
                 String.valueOf(quantity),
-                entry.getItem().getHoverName().getString(),
+                entry.getItem().getHoverName(),
                 String.valueOf(totalPrice)
             ));
 

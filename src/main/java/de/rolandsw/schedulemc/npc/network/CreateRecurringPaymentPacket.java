@@ -129,7 +129,7 @@ public class CreateRecurringPaymentPacket {
             }
 
             // Erstelle Dauerauftrag
-            String description = interval.getDisplayName() + " an " + recipientName;
+            String description = "→ " + recipientName; // gespeicherter Text, deshalb ohne Sprache
 
             if (manager.createRecurringPayment(player.getUUID(), recipientUUID, amount,
                 interval.getDaysInterval(), description)) {
@@ -155,7 +155,7 @@ public class CreateRecurringPaymentPacket {
                         .withStyle(ChatFormatting.GOLD)));
                 player.sendSystemMessage(Component.translatable("message.bank.interval_label")
                     .withStyle(ChatFormatting.GRAY)
-                    .append(Component.literal(interval.getDisplayName())
+                    .append(interval.getName().copy()
                         .withStyle(ChatFormatting.LIGHT_PURPLE)));
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));

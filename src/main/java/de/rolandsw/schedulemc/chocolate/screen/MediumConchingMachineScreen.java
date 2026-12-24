@@ -80,7 +80,7 @@ public class MediumConchingMachineScreen extends AbstractContainerScreen<MediumC
         int maxProgress = menu.getMaxProgress();
         if (progress > 0 && maxProgress > 0) {
             int percent = (int) (100.0f * progress / maxProgress);
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 76, y + 61, 0xD8A070, false);
+            graphics.drawCenteredString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 53, 0xFFFFFF); // im Balken, daneben stehen die Beschriftungen
         }
     }
 

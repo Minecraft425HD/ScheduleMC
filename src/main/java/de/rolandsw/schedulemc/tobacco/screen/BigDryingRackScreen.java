@@ -88,7 +88,7 @@ public class BigDryingRackScreen extends AbstractContainerScreen<BigDryingRackMe
         int maxProgress = menu.getMaxProgress();
         if (maxProgress > 0 && progress > 0) {
             int percent = (int) (100 * ((float) progress / maxProgress));
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 80, y + 56, 0xF44336, false);
+            graphics.drawCenteredString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 39, 0xFFFFFF); // im Balken, daneben stehen die Beschriftungen
         }
 
         // Labels

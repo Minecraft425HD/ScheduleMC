@@ -97,7 +97,7 @@ public class WetProcessingStationScreen extends AbstractContainerScreen<WetProce
             float percentage = menu.blockEntity.getProcessingPercentage();
             if (percentage > 0 && stage != WetProcessingStationBlockEntity.ProcessingStage.IDLE) {
                 int percent = (int) (100 * percentage);
-                graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 80, y + 56, 0x2196F3, false);
+                graphics.drawCenteredString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 39, 0xFFFFFF); // im Balken, daneben stehen die Beschriftungen
             }
         }
 

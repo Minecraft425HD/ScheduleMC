@@ -80,7 +80,7 @@ public class SmallAgingBarrelScreen extends AbstractContainerScreen<SmallAgingBa
         int maxProgress = menu.getMaxProgress();
         if (progress > 0 && maxProgress > 0) {
             int percent = (int) (100.0f * progress / maxProgress);
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 80, y + 56, 0xD8A070, false);
+            graphics.drawCenteredString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 39, 0xFFFFFF); // im Balken, daneben stehen die Beschriftungen
         }
     }
 

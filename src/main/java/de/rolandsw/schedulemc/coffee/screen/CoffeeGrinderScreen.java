@@ -150,7 +150,7 @@ public class CoffeeGrinderScreen extends AbstractContainerScreen<CoffeeGrinderMe
             float percentage = menu.blockEntity.getGrindingPercentage();
             if (percentage > 0) {
                 int percent = (int) (100 * percentage);
-                graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 80, y + 56, 0xD8A070, false);
+                graphics.drawCenteredString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 39, 0xFFFFFF); // im Balken, daneben stehen die Beschriftungen
             }
         }
 
