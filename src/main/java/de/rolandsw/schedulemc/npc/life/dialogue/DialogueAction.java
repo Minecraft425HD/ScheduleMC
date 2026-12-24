@@ -412,11 +412,11 @@ public class DialogueAction {
                             // Setze Emotions-Trigger basierend auf Grund
                             switch (reason) {
                                 case "criminal" -> nearbyNPC.getLifeData().getEmotions()
-                                    .trigger(EmotionState.SUSPICIOUS, 0.5f);
+                                    .trigger(EmotionState.SUSPICIOUS, 50f);
                                 case "dangerous" -> nearbyNPC.getLifeData().getEmotions()
-                                    .trigger(EmotionState.FEARFUL, 0.7f);
+                                    .trigger(EmotionState.FEARFUL, 70f);
                                 default -> nearbyNPC.getLifeData().getEmotions()
-                                    .trigger(EmotionState.SUSPICIOUS, 0.3f);
+                                    .trigger(EmotionState.SUSPICIOUS, 30f);
                             }
                         }
                     }

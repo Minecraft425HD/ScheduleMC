@@ -279,12 +279,8 @@ public class DialogueCondition {
                 double walletBalance = de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID());
 
                 // 2. Prüfe Bankkonto
-                double bankBalance = de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID());
-
-                // Gesamtvermögen (Bargeld + Bank)
-                double totalMoney = walletBalance + bankBalance;
-
-                return totalMoney >= amount;
+                // Nur Bargeld: payMoney() zieht aus der Geldboerse
+                return walletBalance >= amount;
             });
     }
 

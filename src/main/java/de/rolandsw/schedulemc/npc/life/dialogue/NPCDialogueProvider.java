@@ -207,11 +207,19 @@ public class NPCDialogueProvider {
     // HINWEIS (bewusst so gelassen, 2026-12-12): Nur MERCHANT, POLICE, CITIZEN und DRUG_DEALER haben einen
     // Dialogbaum. BANK-NPCs haben keinen und koennen deshalb keine Quests vergeben, obwohl
     // QuestType.canBeGivenBy() sie fuer NEGOTIATION vorsieht. Nicht ergaenzen, ohne es zu entscheiden.
+    /** Ohne Typ-Bedingung wuerde der Buerger-Dialog jedem NPC angeboten. */
+    private static DialogueCondition onlyFor(NPCType type) {
+        return new DialogueCondition("npc_type_" + type.name(), "NPC type " + type.name(),
+            (ctx, npc) -> npc.getNpcType() == type);
+    }
+
     private static void registerMerchantDialogues() {
         // Allgemeiner Händler-Dialog
         DialogueTree merchantGeneral = new DialogueTree("merchant_general", "Merchant dialog")
             .setPriority(10)
             .addTag("merchant")
+            .addTag("global")
+            .startCondition(onlyFor(NPCType.MERCHANT))
 
             // Start-Node
             .addNode(redemptionNode())
@@ -354,6 +362,8 @@ public class NPCDialogueProvider {
         DialogueTree policeGeneral = new DialogueTree("police_general", "Polizei-Dialog")
             .setPriority(10)
             .addTag("police")
+            .addTag("global")
+            .startCondition(onlyFor(NPCType.POLICE))
 
             // Start - Normal
             .addNode(redemptionNode())
@@ -513,9 +523,10 @@ public class NPCDialogueProvider {
 
     private static void registerCitizenDialogues() {
         DialogueTree citizenGeneral = new DialogueTree("citizen_general", "Citizen dialog")
-            .setPriority(5)
+            .setPriority(8)
             .addTag("citizen")
             .addTag("global")
+            .startCondition(onlyFor(NPCType.CITIZEN))
 
             // Start
             .addNode(redemptionNode())
@@ -645,6 +656,8 @@ public class NPCDialogueProvider {
         DialogueTree underworldGeneral = new DialogueTree("underworld_general", "Untergrund-Dialog")
             .setPriority(10)
             .addTag("underworld")
+            .addTag("global")
+            .startCondition(onlyFor(NPCType.DRUG_DEALER))
 
             // Start
             .addNode(DialogueNode.builder("start")
