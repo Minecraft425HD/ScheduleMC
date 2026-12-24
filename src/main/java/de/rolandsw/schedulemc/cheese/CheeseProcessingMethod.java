@@ -6,9 +6,9 @@ package de.rolandsw.schedulemc.cheese;
  * Beeinflusst Geschmack und Marktpreis
  */
 public enum CheeseProcessingMethod {
-    NATURAL("Natur", "§f", 1.0),
-    SMOKED("Geruchert", "§6", 1.4),
-    HERB("Krauterkase", "§a", 1.6);
+    NATURAL("Natural", "§f", 1.0),
+    SMOKED("Smoked", "§6", 1.4),
+    HERB("Herb cheese", "§a", 1.6);
 
     private final String displayName;
     private final String colorCode;
@@ -21,7 +21,7 @@ public enum CheeseProcessingMethod {
     }
 
     public String getDisplayName() {
-        return colorCode + displayName;
+        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     public String getColorCode() {

@@ -11,10 +11,10 @@ package de.rolandsw.schedulemc.production.core;
  * - GOLDEN: 165 Erde = 5 Pflanzen + automatischer Qualitäts-Boost
  */
 public enum PotType {
-    TERRACOTTA("Terracotta-Topf", "§6", 20.0, 100, 99, 1.0, false),   // 3 Säcke = 3 Pflanzen
-    CERAMIC("Keramik-Topf", "§f", 40.0, 100, 132, 1.0, false),        // 4 Säcke = 4 Pflanzen
-    IRON("Eisen-Topf", "§7", 80.0, 100, 165, 1.0, false),             // 5 Säcke = 5 Pflanzen
-    GOLDEN("Kunststoff-Topf", "§e§l", 150.0, 100, 165, 1.0, true);          // 5 Säcke = 5 Pflanzen + Qualität+1
+    TERRACOTTA("Terracotta Pot", "§6", 20.0, 100, 99, 1.0, false),   // 3 Säcke = 3 Pflanzen
+    CERAMIC("Ceramic Pot", "§f", 40.0, 100, 132, 1.0, false),        // 4 Säcke = 4 Pflanzen
+    IRON("Iron Pot", "§7", 80.0, 100, 165, 1.0, false),             // 5 Säcke = 5 Pflanzen
+    GOLDEN("Plastic Pot", "§e§l", 150.0, 100, 165, 1.0, true);          // 5 Säcke = 5 Pflanzen + Qualität+1
 
     /** Erde die pro Pflanze verbraucht wird */
     public static final int SOIL_PER_PLANT = 33;
@@ -39,7 +39,7 @@ public enum PotType {
     }
 
     public String getDisplayName() {
-        return displayName;
+        return de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     public String getColorCode() {
@@ -66,7 +66,7 @@ public enum PotType {
     }
 
     public String getColoredName() {
-        return colorCode + displayName;
+        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     /**

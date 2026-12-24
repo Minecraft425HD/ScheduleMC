@@ -6,10 +6,10 @@ package de.rolandsw.schedulemc.cheese;
  * Langere Reifung = Besserer Geschmack = Hoherer Preis
  */
 public enum CheeseAgeLevel {
-    FRESH("Frisch", "§e", 1.0, 0),           // 0 days
-    YOUNG("Jung", "§6", 1.3, 600),           // 30 days = 600 ticks
-    MATURE("Gereift", "§c", 1.8, 1800),      // 90 days = 1800 ticks
-    AGED("Alt", "§4", 2.5, 3600);            // 180 days = 3600 ticks
+    FRESH("Fresh", "§e", 1.0, 0),           // 0 days
+    YOUNG("Young", "§6", 1.3, 600),           // 30 days = 600 ticks
+    MATURE("Mature", "§c", 1.8, 1800),      // 90 days = 1800 ticks
+    AGED("Aged", "§4", 2.5, 3600);            // 180 days = 3600 ticks
 
     private final String displayName;
     private final String colorCode;
@@ -24,7 +24,7 @@ public enum CheeseAgeLevel {
     }
 
     public String getDisplayName() {
-        return colorCode + displayName;
+        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     public String getColorCode() {

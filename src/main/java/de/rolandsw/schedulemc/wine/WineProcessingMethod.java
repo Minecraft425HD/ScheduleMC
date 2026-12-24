@@ -6,10 +6,10 @@ package de.rolandsw.schedulemc.wine;
  * Beeinflusst Geschmack und Marktpreis
  */
 public enum WineProcessingMethod {
-    DRY("Trocken", "§f", 1.0),          // Standard (0-9g Restzucker/Liter)
-    SEMI_DRY("Halbtrocken", "§e", 1.1), // Leicht süßlich (9-18g)
+    DRY("Dry", "§f", 1.0),          // Standard (0-9g Restzucker/Liter)
+    SEMI_DRY("Semi-dry", "§e", 1.1), // Leicht süßlich (9-18g)
     SWEET("Sweet", "§6", 1.3),            // Deutlich süß (18-45g)
-    DESSERT("Dessertwein", "§d", 1.8);  // Sehr süß (>45g)
+    DESSERT("Dessert wine", "§d", 1.8);  // Sehr süß (>45g)
 
     private final String displayName;
     private final String colorCode;
@@ -22,7 +22,7 @@ public enum WineProcessingMethod {
     }
 
     public String getDisplayName() {
-        return colorCode + displayName;
+        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     public String getColorCode() {

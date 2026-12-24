@@ -37,7 +37,7 @@ public enum ChocolateType implements ProductionType {
 
     @Override
     public String getDisplayName() {
-        return displayName;
+        return de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     @Override

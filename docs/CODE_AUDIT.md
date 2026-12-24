@@ -64,7 +64,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Assets: Ventilator-, Kakaoschalen-, Ale-Hefe- und Fernbedienungs-Modell fehlerhaft; 14 Fahrzeug-Gegenstaende ohne Namen
 
 ### Noch offen aus den Befunden
-- Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
+- Reifehoehlen zeigen im Fenster kein Alter; einige nicht angezeigte Enum-Namen sind intern noch gemischt deutsch/englisch
 
 ## Arbeitsstand
 

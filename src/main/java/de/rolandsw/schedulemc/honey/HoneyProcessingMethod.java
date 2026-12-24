@@ -23,7 +23,7 @@ public enum HoneyProcessingMethod {
     }
 
     public String getDisplayName() {
-        return colorCode + displayName;
+        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
     }
 
     public String getColorCode() {
