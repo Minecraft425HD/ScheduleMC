@@ -84,7 +84,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
 
         // Zahle Kreditsumme aus
         EconomyManager.deposit(playerUUID, type.getBaseAmount(), TransactionType.LOAN_DISBURSEMENT,
-            "Loan: " + type.getDisplayName().getString());
+            de.rolandsw.schedulemc.util.StoredText.of("transaction.loan", type.getDisplayName()));
 
         LOGGER.info("Credit loan granted: {} {} ({}% interest) to {}",
             type.name(), type.getBaseAmount(), String.format("%.1f", effectiveRate * 100), playerUUID);
@@ -123,7 +123,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
 
             // Versuche Abbuchung
             if (EconomyManager.withdraw(playerUUID, payment, TransactionType.LOAN_REPAYMENT,
-                    "Loan instalment: " + loan.getType().getDisplayName().getString())) {
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.loan_instalment", loan.getType().getDisplayName()))) {
 
                 loan.payDailyInstallment();
 
@@ -143,7 +143,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
                     if (player != null) {
                         player.sendSystemMessage(Component.translatable(
                             "message.credit.fully_repaid",
-                            loan.getType().getDisplayName().getString()
+                            loan.getType().getDisplayName()
                         ));
                     }
                 }
@@ -182,7 +182,7 @@ public class CreditLoanManager extends AbstractPersistenceManager<Map<UUID, Cred
         double remaining = loan.getRemaining();
 
         if (EconomyManager.withdraw(playerUUID, remaining, TransactionType.LOAN_REPAYMENT,
-                "Full loan repayment: " + loan.getType().getDisplayName().getString())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.loan_repaid", loan.getType().getDisplayName()))) {
             loan.payOff();
             activeLoans.remove(playerUUID);
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);

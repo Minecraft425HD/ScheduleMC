@@ -235,7 +235,7 @@ public class GangCommand {
         try {
             GangRank newRank = GangRank.valueOf(rankName.toUpperCase(Locale.ROOT));
             if (manager.promoteMember(player.getUUID(), target.getUUID(), newRank)) {
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("%s promoted to %s.", target.getGameProfile().getName(), newRank.getDisplayName()));
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("%s promoted to %s.", target.getGameProfile().getName(), newRank.displayName()));
                 GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
                 return 1;
             }
@@ -394,7 +394,7 @@ public class GangCommand {
             GangPerk perk = GangPerk.valueOf(perkName.toUpperCase(Locale.ROOT));
             if (gang.unlockPerk(perk)) {
                 manager.markDirty();
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.getDisplayName()));
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.displayName()));
                 return 1;
             }
             sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk not unlockable (level/points insufficient or already unlocked)."));

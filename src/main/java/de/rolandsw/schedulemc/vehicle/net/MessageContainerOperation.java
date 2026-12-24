@@ -136,10 +136,10 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
         // Client re-init is triggered by setPartSerializer() via onSyncedDataUpdated(PARTS)
 
         // Success message
-        String costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0)).getString() : Component.translatable("message.vehicle.install_free").getString();
+        Component costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0)) : Component.translatable("message.vehicle.install_free");
         player.sendSystemMessage(
             Component.translatable("workshop.container.installed_successfully")
-                .append(Component.literal(costMsg).withStyle(ChatFormatting.GRAY))
+                .append(costMsg.copy().withStyle(ChatFormatting.GRAY))
                 .withStyle(ChatFormatting.GREEN)
         );
     }
@@ -238,10 +238,10 @@ public class MessageContainerOperation implements Message<MessageContainerOperat
         // Client re-init is triggered by setPartSerializer() via onSyncedDataUpdated(PARTS)
 
         // Success message
-        String costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0)).getString() : Component.translatable("message.vehicle.install_free").getString();
+        Component costMsg = cost > 0 ? Component.translatable("message.vehicle.install_cost", de.rolandsw.schedulemc.util.MoneyText.number(cost, 0)) : Component.translatable("message.vehicle.install_free");
         player.sendSystemMessage(
             Component.translatable("workshop.container.installed_successfully")
-                .append(Component.literal(costMsg).withStyle(ChatFormatting.GRAY))
+                .append(costMsg.copy().withStyle(ChatFormatting.GRAY))
                 .withStyle(ChatFormatting.GREEN)
         );
     }

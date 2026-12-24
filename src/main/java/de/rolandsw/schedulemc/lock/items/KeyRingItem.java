@@ -230,38 +230,37 @@ public class KeyRingItem extends Item {
             int usesLeft = kt.contains("uses_left") ? kt.getInt("uses_left") : -1;
             long remaining = kt.contains("expire_time") ? kt.getLong("expire_time") - now : -1;
 
-            String timeStr;
+            Component time;
             if (remaining < 0) {
-                timeStr = "§a" + Component.translatable("lock.ring.key_info.infinite").getString();
+                time = Component.translatable("lock.ring.key_info.infinite").withStyle(ChatFormatting.GREEN);
             } else if (remaining <= 0) {
-                timeStr = "§c" + Component.translatable("lock.ring.key_info.expired").getString();
+                time = Component.translatable("lock.ring.key_info.expired").withStyle(ChatFormatting.RED);
             } else if (remaining > 86400000) {
-                timeStr = "§a" + Component.translatable("lock.time.days_hours",
+                time = Component.translatable("lock.time.days_hours",
                         (int)(remaining / 86400000),
-                        (int)((remaining % 86400000) / 3600000)).getString();
+                        (int)((remaining % 86400000) / 3600000)).withStyle(ChatFormatting.GREEN);
             } else if (remaining > 3600000) {
-                timeStr = "§e" + Component.translatable("lock.time.hours_short",
-                        (int)(remaining / 3600000)).getString();
+                time = Component.translatable("lock.time.hours_short",
+                        (int)(remaining / 3600000)).withStyle(ChatFormatting.YELLOW);
             } else {
-                timeStr = "§c" + Component.translatable("lock.time.minutes",
-                        (int)(remaining / 60000)).getString();
+                time = Component.translatable("lock.time.minutes",
+                        (int)(remaining / 60000)).withStyle(ChatFormatting.RED);
             }
 
-            String usesStr = usesLeft > 0 ? usesLeft + "x" :
-                    "§c" + Component.translatable("lock.ring.key_info.empty").getString();
+            Component uses = usesLeft > 0 ? Component.literal(usesLeft + "x")
+                    : Component.translatable("lock.ring.key_info.empty").withStyle(ChatFormatting.RED);
 
-            String originShort;
+            Component originShort;
             if ("STOLEN".equals(origin)) {
-                originShort = "§c" + Component.translatable("lock.ring.key_info.origin.stolen").getString();
+                originShort = Component.translatable("lock.ring.key_info.origin.stolen").withStyle(ChatFormatting.RED);
             } else if ("COPY".equals(origin)) {
-                originShort = "§e" + Component.translatable("lock.ring.key_info.origin.copy").getString();
+                originShort = Component.translatable("lock.ring.key_info.origin.copy").withStyle(ChatFormatting.YELLOW);
             } else {
-                originShort = "§a" + Component.translatable("lock.ring.key_info.origin.original").getString();
+                originShort = Component.translatable("lock.ring.key_info.origin.original").withStyle(ChatFormatting.GREEN);
             }
 
-            player.sendSystemMessage(Component.literal(
-                    "§7" + (i + 1) + ". " + originShort + " §f" + lockId +
-                            " §8(" + lockType + ") " + timeStr + " §8| " + usesStr));
+            player.sendSystemMessage(Component.literal("§7" + (i + 1) + ". ").append(originShort)
+                    .append(" §f" + lockId + " §8(" + lockType + ") ").append(time).append(" §8| ").append(uses));
         }
     }
 

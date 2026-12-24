@@ -14,8 +14,13 @@ public enum ServiceCategory {
     TAXI,
     EMERGENCY_SERVICE;
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable("enum.service_category." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
-        return Component.translatable("enum.service_category." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return displayName().getString();
     }
 
     public static ServiceCategory fromOrdinal(int ordinal) {

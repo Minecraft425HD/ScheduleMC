@@ -868,6 +868,9 @@ public enum ObjectiveType {
     }
 
     public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
     /** Untranslated English source text (for server-side per-player translation). */
     public String getRawDisplayName() { return displayName; }
     public String getIcon() { return icon; }
@@ -938,6 +941,9 @@ public enum ObjectiveType {
         }
 
         public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
         public int getColor() { return color; }
     }
 

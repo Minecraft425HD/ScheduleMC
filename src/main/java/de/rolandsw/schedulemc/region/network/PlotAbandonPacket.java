@@ -86,7 +86,7 @@ public class PlotAbandonPacket {
 
             // Geldüberweisung
             EconomyManager.deposit(player.getUUID(), playerShare, TransactionType.PLOT_SALE,
-                "Plot abandoned: " + plotName);
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.plot_abandoned", plotName));
             StateAccount.deposit((int) Math.round(stateShare),
                 "Plot dissolution: " + plotName);
 

@@ -63,7 +63,7 @@ public class AddItemToSlotPacket {
             Item item = BuiltInRegistries.ITEM.get(itemLoc);
 
             if (item == null || item == net.minecraft.world.item.Items.AIR) {
-                PacketHandler.sendError(player, Component.translatable("warehouse.packet.invalid_item", msg.itemId).getString());
+                PacketHandler.sendError(player, Component.translatable("warehouse.packet.invalid_item", msg.itemId));
                 return;
             }
 
@@ -79,7 +79,7 @@ public class AddItemToSlotPacket {
             }
 
             if (emptySlotIndex == -1) {
-                PacketHandler.sendError(player, Component.translatable("warehouse.packet.no_empty_slot").getString());
+                PacketHandler.sendError(player, Component.translatable("warehouse.packet.no_empty_slot"));
                 return;
             }
 
@@ -96,13 +96,13 @@ public class AddItemToSlotPacket {
                 player.sendSystemMessage(
                     Component.translatable("message.warehouse.item_added")
                         .append(Component.literal("\n"))
-                        .append(Component.translatable("message.warehouse.item_label", item.getDescription().getString()))
+                        .append(Component.translatable("message.warehouse.item_label", item.getDescription()))
                         .append(Component.literal("\n"))
                         .append(Component.translatable("message.warehouse.slot_label", emptySlotIndex))
                         .append(Component.translatable("message.warehouse.status_stock"))
                 );
             } else {
-                PacketHandler.sendWarning(player, Component.translatable("warehouse.packet.added_no_shop_update").getString());
+                PacketHandler.sendWarning(player, Component.translatable("warehouse.packet.added_no_shop_update"));
             }
         });
     }

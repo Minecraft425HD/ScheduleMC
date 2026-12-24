@@ -59,7 +59,7 @@ public class FeeManager {
      * @return true wenn erfolgreich, false wenn nicht genug Guthaben
      */
     public static boolean chargeATMFee(UUID playerUUID, MinecraftServer server) {
-        if (EconomyManager.withdraw(playerUUID, ATM_FEE, TransactionType.ATM_FEE, "ATM fee")) {
+        if (EconomyManager.withdraw(playerUUID, ATM_FEE, TransactionType.ATM_FEE, de.rolandsw.schedulemc.util.StoredText.of("transaction.atm_fee"))) {
             StateAccount.getInstance(server).deposit(ATM_FEE, "ATM fee");
             LOGGER.debug("ATM fee {} € deducted from {}", ATM_FEE, playerUUID);
             return true;
@@ -77,7 +77,7 @@ public class FeeManager {
             return true;
         }
         if (EconomyManager.withdraw(playerUUID, fee, TransactionType.TRANSFER_FEE,
-                String.format("Transfer fee (%.2f%%)", getTransferFeePercentage() * 100))) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.transfer_fee", String.format(java.util.Locale.ROOT, "%.2f", getTransferFeePercentage() * 100)))) {
             StateAccount.getInstance(server).deposit(fee, "Transfer fee");
             LOGGER.debug("Transfer fee {} € deducted from {}", fee, playerUUID);
             return true;

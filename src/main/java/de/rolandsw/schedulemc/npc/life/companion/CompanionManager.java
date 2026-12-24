@@ -153,7 +153,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
 
         // Kosten abziehen
         de.rolandsw.schedulemc.economy.EconomyManager.withdraw(playerUUID, type.getRecruitmentCost(),
-            de.rolandsw.schedulemc.economy.TransactionType.OTHER, "Companion recruitment");
+            de.rolandsw.schedulemc.economy.TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.companion_recruitment"));
 
         // Begleiter erstellen
         UUID companionUUID = UUID.randomUUID();

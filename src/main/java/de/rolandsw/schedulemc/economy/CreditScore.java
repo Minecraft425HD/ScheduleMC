@@ -209,8 +209,13 @@ public class CreditScore {
             this.color = color;
         }
 
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component displayName() {
+            return Component.translatable("enum.credit_rating." + this.name().toLowerCase(Locale.ROOT));
+        }
+
         public String getDisplayName() {
-            return Component.translatable("enum.credit_rating." + this.name().toLowerCase(Locale.ROOT)).getString();
+            return displayName().getString();
         }
         public int getStars() { return stars; }
         public double getMaxLoanAmount() { return maxLoanAmount; }

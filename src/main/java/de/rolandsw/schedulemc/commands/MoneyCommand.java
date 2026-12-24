@@ -100,24 +100,24 @@ public class MoneyCommand {
 
                 // ✅ INPUT VALIDATION: Betrag validieren (erlaubt 0, aber nicht negativ)
                 if (amount < 0) {
-                    CommandExecutor.sendFailure(source, Component.translatable("command.money.amount_negative").getString());
+                    CommandExecutor.sendFailure(source, Component.translatable("command.money.amount_negative"));
                     return;
                 }
                 if (amount > InputValidation.MAX_AMOUNT) {
                     CommandExecutor.sendFailure(source,
-                        Component.translatable("command.money.amount_too_high", String.format("%.0f", (double) InputValidation.MAX_AMOUNT)).getString()
+                        Component.translatable("command.money.amount_too_high", String.format("%.0f", (double) InputValidation.MAX_AMOUNT))
                     );
                     return;
                 }
 
                 String adminName = source.getTextName();
                 EconomyManager.setBalance(target.getUUID(), amount, TransactionType.ADMIN_SET,
-                    "Admin: " + adminName);
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.admin", adminName));
 
                 CommandExecutor.sendSuccess(source,
                     Component.translatable("command.money.set.success",
                         target.getName().getString(), de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
-                    ).getString()
+                    )
                 );
 
                 target.sendSystemMessage(Component.translatable("command.money.set.notification",
@@ -139,20 +139,20 @@ public class MoneyCommand {
                 InputValidation.ValidationResult validation = InputValidation.validateAmount(amount);
                 if (validation.isFailure()) {
                     CommandExecutor.sendFailure(source,
-                        Component.translatable("command.money.invalid_amount", validation.getErrorMessage()).getString()
+                        Component.translatable("command.money.invalid_amount", validation.getErrorMessage())
                     );
                     return;
                 }
 
                 String adminName = source.getTextName();
                 EconomyManager.deposit(target.getUUID(), amount, TransactionType.ADMIN_GIVE,
-                    "Admin: " + adminName);
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.admin", adminName));
 
                 CommandExecutor.sendSuccess(source,
                     Component.translatable("command.money.give.success",
                         target.getName().getString(), de.rolandsw.schedulemc.util.MoneyText.number(amount, 2),
                         de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(target.getUUID()), 2)
-                    ).getString()
+                    )
                 );
 
                 target.sendSystemMessage(Component.translatable("command.money.give.notification",
@@ -174,28 +174,28 @@ public class MoneyCommand {
                 InputValidation.ValidationResult validation = InputValidation.validateAmount(amount);
                 if (validation.isFailure()) {
                     CommandExecutor.sendFailure(source,
-                        Component.translatable("command.money.invalid_amount", validation.getErrorMessage()).getString()
+                        Component.translatable("command.money.invalid_amount", validation.getErrorMessage())
                     );
                     return;
                 }
 
                 String adminName = source.getTextName();
                 boolean success = EconomyManager.withdraw(target.getUUID(), amount, TransactionType.ADMIN_TAKE,
-                    "Admin: " + adminName);
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.admin", adminName));
 
                 if (success) {
                     CommandExecutor.sendSuccess(source,
                         Component.translatable("command.money.take.success",
                             target.getName().getString(), de.rolandsw.schedulemc.util.MoneyText.number(amount, 2),
                             de.rolandsw.schedulemc.util.MoneyText.number(EconomyManager.getBalance(target.getUUID()), 2)
-                        ).getString()
+                        )
                     );
 
                     target.sendSystemMessage(Component.translatable("command.money.take.notification",
                         de.rolandsw.schedulemc.util.MoneyText.number(amount, 2)
                     ));
                 } else {
-                    CommandExecutor.sendFailure(source, Component.translatable("command.money.take.insufficient").getString());
+                    CommandExecutor.sendFailure(source, Component.translatable("command.money.take.insufficient"));
                 }
             });
     }
@@ -206,7 +206,7 @@ public class MoneyCommand {
     private static void showHistoryFor(CommandContext<CommandSourceStack> ctx, ServerPlayer target, int limit) {
         TransactionHistory history = TransactionHistory.getInstance();
         if (history == null) {
-            CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.money.history_unavailable").getString());
+            CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.money.history_unavailable"));
             return;
         }
 
@@ -214,7 +214,7 @@ public class MoneyCommand {
 
         if (transactions.isEmpty()) {
             CommandExecutor.sendInfo(ctx.getSource(),
-                Component.translatable("command.money.no_transactions", target.getName().getString()).getString());
+                Component.translatable("command.money.no_transactions", target.getName().getString()));
             return;
         }
 

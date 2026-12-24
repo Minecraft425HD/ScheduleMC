@@ -184,7 +184,7 @@ public class HealthCommand {
 
         // Status
         context.getSource().sendSuccess(() ->
-            de.rolandsw.schedulemc.util.Tx.c("  §7Status: %s%s %s", statusColor, statusIcon, health.getStatus().getDisplayName()), false);
+            de.rolandsw.schedulemc.util.Tx.c("  §7Status: %s%s %s", statusColor, statusIcon, health.getStatus().displayName()), false);
 
         // Detail-Info
         context.getSource().sendSuccess(() ->

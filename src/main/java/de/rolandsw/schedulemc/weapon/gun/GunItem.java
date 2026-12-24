@@ -194,7 +194,7 @@ public abstract class GunItem extends Item {
             other.shrink(1);
             if (!player.level().isClientSide) {
                 player.displayClientMessage(
-                    de.rolandsw.schedulemc.util.Tx.c("§a%s applied!", upgradeType.getDisplayName()), true);
+                    de.rolandsw.schedulemc.util.Tx.c("§a%s applied!", upgradeType.displayName()), true);
             }
             return true;
         }

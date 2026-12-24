@@ -68,7 +68,7 @@ public class BankDepositPacket {
 
             // Transaktion durchführen: Wallet → Girokonto
             if (WalletManager.removeMoney(player.getUUID(), amount)) {
-                EconomyManager.deposit(player.getUUID(), amount, TransactionType.ATM_DEPOSIT, "Bank-Einzahlung");
+                EconomyManager.deposit(player.getUUID(), amount, TransactionType.ATM_DEPOSIT, de.rolandsw.schedulemc.util.StoredText.of("transaction.bank_deposit"));
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireBankDeposit(player);
 
                 // Aktualisiere Client-Daten

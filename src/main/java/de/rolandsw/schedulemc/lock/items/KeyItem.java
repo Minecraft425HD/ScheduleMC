@@ -159,8 +159,8 @@ public class KeyItem extends Item {
             return InteractionResult.FAIL;
         }
         if (this.blankTier < requiredTier) {
-            String tierName = Component.translatable("lock.tier." +
-                    (requiredTier == 0 ? "copper" : requiredTier == 1 ? "iron" : "netherite")).getString();
+            Component tierName = Component.translatable("lock.tier." +
+                    (requiredTier == 0 ? "copper" : requiredTier == 1 ? "iron" : "netherite"));
             player.sendSystemMessage(Component.translatable("lock.key.wrong_tier", tierName));
             return InteractionResult.FAIL;
         }
@@ -172,11 +172,11 @@ public class KeyItem extends Item {
         player.sendSystemMessage(Component.translatable("lock.key.created", lockData.getLockId()));
 
         long dur = lockData.getType().getKeyDuration(LockType.KeyOrigin.ORIGINAL);
-        String durStr;
+        Component durStr;
         if (dur >= 86400000) {
-            durStr = Component.translatable("lock.time.days", (int)(dur / 86400000)).getString();
+            durStr = Component.translatable("lock.time.days", (int)(dur / 86400000));
         } else {
-            durStr = Component.translatable("lock.time.hours_short", (int)(dur / 3600000)).getString();
+            durStr = Component.translatable("lock.time.hours_short", (int)(dur / 3600000));
         }
         int uses = lockData.getType().getKeyUses(LockType.KeyOrigin.ORIGINAL);
         player.sendSystemMessage(Component.translatable("lock.key.durability_info", durStr, uses));
@@ -268,7 +268,7 @@ public class KeyItem extends Item {
             tips.add(Component.translatable("lock.key.blank.tooltip.rightclick"));
             String lockTierKey = "lock.lock_tier." + (blankTier == 0 ? "simple" : blankTier == 1 ? "security" : "high_security");
             tips.add(Component.translatable("lock.key.blank.tooltip.for",
-                    Component.translatable(lockTierKey).getString()));
+                    Component.translatable(lockTierKey)));
             return;
         }
 

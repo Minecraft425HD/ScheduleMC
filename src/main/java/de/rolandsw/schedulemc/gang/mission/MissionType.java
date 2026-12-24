@@ -30,6 +30,9 @@ public enum MissionType {
     }
 
     public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
     public int getMissionCount() { return missionCount; }
     public String getIcon() { return icon; }
     public int getBonusXP() { return bonusXP; }

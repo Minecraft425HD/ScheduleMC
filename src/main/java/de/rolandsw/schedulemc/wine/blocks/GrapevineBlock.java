@@ -95,7 +95,7 @@ public class GrapevineBlock extends Block {
                         potData.setSoilLevelAtPlanting(newSoil);
                         player.displayClientMessage(Component.translatable(
                             "block.plant_pot.grape_harvested",
-                            yield, quality.getColoredName()), false);
+                            yield, quality.coloredName()), false);
                     }
                     potData.clearPlant();
                     potData.setWaterLevel(0);

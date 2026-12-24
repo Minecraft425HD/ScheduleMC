@@ -196,12 +196,12 @@ public final class PlayerShopManager {
             case "withdraw" -> {
                 int amount = value <= 0 ? account.getBalance() : Math.min(value, account.getBalance());
                 if (account.withdraw(amount)) {
-                    EconomyManager.deposit(player.getUUID(), amount, TransactionType.OTHER, "Shop withdrawal");
+                    EconomyManager.deposit(player.getUUID(), amount, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.shop_withdrawal"));
                     player.sendSystemMessage(Tx.c("§a%s taken from the shop till.", de.rolandsw.schedulemc.util.MoneyText.of(amount, 0)));
                 }
             }
             case "deposit" -> {
-                if (value > 0 && EconomyManager.withdraw(player.getUUID(), value, TransactionType.OTHER, "Shop deposit")) {
+                if (value > 0 && EconomyManager.withdraw(player.getUUID(), value, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.shop_deposit"))) {
                     account.deposit(value);
                 }
             }
@@ -248,7 +248,7 @@ public final class PlayerShopManager {
         ShopAccount account = account(warehouse, plot);
         int fromTill = Math.min(cost, account.getBalance());
         int fromOwner = cost - fromTill;
-        if (fromOwner > 0 && !EconomyManager.withdraw(owner, fromOwner, TransactionType.OTHER, "Shop restock")) {
+        if (fromOwner > 0 && !EconomyManager.withdraw(owner, fromOwner, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.shop_restock"))) {
             tell(player, Tx.c("§c[Shop] No delivery: %s are missing.", de.rolandsw.schedulemc.util.MoneyText.of(fromOwner, 0)));
             return false;
         }
@@ -298,7 +298,7 @@ public final class PlayerShopManager {
         if (warehouse.getLinkedSellers().size() >= MAX_STAFF) return Tx.c("This shop has enough staff.");
         BlockPos spot = standingSpot(level, plot, warehouse.getBlockPos());
         if (spot == null) return Tx.c("There is no room for a seller next to the warehouse.");
-        if (!EconomyManager.withdraw(player.getUUID(), HIRE_FEE, TransactionType.OTHER, "Hiring fee")) {
+        if (!EconomyManager.withdraw(player.getUUID(), HIRE_FEE, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.hiring_fee"))) {
             return Tx.c("The placement fee is %s.", de.rolandsw.schedulemc.util.MoneyText.of(HIRE_FEE, 0));
         }
 
@@ -366,7 +366,7 @@ public final class PlayerShopManager {
         }
         boolean paid = account != null && account.withdraw(DAILY_WAGE);
         if (paid) account.addExpense(level, DAILY_WAGE, "Wage");
-        else paid = EconomyManager.withdraw(employer, DAILY_WAGE, TransactionType.OTHER, "Wage");
+        else paid = EconomyManager.withdraw(employer, DAILY_WAGE, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.wage"));
         custom.putBoolean(UNPAID, !paid);
         if (paid) {
             npc.getNpcData().addMoney(DAILY_WAGE);

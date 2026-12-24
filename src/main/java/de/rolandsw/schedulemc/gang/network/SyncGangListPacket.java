@@ -57,7 +57,7 @@ public class SyncGangListPacket {
                     buf.readInt(),
                     buf.readInt(),
                     buf.readInt(),
-                    buf.readUtf(32),
+                    de.rolandsw.schedulemc.gang.GangReputation.displayOf(buf.readUtf(32)),
                     buf.readInt(),
                     buf.readInt(),
                     buf.readInt(),

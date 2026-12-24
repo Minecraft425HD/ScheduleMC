@@ -88,9 +88,9 @@ public class ApplyCreditLoanPacket {
                 player.sendSystemMessage(Component.translatable("network.credit.loan_rejected_insufficient"));
                 player.sendSystemMessage(Component.translatable("network.credit.insufficient_credit_score"));
                 player.sendSystemMessage(Component.translatable("network.credit.required_rating")
-                    .append(Component.literal(loanType.getRequiredRating().getDisplayName())));
+                    .append(loanType.getRequiredRating().displayName()));
                 player.sendSystemMessage(Component.translatable("network.credit.current_rating")
-                    .append(Component.literal(currentRating.getDisplayName())));
+                    .append(currentRating.displayName()));
                 return;
             }
 
@@ -107,7 +107,7 @@ public class ApplyCreditLoanPacket {
                             .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
                     player.sendSystemMessage(Component.translatable("network.credit.type_label")
                         .withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(loanType.getDisplayName().getString())
+                        .append(loanType.getDisplayName().copy()
                             .withStyle(ChatFormatting.GOLD)));
                     player.sendSystemMessage(Component.translatable("gui.common.amount_label")
                         .withStyle(ChatFormatting.GRAY)

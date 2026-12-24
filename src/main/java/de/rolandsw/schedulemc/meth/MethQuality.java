@@ -30,8 +30,13 @@ public enum MethQuality implements ProductionQuality {
         this.priceMultiplier = priceMultiplier;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable("enum.quality." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
-        return Component.translatable("enum.quality." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return displayName().getString();
     }
 
     public String getColorCode() {
@@ -50,8 +55,17 @@ public enum MethQuality implements ProductionQuality {
         return colorCode + getDisplayName();
     }
 
+    public net.minecraft.network.chat.Component coloredName() {
+        return de.rolandsw.schedulemc.util.Colored.of(colorCode, displayName());
+    }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component colorDescription() {
+        return Component.translatable("enum.meth_color." + name().toLowerCase(Locale.ROOT));
+    }
+
     public String getColorDescription() {
-        return Component.translatable("enum.meth_color." + name().toLowerCase(Locale.ROOT)).getString();
+        return colorDescription().getString();
     }
 
     /** Text der Temperaturzone im Reduktionskessel. */
@@ -59,9 +73,14 @@ public enum MethQuality implements ProductionQuality {
         return format + Component.translatable("gui.reduction_kettle.zone_" + zone).getString();
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component description() {
+        return Component.translatable("enum.quality.desc." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     @Override
     public String getDescription() {
-        return Component.translatable("enum.quality.desc." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return description().getString();
     }
 
     @Override

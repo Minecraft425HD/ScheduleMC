@@ -113,13 +113,13 @@ public class OpenMerchantShopPacket {
                     List<ShopEntry> shopItems = shopEntries(npc, player);
 
                     // Determine display name based on NPC type
-                    String displayName = npc.getNpcType() == NPCType.MERCHANT
-                        ? npc.getMerchantCategory().getDisplayName()
-                        : npc.getServiceCategory().getDisplayName();
+                    Component displayName = npc.getNpcType() == NPCType.MERCHANT
+                        ? npc.getMerchantCategory().displayName()
+                        : npc.getServiceCategory().displayName();
 
                     NetworkHooks.openScreen(player, new SimpleMenuProvider(
                         (id, playerInventory, p) -> new MerchantShopMenu(id, playerInventory, npc),
-                        Component.literal(displayName)
+                        displayName
                     ), buf -> {
                         buf.writeInt(npc.getId());
                         // Sende Shop-Items mit angepassten Preisen (NPC + WorldEvent Modifikatoren)

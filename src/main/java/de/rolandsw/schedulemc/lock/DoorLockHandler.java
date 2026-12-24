@@ -214,7 +214,7 @@ public class DoorLockHandler {
             int tier = lockData.getType().getRequiredBlankTier();
             String keyTierKey = "lock.info.key_tier." + tier;
             player.sendSystemMessage(Component.translatable("lock.info.key_tier_label",
-                    Component.translatable(keyTierKey).getString()));
+                    Component.translatable(keyTierKey)));
         }
 
         // Zeige Code-Info (Besitzer/OPs sehen den Code, andere nur den Hinweis)

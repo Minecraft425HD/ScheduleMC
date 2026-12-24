@@ -116,7 +116,7 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         // Prüfe Kontostand
         if (!EconomyManager.canCover(placerUUID, amount)
                 || !EconomyManager.withdraw(placerUUID, amount, TransactionType.OTHER,
-                "Bounty on: " + targetUUID)) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.bounty_placed"))) {
             return false; // Nicht genug Geld
         }
 
@@ -170,7 +170,7 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         // Belohnung auszahlen
         double reward = bounty.getAmount();
         EconomyManager.deposit(hunterUUID, reward, TransactionType.OTHER,
-            "Kopfgeld: " + targetUUID);
+            de.rolandsw.schedulemc.util.StoredText.of("transaction.bounty_collected"));
 
         // Zu Historie hinzufügen
         bountyHistory.computeIfAbsent(targetUUID, k -> new ArrayList<>()).add(bounty);

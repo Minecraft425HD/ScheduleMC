@@ -171,7 +171,7 @@ public class TobaccoPlantBlock extends Block {
                             player.displayClientMessage(Component.translatable(
                                 "block.plant_pot.tobacco_harvested",
                                 harvested.getHarvestYield(),
-                                quality.getColoredName()
+                                quality.coloredName()
                             ).append(qualityBoostMsg), false);
 
                             player.playSound(net.minecraft.sounds.SoundEvents.CROP_BREAK, 1.0f, 1.0f);

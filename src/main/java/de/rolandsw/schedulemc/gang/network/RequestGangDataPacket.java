@@ -70,7 +70,7 @@ public class RequestGangDataPacket {
 
                 memberInfos.add(new SyncGangDataPacket.GangMemberInfo(
                         memberUUID, name,
-                        memberData.getRank().getDisplayName(),
+                        memberData.getRank().name(),
                         memberData.getRank().getColorCode(),
                         memberData.getRank().getPriority(),
                         memberData.getContributedXP(),

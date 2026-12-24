@@ -191,7 +191,7 @@ public class SyncGangDataPacket {
         List<GangMemberInfo> memberList = new ArrayList<>(memberCount);
         for (int i = 0; i < memberCount; i++) {
             memberList.add(new GangMemberInfo(
-                    buf.readUUID(), buf.readUtf(32), buf.readUtf(16), buf.readUtf(8),
+                    buf.readUUID(), buf.readUtf(32), de.rolandsw.schedulemc.gang.GangRank.displayOf(buf.readUtf(16)), buf.readUtf(8),
                     buf.readInt(), buf.readInt(), buf.readBoolean()));
         }
 

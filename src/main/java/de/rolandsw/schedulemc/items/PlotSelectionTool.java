@@ -107,7 +107,7 @@ public class PlotSelectionTool extends Item {
                 "message.plot.tool.selection_complete",
                 pos1.toShortString(),
                 pos2.toShortString(),
-                Component.translatable("item.plot_selection_tool.size", String.format("%,d", volume)).getString()
+                Component.translatable("item.plot_selection_tool.size", String.format("%,d", volume))
             ), false);
         }
     }

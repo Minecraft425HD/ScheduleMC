@@ -390,6 +390,16 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     /**
      * Loggt eine Transaktion in die History
      */
+    /** Spielername fuer den Buchungstext; ohne Server oder Eintrag die gekuerzte Kennung. */
+    private static String nameOf(UUID player) {
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null && server.getProfileCache() != null) {
+            var profile = server.getProfileCache().get(player);
+            if (profile.isPresent()) return profile.get().getName();
+        }
+        return player.toString().substring(0, 8);
+    }
+
     private static void logTransaction(UUID playerUUID, TransactionType type,
                                       @Nullable UUID from, @Nullable UUID to,
                                       double amount, @Nullable String description,
@@ -431,9 +441,9 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
 
         // Transaction History für beide Seiten
         logTransaction(from, TransactionType.TRANSFER, from, to, -amount,
-            description != null ? "To " + to : null, fromBalance);
+            description != null ? de.rolandsw.schedulemc.util.StoredText.of("transaction.transfer_to", nameOf(to)) : null, fromBalance);
         logTransaction(to, TransactionType.TRANSFER, from, to, amount,
-            description != null ? "From " + from : null, toBalance);
+            description != null ? de.rolandsw.schedulemc.util.StoredText.of("transaction.transfer_from", nameOf(from)) : null, toBalance);
 
         return true;
     }

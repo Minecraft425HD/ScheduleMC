@@ -276,7 +276,7 @@ public class BankAppScreen extends Screen {
             Transaction tx = recentTransactions.get(i);
             String amountColor = tx.getAmount() > 0 ? "§a" : "§c";
             cachedTxAmountStrings[i] = amountColor + de.rolandsw.schedulemc.util.MoneyFormat.format(Math.abs(tx.getAmount()));
-            String desc = tx.getDescription();
+            String desc = de.rolandsw.schedulemc.util.StoredText.read(tx.getDescription()).getString();
             if (desc != null && !desc.isEmpty() && desc.length() > 20) {
                 desc = desc.substring(0, 17) + "...";
             }

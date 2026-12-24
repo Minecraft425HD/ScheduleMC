@@ -113,7 +113,7 @@ public class TobaccoBottleHandler {
 
                 player.displayClientMessage(Component.translatable(
                     "block.tobacco_bottle.quality_booster_applied",
-                    plant.getQuality().getColoredName()
+                    plant.getQuality().coloredName()
                 ), false);
             }
 

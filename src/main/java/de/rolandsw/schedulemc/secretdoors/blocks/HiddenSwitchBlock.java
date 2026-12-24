@@ -96,7 +96,7 @@ public class HiddenSwitchBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Switch] Camouflage set to: §e%s", heldItem.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Switch] Camouflage set to: §e%s", heldItem.getHoverName()));
             return InteractionResult.SUCCESS;
         }
 

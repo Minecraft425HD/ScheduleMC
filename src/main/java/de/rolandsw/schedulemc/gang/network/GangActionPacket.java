@@ -239,7 +239,7 @@ public class GangActionPacket {
         try {
             GangRank newRank = GangRank.valueOf(stringParam);
             if (manager.promoteMember(player.getUUID(), targetUUID, newRank)) {
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Player promoted to %s.", newRank.getDisplayName()));
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Player promoted to %s.", newRank.displayName()));
                 GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             } else {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Promotion failed."));
@@ -274,7 +274,7 @@ public class GangActionPacket {
                 manager.markDirty();
                 GangMissionManager perkMissions = GangMissionManager.getInstance();
                 if (perkMissions != null) perkMissions.onPerkUnlocked(gang.getGangId());
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.getDisplayName()));
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.displayName()));
             } else {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk cannot be unlocked (level/points insufficient)."));
             }

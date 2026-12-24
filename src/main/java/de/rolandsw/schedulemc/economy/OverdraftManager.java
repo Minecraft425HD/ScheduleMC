@@ -273,7 +273,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
 
         // Ziehe Zinsen ab (macht Balance noch negativer)
         EconomyManager.setBalance(playerUUID, balance - interest, TransactionType.OVERDRAFT_FEE,
-            "Overdraft interest (weekly)");
+            de.rolandsw.schedulemc.util.StoredText.of("transaction.overdraft_interest"));
 
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
         if (player != null) {
@@ -313,7 +313,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
             double useWallet = Math.min(wallet, debt);
             WalletManager.removeMoney(playerUUID, useWallet);
             EconomyManager.deposit(playerUUID, useWallet, TransactionType.OVERDRAFT_REPAY_WALLET,
-                "Auto balance: cash");
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.auto_balance_cash"));
             debt -= useWallet;
             usedFromWallet = useWallet;
             LOGGER.info("Auto-Repay: Used {}€ from wallet", useWallet);
@@ -419,7 +419,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
         if (imprisoned) {
             // Schulden auf 0€ setzen (Strafe ist abgegolten)
             EconomyManager.setBalance(playerUUID, 0.0, TransactionType.PRISON_DEBT_CLEARED,
-                "Debt cleared by prison sentence");
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.debt_cleared_prison"));
 
             // Timer zurücksetzen
             resetDebtTimer(playerUUID);

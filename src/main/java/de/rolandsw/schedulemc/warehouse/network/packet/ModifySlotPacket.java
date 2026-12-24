@@ -67,7 +67,7 @@ public class ModifySlotPacket {
                 player.sendSystemMessage(
                     Component.translatable("warehouse.packet.added",
                         added,
-                        slot.getAllowedItem().getDescription().getString()
+                        slot.getAllowedItem().getDescription()
                     )
                 );
             } else if (msg.amount < 0) {
@@ -80,7 +80,7 @@ public class ModifySlotPacket {
                 player.sendSystemMessage(
                     Component.translatable("warehouse.packet.removed",
                         removed,
-                        slot.getAllowedItem().getDescription().getString()
+                        slot.getAllowedItem().getDescription()
                     )
                 );
             }

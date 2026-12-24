@@ -45,8 +45,8 @@ public class ClearSlotPacket {
             if (msg.slotIndex < 0 || msg.slotIndex >= slots.length) return;
 
             WarehouseSlot slot = slots[msg.slotIndex];
-            String itemName = slot.getAllowedItem() != null ?
-                slot.getAllowedItem().getDescription().getString() : "Unknown";
+            Object itemName = slot.getAllowedItem() != null ?
+                slot.getAllowedItem().getDescription() : "-";
 
             slot.clear();
             warehouse.setChanged();

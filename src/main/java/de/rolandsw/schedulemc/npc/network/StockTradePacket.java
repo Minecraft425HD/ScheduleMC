@@ -141,7 +141,7 @@ public class StockTradePacket {
 
         // Ziehe Geld ab
         if (!EconomyManager.withdraw(player.getUUID(), totalCost, TransactionType.NPC_PURCHASE,
-                "Stock purchase: " + quantity + "x " + itemName)) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.stock_purchase", quantity, itemName))) {
             player.sendSystemMessage(Component.translatable("message.bank.debit_error")
                 .withStyle(ChatFormatting.RED));
             return;
@@ -244,7 +244,7 @@ public class StockTradePacket {
 
         // Zahle Netto-Betrag an Spieler aus
         EconomyManager.deposit(player.getUUID(), netRevenue, TransactionType.OTHER,
-            "Stock sale: " + quantity + "x " + itemName);
+            de.rolandsw.schedulemc.util.StoredText.of("transaction.stock_sale", quantity, itemName));
         de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) totalRevenue);
 
         // Erfolgs-Nachricht

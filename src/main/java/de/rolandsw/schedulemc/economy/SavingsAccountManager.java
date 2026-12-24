@@ -71,7 +71,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         // Prüfe ob genug Geld auf Hauptkonto
         if (!EconomyManager.canCover(playerUUID, initialDeposit)
                 || !EconomyManager.withdraw(playerUUID, initialDeposit, TransactionType.SAVINGS_DEPOSIT,
-                "Savings account opened")) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.savings_opened"))) {
             return false;
         }
 
@@ -109,7 +109,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         // Ziehe von Hauptkonto ab
         if (!EconomyManager.canCover(playerUUID, amount)
                 || !EconomyManager.withdraw(playerUUID, amount, TransactionType.SAVINGS_DEPOSIT,
-                "Sparkonto-Einzahlung")) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.savings_deposit"))) {
             return false;
         }
 
@@ -149,7 +149,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
             // Zahle auf Hauptkonto ein
             EconomyManager.deposit(playerUUID, payout, TransactionType.SAVINGS_WITHDRAW,
-                "Sparkonto-Abhebung");
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.savings_withdrawal"));
 
             // Strafe an Staatskasse
             if (penalty > 0) {

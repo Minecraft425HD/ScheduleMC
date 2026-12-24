@@ -194,9 +194,9 @@ public class PrisonCommand {
         int count = 0;
         for (var area : prison.getSubAreas()) {
             if (area instanceof PrisonCell cell) {
-                String status = cell.isOccupied() ?
-                    Component.translatable("command.prison.cell_occupied").getString() :
-                    Component.translatable("command.prison.cell_free").getString();
+                Component status = cell.isOccupied() ?
+                    Component.translatable("command.prison.cell_occupied") :
+                    Component.translatable("command.prison.cell_free");
                 source.sendSuccess(() -> Component.translatable("command.prison.cell_info",
                     cell.getCellNumber(), cell.getSecurityLevel(), status), false);
                 count++;

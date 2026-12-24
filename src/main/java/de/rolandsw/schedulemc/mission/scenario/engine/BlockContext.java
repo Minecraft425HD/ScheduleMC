@@ -307,7 +307,7 @@ public class BlockContext {
 
     public boolean pay(ServerPlayer player, int amount) {
         if (amount <= 0) return true;
-        if (!EconomyManager.withdraw(player.getUUID(), amount, TransactionType.OTHER, "Mission")) {
+        if (!EconomyManager.withdraw(player.getUUID(), amount, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.mission"))) {
             player.sendSystemMessage(Tx.c("§cYou need %s for this.", de.rolandsw.schedulemc.util.MoneyText.of(amount, 0)));
             return false;
         }
@@ -316,7 +316,7 @@ public class BlockContext {
 
     public void receive(ServerPlayer player, int amount) {
         if (amount <= 0) return;
-        EconomyManager.deposit(player.getUUID(), amount, TransactionType.OTHER, "Mission");
+        EconomyManager.deposit(player.getUUID(), amount, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.mission"));
         player.sendSystemMessage(Tx.c("§aYou received %s.", de.rolandsw.schedulemc.util.MoneyText.of(amount, 0)));
     }
 

@@ -13,8 +13,13 @@ public enum FireModeUpgradeType {
         this.modeIndex = modeIndex;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return net.minecraft.network.chat.Component.translatable("enum.fire_mode_upgrade." + displayName);
+    }
+
     public String getDisplayName() {
-        return net.minecraft.network.chat.Component.translatable("enum.fire_mode_upgrade." + displayName).getString();
+        return displayName().getString();
     }
     public int getModeIndex() { return modeIndex; }
 }

@@ -102,7 +102,7 @@ public class PlotPurchasePacket {
                         // Netto-Kaufpreis an alten Besitzer oder – wenn staatseigen – an Staatskasse
                         if (hadOwner) {
                             EconomyManager.deposit(oldOwnerUUID, salePrice, TransactionType.PLOT_SALE,
-                                "Plot-Verkauf: " + plot.getPlotName());
+                                de.rolandsw.schedulemc.util.StoredText.of("transaction.plot_sale", plot.getPlotName()));
                             // Spekulationssteuer prüfen: 40% wenn Weiterverkauf < 7 Tage
                             double specTax = PlotTaxService.applySellerSpeculationTax(
                                 oldOwnerUUID, prevPurchaseTime, salePrice, plot.getPlotName());

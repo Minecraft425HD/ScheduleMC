@@ -156,6 +156,10 @@ public class PacketHandler {
         player.sendSystemMessage(Component.translatable("message.packet.error", message));
     }
 
+    public static void sendWarning(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.translatable("message.packet.warning", message));
+    }
+
     /**
      * Sendet eine Info-Nachricht an den Player
      */

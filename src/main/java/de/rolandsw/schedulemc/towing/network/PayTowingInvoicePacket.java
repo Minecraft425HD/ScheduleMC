@@ -81,7 +81,7 @@ public class PayTowingInvoicePacket {
 
         // Process payment from bank account
         if (!EconomyManager.withdraw(sender.getUUID(), amount, TransactionType.WORKSHOP_FEE,
-                "Towing invoice payment: " + invoice.getTowingYardPlotId())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.towing_invoice", invoice.getTowingYardPlotId()))) {
             sender.displayClientMessage(
                 Component.translatable("towing.error.not_enough_money"),
                 false

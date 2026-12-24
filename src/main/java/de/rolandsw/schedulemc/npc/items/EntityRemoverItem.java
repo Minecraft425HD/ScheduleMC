@@ -84,7 +84,7 @@ public class EntityRemoverItem extends Item {
 
             // Prüfe ob es ein Fahrzeug ist
             if (target instanceof EntityVehicleBase vehicle) {
-                String vehicleType = vehicle.getType().getDescription().getString();
+                Component vehicleType = vehicle.getType().getDescription();
 
                 // Entferne Entity
                 vehicle.discard();
@@ -93,7 +93,7 @@ public class EntityRemoverItem extends Item {
                     Component.translatable("item.entity_remover.vehicle_removed")
                         .withStyle(ChatFormatting.GREEN)
                         .append(Component.literal(" ").withStyle(ChatFormatting.WHITE))
-                        .append(Component.literal(vehicleType).withStyle(ChatFormatting.AQUA))
+                        .append(vehicleType.copy().withStyle(ChatFormatting.AQUA))
                 );
 
                 return true;

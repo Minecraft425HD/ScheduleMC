@@ -183,14 +183,14 @@ public class WarehouseCommand {
             long intervalDays = ModConfigHandler.COMMON.WAREHOUSE_DELIVERY_INTERVAL_DAYS.get();
             long daysUntilNext = (lastDeliveryDay + intervalDays) - currentDay;
 
-            String nextDeliveryStr;
+            Component nextDeliveryStr;
             if (daysUntilNext <= 0) {
-                nextDeliveryStr = Component.translatable("message.warehouse.command.info_overdue").getString();
+                nextDeliveryStr = Component.translatable("message.warehouse.command.info_overdue");
             } else {
-                nextDeliveryStr = Component.translatable("message.warehouse.command.info_days", daysUntilNext).getString();
+                nextDeliveryStr = Component.translatable("message.warehouse.command.info_days", daysUntilNext);
             }
 
-            String shopIdStr = warehouse.getShopId() != null ? warehouse.getShopId() : Component.translatable("message.warehouse.command.info_not_linked").getString();
+            Object shopIdStr = warehouse.getShopId() != null ? warehouse.getShopId() : Component.translatable("message.warehouse.command.info_not_linked");
 
             ctx.getSource().sendSuccess(() -> Component.translatable(
                 "message.warehouse.command.info",
@@ -228,8 +228,8 @@ public class WarehouseCommand {
             int added = warehouse.addItem(itemInput.getItem().asItem(), amount);
 
             if (added > 0) {
-                String itemName = itemInput.getItem().asItem().getDescription().getString();
-                String amountNote = added < amount ? Component.translatable("message.warehouse.command.add_overflow").getString() : "";
+                Component itemName = itemInput.getItem().asItem().getDescription();
+                Component amountNote = added < amount ? Component.translatable("message.warehouse.command.add_overflow") : Component.empty();
                 ctx.getSource().sendSuccess(() -> Component.translatable(
                     "message.warehouse.command.add_success",
                     itemName,
@@ -263,7 +263,7 @@ public class WarehouseCommand {
             int removed = warehouse.removeItem(itemInput.getItem().asItem(), amount);
 
             if (removed > 0) {
-                String itemName = itemInput.getItem().asItem().getDescription().getString();
+                Component itemName = itemInput.getItem().asItem().getDescription();
                 ctx.getSource().sendSuccess(() -> Component.translatable(
                     "message.warehouse.command.remove_success",
                     itemName,

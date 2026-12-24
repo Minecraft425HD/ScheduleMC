@@ -58,8 +58,13 @@ public class HealthCheckManager {
             this.translationKey = translationKey;
         }
 
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component displayName() {
+            return Component.translatable(translationKey);
+        }
+
         public String getDisplayName() {
-            return Component.translatable(translationKey).getString();
+            return displayName().getString();
         }
     }
 

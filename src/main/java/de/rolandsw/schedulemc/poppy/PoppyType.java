@@ -32,8 +32,13 @@ public enum PoppyType implements ProductionType {
         this.potencyMultiplier = potencyMultiplier;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable("enum.poppy_type." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
-        return Component.translatable("enum.poppy_type." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return displayName().getString();
     }
 
     public String getColorCode() {
@@ -42,6 +47,10 @@ public enum PoppyType implements ProductionType {
 
     public String getColoredName() {
         return colorCode + getDisplayName();
+    }
+
+    public net.minecraft.network.chat.Component coloredName() {
+        return de.rolandsw.schedulemc.util.Colored.of(colorCode, displayName());
     }
 
     public double getSeedPrice() {

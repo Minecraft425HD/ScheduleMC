@@ -229,12 +229,12 @@ public class PlotCommand {
      * Erstellt einen Plot mit spezifischem Typ
      */
     private static int createPlotWithType(CommandContext<CommandSourceStack> ctx, PlotType type) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.plot.create.error").getString(),
+        return CommandExecutor.executePlayerCommand(ctx, "command.plot.create.error",
             player -> {
                 // RATE LIMITING: DoS Protection für Plot-Erstellung
                 if (!plotCreateLimiter.allowOperation(player.getUUID())) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        Component.translatable("error.rate_limit.plot_create").getString()
+                        Component.translatable("error.rate_limit.plot_create")
                     );
                     return;
                 }
@@ -245,7 +245,7 @@ public class PlotCommand {
                 InputValidation.ValidationResult nameValidation = InputValidation.validateName(name);
                 if (nameValidation.isFailure()) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        Component.translatable("command.plot.invalid_name", nameValidation.getErrorMessage()).getString()
+                        Component.translatable("command.plot.invalid_name", nameValidation.getErrorMessage())
                     );
                     return;
                 }
@@ -260,13 +260,13 @@ public class PlotCommand {
                         InputValidation.ValidationResult priceValidation = InputValidation.validatePrice(price);
                         if (priceValidation.isFailure()) {
                             CommandExecutor.sendFailure(ctx.getSource(),
-                                Component.translatable("command.plot.invalid_price", priceValidation.getErrorMessage()).getString()
+                                Component.translatable("command.plot.invalid_price", priceValidation.getErrorMessage())
                             );
                             return;
                         }
                     } catch (IllegalArgumentException e) {
                         CommandExecutor.sendFailure(ctx.getSource(),
-                            Component.translatable("command.plot.create.price_required").getString()
+                            Component.translatable("command.plot.create.price_required")
                         );
                         return;
                     }
@@ -277,7 +277,7 @@ public class PlotCommand {
 
                 if (pos1 == null || pos2 == null) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        Component.translatable("command.plot.no_selection").getString()
+                        Component.translatable("command.plot.no_selection")
                     );
                     return;
                 }
@@ -306,7 +306,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
@@ -314,11 +314,9 @@ public class PlotCommand {
                 plot.setOwner(newOwner.getUUID(), newOwner.getName().getString());
                 PlotManager.markDirty();
 
-                String plotName = plot.getPlotName();
-                if (plotName == null || plotName.isEmpty()) {
-                    plotName = Component.translatable("plot.unnamed").getString();
-                }
-                final String finalPlotName = plotName;
+                Object plotName = plot.getPlotName() == null || plot.getPlotName().isEmpty()
+                        ? Component.translatable("plot.unnamed") : plot.getPlotName();
+                final Object finalPlotName = plotName;
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.setowner.success",
                     finalPlotName, newOwner.getName().getString()
                 ), true);
@@ -331,11 +329,11 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
-                String ownerName = plot.hasOwner() && plot.getOwnerName() != null ? plot.getOwnerName() : Component.translatable("plot.no_owner").getString();
+                Object ownerName = plot.hasOwner() && plot.getOwnerName() != null ? plot.getOwnerName() : Component.translatable("plot.no_owner");
                 Component ownerInfo = plot.hasOwner() ?
                     Component.translatable("command.plot.info.owner", ownerName) :
                     Component.translatable("command.plot.info.for_sale");
@@ -350,11 +348,9 @@ public class PlotCommand {
                 Component description = plot.getDescription() != null && !plot.getDescription().isEmpty() ?
                     Component.literal("\n").append(Component.translatable("command.plot.info.description", plot.getDescription())) : Component.literal("");
 
-                String plotName = plot.getPlotName();
-                if (plotName == null || plotName.isEmpty()) {
-                    plotName = Component.translatable("plot.unnamed").getString();
-                }
-                final String finalPlotName = plotName;
+                Object plotName = plot.getPlotName() == null || plot.getPlotName().isEmpty()
+                        ? Component.translatable("plot.unnamed") : plot.getPlotName();
+                final Object finalPlotName = plotName;
 
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.info.header")
                     .append("\n").append(Component.translatable("command.plot.info.name", finalPlotName))
@@ -375,18 +371,18 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
                 if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
                 if (InputValidation.validateName(name).isFailure()) {
                     CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.invalid_name",
-                        InputValidation.validateName(name).getErrorMessage()).getString());
+                        InputValidation.validateName(name).getErrorMessage()));
                     return;
                 }
 
@@ -404,17 +400,17 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
                 if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
                 if (plot.isTrusted(trustPlayer.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.trust.already_trusted").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.trust.already_trusted"));
                     return;
                 }
 
@@ -434,17 +430,17 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
                 if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
                 if (!plot.isTrusted(untrustPlayer.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.untrust.not_trusted").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.untrust.not_trusted"));
                     return;
                 }
 
@@ -464,12 +460,12 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
                 if (!plot.isOwnedBy(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
@@ -477,7 +473,7 @@ public class PlotCommand {
                 if (pricePerDay < minRent) {
                     CommandExecutor.sendFailure(ctx.getSource(), de.rolandsw.schedulemc.util.Tx.c(
                         "The daily rent must be at least $%s.",
-                        de.rolandsw.schedulemc.util.MoneyText.number(minRent, 2)).getString());
+                        de.rolandsw.schedulemc.util.MoneyText.number(minRent, 2)));
                     return;
                 }
 
@@ -497,14 +493,14 @@ public class PlotCommand {
                 int days = IntegerArgumentType.getInteger(ctx, "days");
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
                 de.rolandsw.schedulemc.managers.RentManager.RentResult result = extend
                     ? de.rolandsw.schedulemc.managers.RentManager.extendRent(plot, player.getUUID(), days)
                     : de.rolandsw.schedulemc.managers.RentManager.rentPlot(plot, player.getUUID(), days);
                 if (result != de.rolandsw.schedulemc.managers.RentManager.RentResult.OK) {
-                    CommandExecutor.sendFailure(ctx.getSource(), result.message().getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), result.message());
                     return;
                 }
                 if (extend) {
@@ -522,17 +518,17 @@ public class PlotCommand {
             player -> {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
                 if (!plot.isRented()) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        de.rolandsw.schedulemc.managers.RentManager.RentResult.NOT_RENTED.message().getString());
+                        de.rolandsw.schedulemc.managers.RentManager.RentResult.NOT_RENTED.message());
                     return;
                 }
                 // Besitzer oder Admin beenden die Miete (keine Rueckerstattung)
                 if (!plot.isOwnedBy(player.getUUID()) && !player.hasPermissions(2)) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
                 de.rolandsw.schedulemc.managers.RentManager.cancelRent(plot);
@@ -579,7 +575,7 @@ public class PlotCommand {
                 // RATE LIMITING: DoS Protection für Plot-Löschung
                 if (!plotDeleteLimiter.allowOperation(admin.getUUID())) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        Component.translatable("error.rate_limit.plot_delete").getString()
+                        Component.translatable("error.rate_limit.plot_delete")
                     );
                     return;
                 }
@@ -587,15 +583,13 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(admin.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
 
-                String plotName = plot.getPlotName();
-                if (plotName == null || plotName.isEmpty()) {
-                    plotName = Component.translatable("plot.unnamed").getString();
-                }
-                final String finalPlotName = plotName;
+                Object plotName = plot.getPlotName() == null || plot.getPlotName().isEmpty()
+                        ? Component.translatable("plot.unnamed") : plot.getPlotName();
+                final Object finalPlotName = plotName;
                 String plotId = plot.getPlotId();
 
                 PlotManager.removePlot(plotId);
@@ -623,10 +617,8 @@ public class PlotCommand {
 
                 Component plotInfo;
                 if (plot != null) {
-                    String plotName = plot.getPlotName();
-                    if (plotName == null || plotName.isEmpty()) {
-                        plotName = Component.translatable("plot.unnamed").getString();
-                    }
+                    Object plotName = plot.getPlotName() == null || plot.getPlotName().isEmpty()
+                            ? Component.translatable("plot.unnamed") : plot.getPlotName();
                     plotInfo = Component.translatable("command.plot.debug.plot_found", plot.getPlotId(), plotName);
                 } else {
                     plotInfo = Component.translatable("command.plot.debug.no_plot");
@@ -652,7 +644,7 @@ public class PlotCommand {
                 if (player.getInventory().add(wand)) {
                     ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.wand.success"), false);
                 } else {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.inventory_full").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.inventory_full"));
                 }
             });
     }
@@ -676,7 +668,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
@@ -700,7 +692,7 @@ public class PlotCommand {
 
                 // Prüfe ob Positionen innerhalb des Plots sind
                 if (!plot.contains(min) || !plot.contains(max)) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.create.outside_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.create.outside_plot"));
                     return;
                 }
 
@@ -743,12 +735,12 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
                 if (!plot.canManage(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
@@ -779,7 +771,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
@@ -790,11 +782,9 @@ public class PlotCommand {
                     return;
                 }
 
-                String plotName = plot.getPlotName();
-                if (plotName == null || plotName.isEmpty()) {
-                    plotName = Component.translatable("plot.unnamed").getString();
-                }
-                final String finalPlotName = plotName;
+                Object plotName = plot.getPlotName() == null || plot.getPlotName().isEmpty()
+                        ? Component.translatable("plot.unnamed") : plot.getPlotName();
+                final Object finalPlotName = plotName;
 
                 ctx.getSource().sendSuccess(() -> Component.translatable("command.plot.apartment.list.header", finalPlotName), false);
 
@@ -824,7 +814,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
@@ -870,7 +860,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
@@ -883,17 +873,17 @@ public class PlotCommand {
 
                 // Prüfe ob Spieler der Plot-Besitzer ist
                 if (plot.canManage(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.rent.cannot_rent_own").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.rent.cannot_rent_own"));
                     return;
                 }
 
                 if (!apartment.isForRent()) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.rent.not_for_rent").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.rent.not_for_rent"));
                     return;
                 }
 
                 if (apartment.isRented()) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.rent.already_rented").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.rent.already_rented"));
                     return;
                 }
 
@@ -938,7 +928,7 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
@@ -953,7 +943,7 @@ public class PlotCommand {
                 }
 
                 if (apartment == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.leave.no_rental").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.leave.no_rental"));
                     return;
                 }
 
@@ -983,12 +973,12 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
                 if (!plot.canManage(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
@@ -1018,12 +1008,12 @@ public class PlotCommand {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
 
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_on_plot"));
                     return;
                 }
 
                 if (!plot.canManage(player.getUUID())) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_your_plot"));
                     return;
                 }
 
@@ -1035,7 +1025,7 @@ public class PlotCommand {
                 }
 
                 if (!apartment.isRented()) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.evict.not_rented").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.apartment.evict.not_rented"));
                     return;
                 }
 
@@ -1090,7 +1080,7 @@ public class PlotCommand {
 
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot_admin").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot_admin"));
                     return;
                 }
 
@@ -1111,7 +1101,7 @@ public class PlotCommand {
             player -> {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot"));
                     return;
                 }
                 boolean purchasable = BoolArgumentType.getBool(ctx, "purchasable");
@@ -1174,7 +1164,7 @@ public class PlotCommand {
 
                 PlotRegion plot = PlotManager.getPlotAt(warehousePos);
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.warehouse.set.not_in_plot").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.warehouse.set.not_in_plot"));
                     return;
                 }
 
@@ -1190,7 +1180,7 @@ public class PlotCommand {
             player -> {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot_admin").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot_admin"));
                     return;
                 }
 
@@ -1206,7 +1196,7 @@ public class PlotCommand {
             player -> {
                 PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
                 if (plot == null) {
-                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot_admin").getString());
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.not_in_plot_admin"));
                     return;
                 }
 

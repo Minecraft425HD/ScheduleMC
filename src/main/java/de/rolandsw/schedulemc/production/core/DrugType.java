@@ -24,9 +24,10 @@ public enum DrugType {
         this.colorCode = colorCode;
     }
 
-    public String getDisplayName() {
-        return de.rolandsw.schedulemc.util.Tx.s(displayName);
-    }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
 
     public String getColorCode() {
         return colorCode;
@@ -37,9 +38,10 @@ public enum DrugType {
         return displayName;
     }
 
-    public String getColoredName() {
-        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
-    }
+    public String getColoredName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component coloredName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     /**
      * Parse DrugType from string (case-insensitive)

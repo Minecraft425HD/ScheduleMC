@@ -275,7 +275,7 @@ public class TaxManager extends AbstractPersistenceManager<Map<String, Object>> 
         }
 
         // Versuche Abbuchung
-        if (EconomyManager.withdraw(playerUUID, totalTax, TransactionType.TAX_INCOME, "Monatliche Steuern")) {
+        if (EconomyManager.withdraw(playerUUID, totalTax, TransactionType.TAX_INCOME, de.rolandsw.schedulemc.util.StoredText.of("transaction.monthly_taxes"))) {
             StateAccount.getInstance(server).deposit(totalTax, "Steuern (Einkommen + Grundsteuer)");
 
             ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);

@@ -564,7 +564,7 @@ public class PlotUtilityManager {
             return 0.0;
         }
 
-        if (!EconomyManager.withdraw(ownerUUID, totalOutstanding, TransactionType.OTHER, "Utility bill payment")) {
+        if (!EconomyManager.withdraw(ownerUUID, totalOutstanding, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.utility_bill"))) {
             return 0.0;
         }
 
@@ -594,7 +594,7 @@ public class PlotUtilityManager {
         if (oldOwner != null && data.getOutstandingBill() > 0.0) {
             double payable = Math.min(data.getOutstandingBill(), Math.max(0.0, EconomyManager.getBalance(oldOwner)));
             if (payable > 0.0 && EconomyManager.withdraw(oldOwner, payable, TransactionType.OTHER,
-                    "Utility bill on ownership change of plot " + plotId)) {
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.utility_owner_change", plotId))) {
                 transferUtilityPaymentToState(oldOwner, payable);
             }
         }
@@ -655,7 +655,7 @@ public class PlotUtilityManager {
         if (data.isAutoPayEnabled() && data.getOutstandingBill() > 0.0) {
             double bill = data.getOutstandingBill();
             if (EconomyManager.withdraw(ownerUUID, bill, TransactionType.OTHER,
-                "Utility auto payment for plot " + plot.getPlotId())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.utility_auto", plot.getPlotId()))) {
                 transferUtilityPaymentToState(ownerUUID, bill);
                 data.payOutstandingBill(bill);
                 dirty = true;

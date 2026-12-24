@@ -79,7 +79,7 @@ public class RequestGangListPacket {
                         gang.getMaxMembers(),
                         gang.getTerritoryCount(),
                         gang.getColor().ordinal(),
-                        rep.getDisplayName(),
+                        rep.name(),
                         rank,
                         rankChange,
                         threatLevel,

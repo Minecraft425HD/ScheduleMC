@@ -560,7 +560,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         if (playerAch.unlock(achievementId, reward)) {
             // Belohnung auszahlen
             EconomyManager.deposit(playerUUID, reward, TransactionType.OTHER,
-                "Achievement: " + achievement.getName());
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.achievement", achievement.getName()));
 
             LOGGER.info("Player {} unlocked achievement: {}", playerUUID, achievementId);
             save();

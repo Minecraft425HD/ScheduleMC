@@ -215,7 +215,7 @@ public class CreditAdvisorScreen extends AbstractContainerScreen<CreditAdvisorMe
     private void renderActiveLoan(GuiGraphics g, int x, int y) {
         g.fill(x + 6, y - 3, x + imageWidth - 6, y + 62, NpcGui.SURFACE);
         g.fill(x + 6, y - 3, x + 9, y + 62, NpcGui.AMBER);
-        g.drawString(font, Component.translatable("screen.credit_advisor.active_loan_header", activeLoanType),
+        g.drawString(font, Component.translatable("screen.credit_advisor.active_loan_header", activeLoanType.isEmpty() ? "" : de.rolandsw.schedulemc.economy.CreditLoan.CreditLoanType.valueOf(activeLoanType).getDisplayName()),
             x + 16, y + 3, NpcGui.TEXT, false);
 
         int barX = x + 16;

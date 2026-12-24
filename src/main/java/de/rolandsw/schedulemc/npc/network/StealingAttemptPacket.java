@@ -262,7 +262,7 @@ public class StealingAttemptPacket {
                         }
 
                         if (!stolenItem.isEmpty()) {
-                            player.sendSystemMessage(Component.translatable("message.stealing.item_stolen", stolenItem.getHoverName().getString(), stolenItem.getCount()));
+                            player.sendSystemMessage(Component.translatable("message.stealing.item_stolen", stolenItem.getHoverName(), stolenItem.getCount()));
                         }
 
                         if (stolenMoney > 0 || !stolenItem.isEmpty()) {

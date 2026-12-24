@@ -341,7 +341,7 @@ public class CompanionEventHandler {
 
         // Kosten abbuchen (Konto)
         if (!de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(), cost,
-                de.rolandsw.schedulemc.economy.TransactionType.OTHER, "Companion healing")) {
+                de.rolandsw.schedulemc.economy.TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.companion_healing"))) {
             return false;
         }
 

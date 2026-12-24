@@ -54,7 +54,7 @@ public class BankWithdrawPacket {
             }
 
             // Transaktion durchführen: Girokonto → Wallet
-            if (EconomyManager.withdraw(player.getUUID(), amount, TransactionType.ATM_WITHDRAW, "Bank-Abhebung")) {
+            if (EconomyManager.withdraw(player.getUUID(), amount, TransactionType.ATM_WITHDRAW, de.rolandsw.schedulemc.util.StoredText.of("transaction.bank_withdrawal"))) {
                 WalletManager.addMoney(player.getUUID(), amount);
 
                 // Aktualisiere Client-Daten

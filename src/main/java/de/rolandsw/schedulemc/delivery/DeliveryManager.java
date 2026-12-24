@@ -192,7 +192,7 @@ public final class DeliveryManager {
         if (order.items.isEmpty()) return Tx.c("Choose something to order first.");
         if (stacks > MAX_STACKS) return Tx.c("This order is too big for one delivery.");
         order.cost = DeliveryCatalog.gross(net + DELIVERY_FEE);
-        if (!EconomyManager.withdraw(player.getUUID(), order.cost, TransactionType.OTHER, "Delivery order")) {
+        if (!EconomyManager.withdraw(player.getUUID(), order.cost, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.delivery_order"))) {
             return Tx.c("You need %s for this order.", de.rolandsw.schedulemc.util.MoneyText.of(order.cost, 0));
         }
         payVat(order.cost);

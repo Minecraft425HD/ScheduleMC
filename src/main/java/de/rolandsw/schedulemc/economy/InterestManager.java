@@ -198,8 +198,8 @@ public class InterestManager extends AbstractPersistenceManager<Map<UUID, Long>>
         }
 
         EconomyManager.deposit(playerUUID, interest, TransactionType.INTEREST,
-            Component.translatable("manager.interest.weekly_interest",
-                de.rolandsw.schedulemc.util.MoneyText.number(INTEREST_RATE * 100, 1)).getString());
+            net.minecraft.network.chat.Component.Serializer.toJson(Component.translatable("manager.interest.weekly_interest",
+                de.rolandsw.schedulemc.util.MoneyText.number(INTEREST_RATE * 100, 1))));
 
         // Benachrichtige Spieler wenn online
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);

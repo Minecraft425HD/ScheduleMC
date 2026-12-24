@@ -317,28 +317,28 @@ public class PackagedDrugItem extends Item {
             switch (itemType) {
                 case "CRACK":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.crack"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.crack"));
                     } else {
                         name = Component.translatable("item.packaged.crack");
                     }
                     break;
                 case "COCAINE":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.cocaine"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.cocaine"));
                     } else {
                         name = Component.translatable("item.packaged.cocaine");
                     }
                     break;
                 case "CURED_CANNABIS":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.cannabis_cured"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.cannabis_cured"));
                     } else {
                         name = Component.translatable("item.packaged.cannabis_cured");
                     }
                     break;
                 case "TRIMMED_CANNABIS":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.cannabis"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.cannabis"));
                     } else {
                         name = Component.translatable("item.packaged.cannabis");
                     }
@@ -346,17 +346,17 @@ public class PackagedDrugItem extends Item {
                 default:
                     // Fallback auf Standard-Logik
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.literal(" " + drugType.getDisplayName()));
+                        name = variant.coloredName().copy().append(Component.literal(" ").append(drugType.displayName()));
                     } else {
-                        name = Component.literal(drugType.getColoredName());
+                        name = drugType.coloredName().copy();
                     }
             }
         } else {
             // Alte Logik für Items ohne ItemType (Backwards Compatibility)
             if (variant != null) {
-                name = Component.literal(variant.getColoredName()).append(Component.literal(" " + drugType.getDisplayName()));
+                name = variant.coloredName().copy().append(Component.literal(" ").append(drugType.displayName()));
             } else {
-                name = Component.literal(drugType.getColoredName());
+                name = drugType.coloredName().copy();
             }
         }
 
@@ -374,11 +374,11 @@ public class PackagedDrugItem extends Item {
 
         // Variante (falls vorhanden)
         if (variant != null) {
-            tooltip.add(Component.translatable("tooltip.packaged.type_label").append(variant.getColoredName()));
+            tooltip.add(Component.translatable("tooltip.packaged.type_label").append(variant.coloredName()));
         }
 
         // Qualität
-        tooltip.add(Component.translatable("tooltip.quality.label").append(quality.getColoredName()));
+        tooltip.add(Component.translatable("tooltip.quality.label").append(quality.coloredName()));
 
         // Gewicht
         tooltip.add(Component.translatable("tooltip.packaged.weight", weight));

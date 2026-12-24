@@ -77,11 +77,11 @@ public class RentManager {
         double totalPrice = plot.getRentPricePerDay() * days;
         if (!EconomyManager.canCover(renterUUID, totalPrice)
                 || !EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
-                "Plot rent (" + days + " d): " + plot.getPlotName())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.plot_rent", days, plot.getPlotName()))) {
             return RentResult.INSUFFICIENT_FUNDS;
         }
         EconomyManager.deposit(ownerUUID, totalPrice, TransactionType.PLOT_RENT,
-                "Rent income: " + plot.getPlotName());
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.rent_income", plot.getPlotName()));
         de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
 
         plot.setRenterUUID(renterUUID.toString());
@@ -110,12 +110,12 @@ public class RentManager {
         double totalPrice = plot.getRentPricePerDay() * additionalDays;
         if (!EconomyManager.canCover(renterUUID, totalPrice)
                 || !EconomyManager.withdraw(renterUUID, totalPrice, TransactionType.PLOT_RENT,
-                "Plot rent extension (" + additionalDays + " d): " + plot.getPlotName())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.plot_rent_extension", additionalDays, plot.getPlotName()))) {
             return RentResult.INSUFFICIENT_FUNDS;
         }
         if (ownerUUID != null) {
             EconomyManager.deposit(ownerUUID, totalPrice, TransactionType.PLOT_RENT,
-                    "Rent income: " + plot.getPlotName());
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.rent_income", plot.getPlotName()));
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackRentIncome(ownerUUID, totalPrice);
         }
 

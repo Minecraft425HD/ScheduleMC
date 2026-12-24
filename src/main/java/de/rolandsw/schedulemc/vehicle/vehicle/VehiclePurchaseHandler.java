@@ -133,7 +133,7 @@ public class VehiclePurchaseHandler {
         player.sendSystemMessage(Component.literal("🚗 ").withStyle(ChatFormatting.YELLOW)
             .append(Component.translatable("message.vehicle.purchased").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
         player.sendSystemMessage(Component.translatable("vehicle.purchase.model_label").withStyle(ChatFormatting.GRAY)
-            .append(Component.literal(getVehicleName(vehicleItem)).withStyle(ChatFormatting.AQUA)));
+            .append(getVehicleName(vehicleItem).copy().withStyle(ChatFormatting.AQUA)));
         player.sendSystemMessage(Component.translatable("message.common.price_label").withStyle(ChatFormatting.GRAY)
             .append(de.rolandsw.schedulemc.util.MoneyText.of(price, 0).withStyle(ChatFormatting.GOLD)));
         player.sendSystemMessage(Component.translatable("vehicle.purchase.parking_label").withStyle(ChatFormatting.GRAY)
@@ -243,8 +243,8 @@ public class VehiclePurchaseHandler {
     /**
      * Gibt den Fahrzeug-Namen zurück
      */
-    private static String getVehicleName(ItemStack vehicleItem) {
-        return vehicleItem.getHoverName().getString();
+    private static Component getVehicleName(ItemStack vehicleItem) {
+        return vehicleItem.getHoverName();
     }
 
     /**

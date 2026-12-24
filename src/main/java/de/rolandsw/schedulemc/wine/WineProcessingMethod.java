@@ -21,9 +21,10 @@ public enum WineProcessingMethod {
         this.priceMultiplier = priceMultiplier;
     }
 
-    public String getDisplayName() {
-        return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName);
-    }
+    public String getDisplayName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     public String getColorCode() {
         return colorCode;

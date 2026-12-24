@@ -36,9 +36,10 @@ public enum HoneyType implements ProductionType {
     }
 
     @Override
-    public String getDisplayName() {
-        return de.rolandsw.schedulemc.util.Tx.s(displayName);
-    }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
 
     @Override
     public String getColorCode() {
