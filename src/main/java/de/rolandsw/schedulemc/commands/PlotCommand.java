@@ -384,6 +384,12 @@ public class PlotCommand {
                     return;
                 }
 
+                if (InputValidation.validateName(name).isFailure()) {
+                    CommandExecutor.sendFailure(ctx.getSource(), Component.translatable("command.plot.invalid_name",
+                        InputValidation.validateName(name).getErrorMessage()).getString());
+                    return;
+                }
+
                 plot.setPlotName(name);
                 PlotManager.markDirty();
 
@@ -758,6 +764,7 @@ public class PlotCommand {
                     return;
                 }
 
+                refundDeposit(apartment);
                 String apartmentName = apartment.getName();
                 plot.removeSubArea(apartmentId);
                 PlotManager.markDirty();
@@ -912,7 +919,8 @@ public class PlotCommand {
 
                 // Starte Miete
                 String apartmentName = apartment.getName();
-                apartment.startRent(player.getUUID(), days);
+                refundDeposit(apartment); // Vormieter mit abgelaufenem Vertrag
+                apartment.startRent(player.getUUID(), days, deposit);
                 PlotManager.markDirty();
 
                 final int finalDays = days;
@@ -937,7 +945,8 @@ public class PlotCommand {
                 // Finde Apartment wo Spieler Mieter ist
                 de.rolandsw.schedulemc.region.PlotArea apartment = null;
                 for (de.rolandsw.schedulemc.region.PlotArea apt : plot.getSubAreas()) {
-                    if (apt.canManage(player.getUUID())) {
+                    if (apt.canManage(player.getUUID())
+                            || apt.isRentExpired() && apt.getRenterUUID().equals(player.getUUID().toString())) {
                         apartment = apt;
                         break;
                     }
@@ -949,7 +958,8 @@ public class PlotCommand {
                 }
 
                 // Gebe Kaution zurück (3x Monatsmiete)
-                double deposit = apartment.getMonthlyRent() * 3.0;
+                // genau die hinterlegte Kaution, nicht die aktuelle Miete
+                double deposit = apartment.takeDeposit();
                 EconomyManager.deposit(player.getUUID(), deposit);
 
                 // Beende Miete
@@ -1030,6 +1040,7 @@ public class PlotCommand {
                 }
 
                 // KEINE Kaution zurück bei Rauswurf
+                refundDeposit(apartment);
                 String apartmentName = apartment.getName();
                 apartment.endRent();
                 PlotManager.markDirty();
@@ -1043,6 +1054,15 @@ public class PlotCommand {
     /**
      * Findet ein Apartment nach ID oder Name
      */
+    /** Zahlt die Kaution an den (bisherigen) Mieter zurueck. */
+    private static void refundDeposit(de.rolandsw.schedulemc.region.PlotArea apartment) {
+        String renter = apartment.getRenterUUID();
+        double deposit = apartment.takeDeposit();
+        if (!renter.isEmpty() && deposit > 0) {
+            EconomyManager.deposit(UUID.fromString(renter), deposit);
+        }
+    }
+
     private static de.rolandsw.schedulemc.region.PlotArea findApartment(PlotRegion plot, String idOrName) {
         // Suche zuerst nach ID
         de.rolandsw.schedulemc.region.PlotArea apartment = plot.getSubArea(idOrName);

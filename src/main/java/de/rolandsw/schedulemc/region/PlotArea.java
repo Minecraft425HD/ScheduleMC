@@ -38,6 +38,7 @@ public class PlotArea {
     private long rentalStartDate;         // Mietbeginn (System.currentTimeMillis())
     private long rentalEndDate;           // Mietende (0 = unbefristet)
     private boolean forRent;              // Zur Miete verfügbar?
+    private double depositPaid;           // beim Einzug bezahlte Kaution
 
     // ═══════════════════════════════════════════════════════════
     // RECHTE
@@ -166,6 +167,18 @@ public class PlotArea {
     /**
      * Startet neue Miete
      */
+    /** Gibt die hinterlegte Kaution genau einmal heraus. */
+    public double takeDeposit() {
+        double deposit = depositPaid;
+        depositPaid = 0;
+        return deposit;
+    }
+
+    public void startRent(UUID renter, int durationDays, double deposit) {
+        this.depositPaid = deposit;
+        startRent(renter, durationDays);
+    }
+
     public void startRent(UUID renter, int durationDays) {
         this.renterUUID = renter.toString();
         this.rentalStartDate = System.currentTimeMillis();
