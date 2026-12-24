@@ -69,6 +69,16 @@ public class SavePlayerMissionPacket {
                         : "?";
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Mission Editor] '%s' saved! (%s, %s steps, %s)", scenario.getName(), catLabel, scenario.getStepCount(), scenario.getDifficultyStars()));
 
+                String unsupported = scenario.getObjectives().stream()
+                    .map(de.rolandsw.schedulemc.gang.scenario.ScenarioObjective::getType)
+                    .filter(t -> !de.rolandsw.schedulemc.mission.scenario.PlayerMissionScenarioExecutor.isSupported(t))
+                    .map(Enum::name).distinct()
+                    .collect(java.util.stream.Collectors.joining(", "));
+                if (!unsupported.isEmpty()) {
+                    player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                        "§e[Mission Editor] These blocks are not executed yet, the mission will stop there: %s", unsupported));
+                }
+
             } catch (Exception e) {
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission Editor] Error: %s", e.getMessage()));
             }

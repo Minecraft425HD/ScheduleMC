@@ -1,4 +1,8 @@
 {
+  "t.mission_editor_these_blocks_are_not_exec_0764e6ce": "§e[Mission Editor] These blocks are not executed yet, the mission will stop there: %s",
+  "t.time_is_up_745f69e0": "Time is up!",
+  "t.the_npc_to_protect_was_eliminated_b36f1a8b": "The NPC to protect was eliminated!",
+  "t.new_scenario_4e079308": "New scenario",
   "t.now_35138360": "Now!",
   "t.territory_claimed_chunk_s_s_5e9611ec": "Territory claimed (chunk %s, %s).",
   "t.territory_released_chunk_s_s_5922ee2b": "Territory released (chunk %s, %s).",

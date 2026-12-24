@@ -198,7 +198,7 @@ public class MissionRegistry {
             "Successfully escape the police 5 times.",
             MissionCategory.SIDE,
             380, 1100,
-            5, "mission_completed"
+            5, "police_escape"
         ));
 
         register(new MissionDefinition(

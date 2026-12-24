@@ -53,6 +53,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - KRITISCH: Verbrechensdaten/Fahndung wurden nie gespeichert, Erfolgsfortschritt ging beim Beenden verloren
 - Blockschutz suchte alle 30 s die ganze Weltgrenze nach NPCs ab (Ruckler)
 - Gang: Rauswurf nach 6 Minuten statt 6 Wochen, Stellvertreter konnte Boss degradieren, Gebiete/Kasse aufgeloester Gangs verloren, langer Gebietsname sprengte Sync
+- Gang-Auftraege zahlten anders als angezeigt, Bonus nie ausgezahlt; Namensschilder mit Gang-Info riesig und unausgerichtet
+- KRITISCH: Story-Missionen verschwanden nach jedem Neustart samt Fortschritt; ohne Zaehlbedingung nie abschliessbar
+- Offen: Der Missionseditor bietet ~180 Bausteine an, das Spiel fuehrt ~17 aus (Editor warnt jetzt beim Speichern)
+- Offen: Gang-Szenarien "aktiv in Rotation" werden nirgends ausgefuehrt
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -691,35 +695,35 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] fan/blocks/TallFanBlock.java (113)
 
 ### gang
-- [ ] gang/Gang.java (374)
+- [x] gang/Gang.java (374)
 - [x] gang/GangCommand.java (523)
-- [ ] gang/GangEffects.java (209)
-- [ ] gang/GangLevelRequirements.java (92)
-- [ ] gang/GangManager.java (679)
-- [ ] gang/GangMemberData.java (80)
-- [ ] gang/GangPerk.java (120)
-- [ ] gang/GangRank.java (85)
-- [ ] gang/GangReputation.java (77)
-- [ ] gang/GangXPSource.java (54)
+- [x] gang/GangEffects.java (209)
+- [x] gang/GangLevelRequirements.java (92)
+- [x] gang/GangManager.java (679)
+- [x] gang/GangMemberData.java (80)
+- [x] gang/GangPerk.java (120)
+- [x] gang/GangRank.java (85)
+- [x] gang/GangReputation.java (77)
+- [x] gang/GangXPSource.java (54)
 
 ### gang/client
-- [ ] gang/client/ClientGangCache.java (111)
-- [ ] gang/client/GangNametagRenderer.java (124)
-- [ ] gang/client/GangTabListHandler.java (55)
+- [x] gang/client/ClientGangCache.java (111)
+- [x] gang/client/GangNametagRenderer.java (124)
+- [x] gang/client/GangTabListHandler.java (55)
 
 ### gang/mission
-- [ ] gang/mission/GangMission.java (152)
-- [ ] gang/mission/GangMissionHooks.java (103)
-- [ ] gang/mission/GangMissionManager.java (551)
-- [ ] gang/mission/MissionTemplate.java (155)
-- [ ] gang/mission/MissionType.java (87)
+- [x] gang/mission/GangMission.java (152)
+- [x] gang/mission/GangMissionHooks.java (103)
+- [x] gang/mission/GangMissionManager.java (551)
+- [x] gang/mission/MissionTemplate.java (155)
+- [x] gang/mission/MissionType.java (87)
 
 ### gang/network
 - [x] gang/network/GangActionPacket.java (347)
-- [ ] gang/network/GangNetworkHandler.java (98)
-- [ ] gang/network/GangSyncHelper.java (101)
+- [x] gang/network/GangNetworkHandler.java (98)
+- [x] gang/network/GangSyncHelper.java (101)
 - [x] gang/network/OpenScenarioEditorPacket.java (130)
-- [ ] gang/network/PlayerGangInfo.java (124)
+- [x] gang/network/PlayerGangInfo.java (124)
 - [x] gang/network/RequestGangDataPacket.java (137)
 - [x] gang/network/RequestGangListPacket.java (94)
 - [x] gang/network/SaveScenarioPacket.java (59)
@@ -728,10 +732,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] gang/network/SyncGangListPacket.java (100)
 
 ### gang/scenario
-- [ ] gang/scenario/MissionScenario.java (173)
+- [x] gang/scenario/MissionScenario.java (173)
 - [ ] gang/scenario/ObjectiveType.java (940)
-- [ ] gang/scenario/ScenarioManager.java (226)
-- [ ] gang/scenario/ScenarioObjective.java (93)
+- [x] gang/scenario/ScenarioManager.java (226)
+- [x] gang/scenario/ScenarioObjective.java (93)
 - [ ] gang/scenario/ScenarioTemplates.java (1148)
 
 ### honey
@@ -1133,25 +1137,25 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] meth/screen/ReductionKettleScreen.java (303)
 
 ### mission
-- [ ] mission/MissionCategory.java (20)
-- [ ] mission/MissionDefinition.java (64)
-- [ ] mission/MissionEventBridge.java (196)
-- [ ] mission/MissionRegistry.java (401)
-- [ ] mission/MissionStatus.java (15)
-- [ ] mission/MissionTrackingStore.java (145)
-- [ ] mission/PlayerMission.java (138)
-- [ ] mission/PlayerMissionManager.java (323)
+- [x] mission/MissionCategory.java (20)
+- [x] mission/MissionDefinition.java (64)
+- [x] mission/MissionEventBridge.java (196)
+- [x] mission/MissionRegistry.java (401)
+- [x] mission/MissionStatus.java (15)
+- [x] mission/MissionTrackingStore.java (145)
+- [x] mission/PlayerMission.java (138)
+- [x] mission/PlayerMissionManager.java (323)
 
 ### mission/client
-- [ ] mission/client/ClientMissionCache.java (38)
-- [ ] mission/client/PlayerMissionDto.java (91)
+- [x] mission/client/ClientMissionCache.java (38)
+- [x] mission/client/PlayerMissionDto.java (91)
 
 ### mission/editor
-- [ ] mission/editor/MissionEditorSecretDataCollector.java (72)
+- [x] mission/editor/MissionEditorSecretDataCollector.java (72)
 
 ### mission/network
 - [x] mission/network/MissionActionPacket.java (63)
-- [ ] mission/network/MissionNetworkHandler.java (85)
+- [x] mission/network/MissionNetworkHandler.java (85)
 - [x] mission/network/RequestMissionsPacket.java (34)
 - [x] mission/network/RequestPlayerMissionsPacket.java (84)
 - [x] mission/network/SavePlayerMissionPacket.java (153)
@@ -1159,10 +1163,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] mission/network/SyncPlayerMissionsPacket.java (106)
 
 ### mission/proximity
-- [ ] mission/proximity/NPCProximityChecker.java (191)
+- [x] mission/proximity/NPCProximityChecker.java (191)
 
 ### mission/scenario
-- [ ] mission/scenario/PlayerMissionScenarioExecutor.java (379)
+- [x] mission/scenario/PlayerMissionScenarioExecutor.java (379)
 
 ### multiblock
 - [x] multiblock/IMultiblockBooster.java (35)

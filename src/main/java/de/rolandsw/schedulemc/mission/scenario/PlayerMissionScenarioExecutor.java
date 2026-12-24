@@ -83,6 +83,18 @@ public class PlayerMissionScenarioExecutor {
     // MISSION TICK
     // ───────────────────────────────────────────────────────────
 
+    /** Bausteine, die der Ablauf ausfuehren kann; alle anderen halten eine Mission an. */
+    private static final java.util.Set<ObjectiveType> SUPPORTED = java.util.EnumSet.of(
+        ObjectiveType.START, ObjectiveType.COMMENT, ObjectiveType.PARALLEL_HINT, ObjectiveType.SECRET_BLOCK_LIST,
+        ObjectiveType.MISSION_INFO, ObjectiveType.MISSION_PREREQ, ObjectiveType.MISSION_TRACKING,
+        ObjectiveType.GOTO_LOCATION, ObjectiveType.GOTO_PLOT, ObjectiveType.GOTO_NPC, ObjectiveType.TALK_TO_NPC,
+        ObjectiveType.SURVIVE_TIME, ObjectiveType.MISSION_TIMER, ObjectiveType.PROTECT_NPC, ObjectiveType.REWARD,
+        ObjectiveType.CONDITION_BRANCH, ObjectiveType.LOOP_REPEAT);
+
+    public static boolean isSupported(ObjectiveType type) {
+        return SUPPORTED.contains(type);
+    }
+
     private static void tickMission(MinecraftServer server, ServerPlayer player,
                                     PlayerMission mission, MissionScenario scenario,
                                     PlayerMissionManager mgr) {
@@ -120,7 +132,7 @@ public class PlayerMissionScenarioExecutor {
         ObjectiveType type = obj.getType();
         switch (type) {
             // ── Sofort-Bloecke ─────────────────────────────────
-            case START, COMMENT, PARALLEL_HINT, SECRET_BLOCK_LIST -> { return true; }
+            case START, COMMENT, PARALLEL_HINT, SECRET_BLOCK_LIST, MISSION_INFO, MISSION_PREREQ, MISSION_TRACKING -> { return true; }
 
             // ── Position / Naeherung ───────────────────────────
             case GOTO_LOCATION, GOTO_PLOT -> {
@@ -138,14 +150,14 @@ public class PlayerMissionScenarioExecutor {
                 // Timer-Ablauf = Mission-Fail (negative Bedingung – hier vereinfacht: ablaufen = fail)
                 boolean expired = tickDown(stateKey, parseDuration(obj.getParam("duration_seconds"), 60));
                 if (expired) {
-                    failMission(player, mission, "Zeit abgelaufen!");
+                    failMission(player, mission, de.rolandsw.schedulemc.util.Tx.c("Time is up!"));
                 }
                 return false; // Timer-Block blockiert nie weiter (bleibt aktiv bis Ablauf)
             }
 
             // ── NPC-Schutz ────────────────────────────────────
             case PROTECT_NPC -> {
-                return checkProtectNpc(server, player, obj, stateKey);
+                return checkProtectNpc(server, player, mission, obj, stateKey);
             }
 
             // ── Belohnung / Abschluss ─────────────────────────
@@ -216,19 +228,24 @@ public class PlayerMissionScenarioExecutor {
     }
 
     private static boolean checkProtectNpc(MinecraftServer server, ServerPlayer player,
-                                            ScenarioObjective obj, String stateKey) {
+            PlayerMission mission, ScenarioObjective obj, String stateKey) {
         String npcName = obj.getParam("npc_name");
         int duration = parseDuration(obj.getParam("duration_seconds"), 60);
 
         if (npcName != null && !npcName.isEmpty()) {
             Integer entityId = NPCNameRegistry.getEntityId(npcName);
             if (entityId != null) {
+                Entity protectedNpc = null;
                 for (ServerLevel level : server.getAllLevels()) {
                     Entity entity = level.getEntity(entityId);
-                    if (entity == null || entity.isRemoved()) {
-                        failMission(player, null, "The NPC to protect was eliminated!");
-                        return false;
-                    }
+                    if (entity != null) protectedNpc = entity;
+                }
+                if (protectedNpc == null) {
+                    return false; // Chunk nicht geladen: warten statt scheitern
+                }
+                if (!protectedNpc.isAlive()) {
+                    failMission(player, mission, de.rolandsw.schedulemc.util.Tx.c("The NPC to protect was eliminated!"));
+                    return false;
                 }
             }
         }
@@ -286,6 +303,12 @@ public class PlayerMissionScenarioExecutor {
         PlayerMissionManager mgr = PlayerMissionManager.getInstance();
         if (mgr == null) return;
 
+        // Ohne Zaehlbedingung ist mit dem Ende der Kette alles erfuellt
+        MissionScenario scenario = ScenarioManager.getInstance() == null ? null
+                : ScenarioManager.getInstance().getScenario(mission.getDefinitionId());
+        if (scenario != null && scenario.getObjectives().stream().noneMatch(o -> o.getType() == ObjectiveType.MISSION_TRACKING)) {
+            mission.setProgress(mission.getDefinition().getTargetAmount());
+        }
         boolean claimed = mgr.claimMission(player, mission.getMissionId());
         if (claimed) {
             player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§l[Mission completed] §r§a%s §f– reward received!", mission.getDefinition().getTitle()));
@@ -294,7 +317,8 @@ public class PlayerMissionScenarioExecutor {
         CURRENT_OBJECTIVE.remove(player.getUUID() + "_" + mission.getMissionId());
     }
 
-    private static void failMission(ServerPlayer player, PlayerMission mission, String reason) {
+    private static void failMission(ServerPlayer player, PlayerMission mission,
+                                    net.minecraft.network.chat.Component reason) {
         player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c[Mission failed] §f%s", reason));
         if (mission != null) {
             TICK_COUNTERS.entrySet().removeIf(e -> e.getKey().startsWith(player.getUUID() + "_" + mission.getMissionId()));

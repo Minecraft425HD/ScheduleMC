@@ -300,6 +300,11 @@ public class CrimeManager {
             markDirty();
             stopEscapeTimer(playerUUID);
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPoliceEscape(playerUUID);
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+            var escaped = server == null ? null : server.getPlayerList().getPlayer(playerUUID);
+            if (escaped != null) {
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireCustom(escaped, "police_escape", 1);
+            }
             return true;
         }
         return false;

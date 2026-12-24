@@ -38,6 +38,9 @@ public class GangNametagRenderer {
 
             // Eigenen Nametag nicht modifizieren (nur andere Spieler)
             if (player.getUUID().equals(mc.player.getUUID())) return;
+            // Wie beim normalen Namensschild: nicht ueber weite Strecken, nicht bei Unsichtbaren
+            if (player.isInvisible() || player.isDiscrete()
+                    || mc.getEntityRenderDispatcher().distanceToSqr(player) > 4096.0D) return;
 
             PlayerGangInfo info = ClientGangCache.getPlayerInfo(player.getUUID());
             if (info == null) return;
@@ -51,12 +54,12 @@ public class GangNametagRenderer {
             // Zeile ueber dem Nametag: [TAG ★★★] Rang
             String topLine = buildTopLine(info);
             if (!topLine.isEmpty()) {
-                renderTextAbove(poseStack, buffer, font, topLine, 0.3f, packedLight);
+                renderLine(player, poseStack, buffer, font, topLine, 0.3f, packedLight);
             }
 
             // Zeile unter dem Nametag: Lv.X ████░░ XX%
             String bottomLine = info.getFormattedLevel();
-            renderTextBelow(poseStack, buffer, font, bottomLine, -0.3f, packedLight);
+            renderLine(player, poseStack, buffer, font, bottomLine, -0.3f, packedLight);
 
         }, "onRenderNameTag");
     }
@@ -74,51 +77,22 @@ public class GangNametagRenderer {
         return sb.toString();
     }
 
-    /**
-     * Rendert Text ueber dem Standard-Nametag.
-     */
-    private static void renderTextAbove(PoseStack poseStack, MultiBufferSource buffer,
-                                         Font font, String text, float yOffset,
-                                         int packedLight) {
+    /** Zeile ueber/unter dem Namensschild, zur Kamera gedreht und auf Schriftgroesse verkleinert. */
+    private static void renderLine(Player player, PoseStack poseStack, MultiBufferSource buffer,
+                                   Font font, String text, float yOffset, int packedLight) {
         Component component = Component.literal(text);
-        float textWidth = font.width(component);
-        float x = -textWidth / 2.0f;
+        float x = -font.width(component) / 2.0f;
 
         poseStack.pushPose();
-        poseStack.translate(0.0, yOffset, 0.0);
+        poseStack.translate(0.0, player.getNameTagOffsetY() + yOffset, 0.0);
+        poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        poseStack.scale(-0.025F, -0.025F, 0.025F);
 
         Matrix4f matrix = poseStack.last().pose();
-
-        // Hintergrund
-        font.drawInBatch(component, x, 0, 0x20FFFFFF, false, matrix, buffer,
-                Font.DisplayMode.SEE_THROUGH, 0x40000000, packedLight);
-        // Text
-        font.drawInBatch(component, x, 0, -1, false, matrix, buffer,
-                Font.DisplayMode.NORMAL, 0, packedLight);
-
-        poseStack.popPose();
-    }
-
-    /**
-     * Rendert Text unter dem Standard-Nametag.
-     */
-    private static void renderTextBelow(PoseStack poseStack, MultiBufferSource buffer,
-                                         Font font, String text, float yOffset,
-                                         int packedLight) {
-        Component component = Component.literal(text);
-        float textWidth = font.width(component);
-        float x = -textWidth / 2.0f;
-
-        poseStack.pushPose();
-        poseStack.translate(0.0, yOffset, 0.0);
-
-        Matrix4f matrix = poseStack.last().pose();
-
         font.drawInBatch(component, x, 0, 0x20FFFFFF, false, matrix, buffer,
                 Font.DisplayMode.SEE_THROUGH, 0x40000000, packedLight);
         font.drawInBatch(component, x, 0, -1, false, matrix, buffer,
                 Font.DisplayMode.NORMAL, 0, packedLight);
-
         poseStack.popPose();
     }
 }

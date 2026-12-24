@@ -576,6 +576,9 @@ public class ScheduleMC {
             LOGGER.info("Gang System initialized (incl. Mission Manager + Scenario Manager)");
 
             // Player Mission System
+            // Story-Missionen zuerst registrieren, sonst verwirft das Laden den Fortschritt
+            de.rolandsw.schedulemc.mission.network.SavePlayerMissionPacket.rebuildMissionRegistry(
+                    de.rolandsw.schedulemc.gang.scenario.ScenarioManager.getInstance());
             de.rolandsw.schedulemc.mission.PlayerMissionManager.initialize(configDir);
             LOGGER.info("Player Mission System initialized");
 
