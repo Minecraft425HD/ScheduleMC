@@ -74,7 +74,7 @@ public enum MissionType {
      * Formatiert verbleibende Millisekunden als lesbaren Timer-String.
      */
     public static String formatTimer(long remainingMs) {
-        if (remainingMs <= 0) return "Jetzt!";
+        if (remainingMs <= 0) return de.rolandsw.schedulemc.util.Tx.s("Now!");
         long seconds = remainingMs / 1000;
         long minutes = seconds / 60;
         long hours = minutes / 60;

@@ -313,7 +313,7 @@ public class GangActionPacket {
         int[] reward = mm.claimReward(gang.getGangId(), stringParam);
         if (reward.length > 0) {
             if (reward[0] > 0) {
-                manager.awardGangXP(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.MISSION_COMPLETED, reward[0]);
+                manager.addMissionXP(player.getUUID(), reward[0]);
                 de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.COMPLETE_GANG_MISSION);
             }
             if (reward[1] > 0) {

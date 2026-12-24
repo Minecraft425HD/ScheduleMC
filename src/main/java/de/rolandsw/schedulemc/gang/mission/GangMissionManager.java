@@ -267,7 +267,9 @@ public class GangMissionManager {
                     de.rolandsw.schedulemc.gang.GangManager gangManager = de.rolandsw.schedulemc.gang.GangManager.getInstance();
                     de.rolandsw.schedulemc.gang.Gang gang = gangManager != null ? gangManager.getGang(gangId) : null;
                     if (gang != null && gang.getBoss() != null) {
-                        gangManager.awardGangXP(gang.getBoss(), de.rolandsw.schedulemc.gang.GangXPSource.MISSION_BONUS, 1);
+                        // Wie in der Auftragsliste angekuendigt: XP und Geld in die Gang-Kasse
+                        gang.deposit(mission.getType().getBonusMoney());
+                        gangManager.addMissionXP(gang.getBoss(), mission.getType().getBonusXP());
                     }
                 }
                 return new int[]{mission.getXpReward(), mission.getMoneyReward()};

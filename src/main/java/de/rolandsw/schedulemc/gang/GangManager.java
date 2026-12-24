@@ -383,6 +383,19 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
         return TerritoryResult.OK;
     }
 
+    /** Auftragsbelohnung: genau die angezeigten XP (ohne den Faktor der XP-Quelle). */
+    public void addMissionXP(UUID playerUUID, int xp) {
+        Gang gang = getPlayerGang(playerUUID);
+        if (gang == null || xp <= 0) return;
+        boolean leveledUp = gang.addXP(xp, playerUUID);
+        markDirty();
+        de.rolandsw.schedulemc.gang.mission.GangMissionManager mm = de.rolandsw.schedulemc.gang.mission.GangMissionManager.getInstance();
+        if (mm != null) mm.onGangXPAwarded(gang.getGangId(), xp);
+        if (leveledUp) {
+            onGangLevelUp(gang);
+        }
+    }
+
     private void releaseAllTerritories(Gang gang) {
         de.rolandsw.schedulemc.territory.TerritoryManager territories =
             de.rolandsw.schedulemc.territory.TerritoryManager.getInstance();
