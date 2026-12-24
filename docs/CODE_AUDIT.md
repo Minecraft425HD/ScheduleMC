@@ -1505,17 +1505,17 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] npc/overhead/QuestMarkerRules.java (22)
 
 ### npc/pathfinding
-- [ ] npc/pathfinding/NPCNodeEvaluator.java (78)
-- [ ] npc/pathfinding/NPCPathNavigation.java (36)
-- [ ] npc/pathfinding/NPCTerrain.java (82)
-- [ ] npc/pathfinding/NPCWalker.java (159)
-- [ ] npc/pathfinding/WaypointData.java (58)
-- [ ] npc/pathfinding/WaypointNetwork.java (133)
+- [x] npc/pathfinding/NPCNodeEvaluator.java (78)
+- [x] npc/pathfinding/NPCPathNavigation.java (36)
+- [x] npc/pathfinding/NPCTerrain.java (82)
+- [x] npc/pathfinding/NPCWalker.java (159)
+- [x] npc/pathfinding/WaypointData.java (58)
+- [x] npc/pathfinding/WaypointNetwork.java (133)
 
 ### npc/personality
-- [ ] npc/personality/NPCPersonalityTrait.java (205)
-- [ ] npc/personality/NPCRelationship.java (323)
-- [ ] npc/personality/NPCRelationshipManager.java (312)
+- [x] npc/personality/NPCPersonalityTrait.java (205)
+- [x] npc/personality/NPCRelationship.java (323)
+- [x] npc/personality/NPCRelationshipManager.java (312)
 
 ### npc/shop
 - [ ] npc/shop/ShopPricing.java (77)

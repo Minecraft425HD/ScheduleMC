@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.life.economy.DynamicPriceManager;
-import de.rolandsw.schedulemc.npc.life.economy.MarketCondition;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.core.BlockPos;
@@ -237,15 +236,8 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
      * Wird aufgerufen wenn ein Event startet
      */
     private void onEventStart(WorldEvent event) {
-        // Market-Condition aktualisieren
-        DynamicPriceManager priceManager = DynamicPriceManager.getInstance();
-        MarketCondition condition = event.getType().getMarketEffect();
-        // Ereignisse ohne Markteffekt heben eine laufende Marktlage nicht auf
-        if (priceManager != null && condition != MarketCondition.NORMAL) {
-            priceManager.setMarketCondition(condition);
-        }
-
-        // Event ankündigen
+        // Die Preiswirkung kommt allein aus getCombinedPriceModifier (mit An- und Abschwellen).
+        // Zusaetzlich die globale Marktlage zu setzen, wuerde denselben Effekt doppelt anwenden.
         if (!event.isAnnounced()) {
             announceEvent(event);
             event.setAnnounced(true);
@@ -256,17 +248,7 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
      * Wird aufgerufen wenn ein Event endet
      */
     private void onEventEnd(WorldEvent event) {
-        // Market-Condition zurücksetzen wenn keine anderen Events aktiv
-        boolean hasOtherMarketEvents = activeEvents.stream()
-            .filter(e -> e != event)
-            .anyMatch(e -> e.getType().getCategory() == WorldEventType.EventCategory.MARKET);
-
-        if (!hasOtherMarketEvents) {
-            DynamicPriceManager priceManager = DynamicPriceManager.getInstance();
-            if (priceManager != null) {
-                priceManager.setMarketCondition(MarketCondition.NORMAL);
-            }
-        }
+        LOGGER.debug("World event ended: {}", event.getType());
     }
 
     /**
