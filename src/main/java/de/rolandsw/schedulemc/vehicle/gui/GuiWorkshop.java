@@ -531,6 +531,12 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
         // Bottom bar
         drawInsetPanel(g, x + 3, y + h - 30, w - 6, 27, UiTheme.SURFACE);
+
+        // Karten und Texte gehoeren in den Hintergrund: die Knoepfe liegen darueber
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        renderContent(g);
+        g.pose().popPose();
     }
 
     private void drawFrame(GuiGraphics g, int x, int y, int w, int h, int bgColor) {
@@ -555,6 +561,10 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        // alles wird in renderBg gezeichnet, sonst wuerden die Karten die Knoepfe verdecken
+    }
+
+    private void renderContent(GuiGraphics g) {
         if (vehicle == null || vehicle.isRemoved()) {
             g.drawString(font, tr("workshop.gui.no_vehicle"), 10, 30, COL_RED, false);
             return;
