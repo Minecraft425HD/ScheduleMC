@@ -55,7 +55,8 @@ public class UpdateShopItemsPacket {
 
     public static UpdateShopItemsPacket decode(FriendlyByteBuf buf) {
         int entityId = buf.readInt();
-        int count = buf.readInt();
+        // Vom Client geschickt: ohne Grenze reserviert eine gefaelschte Nachricht beliebig viel Speicher
+        int count = Math.max(0, Math.min(buf.readInt(), de.rolandsw.schedulemc.npc.menu.ShopEditorMenu.SHOP_SLOTS));
         List<ItemStack> items = new ArrayList<>(count);
         List<Integer> prices = new ArrayList<>(count);
         List<Boolean> unlimited = new ArrayList<>(count);

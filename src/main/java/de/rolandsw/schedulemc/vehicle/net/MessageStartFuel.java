@@ -28,7 +28,7 @@ public class MessageStartFuel implements Message<MessageStartFuel> {
 
     @Override
     public void executeServerSide(NetworkEvent.Context context) {
-        BlockEntity te = context.getSender().level().getBlockEntity(pos);
+        BlockEntity te = de.rolandsw.schedulemc.util.PacketHandler.loadedBlockEntity(context.getSender().level(), pos);
 
         if (te instanceof TileEntityFuelStation && context.getSender().distanceToSqr(pos.getCenter()) <= 64) {
             TileEntityFuelStation tank = (TileEntityFuelStation) te;

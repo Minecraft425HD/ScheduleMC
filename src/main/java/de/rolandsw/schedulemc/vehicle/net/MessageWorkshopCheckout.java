@@ -372,7 +372,7 @@ public class MessageWorkshopCheckout implements Message<MessageWorkshopCheckout>
     public MessageWorkshopCheckout fromBytes(FriendlyByteBuf buf) {
         playerUuid = buf.readUUID();
         vehicleUuid = buf.readUUID();
-        int count = buf.readInt();
+        int count = Math.max(0, Math.min(buf.readInt(), 32)); // Grenze gegen gefaelschte Nachrichten
         cartItems = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             cartItems.add(WorkshopCartItem.fromBytes(buf));
