@@ -81,7 +81,9 @@ public class BankTransferPacket {
 
             // Finde Ziel-Spieler
             ServerPlayer targetPlayer = player.server.getPlayerList().getPlayerByName(targetPlayerName);
-            if (targetPlayer == null) {
+            // Auch wer gerade nicht online ist, kann Geld bekommen - er muss nur schon einmal hier gewesen sein
+            var known = targetPlayer == null ? de.rolandsw.schedulemc.player.PlayerTracker.findByName(targetPlayerName) : null;
+            if (targetPlayer == null && known == null) {
                 player.sendSystemMessage(Component.translatable("message.common.player_not_found_prefix")
                     .withStyle(ChatFormatting.RED)
                     .append(Component.literal(targetPlayerName)
@@ -89,7 +91,7 @@ public class BankTransferPacket {
                 return;
             }
 
-            UUID targetUUID = targetPlayer.getUUID();
+            UUID targetUUID = targetPlayer != null ? targetPlayer.getUUID() : known.getUuid();
 
             // Prüfe ob nicht an sich selbst
             if (player.getUUID().equals(targetUUID)) {
@@ -165,7 +167,8 @@ public class BankTransferPacket {
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
 
-                // Benachrichtigung an Empfänger
+                // Benachrichtigung an Empfänger (offline: er sieht die Buchung im Verlauf)
+                if (targetPlayer != null) {
                 targetPlayer.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
                 targetPlayer.sendSystemMessage(Component.literal("💰 ").append(Component.translatable("message.bank.transfer_received"))
@@ -186,6 +189,7 @@ public class BankTransferPacket {
                         .withStyle(ChatFormatting.AQUA)));
                 targetPlayer.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
+                }
             } else {
                 // Atomare Prüfung fehlgeschlagen - nicht genug Geld
                 player.sendSystemMessage(Component.translatable("message.bank.transfer_insufficient_funds")

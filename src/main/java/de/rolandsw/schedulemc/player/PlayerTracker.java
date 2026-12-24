@@ -88,6 +88,14 @@ public class PlayerTracker {
             .collect(Collectors.toList());
     }
 
+    /** Spieler, der schon einmal auf dem Server war; null, wenn der Name unbekannt ist. */
+    public static PlayerContact findByName(String name) {
+        for (PlayerContact contact : playerContacts.values()) {
+            if (contact.getName().equalsIgnoreCase(name)) return contact;
+        }
+        return null;
+    }
+
     private static final int SYNC_MAX_CONTACTS = 1000;
 
     /** Server side: the contact list for the client sync. */

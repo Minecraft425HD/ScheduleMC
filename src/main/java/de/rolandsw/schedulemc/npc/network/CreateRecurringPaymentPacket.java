@@ -109,7 +109,8 @@ public class CreateRecurringPaymentPacket {
 
             // PERFORMANCE: Direkter Lookup statt linearer Suche über alle Spieler
             ServerPlayer recipient = player.getServer().getPlayerList().getPlayerByName(recipientName);
-            UUID recipientUUID = recipient != null ? recipient.getUUID() : null;
+            var known = recipient == null ? de.rolandsw.schedulemc.player.PlayerTracker.findByName(recipientName) : null;
+            UUID recipientUUID = recipient != null ? recipient.getUUID() : known != null ? known.getUuid() : null;
 
             // Prüfe ob Empfänger existiert
             if (recipientUUID == null) {
