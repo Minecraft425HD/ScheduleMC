@@ -172,7 +172,8 @@ public class RedemptionQuestManager extends AbstractPersistenceManager<Redemptio
         activeQuests.put(uuid, quest);
         markDirty();
 
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ Redemption quest accepted! ★§r\n§fFaction: §e%s\n§fTask: §e%s\n§f%s\n§7Reward: §a+%s reputation", faction.getDisplayName(), type.getDisplayName(), type.getDescription(), REPUTATION_REWARD));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6§l★ Redemption quest accepted! ★§r\n§fFaction: §e%s\n§fTask: §e%s\n§f%s\n§7Reward: §a+%s reputation", de.rolandsw.schedulemc.util.Tx.c(faction.getDisplayName()), de.rolandsw.schedulemc.util.Tx.c(type.getDisplayName()),
+            de.rolandsw.schedulemc.util.Tx.c(type.getDescription()), REPUTATION_REWARD));
 
         LOGGER.info("Player {} started redemption quest for faction {} (type: {})",
             uuid, faction, type);
@@ -290,7 +291,8 @@ public class RedemptionQuestManager extends AbstractPersistenceManager<Redemptio
         activeQuests.remove(uuid);
         markDirty();
 
-        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§l✔ Redemption quest completed! ✔§r\n§a+%s reputation with %s", REPUTATION_REWARD, quest.getTargetFaction().getDisplayName()));
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§l✔ Redemption quest completed! ✔§r\n§a+%s reputation with %s", REPUTATION_REWARD,
+            de.rolandsw.schedulemc.util.Tx.c(quest.getTargetFaction().getDisplayName())));
 
         LOGGER.info("Player {} completed redemption quest for faction {} (+{} rep)",
             uuid, quest.getTargetFaction(), REPUTATION_REWARD);

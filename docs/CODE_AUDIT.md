@@ -1399,12 +1399,12 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/life/dialogue/NPCDialogueProvider.java (775)
 
 ### npc/life/economy
-- [ ] npc/life/economy/DynamicPriceManager.java (519)
-- [ ] npc/life/economy/MarketCondition.java (203)
-- [ ] npc/life/economy/NegotiatedDiscounts.java (170)
-- [ ] npc/life/economy/NegotiationSystem.java (345)
-- [ ] npc/life/economy/PriceModifier.java (177)
-- [ ] npc/life/economy/TradeEventHelper.java (301)
+- [x] npc/life/economy/DynamicPriceManager.java (519)
+- [x] npc/life/economy/MarketCondition.java (203)
+- [x] npc/life/economy/NegotiatedDiscounts.java (170)
+- [x] npc/life/economy/NegotiationSystem.java (345)
+- [x] npc/life/economy/PriceModifier.java (177)
+- [x] npc/life/economy/TradeEventHelper.java (301)
 
 ### npc/life/quest
 - [ ] npc/life/quest/Quest.java (397)

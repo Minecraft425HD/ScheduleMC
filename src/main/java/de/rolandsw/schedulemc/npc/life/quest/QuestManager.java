@@ -493,6 +493,16 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         }
 
         // Quest abschließen
+        // Gesammelte Waren muessen noch da sein und werden abgegeben (sonst: fallen lassen und neu aufheben)
+        for (QuestObjective obj : quest.getObjectives()) {
+            if (QuestEventHandler.isCollectGoal(obj)
+                && QuestEventHandler.countItem(player, obj.getTargetItem()) < obj.getRequiredProgress()) {
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cYou need %s x %s in your inventory.",
+                    obj.getRequiredProgress(), obj.getTargetItem().getDescription()));
+                return false;
+            }
+        }
+
         if (!progress.completeQuest(questId)) {
             return false;
         }
@@ -500,6 +510,11 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         ServerLevel level = (ServerLevel) player.level();
 
         // Belohnung geben
+        for (QuestObjective obj : quest.getObjectives()) {
+            if (QuestEventHandler.isCollectGoal(obj)) {
+                QuestEventHandler.takeItem(player, obj.getTargetItem(), obj.getRequiredProgress());
+            }
+        }
         quest.getReward().grant(player, level);
 
         // NPC-Reaktion
@@ -526,7 +541,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         // Bei wiederholbarer Quest: Cooldown setzen
         if (quest.isRepeatable()) {
             long currentDay = level.getDayTime() / 24000;
-            progress.setCooldown(questId, currentDay + NPCLifeConstants.Timing.QUEST_REPEAT_COOLDOWN_DAYS);
+            progress.setCooldown(QuestProgress.cooldownKey(quest), currentDay + NPCLifeConstants.Timing.QUEST_REPEAT_COOLDOWN_DAYS);
         }
 
         markDirty();

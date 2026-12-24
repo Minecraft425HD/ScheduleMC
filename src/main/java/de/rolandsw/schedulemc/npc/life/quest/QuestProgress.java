@@ -81,11 +81,11 @@ public class QuestProgress {
         }
 
         // Prüfe Cooldown für wiederholbare Quests
-        if (questCooldowns.containsKey(quest.getId())) {
-            if (currentDay < questCooldowns.get(quest.getId())) {
+        if (questCooldowns.containsKey(cooldownKey(quest))) {
+            if (currentDay < questCooldowns.get(cooldownKey(quest))) {
                 return false;
             }
-            questCooldowns.remove(quest.getId());
+            questCooldowns.remove(cooldownKey(quest));
         }
 
         // Quest starten
@@ -167,8 +167,13 @@ public class QuestProgress {
     /**
      * Setzt Cooldown für wiederholbare Quest
      */
-    public void setCooldown(String questId, long availableDay) {
-        questCooldowns.put(questId, availableDay);
+    /** Jede erzeugte Quest hat eine neue ID; die Wartezeit gilt je Auftraggeber und Auftrag. */
+    static String cooldownKey(Quest quest) {
+        return quest.getQuestGiverNPC() + ":" + quest.getTitle();
+    }
+
+    public void setCooldown(String key, long availableDay) {
+        questCooldowns.put(key, availableDay);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -251,8 +256,8 @@ public class QuestProgress {
         if (prereq != null && !completedQuestIds.contains(prereq)) return false;
 
         // Cooldown
-        if (questCooldowns.containsKey(quest.getId())) {
-            if (currentDay < questCooldowns.get(quest.getId())) return false;
+        if (questCooldowns.containsKey(cooldownKey(quest))) {
+            if (currentDay < questCooldowns.get(cooldownKey(quest))) return false;
         }
 
         return true;

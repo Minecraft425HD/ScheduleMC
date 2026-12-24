@@ -1,4 +1,13 @@
 {
+  "t.citizens_a0636626": "Bürger",
+  "t.underworld_1f86f8db": "Unterwelt",
+  "t.law_abiding_citizens_of_the_city_b6481b5d": "Rechtschaffene Bürger der Stadt",
+  "t.traders_guild_d21f24d1": "Händlergilde",
+  "t.the_city_s_trade_association_e233b4b7": "Der Handelsverband der Stadt",
+  "t.law_enforcement_57394480": "Ordnungshüter",
+  "t.police_and_guards_of_the_city_fe5be015": "Polizei und Wachen der Stadt",
+  "t.the_criminal_network_390b33df": "Das kriminelle Netzwerk",
+  "t.you_need_s_x_s_in_your_inventory_d8cfa141": "§cDu brauchst %s x %s in deinem Inventar.",
   "t.main_mission_115cd8e9": "Hauptmission",
   "t.side_mission_391d1223": "Nebenmission",
   "t.criminal_benefits_f39322db": "Vorteile bei Verbrechen",

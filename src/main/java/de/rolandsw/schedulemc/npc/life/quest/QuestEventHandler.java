@@ -94,7 +94,47 @@ public class QuestEventHandler {
         progress.reportNPCInteraction(npc.getNpcData().getNpcUUID());
 
         // Lieferungen: mitgefuehrte Items an den Ziel-NPC uebergeben
+        refreshCollectGoals(player, progress, level);
         handInDeliveries(player, npc);
+    }
+
+    /** Sammelziel, dessen Waren beim Abschluss abgegeben werden (das Startpaket einer Lieferung nicht). */
+    static boolean isCollectGoal(QuestObjective obj) {
+        return obj.getType() == QuestObjective.ObjectiveType.COLLECT_ITEMS
+            && obj.getTargetItem() != null && !"collect_package".equals(obj.getId());
+    }
+
+    static int countItem(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int count = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (inv.getItem(i).getItem() == item) count += inv.getItem(i).getCount();
+        }
+        return count;
+    }
+
+    static void takeItem(ServerPlayer player, net.minecraft.world.item.Item item, int amount) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize() && amount > 0; i++) {
+            ItemStack slot = inv.getItem(i);
+            if (slot.getItem() == item) {
+                int take = Math.min(slot.getCount(), amount);
+                slot.shrink(take);
+                amount -= take;
+            }
+        }
+    }
+
+    /** Was schon im Inventar liegt, zaehlt beim Ansprechen eines NPC. */
+    private static void refreshCollectGoals(ServerPlayer player, QuestProgress progress, ServerLevel level) {
+        for (Quest quest : progress.getActiveQuests().values()) {
+            for (QuestObjective obj : quest.getObjectives()) {
+                if (isCollectGoal(obj) && !obj.isCompleted()) {
+                    obj.setProgress(countItem(player, obj.getTargetItem()));
+                    quest.updateStatus(level.getDayTime() / 24000);
+                }
+            }
+        }
     }
 
     /**
