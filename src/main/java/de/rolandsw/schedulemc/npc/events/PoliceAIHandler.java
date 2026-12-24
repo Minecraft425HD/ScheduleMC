@@ -345,12 +345,16 @@ public class PoliceAIHandler {
         boolean engage = fireMode != PoliceCombatRules.FireMode.NONE
             && npc.distanceTo(targetCriminal) <= PoliceCombatRules.ENGAGE_DISTANCE;
         boolean arrestRange = hasTarget && npc.distanceTo(targetCriminal) < arrestDistance
-            && PoliceCombatRules.arrestAllowed(highestWantedLevel, combatOn, surrendered);
+            && PoliceCombatRules.arrestAllowed(highestWantedLevel, combatOn, surrendered)
+            // Waehrend einer Verwarnung laeuft die Frist: kein anderer Beamter nimmt dabei fest
+            && !PoliceWarningSystem.isWarned(targetCriminal.getUUID());
 
         // Verwarnen kann nur, wer nah genug ist; entfernte Einheiten laufen erst hin
         boolean warnEligible = hasTarget && fireMode == PoliceCombatRules.FireMode.NONE && !surrendered
             && PoliceWarningSystem.shouldWarnInsteadOfPursue(highestWantedLevel)
-            && npc.distanceTo(targetCriminal) <= PoliceStateMachine.WARN_DISTANCE;
+            && npc.distanceTo(targetCriminal) <= PoliceStateMachine.WARN_DISTANCE
+            // Laeuft schon eine Festnahme, verwarnt niemand mehr (das braeche sie ab)
+            && !arrestTimers.containsKey(targetCriminal.getUUID());
         // Der Status der Verwarnung wird genau einmal je Durchlauf geprueft (er hat Folgen: Flucht, Strafe)
         PoliceWarningSystem.WarningStatus warnStatus = hasTarget && PoliceWarningSystem.isWarned(targetCriminal.getUUID())
             ? PoliceWarningSystem.checkWarningStatus(targetCriminal, currentTick)

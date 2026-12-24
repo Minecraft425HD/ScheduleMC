@@ -189,7 +189,7 @@ public class MissionsAppScreen extends Screen {
         // Aktions-Button (nur wenn in sichtbarem Bereich)
         int listStartY = topPos + HEADER_HEIGHT + TAB_HEIGHT + 6;
         if (y >= listStartY - ENTRY_HEIGHT && y <= listStartY + VISIBLE_AREA_HEIGHT) {
-            renderActionButton(gui, x + width - 54, y + ENTRY_HEIGHT - 18, 50, 14, mission, mouseX, mouseY);
+            renderActionButton(gui, x + width - 72, y + ENTRY_HEIGHT - 18, 68, 14, mission, mouseX, mouseY);
         }
     }
 
@@ -237,10 +237,10 @@ public class MissionsAppScreen extends Screen {
             for (PlayerMissionDto mission : missions) {
                 int entryX = leftPos + 4;
                 int entryWidth = APP_WIDTH - 8;
-                int btnX = entryX + entryWidth - 54;
+                int btnX = entryX + entryWidth - 72;
                 int btnY = y + ENTRY_HEIGHT - 18;
 
-                if (mouseX >= btnX && mouseX <= btnX + 50
+                if (mouseX >= btnX && mouseX <= btnX + 68
                         && mouseY >= btnY && mouseY <= btnY + 14
                         && mouseY >= listStartY && mouseY <= listStartY + VISIBLE_AREA_HEIGHT) {
                     handleActionClick(mission);
