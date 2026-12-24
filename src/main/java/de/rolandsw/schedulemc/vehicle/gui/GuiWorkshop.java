@@ -184,7 +184,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_OIL)), UiButton.Style.NORMAL));
 
         // Sommer/Winter-Tausch
-        btnTireSeasonSwitch = addRenderableWidget(new UiButton(btnX, topPos + 206, btnW, btnH, 
+        // Wie bei den Upgrades oben rechts, darunter stehen zwei Textzeilen
+        btnTireSeasonSwitch = addRenderableWidget(new UiButton(leftPos + 106, topPos + 184, 88, 13,
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.TIRE_SEASON_SWITCH)), UiButton.Style.NORMAL));
     }
 
@@ -195,19 +196,19 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
         int spacing = 46;
 
         int motorLevel = getCurrentMotorLevel();
-        btnAddMotor = addRenderableWidget(new UiButton(btnX, topPos + 68, btnW, btnH, 
+        btnAddMotor = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 - 21, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_MOTOR, motorLevel + 1)), UiButton.Style.NORMAL));
 
         int tankLevel = getCurrentTankLevel();
-        btnAddTank = addRenderableWidget(new UiButton(btnX, topPos + 68 + spacing, btnW, btnH, 
+        btnAddTank = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 + spacing - 21, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TANK, tankLevel + 1)), UiButton.Style.NORMAL));
 
         int tireIdx = getCurrentTireIndex();
-        btnAddTire = addRenderableWidget(new UiButton(btnX, topPos + 68 + spacing * 2, btnW, btnH, 
+        btnAddTire = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 + spacing * 2 - 21, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TIRE, tireIdx + 1)), UiButton.Style.NORMAL));
 
         int fenderLevel = getCurrentFenderLevel();
-        btnAddFender = addRenderableWidget(new UiButton(btnX, topPos + 68 + spacing * 3, btnW, btnH, 
+        btnAddFender = addRenderableWidget(new UiButton(leftPos + 106, topPos + 68 + spacing * 3 - 21, 88, 13, 
                 Component.translatable("workshop.btn.add_to_cart"), b -> addToCart(new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_FENDER, fenderLevel + 1)), UiButton.Style.NORMAL));
 
     }
@@ -743,7 +744,8 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
 
     }
 
-    private void drawUpgradeCard(GuiGraphics g, int x, int y, String title, String current, String next, double _cost, boolean isMax, boolean inCart) {
+    /** Titel mit Preis (oben rechts liegt der Knopf), darunter Ist- und Zielzustand. */
+    private void drawUpgradeCard(GuiGraphics g, int x, int y, String title, String current, String next, double cost, boolean isMax, boolean inCart) {
         g.fill(x, y, x + 190, y + 42, UiTheme.LINE);
         g.fill(x + 1, y + 1, x + 189, y + 41, UiTheme.SURFACE);
 
@@ -752,12 +754,11 @@ public class GuiWorkshop extends ScreenBase<ContainerWorkshop> {
             g.drawString(font, current, x + 4, y + 14, COL_TEXT_LIGHT, false);
         } else {
             g.drawString(font, title, x + 4, y + 3, COL_TEXT, false);
-            g.drawString(font, current, x + 4, y + 14, COL_TEXT_LIGHT, false);
+            String price = inCart ? tr("workshop.gui.in_order") : tr("workshop.gui.price_format_short", cost);
+            g.drawString(font, price, x + 8 + font.width(title), y + 3, inCart ? COL_GREEN : COL_PRICE, false);
+            g.drawString(font, current, x + 4, y + 17, COL_TEXT_LIGHT, false);
             if (next != null) {
-                g.drawString(font, next, x + 4, y + 24, COL_TEXT_LIGHT, false);
-            }
-            if (inCart) {
-                g.drawString(font, tr("workshop.gui.in_order"), x + 100, y + 3, COL_GREEN, false);
+                g.drawString(font, next, x + 4, y + 28, COL_TEXT_LIGHT, false);
             }
         }
     }
