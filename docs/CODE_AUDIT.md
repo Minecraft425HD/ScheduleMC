@@ -52,6 +52,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Erfolge/Level-Meldungen wurden auf dem Server uebersetzt bzw. waren fest Englisch; Drogenverkauf zaehlte nicht fuer "Grossverdiener"
 - KRITISCH: Verbrechensdaten/Fahndung wurden nie gespeichert, Erfolgsfortschritt ging beim Beenden verloren
 - Blockschutz suchte alle 30 s die ganze Weltgrenze nach NPCs ab (Ruckler)
+- Gang: Rauswurf nach 6 Minuten statt 6 Wochen, Stellvertreter konnte Boss degradieren, Gebiete/Kasse aufgeloester Gangs verloren, langer Gebietsname sprengte Sync
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter

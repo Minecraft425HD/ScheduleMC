@@ -349,7 +349,8 @@ public class GangCommand {
         int chunkX = player.blockPosition().getX() >> 4;
         int chunkZ = player.blockPosition().getZ() >> 4;
         GangManager.TerritoryResult result = manager.claimTerritory(player.getUUID(), chunkX, chunkZ, name);
-        return territoryFeedback(player, result, "Territory claimed (chunk " + chunkX + ", " + chunkZ + ").");
+        return territoryFeedback(player, result,
+            de.rolandsw.schedulemc.util.Tx.c("Territory claimed (chunk %s, %s).", chunkX, chunkZ));
     }
 
     private static int unclaimTerritory(CommandSourceStack source) {
@@ -359,10 +360,11 @@ public class GangCommand {
         int chunkX = player.blockPosition().getX() >> 4;
         int chunkZ = player.blockPosition().getZ() >> 4;
         GangManager.TerritoryResult result = manager.releaseTerritory(player.getUUID(), chunkX, chunkZ);
-        return territoryFeedback(player, result, "Territory released (chunk " + chunkX + ", " + chunkZ + ").");
+        return territoryFeedback(player, result,
+            de.rolandsw.schedulemc.util.Tx.c("Territory released (chunk %s, %s).", chunkX, chunkZ));
     }
 
-    private static int territoryFeedback(ServerPlayer player, GangManager.TerritoryResult result, String success) {
+    private static int territoryFeedback(ServerPlayer player, GangManager.TerritoryResult result, Component success) {
         switch (result) {
             case OK -> { sendSuccess(player, success); return 1; }
             case NO_GANG -> sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang."));

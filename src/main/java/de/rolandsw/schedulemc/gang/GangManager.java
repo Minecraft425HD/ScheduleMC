@@ -139,6 +139,9 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
         // Alle Mitglieder entfernen – Kopie der Keys, damit kein CME entsteht
         // falls die backing-Map durch einen anderen Thread verändert wird
+        releaseAllTerritories(gang);
+        payOutBank(gang, requesterUUID);
+
         for (UUID memberUUID : new java.util.ArrayList<>(gang.getMembers().keySet())) {
             playerToGang.remove(memberUUID);
         }
@@ -203,6 +206,8 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
         // Wenn die Gang jetzt leer ist, loeschen
         if (gang.getMemberCount() == 0) {
+            releaseAllTerritories(gang);
+            payOutBank(gang, playerUUID);
             gangs.remove(gangId);
             LOGGER.info("Gang '{}' auto-disbanded (no members left)", gang.getName());
         }
@@ -245,12 +250,17 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
         if (gang == null) return false;
 
         GangRank promoterRank = gang.getRank(promoterUUID);
-        if (promoterRank == null || !promoterRank.canPromoteTo(newRank)) return false;
+        GangRank targetRank = gang.getRank(targetUUID);
+        if (promoterRank == null || targetRank == null || targetUUID.equals(promoterUUID)) return false;
 
-        // BOSS-Transfer
         if (newRank == GangRank.BOSS) {
+            // Uebergabe: nur der Boss selbst
             if (promoterRank != GangRank.BOSS) return false;
             gang.setRank(promoterUUID, GangRank.UNDERBOSS);
+        } else {
+            // Nur Rangniedere aendern, auch zurueckstufen
+            boolean allowed = promoterRank.canPromoteTo(newRank) || newRank == GangRank.RECRUIT && promoterRank.canKick();
+            if (promoterRank.getPriority() <= targetRank.getPriority() || !allowed) return false;
         }
 
         boolean result = gang.setRank(targetUUID, newRank);
@@ -337,6 +347,10 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
 
         long key = de.rolandsw.schedulemc.territory.Territory.getChunkKey(chunkX, chunkZ);
         if (!gang.addTerritory(key)) return TerritoryResult.LIMIT_REACHED;
+        // Zu lange Namen wuerden die Uebertragung an die Spieler sprengen
+        if (name.length() > de.rolandsw.schedulemc.util.InputValidation.MAX_TERRITORY_NAME_LENGTH) {
+            name = name.substring(0, de.rolandsw.schedulemc.util.InputValidation.MAX_TERRITORY_NAME_LENGTH);
+        }
 
         territories.setTerritory(chunkX, chunkZ, de.rolandsw.schedulemc.territory.TerritoryType.COLOR_RED,
                 name.isEmpty() ? gang.getName() : name, gang.getGangId());
@@ -367,6 +381,25 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
         territories.removeTerritory(chunkX, chunkZ);
         markDirty();
         return TerritoryResult.OK;
+    }
+
+    private void releaseAllTerritories(Gang gang) {
+        de.rolandsw.schedulemc.territory.TerritoryManager territories =
+            de.rolandsw.schedulemc.territory.TerritoryManager.getInstance();
+        if (territories == null) return;
+        for (long key : new ArrayList<>(gang.getTerritories())) {
+            int chunkX = (int) (key >> 32);
+            int chunkZ = (int) key;
+            territories.removeTerritory(chunkX, chunkZ);
+            gang.removeTerritory(key);
+        }
+    }
+
+    private void payOutBank(Gang gang, UUID receiver) {
+        int balance = gang.getGangBalance();
+        if (balance > 0 && gang.withdraw(balance)) {
+            EconomyManager.deposit(receiver, balance);
+        }
     }
 
     private void onGangLevelUp(Gang gang) {
@@ -433,6 +466,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
                             de.rolandsw.schedulemc.util.MoneyText.of(fee, 0), gang.getName()));
                 } else {
                     memberData.incrementMissedFeePayments();
+                    memberData.postponeFee();
                     markDirty();
 
                     if (memberData.getMissedFeePayments() >= 6) {
@@ -453,6 +487,7 @@ public class GangManager extends AbstractPersistenceManager<Map<String, GangMana
             if (!toKick.isEmpty()) {
                 markDirty();
                 if (gang.getMemberCount() == 0) {
+                    releaseAllTerritories(gang);
                     gangs.remove(gang.getGangId());
                     LOGGER.info("Gang '{}' auto-disbanded (no members after fee kicks)", gang.getName());
                 }
