@@ -24,6 +24,10 @@ public class BountyData {
     @SerializedName("amount")
     private double amount;
 
+    /** Teil des Kopfgelds, den Spieler eingezahlt haben (der Rest kommt aus der Staatskasse). */
+    @SerializedName("playerAmount")
+    private double playerAmount;
+
     @SerializedName("placedBy")
     @Nullable
     private final UUID placedBy;           // null = automatic (police)
@@ -52,6 +56,7 @@ public class BountyData {
         this.targetUUID = targetUUID;
         this.amount = amount;
         this.placedBy = placedBy;
+        this.playerAmount = placedBy == null ? 0.0 : amount;
         this.reason = reason;
         this.timestamp = System.currentTimeMillis();
         this.expiresAt = 0; // Never expires by default
@@ -79,6 +84,20 @@ public class BountyData {
     /**
      * Markiert Kopfgeld als eingelöst
      */
+    public double getPlayerAmount() {
+        return Math.min(amount, playerAmount);
+    }
+
+    public void increaseByPlayer(double additionalAmount) {
+        this.amount += additionalAmount;
+        this.playerAmount += additionalAmount;
+    }
+
+    /** Streicht den Anteil der Polizei. */
+    public void dropPoliceShare() {
+        this.amount = getPlayerAmount();
+    }
+
     public boolean claim(UUID claimerUUID) {
         if (claimed) {
             return false;

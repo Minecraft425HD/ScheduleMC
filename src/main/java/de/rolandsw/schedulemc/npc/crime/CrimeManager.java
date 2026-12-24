@@ -180,8 +180,18 @@ public class CrimeManager {
         wantedLevels.remove(playerUUID);
         lastCrimeDay.remove(playerUUID);
         lastKnownPositions.remove(playerUUID);
+        escapeTimers.remove(playerUUID);
         markAllCrimesServed(playerUUID);
+        cancelAutoBounty(playerUUID);
         markDirty();
+    }
+
+    /** Ein automatisches Kopfgeld endet zusammen mit der Fahndung. */
+    private static void cancelAutoBounty(UUID playerUUID) {
+        BountyManager bountyManager = BountyManager.getInstance();
+        if (bountyManager != null) {
+            bountyManager.cancelAutoBounty(playerUUID);
+        }
     }
 
     public static void setWantedLevel(UUID playerUUID, int level) {
@@ -216,6 +226,7 @@ public class CrimeManager {
                 lastCrimeDay.remove(playerUUID);
                 // Verjaehrt: sonst wuerden alte Taten bei der naechsten Festnahme mitbestraft
                 markAllCrimesServed(playerUUID);
+                cancelAutoBounty(playerUUID);
             } else {
                 lastCrimeDay.put(playerUUID, currentDay);
             }
@@ -297,6 +308,7 @@ public class CrimeManager {
             lastCrimeDay.remove(playerUUID);
             lastKnownPositions.remove(playerUUID);
             markAllCrimesServed(playerUUID);
+            cancelAutoBounty(playerUUID);
             markDirty();
             stopEscapeTimer(playerUUID);
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackPoliceEscape(playerUUID);

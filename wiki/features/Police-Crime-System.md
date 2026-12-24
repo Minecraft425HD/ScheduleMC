@@ -37,7 +37,7 @@ The Police & Crime System brings **GTA-style law enforcement** to ScheduleMC wit
 ### Key Features
 
 - **5-Star Wanted System** - Progressive law enforcement response
-- **Auto-Decay** - Wanted level decreases by 1 star per half Minecraft day (12 h)
+- **Auto-Decay** - Wanted level decreases by 2 stars with every new Minecraft day without a new crime
 - **Escape Mechanic** - Hide 15 s per wanted star (15-75 s), 40+ blocks from police
 - **26 Crime Types** - Each with its own wanted stars, bounty and fine
 - **Prison System** - Cells with security levels 1-5
@@ -100,10 +100,18 @@ Other sources (witnessed crimes, traffic violations, police warnings, raids) use
 
 There are four ways to reduce your wanted level:
 
-1. **Auto-Decay** - -1 star per 12 hours of game time (no action required)
+1. **Auto-Decay** - -2 stars with every new game day without a new crime (no action required)
 2. **Pay Bail** - `/bail` while imprisoned (available after 33% of the sentence); wanted level drops by 2 (min 0)
 3. **Serve Time** - Complete the prison sentence, wanted level is cleared
 4. **Hide Successfully** - Escape mechanic removes all stars
+5. **Obey a Warning** (1-2 stars) - Stand still until the timer ends, pay the fine, all stars are removed
+
+### Prison and Release
+
+- Imprisonment ends the manhunt: officers ignore inmates, and the automatic bounty is gone.
+- Inmates who die wake up in their cell again. This is not an escape attempt.
+- Released players are placed outside the prison grounds (entering them is restricted).
+- An automatic bounty ends together with the wanted level; money that players put on a bounty stays.
 
 ---
 
@@ -146,15 +154,13 @@ Crimes are defined in `CrimeType` (`npc/life/witness`). When a crime is witnesse
 
 Wanted levels automatically decrease over time without any player action required.
 
-**Rate:** -1 star per half Minecraft day (decay = days passed x 2, `CrimeManager.decayWantedLevel`)
+**Rate:** -2 stars for every new Minecraft day (decay = days passed x 2, `CrimeManager.decayWantedLevel`)
 
 ```
-Start:   5 stars (Maximum)
-+12 h:   4 stars
-+24 h:   3 stars
-+36 h:   2 stars
-+48 h:   1 star
-+60 h:   0 stars (Clean)
+Day of the crime:  5 stars
+Next day:          3 stars
+Day after:         1 star
+Third day:         0 stars (Clean)
 ```
 
 The decay only applies when no new crimes are committed. Committing a new crime resets the decay timer and adds stars.

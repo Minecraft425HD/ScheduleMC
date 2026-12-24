@@ -44,6 +44,9 @@ public final class RestrictedZoneHandler {
             PlotRegion plot = PlotManager.getPlotAt(player.blockPosition());
             if (!isRestricted(plot) || plot.hasAccess(player.getUUID())) return;
             if (PrisonManager.getInstance().isPrisoner(player.getUUID())) return;
+            // Frisch Entlassene duerfen das Gelaende erst verlassen
+            if (player.level().getGameTime() - player.getPersistentData().getLong(PrisonManager.RELEASED_AT)
+                    < PrisonManager.LEAVE_GRACE_TICKS) return;
             if (!THROTTLE.tryAcquire("trespass:" + player.getUUID(), player.level().getGameTime(), COOLDOWN_TICKS)) return;
 
             // Sperrzone: sofort 5 Sterne, ohne Zeugen (Kameras, Wachen, Alarm)

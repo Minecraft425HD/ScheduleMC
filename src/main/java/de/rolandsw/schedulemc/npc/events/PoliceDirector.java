@@ -73,7 +73,7 @@ public final class PoliceDirector {
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
-            int stars = CrimeManager.getWantedLevel(id);
+            int stars = PoliceAIHandler.huntedLevel(id);
             if (stars <= 0) {
                 if (PoliceBackupSystem.getActivePoliceCount(id) > 0) {
                     PoliceBackupSystem.cleanup(id);

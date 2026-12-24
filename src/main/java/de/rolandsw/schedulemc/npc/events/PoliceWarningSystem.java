@@ -100,6 +100,10 @@ public class PoliceWarningSystem {
             return false;
         }
 
+        if (CrimeManager.getWantedLevel(playerUUID) <= 0) {
+            return false; // schon erledigt
+        }
+
         WarningData data = new WarningData(
             police.getUUID(),
             currentTick,
@@ -134,6 +138,12 @@ public class PoliceWarningSystem {
         WarningData data = activeWarnings.get(playerUUID);
 
         if (data == null) {
+            return WarningStatus.NONE;
+        }
+
+        // Ohne Fahndung gibt es nichts mehr zu verwarnen: die alte Verwarnung darf nicht spaeter als Flucht zaehlen
+        if (CrimeManager.getWantedLevel(playerUUID) <= 0) {
+            activeWarnings.remove(playerUUID);
             return WarningStatus.NONE;
         }
 
@@ -178,8 +188,8 @@ public class PoliceWarningSystem {
             player.sendSystemMessage(Component.translatable("event.police.warning_fine_only",
                 de.rolandsw.schedulemc.util.MoneyText.number(paid, 2)));
 
-            // Wanted-Level reduzieren (nicht komplett loeschen)
-            CrimeManager.setWantedLevel(playerUUID, Math.max(0, wantedLevel - 1));
+            // Die Strafe deckt alle Sterne ab: die Sache ist erledigt
+            CrimeManager.clearWantedLevel(playerUUID);
 
             LOGGER.info("[WARNING] {} complied - fine only ({})",
                 player.getName().getString(), paid);

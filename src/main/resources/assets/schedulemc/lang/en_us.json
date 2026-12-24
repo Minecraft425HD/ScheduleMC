@@ -1368,7 +1368,7 @@
   "command.prison.cell_removed": "§a✓ Cell %d removed",
   "command.prison.cells_header": "§6§l═══ PRISON CELLS ═══",
   "command.prison.created": "§a✓ Prison created: %s",
-  "command.prison.inmate_info": "§e%s §7- §6Remaining: §e%s §7- §6Bail: §e$%s",
+  "command.prison.inmate_info": "§e%s §7(cell %s) - §6Remaining: §e%s §7- §6Bail: §e$%s",
   "command.prison.inmates_header": "§6§l═══ INMATES ═══",
   "command.prison.jail_time_bail": "Bail amount: $%s",
   "command.prison.jail_time_remaining": "Remaining sentence: %s min %s s",

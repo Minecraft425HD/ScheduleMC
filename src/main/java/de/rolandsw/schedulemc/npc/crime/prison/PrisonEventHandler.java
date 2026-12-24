@@ -40,6 +40,16 @@ public class PrisonEventHandler {
         }, "onPrisonerLogin");
     }
 
+    // Nach dem Krankenhaus-Spawn: ein Haeftling gehoert zurueck in die Zelle
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        EventHelper.handleEvent(() -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                PrisonManager.getInstance().returnToCell(player);
+            }
+        }, "onPrisonerRespawn");
+    }
+
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;

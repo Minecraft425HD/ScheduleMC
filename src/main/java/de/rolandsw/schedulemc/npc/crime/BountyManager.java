@@ -124,7 +124,7 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         BountyData existing = activeBounties.get(targetUUID);
         if (existing != null && existing.isActive()) {
             // Erhöhe bestehendes Bounty
-            existing.increaseAmount(amount);
+            existing.increaseByPlayer(amount);
         } else {
             // Erstelle neues Bounty
             BountyData bounty = new BountyData(targetUUID, amount, placerUUID, reason);
@@ -156,8 +156,9 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         if (hunterUUID.equals(targetUUID) || hunterUUID.equals(bounty.getPlacedBy())) {
             return false; // Weder selbst noch das eigene Kopfgeld
         }
-        if (bounty.getPlacedBy() == null
-                && !de.rolandsw.schedulemc.economy.StateAccount.withdraw((int) Math.round(bounty.getAmount()), "Bounty reward")) {
+        double policeShare = bounty.getAmount() - bounty.getPlayerAmount();
+        if (policeShare > 0
+                && !de.rolandsw.schedulemc.economy.StateAccount.withdraw((int) Math.round(policeShare), "Bounty reward")) {
             return false; // Staatskasse kann das automatische Kopfgeld nicht zahlen
         }
 
@@ -201,6 +202,20 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
      *
      * @return true, wenn ein aktives Kopfgeld abgeschlossen wurde
      */
+    /** Die Fahndung ist erledigt: der Anteil der Polizei verfaellt, Geld von Spielern bleibt ausgesetzt. */
+    public void cancelAutoBounty(UUID targetUUID) {
+        BountyData bounty = activeBounties.get(targetUUID);
+        if (bounty == null || !bounty.isActive() || bounty.getAmount() <= bounty.getPlayerAmount()) {
+            return;
+        }
+        if (bounty.getPlayerAmount() > 0) {
+            bounty.dropPoliceShare();
+        } else {
+            activeBounties.remove(targetUUID);
+        }
+        save();
+    }
+
     public boolean settleByArrest(UUID targetUUID) {
         BountyData bounty = activeBounties.get(targetUUID);
         if (bounty == null || !bounty.isActive()) {
@@ -209,8 +224,8 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         if (!bounty.claim(targetUUID)) {
             return false;
         }
-        if (bounty.getPlacedBy() != null) {
-            de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(bounty.getAmount()), "Bounty settled by arrest");
+        if (bounty.getPlayerAmount() > 0) {
+            de.rolandsw.schedulemc.economy.StateAccount.deposit((int) Math.round(bounty.getPlayerAmount()), "Bounty settled by arrest");
         }
         bountyHistory.computeIfAbsent(targetUUID, k -> new ArrayList<>()).add(bounty);
         activeBounties.remove(targetUUID);

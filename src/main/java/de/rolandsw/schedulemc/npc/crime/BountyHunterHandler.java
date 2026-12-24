@@ -14,7 +14,8 @@ public final class BountyHunterHandler {
     private BountyHunterHandler() {
     }
 
-    @SubscribeEvent
+    // Vor PoliceArrestEvents: dort wird die Fahndung (und damit das automatische Kopfgeld) geloescht
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGH)
     public static void onPlayerKilled(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer victim)) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer hunter)) return;

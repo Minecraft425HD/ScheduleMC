@@ -48,6 +48,9 @@ public class PrisonManager {
     private final List<String> prisonPlotIds = new CopyOnWriteArrayList<>();
 
     private static final String SAVE_FILE_NAME = "prisoners.json";
+    /** NBT: Spielzeit der letzten Entlassung. */
+    public static final String RELEASED_AT = "PrisonReleasedAt";
+    public static final long LEAVE_GRACE_TICKS = 60 * 20L;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static class PrisonerData {
@@ -215,6 +218,10 @@ public class PrisonManager {
         cell.assignInmate(playerId, releaseTime);
         prisoners.put(playerId, data);
 
+        // Mit der Haft ist die Fahndung erledigt: kein Beamter sucht oder verwarnt einen Haeftling
+        CrimeManager.clearWantedLevel(playerId);
+        endPursuit(playerId);
+
         BlockPos spawn = cell.getSpawnPosition();
         player.teleportTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 
@@ -290,6 +297,7 @@ public class PrisonManager {
 
         cell.assignInmate(playerId, releaseTime);
         instance.prisoners.put(playerId, data);
+        endPursuit(playerId);
 
         BlockPos spawn = cell.getSpawnPosition();
         player.teleportTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
@@ -349,10 +357,12 @@ public class PrisonManager {
                 Math.max(0, data.originalWantedLevel - 2));
         }
 
+        // Vor das Gefaengnis setzen: auf dem Gelaende gilt Betreten verboten
         if (prison != null) {
-            BlockPos exit = prison.getSpawnPosition();
+            BlockPos exit = exitOf(player.serverLevel(), prison);
             player.teleportTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
         }
+        player.getPersistentData().putLong(RELEASED_AT, player.level().getGameTime());
 
         PrisonNetworkHandler.sendToPlayer(new ClosePrisonScreenPacket(reason.displayName), player);
 
@@ -434,8 +444,8 @@ public class PrisonManager {
 
         long currentTick = player.level().getGameTime();
         data.releaseTime = currentTick + remainingTicks;
-        long bailAvailableAtTick = data.bailAmount <= 0 ? Long.MAX_VALUE
-            : currentTick + (long)(remainingTicks * BAIL_AVAILABLE_AFTER);
+        // Dieselbe Rechnung wie isBailAvailable, sonst zeigt der Bildschirm eine falsche Wartezeit
+        long bailAvailableAtTick = bailTick(data);
 
         BlockPos cellSpawn = data.getCellSpawn();
         player.teleportTo(cellSpawn.getX() + 0.5, cellSpawn.getY(), cellSpawn.getZ() + 0.5);
@@ -485,8 +495,12 @@ public class PrisonManager {
             }
 
             ServerPlayer online = level.getServer().getPlayerList().getPlayer(playerId);
-            if (online != null && currentTick < data.releaseTime) {
+            if (online != null && online.isAlive() && currentTick < data.releaseTime) {
                 checkEscape(online, data);
+                // Tod oder Milch heben die Haftwirkung nicht auf
+                if (!online.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || !online.hasEffect(MobEffects.DIG_SLOWDOWN)) {
+                    applyPrisonEffects(online, (int) ((data.releaseTime - currentTick) / 20));
+                }
             }
 
             if (currentTick >= data.releaseTime) {
@@ -499,6 +513,53 @@ public class PrisonManager {
     }
 
     /** Wer sich zu weit von der Zelle entfernt, wird zurueckgebracht, gemeldet und sitzt laenger. */
+    private static void endPursuit(UUID playerId) {
+        de.rolandsw.schedulemc.npc.events.PoliceWarningSystem.clearWarning(playerId);
+        de.rolandsw.schedulemc.npc.events.PoliceSurrender.cancel(playerId);
+        de.rolandsw.schedulemc.npc.events.PoliceBackupSystem.cleanup(playerId);
+        de.rolandsw.schedulemc.npc.events.PoliceOrders.clearTarget(playerId);
+    }
+
+    /** Ein begehbarer Platz direkt vor dem Gefaengnisgrundstueck; ohne einen solchen der Plot-Spawn. */
+    private static BlockPos exitOf(net.minecraft.server.level.ServerLevel level, PlotRegion prison) {
+        BlockPos spawn = prison.getSpawnPosition();
+        BlockPos min = prison.getMin();
+        BlockPos max = prison.getMax();
+        for (int distance = 1; distance <= 4; distance++) {
+            BlockPos[] sides = {
+                new BlockPos(spawn.getX(), spawn.getY(), min.getZ() - distance),
+                new BlockPos(spawn.getX(), spawn.getY(), max.getZ() + distance),
+                new BlockPos(min.getX() - distance, spawn.getY(), spawn.getZ()),
+                new BlockPos(max.getX() + distance, spawn.getY(), spawn.getZ())
+            };
+            for (BlockPos side : sides) {
+                if (level.getBlockState(side.below()).isSolid() && level.getBlockState(side).getCollisionShape(level, side).isEmpty()
+                        && level.getBlockState(side.above()).getCollisionShape(level, side.above()).isEmpty()) {
+                    return side;
+                }
+            }
+        }
+        return spawn;
+    }
+
+    /** Ein gestorbener Haeftling wacht wieder in seiner Zelle auf (kein Fluchtversuch). */
+    public void returnToCell(ServerPlayer player) {
+        PrisonerData data = prisoners.get(player.getUUID());
+        if (data == null) return;
+        BlockPos cell = data.getCellSpawn();
+        player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
+        long remaining = Math.max(0, data.releaseTime - player.level().getGameTime());
+        applyPrisonEffects(player, (int) (remaining / 20));
+        PrisonNetworkHandler.sendToPlayer(new OpenPrisonScreenPacket(data.cellNumber, data.totalSentenceTicks,
+            data.releaseTime, data.bailAmount, EconomyManager.getBalance(player.getUUID()),
+            bailTick(data)), player);
+    }
+
+    private static long bailTick(PrisonerData data) {
+        return data.bailAmount <= 0 ? Long.MAX_VALUE
+            : data.releaseTime - data.totalSentenceTicks + (long) (data.totalSentenceTicks * BAIL_AVAILABLE_AFTER);
+    }
+
     private void checkEscape(ServerPlayer player, PrisonerData data) {
         BlockPos cell = data.getCellSpawn();
         if (!de.rolandsw.schedulemc.npc.crime.PoliceBalance.isPrisonEscape(

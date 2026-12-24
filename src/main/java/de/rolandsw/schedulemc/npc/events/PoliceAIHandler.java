@@ -49,9 +49,19 @@ public class PoliceAIHandler {
     private static final int MAX_ARREST_TIMER_ENTRIES = 1000;
     private static final int MAX_CACHE_ENTRIES = 500; // Max Einträge für LRU-Caches
 
+    /** Zuletzt gemeldete Restsekunde der Festnahme, damit nur einer von mehreren Beamten sie meldet. */
+    private static final Map<UUID, Integer> announcedArrestSecond = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Fahndungsstufe, nach der die Polizei handelt: Haeftlinge werden nicht gesucht. */
+    static int huntedLevel(UUID playerUUID) {
+        return de.rolandsw.schedulemc.npc.crime.prison.PrisonManager.getInstance().isPrisoner(playerUUID)
+            ? 0 : CrimeManager.getWantedLevel(playerUUID);
+    }
+
     /** Last tick an officer was in arrest range of the player. */
     private static final Map<UUID, Long> arrestHeld = new java.util.concurrent.ConcurrentHashMap<>();
     private static final long ARREST_HOLD_TICKS = 25;
+    private static final double ARREST_SLACK = 1.5;
     // UUID -> Arrest Start Time (in Ticks) - mit automatischem Cleanup
     // SICHERHEIT: Collections.synchronizedMap wrapper, da LinkedHashMap nicht thread-safe ist
     private static final Map<UUID, Long> arrestTimers = Collections.synchronizedMap(
@@ -122,12 +132,10 @@ public class PoliceAIHandler {
     private static class CachedPlayerData {
         final ServerPlayer player;
         final Vec3 position;
-        final int wantedLevel;
 
         CachedPlayerData(ServerPlayer player) {
             this.player = player;
             this.position = player.position();
-            this.wantedLevel = CrimeManager.getWantedLevel(player.getUUID());
         }
     }
 
@@ -231,13 +239,6 @@ public class PoliceAIHandler {
         return result;
     }
 
-    /**
-     * Holt gecachten Wanted-Level (vermeidet mehrfache CrimeManager-Aufrufe)
-     */
-    private static int getCachedWantedLevel(UUID playerUUID) {
-        CachedPlayerData data = playerCache.get(playerUUID);
-        return data != null ? data.wantedLevel : CrimeManager.getWantedLevel(playerUUID);
-    }
 
     /**
      * Polizei-KI: Sucht Verbrecher und verfolgt sie
@@ -291,9 +292,10 @@ public class PoliceAIHandler {
         if (assignedTarget != null) {
             // Diese Polizei hat ein zugewiesenes Ziel (Verstärkung)
             ServerPlayer assignedPlayer = npc.level().getServer().getPlayerList().getPlayer(assignedTarget);
-            if (assignedPlayer != null && !PoliceSearchBehavior.isPlayerHidden(assignedPlayer, npc)) {
+            if (assignedPlayer != null && huntedLevel(assignedTarget) > 0
+                    && !PoliceSearchBehavior.isPlayerHidden(assignedPlayer, npc)) {
                 targetCriminal = assignedPlayer;
-                highestWantedLevel = getCachedWantedLevel(assignedPlayer.getUUID()); // OPTIMIERT: Cache nutzen
+                highestWantedLevel = huntedLevel(assignedTarget);
                 if (LOGGER.isDebugEnabled()) {
                     LOGGER.debug("[BACKUP] {} pursues assigned target: {}",
                         npc.getNpcName(), assignedPlayer.getName().getString());
@@ -308,9 +310,11 @@ public class PoliceAIHandler {
 
             // Finde Spieler mit höchstem Wanted-Level
             for (ServerPlayer player : nearbyPlayers) {
-                int wantedLevel = getCachedWantedLevel(player.getUUID()); // OPTIMIERT: Cache nutzen
+                int wantedLevel = huntedLevel(player.getUUID());
 
-                if (wantedLevel > 0 && wantedLevel > highestWantedLevel) {
+                // Hoechste Stufe zuerst, bei Gleichstand der naechste
+                if (wantedLevel > 0 && (wantedLevel > highestWantedLevel || wantedLevel == highestWantedLevel
+                        && targetCriminal != null && npc.distanceToSqr(player) < npc.distanceToSqr(targetCriminal))) {
                     // Prüfe ob Spieler versteckt ist
                     if (!PoliceSearchBehavior.isPlayerHidden(player, npc)) {
                         targetCriminal = player;
@@ -344,7 +348,10 @@ public class PoliceAIHandler {
         }
         boolean engage = fireMode != PoliceCombatRules.FireMode.NONE
             && npc.distanceTo(targetCriminal) <= PoliceCombatRules.ENGAGE_DISTANCE;
-        boolean arrestRange = hasTarget && npc.distanceTo(targetCriminal) < arrestDistance
+        // Laeuft die Festnahme schon, darf der Abstand etwas schwanken, sonst bricht jeder Schritt sie ab
+        double reach = hasTarget && arrestTimers.containsKey(targetCriminal.getUUID())
+            ? arrestDistance + ARREST_SLACK : arrestDistance;
+        boolean arrestRange = hasTarget && npc.distanceTo(targetCriminal) < reach
             && PoliceCombatRules.arrestAllowed(highestWantedLevel, combatOn, surrendered)
             // Waehrend einer Verwarnung laeuft die Frist: kein anderer Beamter nimmt dabei fest
             && !PoliceWarningSystem.isWarned(targetCriminal.getUUID());
@@ -408,7 +415,9 @@ public class PoliceAIHandler {
                         arrestTimers.remove(playerUUID);
                     } else if (elapsed % 20 == 0) {
                         int remainingSeconds = (int) Math.ceil((cuffTicks - elapsed) / 20.0);
-                        targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in", remainingSeconds));
+                        if (!Integer.valueOf(remainingSeconds).equals(announcedArrestSecond.put(playerUUID, remainingSeconds))) {
+                            targetCriminal.sendSystemMessage(Component.translatable("event.police.arrest_in", remainingSeconds));
+                        }
                         de.rolandsw.schedulemc.npc.overhead.NPCOverhead.status(npc, de.rolandsw.schedulemc.npc.overhead.OverheadStatus.ARRESTING, remainingSeconds);
                     }
                 }
@@ -456,15 +465,15 @@ public class PoliceAIHandler {
                     }
                     if (!searching) {
                         PoliceSearchBehavior.startSearch(npc, targetCriminal, currentTick);
-                        targetCriminal.sendSystemMessage(Component.translatable("event.police.searching_area"));
+                        PoliceRadio.send(targetCriminal, "event.police.searching_area");
                     }
                     lastPursuitTarget.put(npc.getUUID(), targetCriminal.getUUID());
                 } else if (!searching && lastTarget != null) {
                     // Ziel verloren: Suchverhalten fuer den letzten bekannten Ort
                     ServerPlayer lostPlayer = npc.level().getServer().getPlayerList().getPlayer(lastTarget);
-                    if (lostPlayer != null && CrimeManager.getWantedLevel(lastTarget) > 0) {
+                    if (lostPlayer != null && huntedLevel(lastTarget) > 0) {
                         PoliceSearchBehavior.startSearch(npc, lostPlayer, currentTick);
-                        lostPlayer.sendSystemMessage(Component.translatable("event.police.searching_area"));
+                        PoliceRadio.send(lostPlayer, "event.police.searching_area");
                     }
                     lastPursuitTarget.remove(npc.getUUID());
                     cancelArrest(lastTarget, currentTick);
@@ -717,7 +726,16 @@ public class PoliceAIHandler {
         // ═══════════════════════════════════════════
         // ESCAPE SYSTEM (Verstecken vor Polizei)
         // ═══════════════════════════════════════════
-        int wantedLevel = CrimeManager.getWantedLevel(player.getUUID());
+        if (player.tickCount % 20 == 0) {
+            // Eine laufende Verwarnung endet auch dann, wenn gerade kein Beamter hinsieht
+            if (PoliceWarningSystem.isWarned(player.getUUID())) {
+                PoliceWarningSystem.checkWarningStatus(player, player.level().getGameTime());
+            }
+            // Verjaehrung: an jedem neuen Spieltag ohne neue Tat sinkt die Fahndung
+            CrimeManager.decayWantedLevel(player.getUUID(), player.level().getDayTime() / 24000L);
+        }
+
+        int wantedLevel = huntedLevel(player.getUUID());
         if (wantedLevel > 0) {
             long currentTick = player.level().getGameTime();
 
@@ -833,6 +851,8 @@ public class PoliceAIHandler {
             // Kein Wanted-Level → cleanup und sync 0 zum Client (nur einmal)
             if (lastSyncedWantedLevel.getOrDefault(player.getUUID(), -1) != 0) {
                 arrestTimers.remove(player.getUUID());
+                announcedArrestSecond.remove(player.getUUID());
+                PoliceWarningSystem.clearWarning(player.getUUID());
                 NPCNetworkHandler.sendToPlayer(new WantedLevelSyncPacket(0, 0, false, 0, 0, 0, 0, 0), player);
                 lastSyncedWantedLevel.put(player.getUUID(), 0);
                 lastSyncedEscapeTime.put(player.getUUID(), 0L);
@@ -852,6 +872,8 @@ public class PoliceAIHandler {
         // playerCache wird nicht manuell bereinigt - der atomare Swap alle 5 Ticks
         // entfernt abgemeldete Spieler automatisch beim nächsten Rebuild
         arrestTimers.remove(playerUUID);
+        announcedArrestSecond.remove(playerUUID);
+        PoliceWarningSystem.clearWarning(playerUUID);
         lastSyncedWantedLevel.remove(playerUUID);
         lastSyncedEscapeTime.remove(playerUUID);
         lastSyncedSearch.remove(playerUUID);
