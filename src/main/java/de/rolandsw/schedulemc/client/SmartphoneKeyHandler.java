@@ -37,6 +37,14 @@ public class SmartphoneKeyHandler {
      * Handler für das Drücken der Smartphone-Taste
      */
     @SubscribeEvent
+    public static void onClientTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END && mc.getConnection() != null) {
+            SmartphoneScreen.checkStillOpen(mc.screen);
+        }
+    }
+
+    @SubscribeEvent
     public static void onKeyInput(InputEvent.Key event) {
         EventHelper.handleEvent(() -> {
             Minecraft mc = Minecraft.getInstance();

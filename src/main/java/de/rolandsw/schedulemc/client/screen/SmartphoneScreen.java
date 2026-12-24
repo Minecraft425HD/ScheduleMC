@@ -58,6 +58,9 @@ public class SmartphoneScreen extends PhoneScreen {
         "gui.smartphone.app_missions"
     };
 
+    /** True while the server believes this player is using the phone (protects from attacks). */
+    private static boolean reportedOpen;
+
     public SmartphoneScreen() {
         super(Component.translatable("gui.smartphone.title"), null);
     }
@@ -65,7 +68,7 @@ public class SmartphoneScreen extends PhoneScreen {
     @Override
     protected void init() {
         super.init();
-        SmartphoneNetworkHandler.sendToServer(new SmartphoneStatePacket(true));
+        report(true);
     }
 
     private int cellX(int index) {
@@ -134,8 +137,27 @@ public class SmartphoneScreen extends PhoneScreen {
 
     @Override
     public void onClose() {
-        SmartphoneNetworkHandler.sendToServer(new SmartphoneStatePacket(false));
+        report(false);
         super.onClose();
+    }
+
+    private static void report(boolean open) {
+        reportedOpen = open;
+        SmartphoneNetworkHandler.sendToServer(new SmartphoneStatePacket(open));
+    }
+
+    /**
+     * Apps may close the phone without passing the home screen; report that too,
+     * otherwise the player would stay protected from attacks.
+     */
+    public static void checkStillOpen(net.minecraft.client.gui.screens.Screen current) {
+        if (reportedOpen && (current == null
+                || current instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>
+                || current instanceof net.minecraft.client.gui.screens.ChatScreen
+                || current instanceof net.minecraft.client.gui.screens.PauseScreen
+                || current instanceof net.minecraft.client.gui.screens.DeathScreen)) {
+            report(false);
+        }
     }
 
     public static boolean isOpen() {
