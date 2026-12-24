@@ -46,6 +46,10 @@ public class PlayerMissionScenarioExecutor {
     /** Aktuell aktiver Objective-Block pro spieler-missionsId. */
     private static final Map<String, String> CURRENT_OBJECTIVE = new ConcurrentHashMap<>();
 
+    /** Laufende Zeitlimits (MISSION_TIMER): verbleibende Sekunden und Meldung beim Ablauf. */
+    private static final Map<String, Integer> DEADLINES = new ConcurrentHashMap<>();
+    private static final Map<String, String> DEADLINE_MESSAGES = new ConcurrentHashMap<>();
+
     // Aufruf-Intervall: alle 20 Ticks (1 Sekunde)
     private static int globalTickCounter = 0;
     private static final int TICK_INTERVAL = 20;
@@ -100,6 +104,15 @@ public class PlayerMissionScenarioExecutor {
                                     PlayerMissionManager mgr) {
         String stateKey = player.getUUID() + "_" + mission.getMissionId();
 
+        // Das Zeitlimit laeuft neben den folgenden Bausteinen weiter
+        if (DEADLINES.containsKey(stateKey) && DEADLINES.merge(stateKey, -1, Integer::sum) <= 0) {
+            String message = DEADLINE_MESSAGES.getOrDefault(stateKey, "");
+            failMission(player, mission, message.isEmpty()
+                    ? de.rolandsw.schedulemc.util.Tx.c("Time is up!")
+                    : de.rolandsw.schedulemc.util.Tx.c(message));
+            return;
+        }
+
         // Aktuellen Objective-Block bestimmen
         String currentObjId = CURRENT_OBJECTIVE.computeIfAbsent(stateKey,
             k -> findStartObjectiveId(scenario));
@@ -135,8 +148,11 @@ public class PlayerMissionScenarioExecutor {
             case START, COMMENT, PARALLEL_HINT, SECRET_BLOCK_LIST, MISSION_INFO, MISSION_PREREQ, MISSION_TRACKING -> { return true; }
 
             // ── Position / Naeherung ───────────────────────────
-            case GOTO_LOCATION, GOTO_PLOT -> {
+            case GOTO_LOCATION -> {
                 return checkPlayerNearLocation(player, obj);
+            }
+            case GOTO_PLOT -> {
+                return checkPlayerOnPlot(player, obj);
             }
             case GOTO_NPC, TALK_TO_NPC -> {
                 return checkPlayerNearNpc(server, player, obj);
@@ -144,15 +160,13 @@ public class PlayerMissionScenarioExecutor {
 
             // ── Zeit-Bloecke ───────────────────────────────────
             case SURVIVE_TIME -> {
-                return tickDown(stateKey, parseDuration(obj.getParam("duration_seconds"), 30));
+                return tickDown(stateKey, parseDuration(obj.getParam("duration"), 30));
             }
             case MISSION_TIMER -> {
-                // Timer-Ablauf = Mission-Fail (negative Bedingung – hier vereinfacht: ablaufen = fail)
-                boolean expired = tickDown(stateKey, parseDuration(obj.getParam("duration_seconds"), 60));
-                if (expired) {
-                    failMission(player, mission, de.rolandsw.schedulemc.util.Tx.c("Time is up!"));
-                }
-                return false; // Timer-Block blockiert nie weiter (bleibt aktiv bis Ablauf)
+                // Startet die Uhr und geht sofort weiter; ablaufen laesst die Mission scheitern
+                DEADLINES.put(stateKey, parseDuration(obj.getParam("time_limit"), 60));
+                DEADLINE_MESSAGES.put(stateKey, obj.getParam("fail_message"));
+                return true;
             }
 
             // ── NPC-Schutz ────────────────────────────────────
@@ -208,6 +222,16 @@ public class PlayerMissionScenarioExecutor {
         }
     }
 
+    /** Auf dem gewaehlten Grundstueck (oder im Radius um dessen Mitte). */
+    private static boolean checkPlayerOnPlot(ServerPlayer player, ScenarioObjective obj) {
+        de.rolandsw.schedulemc.region.PlotRegion plot =
+                de.rolandsw.schedulemc.region.PlotManager.getPlot(obj.getParam("plot_id"));
+        if (plot == null) return false;
+        double radius = parseDuration(obj.getParam("radius"), 5);
+        return plot.contains(player.blockPosition())
+                || player.blockPosition().distSqr(plot.getCenter()) <= radius * radius;
+    }
+
     private static boolean checkPlayerNearNpc(MinecraftServer server, ServerPlayer player,
                                                ScenarioObjective obj) {
         String npcName = obj.getParam("npc_name");
@@ -230,7 +254,7 @@ public class PlayerMissionScenarioExecutor {
     private static boolean checkProtectNpc(MinecraftServer server, ServerPlayer player,
             PlayerMission mission, ScenarioObjective obj, String stateKey) {
         String npcName = obj.getParam("npc_name");
-        int duration = parseDuration(obj.getParam("duration_seconds"), 60);
+        int duration = parseDuration(obj.getParam("duration"), 60);
 
         if (npcName != null && !npcName.isEmpty()) {
             Integer entityId = NPCNameRegistry.getEntityId(npcName);
@@ -315,6 +339,8 @@ public class PlayerMissionScenarioExecutor {
         }
         TICK_COUNTERS.entrySet().removeIf(e -> e.getKey().startsWith(player.getUUID() + "_" + mission.getMissionId()));
         CURRENT_OBJECTIVE.remove(player.getUUID() + "_" + mission.getMissionId());
+        DEADLINES.remove(player.getUUID() + "_" + mission.getMissionId());
+        DEADLINE_MESSAGES.remove(player.getUUID() + "_" + mission.getMissionId());
     }
 
     private static void failMission(ServerPlayer player, PlayerMission mission,
@@ -323,6 +349,11 @@ public class PlayerMissionScenarioExecutor {
         if (mission != null) {
             TICK_COUNTERS.entrySet().removeIf(e -> e.getKey().startsWith(player.getUUID() + "_" + mission.getMissionId()));
             CURRENT_OBJECTIVE.remove(player.getUUID() + "_" + mission.getMissionId());
+            DEADLINES.remove(player.getUUID() + "_" + mission.getMissionId());
+            DEADLINE_MESSAGES.remove(player.getUUID() + "_" + mission.getMissionId());
+            // Gescheitert heisst beendet (sonst beginnt sie in der naechsten Sekunde von vorn)
+            PlayerMissionManager mgr = PlayerMissionManager.getInstance();
+            if (mgr != null) mgr.abandonMission(player, mission.getMissionId());
         }
     }
 
@@ -358,6 +389,8 @@ public class PlayerMissionScenarioExecutor {
         String prefix = playerUUID.toString();
         TICK_COUNTERS.entrySet().removeIf(e -> e.getKey().startsWith(prefix));
         CURRENT_OBJECTIVE.entrySet().removeIf(e -> e.getKey().startsWith(prefix));
+        DEADLINES.keySet().removeIf(k -> k.startsWith(prefix));
+        DEADLINE_MESSAGES.keySet().removeIf(k -> k.startsWith(prefix));
     }
 
     /**

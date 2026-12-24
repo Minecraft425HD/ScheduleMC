@@ -1207,29 +1207,29 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] npc/bank/TransferLimitTracker.java (175)
 
 ### npc/client
-- [ ] npc/client/ClientNPCNameCache.java (66)
-- [ ] npc/client/NPCClientEvents.java (57)
+- [x] npc/client/ClientNPCNameCache.java (66)
+- [x] npc/client/NPCClientEvents.java (57)
 
 ### npc/client/model
-- [ ] npc/client/model/CustomNPCModel.java (155)
+- [x] npc/client/model/CustomNPCModel.java (155)
 
 ### npc/client/renderer
-- [ ] npc/client/renderer/CustomNPCRenderer.java (80)
-- [ ] npc/client/renderer/CustomSkinManager.java (102)
-- [ ] npc/client/renderer/NPCHeldItemLayer.java (42)
-- [ ] npc/client/renderer/NPCSirenLayer.java (119)
-- [ ] npc/client/renderer/NPCVehicleLayer.java (94)
+- [x] npc/client/renderer/CustomNPCRenderer.java (80)
+- [x] npc/client/renderer/CustomSkinManager.java (102)
+- [x] npc/client/renderer/NPCHeldItemLayer.java (42)
+- [x] npc/client/renderer/NPCSirenLayer.java (119)
+- [x] npc/client/renderer/NPCVehicleLayer.java (94)
 
 ### npc/client/screen
-- [ ] npc/client/screen/BankerScreen.java (750)
-- [ ] npc/client/screen/CreditAdvisorScreen.java (261)
-- [ ] npc/client/screen/MerchantShopScreen.java (427)
-- [ ] npc/client/screen/NPCInteractionScreen.java (290)
-- [ ] npc/client/screen/NPCSpawnerScreen.java (324)
-- [ ] npc/client/screen/NpcGui.java (86)
-- [ ] npc/client/screen/ShopEditorScreen.java (316)
-- [ ] npc/client/screen/StealingScreen.java (311)
-- [ ] npc/client/screen/StockMarketScreen.java (406)
+- [x] npc/client/screen/BankerScreen.java (750)
+- [x] npc/client/screen/CreditAdvisorScreen.java (261)
+- [x] npc/client/screen/MerchantShopScreen.java (427)
+- [x] npc/client/screen/NPCInteractionScreen.java (290)
+- [x] npc/client/screen/NPCSpawnerScreen.java (324)
+- [x] npc/client/screen/NpcGui.java (86)
+- [x] npc/client/screen/ShopEditorScreen.java (316)
+- [x] npc/client/screen/StealingScreen.java (311)
+- [x] npc/client/screen/StockMarketScreen.java (406)
 
 ### npc/commands
 - [x] npc/commands/AdminToolsCommand.java (89)
