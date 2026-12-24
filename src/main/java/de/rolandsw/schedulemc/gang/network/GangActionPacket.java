@@ -120,10 +120,10 @@ public class GangActionPacket {
         ctx.get().setPacketHandled(true);
     }
 
-    private static final int GANG_CREATE_LEVEL = 15;
-    private static final double GANG_CREATE_COST = 25000.0;
-    private static final int GANG_JOIN_LEVEL = 5;
-    private static final double GANG_JOIN_COST = 2500.0;
+    public static final int GANG_CREATE_LEVEL = 15;
+    public static final double GANG_CREATE_COST = 25000.0;
+    public static final int GANG_JOIN_LEVEL = 5;
+    public static final double GANG_JOIN_COST = 2500.0;
 
     private void handleCreate(ServerPlayer player, GangManager manager) {
         // Level-Check

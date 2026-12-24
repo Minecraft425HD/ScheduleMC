@@ -134,8 +134,16 @@ public class GangCommand {
         ChatFormatting color = ChatFormatting.getByName(colorName.toUpperCase(Locale.ROOT));
         if (color == null || !color.isColor()) color = ChatFormatting.WHITE;
 
+        // dieselben Regeln wie in der Gang-App: Level und Gruendungsgebuehr
+        if (!meetsRules(player, de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_CREATE_LEVEL,
+                de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_CREATE_COST)) {
+            return 0;
+        }
+
         Gang gang = manager.createGang(name, tag, player.getUUID(), color);
         if (gang != null) {
+            de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(),
+                de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_CREATE_COST);
             sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Gang §%s'%s' [%s]§a founded!", color.getChar(), name, gang.getTag()));
             GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             return 1;
@@ -169,9 +177,15 @@ public class GangCommand {
         GangManager manager = GangManager.getInstance();
         if (manager == null) return 0;
 
+        if (!meetsRules(player, de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_JOIN_LEVEL,
+                de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_JOIN_COST)) {
+            return 0;
+        }
         for (Gang gang : manager.getAllGangs()) {
             if (gang.hasValidInvite(player.getUUID())) {
                 if (manager.joinGang(player.getUUID(), gang.getGangId())) {
+                    de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(),
+                        de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_JOIN_COST);
                     sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("You joined '%s'!", gang.getName()));
                     GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
                     return 1;
@@ -503,6 +517,25 @@ public class GangCommand {
         );
         source.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Scenario Editor] Editor opened. (%s scenarios, %s active, %s NPCs, %s plots, %s locks)", sm.getScenarioCount(), sm.getActiveCount(), npcNames.size(), plots.size(), locks.size()));
         return 1;
+    }
+
+    private static boolean meetsRules(ServerPlayer player, int requiredLevel, double cost) {
+        int level = de.rolandsw.schedulemc.level.ProducerLevel.getInstance().getPlayerLevel(player.getUUID());
+        if (level < requiredLevel) {
+            boolean join = requiredLevel == de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_JOIN_LEVEL;
+            sendError(player, join
+                ? de.rolandsw.schedulemc.util.Tx.c("You need level %s to join a gang (current: %s).", requiredLevel, level)
+                : de.rolandsw.schedulemc.util.Tx.c("You need level %s to found a gang (current: %s).", requiredLevel, level));
+            return false;
+        }
+        if (de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()) < cost) {
+            sendError(player, Component.translatable(cost == de.rolandsw.schedulemc.gang.network.GangActionPacket.GANG_JOIN_COST
+                ? "gang.msg.need_join_cost" : "gang.msg.need_create_cost",
+                de.rolandsw.schedulemc.util.MoneyText.of(cost, 0),
+                de.rolandsw.schedulemc.util.MoneyText.of(de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()), 0)));
+            return false;
+        }
+        return true;
     }
 
     private static void sendSuccess(ServerPlayer player, Component message) {

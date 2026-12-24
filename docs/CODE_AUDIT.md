@@ -36,6 +36,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - KRITISCH (modifizierter Client): Menge 0 gab ein Fahrzeug gratis; totes NPC-Aktionspaket (Entfuehren/Anwerben/Missionen ohne Pruefung) entfernt; Bestehlen/Kaufen/Boerse/NPC-Erzeugen/Bankschalter von ueberall; NaN-Betraege; Code-Schloesser durchprobierbar
 - Fahrzeuge: fremde Fahrzeuge in der Werkstatt aenderbar, Tanken/Lenken ohne Pruefung, Reifenstapel verschwand; Nebenkosten-Schulden gingen an den Kaeufer ueber
 - Apartments: Kaution folgte der aktuellen Miete (Geldschleife), bei Raeumung verloren
+- Befehle: /gang create und accept ohne Level und Gebuehr, /lock code durchprobierbar aus jeder Entfernung
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter

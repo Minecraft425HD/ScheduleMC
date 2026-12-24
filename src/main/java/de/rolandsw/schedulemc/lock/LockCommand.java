@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  */
 @SuppressWarnings("PMD.UnusedPrivateMethod")
 public class LockCommand {
+    private static final CodeAttemptLimiter ATTEMPTS = new CodeAttemptLimiter();
     private static final Pattern FOUR_DIGITS = Pattern.compile("\\d{4}");
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -73,6 +74,19 @@ public class LockCommand {
         if (!data.getType().hasCode()) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cThis lock has no code.")); return 0; }
 
         if (code.length() != 4) { src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cCode must be 4 digits!")); return 0; }
+
+        ServerPlayer user = src.getPlayer();
+        if (user == null || !user.level().dimension().location().toString().equals(data.getDimension())
+                || user.distanceToSqr(data.getDoorX() + 0.5, data.getDoorY() + 0.5, data.getDoorZ() + 0.5) > 25) {
+            src.sendFailure(de.rolandsw.schedulemc.util.Tx.c("§cYou are too far from the door!"));
+            return 0;
+        }
+        long now = user.level().getGameTime();
+        if (!ATTEMPTS.mayTry(user.getUUID(), now)) {
+            src.sendFailure(net.minecraft.network.chat.Component.translatable("message.lock.wait"));
+            return 0;
+        }
+        ATTEMPTS.record(user.getUUID(), now, data.getCode() != null && data.getCode().equals(code));
 
         if (data.getCode() != null && data.getCode().equals(code)) {
             src.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct! Door unlocked."), false);
