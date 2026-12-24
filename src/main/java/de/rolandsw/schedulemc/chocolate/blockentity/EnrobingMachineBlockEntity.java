@@ -165,7 +165,7 @@ public class EnrobingMachineBlockEntity extends AbstractItemHandlerBlockEntity i
 
                 // Add custom name
                 enrobedItem.setHoverName(Component.translatable("item.chocolate.covered_name",
-                    itemInput.getItem().getDescriptionId()));
+                    Component.translatable(itemInput.getItem().getDescriptionId())));
 
                 outputStack = enrobedItem;
 

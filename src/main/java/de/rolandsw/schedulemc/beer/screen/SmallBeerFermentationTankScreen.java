@@ -39,7 +39,7 @@ public class SmallBeerFermentationTankScreen extends AbstractContainerScreen<Sma
         // Slots
 
         // Progress bar background
-        graphics.fill(x + 76, y + 35, x + 100, y + 51, UiTheme.SLOT);
+        graphics.fill(x + 88, y + 35, x + 112, y + 51, UiTheme.SLOT);
 
         // Progress bar fill
         int progress = menu.getProgress();
@@ -48,7 +48,7 @@ public class SmallBeerFermentationTankScreen extends AbstractContainerScreen<Sma
             float percentage = (float) progress / maxProgress;
             int progressWidth = (int) (24 * percentage);
             if (progressWidth > 0) {
-                graphics.fill(x + 76, y + 35, x + 76 + progressWidth, y + 51, 0xFFC57F00); // Beer amber/golden color
+                graphics.fill(x + 88, y + 35, x + 88 + progressWidth, y + 51, 0xFFC57F00); // Beer amber/golden color
             }
         }
 
@@ -80,7 +80,7 @@ public class SmallBeerFermentationTankScreen extends AbstractContainerScreen<Sma
         int maxProgress = menu.getMaxProgress();
         if (progress > 0 && maxProgress > 0) {
             int percent = (int) (100.0f * progress / maxProgress);
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 80, y + 56, 0xC57F00, false);
+            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 56, 0xC57F00, false);
         }
     }
 

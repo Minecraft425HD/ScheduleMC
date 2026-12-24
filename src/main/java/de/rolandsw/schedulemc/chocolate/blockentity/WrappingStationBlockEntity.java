@@ -66,9 +66,10 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 if (slot == 0) {
                     // Accept chocolate bars and other chocolate products
-                    return stack.getItem() == ChocolateItems.CHOCOLATE_BAR.get() ||
-                           stack.getItem() == ChocolateItems.CHOCOLATE_TRUFFLE.get() ||
-                           stack.getItem() == ChocolateItems.CHOCOLATE_PRALINE.get();
+                    return (stack.getItem() == ChocolateItems.CHOCOLATE_BAR.get() ||
+                            stack.getItem() == ChocolateItems.CHOCOLATE_TRUFFLE.get() ||
+                            stack.getItem() == ChocolateItems.CHOCOLATE_PRALINE.get())
+                            && !(stack.hasTag() && stack.getTag().getBoolean("Wrapped"));
                 }
                 if (slot == 1) {
                     // Wrapper slot
@@ -183,9 +184,13 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
                 }
 
                 // Update display name
-                String wrapperType = isGoldWrapper ? "Premium-Wrapped" : "Wrapped";
-                String packaging = !boxInput.isEmpty() ? " (Boxed)" : "";
-                wrappedChocolate.setHoverName(de.rolandsw.schedulemc.util.Tx.c("%s Chocolate%s", wrapperType, packaging));
+                net.minecraft.network.chat.MutableComponent name = Component.translatable(
+                        isGoldWrapper ? "item.schedulemc.chocolate_wrapped_premium" : "item.schedulemc.chocolate_wrapped",
+                        Component.translatable(chocolateInput.getItem().getDescriptionId()));
+                if (!boxInput.isEmpty()) {
+                    name = Component.translatable("item.schedulemc.chocolate_boxed", name);
+                }
+                wrappedChocolate.setHoverName(name);
 
                 outputStack = wrappedChocolate;
 

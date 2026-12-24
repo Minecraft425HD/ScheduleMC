@@ -197,7 +197,7 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
 
                 // Production timestamp
                 if (level != null) {
-                    tag.putLong("ProductionTime", level.getGameTime());
+                    tag.putLong("ProductionDate", level.getGameTime());
                 }
 
                 outputStack = chocolateBar;

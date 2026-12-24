@@ -5,6 +5,7 @@ import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import de.rolandsw.schedulemc.chocolate.items.ChocolateItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -62,7 +63,9 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 if (slot == 0) {
                     // Accept any chocolate-related item that has NBT data
-                    return stack.hasTag();
+                    CompoundTag tag = stack.getTag();
+                    return tag != null && !tag.getBoolean("Cooled")
+                            && (stack.getItem() == ChocolateItems.CHOCOLATE_BAR.get() || tag.getBoolean("ChocolateCovered"));
                 }
                 return false;
             }

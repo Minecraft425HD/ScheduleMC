@@ -107,7 +107,11 @@ public class ChocolateBarItem extends Item {
     }
 
     public static double getWeightKg(ItemStack stack) {
-        return WEIGHT_KG;
+        CompoundTag tag = stack.getTag();
+        if (tag != null && tag.contains("Size")) {
+            return tag.getDouble("Size");
+        }
+        return tag != null && tag.contains("WeightKg") ? tag.getDouble("WeightKg") : WEIGHT_KG;
     }
 
     /**

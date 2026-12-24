@@ -39,7 +39,7 @@ public class BottlingStationScreen extends AbstractContainerScreen<BottlingStati
         // Slots (3 slots for bottling station)
 
         // Progress bar background (adjusted position for 3-slot layout)
-        graphics.fill(x + 88, y + 35, x + 112, y + 51, UiTheme.SLOT);
+        graphics.fill(x + 100, y + 35, x + 124, y + 51, UiTheme.SLOT);
 
         // Progress bar fill
         int progress = menu.getProgress();
@@ -48,7 +48,7 @@ public class BottlingStationScreen extends AbstractContainerScreen<BottlingStati
             float percentage = (float) progress / maxProgress;
             int progressWidth = (int) (24 * percentage);
             if (progressWidth > 0) {
-                graphics.fill(x + 88, y + 35, x + 88 + progressWidth, y + 51, 0xFFC57F00); // Beer amber/golden color
+                graphics.fill(x + 100, y + 35, x + 100 + progressWidth, y + 51, 0xFFC57F00); // Beer amber/golden color
             }
         }
 
@@ -79,7 +79,7 @@ public class BottlingStationScreen extends AbstractContainerScreen<BottlingStati
         int maxProgress = menu.getMaxProgress();
         if (progress > 0 && maxProgress > 0) {
             int percent = (int) (100.0f * progress / maxProgress);
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 92, y + 56, 0xC57F00, false);
+            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 100, y + 56, 0xC57F00, false);
         }
     }
 

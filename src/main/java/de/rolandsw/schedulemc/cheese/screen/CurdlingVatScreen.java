@@ -38,14 +38,14 @@ public class CurdlingVatScreen extends AbstractContainerScreen<CurdlingVatMenu> 
         // Slots
 
         // Progress bar
-        graphics.fill(x + 76, y + 35, x + 100, y + 51, UiTheme.SLOT);
+        graphics.fill(x + 88, y + 35, x + 112, y + 51, UiTheme.SLOT);
         int progress = menu.getProgress();
         int maxProgress = menu.getMaxProgress();
         if (maxProgress > 0) {
             float percentage = (float) progress / maxProgress;
             int progressWidth = (int) (24 * percentage);
             if (progressWidth > 0) {
-                graphics.fill(x + 76, y + 35, x + 76 + progressWidth, y + 51, 0xFFFFAA00); // Cheese yellow
+                graphics.fill(x + 88, y + 35, x + 88 + progressWidth, y + 51, 0xFFFFAA00); // Cheese yellow
             }
         }
 
@@ -78,7 +78,7 @@ public class CurdlingVatScreen extends AbstractContainerScreen<CurdlingVatMenu> 
         int maxProgress = menu.getMaxProgress();
         if (progress > 0 && maxProgress > 0) {
             int percent = (int) (100.0f * progress / maxProgress);
-            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 80, y + 56, 0xFFFFAA00, false);
+            graphics.drawString(this.font, Component.translatable("gui.progress_percent", percent).getString(), x + 88, y + 56, 0xFFFFAA00, false);
         }
     }
 
