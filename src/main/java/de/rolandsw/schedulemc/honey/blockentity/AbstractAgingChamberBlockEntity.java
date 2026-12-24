@@ -27,6 +27,8 @@ public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandle
     /** Ein Reifetag im Keller; so dauert es wie bei Wein und Kaese Minuten statt Sekunden. */
     private static final int TICKS_PER_AGING_DAY = 100;
     protected int[] agingTicks;
+    /** Wie bei Kaese und Wein zaehlt die Tageszeit: wer schlaeft, laesst auch den Honig reifen. */
+    private long lastGameTime = -1L;
 
     protected AbstractAgingChamberBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -79,7 +81,14 @@ public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandle
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
+        long now = level.getDayTime();
+        long passed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        lastGameTime = now;
+        if (passed == 0) return;
 
         boolean changed = false;
 
@@ -87,7 +96,7 @@ public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandle
             ItemStack stack = itemHandler.getStackInSlot(i);
             if (!stack.isEmpty()) {
                 int before = agingTicks[i];
-                agingTicks[i] += (int) de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition, Math.round(getSpeedMultiplier()));
+                agingTicks[i] += (int) de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition, Math.round(passed * getSpeedMultiplier()));
 
                 // Update NBT every 100 ticks
                 if (agingTicks[i] / 100 > before / 100) {

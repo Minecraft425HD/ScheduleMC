@@ -177,7 +177,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
         // 2. GIEßEN (FIXED!)
         // ═══════════════════════════════════════════════════════════
         if (handStack.getItem() instanceof WateringCanItem) {
-            if (!potData.hasSoil()) {
+            // Pilztoepfe enthalten Mist statt Erde und brauchen in der Fruchtung Wasser
+            if (!potData.hasSoil() && !potData.hasMist()) {
                 player.displayClientMessage(Component.translatable(
                     "block.plant_pot.needs_soil_first"
                 ), true);
