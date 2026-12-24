@@ -38,7 +38,7 @@ public class CrimeStatsAppScreen extends Screen {
     // Tab-System
     private int currentTab = 0;
     private static final int TAB_HEIGHT = 22;
-    private static final int TAB_WIDTH = 46;
+    private static final int TAB_WIDTH = 57;
 
     // Scrolling
     private int scrollOffset = 0;

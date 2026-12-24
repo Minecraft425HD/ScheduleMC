@@ -212,7 +212,7 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 - **Bereich**: 0-10.000 EUR pro Woche (vom Boss festgelegt)
 - **Erhebung**: Automatisch woechentlich bei Online-Mitgliedern
-- **Gebuehr nach Rang** (Anteil der Basisgebuehr): Boss 100%, Underboss 75%, Member 50%, Recruit 25%
+- **Gebuehr nach Rang** (Anteil der Basisgebuehr): Boss befreit (zahlt nichts), Underboss 75%, Member 50%, Recruit 25%
 - **Auto-Kick**: Nach 6 verpassten Zahlungen
 
 ## Missions-System

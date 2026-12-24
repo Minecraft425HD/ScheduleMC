@@ -390,8 +390,8 @@ public class GangAppScreen extends Screen {
         g.fill(leftPos + 5, cy, leftPos + WIDTH - 5, cy + 1, 0x33FF55FF);
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§d✦ §l§dWeekly fee tiers"), cx, cy + 4, 0xFF55FF);
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Boss sets fee (0-%s/week)", de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(10000)), cx + 3, cy + 16, 0x888888);
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§cRecruit: §f100%% §8| §eMember: §f50%%"), cx + 3, cy + 28, 0xFFFFFF);
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§bUnderboss: §f10%% §8| §6Boss: §aexempt"), cx + 3, cy + 40, 0xFFFFFF);
+        g.drawString(this.font,Component.translatable("gui.app.gang.fee_tiers_low").getString(), cx + 3, cy + 28, 0xFFFFFF);
+        g.drawString(this.font,Component.translatable("gui.app.gang.fee_tiers_high").getString(), cx + 3, cy + 40, 0xFFFFFF);
 
         cy += 58;
 
@@ -592,9 +592,9 @@ public class GangAppScreen extends Screen {
         // Level discount-Info
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§6§lLevel discount"), leftPos + 15, y, 0xFFAA00);
         y += 12;
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§cRecruit: §f100%% §8| §eMember: §f50%%"), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,Component.translatable("gui.app.gang.fee_tiers_low").getString(), leftPos + 15, y, 0xFFFFFF);
         y += 11;
-        g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§bUnderboss: §f10%% §8| §6Boss: §aexempt"), leftPos + 15, y, 0xFFFFFF);
+        g.drawString(this.font,Component.translatable("gui.app.gang.fee_tiers_high").getString(), leftPos + 15, y, 0xFFFFFF);
         y += 18;
 
         return y - startY + scrollOffset;
