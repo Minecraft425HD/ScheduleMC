@@ -1,4 +1,5 @@
 {
+  "command.hospital.not_set": "§7Kein Krankenhaus gesetzt: Es gilt der normale Respawn. Rechnung: %s",
   "message.lock.wait": "§cZu viele Versuche. Warte einen Moment.",
   "enum.fire_mode.0": "Einzelfeuer",
   "enum.fire_mode.1": "Feuerstoß (3)",

@@ -93,8 +93,10 @@ public class StateAccount {
      * Speichert Staatskassen-Saldo (Async + Atomic Write)
      */
     public static void save() {
-        int currentBalance = balance.get();
         ThreadPoolManager.getIOPool().submit(() -> {
+            // nacheinander schreiben und immer den neuesten Stand sichern
+            synchronized (GSON) {
+            int currentBalance = balance.get();
             try {
                 dataFile().getParentFile().mkdirs();
                 File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
@@ -109,6 +111,7 @@ public class StateAccount {
                     StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException e) {
                 LOGGER.error("Error saving state treasury", e);
+            }
             }
         });
     }

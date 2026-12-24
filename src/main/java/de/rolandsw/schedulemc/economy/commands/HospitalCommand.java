@@ -55,6 +55,10 @@ public class HospitalCommand {
                 .executes(context -> {
                     BlockPos spawn = RespawnHandler.getHospitalSpawn();
                     double fee = RespawnHandler.getHospitalFee();
+                    if (spawn == null) {
+                        context.getSource().sendSuccess(() -> Component.translatable("command.hospital.not_set", de.rolandsw.schedulemc.util.MoneyText.of(fee, 0)), false);
+                        return 1;
+                    }
 
                     context.getSource().sendSuccess(() -> Component.empty()
                         .append(Component.translatable("command.hospital.info_header"))

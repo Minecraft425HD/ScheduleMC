@@ -1,4 +1,5 @@
 {
+  "command.hospital.not_set": "§7No hospital set: normal respawn applies. Bill: %s",
   "message.lock.wait": "§cToo many attempts. Wait a moment.",
   "enum.fire_mode.0": "Single shot",
   "enum.fire_mode.1": "Burst (3)",

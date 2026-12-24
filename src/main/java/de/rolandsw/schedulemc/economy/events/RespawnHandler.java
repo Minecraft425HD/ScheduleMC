@@ -16,38 +16,66 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = ScheduleMC.MOD_ID)
 public class RespawnHandler {
     
-    // KONFIGURIERBAR - Krankenhausrechnung
-    private static double HOSPITAL_FEE = 500.0; // 500€ Krankenhausrechnung
-    
-    // KONFIGURIERBAR - Respawn-Position
-    private static BlockPos HOSPITAL_SPAWN = new BlockPos(0, 64, 0); // Standard-Position
-    
+    /** Krankenhaus der Welt; ohne gesetzten Spawn (x == null) bleibt der normale Respawn. */
+    private static final class Settings {
+        private Integer x;
+        private Integer y;
+        private Integer z;
+        private double fee = 500.0;
+    }
+
+    private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
+    private static Settings settings;
+    private static java.io.File settingsFile;
+
+    private static synchronized Settings settings() {
+        java.io.File file = de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_hospital.json");
+        if (settings == null || !file.equals(settingsFile)) {
+            var loaded = de.rolandsw.schedulemc.util.PersistenceHelper.<Settings>load(file, GSON, Settings.class, "Hospital");
+            settings = loaded.hasData() ? loaded.getData() : new Settings();
+            settingsFile = file;
+        }
+        return settings;
+    }
+
+    private static void save() {
+        de.rolandsw.schedulemc.util.PersistenceHelper.save(settingsFile, GSON, settings, "Hospital");
+    }
+
     /**
      * Setzt Respawn-Position
      */
     public static void setHospitalSpawn(BlockPos pos) {
-        HOSPITAL_SPAWN = pos;
+        Settings current = settings();
+        current.x = pos.getX();
+        current.y = pos.getY();
+        current.z = pos.getZ();
+        save();
     }
-    
+
     /**
-     * Gibt Respawn-Position zurück
+     * Gibt die Respawn-Position zurueck, null wenn keine gesetzt ist
      */
+    @javax.annotation.Nullable
     public static BlockPos getHospitalSpawn() {
-        return HOSPITAL_SPAWN;
+        Settings current = settings();
+        return current.x == null || current.y == null || current.z == null
+            ? null : new BlockPos(current.x, current.y, current.z);
     }
     
     /**
      * Setzt Krankenhausrechnung
      */
     public static void setHospitalFee(double fee) {
-        HOSPITAL_FEE = Math.max(0, fee);
+        settings().fee = Math.max(0, fee);
+        save();
     }
     
     /**
      * Gibt Krankenhausrechnung zurück
      */
     public static double getHospitalFee() {
-        return HOSPITAL_FEE;
+        return settings().fee;
     }
     
     /**
@@ -74,22 +102,18 @@ public class RespawnHandler {
             if (event.isEndConquered()) return; // Nicht bei End-Sieg
         
         // Teleportiere zum Krankenhaus (1 Tick später damit Welt geladen ist)
-        player.getServer().execute(() -> {
-            player.teleportTo(
-                player.serverLevel(),
-                HOSPITAL_SPAWN.getX() + 0.5,
-                HOSPITAL_SPAWN.getY(),
-                HOSPITAL_SPAWN.getZ() + 0.5,
-                player.getYRot(),
-                player.getXRot()
-            );
-        });
+        BlockPos hospital = getHospitalSpawn();
+        if (hospital != null) {
+            player.getServer().execute(() -> player.teleportTo(player.serverLevel(),
+                hospital.getX() + 0.5, hospital.getY(), hospital.getZ() + 0.5,
+                player.getYRot(), player.getXRot()));
+        }
 
         // Hole aktuelles Bargeld aus WalletManager
         double savedBalance = WalletManager.getBalance(player.getUUID());
 
         // Ziehe Krankenhausrechnung ab
-        double newBalance = Math.max(0, savedBalance - HOSPITAL_FEE);
+        double newBalance = Math.max(0, savedBalance - getHospitalFee());
         double actualFee = savedBalance - newBalance;
 
         // Update WalletManager (Geldbörse im Inventar zeigt Wert automatisch in GUI)
@@ -99,13 +123,13 @@ public class RespawnHandler {
         if (actualFee > 0) {
             player.displayClientMessage(Component.translatable(
                 "event.respawn.hospital_bill",
-                de.rolandsw.schedulemc.util.MoneyText.of(HOSPITAL_FEE, 0),
+                de.rolandsw.schedulemc.util.MoneyText.of(getHospitalFee(), 0),
                 de.rolandsw.schedulemc.util.MoneyText.of(actualFee, 0),
                 de.rolandsw.schedulemc.util.MoneyText.of(newBalance, 0)), false);
         } else {
             player.displayClientMessage(Component.translatable(
                 "event.respawn.no_money_treatment",
-                de.rolandsw.schedulemc.util.MoneyText.of(HOSPITAL_FEE, 0)), false);
+                de.rolandsw.schedulemc.util.MoneyText.of(getHospitalFee(), 0)), false);
         }
 
             player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.0f, 0.5f);

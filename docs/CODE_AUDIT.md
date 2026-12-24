@@ -40,6 +40,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Blockkoordinaten bei negativen Werten falsch gerundet (Nebenkostenbefehl, Flucht, Fahrzeug, Suche)
 - Kredite buchten nach jedem Neustart eine Rate extra; Raten erst beim Abschluss gespeichert; Sparstrafe ignorierte Config; Dauerauftrag zeigte UUIDs
 - Geld aus dem Dispo an andere (Dauerauftrag, Gang-Kasse, Sparkonto, Kopfgeld, Miete, Grundstueckskauf) gesperrt; Einkaeufe im Dispo bleiben (Entscheidung offen)
+- Krankenhaus-Spawn und Gebuehr nicht gespeichert, ohne Spawn Teleport nach 0/64/0; Shop-Konten nie gespeichert
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -49,7 +50,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: Wirtschaft (economy, market, managers), Grundstuecke (region), Speichern
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Economy bis auf EconomyController, EconomyCycle, Price*, Global*, Interest, ATMScreen, ClientBankDataCache geprueft. Als naechstes: diese, dann region, managers, market, util, warehouse, data
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
