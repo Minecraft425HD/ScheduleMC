@@ -230,7 +230,7 @@ public class ProducerLevelAppScreen extends Screen {
 
         if (level < LevelRequirements.MAX_LEVEL) {
             String xpText = String.format(cachedXpToNextPatternStr, totalXP, xpToNext, level + 1);
-            guiGraphics.drawCenteredString(this.font, xpText, leftPos + WIDTH / 2, startY + 37, 0xFFFFFF);
+            guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, xpText, WIDTH - 24), leftPos + WIDTH / 2, startY + 37, 0xFFFFFF);
         } else {
             guiGraphics.drawCenteredString(this.font, cachedMaxLevelStr,
                     leftPos + WIDTH / 2, startY + 37, 0xFFAA00);
@@ -238,14 +238,14 @@ public class ProducerLevelAppScreen extends Screen {
 
         double unlockPercent = total > 0 ? (double) unlocked / total * 100.0 : 0;
         String unlockText = String.format(cachedUnlockedRatioPatternStr, unlocked, total, String.format("%.0f", (double) unlockPercent));
-        guiGraphics.drawCenteredString(this.font, unlockText, leftPos + WIDTH / 2, startY + 52, 0xFFFFFF);
+        guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, unlockText, WIDTH - 24), leftPos + WIDTH / 2, startY + 52, 0xFFFFFF);
 
         int soldTotal = ClientProducerLevelCache.getTotalItemsSold();
         double revenue = ClientProducerLevelCache.getTotalRevenue();
         String revenueValue = String.format(cachedRevenueValuePatternStr, String.format("%.0f", (double) revenue));
         String statsText = "\u00A77" + cachedItemsSoldStr + ": \u00A7f" + soldTotal +
                 " \u00A77| " + cachedRevenueStr + ": " + revenueValue;
-        guiGraphics.drawCenteredString(this.font, statsText, leftPos + WIDTH / 2, startY + 62, 0xFFFFFF);
+        guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, statsText, WIDTH - 24), leftPos + WIDTH / 2, startY + 62, 0xFFFFFF);
 
         // ── Scrollbare Kategorien-Liste (1 pro Zeile) ──
         int listStartY = startY + OVERVIEW_HEADER_HEIGHT;
@@ -309,7 +309,7 @@ public class ProducerLevelAppScreen extends Screen {
         guiGraphics.fill(leftPos + 10, startY, leftPos + WIDTH - 10, startY + 25, 0x44FFAA00);
         String catHeader = selectedCategory.getColorCode() + selectedCategory.getDisplayName() +
                 " \u00A77- " + selectedCategory.getDescription();
-        guiGraphics.drawCenteredString(this.font, catHeader, leftPos + WIDTH / 2, startY + 8, 0xFFFFFF);
+        guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, catHeader, WIDTH - 24), leftPos + WIDTH / 2, startY + 8, 0xFFFFFF);
 
         int listStartY = startY + 30;
 
@@ -346,7 +346,7 @@ public class ProducerLevelAppScreen extends Screen {
                 // Status-Icon + Beschreibung
                 String status = isUnlocked ? "\u00A7a\u2713" : "\u00A77\u25CB";
                 String nameColor = isUnlocked ? "\u00A7f" : "\u00A78";
-                guiGraphics.drawString(this.font, status + " " + nameColor + unlock.getDescription(),
+                guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, status + " " + nameColor + unlock.getDescription(), WIDTH - 46),
                         leftPos + 15, y + 4, 0xFFFFFF);
 
                 // Level-Anforderung
@@ -396,7 +396,7 @@ public class ProducerLevelAppScreen extends Screen {
 
         // Titel
         String nameColor = isUnlocked ? "\u00A7a" : "\u00A7c";
-        guiGraphics.drawCenteredString(this.font, nameColor + unlock.getDescription(),
+        guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, nameColor + unlock.getDescription(), WIDTH - 24),
                 leftPos + WIDTH / 2, startY + 10, 0xFFFFFF);
 
         // Kategorie
@@ -458,7 +458,7 @@ public class ProducerLevelAppScreen extends Screen {
 
         // Kategorie-Beschreibung
         guiGraphics.drawCenteredString(this.font,
-                "\u00A77" + cat.getDescription(),
+                de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "\u00A77" + cat.getDescription(), WIDTH - 24),
                 leftPos + WIDTH / 2, statusY + 35, 0xAAAAAA);
     }
 

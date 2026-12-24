@@ -422,7 +422,8 @@ public class ChatScreen extends Screen {
         long seconds = diff / 1000;
         long minutes = seconds / 60;
         long hours   = minutes / 60;
-        if (hours > 0)   return String.format("%02d:%02d", hours % 24, minutes % 60);
+        if (hours >= 24) return (hours / 24) + "d";
+        if (hours > 0)   return hours + "h";
         if (minutes > 0) return minutes + "m";
         return cachedNowStr;
     }
@@ -442,6 +443,17 @@ public class ChatScreen extends Screen {
             }
         }
         if (cur.length() > 0) lines.add(cur.toString());
-        return lines.isEmpty() ? List.of(text) : lines;
+        // Ueberlange Woerter umbrechen, damit die Blase nicht aus dem Fenster ragt
+        List<String> fitted = new ArrayList<>();
+        for (String line : lines) {
+            while (this.font.width(line) > maxWidth) {
+                String head = this.font.plainSubstrByWidth(line, maxWidth);
+                if (head.isEmpty()) break;
+                fitted.add(head);
+                line = line.substring(head.length());
+            }
+            fitted.add(line);
+        }
+        return fitted.isEmpty() ? List.of(text) : fitted;
     }
 }

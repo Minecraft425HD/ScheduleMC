@@ -98,7 +98,7 @@ public class ConfirmDialogScreen extends Screen {
         if (warningText != null) {
             y += 5;
             guiGraphics.fill(leftPos + 10, y, leftPos + dialogWidth - 10, y + 25, 0x44AA0000);
-            guiGraphics.drawCenteredString(this.font, "§c⚠ " + warningText, leftPos + dialogWidth / 2, y + 8, 0xFF5555);
+            guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§c⚠ " + warningText, dialogWidth - 24), leftPos + dialogWidth / 2, y + 8, 0xFF5555);
         }
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);

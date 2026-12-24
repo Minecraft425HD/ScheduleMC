@@ -92,12 +92,14 @@ public class TowingYardSelectionScreen extends Screen {
 
         // Towing yard list
         int listY = topPos + 45;
-        int listHeight = HEIGHT - 85;
+        int listHeight = HEIGHT - 74; // bis zur Fusszeile
 
         if (towingYards.isEmpty()) {
             guiGraphics.drawCenteredString(this.font, cachedNoYards, leftPos + WIDTH / 2, listY + 20, 0xFF999999);
         } else {
+            guiGraphics.enableScissor(leftPos, listY, leftPos + WIDTH, listY + listHeight);
             renderYardList(guiGraphics, listY, listHeight, mouseX, mouseY);
+            guiGraphics.disableScissor();
         }
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -132,7 +134,7 @@ public class TowingYardSelectionScreen extends Screen {
 
         // Yard name/plot name
         String yardName = yardInfo.getDisplayName();
-        guiGraphics.drawString(this.font, "§l" + yardName, itemX + 5, y + 5, UiTheme.TEXT, false);
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§l" + yardName, itemWidth - 25), itemX + 5, y + 5, UiTheme.TEXT, false);
 
         // Distance
         double distance = calculateDistance(yardInfo);
@@ -167,7 +169,7 @@ public class TowingYardSelectionScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) { // Left click
+        if (button == 0 && mouseY >= topPos + 45 && mouseY < topPos + HEIGHT - 29) { // Left click
             int listY = topPos + 45;
             int itemX = leftPos + 10;
             int itemWidth = WIDTH - 20;
@@ -205,9 +207,9 @@ public class TowingYardSelectionScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (!towingYards.isEmpty() && towingYards.size() * YARD_ITEM_HEIGHT > HEIGHT - 85) {
+        if (!towingYards.isEmpty() && towingYards.size() * YARD_ITEM_HEIGHT > HEIGHT - 74) {
             scrollOffset -= (int)(delta * 10);
-            scrollOffset = Math.max(0, Math.min(scrollOffset, towingYards.size() * YARD_ITEM_HEIGHT - (HEIGHT - 85)));
+            scrollOffset = Math.max(0, Math.min(scrollOffset, towingYards.size() * YARD_ITEM_HEIGHT - (HEIGHT - 74)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);

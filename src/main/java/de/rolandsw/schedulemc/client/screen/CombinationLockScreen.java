@@ -54,7 +54,7 @@ public class CombinationLockScreen extends Screen {
         g.fill(px, py, px + PAD_W, py + 2, 0xFFF39C12);
 
         // Titel
-        String title = isSetMode ? "CODE FESTLEGEN" : "CODE EINGEBEN";
+        String title = isSetMode ? de.rolandsw.schedulemc.util.Tx.s("SET CODE") : de.rolandsw.schedulemc.util.Tx.s("ENTER CODE");
         g.drawCenteredString(this.font, "\u00A7l" + title, cx, py + 8, 0xFFF39C12);
         g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8Lock: %s", lockId), cx, py + 20, 0x888888);
 

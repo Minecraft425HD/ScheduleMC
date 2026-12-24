@@ -243,7 +243,7 @@ public class TowingServiceAppScreen extends Screen {
 
         // Vehicle name/type
         String vehicleName = vehicleInfo.getDisplayName();
-        guiGraphics.drawString(this.font, "§l" + vehicleName, itemX + 5, y + 5, UiTheme.TEXT, false);
+        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§l" + vehicleName, itemWidth - 85), itemX + 5, y + 5, UiTheme.TEXT, false);
 
         // Damage display with color coding
         int damage = (int) vehicleInfo.damage;

@@ -145,7 +145,7 @@ public class InputDialogScreen extends Screen {
         guiGraphics.drawCenteredString(this.font, "§l" + title, leftPos + dialogWidth / 2, topPos + 8, 0xFFFFFF);
 
         // Beschreibung
-        guiGraphics.drawCenteredString(this.font, "§7" + description, leftPos + dialogWidth / 2, topPos + 32, 0xAAAAAA);
+        guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§7" + description, dialogWidth - 16), leftPos + dialogWidth / 2, topPos + 32, 0xAAAAAA);
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
     }

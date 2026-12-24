@@ -389,8 +389,11 @@ public class AchievementAppScreen extends Screen {
             leftPos + WIDTH / 2, startY + 25, 0xAAAAAA);
 
         // Description
-        guiGraphics.drawCenteredString(this.font, "§7" + ach.getDescription(),
-            leftPos + WIDTH / 2, startY + 45, 0xAAAAAA);
+        int descY = startY + 45;
+        for (var line : this.font.split(Component.literal("§7" + ach.getDescription()), WIDTH - 24)) {
+            guiGraphics.drawCenteredString(this.font, line, leftPos + WIDTH / 2, descY, 0xAAAAAA);
+            descY += 10;
+        }
 
         // Big Progress Circle (simplified as bar)
         int barX = leftPos + 30;
@@ -450,7 +453,7 @@ public class AchievementAppScreen extends Screen {
 
                 if (mouseX >= leftPos + 10 && mouseX <= leftPos + WIDTH - 10 &&
                     mouseY >= boxTop && mouseY <= boxBottom &&
-                    boxTop >= listStartY - 50 && boxBottom <= topPos + HEIGHT - 40) {
+                    mouseY >= listStartY && boxTop >= listStartY - 50 && boxBottom <= topPos + HEIGHT - 40) {
 
                     selectedAchievementData = ach;
                     currentView = ViewMode.DETAIL;

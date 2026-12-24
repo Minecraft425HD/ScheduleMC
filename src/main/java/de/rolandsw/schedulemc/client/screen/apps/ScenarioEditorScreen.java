@@ -724,7 +724,7 @@ public class ScenarioEditorScreen extends Screen {
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Phases:§f%s", currentScenario.getStepCount()), infoX, y + 4, 0xAAAAAA);
-        infoX += 48;
+        infoX += phasesWidth();
 
         // Schwierigkeit (klickbar)
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
@@ -775,13 +775,18 @@ public class ScenarioEditorScreen extends Screen {
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()), infoX, y + 4, 0xAAAAAA);
-        int lvlX = infoX + this.font.width("Lvl:" + currentScenario.getMinGangLevel());
+        int lvlX = infoX + this.font.width(de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()));
         boolean lvlMinH = mx >= lvlX + 2 && mx < lvlX + 10 && my >= y + 2 && my < y + 13;
         boolean lvlPlH = mx >= lvlX + 11 && mx < lvlX + 19 && my >= y + 2 && my < y + 13;
         g.fill(lvlX + 2, y + 2, lvlX + 10, y + 13, lvlMinH ? 0xFFE74C3C : 0xFF2A1A1A);
         g.fill(lvlX + 11, y + 2, lvlX + 19, y + 13, lvlPlH ? 0xFF2ECC71 : 0xFF1A2A1A);
         g.drawCenteredString(this.font, "-", lvlX + 6, y + 3, 0xFFFFFF);
         g.drawCenteredString(this.font, "+", lvlX + 15, y + 3, 0xFFFFFF);
+    }
+
+    /** Platz der Phasenanzeige in der Statuszeile (je nach Sprache verschieden breit). */
+    private int phasesWidth() {
+        return this.font.width(de.rolandsw.schedulemc.util.Tx.s("§7Phases:§f%s", currentScenario.getStepCount())) + 6;
     }
 
     private boolean isStoryMission() {
@@ -1113,7 +1118,7 @@ public class ScenarioEditorScreen extends Screen {
     private void handleStatusBar(int mx, int my) {
         int y = this.height - STATUS_H;
         // Schwierigkeit +/- Buttons
-        int infoX = 114 + 6 + 48 + 6;
+        int infoX = 114 + 6 + phasesWidth() + 6;
         int diffEndX = infoX + this.font.width(currentScenario.getDifficultyStars());
         if (mx >= diffEndX + 2 && mx < diffEndX + 10 && my >= y + 2)
             currentScenario.setDifficulty(currentScenario.getDifficulty() - 1);
@@ -1148,7 +1153,7 @@ public class ScenarioEditorScreen extends Screen {
         infoX += subW + 8 + 6; // +8 gap + +6 | separator
 
         // Min-Level +/-
-        int lvlX = infoX + this.font.width("Lvl:" + currentScenario.getMinGangLevel());
+        int lvlX = infoX + this.font.width(de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()));
         if (mx >= lvlX + 2 && mx < lvlX + 10 && my >= y + 2)
             currentScenario.setMinGangLevel(currentScenario.getMinGangLevel() - 1);
         if (mx >= lvlX + 11 && mx < lvlX + 19 && my >= y + 2)

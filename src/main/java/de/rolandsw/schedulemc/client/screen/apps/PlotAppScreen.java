@@ -312,8 +312,7 @@ public class PlotAppScreen extends Screen {
         // Config-Preise (aus gemeinsamer COMMON-Config, auf Client verfügbar)
         electricityPricePerKwh = ModConfigHandler.COMMON.UTILITY_ELECTRICITY_PRICE_PER_KWH.get();
         waterPricePerLiter = ModConfigHandler.COMMON.UTILITY_WATER_PRICE_PER_LITER.get();
-        cachedPrices = String.format("§8%.2f%s/kWh, %.2f%s/100L",
-            electricityPricePerKwh, cachedCurrencySymbol, waterPricePerLiter * 100, cachedCurrencySymbol);
+        cachedPrices = "§8" + de.rolandsw.schedulemc.util.MoneyFormat.format(electricityPricePerKwh) + "/kWh, " + de.rolandsw.schedulemc.util.MoneyFormat.format(waterPricePerLiter * 100) + "/100L";
 
         // Aktueller Plot
         currentPlot = PlotManager.getPlotAt(playerPos);
@@ -518,7 +517,7 @@ public class PlotAppScreen extends Screen {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 25, 0x44228B22);
                 guiGraphics.drawString(this.font, cachedForSale, leftPos + 15, y + 3, 0x00FF00);
-                guiGraphics.drawString(this.font, cachedPriceLabel + String.format("%.0f", currentPlot.getPrice()) + cachedCurrencySymbol, leftPos + 15, y + 14, 0xFFFFFF);
+                guiGraphics.drawString(this.font, cachedPriceLabel + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getPrice()), leftPos + 15, y + 14, 0xFFFFFF);
             }
             y += 30;
             contentHeight += 30;
@@ -526,7 +525,7 @@ public class PlotAppScreen extends Screen {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 25, 0x44228B22);
                 guiGraphics.drawString(this.font, cachedForSale, leftPos + 15, y + 3, 0x00FF00);
-                guiGraphics.drawString(this.font, cachedPriceLabel + String.format("%.0f", currentPlot.getSalePrice()) + cachedCurrencySymbol, leftPos + 15, y + 14, 0xFFFFFF);
+                guiGraphics.drawString(this.font, cachedPriceLabel + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getSalePrice()), leftPos + 15, y + 14, 0xFFFFFF);
             }
             y += 30;
             contentHeight += 30;
@@ -534,7 +533,7 @@ public class PlotAppScreen extends Screen {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 25, 0x44C71585);
                 guiGraphics.drawString(this.font, cachedForRent, leftPos + 15, y + 3, 0xFF00FF);
-                guiGraphics.drawString(this.font, cachedRentPriceLabel + String.format("%.0f", currentPlot.getRentPricePerDay()) + cachedCurrencySymbol + cachedPerDay, leftPos + 15, y + 14, 0xFFFFFF);
+                guiGraphics.drawString(this.font, cachedRentPriceLabel + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getRentPricePerDay()) + cachedPerDay, leftPos + 15, y + 14, 0xFFFFFF);
             }
             y += 30;
             contentHeight += 30;
@@ -638,13 +637,13 @@ public class PlotAppScreen extends Screen {
                 String price;
                 if (!plot.hasOwner()) {
                     status = cachedBuyLabel;
-                    price = String.format("%.0f", plot.getPrice()) + cachedCurrencySymbol;
+                    price = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(plot.getPrice());
                 } else if (plot.isForSale()) {
                     status = cachedBuyLabel;
-                    price = String.format("%.0f", plot.getSalePrice()) + cachedCurrencySymbol;
+                    price = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(plot.getSalePrice());
                 } else {
                     status = cachedRentLabel;
-                    price = String.format("%.0f", plot.getRentPricePerDay()) + cachedCurrencySymbol + cachedPerDay;
+                    price = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(plot.getRentPricePerDay()) + cachedPerDay;
                 }
 
                 guiGraphics.drawString(this.font, status, leftPos + 15, y + 14, 0xFFFFFF);
@@ -777,16 +776,16 @@ public class PlotAppScreen extends Screen {
 
                 // Strom
                 guiGraphics.drawString(this.font, "§e⚡ " + PlotUtilityManager.formatElectricity(totalElectricity), leftPos + 15, y + 15, 0xFFFFFF);
-                guiGraphics.drawString(this.font, String.format("§a%.2f", totalElecCost) + cachedCurrencySymbol, leftPos + 130, y + 15, 0x55FF55);
+                guiGraphics.drawString(this.font, "§a" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalElecCost), leftPos + 130, y + 15, 0x55FF55);
 
                 // Wasser
                 guiGraphics.drawString(this.font, "§b💧 " + PlotUtilityManager.formatWater(totalWater), leftPos + 15, y + 27, 0xFFFFFF);
-                guiGraphics.drawString(this.font, String.format("§a%.2f", totalWaterCost) + cachedCurrencySymbol, leftPos + 130, y + 27, 0x55FF55);
+                guiGraphics.drawString(this.font, "§a" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalWaterCost), leftPos + 130, y + 27, 0x55FF55);
 
                 // Gesamtsumme
                 guiGraphics.fill(leftPos + 15, y + 38, leftPos + WIDTH - 15, y + 39, 0x44FFFFFF);
                 guiGraphics.drawString(this.font, cachedSum, leftPos + 15, y + 41, 0xFFFFFF);
-                guiGraphics.drawString(this.font, String.format("§e§l%.2f", totalCost) + cachedCurrencySymbol, leftPos + 100, y + 41, 0xFFAA00);
+                guiGraphics.drawString(this.font, "§e§l" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalCost), leftPos + 100, y + 41, 0xFFAA00);
             }
             y += 55;
             contentHeight += 55;
@@ -820,7 +819,7 @@ public class PlotAppScreen extends Screen {
                         plotName = cachedUnnamed;
                     }
                     guiGraphics.drawString(this.font, "§7" + de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, plotName, 118), leftPos + 15, y + 3, 0xAAAAAA);
-                    guiGraphics.drawString(this.font, String.format("§e%.2f", cost) + cachedCurrencySymbol, leftPos + 140, y + 3, 0xFFAA00);
+                    guiGraphics.drawString(this.font, "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(cost), leftPos + 140, y + 3, 0xFFAA00);
                     guiGraphics.drawString(this.font, Component.translatable("ui.plot.utility_display",
                         de.rolandsw.schedulemc.util.MoneyText.number(elec, 0),
                         de.rolandsw.schedulemc.util.MoneyText.number(water, 0)).getString(), leftPos + 15, y + 14, 0x666666);
@@ -875,7 +874,7 @@ public class PlotAppScreen extends Screen {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 14, bgColor);
 
                 guiGraphics.drawString(this.font, "§7" + cachedDayLabels[i], leftPos + 15, y + 3, 0xAAAAAA);
-                guiGraphics.drawString(this.font, String.format("§e%.2f", cost) + cachedCurrencySymbol, leftPos + 80, y + 3, 0xFFAA00);
+                guiGraphics.drawString(this.font, "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(cost), leftPos + 80, y + 3, 0xFFAA00);
                 guiGraphics.drawString(this.font, "§8" + String.format("%.0f", elec) + "kWh", leftPos + 130, y + 3, 0x666666);
             }
             y += 16;

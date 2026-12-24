@@ -482,7 +482,7 @@ public class SettingsAppScreen extends Screen {
         Set<String> trustedPlayers = currentPlot.getTrustedPlayers();
         if (trustedPlayers.isEmpty()) {
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedNoTrusted, leftPos + 15, y, 0x666666);
+                guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedNoTrusted, WIDTH - 30), leftPos + 15, y, 0x666666);
             }
             y += 12;
             contentHeight += 12;
@@ -533,7 +533,7 @@ public class SettingsAppScreen extends Screen {
         contentHeight += 15;
 
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedCurrent + currentPlot.getPlotName(), leftPos + 15, y, 0xFFFFFF);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedCurrent + currentPlot.getPlotName(), WIDTH - 30), leftPos + 15, y, 0xFFFFFF);
         }
         y += 12;
         contentHeight += 12;
@@ -569,7 +569,7 @@ public class SettingsAppScreen extends Screen {
         String desc = currentPlot.getDescription();
         if (desc != null && !desc.isEmpty()) {
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, "§7" + desc, leftPos + 15, y, 0xAAAAAA);
+                guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§7" + desc, WIDTH - 30), leftPos + 15, y, 0xAAAAAA);
             }
             y += 12;
             contentHeight += 12;
@@ -611,8 +611,8 @@ public class SettingsAppScreen extends Screen {
 
         if (y >= startY - 10 && y < endY) {
             guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 30, 0x44330000);
-            guiGraphics.drawString(this.font, cachedWarningIrreversible, leftPos + 15, y + 5, 0x666666);
-            guiGraphics.drawString(this.font, cachedReturnedToServer, leftPos + 15, y + 15, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedWarningIrreversible, WIDTH - 30), leftPos + 15, y + 5, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedReturnedToServer, WIDTH - 30), leftPos + 15, y + 15, 0x666666);
         }
         y += 35;
         contentHeight += 35;
@@ -667,13 +667,13 @@ public class SettingsAppScreen extends Screen {
 
         // Info über Warnungen
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedWarningsInfo1, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedWarningsInfo1, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 11;
         contentHeight += 11;
 
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedWarningsInfo2, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedWarningsInfo2, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 18;
         contentHeight += 18;
@@ -753,13 +753,13 @@ public class SettingsAppScreen extends Screen {
 
         // Info-Text
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedThresholdInfo1, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedThresholdInfo1, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 11;
         contentHeight += 11;
 
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedThresholdInfo2, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedThresholdInfo2, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 20;
         contentHeight += 20;
@@ -781,9 +781,9 @@ public class SettingsAppScreen extends Screen {
 
         if (y >= startY - 10 && y < endY) {
             guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 45, 0x44330000);
-            guiGraphics.drawString(this.font, cachedHeatInfo1, leftPos + 15, y + 5, 0x666666);
-            guiGraphics.drawString(this.font, cachedHeatInfo2, leftPos + 15, y + 15, 0x666666);
-            guiGraphics.drawString(this.font, cachedHeatThreshold, leftPos + 15, y + 30, 0xAA5555);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedHeatInfo1, WIDTH - 30), leftPos + 15, y + 5, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedHeatInfo2, WIDTH - 30), leftPos + 15, y + 15, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedHeatThreshold, WIDTH - 30), leftPos + 15, y + 30, 0xAA5555);
         }
         y += 50;  // NOPMD
         contentHeight += 50;
@@ -859,7 +859,8 @@ public class SettingsAppScreen extends Screen {
             }
         }
 
-        double dailyCost = (totalDailyElec * 0.35) + (totalDailyWater * 0.005);
+        double dailyCost = totalDailyElec * de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ELECTRICITY_PRICE_PER_KWH.get()
+            + totalDailyWater * de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_WATER_PRICE_PER_LITER.get();
         double weeklyCost = dailyCost * 7;
         double monthlyCost = dailyCost * 30;
 
@@ -963,7 +964,7 @@ public class SettingsAppScreen extends Screen {
         if (button == 0) { // Left click
             // Check sliders first
             for (SliderRegion slider : sliderRegions) {
-                if (slider.contains((int) mouseX, (int) mouseY)) {
+                if (mouseY >= topPos + 55 && mouseY < topPos + HEIGHT - 29 && slider.contains((int) mouseX, (int) mouseY)) {
                     double newValue = slider.getValue((int) mouseX);
                     slider.onValueChange.accept(newValue);
                     return true;
