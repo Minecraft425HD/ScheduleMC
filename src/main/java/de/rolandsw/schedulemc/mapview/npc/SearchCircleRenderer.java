@@ -42,12 +42,12 @@ public final class SearchCircleRenderer {
             double a = 2.0 * Math.PI * i / SEGMENTS;
             double dx = cx + Math.cos(a) * r;
             double dy = cy + Math.sin(a) * r;
-            if (Math.abs(dx) <= half && Math.abs(dy) <= half) {
+            if (dx * dx + dy * dy <= half * half) { // runde Minimap
                 graphics.fill((int) Math.round(dx), (int) Math.round(dy),
                         (int) Math.round(dx) + 1, (int) Math.round(dy) + 1, COLOR);
             }
         }
-        if (Math.abs(cx) <= half && Math.abs(cy) <= half) {
+        if (cx * cx + cy * cy <= half * half) {
             graphics.fill((int) cx - 1, (int) cy - 1, (int) cx + 1, (int) cy + 1, COLOR);
         }
         pose.popPose();

@@ -358,7 +358,7 @@ public class WorldMapScreen extends PopupScreen {
             worldName.set(integratedServer.getWorldData().getLevelName());
 
             if (worldName.get() == null || worldName.get().isBlank()) {
-                worldName.set("Singleplayer World");
+                worldName.set(de.rolandsw.schedulemc.util.Tx.s("Singleplayer World"));
             }
         }, () -> {
             ServerData info = minecraft.getCurrentServer();
@@ -367,7 +367,7 @@ public class WorldMapScreen extends PopupScreen {
                 worldName.set(info.name);
             }
             if (worldName.get() == null || worldName.get().isBlank()) {
-                worldName.set("Multiplayer Server");
+                worldName.set(de.rolandsw.schedulemc.util.Tx.s("Multiplayer Server"));
             }
             if (MapViewConstants.isRealmServer()) {
                 worldName.set("Realms");
@@ -933,7 +933,7 @@ public class WorldMapScreen extends PopupScreen {
         guiGraphics.pose().popPose();
 
         // Render NPCs auf der Worldmap (gefiltert nach Typ und Status)
-        renderNPCsOnWorldmap(guiGraphics, (int) this.mapCenterX, (int) this.mapCenterZ, this.zoom);
+        renderNPCsOnWorldmap(guiGraphics);
         de.rolandsw.schedulemc.mapview.npc.SearchCircleRenderer.renderOnWorldmap(guiGraphics,
                 this.centerX, this.top + this.centerY, this.mapCenterX, this.mapCenterZ, this.mapToGui);
 
@@ -960,7 +960,7 @@ public class WorldMapScreen extends PopupScreen {
 
             // Debug: Zeige Spielerposition als Text (KEIN zweiter Marker mehr!)
             guiGraphics.drawString(this.font,
-                "Player: " + MinecraftAccessor.xCoord() + ", " + MinecraftAccessor.zCoord(),
+                de.rolandsw.schedulemc.util.Tx.s("Player: %s, %s", MinecraftAccessor.xCoord(), MinecraftAccessor.zCoord()),
                 (int)playerScreenX + 10,
                 (int)playerScreenY - 5,
                 0xFFFFFF00);  // Gelb
@@ -1328,20 +1328,16 @@ public class WorldMapScreen extends PopupScreen {
      * Rendert NPCs auf der Worldmap
      * Filtert automatisch Polizei-NPCs und NPCs auf Arbeit/Zuhause
      */
-    private void renderNPCsOnWorldmap(GuiGraphics graphics, int centerX, int centerZ, float zoom) {
-        // Berechne Offset für Kartenanzeige
-        int offsetX = (int) ((this.width / 2.0f) - centerX / zoom);
-        int offsetY = (int) ((this.height / 2.0f) - centerZ / zoom);
-
-        npcMapRenderer.renderOnWorldmap(graphics, centerX, centerZ,
-                this.width, this.height, zoom, offsetX, offsetY);
-
-        // Render Tooltip bei Hover
+    private void renderNPCsOnWorldmap(GuiGraphics graphics) {
+        int screenCenterY = this.top + this.centerY;
+        npcMapRenderer.renderOnWorldmap(graphics, this.mapCenterX, this.mapCenterZ,
+            this.centerX, screenCenterY, this.mapToGui, this.width / 2, this.centerY);
         npcMapRenderer.renderNPCTooltip(graphics, this.mouseX, this.mouseY,
-                centerX, centerZ, zoom, this.width, this.height);
+            this.mapCenterX, this.mapCenterZ, this.centerX, screenCenterY, this.mapToGui);
     }
 
-    /**
+    
+/**
      * Rendert das Navigations-Overlay auf der Worldmap
      * Zeigt Pfadlinie, Zielmarker und Distanzanzeige
      */

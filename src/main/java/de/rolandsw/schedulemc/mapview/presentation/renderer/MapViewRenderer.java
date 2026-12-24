@@ -384,7 +384,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         }
 
         if (!this.error.isEmpty() && this.ztimer == 0) {
-            this.ztimer = 500;
+            this.ztimer = 100;
         }
 
         if (this.ztimer > 0) {
@@ -512,6 +512,15 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             this.drawArrow(drawContext, this.scWidth / 2, this.scHeight / 2, scaleProj);
         } else {
             this.renderMap(drawContext, mapX, mapY, scScale, scaleProj);
+            if (!this.error.isEmpty()) {
+                drawContext.pose().pushPose();
+                drawContext.pose().scale(scaleProj, scaleProj, 1.0f);
+                int hintY = this.options.mapCorner >= 2 ? mapY - 66 : mapY + 56;
+                int half = minecraft.font.width(this.error) / 2;
+                int hintX = Math.max(half + 2, Math.min(this.scWidth - half - 2, mapX));
+                drawContext.drawString(minecraft.font, this.error, hintX - half, hintY, 0xFFFFFFFF);
+                drawContext.pose().popPose();
+            }
             this.drawDirections(drawContext, mapX, mapY, scaleProj);
             // Render Navigation Overlay für Minimap (mit scaleProj Transformation)
             this.overlayRenderer.renderNavigationOverlay(drawContext, mapX, mapY, 64, (float) this.zoomScale, false, scaleProj,

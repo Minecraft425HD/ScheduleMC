@@ -98,7 +98,7 @@ public class NavigationOverlay {
     }
 
     public boolean navigateTo(BlockPos position) {
-        return navigateTo(position, "Ziel");
+        return navigateTo(position, de.rolandsw.schedulemc.util.Tx.s("Destination"));
     }
 
     public void stopNavigation() {
@@ -169,7 +169,7 @@ public class NavigationOverlay {
      */
     public void renderMinimapAccurate(GuiGraphics graphics, int worldCenterX, int worldCenterZ,
                                        int screenCenterX, int screenCenterY, int mapSize,
-                                       float scale, float rotation) {
+                                       float scale, float rotation, boolean labelAbove) {
 
         if (!isInitialized() || !isNavigating()) {
             return;
@@ -190,7 +190,7 @@ public class NavigationOverlay {
         // Distanzanzeige
         double distance = navigationService.getRemainingDistance();
         int distanceX = screenCenterX - mapSize / 2;
-        int distanceY = screenCenterY + mapSize / 2 + 5;
+        int distanceY = labelAbove ? screenCenterY - mapSize / 2 - 14 : screenCenterY + mapSize / 2 + 5;
         pathRenderer.renderDistanceOverlay(graphics, distance, distanceX, distanceY);
     }
 

@@ -203,7 +203,7 @@ public class RoadPathRenderer {
         }
 
         // Prüfe ob außerhalb der Minimap
-        boolean outsideMap = Math.abs(relX) > halfMap || Math.abs(relZ) > halfMap;
+        boolean outsideMap = relX * relX + relZ * relZ > (halfMap - 2) * (halfMap - 2); // runde Minimap
 
         if (outsideMap) {
             // Normalisiere auf Rand der Minimap
