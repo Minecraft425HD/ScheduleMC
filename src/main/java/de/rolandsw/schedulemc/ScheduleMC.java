@@ -809,6 +809,17 @@ public class ScheduleMC {
                 5
             ));
 
+            // Ohne Anmeldung gingen diese Staende beim Beenden verloren
+            saveManager.register(AchievementManager.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.level.ProducerLevel.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.economy.EconomyCycle.getInstance());
+            saveManager.register(de.rolandsw.schedulemc.economy.GlobalEconomyTracker.getInstance());
+            saveManager.register(new de.rolandsw.schedulemc.util.SaveableWrapper(
+                "CrimeManager",
+                de.rolandsw.schedulemc.npc.crime.CrimeManager::saveIfNeeded,
+                3
+            ));
+
             LOGGER.info("Registered {} managers with IncrementalSaveManager", saveManager.getRegisteredCount());
 
             // SaveManager starten

@@ -50,6 +50,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - KRITISCH: Tuerschloesser umgehbar (Werkzeug/falscher Schluessel oeffnete Holztueren), Schluessel fuer Holztueren nie herstellbar, Doppelschloss ohne Schluessel per Code
 - Geheimtueren/Schalter/Aufzug: Fremde konnten Tarnung aendern und Aufzuege anbinden; "getrennt"-Meldung bei voller Verknuepfungsliste
 - Erfolge/Level-Meldungen wurden auf dem Server uebersetzt bzw. waren fest Englisch; Drogenverkauf zaehlte nicht fuer "Grossverdiener"
+- KRITISCH: Verbrechensdaten/Fahndung wurden nie gespeichert, Erfolgsfortschritt ging beim Beenden verloren
+- Blockschutz suchte alle 30 s die ganze Weltgrenze nach NPCs ab (Ruckler)
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -66,10 +68,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 ## Dateien
 
 ### ModCreativeTabs.java
-- [ ] ModCreativeTabs.java (677)
+- [x] ModCreativeTabs.java (677)
 
 ### ScheduleMC.java
-- [ ] ScheduleMC.java (1032)
+- [x] ScheduleMC.java (1032)
 
 ### achievement
 - [x] achievement/Achievement.java (78)
@@ -572,14 +574,14 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] commands/PoliceDebugCommand.java (77)
 
 ### config
-- [ ] config/ClientConfig.java (27)
-- [ ] config/ConfigHooks.java (26)
-- [ ] config/DeliveryPriceConfig.java (122)
-- [ ] config/Fuel.java (38)
-- [ ] config/FuelConfig.java (46)
-- [ ] config/ModConfigHandler.java (1418)
-- [ ] config/ServerConfig.java (315)
-- [ ] config/TobaccoConfig.java (194)
+- [x] config/ClientConfig.java (27)
+- [x] config/ConfigHooks.java (26)
+- [x] config/DeliveryPriceConfig.java (122)
+- [x] config/Fuel.java (38)
+- [x] config/FuelConfig.java (46)
+- [x] config/ModConfigHandler.java (1418)
+- [x] config/ServerConfig.java (315)
+- [x] config/TobaccoConfig.java (194)
 
 ### config/network
 - [x] config/network/ClientLanguagePacket.java (35)
@@ -674,10 +676,10 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] economy/screen/ATMScreen.java (267)
 
 ### events
-- [ ] events/BlockProtectionHandler.java (783)
-- [ ] events/InventoryRestrictionHandler.java (78)
-- [ ] events/ModEvents.java (243)
-- [ ] events/PlayerDisconnectHandler.java (94)
+- [x] events/BlockProtectionHandler.java (783)
+- [x] events/InventoryRestrictionHandler.java (78)
+- [x] events/ModEvents.java (243)
+- [x] events/PlayerDisconnectHandler.java (94)
 
 ### fan
 - [x] fan/FanTier.java (37)
@@ -1079,17 +1081,17 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] mdma/screen/PillPressScreen.java (303)
 
 ### messaging
-- [ ] messaging/Conversation.java (113)
-- [ ] messaging/HeadRenderer.java (72)
-- [ ] messaging/Message.java (39)
-- [ ] messaging/MessageManager.java (505)
-- [ ] messaging/MessageNotificationOverlay.java (128)
+- [x] messaging/Conversation.java (113)
+- [x] messaging/HeadRenderer.java (72)
+- [x] messaging/Message.java (39)
+- [x] messaging/MessageManager.java (505)
+- [x] messaging/MessageNotificationOverlay.java (128)
 
 ### messaging/network
 - [x] messaging/network/DialogueStatePacket.java (92)
 - [x] messaging/network/MarkConversationReadPacket.java (32)
-- [ ] messaging/network/MessageNetworkHandler.java (66)
-- [ ] messaging/network/PhoneSyncHandler.java (66)
+- [x] messaging/network/MessageNetworkHandler.java (66)
+- [x] messaging/network/PhoneSyncHandler.java (66)
 - [x] messaging/network/PhoneSyncPacket.java (65)
 - [x] messaging/network/ReceiveMessagePacket.java (60)
 - [x] messaging/network/SendMessagePacket.java (106)
@@ -1516,14 +1518,14 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] package-info.java (42)
 
 ### player
-- [ ] player/PlayerSettings.java (53)
-- [ ] player/PlayerSettingsManager.java (119)
-- [ ] player/PlayerTracker.java (300)
-- [ ] player/ServiceContact.java (57)
+- [x] player/PlayerSettings.java (53)
+- [x] player/PlayerSettingsManager.java (119)
+- [x] player/PlayerTracker.java (300)
+- [x] player/ServiceContact.java (57)
 
 ### player/network
-- [ ] player/network/ClientPlayerSettings.java (35)
-- [ ] player/network/PlayerSettingsNetworkHandler.java (57)
+- [x] player/network/ClientPlayerSettings.java (35)
+- [x] player/network/PlayerSettingsNetworkHandler.java (57)
 - [x] player/network/PlayerSettingsPacket.java (65)
 - [x] player/network/SyncPlayerSettingsPacket.java (62)
 
@@ -2211,7 +2213,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [x] wine/screen/WineBottlingStationScreen.java (91)
 
 ### world
-- [ ] world/CityBuilder.java (275)
-- [ ] world/CityPlan.java (188)
-- [ ] world/CityPopulator.java (354)
-- [ ] world/CityWaypoints.java (68)
+- [x] world/CityBuilder.java (275)
+- [x] world/CityPlan.java (188)
+- [x] world/CityPopulator.java (354)
+- [x] world/CityWaypoints.java (68)

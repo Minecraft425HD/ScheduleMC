@@ -20,8 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -206,7 +204,7 @@ public class BlockProtectionHandler {
                         .withStyle(ChatFormatting.GREEN)
                         .append(Component.literal(npc.getNpcName())
                             .withStyle(ChatFormatting.YELLOW))
-                        .append(Component.literal(" (").append(Component.literal(npc.getNpcData().getNpcType().getDisplayName().getString())).append(Component.literal(")"))
+                        .append(Component.literal(" (").append(npc.getNpcData().getNpcType().getDisplayName()).append(Component.literal(")"))
                             .withStyle(ChatFormatting.GRAY))
                         .append(Component.translatable("message.common.selected")
                             .withStyle(ChatFormatting.GREEN))
@@ -251,7 +249,7 @@ public class BlockProtectionHandler {
                             .withStyle(ChatFormatting.GREEN)
                             .append(Component.literal(npc.getNpcName())
                                 .withStyle(ChatFormatting.YELLOW))
-                            .append(Component.literal(" (").append(Component.literal(npc.getNpcData().getNpcType().getDisplayName().getString())).append(Component.literal(")"))
+                            .append(Component.literal(" (").append(npc.getNpcData().getNpcType().getDisplayName()).append(Component.literal(")"))
                                 .withStyle(ChatFormatting.GRAY))
                             .append(Component.translatable("message.common.selected")
                                 .withStyle(ChatFormatting.GREEN))
@@ -336,16 +334,10 @@ public class BlockProtectionHandler {
 
         npcWorkLocationCache.clear();
 
-        // Suche alle NPCs einmalig
-        WorldBorder border = player.level().getWorldBorder();
-        AABB searchArea = new AABB(
-            border.getMinX(), player.level().getMinBuildHeight(), border.getMinZ(),
-            border.getMaxX(), player.level().getMaxBuildHeight(), border.getMaxZ()
-        );
-        List<CustomNPCEntity> npcs = player.level().getEntitiesOfClass(
-            CustomNPCEntity.class,
-            searchArea
-        );
+        // Register statt Suche ueber die ganze Weltgrenze (verursachte Ruckler)
+        java.util.Collection<CustomNPCEntity> npcs = player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel
+            ? de.rolandsw.schedulemc.managers.NPCEntityRegistry.getAllNPCs(serverLevel)
+            : java.util.List.of();
 
         // Befülle Cache
         for (CustomNPCEntity npc : npcs) {

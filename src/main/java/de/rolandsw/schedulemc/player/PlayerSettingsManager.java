@@ -50,7 +50,7 @@ public class PlayerSettingsManager {
             // SICHERHEIT: Konvertiere zu ConcurrentHashMap
             settingsMap = loaded != null ? new ConcurrentHashMap<>(loaded) : new ConcurrentHashMap<>();
             LOGGER.info("Loaded settings for {} players", settingsMap.size());
-        } catch (IOException e) {
+        } catch (Exception e) {
             LOGGER.error("Failed to load player settings", e);
             settingsMap = new ConcurrentHashMap<>();
         }
