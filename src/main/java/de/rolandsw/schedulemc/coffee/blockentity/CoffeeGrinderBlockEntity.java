@@ -89,7 +89,10 @@ public class CoffeeGrinderBlockEntity extends AbstractItemHandlerBlockEntity imp
     public void tick() {
         if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
         boolean changed = false;
 
         long now = level.getDayTime();

@@ -20,6 +20,8 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Cannabis/Koka/Mohn: Ernte doppelt; Cannabis: Qualitaet ueber Mischen aufwertbar, Inhalte beim Abbauen verloren, Loesungsmittel ging verloren, Trimmstation mischte Sorten
 - Anzeige-Slots (11 Menues): Zahlentaste kopierte Items beliebig oft; diese Fenster liessen die Schnellleiste ausserhalb des Hintergrunds
 - Koka: Entnahme mischte Sorten/Qualitaeten, Crack-Kocher wertete Qualitaet auf, Brennstoff verschwendet, Inhalte beim Abbauen verloren
+- Mohn: wie Koka (Mischen, Verschwendung, Verlust beim Abbauen); Ritzmesser-Rezept fehlte
+- 40 Maschinen holten nach Strom-/Wasserausfall die ganze Ausfallzeit nach
 
 ### Noch offen aus den Befunden
 - Fest eingebaute Namen in Enums (Altersstufe, Verfahren) uebersetzen; Reifehoehlen zeigen kein Alter
@@ -29,7 +31,7 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - Hilfsskripte im Zwischenordner C:/Users/lucka/AppData/Local/Temp/claude/s/541751508851/scratchpad: show.pl, dump.pl (dump_<paket>.txt: alle Dateien platzsparend), mark.sh <paket> (hakt ab), worldbackup3 (saubere Testwelt)
 - Testtreiber src/main/java/de/rolandsw/schedulemc/devtest/ (NpcTestDriver, CycleTest): NIE committen, am Ende loeschen. Aktionen ueber run/npctest/in.txt, "cycle" testet alle Maschinen zweimal
 - Committet ohne devtest: git add -A -- . ':!src/main/java/de/rolandsw/schedulemc/devtest'
-- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: poppy, meth, lsd, mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
+- Gelesen: beer, wine, cheese, coffee, chocolate, honey, tobacco, cannabis. Als naechstes: meth, lsd, mdma, mushroom, production, utility, weapon, fan, multiblock, items, dann Rest
 - Spaeter im Spiel zu pruefen: cycle-Test erneut, Abbau-Drops, verschobene Balken, Verhandlungsfenster, Verpackungstische
 - Fuer den Abschlussbericht: gruenes Bier braucht 15 MC-Tage (5 h) im Reifetank; 1 Honig-Reifetag jetzt 100 Ticks (meine Wahl); Kaffeepakete 16/32/64 (meine Wahl)
 
@@ -1498,47 +1500,47 @@ Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunde
 - [ ] player/network/SyncPlayerSettingsPacket.java (62)
 
 ### poppy
-- [ ] poppy/PoppyType.java (87)
+- [x] poppy/PoppyType.java (87)
 
 ### poppy/blockentity
-- [ ] poppy/blockentity/CookingStationBlockEntity.java (347)
-- [ ] poppy/blockentity/HeroinRefineryBlockEntity.java (346)
-- [ ] poppy/blockentity/OpiumPressBlockEntity.java (333)
-- [ ] poppy/blockentity/PoppyBlockEntities.java (37)
-- [ ] poppy/blockentity/ScoringMachineBlockEntity.java (317)
+- [x] poppy/blockentity/CookingStationBlockEntity.java (347)
+- [x] poppy/blockentity/HeroinRefineryBlockEntity.java (346)
+- [x] poppy/blockentity/OpiumPressBlockEntity.java (333)
+- [x] poppy/blockentity/PoppyBlockEntities.java (37)
+- [x] poppy/blockentity/ScoringMachineBlockEntity.java (317)
 
 ### poppy/blocks
-- [ ] poppy/blocks/CookingStationBlock.java (54)
-- [ ] poppy/blocks/HeroinRefineryBlock.java (54)
-- [ ] poppy/blocks/OpiumPressBlock.java (54)
-- [ ] poppy/blocks/PoppyBlocks.java (61)
-- [ ] poppy/blocks/PoppyPlantBlock.java (325)
-- [ ] poppy/blocks/ScoringMachineBlock.java (54)
+- [x] poppy/blocks/CookingStationBlock.java (54)
+- [x] poppy/blocks/HeroinRefineryBlock.java (54)
+- [x] poppy/blocks/OpiumPressBlock.java (54)
+- [x] poppy/blocks/PoppyBlocks.java (61)
+- [x] poppy/blocks/PoppyPlantBlock.java (325)
+- [x] poppy/blocks/ScoringMachineBlock.java (54)
 
 ### poppy/data
-- [ ] poppy/data/PoppyPlantData.java (146)
+- [x] poppy/data/PoppyPlantData.java (146)
 
 ### poppy/items
-- [ ] poppy/items/HeroinItem.java (71)
-- [ ] poppy/items/MorphineItem.java (69)
-- [ ] poppy/items/PoppyItems.java (49)
-- [ ] poppy/items/PoppyPodItem.java (92)
-- [ ] poppy/items/PoppySeedItem.java (37)
-- [ ] poppy/items/RawOpiumItem.java (70)
-- [ ] poppy/items/ScoringKnifeItem.java (52)
+- [x] poppy/items/HeroinItem.java (71)
+- [x] poppy/items/MorphineItem.java (69)
+- [x] poppy/items/PoppyItems.java (49)
+- [x] poppy/items/PoppyPodItem.java (92)
+- [x] poppy/items/PoppySeedItem.java (37)
+- [x] poppy/items/RawOpiumItem.java (70)
+- [x] poppy/items/ScoringKnifeItem.java (52)
 
 ### poppy/menu
-- [ ] poppy/menu/CookingStationMenu.java (278)
-- [ ] poppy/menu/HeroinRefineryMenu.java (225)
-- [ ] poppy/menu/OpiumPressMenu.java (221)
-- [ ] poppy/menu/PoppyMenuTypes.java (26)
-- [ ] poppy/menu/ScoringMachineMenu.java (187)
+- [x] poppy/menu/CookingStationMenu.java (278)
+- [x] poppy/menu/HeroinRefineryMenu.java (225)
+- [x] poppy/menu/OpiumPressMenu.java (221)
+- [x] poppy/menu/PoppyMenuTypes.java (26)
+- [x] poppy/menu/ScoringMachineMenu.java (187)
 
 ### poppy/screen
-- [ ] poppy/screen/CookingStationScreen.java (182)
-- [ ] poppy/screen/HeroinRefineryScreen.java (146)
-- [ ] poppy/screen/OpiumPressScreen.java (145)
-- [ ] poppy/screen/ScoringMachineScreen.java (148)
+- [x] poppy/screen/CookingStationScreen.java (182)
+- [x] poppy/screen/HeroinRefineryScreen.java (146)
+- [x] poppy/screen/OpiumPressScreen.java (145)
+- [x] poppy/screen/ScoringMachineScreen.java (148)
 
 ### production
 - [ ] production/ProductionSize.java (58)

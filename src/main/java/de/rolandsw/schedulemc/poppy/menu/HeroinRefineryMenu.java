@@ -115,9 +115,9 @@ public class HeroinRefineryMenu extends AbstractContainerMenu {
             ItemStack cursor = getCarried();
             if (slotId == SLOT_FUEL) {
                 if (!cursor.isEmpty() && isFuel(cursor)) {
-                    int fuelValue = getFuelValue(cursor) * cursor.getCount();
-                    blockEntity.addFuel(fuelValue);
-                    if (!player.isCreative()) cursor.shrink(cursor.getCount());
+                    int used = unitsThatFit(cursor);
+                    blockEntity.addFuel(getFuelValue(cursor) * used);
+                    if (!player.isCreative()) cursor.shrink(used);
                     setCarried(cursor.isEmpty() ? ItemStack.EMPTY : cursor);
                 }
                 return;
@@ -161,37 +161,43 @@ public class HeroinRefineryMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
             if (isFuel(stack)) {
-                int fuelValue = getFuelValue(stack) * stack.getCount();
-                blockEntity.addFuel(fuelValue);
-                if (!player.isCreative()) stack.shrink(stack.getCount());
+                int used = unitsThatFit(stack);
+                blockEntity.addFuel(getFuelValue(stack) * used);
+                if (!player.isCreative()) stack.shrink(used);
                 slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
                 return ItemStack.EMPTY;
             }
         } else if (index == SLOT_OUTPUT) {
             if (blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractAllHeroin();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return ItemStack.EMPTY;
             }
         }
         return ItemStack.EMPTY;
     }
 
+    private int unitsThatFit(ItemStack fuel) {
+        int space = blockEntity.getMaxFuel() - blockEntity.getFuelLevel();
+        int value = getFuelValue(fuel);
+        return Math.min(fuel.getCount(), (space + value - 1) / value);
+    }
+
     public static boolean isFuel(ItemStack s) {
         return s.is(Items.COAL) || s.is(Items.CHARCOAL) || s.is(Items.COAL_BLOCK)
-                || s.getItem().toString().contains("log") || s.getItem().toString().contains("planks");
+                || s.is(net.minecraft.tags.ItemTags.LOGS) || s.is(net.minecraft.tags.ItemTags.PLANKS);
     }
 
     public static int getFuelValue(ItemStack s) {
         if (s.is(Items.COAL_BLOCK)) return 800;
         if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) return 100;
-        if (s.getItem().toString().contains("log")) return 50;
+        if (s.is(net.minecraft.tags.ItemTags.LOGS)) return 50;
         return 25;
     }
 

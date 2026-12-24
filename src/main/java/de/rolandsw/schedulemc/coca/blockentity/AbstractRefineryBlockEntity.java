@@ -22,6 +22,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
 public abstract class AbstractRefineryBlockEntity extends BlockEntity implements IUtilityConsumer, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
+    private long pausedSince = -1L;
 
     private ItemStack[] inputs;
     private ItemStack[] outputs;
@@ -238,7 +239,17 @@ public abstract class AbstractRefineryBlockEntity extends BlockEntity implements
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            if (pausedSince < 0) pausedSince = level.getDayTime();
+            return;
+        }
+        if (pausedSince >= 0) { // Ausfallzeit zaehlt nicht
+            long pause = level.getDayTime() - pausedSince;
+            for (int i = 0; i < getCapacity(); i++) {
+                if (slotStartTime[i] >= 0) slotStartTime[i] += pause;
+            }
+            pausedSince = -1L;
+        }
 
         boolean changed = false;
 
