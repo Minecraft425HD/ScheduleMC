@@ -283,6 +283,14 @@ public class NegotiationScoreCalculator {
         return trait;
     }
 
+    public int getAddictionLevel() {
+        return addictionLevel;
+    }
+
+    public int getNpcRelationLevel() {
+        return npcRelationLevel;
+    }
+
     public int getWalletBalance() {
         return walletBalance;
     }

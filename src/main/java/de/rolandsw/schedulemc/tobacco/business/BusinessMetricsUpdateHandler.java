@@ -25,17 +25,13 @@ public class BusinessMetricsUpdateHandler {
             }
 
             ServerLevel level = server.overworld();
-            long dayTime = level.getDayTime() % 24000;
-
-            // Um Mitternacht (Zeit 0)
-            if (dayTime == 0) {
-                long currentDay = level.getDayTime() / 24000;
-
-                // Nur einmal pro Tag
-                if (currentDay != lastUpdateDay) {
-                    lastUpdateDay = currentDay;
+            // Am Tageswechsel, auch wenn /time oder Schlafen den ersten Tick des Tages ueberspringen
+            long currentDay = level.getDayTime() / 24000;
+            if (currentDay != lastUpdateDay) {
+                if (lastUpdateDay >= 0 && currentDay > lastUpdateDay) {
                     updateAllNPCMetrics(level, currentDay);
                 }
+                lastUpdateDay = currentDay;
             }
         });
     }

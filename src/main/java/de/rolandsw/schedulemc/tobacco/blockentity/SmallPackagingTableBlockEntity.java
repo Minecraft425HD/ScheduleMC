@@ -121,7 +121,7 @@ public class SmallPackagingTableBlockEntity extends AbstractPackagingTableBlockE
         // Erstelle Pakete
         for (int i = 0; i < packagesCount; i++) {
             // Finde leere Tüte und verbrauche sie
-            if (!consumeEmptyBag()) {
+            if (findFreeSlot(1, 10) == -1 || !consumeEmptyBag()) {
                 break;
             }
 
@@ -191,7 +191,7 @@ public class SmallPackagingTableBlockEntity extends AbstractPackagingTableBlockE
         int created = 0;
 
         for (int i = 0; i < packagesCount; i++) {
-            if (!consumeEmptyJar()) {
+            if (findFreeSlot(11, 20) == -1 || !consumeEmptyJar()) {
                 break;
             }
 
@@ -222,57 +222,26 @@ public class SmallPackagingTableBlockEntity extends AbstractPackagingTableBlockE
      * Entpackt alle vollen Pakete zurück zu Drug-Items + leeres Material
      */
     public void unpackAll() {
-        // Sammle alle verpackten Items und ihre Gewichte
-        java.util.List<ItemStack> packagesToUnpack = new java.util.ArrayList<>();
-
-        // Durchsuche alle Slots nach vollen Paketen
         for (int i = 1; i <= 20; i++) {
-            ItemStack stack = itemHandler.getStackInSlot(i);
-            if (stack.getItem() instanceof PackagedDrugItem) {
-                int weight = PackagedDrugItem.getWeight(stack);
-
-                // Sammle das Paket zur Entpackung
-                packagesToUnpack.add(stack.copy());
-
-                // Gib leeres Material zurück
+            ItemStack stack = itemHandler.getStackInSlot(i).copy();
+            if (!(stack.getItem() instanceof PackagedDrugItem)) {
+                continue;
+            }
+            int weight = PackagedDrugItem.getWeight(stack);
+            int unpacked = 0;
+            while (!stack.isEmpty() && tryUnpack(stack)) {
+                stack.shrink(1);
+                unpacked++;
+            }
+            if (unpacked > 0) {
+                itemHandler.setStackInSlot(i, stack);
                 if (weight == 1) {
-                    // Gib Tüte zurück
-                    addItemToSlots(new ItemStack(TobaccoItems.PACKAGING_BAG.get(), 1), 1, 10);
+                    addItemToSlots(new ItemStack(TobaccoItems.PACKAGING_BAG.get(), unpacked), 1, 10);
                 } else if (weight == 5) {
-                    // Gib Glas zurück
-                    addItemToSlots(new ItemStack(TobaccoItems.PACKAGING_JAR.get(), 1), 11, 20);
-                }
-
-                // Entferne das volle Paket
-                itemHandler.setStackInSlot(i, ItemStack.EMPTY);
-            }
-        }
-
-        // Rekonstruiere die ursprünglichen Items aus den Paketen
-        if (!packagesToUnpack.isEmpty()) {
-            ItemStack input = getInputStack();
-
-            for (ItemStack packagedItem : packagesToUnpack) {
-                int weight = PackagedDrugItem.getWeight(packagedItem);
-                ItemStack reconstructed = reconstructItemFromPackage(packagedItem, weight);
-
-                if (!reconstructed.isEmpty()) {
-                    // Füge zum Input-Slot hinzu oder erstelle neuen Stack
-                    if (input.isEmpty()) {
-                        input = reconstructed.copy();
-                    } else if (ItemStack.isSameItemSameTags(input, reconstructed)) {
-                        input.grow(reconstructed.getCount());
-                    } else {
-                        // Wenn Input nicht kompatibel ist, versuche Platz zu finden
-                        // Dies sollte nicht passieren, aber als Fallback
-                        input.grow(reconstructed.getCount());
-                    }
+                    addItemToSlots(new ItemStack(TobaccoItems.PACKAGING_JAR.get(), unpacked), 11, 20);
                 }
             }
-
-            setInputStack(input);
         }
-
         setChanged();
     }
 

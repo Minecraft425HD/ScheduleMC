@@ -34,7 +34,7 @@ public class LargePackageRequestPacket {
     public static void handle(LargePackageRequestPacket packet, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             BlockEntity be = player.level().getBlockEntity(packet.pos);
-            if (be instanceof LargePackagingTableBlockEntity packagingTable) {
+            if (player.distanceToSqr(packet.pos.getCenter()) <= 64 && be instanceof LargePackagingTableBlockEntity packagingTable) {
                 if (packet.weight == -1) {
                     packagingTable.unpackAll();
                 } else if (packet.weight == 20) {

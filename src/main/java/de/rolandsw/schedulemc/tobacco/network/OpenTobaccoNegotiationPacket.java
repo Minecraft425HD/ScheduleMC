@@ -43,7 +43,7 @@ public class OpenTobaccoNegotiationPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             Entity entity = player.level().getEntity(npcEntityId);
-            if (!(entity instanceof CustomNPCEntity npc)) return;
+            if (!(entity instanceof CustomNPCEntity npc) || player.distanceToSqr(entity) > 64) return;
 
             // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
             if (npc.getNpcData() == null) {
@@ -96,6 +96,7 @@ public class OpenTobaccoNegotiationPacket {
             }, buf -> {
                 buf.writeInt(npcEntityId);
                 buf.writeBoolean(finalHasCooldown);
+                scoreCalculator.encode(buf);
             });
 
             // Sende Purchase Decision zum Client (inkl. Wallet)

@@ -379,6 +379,11 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
                 remaining -= toAdd;
             }
         }
+        if (remaining > 0 && level != null) {
+            ItemStack rest = item.copy();
+            rest.setCount(remaining);
+            net.minecraft.world.level.block.Block.popResource(level, worldPosition, rest);
+        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -400,6 +405,20 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
     // ═══════════════════════════════════════════════════════════
     // DROPS (eliminiert ~6 Zeilen × 3 = 18 Zeilen)
     // ═══════════════════════════════════════════════════════════
+
+    /** Nimmt ein Paket nur zurueck, wenn sein Inhalt zum Eingang passt und noch hineinpasst. */
+    protected boolean tryUnpack(ItemStack packagedItem) {
+        ItemStack content = reconstructItemFromPackage(packagedItem,
+            de.rolandsw.schedulemc.production.items.PackagedDrugItem.getWeight(packagedItem));
+        ItemStack input = getInputStack();
+        if (content.isEmpty() || content.getCount() + input.getCount() > content.getMaxStackSize()
+            || (!input.isEmpty() && !ItemStack.isSameItemSameTags(input, content))) {
+            return false;
+        }
+        content.grow(input.getCount());
+        setInputStack(content);
+        return true;
+    }
 
     public void drops() {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());

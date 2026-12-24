@@ -183,7 +183,7 @@ public class NegotiationEngine {
                 return new NPCResponse(
                     true,
                     playerOffer,
-                    "Na gut, einverstanden!",
+                    msg("accept_grudging"),
                     +2
                 );
             }

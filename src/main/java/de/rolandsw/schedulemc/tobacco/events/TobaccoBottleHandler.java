@@ -39,7 +39,7 @@ public class TobaccoBottleHandler {
             var potData = potBE.getPotData();
 
             // Prüfen ob Pflanze vorhanden ist
-            if (!potData.hasPlant()) {
+            if (!potData.hasTobaccoPlant()) {
                 player.displayClientMessage(Component.translatable(
                     "block.tobacco_bottle.no_plant"
                 ), true);

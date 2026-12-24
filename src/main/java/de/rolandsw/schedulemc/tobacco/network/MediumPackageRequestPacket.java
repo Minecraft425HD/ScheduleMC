@@ -34,7 +34,7 @@ public class MediumPackageRequestPacket {
     public static void handle(MediumPackageRequestPacket packet, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             BlockEntity be = player.level().getBlockEntity(packet.pos);
-            if (be instanceof MediumPackagingTableBlockEntity packagingTable) {
+            if (player.distanceToSqr(packet.pos.getCenter()) <= 64 && be instanceof MediumPackagingTableBlockEntity packagingTable) {
                 if (packet.weight == -1) {
                     packagingTable.unpackAll();
                 } else if (packet.weight == 10) {

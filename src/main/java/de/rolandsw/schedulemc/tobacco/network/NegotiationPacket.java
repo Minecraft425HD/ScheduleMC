@@ -63,7 +63,8 @@ public class NegotiationPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             Entity entity = player.level().getEntity(npcEntityId);
-            if (!(entity instanceof CustomNPCEntity npc)) return;
+            if (!(entity instanceof CustomNPCEntity npc) || player.distanceToSqr(entity) > 64) return;
+            if (!(offeredPrice > 0) || Double.isInfinite(offeredPrice)) return;
 
             // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
             if (npc.getNpcData() == null) {
@@ -231,10 +232,9 @@ public class NegotiationPacket {
 
                 // Geld zum Wallet hinzufügen (WalletManager)
                 ItemStack walletItem = player.getInventory().getItem(8);
-                if (walletItem.getItem() instanceof CashItem) {
-                    // Füge Geld im WalletManager hinzu
-                    WalletManager.addMoney(player.getUUID(), price);
+                WalletManager.addMoney(player.getUUID(), price);
                     WalletManager.save();
+                    if (walletItem.getItem() instanceof CashItem) {
 
                     // Client sofort synchronisieren — ohne diesen Packet-Aufruf
                     // bleibt die Wallet-Anzeige veraltet bis der Spieler ein ATM öffnet

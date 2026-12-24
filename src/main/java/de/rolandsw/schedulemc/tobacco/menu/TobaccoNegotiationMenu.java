@@ -42,6 +42,7 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     private final Inventory playerInventory;
     private boolean hasCooldown;
     private int selectedSlot = -1;
+    private de.rolandsw.schedulemc.tobacco.business.NegotiationScoreCalculator score;
 
     // ═══════════════════════════════════════════════════════════
     // CONSTRUCTOR
@@ -62,6 +63,7 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     public TobaccoNegotiationMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
         this(containerId, playerInventory, extraData.readInt());
         this.hasCooldown = extraData.readBoolean();
+        this.score = de.rolandsw.schedulemc.tobacco.business.NegotiationScoreCalculator.decode(extraData);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -178,6 +180,11 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
 
     public void setCooldown(boolean hasCooldown) {
         this.hasCooldown = hasCooldown;
+    }
+
+    /** Bewertung des NPCs, wie sie der Server beim Oeffnen berechnet hat. */
+    public de.rolandsw.schedulemc.tobacco.business.NegotiationScoreCalculator getScore() {
+        return score;
     }
 
     public boolean hasCooldown() {

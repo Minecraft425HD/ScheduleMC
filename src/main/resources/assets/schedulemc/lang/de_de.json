@@ -2839,6 +2839,7 @@
   "message.utility.bills_insufficient": "§cNicht genug Guthaben (fällig: %s)",
   "message.utility.autopay_enabled": "§eAutomatische Zahlung der Nebenkosten aktiviert",
   "message.utility.autopay_disabled": "§eAutomatische Zahlung der Nebenkosten deaktiviert",
+  "tobacco.negotiation.accept_grudging": "Na gut, einverstanden!",
   "tobacco.negotiation.accept_1": "Sofort einverstanden! Das ist ein gutes Angebot!",
   "tobacco.negotiation.accept_2": "In Ordnung, das ist fair!",
   "tobacco.negotiation.accept_3": "Na gut, du hast mich überzeugt. Abgemacht!",

@@ -119,6 +119,11 @@ public class TobaccoNegotiationScreen extends AbstractContainerScreen<TobaccoNeg
         loadNPCData();
 
         // Check Cooldown
+        scoreData = menu.getScore();
+        if (scoreData != null) {
+            addictionLevel = scoreData.getAddictionLevel();
+            relationLevel = scoreData.getNpcRelationLevel();
+        }
         hasCooldown = menu.hasCooldown();
         updateButtonStates();
     }

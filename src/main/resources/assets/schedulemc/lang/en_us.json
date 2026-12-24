@@ -2839,6 +2839,7 @@
   "message.utility.bills_insufficient": "§cInsufficient balance (due: %s)",
   "message.utility.autopay_enabled": "§eAutoPay for utility bills enabled",
   "message.utility.autopay_disabled": "§eAutoPay for utility bills disabled",
+  "tobacco.negotiation.accept_grudging": "Fine, we have a deal!",
   "tobacco.negotiation.accept_1": "Agreed right away! That is a good offer!",
   "tobacco.negotiation.accept_2": "All right, that is fair!",
   "tobacco.negotiation.accept_3": "All right, you have convinced me. Deal!",
