@@ -62,22 +62,7 @@ public class MediumFermentationBarrelMenu extends AbstractContainerMenu {
 
     @Override
     public @NotNull ItemStack quickMoveStack(@NotNull Player player, int index) {
-        Slot slot = this.slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
-
-        ItemStack stack = slot.getItem();
-        ItemStack copy = stack.copy();
-
-        if (index < 2) {
-            if (!this.moveItemStackTo(stack, 2, this.slots.size(), true)) return ItemStack.EMPTY;
-        } else {
-            if (!this.moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
-        }
-
-        if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
-        else slot.setChanged();
-
-        return copy;
+        return FermentationBarrelTransfer.quickMove(this.slots, blockEntity.getItemHandler(), player, index);
     }
 
     @Override

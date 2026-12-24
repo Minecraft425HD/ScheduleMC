@@ -54,7 +54,7 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot < 3) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -93,11 +93,12 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerChocolate = itemHandler.getStackInSlot(0);
         ItemStack handlerWrapper = itemHandler.getStackInSlot(1);
         ItemStack handlerBox = itemHandler.getStackInSlot(2);
 
-        if (!handlerChocolate.isEmpty() && chocolateInput.isEmpty()) {
+        if (!handlerChocolate.isEmpty() && !ItemStack.isSameItemSameTags(chocolateInput, handlerChocolate)) {
             chocolateInput = handlerChocolate.copy();
             wrappingProgress = 0;
         } else if (handlerChocolate.isEmpty()) {
@@ -107,7 +108,7 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             chocolateInput = handlerChocolate.copy();
         }
 
-        if (!handlerWrapper.isEmpty() && wrapperInput.isEmpty()) {
+        if (!handlerWrapper.isEmpty() && !ItemStack.isSameItemSameTags(wrapperInput, handlerWrapper)) {
             wrapperInput = handlerWrapper.copy();
         } else if (handlerWrapper.isEmpty()) {
             wrapperInput = ItemStack.EMPTY;
@@ -115,20 +116,23 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             wrapperInput = handlerWrapper.copy();
         }
 
-        if (!handlerBox.isEmpty() && boxInput.isEmpty()) {
+        if (!handlerBox.isEmpty() && !ItemStack.isSameItemSameTags(boxInput, handlerBox)) {
             boxInput = handlerBox.copy();
         } else if (handlerBox.isEmpty()) {
             boxInput = ItemStack.EMPTY;
         } else {
             boxInput = handlerBox.copy();
         }
+        outputStack = itemHandler.getStackInSlot(3).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, chocolateInput.copy());
-        itemHandler.setStackInSlot(1, wrapperInput.copy());
-        itemHandler.setStackInSlot(2, boxInput.copy());
-        itemHandler.setStackInSlot(3, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, chocolateInput.copy());
+            itemHandler.setStackInSlot(1, wrapperInput.copy());
+            itemHandler.setStackInSlot(2, boxInput.copy());
+            itemHandler.setStackInSlot(3, outputStack.copy());
+        });
     }
 
     public int getWrappingProgressValue() {
@@ -140,6 +144,7 @@ public class WrappingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

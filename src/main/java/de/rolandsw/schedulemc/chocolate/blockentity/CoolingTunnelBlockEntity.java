@@ -50,7 +50,7 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -77,8 +77,9 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             coolingProgress = 0;
         } else if (handlerInput.isEmpty()) {
@@ -87,11 +88,14 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public int getCoolingProgressValue() {
@@ -103,6 +107,7 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

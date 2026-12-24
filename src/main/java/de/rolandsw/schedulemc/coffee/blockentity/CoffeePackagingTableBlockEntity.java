@@ -71,9 +71,10 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
     };
 
     public enum PackageSize {
-        SMALL(250, 250),   // 250g = 250 items
-        MEDIUM(500, 500),  // 500g = 500 items
-        LARGE(1000, 1000); // 1kg = 1000 items
+        // 1 gemahlener Kaffee entspricht etwa 16 g; mehr als 64 passen nicht in einen Slot
+        SMALL(250, 16),
+        MEDIUM(500, 32),
+        LARGE(1000, 64);
 
         private final int grams;
         private final int requiredItems;
@@ -141,6 +142,7 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
     }
 
     private void syncFromHandler() {
+        if (isWritingHandler()) return;
         coffeeInput = itemHandler.getStackInSlot(0).copy();
         packageInput = itemHandler.getStackInSlot(1).copy();
         outputStack = itemHandler.getStackInSlot(2).copy();
@@ -148,12 +150,15 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
         if (coffeeInput.isEmpty() || packageInput.isEmpty()) {
             packagingProgress = 0;
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, coffeeInput.copy());
-        itemHandler.setStackInSlot(1, packageInput.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, coffeeInput.copy());
+            itemHandler.setStackInSlot(1, packageInput.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public void setPackageSize(PackageSize size) {
@@ -174,6 +179,7 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
@@ -192,13 +198,15 @@ public class CoffeePackagingTableBlockEntity extends AbstractItemHandlerBlockEnt
             if (packagingProgress >= 200) { // 10 Sekunden
                 de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Packaging abgeschlossen
+                CompoundTag coffeeTag = coffeeInput.getTag() != null ? coffeeInput.getTag().copy() : null;
                 coffeeInput.shrink(selectedSize.getRequiredItems());
                 packageInput.shrink(1);
                 outputStack = selectedSize.getOutputItem();
 
-                // Copy NBT data from GroundCoffee to PackagedCoffee to preserve type, quality, roast level
-                if (coffeeInput.hasTag()) {
-                    outputStack.setTag(coffeeInput.getTag().copy());
+                // Sorte, Qualitaet und Roestgrad auf das Paket uebertragen
+                if (coffeeTag != null) {
+                    coffeeTag.putInt("Grams", selectedSize.grams);
+                    outputStack.setTag(coffeeTag);
                 }
 
                 packagingProgress = 0;

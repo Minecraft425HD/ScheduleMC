@@ -1,0 +1,2160 @@
+# Vollprüfung des Quellcodes
+
+Begonnen 24.12.2026. Ziel: jede Java-Datei gelesen, Fehler repariert und getestet.
+
+Status je Datei: `[ ]` offen, `[x]` gelesen und in Ordnung, `[F]` Fehler gefunden und behoben, `[?]` Entscheidung nötig (unten erklärt).
+
+## Befunde
+
+## Dateien
+
+### ModCreativeTabs.java
+- [ ] ModCreativeTabs.java (677)
+
+### ScheduleMC.java
+- [ ] ScheduleMC.java (1032)
+
+### achievement
+- [ ] achievement/Achievement.java (78)
+- [ ] achievement/AchievementCategory.java (38)
+- [ ] achievement/AchievementDefaults.java (86)
+- [ ] achievement/AchievementManager.java (698)
+- [ ] achievement/AchievementTier.java (46)
+- [ ] achievement/AchievementTracker.java (278)
+- [ ] achievement/PlayerAchievements.java (98)
+
+### achievement/client
+- [ ] achievement/client/ClientAchievementCache.java (225)
+
+### achievement/network
+- [ ] achievement/network/AchievementData.java (97)
+- [ ] achievement/network/AchievementNetworkHandler.java (85)
+- [ ] achievement/network/RequestAchievementConfigPacket.java (52)
+- [ ] achievement/network/RequestAchievementDataPacket.java (87)
+- [ ] achievement/network/SaveAchievementConfigPacket.java (71)
+- [ ] achievement/network/SyncAchievementConfigPacket.java (49)
+- [ ] achievement/network/SyncAchievementDataPacket.java (81)
+
+### beer
+- [ ] beer/BeerAgeLevel.java (56)
+- [ ] beer/BeerProcessingMethod.java (41)
+- [ ] beer/BeerQuality.java (100)
+- [ ] beer/BeerType.java (112)
+
+### beer/blockentity
+- [ ] beer/blockentity/AbstractBeerFermentationTankBlockEntity.java (230)
+- [ ] beer/blockentity/AbstractBrewKettleBlockEntity.java (232)
+- [ ] beer/blockentity/AbstractConditioningTankBlockEntity.java (221)
+- [ ] beer/blockentity/BeerBlockEntities.java (95)
+- [ ] beer/blockentity/BottlingStationBlockEntity.java (350)
+- [ ] beer/blockentity/LargeBeerFermentationTankBlockEntity.java (43)
+- [ ] beer/blockentity/LargeBrewKettleBlockEntity.java (43)
+- [ ] beer/blockentity/LargeConditioningTankBlockEntity.java (43)
+- [ ] beer/blockentity/MaltingStationBlockEntity.java (214)
+- [ ] beer/blockentity/MashTunBlockEntity.java (234)
+- [ ] beer/blockentity/MediumBeerFermentationTankBlockEntity.java (43)
+- [ ] beer/blockentity/MediumBrewKettleBlockEntity.java (43)
+- [ ] beer/blockentity/MediumConditioningTankBlockEntity.java (43)
+- [ ] beer/blockentity/SmallBeerFermentationTankBlockEntity.java (43)
+- [ ] beer/blockentity/SmallBrewKettleBlockEntity.java (43)
+- [ ] beer/blockentity/SmallConditioningTankBlockEntity.java (43)
+
+### beer/blocks
+- [ ] beer/blocks/BeerBlocks.java (134)
+- [ ] beer/blocks/BottlingStationBlock.java (52)
+- [ ] beer/blocks/LargeBeerFermentationTankBlock.java (53)
+- [ ] beer/blocks/LargeBrewKettleBlock.java (52)
+- [ ] beer/blocks/LargeConditioningTankBlock.java (52)
+- [ ] beer/blocks/MaltingStationBlock.java (52)
+- [ ] beer/blocks/MashTunBlock.java (52)
+- [ ] beer/blocks/MediumBeerFermentationTankBlock.java (53)
+- [ ] beer/blocks/MediumBrewKettleBlock.java (52)
+- [ ] beer/blocks/MediumConditioningTankBlock.java (52)
+- [ ] beer/blocks/SmallBeerFermentationTankBlock.java (53)
+- [ ] beer/blocks/SmallBrewKettleBlock.java (52)
+- [ ] beer/blocks/SmallConditioningTankBlock.java (52)
+
+### beer/items
+- [ ] beer/items/BeerBottleItem.java (197)
+- [ ] beer/items/BeerItems.java (207)
+
+### beer/menu
+- [ ] beer/menu/BeerMenuTypes.java (71)
+- [ ] beer/menu/BottlingStationMenu.java (87)
+- [ ] beer/menu/LargeBeerFermentationTankMenu.java (86)
+- [ ] beer/menu/LargeBrewKettleMenu.java (86)
+- [ ] beer/menu/LargeConditioningTankMenu.java (90)
+- [ ] beer/menu/MaltingStationMenu.java (85)
+- [ ] beer/menu/MashTunMenu.java (86)
+- [ ] beer/menu/MediumBeerFermentationTankMenu.java (86)
+- [ ] beer/menu/MediumBrewKettleMenu.java (86)
+- [ ] beer/menu/MediumConditioningTankMenu.java (90)
+- [ ] beer/menu/SmallBeerFermentationTankMenu.java (86)
+- [ ] beer/menu/SmallBrewKettleMenu.java (86)
+- [ ] beer/menu/SmallConditioningTankMenu.java (90)
+
+### beer/network
+- [ ] beer/network/BeerNetworking.java (44)
+- [ ] beer/network/ProcessingMethodPacket.java (42)
+
+### beer/screen
+- [ ] beer/screen/BottlingStationScreen.java (90)
+- [ ] beer/screen/LargeBeerFermentationTankScreen.java (91)
+- [ ] beer/screen/LargeBrewKettleScreen.java (91)
+- [ ] beer/screen/LargeConditioningTankScreen.java (69)
+- [ ] beer/screen/MaltingStationScreen.java (91)
+- [ ] beer/screen/MashTunScreen.java (91)
+- [ ] beer/screen/MediumBeerFermentationTankScreen.java (91)
+- [ ] beer/screen/MediumBrewKettleScreen.java (91)
+- [ ] beer/screen/MediumConditioningTankScreen.java (69)
+- [ ] beer/screen/SmallBeerFermentationTankScreen.java (91)
+- [ ] beer/screen/SmallBrewKettleScreen.java (91)
+- [ ] beer/screen/SmallConditioningTankScreen.java (69)
+
+### cannabis
+- [ ] cannabis/CannabisQuality.java (72)
+- [ ] cannabis/CannabisStrain.java (95)
+
+### cannabis/blockentity
+- [ ] cannabis/blockentity/CannabisBlockEntities.java (41)
+- [ ] cannabis/blockentity/CuringJarBlockEntity.java (186)
+- [ ] cannabis/blockentity/HashPressBlockEntity.java (211)
+- [ ] cannabis/blockentity/OilExtractorBlockEntity.java (268)
+- [ ] cannabis/blockentity/TrimStationBlockEntity.java (187)
+
+### cannabis/blocks
+- [ ] cannabis/blocks/CannabisBlocks.java (84)
+- [ ] cannabis/blocks/CannabisPlantBlock.java (345)
+- [ ] cannabis/blocks/CuringJarBlock.java (75)
+- [ ] cannabis/blocks/HashPressBlock.java (75)
+- [ ] cannabis/blocks/OilExtractorBlock.java (75)
+- [ ] cannabis/blocks/TrimStationBlock.java (57)
+
+### cannabis/data
+- [ ] cannabis/data/CannabisPlantData.java (133)
+
+### cannabis/items
+- [ ] cannabis/items/CannabisItems.java (48)
+- [ ] cannabis/items/CannabisOilItem.java (99)
+- [ ] cannabis/items/CannabisSeedItem.java (61)
+- [ ] cannabis/items/CuredBudItem.java (114)
+- [ ] cannabis/items/DriedBudItem.java (80)
+- [ ] cannabis/items/FreshBudItem.java (80)
+- [ ] cannabis/items/HashItem.java (99)
+- [ ] cannabis/items/TrimItem.java (84)
+- [ ] cannabis/items/TrimmedBudItem.java (95)
+
+### cannabis/menu
+- [ ] cannabis/menu/CannabisMenuTypes.java (33)
+- [ ] cannabis/menu/CuringJarMenu.java (228)
+- [ ] cannabis/menu/HashPressMenu.java (234)
+- [ ] cannabis/menu/OilExtractorMenu.java (292)
+- [ ] cannabis/menu/TrimStationMenu.java (251)
+
+### cannabis/screen
+- [ ] cannabis/screen/CuringJarScreen.java (134)
+- [ ] cannabis/screen/HashPressScreen.java (168)
+- [ ] cannabis/screen/OilExtractorScreen.java (190)
+- [ ] cannabis/screen/TrimStationScreen.java (200)
+
+### cheese
+- [ ] cheese/CheeseAgeLevel.java (51)
+- [ ] cheese/CheeseProcessingMethod.java (34)
+- [ ] cheese/CheeseQuality.java (97)
+- [ ] cheese/CheeseType.java (85)
+
+### cheese/blockentity
+- [ ] cheese/blockentity/AbstractAgingCaveBlockEntity.java (170)
+- [ ] cheese/blockentity/AbstractCheesePressBlockEntity.java (191)
+- [ ] cheese/blockentity/CheeseBlockEntities.java (76)
+- [ ] cheese/blockentity/CurdlingVatBlockEntity.java (219)
+- [ ] cheese/blockentity/LargeAgingCaveBlockEntity.java (39)
+- [ ] cheese/blockentity/LargeCheesePressBlockEntity.java (38)
+- [ ] cheese/blockentity/MediumAgingCaveBlockEntity.java (39)
+- [ ] cheese/blockentity/MediumCheesePressBlockEntity.java (38)
+- [ ] cheese/blockentity/PackagingStationBlockEntity.java (248)
+- [ ] cheese/blockentity/PasteurizationStationBlockEntity.java (172)
+- [ ] cheese/blockentity/SmallAgingCaveBlockEntity.java (39)
+- [ ] cheese/blockentity/SmallCheesePressBlockEntity.java (38)
+
+### cheese/blocks
+- [ ] cheese/blocks/CheeseBlocks.java (101)
+- [ ] cheese/blocks/CurdlingVatBlock.java (52)
+- [ ] cheese/blocks/LargeAgingCaveBlock.java (54)
+- [ ] cheese/blocks/LargeCheesePressBlock.java (53)
+- [ ] cheese/blocks/MediumAgingCaveBlock.java (54)
+- [ ] cheese/blocks/MediumCheesePressBlock.java (53)
+- [ ] cheese/blocks/PackagingStationBlock.java (56)
+- [ ] cheese/blocks/PasteurizationStationBlock.java (52)
+- [ ] cheese/blocks/SmallAgingCaveBlock.java (54)
+- [ ] cheese/blocks/SmallCheesePressBlock.java (53)
+
+### cheese/items
+- [ ] cheese/items/CheeseCurdItem.java (51)
+- [ ] cheese/items/CheeseItems.java (72)
+- [ ] cheese/items/CheeseWheelItem.java (117)
+- [ ] cheese/items/RennetItem.java (12)
+
+### cheese/menu
+- [ ] cheese/menu/CheeseMenuTypes.java (58)
+- [ ] cheese/menu/CurdlingVatMenu.java (78)
+- [ ] cheese/menu/LargeAgingCaveMenu.java (73)
+- [ ] cheese/menu/LargeCheesePressMenu.java (77)
+- [ ] cheese/menu/MediumAgingCaveMenu.java (73)
+- [ ] cheese/menu/MediumCheesePressMenu.java (77)
+- [ ] cheese/menu/PackagingStationMenu.java (79)
+- [ ] cheese/menu/PasteurizationStationMenu.java (77)
+- [ ] cheese/menu/SmallAgingCaveMenu.java (73)
+- [ ] cheese/menu/SmallCheesePressMenu.java (77)
+
+### cheese/network
+- [ ] cheese/network/CheeseNetworking.java (44)
+- [ ] cheese/network/ProcessingMethodPacket.java (37)
+
+### cheese/screen
+- [ ] cheese/screen/CurdlingVatScreen.java (89)
+- [ ] cheese/screen/LargeAgingCaveScreen.java (69)
+- [ ] cheese/screen/LargeCheesePressScreen.java (89)
+- [ ] cheese/screen/MediumAgingCaveScreen.java (69)
+- [ ] cheese/screen/MediumCheesePressScreen.java (89)
+- [ ] cheese/screen/PackagingStationScreen.java (89)
+- [ ] cheese/screen/PasteurizationStationScreen.java (89)
+- [ ] cheese/screen/SmallAgingCaveScreen.java (69)
+- [ ] cheese/screen/SmallCheesePressScreen.java (89)
+
+### chocolate
+- [ ] chocolate/ChocolateAgeLevel.java (89)
+- [ ] chocolate/ChocolateProcessingMethod.java (52)
+- [ ] chocolate/ChocolateQuality.java (100)
+- [ ] chocolate/ChocolateType.java (116)
+
+### chocolate/blockentity
+- [ ] chocolate/blockentity/AbstractConchingMachineBlockEntity.java (303)
+- [ ] chocolate/blockentity/AbstractMoldingStationBlockEntity.java (264)
+- [ ] chocolate/blockentity/ChocolateBlockEntities.java (111)
+- [ ] chocolate/blockentity/CoolingTunnelBlockEntity.java (189)
+- [ ] chocolate/blockentity/EnrobingMachineBlockEntity.java (235)
+- [ ] chocolate/blockentity/GrindingMillBlockEntity.java (193)
+- [ ] chocolate/blockentity/LargeConchingMachineBlockEntity.java (44)
+- [ ] chocolate/blockentity/LargeMoldingStationBlockEntity.java (51)
+- [ ] chocolate/blockentity/MediumConchingMachineBlockEntity.java (44)
+- [ ] chocolate/blockentity/MediumMoldingStationBlockEntity.java (51)
+- [ ] chocolate/blockentity/PressingStationBlockEntity.java (197)
+- [ ] chocolate/blockentity/RoastingStationBlockEntity.java (197)
+- [ ] chocolate/blockentity/SmallConchingMachineBlockEntity.java (44)
+- [ ] chocolate/blockentity/SmallMoldingStationBlockEntity.java (51)
+- [ ] chocolate/blockentity/TemperingStationBlockEntity.java (214)
+- [ ] chocolate/blockentity/WinnowingMachineBlockEntity.java (196)
+- [ ] chocolate/blockentity/WrappingStationBlockEntity.java (251)
+
+### chocolate/blocks
+- [ ] chocolate/blocks/ChocolateBlocks.java (162)
+- [ ] chocolate/blocks/CoolingTunnelBlock.java (49)
+- [ ] chocolate/blocks/EnrobingMachineBlock.java (49)
+- [ ] chocolate/blocks/GrindingMillBlock.java (49)
+- [ ] chocolate/blocks/LargeConchingMachineBlock.java (49)
+- [ ] chocolate/blocks/LargeMoldingStationBlock.java (49)
+- [ ] chocolate/blocks/MediumConchingMachineBlock.java (49)
+- [ ] chocolate/blocks/MediumMoldingStationBlock.java (49)
+- [ ] chocolate/blocks/PressingStationBlock.java (49)
+- [ ] chocolate/blocks/RoastingStationBlock.java (49)
+- [ ] chocolate/blocks/SmallConchingMachineBlock.java (49)
+- [ ] chocolate/blocks/SmallMoldingStationBlock.java (49)
+- [ ] chocolate/blocks/TemperingStationBlock.java (49)
+- [ ] chocolate/blocks/WinnowingMachineBlock.java (49)
+- [ ] chocolate/blocks/WrappingStationBlock.java (49)
+
+### chocolate/items
+- [ ] chocolate/items/ChocolateBarItem.java (193)
+- [ ] chocolate/items/ChocolateItems.java (240)
+
+### chocolate/menu
+- [ ] chocolate/menu/ChocolateMenuTypes.java (78)
+- [ ] chocolate/menu/CoolingTunnelMenu.java (89)
+- [ ] chocolate/menu/EnrobingMachineMenu.java (91)
+- [ ] chocolate/menu/GrindingMillMenu.java (89)
+- [ ] chocolate/menu/LargeConchingMachineMenu.java (95)
+- [ ] chocolate/menu/LargeMoldingStationMenu.java (91)
+- [ ] chocolate/menu/MediumConchingMachineMenu.java (93)
+- [ ] chocolate/menu/MediumMoldingStationMenu.java (91)
+- [ ] chocolate/menu/PressingStationMenu.java (91)
+- [ ] chocolate/menu/RoastingStationMenu.java (89)
+- [ ] chocolate/menu/SmallConchingMachineMenu.java (91)
+- [ ] chocolate/menu/SmallMoldingStationMenu.java (91)
+- [ ] chocolate/menu/TemperingStationMenu.java (89)
+- [ ] chocolate/menu/WinnowingMachineMenu.java (91)
+- [ ] chocolate/menu/WrappingStationMenu.java (93)
+
+### chocolate/network
+- [ ] chocolate/network/ChocolateNetworking.java (44)
+- [ ] chocolate/network/ProcessingMethodPacket.java (42)
+
+### chocolate/screen
+- [ ] chocolate/screen/CoolingTunnelScreen.java (91)
+- [ ] chocolate/screen/EnrobingMachineScreen.java (91)
+- [ ] chocolate/screen/GrindingMillScreen.java (91)
+- [ ] chocolate/screen/LargeConchingMachineScreen.java (91)
+- [ ] chocolate/screen/LargeMoldingStationScreen.java (92)
+- [ ] chocolate/screen/MediumConchingMachineScreen.java (91)
+- [ ] chocolate/screen/MediumMoldingStationScreen.java (92)
+- [ ] chocolate/screen/PressingStationScreen.java (91)
+- [ ] chocolate/screen/RoastingStationScreen.java (91)
+- [ ] chocolate/screen/SmallConchingMachineScreen.java (91)
+- [ ] chocolate/screen/SmallMoldingStationScreen.java (92)
+- [ ] chocolate/screen/TemperingStationScreen.java (91)
+- [ ] chocolate/screen/WinnowingMachineScreen.java (91)
+- [ ] chocolate/screen/WrappingStationScreen.java (91)
+
+### client
+- [ ] client/ClientLanguageSync.java (46)
+- [ ] client/ClientModEvents.java (225)
+- [ ] client/HotbarTooltipOverlay.java (120)
+- [ ] client/InventoryBlockHandler.java (46)
+- [ ] client/KeyBindings.java (37)
+- [ ] client/PlotInfoClientHandler.java (22)
+- [ ] client/PlotInfoHudOverlay.java (233)
+- [ ] client/PlotInfoScreen.java (354)
+- [ ] client/QualityFrameHidingModel.java (130)
+- [ ] client/QualityHandRenderHandler.java (33)
+- [ ] client/QualityItemColors.java (506)
+- [ ] client/SmartphoneKeyHandler.java (66)
+- [ ] client/SmartphonePlayerHandler.java (24)
+- [ ] client/SmartphoneProtectionHandler.java (66)
+- [ ] client/SmartphoneTracker.java (48)
+- [ ] client/TobaccoPotHudOverlay.java (566)
+- [ ] client/UpdateNotificationHandler.java (180)
+- [ ] client/WantedLevelOverlay.java (173)
+
+### client/gui
+- [ ] client/gui/ConfigScreen.java (18)
+
+### client/gui/config
+- [ ] client/gui/config/AchievementConfigScreen.java (289)
+- [ ] client/gui/config/AdvancedEconomyConfigScreen.java (442)
+- [ ] client/gui/config/ClientConfigScreen.java (147)
+- [ ] client/gui/config/ConfigCategoryScreen.java (224)
+- [ ] client/gui/config/ConfigIO.java (151)
+- [ ] client/gui/config/ConfigLabel.java (72)
+- [ ] client/gui/config/DynamicPricingConfigScreen.java (145)
+- [ ] client/gui/config/EconomyConfigScreen.java (355)
+- [ ] client/gui/config/EconomyPricesConfigScreen.java (384)
+- [ ] client/gui/config/NPCBlockListConfigScreen.java (286)
+- [ ] client/gui/config/NPCConfigScreen.java (137)
+- [ ] client/gui/config/PlotBlockRestrictionConfigScreen.java (338)
+- [ ] client/gui/config/PlotConfigScreen.java (193)
+- [ ] client/gui/config/PoliceConfigScreen.java (481)
+- [ ] client/gui/config/ProductionBlockCatalogScreen.java (464)
+- [ ] client/gui/config/StealingConfigScreen.java (135)
+- [ ] client/gui/config/TobaccoConfigScreen.java (430)
+- [ ] client/gui/config/UtilityBlockListConfigScreen.java (207)
+- [ ] client/gui/config/WarehouseConfigScreen.java (93)
+- [ ] client/gui/config/WorkshopConfigScreen.java (147)
+
+### client/gui/theme
+- [ ] client/gui/theme/UiButton.java (87)
+- [ ] client/gui/theme/UiSlider.java (28)
+- [ ] client/gui/theme/UiTheme.java (41)
+
+### client/network
+- [ ] client/network/SmartphoneNetworkHandler.java (38)
+- [ ] client/network/SmartphoneStatePacket.java (38)
+
+### client/screen
+- [ ] client/screen/CombinationLockScreen.java (172)
+- [ ] client/screen/ConfirmDialogScreen.java (111)
+- [ ] client/screen/InputDialogScreen.java (157)
+- [ ] client/screen/SmartphoneScreen.java (144)
+
+### client/screen/apps
+- [ ] client/screen/apps/AchievementAppScreen.java (489)
+- [ ] client/screen/apps/BankAppScreen.java (831)
+- [ ] client/screen/apps/ChatScreen.java (447)
+- [ ] client/screen/apps/ContactDetailScreen.java (137)
+- [ ] client/screen/apps/ContactsAppScreen.java (81)
+- [ ] client/screen/apps/CrimeStatsAppScreen.java (614)
+- [ ] client/screen/apps/DealerAppScreen.java (52)
+- [ ] client/screen/apps/GangAppScreen.java (1153)
+- [ ] client/screen/apps/MembershipSelectionScreen.java (185)
+- [ ] client/screen/apps/MessagesAppScreen.java (134)
+- [ ] client/screen/apps/MissionsAppScreen.java (338)
+- [ ] client/screen/apps/OrderAppScreen.java (23)
+- [ ] client/screen/apps/PlotAppScreen.java (927)
+- [ ] client/screen/apps/ProducerLevelAppScreen.java (547)
+- [ ] client/screen/apps/ProductsAppScreen.java (50)
+- [ ] client/screen/apps/ScenarioEditorScreen.java (1461)
+- [ ] client/screen/apps/SettingsAppScreen.java (1027)
+- [ ] client/screen/apps/TowingServiceAppScreen.java (395)
+- [ ] client/screen/apps/TowingYardSelectionScreen.java (253)
+
+### client/screen/phone
+- [ ] client/screen/phone/PhoneScreen.java (141)
+
+### coca
+- [ ] coca/CocaType.java (95)
+- [ ] coca/CrackQuality.java (81)
+
+### coca/blockentity
+- [ ] coca/blockentity/AbstractExtractionVatBlockEntity.java (348)
+- [ ] coca/blockentity/AbstractRefineryBlockEntity.java (367)
+- [ ] coca/blockentity/BigExtractionVatBlockEntity.java (26)
+- [ ] coca/blockentity/BigRefineryBlockEntity.java (21)
+- [ ] coca/blockentity/CocaBlockEntities.java (71)
+- [ ] coca/blockentity/CrackCookerBlockEntity.java (265)
+- [ ] coca/blockentity/MediumExtractionVatBlockEntity.java (26)
+- [ ] coca/blockentity/MediumRefineryBlockEntity.java (21)
+- [ ] coca/blockentity/SmallExtractionVatBlockEntity.java (21)
+- [ ] coca/blockentity/SmallRefineryBlockEntity.java (21)
+
+### coca/blocks
+- [ ] coca/blocks/BigExtractionVatBlock.java (57)
+- [ ] coca/blocks/BigRefineryBlock.java (59)
+- [ ] coca/blocks/CocaBlocks.java (139)
+- [ ] coca/blocks/CocaPlantBlock.java (344)
+- [ ] coca/blocks/CrackCookerBlock.java (77)
+- [ ] coca/blocks/MediumExtractionVatBlock.java (57)
+- [ ] coca/blocks/MediumRefineryBlock.java (59)
+- [ ] coca/blocks/SmallExtractionVatBlock.java (57)
+- [ ] coca/blocks/SmallRefineryBlock.java (59)
+
+### coca/data
+- [ ] coca/data/CocaPlantData.java (133)
+
+### coca/items
+- [ ] coca/items/BakingPowderItem.java (27)
+- [ ] coca/items/CocaItems.java (77)
+- [ ] coca/items/CocaPasteItem.java (101)
+- [ ] coca/items/CocaSeedItem.java (36)
+- [ ] coca/items/CocaineItem.java (86)
+- [ ] coca/items/CrackRockItem.java (104)
+- [ ] coca/items/FreshCocaLeafItem.java (100)
+
+### coca/menu
+- [ ] coca/menu/CocaMenuTypes.java (23)
+- [ ] coca/menu/CrackCookerMenu.java (253)
+- [ ] coca/menu/ExtractionVatMenu.java (235)
+- [ ] coca/menu/RefineryMenu.java (239)
+
+### coca/screen
+- [ ] coca/screen/CrackCookerScreen.java (266)
+- [ ] coca/screen/ExtractionVatScreen.java (162)
+- [ ] coca/screen/RefineryScreen.java (165)
+
+### coffee
+- [ ] coffee/CoffeeGrindSize.java (39)
+- [ ] coffee/CoffeeQuality.java (89)
+- [ ] coffee/CoffeeRoastLevel.java (48)
+- [ ] coffee/CoffeeType.java (99)
+
+### coffee/blockentity
+- [ ] coffee/blockentity/AbstractCoffeeRoasterBlockEntity.java (238)
+- [ ] coffee/blockentity/CoffeeBlockEntities.java (68)
+- [ ] coffee/blockentity/CoffeeGrinderBlockEntity.java (159)
+- [ ] coffee/blockentity/CoffeePackagingTableBlockEntity.java (290)
+- [ ] coffee/blockentity/LargeCoffeeRoasterBlockEntity.java (24)
+- [ ] coffee/blockentity/MediumCoffeeRoasterBlockEntity.java (24)
+- [ ] coffee/blockentity/SmallCoffeeRoasterBlockEntity.java (24)
+- [ ] coffee/blockentity/WetProcessingStationBlockEntity.java (206)
+
+### coffee/blocks
+- [ ] coffee/blocks/CoffeeBlocks.java (139)
+- [ ] coffee/blocks/CoffeeGrinderBlock.java (33)
+- [ ] coffee/blocks/CoffeePackagingTableBlock.java (33)
+- [ ] coffee/blocks/CoffeePlantBlock.java (239)
+- [ ] coffee/blocks/LargeCoffeeRoasterBlock.java (33)
+- [ ] coffee/blocks/MediumCoffeeRoasterBlock.java (33)
+- [ ] coffee/blocks/SmallCoffeeRoasterBlock.java (52)
+- [ ] coffee/blocks/WetProcessingStationBlock.java (52)
+
+### coffee/data
+- [ ] coffee/data/CoffeePlantData.java (37)
+
+### coffee/items
+- [ ] coffee/items/BrewedCoffeeItem.java (52)
+- [ ] coffee/items/CoffeeCherryItem.java (50)
+- [ ] coffee/items/CoffeeItems.java (144)
+- [ ] coffee/items/CoffeeSeedlingItem.java (37)
+- [ ] coffee/items/EspressoItem.java (55)
+- [ ] coffee/items/GreenCoffeeBeanItem.java (50)
+- [ ] coffee/items/GroundCoffeeItem.java (145)
+- [ ] coffee/items/PackagedCoffeeItem.java (26)
+- [ ] coffee/items/RoastedCoffeeBeanItem.java (133)
+
+### coffee/menu
+- [ ] coffee/menu/CoffeeGrinderMenu.java (48)
+- [ ] coffee/menu/CoffeeMenuTypes.java (47)
+- [ ] coffee/menu/CoffeePackagingTableMenu.java (163)
+- [ ] coffee/menu/LargeCoffeeRoasterMenu.java (48)
+- [ ] coffee/menu/MediumCoffeeRoasterMenu.java (48)
+- [ ] coffee/menu/SmallCoffeeRoasterMenu.java (48)
+- [ ] coffee/menu/WetProcessingStationMenu.java (48)
+
+### coffee/network
+- [ ] coffee/network/CoffeeNetworking.java (56)
+- [ ] coffee/network/CoffeePackageRequestPacket.java (48)
+- [ ] coffee/network/GrindSizePacket.java (42)
+- [ ] coffee/network/RoasterLevelPacket.java (43)
+
+### coffee/screen
+- [ ] coffee/screen/CoffeeGrinderScreen.java (173)
+- [ ] coffee/screen/CoffeePackagingTableScreen.java (148)
+- [ ] coffee/screen/LargeCoffeeRoasterScreen.java (174)
+- [ ] coffee/screen/MediumCoffeeRoasterScreen.java (174)
+- [ ] coffee/screen/SmallCoffeeRoasterScreen.java (178)
+- [ ] coffee/screen/WetProcessingStationScreen.java (113)
+
+### commands
+- [ ] commands/AdminCommand.java (90)
+- [ ] commands/CityCommand.java (33)
+- [ ] commands/CommandExecutor.java (193)
+- [ ] commands/CompanionCommand.java (148)
+- [ ] commands/EconomyAdminCommand.java (167)
+- [ ] commands/HealthCommand.java (359)
+- [ ] commands/MoneyCommand.java (239)
+- [ ] commands/PerfCommand.java (84)
+- [ ] commands/PlotCommand.java (1202)
+- [ ] commands/PoliceDebugCommand.java (77)
+
+### config
+- [ ] config/ClientConfig.java (27)
+- [ ] config/ConfigHooks.java (26)
+- [ ] config/DeliveryPriceConfig.java (122)
+- [ ] config/Fuel.java (38)
+- [ ] config/FuelConfig.java (46)
+- [ ] config/ModConfigHandler.java (1418)
+- [ ] config/ServerConfig.java (315)
+- [ ] config/TobaccoConfig.java (194)
+
+### config/network
+- [ ] config/network/ClientLanguagePacket.java (35)
+- [ ] config/network/SaveConfigValuesPacket.java (150)
+
+### data
+- [ ] data/DailyReward.java (96)
+
+### economy
+- [ ] economy/AntiExploitManager.java (221)
+- [ ] economy/BlockShopCatalog.java (106)
+- [ ] economy/CreditLoan.java (181)
+- [ ] economy/CreditLoanManager.java (298)
+- [ ] economy/CreditScore.java (227)
+- [ ] economy/CreditScoreManager.java (251)
+- [ ] economy/DailyRevenueRecord.java (46)
+- [ ] economy/EconomicEvent.java (71)
+- [ ] economy/EconomyController.java (732)
+- [ ] economy/EconomyCycle.java (326)
+- [ ] economy/EconomyCyclePhase.java (184)
+- [ ] economy/EconomyManager.java (489)
+- [ ] economy/FeeManager.java (97)
+- [ ] economy/GlobalEconomyTracker.java (324)
+- [ ] economy/InterestManager.java (216)
+- [ ] economy/ItemCategory.java (138)
+- [ ] economy/Loan.java (124)
+- [ ] economy/LoanManager.java (275)
+- [ ] economy/MemoryCleanupManager.java (127)
+- [ ] economy/OverdraftManager.java (572)
+- [ ] economy/PlayerJoinHandler.java (178)
+- [ ] economy/PlotTaxService.java (144)
+- [ ] economy/PriceBounds.java (87)
+- [ ] economy/PriceManager.java (450)
+- [ ] economy/RateLimiter.java (91)
+- [ ] economy/RecurringPayment.java (121)
+- [ ] economy/RecurringPaymentEventHandler.java (32)
+- [ ] economy/RecurringPaymentInterval.java (47)
+- [ ] economy/RecurringPaymentManager.java (341)
+- [ ] economy/RiskPremium.java (188)
+- [ ] economy/SavingsAccount.java (143)
+- [ ] economy/SavingsAccountManager.java (368)
+- [ ] economy/ShopAccount.java (196)
+- [ ] economy/ShopAccountManager.java (86)
+- [ ] economy/StateAccount.java (149)
+- [ ] economy/TaxManager.java (321)
+- [ ] economy/Transaction.java (102)
+- [ ] economy/TransactionHistory.java (286)
+- [ ] economy/TransactionType.java (58)
+- [ ] economy/UnifiedPriceCalculator.java (150)
+- [ ] economy/WalletManager.java (244)
+- [ ] economy/WarehouseMarketBridge.java (277)
+- [ ] economy/WarehouseStockLevel.java (76)
+
+### economy/blockentity
+- [ ] economy/blockentity/ATMBlockEntity.java (157)
+- [ ] economy/blockentity/CashBlockEntity.java (47)
+
+### economy/blocks
+- [ ] economy/blocks/ATMBlock.java (213)
+- [ ] economy/blocks/CashBlock.java (145)
+- [ ] economy/blocks/EconomyBlocks.java (60)
+
+### economy/commands
+- [ ] economy/commands/HospitalCommand.java (72)
+- [ ] economy/commands/StateCommand.java (108)
+
+### economy/events
+- [ ] economy/events/CashSlotRestrictionHandler.java (194)
+- [ ] economy/events/CreditScoreEventHandler.java (55)
+- [ ] economy/events/RespawnHandler.java (114)
+
+### economy/items
+- [ ] economy/items/CashItem.java (147)
+
+### economy/menu
+- [ ] economy/menu/ATMMenu.java (61)
+- [ ] economy/menu/EconomyMenuTypes.java (21)
+
+### economy/network
+- [ ] economy/network/ATMTransactionPacket.java (90)
+- [ ] economy/network/ClientBankDataCache.java (545)
+- [ ] economy/network/EconomyNetworkHandler.java (56)
+- [ ] economy/network/RequestATMDataPacket.java (50)
+- [ ] economy/network/RequestBankDataPacket.java (205)
+- [ ] economy/network/SyncATMDataPacket.java (63)
+- [ ] economy/network/SyncFullBankDataPacket.java (387)
+
+### economy
+- [ ] economy/package-info.java (61)
+
+### economy/screen
+- [ ] economy/screen/ATMScreen.java (267)
+
+### events
+- [ ] events/BlockProtectionHandler.java (783)
+- [ ] events/InventoryRestrictionHandler.java (78)
+- [ ] events/ModEvents.java (243)
+- [ ] events/PlayerDisconnectHandler.java (94)
+
+### fan
+- [ ] fan/FanTier.java (37)
+
+### fan/blocks
+- [ ] fan/blocks/FanBlock.java (119)
+- [ ] fan/blocks/FanBlocks.java (63)
+- [ ] fan/blocks/TallFanBlock.java (113)
+
+### gang
+- [ ] gang/Gang.java (374)
+- [ ] gang/GangCommand.java (523)
+- [ ] gang/GangEffects.java (209)
+- [ ] gang/GangLevelRequirements.java (92)
+- [ ] gang/GangManager.java (679)
+- [ ] gang/GangMemberData.java (80)
+- [ ] gang/GangPerk.java (120)
+- [ ] gang/GangRank.java (85)
+- [ ] gang/GangReputation.java (77)
+- [ ] gang/GangXPSource.java (54)
+
+### gang/client
+- [ ] gang/client/ClientGangCache.java (111)
+- [ ] gang/client/GangNametagRenderer.java (124)
+- [ ] gang/client/GangTabListHandler.java (55)
+
+### gang/mission
+- [ ] gang/mission/GangMission.java (152)
+- [ ] gang/mission/GangMissionHooks.java (103)
+- [ ] gang/mission/GangMissionManager.java (551)
+- [ ] gang/mission/MissionTemplate.java (155)
+- [ ] gang/mission/MissionType.java (87)
+
+### gang/network
+- [ ] gang/network/GangActionPacket.java (347)
+- [ ] gang/network/GangNetworkHandler.java (98)
+- [ ] gang/network/GangSyncHelper.java (101)
+- [ ] gang/network/OpenScenarioEditorPacket.java (130)
+- [ ] gang/network/PlayerGangInfo.java (124)
+- [ ] gang/network/RequestGangDataPacket.java (137)
+- [ ] gang/network/RequestGangListPacket.java (94)
+- [ ] gang/network/SaveScenarioPacket.java (59)
+- [ ] gang/network/SyncAllPlayerGangInfoPacket.java (59)
+- [ ] gang/network/SyncGangDataPacket.java (302)
+- [ ] gang/network/SyncGangListPacket.java (100)
+
+### gang/scenario
+- [ ] gang/scenario/MissionScenario.java (173)
+- [ ] gang/scenario/ObjectiveType.java (940)
+- [ ] gang/scenario/ScenarioManager.java (226)
+- [ ] gang/scenario/ScenarioObjective.java (93)
+- [ ] gang/scenario/ScenarioTemplates.java (1148)
+
+### honey
+- [ ] honey/HoneyAgeLevel.java (77)
+- [ ] honey/HoneyProcessingMethod.java (52)
+- [ ] honey/HoneyQuality.java (100)
+- [ ] honey/HoneyType.java (104)
+
+### honey/blockentity
+- [ ] honey/blockentity/AbstractAgingChamberBlockEntity.java (149)
+- [ ] honey/blockentity/AdvancedBeehiveBlockEntity.java (191)
+- [ ] honey/blockentity/ApiaryBlockEntity.java (191)
+- [ ] honey/blockentity/BeehiveBlockEntity.java (193)
+- [ ] honey/blockentity/BottlingStationBlockEntity.java (299)
+- [ ] honey/blockentity/CentrifugalExtractorBlockEntity.java (218)
+- [ ] honey/blockentity/CreamingStationBlockEntity.java (225)
+- [ ] honey/blockentity/FilteringStationBlockEntity.java (232)
+- [ ] honey/blockentity/HoneyBlockEntities.java (95)
+- [ ] honey/blockentity/HoneyExtractorBlockEntity.java (228)
+- [ ] honey/blockentity/LargeAgingChamberBlockEntity.java (42)
+- [ ] honey/blockentity/MediumAgingChamberBlockEntity.java (42)
+- [ ] honey/blockentity/ProcessingStationBlockEntity.java (260)
+- [ ] honey/blockentity/SmallAgingChamberBlockEntity.java (42)
+
+### honey/blocks
+- [ ] honey/blocks/AdvancedBeehiveBlock.java (49)
+- [ ] honey/blocks/ApiaryBlock.java (49)
+- [ ] honey/blocks/BeehiveBlock.java (49)
+- [ ] honey/blocks/BottlingStationBlock.java (49)
+- [ ] honey/blocks/CentrifugalExtractorBlock.java (49)
+- [ ] honey/blocks/CreamingStationBlock.java (49)
+- [ ] honey/blocks/FilteringStationBlock.java (49)
+- [ ] honey/blocks/HoneyBlocks.java (123)
+- [ ] honey/blocks/HoneyExtractorBlock.java (49)
+- [ ] honey/blocks/LargeAgingChamberBlock.java (49)
+- [ ] honey/blocks/MediumAgingChamberBlock.java (49)
+- [ ] honey/blocks/ProcessingStationBlock.java (49)
+- [ ] honey/blocks/SmallAgingChamberBlock.java (49)
+
+### honey/items
+- [ ] honey/items/HoneyItems.java (165)
+- [ ] honey/items/HoneyJarItem.java (217)
+
+### honey/menu
+- [ ] honey/menu/AdvancedBeehiveMenu.java (76)
+- [ ] honey/menu/ApiaryMenu.java (76)
+- [ ] honey/menu/BeehiveMenu.java (76)
+- [ ] honey/menu/BottlingStationMenu.java (79)
+- [ ] honey/menu/CentrifugalExtractorMenu.java (78)
+- [ ] honey/menu/CreamingStationMenu.java (77)
+- [ ] honey/menu/FilteringStationMenu.java (78)
+- [ ] honey/menu/HoneyExtractorMenu.java (78)
+- [ ] honey/menu/HoneyMenuTypes.java (71)
+- [ ] honey/menu/LargeAgingChamberMenu.java (77)
+- [ ] honey/menu/MediumAgingChamberMenu.java (77)
+- [ ] honey/menu/ProcessingStationMenu.java (78)
+- [ ] honey/menu/SmallAgingChamberMenu.java (76)
+
+### honey/network
+- [ ] honey/network/HoneyNetworking.java (44)
+- [ ] honey/network/ProcessingMethodPacket.java (42)
+
+### honey/screen
+- [ ] honey/screen/AdvancedBeehiveScreen.java (78)
+- [ ] honey/screen/ApiaryScreen.java (76)
+- [ ] honey/screen/BeehiveScreen.java (78)
+- [ ] honey/screen/BottlingStationScreen.java (92)
+- [ ] honey/screen/CentrifugalExtractorScreen.java (92)
+- [ ] honey/screen/CreamingStationScreen.java (92)
+- [ ] honey/screen/FilteringStationScreen.java (92)
+- [ ] honey/screen/HoneyExtractorScreen.java (92)
+- [ ] honey/screen/LargeAgingChamberScreen.java (69)
+- [ ] honey/screen/MediumAgingChamberScreen.java (69)
+- [ ] honey/screen/ProcessingStationScreen.java (92)
+- [ ] honey/screen/SmallAgingChamberScreen.java (68)
+
+### items
+- [ ] items/ModItems.java (35)
+- [ ] items/PlotSelectionTool.java (149)
+
+### level
+- [ ] level/LevelRequirements.java (154)
+- [ ] level/ProducerLevel.java (369)
+- [ ] level/ProducerLevelData.java (200)
+- [ ] level/UnlockCategory.java (46)
+- [ ] level/Unlockable.java (161)
+- [ ] level/XPSource.java (95)
+
+### level/client
+- [ ] level/client/ClientProducerLevelCache.java (197)
+
+### level/network
+- [ ] level/network/LevelUpNotificationPacket.java (78)
+- [ ] level/network/ProducerLevelNetworkHandler.java (59)
+- [ ] level/network/RequestProducerLevelDataPacket.java (87)
+- [ ] level/network/SyncProducerLevelDataPacket.java (123)
+- [ ] level/network/UnlockableData.java (70)
+
+### lock
+- [ ] lock/DoorLockHandler.java (252)
+- [ ] lock/LockCommand.java (228)
+- [ ] lock/LockData.java (109)
+- [ ] lock/LockManager.java (261)
+- [ ] lock/LockType.java (133)
+
+### lock/items
+- [ ] lock/items/BypassModuleItem.java (43)
+- [ ] lock/items/CodeCrackerItem.java (43)
+- [ ] lock/items/DoorLockItem.java (119)
+- [ ] lock/items/HackingToolItem.java (158)
+- [ ] lock/items/KeyItem.java (308)
+- [ ] lock/items/KeyRingItem.java (279)
+- [ ] lock/items/LockItems.java (55)
+- [ ] lock/items/LockPickItem.java (126)
+- [ ] lock/items/OmniHackItem.java (50)
+
+### lock/network
+- [ ] lock/network/CodeEntryPacket.java (149)
+- [ ] lock/network/LockNetworkHandler.java (42)
+- [ ] lock/network/OpenCodeEntryPacket.java (55)
+
+### lsd
+- [ ] lsd/BlotterDesign.java (50)
+- [ ] lsd/LSDDosage.java (111)
+
+### lsd/blockentity
+- [ ] lsd/blockentity/DistillationApparatusBlockEntity.java (180)
+- [ ] lsd/blockentity/FermentationTankBlockEntity.java (181)
+- [ ] lsd/blockentity/LSDBlockEntities.java (41)
+- [ ] lsd/blockentity/MicroDoserBlockEntity.java (237)
+- [ ] lsd/blockentity/PerforationPressBlockEntity.java (304)
+
+### lsd/blocks
+- [ ] lsd/blocks/DistillationApparatusBlock.java (53)
+- [ ] lsd/blocks/FermentationTankBlock.java (53)
+- [ ] lsd/blocks/LSDBlocks.java (88)
+- [ ] lsd/blocks/MicroDoserBlock.java (54)
+- [ ] lsd/blocks/PerforationPressBlock.java (53)
+
+### lsd/items
+- [ ] lsd/items/BlotterItem.java (100)
+- [ ] lsd/items/BlotterPaperItem.java (29)
+- [ ] lsd/items/ErgotCultureItem.java (29)
+- [ ] lsd/items/ErgotItem.java (29)
+- [ ] lsd/items/LSDItems.java (46)
+- [ ] lsd/items/LSDSolutionItem.java (90)
+- [ ] lsd/items/LysergicAcidItem.java (31)
+
+### lsd/menu
+- [ ] lsd/menu/LSDMenuTypes.java (21)
+- [ ] lsd/menu/MicroDoserMenu.java (136)
+
+### lsd/screen
+- [ ] lsd/screen/MicroDoserScreen.java (243)
+
+### managers
+- [ ] managers/DailyRewardManager.java (325)
+- [ ] managers/NPCEntityRegistry.java (262)
+- [ ] managers/NPCNameRegistry.java (287)
+- [ ] managers/RentManager.java (230)
+- [ ] managers/TutorialCommand.java (33)
+- [ ] managers/TutorialManager.java (322)
+
+### mapview
+- [ ] mapview/MapViewConstants.java (142)
+
+### mapview/config
+- [ ] mapview/config/MapOption.java (37)
+- [ ] mapview/config/MapViewConfiguration.java (270)
+- [ ] mapview/config/WorldMapConfiguration.java (125)
+
+### mapview/core/event
+- [ ] mapview/core/event/ChunkProcessEvent.java (39)
+- [ ] mapview/core/event/EventBridgeAdapter.java (20)
+- [ ] mapview/core/event/MapChangeListener.java (12)
+- [ ] mapview/core/event/MapEvent.java (44)
+- [ ] mapview/core/event/MapEventBus.java (73)
+- [ ] mapview/core/event/SettingsManager.java (11)
+- [ ] mapview/core/event/SubSettingsManager.java (10)
+
+### mapview/core/model
+- [ ] mapview/core/model/AbstractMapData.java (426)
+- [ ] mapview/core/model/BiomeData.java (199)
+- [ ] mapview/core/model/BlockModel.java (367)
+- [ ] mapview/core/model/MapChunk.java (109)
+
+### mapview/data/cache
+- [ ] mapview/data/cache/BlockPositionCache.java (20)
+- [ ] mapview/data/cache/EmptyRegionCache.java (83)
+- [ ] mapview/data/cache/RegionCache.java (909)
+
+### mapview/data/persistence
+- [ ] mapview/data/persistence/AsyncPersistenceManager.java (40)
+- [ ] mapview/data/persistence/CompressedImageData.java (199)
+- [ ] mapview/data/persistence/CompressedMapData.java (687)
+- [ ] mapview/data/persistence/CompressionUtils.java (51)
+- [ ] mapview/data/persistence/MapStorage.java (24)
+
+### mapview/data/repository
+- [ ] mapview/data/repository/MapDataRepository.java (270)
+
+### mapview/integration
+- [ ] mapview/integration/DebugRenderState.java (19)
+- [ ] mapview/integration/Events.java (7)
+- [ ] mapview/integration/PacketBridge.java (4)
+
+### mapview/integration/forge/forge
+- [ ] mapview/integration/forge/forge/ForgeEvents.java (129)
+- [ ] mapview/integration/forge/forge/ForgePacketBridge.java (11)
+- [ ] mapview/integration/forge/forge/MapViewSettingsChannelHandlerForge.java (14)
+- [ ] mapview/integration/forge/forge/MapViewWorldIdChannelHandlerForge.java (14)
+
+### mapview/integration/minecraft
+- [ ] mapview/integration/minecraft/MinecraftAccessor.java (54)
+
+### mapview/integration/network
+- [ ] mapview/integration/network/MapViewSettingsS2C.java (56)
+- [ ] mapview/integration/network/WorldIdC2S.java (19)
+- [ ] mapview/integration/network/WorldIdS2C.java (50)
+
+### mapview/navigation/graph
+- [ ] mapview/navigation/graph/NavigationOverlay.java (269)
+- [ ] mapview/navigation/graph/NavigationPathOverlay.java (172)
+- [ ] mapview/navigation/graph/NavigationTarget.java (276)
+- [ ] mapview/navigation/graph/RoadBlockDetector.java (204)
+- [ ] mapview/navigation/graph/RoadGraph.java (359)
+- [ ] mapview/navigation/graph/RoadGraphBuilder.java (275)
+- [ ] mapview/navigation/graph/RoadNavigationService.java (509)
+- [ ] mapview/navigation/graph/RoadNode.java (158)
+- [ ] mapview/navigation/graph/RoadPathRenderer.java (385)
+- [ ] mapview/navigation/graph/RoadSegment.java (189)
+
+### mapview/npc
+- [ ] mapview/npc/NPCActivityStatus.java (50)
+- [ ] mapview/npc/NPCMapRenderer.java (322)
+- [ ] mapview/npc/SearchCircleRenderer.java (86)
+
+### mapview/presentation/component
+- [ ] mapview/presentation/component/OptionButton.java (23)
+- [ ] mapview/presentation/component/PopupButton.java (27)
+- [ ] mapview/presentation/component/PopupComponent.java (129)
+
+### mapview/presentation/renderer
+- [ ] mapview/presentation/renderer/MapLightingState.java (179)
+- [ ] mapview/presentation/renderer/MapOverlayRenderer.java (113)
+- [ ] mapview/presentation/renderer/MapViewRenderer.java (1671)
+
+### mapview/presentation/screen
+- [ ] mapview/presentation/screen/BaseMapScreen.java (68)
+- [ ] mapview/presentation/screen/IPopupScreen.java (12)
+- [ ] mapview/presentation/screen/MapOptionsScreen.java (62)
+- [ ] mapview/presentation/screen/PopupScreen.java (74)
+- [ ] mapview/presentation/screen/WorldMapScreen.java (1513)
+
+### mapview/service/coordination
+- [ ] mapview/service/coordination/LifecycleService.java (88)
+- [ ] mapview/service/coordination/RenderCoordinationService.java (77)
+- [ ] mapview/service/coordination/WorldStateService.java (91)
+
+### mapview/service/data
+- [ ] mapview/service/data/ConfigNotificationService.java (23)
+- [ ] mapview/service/data/DimensionService.java (60)
+- [ ] mapview/service/data/MapDataManager.java (221)
+- [ ] mapview/service/data/WorldMapData.java (1038)
+
+### mapview/service/render
+- [ ] mapview/service/render/ColorCalculationService.java (691)
+- [ ] mapview/service/render/ColorUtils.java (37)
+- [ ] mapview/service/render/LightingCalculator.java (114)
+- [ ] mapview/service/render/OptiFineColorLoader.java (651)
+
+### mapview/service/render/strategy
+- [ ] mapview/service/render/strategy/ChunkScanStrategy.java (32)
+- [ ] mapview/service/render/strategy/ChunkScanStrategyFactory.java (40)
+- [ ] mapview/service/render/strategy/GridScanStrategy.java (28)
+- [ ] mapview/service/render/strategy/SpiralScanStrategy.java (59)
+
+### mapview/service/scan
+- [ ] mapview/service/scan/BiomeScanner.java (32)
+- [ ] mapview/service/scan/BlockStateAnalyzer.java (76)
+- [ ] mapview/service/scan/HeightCalculator.java (42)
+
+### mapview/textures
+- [ ] mapview/textures/IIconCreator.java (5)
+- [ ] mapview/textures/Sprite.java (119)
+- [ ] mapview/textures/Stitcher.java (304)
+- [ ] mapview/textures/StitcherException.java (9)
+- [ ] mapview/textures/TextureAtlas.java (161)
+
+### mapview/util
+- [ ] mapview/util/ARGBCompat.java (65)
+- [ ] mapview/util/BiomeColors.java (199)
+- [ ] mapview/util/BlockDatabase.java (148)
+- [ ] mapview/util/ChunkCache.java (212)
+- [ ] mapview/util/DimensionContainer.java (34)
+- [ ] mapview/util/DynamicMoveableTexture.java (172)
+- [ ] mapview/util/EasingUtils.java (13)
+- [ ] mapview/util/GLUtils.java (56)
+- [ ] mapview/util/ImageHelper.java (512)
+- [ ] mapview/util/MapViewGuiGraphics.java (116)
+- [ ] mapview/util/MapViewHelper.java (69)
+- [ ] mapview/util/MapViewPipelines.java (40)
+- [ ] mapview/util/MapViewRenderTypes.java (71)
+- [ ] mapview/util/MessageUtils.java (14)
+- [ ] mapview/util/MutableBlockPos.java (44)
+- [ ] mapview/util/ReflectionUtils.java (61)
+- [ ] mapview/util/ScaledDynamicMutableTexture.java (48)
+- [ ] mapview/util/TextUtils.java (56)
+- [ ] mapview/util/WorldUpdateListener.java (22)
+
+### market
+- [ ] market/DynamicMarketManager.java (483)
+- [ ] market/MarketCommand.java (177)
+- [ ] market/MarketData.java (287)
+- [ ] market/SeasonalPriceModifier.java (240)
+
+### mdma
+- [ ] mdma/MDMAQuality.java (84)
+- [ ] mdma/PillColor.java (44)
+- [ ] mdma/PillDesign.java (45)
+
+### mdma/blockentity
+- [ ] mdma/blockentity/DryingOvenBlockEntity.java (184)
+- [ ] mdma/blockentity/MDMABlockEntities.java (35)
+- [ ] mdma/blockentity/PillPressBlockEntity.java (387)
+- [ ] mdma/blockentity/ReactionKettleBlockEntity.java (191)
+
+### mdma/blocks
+- [ ] mdma/blocks/DryingOvenBlock.java (51)
+- [ ] mdma/blocks/MDMABlocks.java (75)
+- [ ] mdma/blocks/PillPressBlock.java (63)
+- [ ] mdma/blocks/ReactionKettleBlock.java (51)
+
+### mdma/items
+- [ ] mdma/items/BindingAgentItem.java (28)
+- [ ] mdma/items/EcstasyPillItem.java (97)
+- [ ] mdma/items/MDMABaseItem.java (57)
+- [ ] mdma/items/MDMACrystalItem.java (55)
+- [ ] mdma/items/MDMAItems.java (46)
+- [ ] mdma/items/PillDyeItem.java (56)
+- [ ] mdma/items/SafroleItem.java (29)
+
+### mdma/menu
+- [ ] mdma/menu/MDMAMenuTypes.java (21)
+- [ ] mdma/menu/PillPressMenu.java (173)
+
+### mdma/screen
+- [ ] mdma/screen/PillPressScreen.java (303)
+
+### messaging
+- [ ] messaging/Conversation.java (113)
+- [ ] messaging/HeadRenderer.java (72)
+- [ ] messaging/Message.java (39)
+- [ ] messaging/MessageManager.java (505)
+- [ ] messaging/MessageNotificationOverlay.java (128)
+
+### messaging/network
+- [ ] messaging/network/DialogueStatePacket.java (92)
+- [ ] messaging/network/MarkConversationReadPacket.java (32)
+- [ ] messaging/network/MessageNetworkHandler.java (66)
+- [ ] messaging/network/PhoneSyncHandler.java (66)
+- [ ] messaging/network/PhoneSyncPacket.java (65)
+- [ ] messaging/network/ReceiveMessagePacket.java (60)
+- [ ] messaging/network/SendMessagePacket.java (106)
+
+### meth
+- [ ] meth/MethQuality.java (94)
+
+### meth/blockentity
+- [ ] meth/blockentity/ChemicalMixerBlockEntity.java (387)
+- [ ] meth/blockentity/CrystallizerBlockEntity.java (312)
+- [ ] meth/blockentity/MethBlockEntities.java (45)
+- [ ] meth/blockentity/ReductionKettleBlockEntity.java (510)
+- [ ] meth/blockentity/VacuumDryerBlockEntity.java (319)
+
+### meth/blocks
+- [ ] meth/blocks/ChemicalMixerBlock.java (57)
+- [ ] meth/blocks/CrystallizerBlock.java (57)
+- [ ] meth/blocks/MethBlocks.java (95)
+- [ ] meth/blocks/ReductionKettleBlock.java (69)
+- [ ] meth/blocks/VacuumDryerBlock.java (57)
+
+### meth/items
+- [ ] meth/items/CrystalMethItem.java (63)
+- [ ] meth/items/EphedrineItem.java (29)
+- [ ] meth/items/IodineItem.java (27)
+- [ ] meth/items/MethItem.java (94)
+- [ ] meth/items/MethItems.java (52)
+- [ ] meth/items/MethPasteItem.java (65)
+- [ ] meth/items/PseudoephedrineItem.java (30)
+- [ ] meth/items/RawMethItem.java (65)
+- [ ] meth/items/RedPhosphorusItem.java (30)
+
+### meth/menu
+- [ ] meth/menu/MethMenuTypes.java (21)
+- [ ] meth/menu/ReductionKettleMenu.java (196)
+
+### meth/screen
+- [ ] meth/screen/ReductionKettleScreen.java (303)
+
+### mission
+- [ ] mission/MissionCategory.java (20)
+- [ ] mission/MissionDefinition.java (64)
+- [ ] mission/MissionEventBridge.java (196)
+- [ ] mission/MissionRegistry.java (401)
+- [ ] mission/MissionStatus.java (15)
+- [ ] mission/MissionTrackingStore.java (145)
+- [ ] mission/PlayerMission.java (138)
+- [ ] mission/PlayerMissionManager.java (323)
+
+### mission/client
+- [ ] mission/client/ClientMissionCache.java (38)
+- [ ] mission/client/PlayerMissionDto.java (91)
+
+### mission/editor
+- [ ] mission/editor/MissionEditorSecretDataCollector.java (72)
+
+### mission/network
+- [ ] mission/network/MissionActionPacket.java (63)
+- [ ] mission/network/MissionNetworkHandler.java (85)
+- [ ] mission/network/RequestMissionsPacket.java (34)
+- [ ] mission/network/RequestPlayerMissionsPacket.java (84)
+- [ ] mission/network/SavePlayerMissionPacket.java (153)
+- [ ] mission/network/SyncMissionsPacket.java (54)
+- [ ] mission/network/SyncPlayerMissionsPacket.java (106)
+
+### mission/proximity
+- [ ] mission/proximity/NPCProximityChecker.java (191)
+
+### mission/scenario
+- [ ] mission/scenario/PlayerMissionScenarioExecutor.java (379)
+
+### multiblock
+- [ ] multiblock/IMultiblockBooster.java (35)
+- [ ] multiblock/MultiblockHelper.java (151)
+
+### mushroom
+- [ ] mushroom/MushroomType.java (108)
+
+### mushroom/blockentity
+- [ ] mushroom/blockentity/ClimateLampBlockEntity.java (155)
+- [ ] mushroom/blockentity/MushroomBlockEntities.java (33)
+- [ ] mushroom/blockentity/WaterTankBlockEntity.java (199)
+
+### mushroom/blocks
+- [ ] mushroom/blocks/ClimateLampBlock.java (98)
+- [ ] mushroom/blocks/ClimateLampTier.java (54)
+- [ ] mushroom/blocks/MushroomBlocks.java (72)
+- [ ] mushroom/blocks/TemperatureMode.java (51)
+- [ ] mushroom/blocks/WaterTankBlock.java (56)
+
+### mushroom/data
+- [ ] mushroom/data/MushroomPlantData.java (211)
+
+### mushroom/items
+- [ ] mushroom/items/DriedMushroomItem.java (80)
+- [ ] mushroom/items/FreshMushroomItem.java (76)
+- [ ] mushroom/items/ManureBagItem.java (178)
+- [ ] mushroom/items/MushroomItems.java (57)
+- [ ] mushroom/items/SporeSyringeItem.java (43)
+
+### network
+- [ ] network/AbstractPacket.java (130)
+
+### npc/bank
+- [ ] npc/bank/StockMarketData.java (379)
+- [ ] npc/bank/StockTradingTracker.java (431)
+- [ ] npc/bank/TransferLimitTracker.java (175)
+
+### npc/client
+- [ ] npc/client/ClientNPCNameCache.java (66)
+- [ ] npc/client/NPCClientEvents.java (57)
+
+### npc/client/model
+- [ ] npc/client/model/CustomNPCModel.java (155)
+
+### npc/client/renderer
+- [ ] npc/client/renderer/CustomNPCRenderer.java (80)
+- [ ] npc/client/renderer/CustomSkinManager.java (102)
+- [ ] npc/client/renderer/NPCHeldItemLayer.java (42)
+- [ ] npc/client/renderer/NPCSirenLayer.java (119)
+- [ ] npc/client/renderer/NPCVehicleLayer.java (94)
+
+### npc/client/screen
+- [ ] npc/client/screen/BankerScreen.java (750)
+- [ ] npc/client/screen/CreditAdvisorScreen.java (261)
+- [ ] npc/client/screen/MerchantShopScreen.java (427)
+- [ ] npc/client/screen/NPCInteractionScreen.java (290)
+- [ ] npc/client/screen/NPCSpawnerScreen.java (324)
+- [ ] npc/client/screen/NpcGui.java (86)
+- [ ] npc/client/screen/ShopEditorScreen.java (316)
+- [ ] npc/client/screen/StealingScreen.java (311)
+- [ ] npc/client/screen/StockMarketScreen.java (406)
+
+### npc/commands
+- [ ] npc/commands/AdminToolsCommand.java (89)
+- [ ] npc/commands/NPCCommand.java (1240)
+
+### npc/crime
+- [ ] npc/crime/BountyCommand.java (224)
+- [ ] npc/crime/BountyData.java (171)
+- [ ] npc/crime/BountyHunterHandler.java (25)
+- [ ] npc/crime/BountyManager.java (402)
+- [ ] npc/crime/CrimeManager.java (576)
+- [ ] npc/crime/CrimeRecord.java (114)
+- [ ] npc/crime/CrimeRecordCommand.java (131)
+- [ ] npc/crime/CrimeThrottle.java (50)
+- [ ] npc/crime/PoliceBalance.java (99)
+- [ ] npc/crime/SearchGrid.java (34)
+- [ ] npc/crime/SearchModel.java (75)
+- [ ] npc/crime/ShopRobberyRules.java (45)
+- [ ] npc/crime/WantedListBroadcaster.java (88)
+
+### npc/crime/evidence
+- [ ] npc/crime/evidence/Evidence.java (110)
+- [ ] npc/crime/evidence/EvidenceManager.java (236)
+
+### npc/crime/prison
+- [ ] npc/crime/prison/PrisonCell.java (69)
+- [ ] npc/crime/prison/PrisonCommand.java (308)
+- [ ] npc/crime/prison/PrisonEventHandler.java (88)
+- [ ] npc/crime/prison/PrisonManager.java (604)
+
+### npc/crime/prison/client
+- [ ] npc/crime/prison/client/PrisonScreen.java (313)
+
+### npc/crime/prison/network
+- [ ] npc/crime/prison/network/ClientPrisonScreenHandler.java (62)
+- [ ] npc/crime/prison/network/ClosePrisonScreenPacket.java (40)
+- [ ] npc/crime/prison/network/OpenPrisonScreenPacket.java (67)
+- [ ] npc/crime/prison/network/PayBailPacket.java (34)
+- [ ] npc/crime/prison/network/PrisonNetworkHandler.java (71)
+- [ ] npc/crime/prison/network/UpdatePrisonBalancePacket.java (37)
+
+### npc/data
+- [ ] npc/data/BankCategory.java (26)
+- [ ] npc/data/MerchantCategory.java (30)
+- [ ] npc/data/MerchantShopDefaults.java (203)
+- [ ] npc/data/NPCData.java (391)
+- [ ] npc/data/NPCLocationData.java (62)
+- [ ] npc/data/NPCPersonality.java (83)
+- [ ] npc/data/NPCPoliceData.java (142)
+- [ ] npc/data/NPCScheduleData.java (92)
+- [ ] npc/data/NPCShopData.java (27)
+- [ ] npc/data/NPCType.java (29)
+- [ ] npc/data/ServiceCategory.java (27)
+- [ ] npc/data/ShopEntry.java (91)
+- [ ] npc/data/ShopInventory.java (52)
+
+### npc/driving
+- [ ] npc/driving/NPCDrivingScheduler.java (216)
+- [ ] npc/driving/NPCDrivingTask.java (90)
+- [ ] npc/driving/NPCVehicleAssignment.java (131)
+
+### npc/entity
+- [ ] npc/entity/CustomNPCEntity.java (981)
+- [ ] npc/entity/NPCEntities.java (23)
+
+### npc/entity/component
+- [ ] npc/entity/component/ActivityTrackingComponent.java (113)
+- [ ] npc/entity/component/DrivingComponent.java (99)
+- [ ] npc/entity/component/NPCComponent.java (59)
+- [ ] npc/entity/component/NPCComponentHolder.java (137)
+- [ ] npc/entity/component/TradingComponent.java (117)
+
+### npc/events
+- [ ] npc/events/ArrestRules.java (42)
+- [ ] npc/events/ConfiscationRules.java (13)
+- [ ] npc/events/EntityRemoverHandler.java (41)
+- [ ] npc/events/IllegalActivityScanner.java (336)
+- [ ] npc/events/NPCDailySalaryHandler.java (126)
+- [ ] npc/events/NPCKnockoutHandler.java (193)
+- [ ] npc/events/NPCNameSyncHandler.java (74)
+- [ ] npc/events/NPCStealingHandler.java (94)
+- [ ] npc/events/PoliceAIHandler.java (870)
+- [ ] npc/events/PoliceArrestEvents.java (69)
+- [ ] npc/events/PoliceBackupSystem.java (168)
+- [ ] npc/events/PoliceCash.java (49)
+- [ ] npc/events/PoliceCombat.java (160)
+- [ ] npc/events/PoliceCombatRules.java (129)
+- [ ] npc/events/PoliceConfiscation.java (103)
+- [ ] npc/events/PoliceDebug.java (30)
+- [ ] npc/events/PoliceDirector.java (244)
+- [ ] npc/events/PoliceDirectorPlan.java (69)
+- [ ] npc/events/PoliceDoorBlockHandler.java (68)
+- [ ] npc/events/PoliceMagazine.java (51)
+- [ ] npc/events/PoliceOrders.java (60)
+- [ ] npc/events/PoliceRadio.java (25)
+- [ ] npc/events/PoliceRaidPenalty.java (137)
+- [ ] npc/events/PoliceRoadblock.java (116)
+- [ ] npc/events/PoliceSearchBehavior.java (530)
+- [ ] npc/events/PoliceSentencing.java (29)
+- [ ] npc/events/PoliceSkins.java (62)
+- [ ] npc/events/PoliceStateMachine.java (59)
+- [ ] npc/events/PoliceSurrender.java (62)
+- [ ] npc/events/PoliceVehiclePursuit.java (202)
+- [ ] npc/events/PoliceWarningSystem.java (220)
+- [ ] npc/events/RestrictedZoneHandler.java (53)
+- [ ] npc/events/RoomScanner.java (208)
+- [ ] npc/events/ShopRobbery.java (103)
+- [ ] npc/events/TrafficViolationHandler.java (105)
+
+### npc/goals
+- [ ] npc/goals/MoveToHomeGoal.java (146)
+- [ ] npc/goals/MoveToLeisureGoal.java (225)
+- [ ] npc/goals/MoveToWorkGoal.java (151)
+- [ ] npc/goals/PoliceCombatGoal.java (222)
+- [ ] npc/goals/PolicePatrolGoal.java (195)
+- [ ] npc/goals/PolicePursuitGoal.java (79)
+- [ ] npc/goals/PoliceStationGoal.java (160)
+- [ ] npc/goals/QuestEscortGoal.java (103)
+
+### npc/items
+- [ ] npc/items/EntityRemoverItem.java (123)
+- [ ] npc/items/NPCItems.java (30)
+- [ ] npc/items/NPCLeisureTool.java (278)
+- [ ] npc/items/NPCLocationTool.java (332)
+- [ ] npc/items/NPCPatrolTool.java (303)
+- [ ] npc/items/NPCSpawnerTool.java (66)
+
+### npc/life
+- [ ] npc/life/NPCLifeConstants.java (234)
+- [ ] npc/life/NPCLifeSystemEvents.java (184)
+- [ ] npc/life/NPCLifeSystemIntegration.java (335)
+- [ ] npc/life/NPCLifeSystemSavedData.java (130)
+
+### npc/life/behavior
+- [ ] npc/life/behavior/BehaviorAction.java (166)
+- [ ] npc/life/behavior/BehaviorPriority.java (95)
+- [ ] npc/life/behavior/BehaviorState.java (144)
+- [ ] npc/life/behavior/NPCBehaviorEngine.java (427)
+- [ ] npc/life/behavior/StandardActions.java (461)
+
+### npc/life/companion
+- [ ] npc/life/companion/CompanionBehavior.java (430)
+- [ ] npc/life/companion/CompanionData.java (460)
+- [ ] npc/life/companion/CompanionEventHandler.java (338)
+- [ ] npc/life/companion/CompanionManager.java (616)
+- [ ] npc/life/companion/CompanionType.java (160)
+
+### npc/life/core
+- [ ] npc/life/core/EmotionState.java (143)
+- [ ] npc/life/core/MemoryType.java (132)
+- [ ] npc/life/core/NPCEmotions.java (305)
+- [ ] npc/life/core/NPCLifeData.java (354)
+- [ ] npc/life/core/NPCMemory.java (592)
+- [ ] npc/life/core/NPCNeeds.java (331)
+- [ ] npc/life/core/NPCTraits.java (349)
+- [ ] npc/life/core/NeedType.java (53)
+
+### npc/life/dialogue
+- [ ] npc/life/dialogue/DefaultDialogueTrees.java (234)
+- [ ] npc/life/dialogue/DialogueAction.java (898)
+- [ ] npc/life/dialogue/DialogueCondition.java (383)
+- [ ] npc/life/dialogue/DialogueContext.java (281)
+- [ ] npc/life/dialogue/DialogueManager.java (471)
+- [ ] npc/life/dialogue/DialogueNode.java (324)
+- [ ] npc/life/dialogue/DialogueOption.java (252)
+- [ ] npc/life/dialogue/DialogueTree.java (271)
+- [ ] npc/life/dialogue/NPCDialogueProvider.java (775)
+
+### npc/life/economy
+- [ ] npc/life/economy/DynamicPriceManager.java (519)
+- [ ] npc/life/economy/MarketCondition.java (203)
+- [ ] npc/life/economy/NegotiatedDiscounts.java (170)
+- [ ] npc/life/economy/NegotiationSystem.java (345)
+- [ ] npc/life/economy/PriceModifier.java (177)
+- [ ] npc/life/economy/TradeEventHelper.java (301)
+
+### npc/life/quest
+- [ ] npc/life/quest/Quest.java (397)
+- [ ] npc/life/quest/QuestEventHandler.java (317)
+- [ ] npc/life/quest/QuestManager.java (973)
+- [ ] npc/life/quest/QuestObjective.java (377)
+- [ ] npc/life/quest/QuestProgress.java (358)
+- [ ] npc/life/quest/QuestReward.java (338)
+- [ ] npc/life/quest/QuestType.java (102)
+- [ ] npc/life/quest/RedemptionQuestManager.java (420)
+
+### npc/life/social
+- [ ] npc/life/social/Faction.java (194)
+- [ ] npc/life/social/FactionManager.java (422)
+- [ ] npc/life/social/FactionRelation.java (263)
+- [ ] npc/life/social/NPCInteractionManager.java (256)
+- [ ] npc/life/social/Rumor.java (215)
+- [ ] npc/life/social/RumorNetwork.java (267)
+- [ ] npc/life/social/RumorType.java (153)
+
+### npc/life/witness
+- [ ] npc/life/witness/BriberySystem.java (326)
+- [ ] npc/life/witness/CrimeReporter.java (105)
+- [ ] npc/life/witness/CrimeType.java (199)
+- [ ] npc/life/witness/PerceptionRules.java (64)
+- [ ] npc/life/witness/PerceptionService.java (51)
+- [ ] npc/life/witness/WitnessCallRules.java (28)
+- [ ] npc/life/witness/WitnessManager.java (573)
+- [ ] npc/life/witness/WitnessReport.java (343)
+
+### npc/life/world
+- [ ] npc/life/world/WorldEvent.java (300)
+- [ ] npc/life/world/WorldEventManager.java (542)
+- [ ] npc/life/world/WorldEventType.java (318)
+
+### npc/menu
+- [ ] npc/menu/BankerMenu.java (61)
+- [ ] npc/menu/CreditAdvisorMenu.java (61)
+- [ ] npc/menu/MerchantShopMenu.java (82)
+- [ ] npc/menu/NPCInteractionMenu.java (50)
+- [ ] npc/menu/NPCMenuTypes.java (40)
+- [ ] npc/menu/NPCSpawnerMenu.java (44)
+- [ ] npc/menu/ShopEditorMenu.java (190)
+- [ ] npc/menu/StealingMenu.java (61)
+- [ ] npc/menu/StockMarketMenu.java (61)
+
+### npc/network
+- [ ] npc/network/ApplyCreditLoanPacket.java (137)
+- [ ] npc/network/BankDepositPacket.java (104)
+- [ ] npc/network/BankTransferPacket.java (200)
+- [ ] npc/network/BankWithdrawPacket.java (90)
+- [ ] npc/network/ClientCreditScreenHandler.java (36)
+- [ ] npc/network/CreateRecurringPaymentPacket.java (175)
+- [ ] npc/network/CriminalRecordPacket.java (85)
+- [ ] npc/network/DeleteRecurringPaymentPacket.java (71)
+- [ ] npc/network/DeltaSyncNPCNamesPacket.java (65)
+- [ ] npc/network/NPCActionPacket.java (186)
+- [ ] npc/network/NPCNetworkHandler.java (291)
+- [ ] npc/network/OpenBankerMenuPacket.java (54)
+- [ ] npc/network/OpenCreditAdvisorMenuPacket.java (66)
+- [ ] npc/network/OpenMerchantShopPacket.java (320)
+- [ ] npc/network/OpenStockMarketMenuPacket.java (53)
+- [ ] npc/network/PauseRecurringPaymentPacket.java (63)
+- [ ] npc/network/PurchaseItemPacket.java (391)
+- [ ] npc/network/RepayCreditLoanPacket.java (79)
+- [ ] npc/network/RequestCreditDataPacket.java (66)
+- [ ] npc/network/RequestCriminalRecordPacket.java (43)
+- [ ] npc/network/RequestStockDataPacket.java (78)
+- [ ] npc/network/ResumeRecurringPaymentPacket.java (63)
+- [ ] npc/network/SavingsDepositPacket.java (141)
+- [ ] npc/network/SavingsWithdrawPacket.java (123)
+- [ ] npc/network/SelectDialogueOptionPacket.java (90)
+- [ ] npc/network/SpawnNPCPacket.java (212)
+- [ ] npc/network/StartDialoguePacket.java (110)
+- [ ] npc/network/StealingAttemptPacket.java (423)
+- [ ] npc/network/StockTradePacket.java (314)
+- [ ] npc/network/SurrenderPacket.java (45)
+- [ ] npc/network/SyncCreditDataPacket.java (81)
+- [ ] npc/network/SyncNPCBalancePacket.java (53)
+- [ ] npc/network/SyncNPCDataPacket.java (48)
+- [ ] npc/network/SyncNPCNamesPacket.java (35)
+- [ ] npc/network/SyncStockDataPacket.java (157)
+- [ ] npc/network/UpdateShopItemsPacket.java (201)
+- [ ] npc/network/WantedLevelSyncPacket.java (68)
+- [ ] npc/network/WantedListSyncPacket.java (81)
+
+### npc/overhead
+- [ ] npc/overhead/NPCOverhead.java (110)
+- [ ] npc/overhead/NPCOverheadClient.java (51)
+- [ ] npc/overhead/NPCOverheadClientEvents.java (29)
+- [ ] npc/overhead/NPCOverheadPacket.java (57)
+- [ ] npc/overhead/NPCOverheadRenderer.java (79)
+- [ ] npc/overhead/NPCStatusHandler.java (57)
+- [ ] npc/overhead/NPCStatusRules.java (39)
+- [ ] npc/overhead/OverheadRules.java (129)
+- [ ] npc/overhead/OverheadStatus.java (37)
+- [ ] npc/overhead/QuestMarkerHandler.java (20)
+- [ ] npc/overhead/QuestMarkerRules.java (22)
+
+### npc/pathfinding
+- [ ] npc/pathfinding/NPCNodeEvaluator.java (78)
+- [ ] npc/pathfinding/NPCPathNavigation.java (36)
+- [ ] npc/pathfinding/NPCTerrain.java (82)
+- [ ] npc/pathfinding/NPCWalker.java (159)
+- [ ] npc/pathfinding/WaypointData.java (58)
+- [ ] npc/pathfinding/WaypointNetwork.java (133)
+
+### npc/personality
+- [ ] npc/personality/NPCPersonalityTrait.java (205)
+- [ ] npc/personality/NPCRelationship.java (323)
+- [ ] npc/personality/NPCRelationshipManager.java (312)
+
+### npc/shop
+- [ ] npc/shop/ShopPricing.java (77)
+
+### package-info.java
+- [ ] package-info.java (42)
+
+### player
+- [ ] player/PlayerSettings.java (53)
+- [ ] player/PlayerSettingsManager.java (119)
+- [ ] player/PlayerTracker.java (300)
+- [ ] player/ServiceContact.java (57)
+
+### player/network
+- [ ] player/network/ClientPlayerSettings.java (35)
+- [ ] player/network/PlayerSettingsNetworkHandler.java (57)
+- [ ] player/network/PlayerSettingsPacket.java (65)
+- [ ] player/network/SyncPlayerSettingsPacket.java (62)
+
+### poppy
+- [ ] poppy/PoppyType.java (87)
+
+### poppy/blockentity
+- [ ] poppy/blockentity/CookingStationBlockEntity.java (347)
+- [ ] poppy/blockentity/HeroinRefineryBlockEntity.java (346)
+- [ ] poppy/blockentity/OpiumPressBlockEntity.java (333)
+- [ ] poppy/blockentity/PoppyBlockEntities.java (37)
+- [ ] poppy/blockentity/ScoringMachineBlockEntity.java (317)
+
+### poppy/blocks
+- [ ] poppy/blocks/CookingStationBlock.java (54)
+- [ ] poppy/blocks/HeroinRefineryBlock.java (54)
+- [ ] poppy/blocks/OpiumPressBlock.java (54)
+- [ ] poppy/blocks/PoppyBlocks.java (61)
+- [ ] poppy/blocks/PoppyPlantBlock.java (325)
+- [ ] poppy/blocks/ScoringMachineBlock.java (54)
+
+### poppy/data
+- [ ] poppy/data/PoppyPlantData.java (146)
+
+### poppy/items
+- [ ] poppy/items/HeroinItem.java (71)
+- [ ] poppy/items/MorphineItem.java (69)
+- [ ] poppy/items/PoppyItems.java (49)
+- [ ] poppy/items/PoppyPodItem.java (92)
+- [ ] poppy/items/PoppySeedItem.java (37)
+- [ ] poppy/items/RawOpiumItem.java (70)
+- [ ] poppy/items/ScoringKnifeItem.java (52)
+
+### poppy/menu
+- [ ] poppy/menu/CookingStationMenu.java (278)
+- [ ] poppy/menu/HeroinRefineryMenu.java (225)
+- [ ] poppy/menu/OpiumPressMenu.java (221)
+- [ ] poppy/menu/PoppyMenuTypes.java (26)
+- [ ] poppy/menu/ScoringMachineMenu.java (187)
+
+### poppy/screen
+- [ ] poppy/screen/CookingStationScreen.java (182)
+- [ ] poppy/screen/HeroinRefineryScreen.java (146)
+- [ ] poppy/screen/OpiumPressScreen.java (145)
+- [ ] poppy/screen/ScoringMachineScreen.java (148)
+
+### production
+- [ ] production/ProductionSize.java (58)
+
+### production/blockentity
+- [ ] production/blockentity/AbstractItemHandlerBlockEntity.java (87)
+- [ ] production/blockentity/PlantPotBlockEntity.java (268)
+
+### production/blocks
+- [ ] production/blocks/PlantPotBlock.java (620)
+
+### production/core
+- [ ] production/core/DrugAddiction.java (73)
+- [ ] production/core/DrugLaw.java (98)
+- [ ] production/core/DrugType.java (49)
+- [ ] production/core/PotType.java (85)
+- [ ] production/core/ProductionQuality.java (57)
+- [ ] production/core/ProductionType.java (111)
+
+### production/data
+- [ ] production/data/PlantPotData.java (514)
+
+### production/growth
+- [ ] production/growth/AbstractPlantGrowthHandler.java (84)
+- [ ] production/growth/CannabisGrowthHandler.java (36)
+- [ ] production/growth/CocaGrowthHandler.java (36)
+- [ ] production/growth/CoffeeGrowthHandler.java (33)
+- [ ] production/growth/GrapeGrowthHandler.java (33)
+- [ ] production/growth/MushroomGrowthHandler.java (67)
+- [ ] production/growth/PlantGrowthHandler.java (53)
+- [ ] production/growth/PlantGrowthHandlerFactory.java (61)
+- [ ] production/growth/PoppyGrowthHandler.java (36)
+- [ ] production/growth/TobaccoGrowthHandler.java (36)
+
+### production/items
+- [ ] production/items/PackagedDrugItem.java (385)
+
+### production/machine
+- [ ] production/machine/FedMachine.java (108)
+- [ ] production/machine/FeedMachineMenu.java (222)
+- [ ] production/machine/FeedMachineScreen.java (115)
+
+### production/nbt
+- [ ] production/nbt/CannabisPlantSerializer.java (78)
+- [ ] production/nbt/CocaPlantSerializer.java (70)
+- [ ] production/nbt/CoffeePlantSerializer.java (70)
+- [ ] production/nbt/GrapePlantSerializer.java (59)
+- [ ] production/nbt/MushroomPlantSerializer.java (73)
+- [ ] production/nbt/PlantSerializer.java (39)
+- [ ] production/nbt/PlantSerializerFactory.java (49)
+- [ ] production/nbt/PoppyPlantSerializer.java (70)
+- [ ] production/nbt/TobaccoPlantSerializer.java (77)
+
+### region
+- [ ] region/PlotArea.java (298)
+- [ ] region/PlotAreaAdapterFactory.java (49)
+- [ ] region/PlotCache.java (365)
+- [ ] region/PlotManager.java (770)
+- [ ] region/PlotProtectionHandler.java (208)
+- [ ] region/PlotRegion.java (673)
+- [ ] region/PlotSpatialIndex.java (200)
+- [ ] region/PlotType.java (49)
+
+### region/blocks
+- [ ] region/blocks/PlotBlocks.java (44)
+- [ ] region/blocks/PlotInfoBlock.java (83)
+
+### region/network
+- [ ] region/network/PlotAbandonPacket.java (103)
+- [ ] region/network/PlotDescriptionPacket.java (74)
+- [ ] region/network/PlotNetworkHandler.java (102)
+- [ ] region/network/PlotPurchasePacket.java (170)
+- [ ] region/network/PlotRatingPacket.java (82)
+- [ ] region/network/PlotRenamePacket.java (84)
+- [ ] region/network/PlotSalePacket.java (117)
+- [ ] region/network/PlotSyncHandler.java (128)
+- [ ] region/network/PlotSyncPacket.java (94)
+- [ ] region/network/PlotTrustPacket.java (125)
+- [ ] region/network/PlotUtilityBillingPacket.java (79)
+
+### region
+- [ ] region/package-info.java (56)
+
+### secretdoors
+- [ ] secretdoors/SecretDoorCommand.java (150)
+- [ ] secretdoors/SecretDoorEventHandler.java (141)
+- [ ] secretdoors/SecretDoors.java (129)
+
+### secretdoors/blockentity
+- [ ] secretdoors/blockentity/DoorFillerBlockEntity.java (58)
+- [ ] secretdoors/blockentity/ElevatorBlockEntity.java (268)
+- [ ] secretdoors/blockentity/HiddenSwitchBlockEntity.java (251)
+- [ ] secretdoors/blockentity/SecretDoorBlockEntity.java (362)
+
+### secretdoors/blocks
+- [ ] secretdoors/blocks/AbstractSecretDoorBlock.java (366)
+- [ ] secretdoors/blocks/DoorFillerBlock.java (153)
+- [ ] secretdoors/blocks/ElevatorBlock.java (402)
+- [ ] secretdoors/blocks/HatchBlock.java (39)
+- [ ] secretdoors/blocks/HiddenSwitchBlock.java (234)
+- [ ] secretdoors/blocks/SecretDoorBlock.java (15)
+
+### secretdoors/client
+- [ ] secretdoors/client/DoorFillerBlockEntityRenderer.java (64)
+- [ ] secretdoors/client/ElevatorBlockEntityRenderer.java (38)
+- [ ] secretdoors/client/HiddenSwitchBlockEntityRenderer.java (44)
+- [ ] secretdoors/client/SecretDoorBlockEntityRenderer.java (44)
+- [ ] secretdoors/client/SecretDoorClientEventHandler.java (64)
+
+### secretdoors/items
+- [ ] secretdoors/items/RemoteControlItem.java (261)
+
+### secretdoors/mission
+- [ ] secretdoors/mission/SecretBlockRegistry.java (54)
+- [ ] secretdoors/mission/SecretCodeGenerator.java (23)
+- [ ] secretdoors/mission/SecretDoorMissionAccessManager.java (92)
+
+### territory
+- [ ] territory/MapCommand.java (79)
+- [ ] territory/Territory.java (103)
+- [ ] territory/TerritoryManager.java (256)
+- [ ] territory/TerritoryTracker.java (175)
+- [ ] territory/TerritoryType.java (62)
+
+### territory/network
+- [ ] territory/network/ClientMapScreenOpener.java (23)
+- [ ] territory/network/OpenMapEditorPacket.java (34)
+- [ ] territory/network/SetTerritoryPacket.java (102)
+- [ ] territory/network/SyncTerritoriesPacket.java (135)
+- [ ] territory/network/SyncTerritoryDeltaPacket.java (120)
+- [ ] territory/network/TerritoryNetworkHandler.java (79)
+
+### tobacco
+- [ ] tobacco/TobaccoQuality.java (91)
+- [ ] tobacco/TobaccoType.java (99)
+
+### tobacco/blockentity
+- [ ] tobacco/blockentity/AbstractDryingRackBlockEntity.java (400)
+- [ ] tobacco/blockentity/AbstractFermentationBarrelBlockEntity.java (449)
+- [ ] tobacco/blockentity/AbstractPackagingTableBlockEntity.java (416)
+- [ ] tobacco/blockentity/BigDryingRackBlockEntity.java (18)
+- [ ] tobacco/blockentity/BigFermentationBarrelBlockEntity.java (36)
+- [ ] tobacco/blockentity/GrowLightSlabBlockEntity.java (69)
+- [ ] tobacco/blockentity/LargePackagingTableBlockEntity.java (182)
+- [ ] tobacco/blockentity/MediumDryingRackBlockEntity.java (18)
+- [ ] tobacco/blockentity/MediumFermentationBarrelBlockEntity.java (36)
+- [ ] tobacco/blockentity/MediumPackagingTableBlockEntity.java (216)
+- [ ] tobacco/blockentity/SinkBlockEntity.java (67)
+- [ ] tobacco/blockentity/SmallDryingRackBlockEntity.java (18)
+- [ ] tobacco/blockentity/SmallFermentationBarrelBlockEntity.java (36)
+- [ ] tobacco/blockentity/SmallPackagingTableBlockEntity.java (314)
+- [ ] tobacco/blockentity/TobaccoBlockEntities.java (101)
+
+### tobacco/blocks
+- [ ] tobacco/blocks/AbstractDryingRackBlock.java (188)
+- [ ] tobacco/blocks/AbstractPackagingTableBlock.java (197)
+- [ ] tobacco/blocks/BigDryingRackBlock.java (295)
+- [ ] tobacco/blocks/BigFermentationBarrelBlock.java (58)
+- [ ] tobacco/blocks/GrowLightSlabBlock.java (186)
+- [ ] tobacco/blocks/LargePackagingTableBlock.java (68)
+- [ ] tobacco/blocks/MediumDryingRackBlock.java (278)
+- [ ] tobacco/blocks/MediumFermentationBarrelBlock.java (58)
+- [ ] tobacco/blocks/MediumPackagingTableBlock.java (68)
+- [ ] tobacco/blocks/SinkBlock.java (97)
+- [ ] tobacco/blocks/SmallDryingRackBlock.java (91)
+- [ ] tobacco/blocks/SmallFermentationBarrelBlock.java (58)
+- [ ] tobacco/blocks/SmallPackagingTableBlock.java (68)
+- [ ] tobacco/blocks/TobaccoBlocks.java (254)
+- [ ] tobacco/blocks/TobaccoPlantBlock.java (314)
+
+### tobacco/business
+- [ ] tobacco/business/BusinessMetricsUpdateHandler.java (71)
+- [ ] tobacco/business/DemandLevel.java (30)
+- [ ] tobacco/business/NPCAddictionProfile.java (232)
+- [ ] tobacco/business/NPCBusinessMetrics.java (257)
+- [ ] tobacco/business/NPCPurchaseDecision.java (319)
+- [ ] tobacco/business/NPCResponse.java (64)
+- [ ] tobacco/business/NegotiationEngine.java (601)
+- [ ] tobacco/business/NegotiationScoreCalculator.java (349)
+- [ ] tobacco/business/NegotiationState.java (232)
+- [ ] tobacco/business/PriceCalculator.java (82)
+- [ ] tobacco/business/Purchase.java (33)
+- [ ] tobacco/business/TobaccoBusinessConstants.java (159)
+
+### tobacco/data
+- [ ] tobacco/data/TobaccoPlantData.java (138)
+
+### tobacco/entity
+- [ ] tobacco/entity/ModEntities.java (15)
+
+### tobacco/events
+- [ ] tobacco/events/TobaccoBottleHandler.java (131)
+
+### tobacco/items
+- [ ] tobacco/items/DriedTobaccoLeafItem.java (92)
+- [ ] tobacco/items/FermentedTobaccoLeafItem.java (122)
+- [ ] tobacco/items/FreshTobaccoLeafItem.java (92)
+- [ ] tobacco/items/PackagingBagItem.java (27)
+- [ ] tobacco/items/PackagingBoxItem.java (27)
+- [ ] tobacco/items/PackagingJarItem.java (27)
+- [ ] tobacco/items/SoilBagItem.java (113)
+- [ ] tobacco/items/TobaccoBottleItem.java (78)
+- [ ] tobacco/items/TobaccoItems.java (127)
+- [ ] tobacco/items/TobaccoSeedItem.java (36)
+- [ ] tobacco/items/WateringCanItem.java (142)
+
+### tobacco/menu
+- [ ] tobacco/menu/BigDryingRackMenu.java (123)
+- [ ] tobacco/menu/BigFermentationBarrelMenu.java (91)
+- [ ] tobacco/menu/LargePackagingTableMenu.java (94)
+- [ ] tobacco/menu/MediumDryingRackMenu.java (123)
+- [ ] tobacco/menu/MediumFermentationBarrelMenu.java (91)
+- [ ] tobacco/menu/MediumPackagingTableMenu.java (94)
+- [ ] tobacco/menu/ModMenuTypes.java (61)
+- [ ] tobacco/menu/SmallDryingRackMenu.java (123)
+- [ ] tobacco/menu/SmallFermentationBarrelMenu.java (92)
+- [ ] tobacco/menu/SmallPackagingTableMenu.java (116)
+- [ ] tobacco/menu/TobaccoNegotiationMenu.java (202)
+
+### tobacco/network
+- [ ] tobacco/network/ClientTobaccoScreenHandler.java (63)
+- [ ] tobacco/network/LargePackageRequestPacket.java (46)
+- [ ] tobacco/network/MediumPackageRequestPacket.java (46)
+- [ ] tobacco/network/ModNetworking.java (93)
+- [ ] tobacco/network/NegotiationPacket.java (376)
+- [ ] tobacco/network/NegotiationResponsePacket.java (84)
+- [ ] tobacco/network/OpenTobaccoNegotiationPacket.java (113)
+- [ ] tobacco/network/PurchaseDecisionSyncPacket.java (71)
+- [ ] tobacco/network/ReloadBlockCatalogPacket.java (39)
+- [ ] tobacco/network/ReloadEconomyPricesPacket.java (40)
+- [ ] tobacco/network/SmallPackageRequestPacket.java (48)
+
+### tobacco/screen
+- [ ] tobacco/screen/BigDryingRackScreen.java (103)
+- [ ] tobacco/screen/BigFermentationBarrelScreen.java (119)
+- [ ] tobacco/screen/LargePackagingTableScreen.java (131)
+- [ ] tobacco/screen/MediumDryingRackScreen.java (103)
+- [ ] tobacco/screen/MediumFermentationBarrelScreen.java (119)
+- [ ] tobacco/screen/MediumPackagingTableScreen.java (131)
+- [ ] tobacco/screen/SmallDryingRackScreen.java (103)
+- [ ] tobacco/screen/SmallFermentationBarrelScreen.java (149)
+- [ ] tobacco/screen/SmallPackagingTableScreen.java (128)
+- [ ] tobacco/screen/TobaccoNegotiationScreen.java (634)
+
+### towing
+- [ ] towing/MembershipData.java (123)
+- [ ] towing/MembershipManager.java (383)
+- [ ] towing/MembershipTier.java (83)
+- [ ] towing/TowingInvoiceData.java (127)
+- [ ] towing/TowingServiceRegistry.java (43)
+- [ ] towing/TowingTransaction.java (101)
+- [ ] towing/TowingYardManager.java (576)
+- [ ] towing/TowingYardParkingSpot.java (93)
+
+### towing/menu
+- [ ] towing/menu/TowingInvoiceMenu.java (118)
+- [ ] towing/menu/TowingMenuTypes.java (25)
+
+### towing/network
+- [ ] towing/network/ChangeMembershipPacket.java (68)
+- [ ] towing/network/OpenTowingInvoicePacket.java (67)
+- [ ] towing/network/PayTowingInvoicePacket.java (98)
+- [ ] towing/network/RequestTowingPacket.java (188)
+- [ ] towing/network/TowingNetworkHandler.java (59)
+
+### towing/screen
+- [ ] towing/screen/TowingInvoiceScreen.java (94)
+
+### util
+- [ ] util/AbstractPersistenceManager.java (337)
+- [ ] util/BackupManager.java (203)
+- [ ] util/ConfigCache.java (120)
+- [ ] util/EventHelper.java (303)
+- [ ] util/GsonHelper.java (73)
+- [ ] util/HealthCheckManager.java (449)
+- [ ] util/IncrementalSaveManager.java (434)
+- [ ] util/InputValidation.java (257)
+- [ ] util/ModConstants.java (50)
+- [ ] util/MoneyFormat.java (45)
+- [ ] util/MoneyText.java (39)
+- [ ] util/NbtTypeAdapter.java (44)
+- [ ] util/PacketHandler.java (172)
+- [ ] util/PerformanceMonitor.java (196)
+- [ ] util/PersistenceHelper.java (262)
+- [ ] util/PlayerLanguage.java (32)
+- [ ] util/RateLimiter.java (212)
+- [ ] util/SaveableWrapper.java (60)
+- [ ] util/ServerLang.java (113)
+- [ ] util/ServerTickProfiler.java (34)
+- [ ] util/SmokeEmitter.java (168)
+- [ ] util/ThreadPoolManager.java (367)
+- [ ] util/Tx.java (50)
+- [ ] util/UUIDHelper.java (85)
+- [ ] util/VersionChecker.java (207)
+- [ ] util/WorldLifecycle.java (94)
+- [ ] util/WorldPaths.java (75)
+- [ ] util/package-info.java (50)
+
+### utility
+- [ ] utility/IUtilityConsumer.java (24)
+- [ ] utility/PlotUtilityData.java (469)
+- [ ] utility/PlotUtilityManager.java (677)
+- [ ] utility/UtilityCategory.java (55)
+- [ ] utility/UtilityConsumptionData.java (65)
+- [ ] utility/UtilityEventHandler.java (130)
+- [ ] utility/UtilityRegistry.java (709)
+
+### utility/commands
+- [ ] utility/commands/UtilityCommand.java (201)
+
+### vehicle
+- [ ] vehicle/Main.java (234)
+- [ ] vehicle/VehicleConstants.java (168)
+
+### vehicle/blocks
+- [ ] vehicle/blocks/BlockBase.java (27)
+- [ ] vehicle/blocks/BlockFuelStation.java (213)
+- [ ] vehicle/blocks/BlockFuelStationTop.java (123)
+- [ ] vehicle/blocks/BlockOrientableHorizontal.java (56)
+- [ ] vehicle/blocks/BlockWorkshop.java (65)
+- [ ] vehicle/blocks/ModBlocks.java (29)
+
+### vehicle/blocks/tileentity
+- [ ] vehicle/blocks/tileentity/TileEntityBase.java (110)
+- [ ] vehicle/blocks/tileentity/TileEntityFuelStation.java (871)
+- [ ] vehicle/blocks/tileentity/TileEntityWorkshop.java (265)
+
+### vehicle/blocks/tileentity/render
+- [ ] vehicle/blocks/tileentity/render/TileentitySpecialRendererFuelStation.java (75)
+
+### vehicle/entity/model
+- [ ] vehicle/entity/model/GenericVehicleModel.java (67)
+
+### vehicle/entity/vehicle
+- [ ] vehicle/entity/vehicle/VehicleFactory.java (44)
+
+### vehicle/entity/vehicle/base
+- [ ] vehicle/entity/vehicle/base/EntityGenericVehicle.java (1204)
+- [ ] vehicle/entity/vehicle/base/EntityVehicleBase.java (286)
+
+### vehicle/entity/vehicle/components
+- [ ] vehicle/entity/vehicle/components/BatteryComponent.java (353)
+- [ ] vehicle/entity/vehicle/components/DamageComponent.java (324)
+- [ ] vehicle/entity/vehicle/components/FuelComponent.java (309)
+- [ ] vehicle/entity/vehicle/components/InventoryComponent.java (375)
+- [ ] vehicle/entity/vehicle/components/PhysicsComponent.java (782)
+- [ ] vehicle/entity/vehicle/components/SecurityComponent.java (149)
+- [ ] vehicle/entity/vehicle/components/VehicleComponent.java (70)
+
+### vehicle/entity/vehicle/parts
+- [ ] vehicle/entity/vehicle/parts/Part.java (31)
+- [ ] vehicle/entity/vehicle/parts/PartBody.java (179)
+- [ ] vehicle/entity/vehicle/parts/PartBumper.java (45)
+- [ ] vehicle/entity/vehicle/parts/PartChassisBase.java (19)
+- [ ] vehicle/entity/vehicle/parts/PartChromeBumper.java (11)
+- [ ] vehicle/entity/vehicle/parts/PartContainer.java (45)
+- [ ] vehicle/entity/vehicle/parts/PartEngine.java (91)
+- [ ] vehicle/entity/vehicle/parts/PartLicensePlateHolder.java (44)
+- [ ] vehicle/entity/vehicle/parts/PartLimousineChassis.java (38)
+- [ ] vehicle/entity/vehicle/parts/PartLuxusChassis.java (38)
+- [ ] vehicle/entity/vehicle/parts/PartModel.java (48)
+- [ ] vehicle/entity/vehicle/parts/PartNormalMotor.java (29)
+- [ ] vehicle/entity/vehicle/parts/PartOffroadChassis.java (43)
+- [ ] vehicle/entity/vehicle/parts/PartPerformance2Motor.java (29)
+- [ ] vehicle/entity/vehicle/parts/PartPerformanceMotor.java (29)
+- [ ] vehicle/entity/vehicle/parts/PartRegistry.java (132)
+- [ ] vehicle/entity/vehicle/parts/PartSportBumper.java (11)
+- [ ] vehicle/entity/vehicle/parts/PartTank.java (16)
+- [ ] vehicle/entity/vehicle/parts/PartTankContainer.java (45)
+- [ ] vehicle/entity/vehicle/parts/PartTireBase.java (154)
+- [ ] vehicle/entity/vehicle/parts/PartTransporterBack.java (13)
+- [ ] vehicle/entity/vehicle/parts/PartTruckChassis.java (53)
+- [ ] vehicle/entity/vehicle/parts/PartVanChassis.java (39)
+- [ ] vehicle/entity/vehicle/parts/TireSeasonType.java (14)
+- [ ] vehicle/entity/vehicle/parts/TireType.java (32)
+
+### vehicle/events
+- [ ] vehicle/events/BlockEvents.java (44)
+- [ ] vehicle/events/KeyEvents.java (104)
+- [ ] vehicle/events/PlayerEvents.java (87)
+- [ ] vehicle/events/RenderEvents.java (102)
+- [ ] vehicle/events/SoundEvents.java (32)
+- [ ] vehicle/events/VehicleSessionHandler.java (85)
+
+### vehicle/fluids
+- [ ] vehicle/fluids/ModFluids.java (89)
+
+### vehicle/fuel
+- [ ] vehicle/fuel/FuelBillManager.java (341)
+- [ ] vehicle/fuel/FuelStationRegistry.java (173)
+
+### vehicle/gui
+- [ ] vehicle/gui/ContainerBase.java (17)
+- [ ] vehicle/gui/ContainerFactoryTileEntity.java (38)
+- [ ] vehicle/gui/ContainerFuelStation.java (22)
+- [ ] vehicle/gui/ContainerVehicle.java (80)
+- [ ] vehicle/gui/ContainerVehicleInventory.java (79)
+- [ ] vehicle/gui/ContainerWorkshop.java (76)
+- [ ] vehicle/gui/GuiFuelStation.java (292)
+- [ ] vehicle/gui/GuiTireChange.java (283)
+- [ ] vehicle/gui/GuiVehicle.java (314)
+- [ ] vehicle/gui/GuiVehicleInventory.java (180)
+- [ ] vehicle/gui/GuiWorkshop.java (1165)
+- [ ] vehicle/gui/SlotMaintenance.java (80)
+- [ ] vehicle/gui/TileEntityContainerProvider.java (54)
+
+### vehicle/items
+- [ ] vehicle/items/IVehiclePart.java (10)
+- [ ] vehicle/items/InternalVehiclePartItem.java (71)
+- [ ] vehicle/items/ItemBattery.java (114)
+- [ ] vehicle/items/ItemCarJack.java (24)
+- [ ] vehicle/items/ItemDieselCanister.java (253)
+- [ ] vehicle/items/ItemKey.java (92)
+- [ ] vehicle/items/ItemRepairKit.java (25)
+- [ ] vehicle/items/ItemSpawnVehicle.java (117)
+- [ ] vehicle/items/ItemVehiclePart.java (25)
+- [ ] vehicle/items/ModItems.java (53)
+- [ ] vehicle/items/VehicleSpawnTool.java (149)
+
+### vehicle/net
+- [ ] vehicle/net/MessageCenterVehicle.java (65)
+- [ ] vehicle/net/MessageCenterVehicleClient.java (68)
+- [ ] vehicle/net/MessageContainerOperation.java (292)
+- [ ] vehicle/net/MessageControlVehicle.java (73)
+- [ ] vehicle/net/MessageCrash.java (61)
+- [ ] vehicle/net/MessageOpenTireChange.java (70)
+- [ ] vehicle/net/MessageStartFuel.java (59)
+- [ ] vehicle/net/MessageStarting.java (72)
+- [ ] vehicle/net/MessageSyncTileEntity.java (66)
+- [ ] vehicle/net/MessageTireSwap.java (172)
+- [ ] vehicle/net/MessageVehicleGui.java (56)
+- [ ] vehicle/net/MessageVehicleHorn.java (69)
+- [ ] vehicle/net/MessageWorkshopCheckout.java (388)
+- [ ] vehicle/net/WorkshopCartItem.java (100)
+
+### vehicle/sounds
+- [ ] vehicle/sounds/ModSounds.java (98)
+- [ ] vehicle/sounds/SoundLoopHigh.java (30)
+- [ ] vehicle/sounds/SoundLoopIdle.java (36)
+- [ ] vehicle/sounds/SoundLoopStart.java (18)
+- [ ] vehicle/sounds/SoundLoopStarting.java (27)
+- [ ] vehicle/sounds/SoundLoopTileentity.java (74)
+- [ ] vehicle/sounds/SoundLoopVehicle.java (65)
+
+### vehicle/util
+- [ ] vehicle/util/SereneSeasonsCompat.java (180)
+- [ ] vehicle/util/VehicleUtils.java (74)
+
+### vehicle/vehicle
+- [ ] vehicle/vehicle/VehicleOwnershipTracker.java (177)
+- [ ] vehicle/vehicle/VehiclePurchaseHandler.java (324)
+- [ ] vehicle/vehicle/VehicleSpawnRegistry.java (192)
+
+### warehouse
+- [ ] warehouse/ExpenseEntry.java (70)
+- [ ] warehouse/WarehouseBlock.java (169)
+- [ ] warehouse/WarehouseBlockEntity.java (670)
+- [ ] warehouse/WarehouseBlocks.java (44)
+- [ ] warehouse/WarehouseManager.java (328)
+- [ ] warehouse/WarehouseSlot.java (150)
+
+### warehouse/client
+- [ ] warehouse/client/ClientWarehouseNPCCache.java (49)
+
+### warehouse/commands
+- [ ] warehouse/commands/WarehouseCommand.java (397)
+
+### warehouse/menu
+- [ ] warehouse/menu/WarehouseMenu.java (69)
+- [ ] warehouse/menu/WarehouseMenuTypes.java (21)
+
+### warehouse/network
+- [ ] warehouse/network/WarehouseNetworkHandler.java (92)
+
+### warehouse/network/packet
+- [ ] warehouse/network/packet/AddItemToSlotPacket.java (155)
+- [ ] warehouse/network/packet/AddSellerPacket.java (165)
+- [ ] warehouse/network/packet/AutoFillPacket.java (63)
+- [ ] warehouse/network/packet/ClearSlotPacket.java (58)
+- [ ] warehouse/network/packet/ModifySlotPacket.java (81)
+- [ ] warehouse/network/packet/RemoveSellerPacket.java (62)
+- [ ] warehouse/network/packet/UpdateSettingsPacket.java (81)
+- [ ] warehouse/network/packet/UpdateSlotCapacityPacket.java (65)
+
+### warehouse/screen
+- [ ] warehouse/screen/WarehouseScreen.java (1355)
+
+### weapon/attachment
+- [ ] weapon/attachment/Attachment.java (25)
+- [ ] weapon/attachment/BaseAttachmentItem.java (16)
+- [ ] weapon/attachment/ScopeAttachment.java (35)
+- [ ] weapon/attachment/SilencerAttachment.java (35)
+- [ ] weapon/attachment/WeaponAttachments.java (18)
+
+### weapon/client
+- [ ] weapon/client/WeaponClientSetup.java (185)
+
+### weapon/config
+- [ ] weapon/config/WeaponConfig.java (48)
+
+### weapon/entity
+- [ ] weapon/entity/ThrownWeaponGrenade.java (163)
+- [ ] weapon/entity/WeaponBulletEntity.java (168)
+- [ ] weapon/entity/WeaponEntities.java (28)
+
+### weapon/grenade
+- [ ] weapon/grenade/FlashGrenadeItem.java (5)
+- [ ] weapon/grenade/FragGrenadeItem.java (5)
+- [ ] weapon/grenade/GrenadeItem.java (52)
+- [ ] weapon/grenade/GrenadeType.java (5)
+- [ ] weapon/grenade/SmokeGrenadeItem.java (5)
+
+### weapon/gun
+- [ ] weapon/gun/Ak47Item.java (23)
+- [ ] weapon/gun/GunItem.java (470)
+- [ ] weapon/gun/GunProperties.java (55)
+- [ ] weapon/gun/Mp5Item.java (23)
+- [ ] weapon/gun/PistolItem.java (23)
+- [ ] weapon/gun/RevolverItem.java (17)
+- [ ] weapon/gun/ShotgunItem.java (32)
+- [ ] weapon/gun/SniperItem.java (17)
+
+### weapon/handler
+- [ ] weapon/handler/WeaponClientEventHandler.java (268)
+- [ ] weapon/handler/WeaponServerEventHandler.java (44)
+
+### weapon/item
+- [ ] weapon/item/WeaponItems.java (87)
+
+### weapon/melee
+- [ ] weapon/melee/BaseballBatItem.java (26)
+- [ ] weapon/melee/CombatKnifeItem.java (9)
+- [ ] weapon/melee/MacheteItem.java (43)
+- [ ] weapon/melee/MeleeWeaponItem.java (25)
+
+### weapon/network
+- [ ] weapon/network/WeaponFirePacket.java (42)
+- [ ] weapon/network/WeaponPackets.java (50)
+- [ ] weapon/network/WeaponReloadPacket.java (31)
+- [ ] weapon/network/WeaponSetAmmoTypePacket.java (49)
+- [ ] weapon/network/WeaponStartAutoFirePacket.java (39)
+- [ ] weapon/network/WeaponStopAutoFirePacket.java (27)
+
+### weapon/particle
+- [ ] weapon/particle/WeaponParticles.java (22)
+
+### weapon/render
+- [ ] weapon/render/WeaponBulletRenderer.java (66)
+
+### weapon/sound
+- [ ] weapon/sound/WeaponSounds.java (24)
+
+### weapon/upgrade
+- [ ] weapon/upgrade/AutoFireUpgradeItem.java (8)
+- [ ] weapon/upgrade/BaseFireModeUpgradeItem.java (12)
+- [ ] weapon/upgrade/BurstFireUpgradeItem.java (8)
+- [ ] weapon/upgrade/FireModeUpgradeType.java (18)
+- [ ] weapon/upgrade/SingleFireUpgradeItem.java (8)
+
+### weapon/util
+- [ ] weapon/util/WeaponNBT.java (6)
+
+### wine
+- [ ] wine/WineAgeLevel.java (49)
+- [ ] wine/WineProcessingMethod.java (35)
+- [ ] wine/WineQuality.java (97)
+- [ ] wine/WineType.java (117)
+
+### wine/blockentity
+- [ ] wine/blockentity/AbstractAgingBarrelBlockEntity.java (129)
+- [ ] wine/blockentity/AbstractFermentationTankBlockEntity.java (216)
+- [ ] wine/blockentity/AbstractWinePressBlockEntity.java (231)
+- [ ] wine/blockentity/CrushingStationBlockEntity.java (208)
+- [ ] wine/blockentity/LargeAgingBarrelBlockEntity.java (30)
+- [ ] wine/blockentity/LargeFermentationTankBlockEntity.java (31)
+- [ ] wine/blockentity/LargeWinePressBlockEntity.java (39)
+- [ ] wine/blockentity/MediumAgingBarrelBlockEntity.java (30)
+- [ ] wine/blockentity/MediumFermentationTankBlockEntity.java (31)
+- [ ] wine/blockentity/MediumWinePressBlockEntity.java (39)
+- [ ] wine/blockentity/SmallAgingBarrelBlockEntity.java (30)
+- [ ] wine/blockentity/SmallFermentationTankBlockEntity.java (31)
+- [ ] wine/blockentity/SmallWinePressBlockEntity.java (39)
+- [ ] wine/blockentity/WineBlockEntities.java (88)
+- [ ] wine/blockentity/WineBottlingStationBlockEntity.java (266)
+
+### wine/blocks
+- [ ] wine/blocks/CrushingStationBlock.java (49)
+- [ ] wine/blocks/GrapevineBlock.java (118)
+- [ ] wine/blocks/LargeAgingBarrelBlock.java (49)
+- [ ] wine/blocks/LargeFermentationTankBlock.java (49)
+- [ ] wine/blocks/LargeWinePressBlock.java (49)
+- [ ] wine/blocks/MediumAgingBarrelBlock.java (49)
+- [ ] wine/blocks/MediumFermentationTankBlock.java (49)
+- [ ] wine/blocks/MediumWinePressBlock.java (49)
+- [ ] wine/blocks/SmallAgingBarrelBlock.java (49)
+- [ ] wine/blocks/SmallFermentationTankBlock.java (49)
+- [ ] wine/blocks/SmallWinePressBlock.java (49)
+- [ ] wine/blocks/WineBlocks.java (85)
+- [ ] wine/blocks/WineBottlingStationBlock.java (49)
+
+### wine/data
+- [ ] wine/data/GrapePlantData.java (30)
+
+### wine/items
+- [ ] wine/items/GrapeItem.java (72)
+- [ ] wine/items/GrapeSeedlingItem.java (42)
+- [ ] wine/items/WineBottleItem.java (149)
+- [ ] wine/items/WineGlassItem.java (44)
+- [ ] wine/items/WineItems.java (161)
+
+### wine/menu
+- [ ] wine/menu/CrushingStationMenu.java (75)
+- [ ] wine/menu/LargeAgingBarrelMenu.java (75)
+- [ ] wine/menu/LargeFermentationTankMenu.java (75)
+- [ ] wine/menu/LargeWinePressMenu.java (75)
+- [ ] wine/menu/MediumAgingBarrelMenu.java (75)
+- [ ] wine/menu/MediumFermentationTankMenu.java (75)
+- [ ] wine/menu/MediumWinePressMenu.java (75)
+- [ ] wine/menu/SmallAgingBarrelMenu.java (75)
+- [ ] wine/menu/SmallFermentationTankMenu.java (75)
+- [ ] wine/menu/SmallWinePressMenu.java (75)
+- [ ] wine/menu/WineBottlingStationMenu.java (76)
+- [ ] wine/menu/WineMenuTypes.java (66)
+
+### wine/network
+- [ ] wine/network/ProcessingMethodPacket.java (42)
+- [ ] wine/network/WineNetworking.java (44)
+
+### wine/screen
+- [ ] wine/screen/CrushingStationScreen.java (91)
+- [ ] wine/screen/LargeAgingBarrelScreen.java (91)
+- [ ] wine/screen/LargeFermentationTankScreen.java (91)
+- [ ] wine/screen/LargeWinePressScreen.java (91)
+- [ ] wine/screen/MediumAgingBarrelScreen.java (91)
+- [ ] wine/screen/MediumFermentationTankScreen.java (91)
+- [ ] wine/screen/MediumWinePressScreen.java (91)
+- [ ] wine/screen/SmallAgingBarrelScreen.java (91)
+- [ ] wine/screen/SmallFermentationTankScreen.java (91)
+- [ ] wine/screen/SmallWinePressScreen.java (91)
+- [ ] wine/screen/WineBottlingStationScreen.java (91)
+
+### world
+- [ ] world/CityBuilder.java (275)
+- [ ] world/CityPlan.java (188)
+- [ ] world/CityPopulator.java (354)
+- [ ] world/CityWaypoints.java (68)

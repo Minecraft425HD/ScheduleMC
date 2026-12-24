@@ -49,7 +49,7 @@ public class PressingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -72,8 +72,9 @@ public class PressingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             // Extract quality from NBT
             CompoundTag tag = handlerInput.getTag();
@@ -91,12 +92,16 @@ public class PressingStationBlockEntity extends AbstractItemHandlerBlockEntity i
         } else {
             inputStack = handlerInput.copy();
         }
+        butterOutput = itemHandler.getStackInSlot(1).copy();
+        powderOutput = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, butterOutput.copy());
-        itemHandler.setStackInSlot(2, powderOutput.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, butterOutput.copy());
+            itemHandler.setStackInSlot(2, powderOutput.copy());
+        });
     }
 
     public int getPressingProgressValue() {
@@ -108,6 +113,7 @@ public class PressingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

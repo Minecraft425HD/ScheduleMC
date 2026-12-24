@@ -61,7 +61,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1 || slot == 2) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -96,11 +96,12 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerHoney = itemHandler.getStackInSlot(0);
         ItemStack handlerJar = itemHandler.getStackInSlot(1);
         ItemStack handlerLid = itemHandler.getStackInSlot(2);
 
-        if (!handlerHoney.isEmpty() && honeyInput.isEmpty()) {
+        if (!handlerHoney.isEmpty() && !ItemStack.isSameItemSameTags(honeyInput, handlerHoney)) {
             honeyInput = handlerHoney.copy();
             CompoundTag tag = handlerHoney.getTag();
             if (tag != null) {
@@ -134,26 +135,35 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             quality = null;
             ageLevel = null;
             processingProgress = 0;
+        } else {
+            honeyInput = handlerHoney.copy();
         }
 
-        if (!handlerJar.isEmpty() && jarInput.isEmpty()) {
+        if (!handlerJar.isEmpty() && !ItemStack.isSameItemSameTags(jarInput, handlerJar)) {
             jarInput = handlerJar.copy();
         } else if (handlerJar.isEmpty()) {
             jarInput = ItemStack.EMPTY;
+        } else {
+            jarInput = handlerJar.copy();
         }
 
-        if (!handlerLid.isEmpty() && lidInput.isEmpty()) {
+        if (!handlerLid.isEmpty() && !ItemStack.isSameItemSameTags(lidInput, handlerLid)) {
             lidInput = handlerLid.copy();
         } else if (handlerLid.isEmpty()) {
             lidInput = ItemStack.EMPTY;
+        } else {
+            lidInput = handlerLid.copy();
         }
+        outputStack = itemHandler.getStackInSlot(3).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, honeyInput.copy());
-        itemHandler.setStackInSlot(1, jarInput.copy());
-        itemHandler.setStackInSlot(2, lidInput.copy());
-        itemHandler.setStackInSlot(3, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, honeyInput.copy());
+            itemHandler.setStackInSlot(1, jarInput.copy());
+            itemHandler.setStackInSlot(2, lidInput.copy());
+            itemHandler.setStackInSlot(3, outputStack.copy());
+        });
     }
 
     public int getProcessingProgress() {
@@ -177,6 +187,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

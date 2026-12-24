@@ -62,9 +62,9 @@ public abstract class AbstractConditioningTankBlockEntity extends AbstractItemHa
                 ItemStack stack = getStackInSlot(slot);
                 if (stack.isEmpty()) {
                     agingTicks[slot] = 0;
-                } else if (!stack.hasTag() || !stack.getTag().contains("AgingTicks")) {
-                    // New beer placed, reset aging
-                    agingTicks[slot] = 0;
+                } else {
+                    // Alter des eingelegten Biers uebernehmen (neues Bier hat keins)
+                    agingTicks[slot] = stack.hasTag() ? stack.getTag().getInt("AgingTicks") : 0;
                 }
             }
 

@@ -54,7 +54,7 @@ public class EnrobingMachineBlockEntity extends AbstractItemHandlerBlockEntity i
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -91,10 +91,11 @@ public class EnrobingMachineBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerChocolate = itemHandler.getStackInSlot(0);
         ItemStack handlerItem = itemHandler.getStackInSlot(1);
 
-        if (!handlerChocolate.isEmpty() && chocolateInput.isEmpty()) {
+        if (!handlerChocolate.isEmpty() && !ItemStack.isSameItemSameTags(chocolateInput, handlerChocolate)) {
             chocolateInput = handlerChocolate.copy();
             // Extract quality from NBT
             CompoundTag tag = handlerChocolate.getTag();
@@ -113,19 +114,22 @@ public class EnrobingMachineBlockEntity extends AbstractItemHandlerBlockEntity i
             chocolateInput = handlerChocolate.copy();
         }
 
-        if (!handlerItem.isEmpty() && itemInput.isEmpty()) {
+        if (!handlerItem.isEmpty() && !ItemStack.isSameItemSameTags(itemInput, handlerItem)) {
             itemInput = handlerItem.copy();
         } else if (handlerItem.isEmpty()) {
             itemInput = ItemStack.EMPTY;
         } else {
             itemInput = handlerItem.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, chocolateInput.copy());
-        itemHandler.setStackInSlot(1, itemInput.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, chocolateInput.copy());
+            itemHandler.setStackInSlot(1, itemInput.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getEnrobingProgressValue() {
@@ -137,6 +141,7 @@ public class EnrobingMachineBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

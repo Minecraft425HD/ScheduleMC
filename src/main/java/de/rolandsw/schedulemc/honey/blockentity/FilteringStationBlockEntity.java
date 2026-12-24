@@ -54,7 +54,7 @@ public class FilteringStationBlockEntity extends AbstractItemHandlerBlockEntity 
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -77,8 +77,9 @@ public class FilteringStationBlockEntity extends AbstractItemHandlerBlockEntity 
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             CompoundTag tag = handlerInput.getTag();
             if (tag != null) {
@@ -102,12 +103,16 @@ public class FilteringStationBlockEntity extends AbstractItemHandlerBlockEntity 
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
+        byproductStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
-        itemHandler.setStackInSlot(2, byproductStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+            itemHandler.setStackInSlot(2, byproductStack.copy());
+        });
     }
 
     public int getProcessingProgress() {
@@ -119,6 +124,7 @@ public class FilteringStationBlockEntity extends AbstractItemHandlerBlockEntity 
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

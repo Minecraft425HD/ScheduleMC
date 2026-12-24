@@ -34,10 +34,28 @@ public abstract class AbstractItemHandlerBlockEntity extends BlockEntity {
 
     /** Gemeinsamer ItemHandler – muss vom Subklassen-Konstruktor gesetzt werden. */
     protected ItemStackHandler itemHandler;
+    /** true, solange die Maschine ihre Felder in den ItemHandler zurueckschreibt. */
+    private boolean writingHandler;
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
     protected AbstractItemHandlerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    // ── Slot-Sync ─────────────────────────────────────────────────────────────
+
+    /** Schreibt mehrere Slots am Stueck, ohne dass onContentsChanged die Felder mit alten Slots ueberschreibt. */
+    protected final void writeHandler(Runnable writes) {
+        writingHandler = true;
+        try {
+            writes.run();
+        } finally {
+            writingHandler = false;
+        }
+    }
+
+    protected final boolean isWritingHandler() {
+        return writingHandler;
     }
 
     // ── Forge Capabilities ────────────────────────────────────────────────────

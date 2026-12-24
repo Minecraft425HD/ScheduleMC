@@ -43,7 +43,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -66,8 +66,9 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             pasteurizationProgress = 0;
         } else if (handlerInput.isEmpty()) {
@@ -76,11 +77,14 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public int getPasteurizationProgressValue() {
@@ -92,6 +96,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

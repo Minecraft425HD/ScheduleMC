@@ -120,8 +120,9 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             if (handlerInput.getItem() instanceof FreshTobaccoLeafItem) {
                 contentType = ContentType.TOBACCO;
@@ -144,11 +145,14 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public boolean addFreshLeaves(ItemStack stack) {
@@ -238,6 +242,7 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
 
         // ── Utility-Sperre: Trocknungsgestell pausiert bei ≥ 28 unbezahlten Tagen ─

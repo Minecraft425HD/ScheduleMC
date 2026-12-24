@@ -49,7 +49,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -77,10 +77,11 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerGrain = itemHandler.getStackInSlot(0);
         ItemStack handlerWater = itemHandler.getStackInSlot(1);
 
-        if (!handlerGrain.isEmpty() && maltedGrainStack.isEmpty()) {
+        if (!handlerGrain.isEmpty() && !ItemStack.isSameItemSameTags(maltedGrainStack, handlerGrain)) {
             maltedGrainStack = handlerGrain.copy();
 
             // Extract quality from NBT
@@ -101,19 +102,22 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
             maltedGrainStack = handlerGrain.copy();
         }
 
-        if (!handlerWater.isEmpty() && waterBucketStack.isEmpty()) {
+        if (!handlerWater.isEmpty() && !ItemStack.isSameItemSameTags(waterBucketStack, handlerWater)) {
             waterBucketStack = handlerWater.copy();
         } else if (handlerWater.isEmpty()) {
             waterBucketStack = ItemStack.EMPTY;
         } else {
             waterBucketStack = handlerWater.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, maltedGrainStack.copy());
-        itemHandler.setStackInSlot(1, waterBucketStack.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, maltedGrainStack.copy());
+            itemHandler.setStackInSlot(1, waterBucketStack.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getMashingProgressValue() {
@@ -125,6 +129,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

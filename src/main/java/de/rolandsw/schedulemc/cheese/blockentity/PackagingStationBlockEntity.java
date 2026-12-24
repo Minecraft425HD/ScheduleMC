@@ -54,7 +54,7 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -83,10 +83,11 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerWheel = itemHandler.getStackInSlot(0);
         ItemStack handlerPackaging = itemHandler.getStackInSlot(1);
 
-        if (!handlerWheel.isEmpty() && wheelInput.isEmpty()) {
+        if (!handlerWheel.isEmpty() && !ItemStack.isSameItemSameTags(wheelInput, handlerWheel)) {
             wheelInput = handlerWheel.copy();
             CompoundTag tag = handlerWheel.getTag();
             if (tag != null) {
@@ -114,13 +115,18 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
             ageLevel = null;
             wheelWeight = 0;
             packagingProgress = 0;
+        } else {
+            wheelInput = handlerWheel.copy();
         }
 
-        if (!handlerPackaging.isEmpty() && packagingInput.isEmpty()) {
+        if (!handlerPackaging.isEmpty() && !ItemStack.isSameItemSameTags(packagingInput, handlerPackaging)) {
             packagingInput = handlerPackaging.copy();
         } else if (handlerPackaging.isEmpty()) {
             packagingInput = ItemStack.EMPTY;
+        } else {
+            packagingInput = handlerPackaging.copy();
         }
+        output = itemHandler.getStackInSlot(2).copy();
     }
 
     public int getPackagingProgress() {
@@ -128,6 +134,7 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
@@ -152,17 +159,10 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
                 wheelInput.shrink(1);
                 packagingInput.shrink(1);
 
-                if (wheelInput.isEmpty()) {
-                    itemHandler.setStackInSlot(0, ItemStack.EMPTY);
-                } else {
+                writeHandler(() -> {
                     itemHandler.setStackInSlot(0, wheelInput.copy());
-                }
-
-                if (packagingInput.isEmpty()) {
-                    itemHandler.setStackInSlot(1, ItemStack.EMPTY);
-                } else {
                     itemHandler.setStackInSlot(1, packagingInput.copy());
-                }
+                });
 
                 packagingProgress = 0;
                 setChanged();

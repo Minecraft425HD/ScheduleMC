@@ -57,7 +57,7 @@ public class ProcessingStationBlockEntity extends AbstractItemHandlerBlockEntity
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -88,10 +88,11 @@ public class ProcessingStationBlockEntity extends AbstractItemHandlerBlockEntity
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerHoney = itemHandler.getStackInSlot(0);
         ItemStack handlerAdditive = itemHandler.getStackInSlot(1);
 
-        if (!handlerHoney.isEmpty() && honeyInput.isEmpty()) {
+        if (!handlerHoney.isEmpty() && !ItemStack.isSameItemSameTags(honeyInput, handlerHoney)) {
             honeyInput = handlerHoney.copy();
             CompoundTag tag = handlerHoney.getTag();
             if (tag != null) {
@@ -117,19 +118,26 @@ public class ProcessingStationBlockEntity extends AbstractItemHandlerBlockEntity
             quality = null;
             ageLevel = null;
             processingProgress = 0;
+        } else {
+            honeyInput = handlerHoney.copy();
         }
 
-        if (!handlerAdditive.isEmpty() && additiveInput.isEmpty()) {
+        if (!handlerAdditive.isEmpty() && !ItemStack.isSameItemSameTags(additiveInput, handlerAdditive)) {
             additiveInput = handlerAdditive.copy();
         } else if (handlerAdditive.isEmpty()) {
             additiveInput = ItemStack.EMPTY;
+        } else {
+            additiveInput = handlerAdditive.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, honeyInput.copy());
-        itemHandler.setStackInSlot(1, additiveInput.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, honeyInput.copy());
+            itemHandler.setStackInSlot(1, additiveInput.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getProcessingProgress() {
@@ -141,6 +149,7 @@ public class ProcessingStationBlockEntity extends AbstractItemHandlerBlockEntity
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 

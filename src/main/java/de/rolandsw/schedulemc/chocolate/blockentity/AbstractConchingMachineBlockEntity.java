@@ -66,7 +66,7 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot < totalSlots - 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -108,9 +108,10 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerCocoaMass = itemHandler.getStackInSlot(0);
 
-        if (!handlerCocoaMass.isEmpty() && cocoaMassInput.isEmpty()) {
+        if (!handlerCocoaMass.isEmpty() && !ItemStack.isSameItemSameTags(cocoaMassInput, handlerCocoaMass)) {
             cocoaMassInput = handlerCocoaMass.copy();
             // Extract quality from NBT
             CompoundTag tag = handlerCocoaMass.getTag();
@@ -132,7 +133,7 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
         // Sync ingredient slots
         for (int i = 0; i < ingredientInputs.length; i++) {
             ItemStack handlerIngredient = itemHandler.getStackInSlot(i + 1);
-            if (!handlerIngredient.isEmpty() && ingredientInputs[i].isEmpty()) {
+            if (!handlerIngredient.isEmpty() && !ItemStack.isSameItemSameTags(ingredientInputs[i], handlerIngredient)) {
                 ingredientInputs[i] = handlerIngredient.copy();
             } else if (handlerIngredient.isEmpty()) {
                 ingredientInputs[i] = ItemStack.EMPTY;
@@ -140,14 +141,17 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
                 ingredientInputs[i] = handlerIngredient.copy();
             }
         }
+        outputStack = itemHandler.getStackInSlot(1 + ingredientInputs.length).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, cocoaMassInput.copy());
-        for (int i = 0; i < ingredientInputs.length; i++) {
-            itemHandler.setStackInSlot(i + 1, ingredientInputs[i].copy());
-        }
-        itemHandler.setStackInSlot(1 + ingredientInputs.length, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, cocoaMassInput.copy());
+            for (int i = 0; i < ingredientInputs.length; i++) {
+                itemHandler.setStackInSlot(i + 1, ingredientInputs[i].copy());
+            }
+            itemHandler.setStackInSlot(1 + ingredientInputs.length, outputStack.copy());
+        });
     }
 
     public int getConchingProgressValue() {
@@ -161,6 +165,7 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
@@ -207,9 +212,10 @@ public abstract class AbstractConchingMachineBlockEntity extends AbstractItemHan
                 tag.putBoolean("HasVanilla", hasIngredient(ChocolateItems.VANILLA_EXTRACT.get()));
 
                 outputStack = conchedChocolate;
+                int batch = cocoaMassInput.getCount();
                 cocoaMassInput = ItemStack.EMPTY;
                 for (int i = 0; i < ingredientInputs.length; i++) {
-                    ingredientInputs[i] = ItemStack.EMPTY;
+                    ingredientInputs[i].shrink(batch);
                 }
                 conchingProgress = 0;
                 changed = true;

@@ -50,7 +50,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -76,10 +76,11 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerMilk = itemHandler.getStackInSlot(0);
         ItemStack handlerRennet = itemHandler.getStackInSlot(1);
 
-        if (!handlerMilk.isEmpty() && milkInput.isEmpty()) {
+        if (!handlerMilk.isEmpty() && !ItemStack.isSameItemSameTags(milkInput, handlerMilk)) {
             milkInput = handlerMilk.copy();
             curdlingProgress = 0;
         } else if (handlerMilk.isEmpty()) {
@@ -89,19 +90,22 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
             milkInput = handlerMilk.copy();
         }
 
-        if (!handlerRennet.isEmpty() && rennetInput.isEmpty()) {
+        if (!handlerRennet.isEmpty() && !ItemStack.isSameItemSameTags(rennetInput, handlerRennet)) {
             rennetInput = handlerRennet.copy();
         } else if (handlerRennet.isEmpty()) {
             rennetInput = ItemStack.EMPTY;
         } else {
             rennetInput = handlerRennet.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, milkInput.copy());
-        itemHandler.setStackInSlot(1, rennetInput.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, milkInput.copy());
+            itemHandler.setStackInSlot(1, rennetInput.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getCurdlingProgressValue() {
@@ -113,6 +117,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
