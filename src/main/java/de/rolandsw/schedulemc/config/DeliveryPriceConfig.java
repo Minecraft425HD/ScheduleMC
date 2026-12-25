@@ -76,6 +76,11 @@ public class DeliveryPriceConfig {
      * Nutze getDynamicPrice() für den UDPS-angepassten Preis.
      */
     public static int getBasePrice(Item item) {
+        // Fahrzeuge kauft ein Händler zu 60 % seines Verkaufspreises ein, wie andere Waren
+        if (item instanceof de.rolandsw.schedulemc.vehicle.items.VehicleItem vehicle && vehicle.type.sale != null
+                && !PRICES.containsKey(item)) {
+            return vehicle.type.sale.price() * 6 / 10;
+        }
         return PRICES.getOrDefault(item, defaultPrice);
     }
 

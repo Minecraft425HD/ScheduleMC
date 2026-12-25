@@ -1,10 +1,10 @@
 package de.rolandsw.schedulemc.vehicle.blocks.tileentity;
 
 import de.rolandsw.schedulemc.vehicle.blocks.ModBlocks;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
-import de.rolandsw.schedulemc.vehicle.gui.ContainerWorkshop;
-import de.rolandsw.schedulemc.vehicle.gui.TileEntityContainerProvider;
-import de.maxhenkel.corelib.blockentity.ITickableBlockEntity;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
+import de.rolandsw.schedulemc.vehicle.menu.WorkshopMenu;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-public class TileEntityWorkshop extends TileEntityBase implements ITickableBlockEntity {
+public class TileEntityWorkshop extends TileEntityBase {
 
     private static final double DETECTION_RADIUS = 1.5D;
     private static final double PRE_SCAN_RADIUS = 3.0D;
@@ -84,17 +84,14 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
                                      scanCenter.add(DETECTION_RADIUS, DETECTION_RADIUS, DETECTION_RADIUS));
 
         // Find vehicles in detection range
-        List<EntityGenericVehicle> vehicles = level.getEntitiesOfClass(
-            EntityGenericVehicle.class,
-            detectionBox,
-            vehicle -> !vehicle.isRemoved()
-        );
+        // Große Fahrzeuge werden an jedem Kasten ihrer Hitbox erkannt
+        List<VehicleEntity> vehicles = VehicleEntity.vehiclesIn(level, detectionBox);
 
         boolean vehicleNearby = !vehicles.isEmpty();
 
         if (vehicleNearby) {
             // Get the nearest vehicle
-            EntityGenericVehicle nearestVehicle = vehicles.stream()
+            VehicleEntity nearestVehicle = vehicles.stream()
                 .min((v1, v2) -> Double.compare(
                     v1.distanceToSqr(scanCenter),
                     v2.distanceToSqr(scanCenter)
@@ -108,11 +105,9 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
                     guiOpenedForCurrentVehicle = false;
                 }
 
-                // Lock the vehicle if it has a driver and isn't already locked
-                if (nearestVehicle.getControllingPassenger() instanceof Player driver) {
-                    if (!nearestVehicle.isLockedInWorkshop()) {
-                        lockVehicle(nearestVehicle, driver);
-                    }
+                // Pro Besuch einmal festhalten; nach dem Bezahlen darf das Fahrzeug wegfahren
+                if (!guiOpenedForCurrentVehicle && nearestVehicle.getControllingPassenger() instanceof Player driver) {
+                    lockVehicle(nearestVehicle, driver);
                 }
 
                 // Track this vehicle
@@ -125,6 +120,11 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
                     level.playSound(null, getBlockPos(), SoundEvents.NOTE_BLOCK_PLING.value(),
                                   SoundSource.BLOCKS, 0.5F, 1.2F);
                 }
+            }
+            // Niemand bedient mehr die Werkstatt (z. B. abgemeldet): wieder freigeben
+            if (nearestVehicle != null && nearestVehicle.isLockedInWorkshop() && !(nearestVehicle.getDriver() instanceof ServerPlayer served
+                    && served.containerMenu instanceof WorkshopMenu)) {
+                nearestVehicle.unlockFromWorkshop();
             }
         } else {
             // No vehicle nearby
@@ -145,7 +145,7 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
         wasVehicleNearby = vehicleNearby;
     }
 
-    private void lockVehicle(EntityGenericVehicle vehicle, Player driver) {
+    private void lockVehicle(VehicleEntity vehicle, Player driver) {
         vehicle.lockInWorkshop(getBlockPos());
 
         // Play lock sound
@@ -166,7 +166,7 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
     }
 
     private void unlockTrackedVehicle() {
-        EntityGenericVehicle vehicle = getTrackedVehicle();
+        VehicleEntity vehicle = getTrackedVehicle();
         if (vehicle != null) {
             vehicle.unlockFromWorkshop();
 
@@ -206,7 +206,7 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
     }
 
     @Nullable
-    public EntityGenericVehicle getTrackedVehicle() {
+    public VehicleEntity getTrackedVehicle() {
         if (level == null || trackedVehicleUUID == null) {
             return null;
         }
@@ -215,20 +215,16 @@ public class TileEntityWorkshop extends TileEntityBase implements ITickableBlock
         Vec3 scanCenter = Vec3.atCenterOf(getBlockPos());
         AABB searchBox = new AABB(scanCenter.subtract(10, 10, 10), scanCenter.add(10, 10, 10));
 
-        return level.getEntitiesOfClass(EntityGenericVehicle.class, searchBox)
+        return level.getEntitiesOfClass(VehicleEntity.class, searchBox)
             .stream()
             .filter(v -> v.getUUID().equals(trackedVehicleUUID))
             .findFirst()
             .orElse(null);
     }
 
-    public void openWorkshopGUI(ServerPlayer player, EntityGenericVehicle vehicle) {
-        TileEntityContainerProvider.openGui(player, this, packetBuffer -> {
-            // Send vehicle UUID to client
-            packetBuffer.writeUUID(vehicle.getUUID());
-        }, (i, playerInventory, playerEntity) ->
-            new ContainerWorkshop(i, vehicle, this, playerInventory)
-        );
+    public void openWorkshopGUI(ServerPlayer player, VehicleEntity vehicle) {
+        NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inventory, p) -> new WorkshopMenu(id, inventory, vehicle, this), getName()),
+                buf -> buf.writeVarInt(vehicle.getId()));
     }
 
     @Override

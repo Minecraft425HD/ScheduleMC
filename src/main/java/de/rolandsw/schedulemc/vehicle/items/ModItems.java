@@ -1,8 +1,8 @@
 package de.rolandsw.schedulemc.vehicle.items;
 
 import de.rolandsw.schedulemc.vehicle.Main;
+import de.rolandsw.schedulemc.vehicle.TireType;
 import de.rolandsw.schedulemc.vehicle.blocks.ModBlocks;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartRegistry;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -22,29 +22,30 @@ public class ModItems {
     public static final RegistryObject<VehicleSpawnTool> VEHICLE_SPAWN_TOOL = ITEM_REGISTER.register("spawn_tool", () -> new VehicleSpawnTool());
 
     // Tire items (remain as physical items, shown in creative tab)
-    public static final RegistryObject<ItemVehiclePart> STANDARD_TIRE = ITEM_REGISTER.register("standard_tire", () -> new ItemVehiclePart(PartRegistry.STANDARD_TIRE));
-    public static final RegistryObject<ItemVehiclePart> SPORT_TIRE = ITEM_REGISTER.register("sport_tire", () -> new ItemVehiclePart(PartRegistry.SPORT_TIRE));
-    public static final RegistryObject<ItemVehiclePart> PREMIUM_TIRE = ITEM_REGISTER.register("premium_tire", () -> new ItemVehiclePart(PartRegistry.PREMIUM_TIRE));
-    public static final RegistryObject<ItemVehiclePart> OFFROAD_TIRE = ITEM_REGISTER.register("offroad_tire", () -> new ItemVehiclePart(PartRegistry.OFFROAD_TIRE));
-    public static final RegistryObject<ItemVehiclePart> ALLTERRAIN_TIRE = ITEM_REGISTER.register("allterrain_tire", () -> new ItemVehiclePart(PartRegistry.ALLTERRAIN_TIRE));
-    public static final RegistryObject<ItemVehiclePart> HEAVY_DUTY_TIRE = ITEM_REGISTER.register("heavyduty_tire", () -> new ItemVehiclePart(PartRegistry.HEAVY_DUTY_TIRE));
-    public static final RegistryObject<ItemVehiclePart> WINTER_TIRE = ITEM_REGISTER.register("winter_tire", () -> new ItemVehiclePart(PartRegistry.WINTER_TIRE));
-
-    // Internal vehicle part item (replaces all non-tire part items)
-    // Not shown in creative tab, no player-facing texture required
-    public static final RegistryObject<InternalVehiclePartItem> INTERNAL_VEHICLE_PART = ITEM_REGISTER.register("internal_vehicle_part", () -> new InternalVehiclePartItem());
-
-    // Pre-built vehicles
-    public static final RegistryObject<ItemSpawnVehicle> SPAWN_VEHICLE_OAK = ITEM_REGISTER.register("limousine", () -> new ItemSpawnVehicle(PartRegistry.LIMOUSINE_CHASSIS));
-    public static final RegistryObject<ItemSpawnVehicle> SPAWN_VEHICLE_BIG_OAK = ITEM_REGISTER.register("van", () -> new ItemSpawnVehicle(PartRegistry.VAN_CHASSIS));
-    public static final RegistryObject<ItemSpawnVehicle> SPAWN_VEHICLE_WHITE_TRANSPORTER = ITEM_REGISTER.register("truck", () -> new ItemSpawnVehicle(PartRegistry.TRUCK_CHASSIS));
-    public static final RegistryObject<ItemSpawnVehicle> SPAWN_VEHICLE_WHITE_SUV = ITEM_REGISTER.register("suv", () -> new ItemSpawnVehicle(PartRegistry.OFFROAD_CHASSIS));
-    public static final RegistryObject<ItemSpawnVehicle> SPAWN_VEHICLE_WHITE_SPORT = ITEM_REGISTER.register("sports_car", () -> new ItemSpawnVehicle(PartRegistry.LUXUS_CHASSIS));
+    public static final RegistryObject<TireItem> STANDARD_TIRE = ITEM_REGISTER.register("standard_tire", () -> new TireItem(TireType.STANDARD));
+    public static final RegistryObject<TireItem> SPORT_TIRE = ITEM_REGISTER.register("sport_tire", () -> new TireItem(TireType.SPORT));
+    public static final RegistryObject<TireItem> PREMIUM_TIRE = ITEM_REGISTER.register("premium_tire", () -> new TireItem(TireType.PREMIUM));
+    public static final RegistryObject<TireItem> OFFROAD_TIRE = ITEM_REGISTER.register("offroad_tire", () -> new TireItem(TireType.OFFROAD));
+    public static final RegistryObject<TireItem> ALLTERRAIN_TIRE = ITEM_REGISTER.register("allterrain_tire", () -> new TireItem(TireType.ALLTERRAIN));
+    public static final RegistryObject<TireItem> HEAVY_DUTY_TIRE = ITEM_REGISTER.register("heavyduty_tire", () -> new TireItem(TireType.HEAVYDUTY));
+    public static final RegistryObject<TireItem> WINTER_TIRE = ITEM_REGISTER.register("winter_tire", () -> new TireItem(TireType.WINTER));
 
     public static final RegistryObject<ItemCarJack> WAGON_JACK = ITEM_REGISTER.register("wagon_jack", ItemCarJack::new);
 
     public static final RegistryObject<Item> FUEL_STATION = ITEM_REGISTER.register("fuel_station", () -> ModBlocks.FUEL_STATION.get().toItem());
     public static final RegistryObject<Item> WORKSHOP = ITEM_REGISTER.register("workshop", () -> ModBlocks.WORKSHOP.get().toItem());
+
+    public static Item tire(TireType type) {
+        return switch (type) {
+            case STANDARD -> STANDARD_TIRE.get();
+            case SPORT -> SPORT_TIRE.get();
+            case PREMIUM -> PREMIUM_TIRE.get();
+            case WINTER -> WINTER_TIRE.get();
+            case OFFROAD -> OFFROAD_TIRE.get();
+            case ALLTERRAIN -> ALLTERRAIN_TIRE.get();
+            case HEAVYDUTY -> HEAVY_DUTY_TIRE.get();
+        };
+    }
 
     public static void init(IEventBus modEventBus) {
         ITEM_REGISTER.register(modEventBus);

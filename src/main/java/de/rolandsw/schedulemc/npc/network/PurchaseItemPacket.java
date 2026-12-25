@@ -8,7 +8,7 @@ import de.rolandsw.schedulemc.level.ProducerLevel;
 import de.rolandsw.schedulemc.util.PacketHandler;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry;
-import de.rolandsw.schedulemc.vehicle.items.ItemSpawnVehicle;
+import de.rolandsw.schedulemc.vehicle.items.VehicleItem;
 import de.rolandsw.schedulemc.vehicle.vehicle.VehiclePurchaseHandler;
 import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.npc.data.MerchantCategory;
@@ -219,7 +219,7 @@ public class PurchaseItemPacket {
 
         // Spezialbehandlung für Fahrzeuge (Autohändler)
         if (merchant.getMerchantCategory() == MerchantCategory.CAR_DEALER &&
-            entry.getItem().getItem() instanceof ItemSpawnVehicle) {
+            entry.getItem().getItem() instanceof VehicleItem vehicleItem) {
             if (quantity != 1) {
                 return; // es wird genau ein Fahrzeug geliefert
             }
@@ -231,7 +231,7 @@ public class PurchaseItemPacket {
             boolean success = VehiclePurchaseHandler.purchaseVehicle(
                 player,
                 merchant.getNpcData().getNpcUUID(),
-                entry.getItem(),
+                vehicleItem.type,
                 totalPrice
             );
 

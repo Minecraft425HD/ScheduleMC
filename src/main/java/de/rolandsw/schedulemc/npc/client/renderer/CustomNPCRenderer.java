@@ -36,8 +36,6 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
 
     public CustomNPCRenderer(EntityRendererProvider.Context context) {
         super(context, new CustomNPCModel(context.bakeLayer(CustomNPCModel.LAYER_LOCATION)), 0.5F);
-        this.addLayer(new NPCVehicleLayer(this));
-        this.addLayer(new NPCSirenLayer(this)); // Feature 2: Polizei-Blaulicht
         this.addLayer(new NPCHeldItemLayer(this)); // Waffe in der Hand (Polizei im Kampf)
     }
 
@@ -68,8 +66,23 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
     @Override
     public void render(CustomNPCEntity entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        if (entity.isDriving()) {
+            NPCCar.draw(entity, partialTicks, poseStack, buffer, packedLight);
+            net.minecraft.world.phys.Vec3 seat = NPCCar.seatOffset(entity);
+            poseStack.pushPose();
+            poseStack.translate(seat.x, seat.y, seat.z);
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+            poseStack.popPose();
+        } else {
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        }
         de.rolandsw.schedulemc.npc.overhead.NPCOverheadRenderer.render(entity, poseStack, buffer, packedLight);
+    }
+
+    /** Beim Fahren sitzt der NPC in Fahrtrichtung, auch wenn sein Körper noch anders gedreht ist. */
+    @Override
+    protected void setupRotations(CustomNPCEntity entity, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entity, poseStack, ageInTicks, entity.isDriving() ? entity.getVehicleYaw() : rotationYaw, partialTicks);
     }
 
     @Override

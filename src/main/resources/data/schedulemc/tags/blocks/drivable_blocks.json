@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:gray_concrete",
+    "minecraft:black_concrete",
+    "minecraft:light_gray_concrete",
+    "minecraft:white_concrete",
+    "minecraft:yellow_concrete",
+    "minecraft:smooth_stone",
+    "minecraft:stone_bricks",
+    "minecraft:polished_andesite",
+    "minecraft:dirt_path",
+    "minecraft:gravel"
+  ]
+}

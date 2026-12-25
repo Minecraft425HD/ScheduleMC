@@ -615,11 +615,9 @@ public class EconomyController {
         registerProduct("HONEY_MANUKA", 18.0, ItemCategory.HONEY);
 
         // ═══ FAHRZEUGE ═══
-        registerProduct("VEHICLE_OAK", 5000.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_BIG_OAK", 7500.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_SUV", 10000.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_TRANSPORTER", 12000.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_SPORT", 15000.0, ItemCategory.VEHICLE);
+        for (de.rolandsw.schedulemc.vehicle.VehicleType type : de.rolandsw.schedulemc.vehicle.VehicleType.values()) {
+            if (type.sale != null) registerProduct("VEHICLE_" + type.name(), type.sale.price(), ItemCategory.VEHICLE);
+        }
 
         // ═══ TÖPFE ═══
         registerProduct("POT_TERRACOTTA", 20.0, ItemCategory.POT);

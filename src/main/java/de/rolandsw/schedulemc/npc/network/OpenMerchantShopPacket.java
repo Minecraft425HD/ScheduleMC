@@ -146,6 +146,12 @@ public class OpenMerchantShopPacket {
                             } else {
                                 actualStock = entry.getStock();
                             }
+                            // Fahrzeuge: nur so viele, wie heute und diese Woche noch verkauft werden
+                            if (entry.getItem().getItem() instanceof de.rolandsw.schedulemc.vehicle.items.VehicleItem vehicle
+                                    && npc.getNpcData() != null) {
+                                actualStock = Math.min(actualStock, de.rolandsw.schedulemc.vehicle.vehicle.VehicleSalesLimits
+                                        .get(player.serverLevel()).remaining(player.serverLevel(), npc.getNpcData().getNpcUUID(), vehicle.type));
+                            }
                             buf.writeInt(actualStock);
 
                             // Level-Voraussetzung: aus ShopEntry oder Katalog-Fallback

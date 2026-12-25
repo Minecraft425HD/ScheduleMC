@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.vehicle.util;
 
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.TireSeasonType;
+import de.rolandsw.schedulemc.vehicle.TireSeasonType;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.ModList;
 

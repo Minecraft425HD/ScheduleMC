@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.towing.network;
 
+import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.ScheduleMC;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.PlotManager;
@@ -8,7 +9,8 @@ import de.rolandsw.schedulemc.towing.MembershipManager;
 import de.rolandsw.schedulemc.towing.TowingYardManager;
 import de.rolandsw.schedulemc.towing.TowingYardParkingSpot;
 import de.rolandsw.schedulemc.util.PacketHandler;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
+import de.rolandsw.schedulemc.vehicle.VehicleType;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -47,7 +49,7 @@ public class RequestTowingPacket {
 
             // Find vehicle entity
             Entity entity = level.getEntity(vehicleEntityId);
-            if (!(entity instanceof EntityGenericVehicle vehicle)) {
+            if (!(entity instanceof VehicleEntity vehicle) || vehicle.type.kind != VehicleType.Kind.LAND) {
                 sender.displayClientMessage(
                     Component.translatable("towing.error.vehicle_not_found"),
                     false
@@ -112,12 +114,12 @@ public class RequestTowingPacket {
             }
 
             // Save current vehicle state
-            float currentDamage = vehicle.getDamageComponent().getDamage();
-            boolean engineWasRunning = vehicle.getPhysicsComponent().isStarted();
+            float currentDamage = vehicle.getDamage();
+            boolean engineWasRunning = vehicle.isEngineOn();
 
             // Apply -10% damage reduction
-            float newDamage = Math.max(0, currentDamage - 10f);
-            vehicle.getDamageComponent().setDamage(newDamage);
+            float newDamage = Math.max(0, currentDamage - ModConfigHandler.VEHICLE_SERVER.towingDamageReductionPercent.get());
+            vehicle.condition().setDamage(newDamage);
 
             // Park vehicle at towing yard
             freeSpot.parkVehicle(
@@ -128,21 +130,14 @@ public class RequestTowingPacket {
                 engineWasRunning
             );
 
-            // Teleport vehicle to parking spot
-            vehicle.teleportTo(
-                yardPos.getX() + 0.5,
-                yardPos.getY(),
-                yardPos.getZ() + 0.5
-            );
+            // Auf den Stellplatz stellen, so gedreht, dass nichts im Weg ist
+            vehicle.parkAt(yardPos);
 
             // Mark vehicle as on towing yard to disable fuel consumption
-            vehicle.setIsOnTowingYard(true);
+            vehicle.setOnTowingYard(true);
 
             // Keep engine running when parked at towing yard
-            de.rolandsw.schedulemc.vehicle.entity.vehicle.components.PhysicsComponent physics = vehicle.getPhysicsComponent();
-            if (physics != null && !physics.isStarted()) {
-                physics.setStarted(true, false, false); // Start without playing sound
-            }
+            vehicle.condition().runEngine();
 
             // Membership statistics: count this tow
             de.rolandsw.schedulemc.towing.MembershipManager.recordTow(sender.getUUID());

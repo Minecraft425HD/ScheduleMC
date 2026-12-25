@@ -955,6 +955,12 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     // Verhindern von Despawning
+    /** Beim Fahren ist das Fahrzeug um den NPC herum mit sichtbar. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return isDriving() ? super.getBoundingBoxForCulling().inflate(3) : super.getBoundingBoxForCulling();
+    }
+
     @Override
     public boolean isPersistenceRequired() {
         return true;

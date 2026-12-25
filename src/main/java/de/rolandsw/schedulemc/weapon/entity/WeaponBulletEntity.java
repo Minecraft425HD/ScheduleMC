@@ -77,6 +77,11 @@ public class WeaponBulletEntity extends AbstractArrow {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();
+        de.rolandsw.schedulemc.vehicle.entity.VehicleEntity vehicle = de.rolandsw.schedulemc.vehicle.entity.VehicleEntity.of(target);
+        if (vehicle != null && !this.level().isClientSide) {
+            // Kugeln beschädigen Fahrzeuge, nehmen sie aber nie auf
+            vehicle.hurt(vehicle.damageSources().arrow(this, this.getOwner() instanceof LivingEntity le ? le : null), this.entityData.get(DAMAGE));
+        }
         if (target instanceof LivingEntity living) {
             float damage = this.entityData.get(DAMAGE);
             String ammoTypeId = this.entityData.get(AMMO_TYPE);

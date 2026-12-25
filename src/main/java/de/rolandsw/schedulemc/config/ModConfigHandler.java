@@ -294,8 +294,6 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.DoubleValue WORKSHOP_TANK_UPGRADE_COST_LVL3;
         public final ForgeConfigSpec.DoubleValue WORKSHOP_TIRE_UPGRADE_COST;
         public final ForgeConfigSpec.DoubleValue WORKSHOP_PAINT_CHANGE_COST;
-        public final ForgeConfigSpec.DoubleValue WORKSHOP_FENDER_UPGRADE_COST_LVL2;
-        public final ForgeConfigSpec.DoubleValue WORKSHOP_FENDER_UPGRADE_COST_LVL3;
 
         public Common(ForgeConfigSpec.Builder builder) {
             
@@ -1001,14 +999,6 @@ public class ModConfigHandler {
                     .comment("Cost for paint change")
                     .defineInRange("paint_change_cost", 100.0, 10.0, 5000.0);
 
-            WORKSHOP_FENDER_UPGRADE_COST_LVL2 = builder
-                    .comment("Cost for fender upgrade level 2 (Basic -> Chrome)")
-                    .defineInRange("fender_upgrade_cost_lvl2", 250.0, 10.0, 5000.0);
-
-            WORKSHOP_FENDER_UPGRADE_COST_LVL3 = builder
-                    .comment("Cost for fender upgrade level 3 (Chrome -> Sport)")
-                    .defineInRange("fender_upgrade_cost_lvl3", 500.0, 10.0, 10000.0);
-
             builder.pop();
 
             builder.comment("Bank System Settings")
@@ -1242,9 +1232,14 @@ public class ModConfigHandler {
                     "HONEY_ACACIA=6.0", "HONEY_WILDFLOWER=8.0",
                     "HONEY_FOREST=11.0", "HONEY_MANUKA=18.0",
                     // Fahrzeuge
-                    "VEHICLE_OAK=5000.0", "VEHICLE_BIG_OAK=7500.0",
-                    "VEHICLE_SUV=10000.0", "VEHICLE_TRANSPORTER=12000.0",
-                    "VEHICLE_SPORT=15000.0",
+                    "VEHICLE_SMALL_CAR=5000.0", "VEHICLE_COMPACT_CAR=7000.0",
+                    "VEHICLE_STATION_WAGON=7500.0", "VEHICLE_CONVERTIBLE=11000.0",
+                    "VEHICLE_SPORTS_CAR=15000.0", "VEHICLE_SUV=10000.0",
+                    "VEHICLE_OFF_ROAD_CAR=13000.0", "VEHICLE_OFFROADER=11000.0",
+                    "VEHICLE_DELIVERY_VAN=12000.0", "VEHICLE_LARGE_PICKUP=12500.0",
+                    "VEHICLE_SMALL_PICKUP=8000.0", "VEHICLE_MOTORCYCLE=3000.0",
+                    "VEHICLE_QUAD=4000.0", "VEHICLE_MOTORBOAT=20000.0",
+                    "VEHICLE_AIRPLANE=75000.0",
                     // Toepfe
                     "POT_TERRACOTTA=20.0", "POT_CERAMIC=40.0",
                     "POT_IRON=80.0", "POT_GOLDEN=150.0",

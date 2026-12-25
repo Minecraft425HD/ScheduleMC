@@ -125,11 +125,7 @@ public class ModCreativeTabs {
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.blocks.ModBlocks.WORKSHOP.get()));
 
                 // Fahrzeuge
-                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.SPAWN_VEHICLE_OAK.get()));
-                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.SPAWN_VEHICLE_BIG_OAK.get()));
-                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.SPAWN_VEHICLE_WHITE_TRANSPORTER.get()));
-                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.SPAWN_VEHICLE_WHITE_SUV.get()));
-                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.SPAWN_VEHICLE_WHITE_SPORT.get()));
+                de.rolandsw.schedulemc.vehicle.VehicleRegistry.items().forEach(output::accept);
 
                 // Fahrzeug-Items (nur spieler-relevante Items)
                 output.accept(ItemDieselCanister.createPreFilledStack());

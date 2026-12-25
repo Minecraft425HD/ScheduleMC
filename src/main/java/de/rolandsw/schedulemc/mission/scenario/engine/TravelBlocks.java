@@ -4,13 +4,8 @@ import de.rolandsw.schedulemc.gang.scenario.ObjectiveType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.util.Tx;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartBody;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartLimousineChassis;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartLuxusChassis;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartOffroadChassis;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartTruckChassis;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.PartVanChassis;
+import de.rolandsw.schedulemc.vehicle.VehicleType;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -167,19 +162,22 @@ final class TravelBlocks {
                 .of(c -> Tx.c("Park a vehicle at %s and get out.", c.plotName("plot_id")))
                 .onStart(c -> waypointPlot(c, "plot_id"))
                 .until((c, p) -> {
-                    EntityGenericVehicle vehicle = nearVehicle(c, p, 6);
-                    return p.getVehicle() == null && vehicle != null && Math.abs(vehicle.getSpeed()) < 0.05F
+                    VehicleEntity vehicle = nearVehicle(c, p, 6);
+                    return p.getVehicle() == null && vehicle != null && vehicle.groundSpeed() < 0.05F
                             && c.onPlot(vehicle, "plot_id", c.num("radius", 5));
                 }));
 
         map.put(ObjectiveType.HIJACK_VEHICLE, Step
                 .of(c -> Tx.c("Sneak next to someone else's vehicle to break it open."))
                 .sneak(Step::byDifficulty, (c, p) -> {
-                    EntityGenericVehicle vehicle = nearVehicle(c, p, 4);
+                    VehicleEntity vehicle = nearVehicle(c, p, 4);
                     return vehicle != null && !p.getUUID().equals(vehicle.getOwnerId());
                 }, (c, p) -> {
-                    EntityGenericVehicle vehicle = nearVehicle(c, p, 4);
-                    if (vehicle != null) p.startRiding(vehicle);
+                    VehicleEntity vehicle = nearVehicle(c, p, 4);
+                    if (vehicle != null) {
+                        vehicle.setLocked(false, true);
+                        p.startRiding(vehicle);
+                    }
                     c.tell("§aThe vehicle is yours.");
                 }));
 
@@ -187,11 +185,11 @@ final class TravelBlocks {
                 .of(c -> Tx.c("Bring a vehicle to %s and sneak next to it to repair it.", c.plotName("plot_id")))
                 .onStart(c -> waypointPlot(c, "plot_id"))
                 .sneak(c -> 100, (c, p) -> {
-                    EntityGenericVehicle vehicle = nearVehicle(c, p, 4);
+                    VehicleEntity vehicle = nearVehicle(c, p, 4);
                     return vehicle != null && c.onPlot(vehicle, "plot_id", 8);
                 }, (c, p) -> {
-                    EntityGenericVehicle vehicle = nearVehicle(c, p, 4);
-                    if (vehicle != null) vehicle.getDamageComponent().setDamage(0F);
+                    VehicleEntity vehicle = nearVehicle(c, p, 4);
+                    if (vehicle != null) vehicle.condition().setDamage(0F);
                     c.tell("§aThe vehicle has been repaired.");
                 }));
 
@@ -199,10 +197,10 @@ final class TravelBlocks {
                 .of(c -> Tx.c("Refuel a vehicle at %s.", c.plotName("plot_id")))
                 .onStart(c -> waypointPlot(c, "plot_id"))
                 .until((c, p) -> {
-                    EntityGenericVehicle vehicle = nearVehicle(c, p, 8);
+                    VehicleEntity vehicle = nearVehicle(c, p, 8);
                     if (vehicle == null || !c.onPlot(vehicle, "plot_id", 12)) return false;
                     String key = "fuel_" + vehicle.getUUID();
-                    int fuel = vehicle.getFuelAmount();
+                    int fuel = vehicle.getFuel();
                     String before = c.state.data.putIfAbsent(key, String.valueOf(fuel));
                     return before != null && fuel > Integer.parseInt(before);
                 }));
@@ -247,33 +245,28 @@ final class TravelBlocks {
     static boolean driving(BlockContext c, ServerPlayer player) {
         Entity vehicle = player.getVehicle();
         String type = c.str("vehicle_type", "CAR");
-        if ("BOAT".equals(type)) return vehicle instanceof Boat;
-        return vehicle instanceof EntityGenericVehicle car && car.getDriver() == player && matchesType(car, type);
+        if ("BOAT".equals(type)) return vehicle instanceof Boat || vehicle instanceof VehicleEntity boat && boat.type == VehicleType.MOTORBOAT;
+        return vehicle instanceof VehicleEntity car && car.getDriver() == player && matchesType(car, type);
     }
 
     static float speed(ServerPlayer player) {
-        return player.getVehicle() instanceof EntityGenericVehicle car ? Math.abs(car.getSpeed()) : 0F;
+        return player.getVehicle() instanceof VehicleEntity car ? car.groundSpeed() : 0F;
     }
 
-    static boolean matchesType(EntityGenericVehicle vehicle, String type) {
-        PartBody body = vehicle.getPartByClass(PartBody.class);
+    static boolean matchesType(VehicleEntity vehicle, String type) {
         return switch (type) {
-            case "TRUCK" -> body instanceof PartTruckChassis;
-            case "VAN" -> body instanceof PartVanChassis;
-            case "OFFROAD" -> body instanceof PartOffroadChassis;
-            case "LIMOUSINE" -> body instanceof PartLimousineChassis;
-            case "LUXURY" -> body instanceof PartLuxusChassis;
+            case "TRUCK", "VAN", "OFFROAD", "LIMOUSINE", "LUXURY" -> vehicle.type.is(VehicleType.Category.valueOf(type));
             default -> true;
         };
     }
 
     @Nullable
-    static EntityGenericVehicle nearVehicle(BlockContext c, ServerPlayer player, int distance) {
+    static VehicleEntity nearVehicle(BlockContext c, ServerPlayer player, int distance) {
         String type = c.str("vehicle_type", "CAR");
-        EntityGenericVehicle best = null;
-        double bestDistance = (double) distance * distance;
-        for (EntityGenericVehicle vehicle : player.serverLevel().getEntitiesOfClass(EntityGenericVehicle.class,
-                player.getBoundingBox().inflate(distance), v -> matchesType(v, type))) {
+        VehicleEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (VehicleEntity vehicle : VehicleEntity.vehiclesIn(player.serverLevel(), player.getBoundingBox().inflate(distance))) {
+            if (!matchesType(vehicle, type)) continue;
             double d = vehicle.distanceToSqr(player);
             if (d <= bestDistance) {
                 bestDistance = d;

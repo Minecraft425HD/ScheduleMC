@@ -1,8 +1,8 @@
 package de.rolandsw.schedulemc.vehicle.blocks;
 
 import de.rolandsw.schedulemc.vehicle.blocks.tileentity.TileEntityWorkshop;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
-import de.maxhenkel.corelib.blockentity.SimpleBlockEntityTicker;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
+import de.rolandsw.schedulemc.vehicle.blocks.tileentity.TileEntityBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -31,7 +31,7 @@ public class BlockWorkshop extends BlockOrientableHorizontal {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof TileEntityWorkshop workshop) {
                 // Try to find a vehicle near the workshop
-                EntityGenericVehicle vehicle = workshop.getTrackedVehicle();
+                VehicleEntity vehicle = workshop.getTrackedVehicle();
 
                 if (vehicle != null && !vehicle.isRemoved()) {
                     // Open workshop GUI with the tracked vehicle
@@ -60,6 +60,8 @@ public class BlockWorkshop extends BlockOrientableHorizontal {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return new SimpleBlockEntityTicker<>();
+        return (tickLevel, pos, tickState, entity) -> {
+            if (entity instanceof TileEntityBase base) base.tick();
+        };
     }
 }

@@ -1,6 +1,6 @@
 package de.rolandsw.schedulemc.vehicle.blocks;
 
-import de.maxhenkel.corelib.block.DirectionalVoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -30,23 +30,8 @@ public class BlockFuelStationTop extends BlockBase {
     public static VoxelShape SHAPE_NEAST_WEST = Block.box(5D, -16D, 2D, 11D, 15D, 14D);
     public static VoxelShape SHAPE_SLAB = Block.box(0D, -16D, 0D, 16D, -8D, 16D);
 
-    private static final DirectionalVoxelShape SHAPES = new DirectionalVoxelShape.Builder()
-            .direction(Direction.NORTH,
-                    SHAPE_NORTH_SOUTH,
-                    SHAPE_SLAB
-            )
-            .direction(Direction.SOUTH,
-                    SHAPE_NORTH_SOUTH,
-                    SHAPE_SLAB
-            )
-            .direction(Direction.EAST,
-                    SHAPE_NEAST_WEST,
-                    SHAPE_SLAB
-            )
-            .direction(Direction.WEST,
-                    SHAPE_NEAST_WEST,
-                    SHAPE_SLAB
-            ).build();
+    private static final VoxelShape NORTH_SOUTH = Shapes.or(SHAPE_NORTH_SOUTH, SHAPE_SLAB);
+    private static final VoxelShape EAST_WEST = Shapes.or(SHAPE_NEAST_WEST, SHAPE_SLAB);
 
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
 
@@ -83,7 +68,7 @@ public class BlockFuelStationTop extends BlockBase {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
+        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NORTH_SOUTH : EAST_WEST;
     }
 
     @Override

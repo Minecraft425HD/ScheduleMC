@@ -230,7 +230,8 @@ nicht übernommen: `FahrzeugeMod`-Registrierung und eigener Namensraum.
    1.024 je Modell, für 5 € je Fahrzeug. Gehört der Autohandel einem Spieler, kann er zu diesem Preis nachbestellen.
    → höchstens 20 und 60 % Einkaufspreis, siehe 4.
 4. **Level-Sperren wirkungslos** (nur in der App angezeigt). → Händler prüft sie.
-5. **Spritpreis wird 100-fach falsch angezeigt** (10 € statt 0,10 € je 10 mB).
+5. ~~Spritpreis wird 100-fach falsch angezeigt~~ — beim Umsetzen geprüft: kein Fehler. Angezeigt wird 10 € je
+   1.000 mB, und so wird auch abgerechnet.
 6. **NPC-Fahrzeuge in Weiß ohne Textur** (`vehicle_wood_white.png` fehlt). → entfällt mit neuen Modellen.
 7. **Stellplätze zu eng für die neuen Größen:** Händler- und Hof-Stellplätze liegen 4 Blöcke auseinander und quer;
    4,8 Blöcke lange Fahrzeuge überlappen. → Ausrichtung längs, im Stadtbau anpassen.

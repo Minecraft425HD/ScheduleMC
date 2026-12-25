@@ -3,7 +3,7 @@ package de.rolandsw.schedulemc.npc.items;
 import de.rolandsw.schedulemc.managers.NPCEntityRegistry;
 import de.rolandsw.schedulemc.managers.NPCNameRegistry;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityVehicleBase;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -83,7 +83,8 @@ public class EntityRemoverItem extends Item {
             }
 
             // Prüfe ob es ein Fahrzeug ist
-            if (target instanceof EntityVehicleBase vehicle) {
+            VehicleEntity vehicle = VehicleEntity.of(target);
+            if (vehicle != null) {
                 Component vehicleType = vehicle.getType().getDescription();
 
                 // Entferne Entity

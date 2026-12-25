@@ -41,7 +41,7 @@ public class WarehouseSlot {
             return 0; // Falsches Item
         }
 
-        int space = Math.max(0, maxCapacity - currentStock); // Kapazitaet kann nachtraeglich gesenkt worden sein
+        int space = Math.max(0, getMaxCapacity() - currentStock); // Kapazitaet kann nachtraeglich gesenkt worden sein
         int toAdd = Math.min(amount, space);
         currentStock += toAdd;
         return toAdd;
@@ -70,7 +70,7 @@ public class WarehouseSlot {
     }
 
     public boolean isFull() {
-        return currentStock >= maxCapacity;
+        return currentStock >= getMaxCapacity();
     }
 
     public int getStock() {
@@ -78,7 +78,7 @@ public class WarehouseSlot {
     }
 
     public int getAvailableSpace() {
-        return maxCapacity - currentStock;
+        return Math.max(0, getMaxCapacity() - currentStock);
     }
 
     @Nullable
@@ -87,6 +87,10 @@ public class WarehouseSlot {
     }
 
     public int getMaxCapacity() {
+        // Fahrzeuge: höchstens 20 je Modell
+        if (allowedItem instanceof de.rolandsw.schedulemc.vehicle.items.VehicleItem) {
+            return Math.min(maxCapacity, de.rolandsw.schedulemc.vehicle.VehicleRegistry.MAX_STOCK);
+        }
         return maxCapacity;
     }
 
@@ -110,7 +114,7 @@ public class WarehouseSlot {
         if (allowedItem == null || unlimited) {
             return 0; // Keine Lieferung für unlimited Items!
         }
-        return Math.max(0, maxCapacity - currentStock);
+        return Math.max(0, getMaxCapacity() - currentStock);
     }
 
     /**

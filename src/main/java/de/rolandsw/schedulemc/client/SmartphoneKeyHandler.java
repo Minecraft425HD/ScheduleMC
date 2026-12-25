@@ -3,7 +3,7 @@ import de.rolandsw.schedulemc.util.EventHelper;
 
 import de.rolandsw.schedulemc.ScheduleMC;
 import de.rolandsw.schedulemc.client.screen.SmartphoneScreen;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -58,7 +58,7 @@ public class SmartphoneKeyHandler {
             if (mc.screen == null && KeyBindings.OPEN_SMARTPHONE.consumeClick()) {
                 if (mc.player != null) {
                     Entity riding = mc.player.getVehicle();
-                    if (riding instanceof EntityGenericVehicle vehicle && vehicle.getPhysicsComponent().isStarted()) {
+                    if (riding instanceof VehicleEntity vehicle && vehicle.isEngineOn()) {
                         mc.player.displayClientMessage(Component.translatable("message.smartphone.engine_running"), true);
                         return;
                     }

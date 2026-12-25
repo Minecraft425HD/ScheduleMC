@@ -124,11 +124,21 @@ public class EconomyPricesConfigScreen extends Screen {
         {"HONEY_MANUKA",       "honey.type.manuka"},
         // FAHRZEUGE
         {null, "§7", "gui.economy_prices.cat.vehicles"},
-        {"VEHICLE_OAK",        "vehicle.type.oak"},
-        {"VEHICLE_BIG_OAK",    "vehicle.type.big_oak"},
-        {"VEHICLE_SUV",        "vehicle.type.suv"},
-        {"VEHICLE_TRANSPORTER","vehicle.type.transporter"},
-        {"VEHICLE_SPORT",      "vehicle.type.sport"},
+        {"VEHICLE_SMALL_CAR",     "entity.schedulemc.small_car"},
+        {"VEHICLE_COMPACT_CAR",   "entity.schedulemc.compact_car"},
+        {"VEHICLE_STATION_WAGON", "entity.schedulemc.station_wagon"},
+        {"VEHICLE_CONVERTIBLE",   "entity.schedulemc.convertible"},
+        {"VEHICLE_SPORTS_CAR",    "entity.schedulemc.sports_car"},
+        {"VEHICLE_SUV",           "entity.schedulemc.suv"},
+        {"VEHICLE_OFF_ROAD_CAR",  "entity.schedulemc.off_road_car"},
+        {"VEHICLE_OFFROADER",     "entity.schedulemc.offroader"},
+        {"VEHICLE_DELIVERY_VAN",  "entity.schedulemc.delivery_van"},
+        {"VEHICLE_LARGE_PICKUP",  "entity.schedulemc.large_pickup"},
+        {"VEHICLE_SMALL_PICKUP",  "entity.schedulemc.small_pickup"},
+        {"VEHICLE_MOTORCYCLE",    "entity.schedulemc.motorcycle"},
+        {"VEHICLE_QUAD",          "entity.schedulemc.quad"},
+        {"VEHICLE_MOTORBOAT",     "entity.schedulemc.motorboat"},
+        {"VEHICLE_AIRPLANE",      "entity.schedulemc.airplane"},
     };
 
     // ── State ─────────────────────────────────────────────────────────────────

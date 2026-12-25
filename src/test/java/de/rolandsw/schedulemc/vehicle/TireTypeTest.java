@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.vehicle;
 
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.TireSeasonType;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.parts.TireType;
+import de.rolandsw.schedulemc.vehicle.TireSeasonType;
+import de.rolandsw.schedulemc.vehicle.TireType;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 

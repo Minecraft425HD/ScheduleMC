@@ -81,16 +81,6 @@ public class WorkshopConfigScreen extends Screen {
             "Paint: §e%.0f€",
             ModConfigHandler.COMMON.WORKSHOP_PAINT_CHANGE_COST, 10.0, 5000.0));
 
-        // === FENDER UPGRADES ===
-
-        this.addRenderableWidget(new DoubleSlider(leftCol, y + s * 5, w,
-            "Fender Lvl2: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_FENDER_UPGRADE_COST_LVL2, 10.0, 5000.0));
-
-        this.addRenderableWidget(new DoubleSlider(rightCol, y + s * 5, w,
-            "Fender Lvl3: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_FENDER_UPGRADE_COST_LVL3, 10.0, 10000.0));
-
         // Back Button
         this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
             Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)

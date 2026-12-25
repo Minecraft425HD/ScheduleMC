@@ -53,7 +53,7 @@ final class CityPopulator {
     private static final String SKIN = "1.png";
     private static final double HOUSE_PRICE = 5000;
     private static final int STOCK = 256;
-    private static final int VEHICLE_STOCK = 5;
+    private static final int VEHICLE_STOCK = de.rolandsw.schedulemc.vehicle.VehicleRegistry.MAX_STOCK;
     private static final int PUMP_FUEL = 10000;
     private static final double PATH_RANGE = 96;
     /** Factor on the movement speed attribute; 1.0 is a brisk walk, this is a calm one. */
@@ -287,7 +287,7 @@ final class CityPopulator {
             case CAR_DEALER -> {
                 UUID dealer = npc.getNpcData().getNpcUUID();
                 for (BlockPos spot : forecourtSpots(work)) {
-                    VehicleSpawnRegistry.addSpawnPoint(dealer, spot, 90.0F);
+                    VehicleSpawnRegistry.addSpawnPoint(dealer, spot, forecourtYaw(work));
                 }
             }
             case TOWING_SERVICE -> {
@@ -302,9 +302,15 @@ final class CityPopulator {
         }
     }
 
+    /** Zwei Stellplätze nebeneinander, die Fahrzeuge längs zum Grundstück (bis 4,8 Blöcke lang). */
     private List<BlockPos> forecourtSpots(CityPlan.Workplace work) {
-        int z = work.lotStart() + 2 * work.depth;
+        int z = work.lotStart() + 3 * work.depth;
         return List.of(origin.offset(work.x - 2, 0, z), origin.offset(work.x + 2, 0, z));
+    }
+
+    /** Die Front zeigt zur Straße. */
+    private static float forecourtYaw(CityPlan.Workplace work) {
+        return work.depth > 0 ? 180.0F : 0.0F;
     }
 
     /** Two filled fuel pumps on the forecourt, billing to the shop plot. */

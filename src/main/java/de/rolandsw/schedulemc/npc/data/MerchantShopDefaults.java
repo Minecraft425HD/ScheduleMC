@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.npc.data;
 
-import de.rolandsw.schedulemc.vehicle.items.ModItems;
+import de.rolandsw.schedulemc.vehicle.VehicleRegistry;
+import de.rolandsw.schedulemc.vehicle.VehicleType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -152,13 +153,13 @@ public class MerchantShopDefaults {
     }
 
     private static void setupCarDealerShop(ShopInventory shop) {
-        // Fahrzeuge - ALLE als Lager-Items (unlimited=false)
-        // Diese werden NICHT ins Inventar gegeben, sondern direkt gespawnt
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_OAK.get(), 1), 5000, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_BIG_OAK.get(), 1), 7500, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_TRANSPORTER.get(), 1), 12000, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_SUV.get(), 1), 10000, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_SPORT.get(), 1), 15000, false, 0));
+        // Landfahrzeuge als Lagerware (höchstens 20 je Modell); sie werden nicht ins Inventar gegeben, sondern
+        // auf einen Stellplatz gestellt. Boote und Flugzeuge bekommen eigene Händler.
+        for (VehicleType type : VehicleType.values()) {
+            if (type.sale == null || type.kind != VehicleType.Kind.LAND) continue;
+            shop.addEntry(new ShopEntry(new ItemStack(VehicleRegistry.item(type)), type.sale.price(), false,
+                    VehicleRegistry.MAX_STOCK, type.sale.requiredLevel()));
+        }
     }
 
     private static void setupAnimalDealerShop(ShopInventory shop) {

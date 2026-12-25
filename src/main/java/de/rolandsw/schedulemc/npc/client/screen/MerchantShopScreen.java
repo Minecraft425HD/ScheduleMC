@@ -11,7 +11,7 @@ import de.rolandsw.schedulemc.npc.menu.MerchantShopMenu;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import de.rolandsw.schedulemc.npc.network.PurchaseItemPacket;
 import de.rolandsw.schedulemc.util.MoneyFormat;
-import de.rolandsw.schedulemc.vehicle.items.ItemSpawnVehicle;
+import de.rolandsw.schedulemc.vehicle.items.VehicleItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -163,7 +163,7 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
                 box.setTextColor(NpcGui.RED);
             } else {
                 box.setValue(row.savedQty);
-                boolean isVehicle = row.item.getItem() instanceof ItemSpawnVehicle;
+                boolean isVehicle = row.item.getItem() instanceof VehicleItem;
                 if (isVehicle) {
                     box.setMaxLength(1);
                     box.setFilter(s -> s.isEmpty() || "1".equals(s));
@@ -187,7 +187,7 @@ public class MerchantShopScreen extends AbstractContainerScreen<MerchantShopMenu
 
     private void addStepButton(int x, int y, String label, ShopItemRow row, int step) {
         Button button = new UiButton(x, y, 14, 14, Component.literal(label), btn -> {
-            int max = row.item.getItem() instanceof ItemSpawnVehicle ? 1
+            int max = row.item.getItem() instanceof VehicleItem ? 1
                 : row.unlimited ? MAX_QTY : Math.min(row.stock, MAX_QTY);
             int qty = Math.max(0, Math.min(max, parsePositiveIntOrZero(row.input.getValue()) + step));
             row.input.setValue(qty == 0 ? "" : String.valueOf(qty));

@@ -9,13 +9,12 @@ import de.rolandsw.schedulemc.vehicle.blocks.ModBlocks;
 import de.rolandsw.schedulemc.vehicle.fluids.ModFluids;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry;
-import de.rolandsw.schedulemc.vehicle.net.MessageStartFuel;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
+import de.rolandsw.schedulemc.vehicle.network.VehicleNetwork;
 import de.rolandsw.schedulemc.vehicle.sounds.ModSounds;
 import de.rolandsw.schedulemc.vehicle.sounds.SoundLoopTileentity;
 import de.rolandsw.schedulemc.vehicle.sounds.SoundLoopTileentity.ISoundLoopable;
-import de.maxhenkel.corelib.CachedValue;
-import de.maxhenkel.corelib.blockentity.ITickableBlockEntity;
-import de.maxhenkel.corelib.item.ItemUtils;
+import de.rolandsw.schedulemc.vehicle.util.ContainerNbt;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,7 +43,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class TileEntityFuelStation extends TileEntityBase implements ITickableBlockEntity, IFluidHandler, ISoundLoopable {
+public class TileEntityFuelStation extends TileEntityBase implements IFluidHandler, ISoundLoopable {
 
     private FluidStack storage;
 
@@ -441,7 +440,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         if (box == null) {
             return null;
         }
-        List<Entity> entities = level.getEntitiesOfClass(Entity.class, box);
+        List<Entity> entities = new ArrayList<>(VehicleEntity.vehiclesIn(level, box));
+        entities.addAll(level.getEntitiesOfClass(Entity.class, box));
 
         Entity vehicleWithFluidHandler = null;
 
@@ -533,7 +533,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
     }
 
     public boolean isValidFluid(Fluid f) {
-        return ModConfigHandler.VEHICLE_SERVER.fuelStationValidFuelList.stream().anyMatch(fluidTag -> fluidTag.contains(f));
+        return f == ModFluids.DIESEL.get() || ModConfigHandler.VEHICLE_SERVER.isValidFuel(f);
     }
 
     public void setOwner(UUID owner) {
@@ -577,9 +577,9 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
             compound.put("fluid", comp);
         }
 
-        ItemUtils.saveInventory(compound, "inventory", inventory);
+        ContainerNbt.save(compound, "inventory", inventory);
 
-        ItemUtils.saveInventory(compound, "trading", trading);
+        ContainerNbt.save(compound, "trading", trading);
 
         compound.putInt("trade_amount", tradeAmount);
         compound.putInt("free_amount", freeAmountLeft);
@@ -610,8 +610,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
             storage = FluidStack.loadFluidStackFromNBT(comp);
         }
 
-        ItemUtils.readInventory(compound, "inventory", inventory);
-        ItemUtils.readInventory(compound, "trading", trading);
+        ContainerNbt.read(compound, "inventory", inventory);
+        ContainerNbt.read(compound, "trading", trading);
 
         tradeAmount = compound.getInt("trade_amount");
         freeAmountLeft = compound.getInt("free_amount");
@@ -674,8 +674,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         }
     }
 
-    final private CachedValue<Vec3> center = new CachedValue<>(() -> new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY() + 1.5D, worldPosition.getZ() + 0.5D));
-
     @Nullable
     private Entity searchEntityWithFluidHandlerInFront() {
         if (level == null) {
@@ -685,9 +683,15 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         if (box == null) {
             return null;
         }
+        Vec3 center = new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY() + 1.5D, worldPosition.getZ() + 0.5D);
+        // Fahrzeuge zählen mit der ganzen Hitbox, nicht nur mit ihrer Mitte
+        VehicleEntity vehicle = VehicleEntity.vehiclesIn(level, box).stream()
+                .min(Comparator.comparingDouble(o -> o.distanceToSqr(center)))
+                .orElse(null);
+        if (vehicle != null) return vehicle;
         return level.getEntitiesOfClass(Entity.class, box)
                 .stream()
-                .sorted(Comparator.comparingDouble(o -> o.distanceToSqr(center.get())))
+                .sorted(Comparator.comparingDouble(o -> o.distanceToSqr(center)))
                 .filter(entity -> entity.getCapability(ForgeCapabilities.FLUID_HANDLER).isPresent())
                 .findFirst()
                 .orElse(null);
@@ -703,7 +707,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         return entityInFront;
     }
 
-    final private CachedValue<AABB> detectionBox = new CachedValue<>(this::createDetectionBox);
+    @Nullable
+    private AABB detectionBox;
 
     private AABB createDetectionBox() {
         BlockState ownState = level.getBlockState(worldPosition);
@@ -719,7 +724,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
     }
 
     public AABB getDetectionBox() {
-        return detectionBox.get();
+        if (detectionBox == null && level != null) detectionBox = createDetectionBox();
+        return detectionBox;
     }
 
     public boolean canEntityBeFueled() {
@@ -736,7 +742,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
 
     public void sendStartFuelPacket(boolean start) {
         if (level.isClientSide) {
-            Main.SIMPLE_CHANNEL.sendToServer(new MessageStartFuel(worldPosition, start));
+            VehicleNetwork.CHANNEL.sendToServer(new VehicleNetwork.StartFuel(worldPosition, start));
         }
     }
 

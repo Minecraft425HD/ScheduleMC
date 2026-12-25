@@ -8,7 +8,8 @@ import de.rolandsw.schedulemc.towing.MembershipManager;
 import de.rolandsw.schedulemc.towing.MembershipData;
 import de.rolandsw.schedulemc.towing.MembershipTier;
 import de.rolandsw.schedulemc.towing.TowingYardManager;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
+import de.rolandsw.schedulemc.vehicle.VehicleType;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -100,8 +101,6 @@ public class TowingServiceAppScreen extends Screen {
         }
 
         Level level = minecraft.level;
-        String playerName = minecraft.player.getName().getString();
-        String playerPrefix = extractLicensePlatePrefix(playerName);
 
         // Query all vehicle entities within a large radius around player
         net.minecraft.world.phys.AABB searchBox = new net.minecraft.world.phys.AABB(
@@ -109,53 +108,12 @@ public class TowingServiceAppScreen extends Screen {
             minecraft.player.getX() + 1000, minecraft.player.getY() + 256, minecraft.player.getZ() + 1000
         );
 
-        for (EntityGenericVehicle vehicle : level.getEntitiesOfClass(EntityGenericVehicle.class, searchBox)) {
-            // Check 1: Owner ID matches (preferred method)
-            if (playerId.equals(vehicle.getOwnerId())) {
+        for (VehicleEntity vehicle : level.getEntitiesOfClass(VehicleEntity.class, searchBox)) {
+            // Boote und Flugzeuge werden erst mit ihren Häfen abgeschleppt
+            if (vehicle.type.kind == VehicleType.Kind.LAND && playerId.equals(vehicle.getOwnerId())) {
                 vehicles.add(new VehicleInfo(vehicle));
-                continue;
-            }
-
-            // Check 2: License plate prefix matches player name (fallback)
-            String licensePlate = vehicle.getLicensePlate();
-            if (licensePlate != null && !licensePlate.isEmpty()) {
-                if (licensePlate.startsWith(playerPrefix + "-")) {
-                    vehicles.add(new VehicleInfo(vehicle));
-                }
             }
         }
-    }
-
-    /**
-     * Extracts 3-letter prefix from player name for license plate matching
-     * Same logic as VehiclePurchaseHandler.extractPrefix()
-     */
-    private String extractLicensePlatePrefix(String playerName) {
-        // Remove special characters and convert to uppercase
-        StringBuilder cleaned = new StringBuilder();
-        for (char c : playerName.toCharArray()) {
-            char upper = Character.toUpperCase(c);
-
-            // Convert German umlauts
-            if (upper == 'Ä') upper = 'A';
-            else if (upper == 'Ö') upper = 'O';
-            else if (upper == 'Ü') upper = 'U';
-            else if (upper == 'ß') upper = 'S';
-
-            // Only keep A-Z
-            if (upper >= 'A' && upper <= 'Z') {
-                cleaned.append(upper);
-            }
-        }
-
-        String result = cleaned.toString();
-
-        // Ensure at least 3 characters
-        if (result.length() < 3) {
-            result = result + "XXX".substring(result.length());
-        }
-
-        return result.substring(0, 3);
     }
 
     private void loadMembership() {
@@ -372,11 +330,11 @@ public class TowingServiceAppScreen extends Screen {
         final boolean isEngineRunning;
         final double x, y, z;
 
-        public VehicleInfo(EntityGenericVehicle vehicle) {
+        public VehicleInfo(VehicleEntity vehicle) {
             this.entityId = vehicle.getUUID();
-            this.displayName = vehicle.getDisplayName().getString();
-            this.damage = vehicle.getDamageComponent().getDamage();
-            this.isEngineRunning = vehicle.getPhysicsComponent().isStarted();
+            this.displayName = vehicle.getDisplayName().getString() + (vehicle.getPlate().isEmpty() ? "" : " " + vehicle.getPlate());
+            this.damage = vehicle.getDamage();
+            this.isEngineRunning = vehicle.isEngineOn();
             this.x = vehicle.getX();
             this.y = vehicle.getY();
             this.z = vehicle.getZ();

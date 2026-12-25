@@ -1,15 +1,13 @@
 package de.rolandsw.schedulemc.vehicle.blocks.tileentity;
 
-import de.rolandsw.schedulemc.vehicle.Main;
-import de.rolandsw.schedulemc.vehicle.net.MessageSyncTileEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,11 +18,10 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
-
+/** Block-Entity mit Name, Menüfeldern und Abgleich zum Client. */
 public abstract class TileEntityBase extends BlockEntity implements Nameable {
 
     private Component name;
@@ -34,11 +31,14 @@ public abstract class TileEntityBase extends BlockEntity implements Nameable {
         super(tileEntityTypeIn, pos, state);
     }
 
+    /** Ein Takt, nur vom Block-Ticker aufgerufen. */
+    public abstract void tick();
+
     public void synchronize() {
-        if (!level.isClientSide && level instanceof ServerLevel) {
+        if (level != null && !level.isClientSide) {
             CompoundTag last = getUpdateTag();
             if (compoundLast == null || !compoundLast.equals(last)) {
-                Main.SIMPLE_CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(getBlockPos())), new MessageSyncTileEntity(worldPosition, last));
+                level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
                 compoundLast = last;
             }
         }
@@ -60,6 +60,11 @@ public abstract class TileEntityBase extends BlockEntity implements Nameable {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet) {
+        if (packet.getTag() != null) load(packet.getTag());
     }
 
     public abstract Component getTranslatedName();
@@ -100,11 +105,12 @@ public abstract class TileEntityBase extends BlockEntity implements Nameable {
 
     @Override
     @NotNull
-    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
+    @SuppressWarnings("unchecked")
+    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if ((this instanceof IFluidHandler && cap.equals(ForgeCapabilities.FLUID_HANDLER)) ||
                 (this instanceof IEnergyStorage && cap.equals(ForgeCapabilities.ENERGY))) {
             return LazyOptional.of(() -> (T) this);
         }
-        return LazyOptional.empty();
+        return super.getCapability(cap, side);
     }
 }

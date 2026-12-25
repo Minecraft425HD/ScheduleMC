@@ -76,7 +76,7 @@ public class MissionEventBridge {
         if (event.phase != TickEvent.Phase.END) return;
         if (!(event.player instanceof ServerPlayer player)) return;
         net.minecraft.world.entity.Entity vehicle = player.getVehicle();
-        if (!(vehicle instanceof de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityVehicleBase v)
+        if (!(vehicle instanceof de.rolandsw.schedulemc.vehicle.entity.VehicleEntity v)
                 || !player.equals(v.getDriver())) {
             LAST_VEHICLE_POS.remove(player.getUUID());
             return;
