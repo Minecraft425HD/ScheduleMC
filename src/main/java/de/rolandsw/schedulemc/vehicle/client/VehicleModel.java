@@ -20,6 +20,8 @@ import java.util.Map;
 public class VehicleModel {
     /** Texturausschnitt des Kennzeichenschilds; Flächen damit bekommen den Kennzeichentext. */
     private static final float PLATE_U0 = 0, PLATE_V0 = 20, PLATE_U1 = 20, PLATE_V1 = 26;
+    /** Einzeilige Schilder etwas größer als im Modell, damit man sie aus der Verfolgerkamera lesen kann. */
+    private static final double PLATE_GROWTH = 1.25;
 
     private final float texWidth, texHeight;
     private final Map<String, Bone> bones = new LinkedHashMap<>();
@@ -166,8 +168,15 @@ public class VehicleModel {
             faces.add(new Face(data, n.x, n.y, n.z));
             if (u0 == PLATE_U0 && v0 == PLATE_V0 && u1 == PLATE_U1 && v1 == PLATE_V1) {
                 // Ecke 0 ist oben links im Texturausschnitt, Ecke 1 oben rechts, Ecke 3 unten links
-                Vec3 right = corners[1].subtract(corners[0]), down = corners[3].subtract(corners[0]);
                 Vec3 center = corners[0].add(corners[2]).scale(0.5);
+                double grow = corners[0].distanceTo(corners[1]) >= 2 * corners[0].distanceTo(corners[3]) ? PLATE_GROWTH : 1;
+                for (int i = 0; i < 4; i++) {
+                    corners[i] = center.add(corners[i].subtract(center).scale(grow));
+                    data[i * 5] = (float) corners[i].x;
+                    data[i * 5 + 1] = (float) corners[i].y;
+                    data[i * 5 + 2] = (float) corners[i].z;
+                }
+                Vec3 right = corners[1].subtract(corners[0]), down = corners[3].subtract(corners[0]);
                 plates.add(new Plate(center, right.normalize(), down.normalize(), new Vec3(n.x, n.y, n.z).normalize(),
                         (float) right.length(), (float) down.length()));
             }

@@ -83,17 +83,7 @@ minecraft_server/
     ScheduleMC-4.0.0-beta.jar
 ```
 
-### Step 4: Required Dependency -- CoreLib
-
-ScheduleMC requires **CoreLib** for the vehicle system (networking, OBJ model rendering).
-
-| Dependency | Version | Purpose |
-|---|---|---|
-| **CoreLib** | 1.20.1-1.1.1 | Vehicle networking, OBJ model support |
-
-Download CoreLib and place it in the same `mods/` folder alongside ScheduleMC.
-
-### Step 5: Optional Dependencies
+### Step 4: Optional Dependencies
 
 These mods are not required but enhance the experience:
 
@@ -463,53 +453,15 @@ ScheduleMC also includes legal production chains:
 
 ## Vehicle Basics
 
-ScheduleMC includes a full vehicle system with drivable cars, fuel management, and customization.
+17 vehicles for land, water and air. Land vehicles are sold by the vehicle dealer in small numbers per day and week.
 
-### Spawning a Vehicle
+- **Get in:** right-click. **Get out:** sneak.
+- **Engine:** hold **R**. Without the engine running you cannot drive.
+- **Drive:** movement keys. **Horn:** **H**. **Vehicle menu:** **I**.
+- **Fuel:** fuel station or diesel canister. **Repairs and battery:** maintenance slot or vehicle workshop.
+- **Keys:** right-click with your key to lock and unlock.
 
-Vehicles are spawned using the **Vehicle Spawn Tool** (admin item). Once spawned, a vehicle exists as an entity in the world.
-
-### Driving
-
-- **Mount**: Right-click the vehicle to get in.
-- **W / S**: Accelerate / Brake (Reverse).
-- **A / D**: Steer left / right.
-- **Dismount**: Press Shift (Sneak) to exit the vehicle.
-
-### Fuel System
-
-Vehicles consume fuel as you drive:
-
-- **Fuel Stations**: Multi-block structures placed in the world. Drive up and right-click to refuel.
-- **Diesel Canisters**: Portable fuel containers you can carry in your inventory.
-- Running out of fuel stops the vehicle.
-
-### Vehicle Types
-
-| Type | Chassis | Best For |
-|---|---|---|
-| **Limousine** | Limousine Chassis | Standard city driving |
-| **Van** | Van Chassis | Cargo transport |
-| **Truck** | Truck Chassis | Heavy hauling |
-| **SUV** | Offroad Chassis | Off-road terrain |
-| **Sports Car** | Luxus Chassis | Speed and performance |
-
-### Workshop and Repair
-
-- The **Vehicle Workshop** (`workshop` block) is used for vehicle repair and part management.
-- Vehicles take damage from collisions and wear.
-- Use **Maintenance Kits** to repair damage.
-- Vehicles have modular parts (engines, tires, chassis, bumpers) that can be upgraded.
-
-### Vehicle Parts
-
-| Category | Options |
-|---|---|
-| **Engines** | Normal, Performance, Performance II |
-| **Tires** | Standard, Sport, Premium, Offroad, All-Terrain, Heavy Duty |
-| **Chassis** | Limousine, Van, Truck, Offroad, Luxus |
-| **Bumpers** | Basic, Chrome, Sport |
-| **Fuel Tanks** | 5.5L, 7.5L, 10L |
+Full guide: [Vehicle System](features/Vehicle-System.md).
 
 ---
 
@@ -865,8 +817,7 @@ Warehouses auto-deliver every 3 days (configurable). The state account pays deli
 1. Verify you are running **Minecraft 1.20.1** with **Forge 47.4.0** or newer.
 2. Confirm **Java 17** is installed (`java -version`).
 3. Check that the ScheduleMC JAR is in the correct `mods/` folder.
-4. Ensure **CoreLib 1.20.1-1.1.1** is also in the `mods/` folder.
-5. Check the log file at `.minecraft/logs/latest.log` for error messages.
+4. Check the log file at `.minecraft/logs/latest.log` for error messages.
 
 ### Economy Data Not Saving
 
@@ -914,15 +865,15 @@ Warehouses auto-deliver every 3 days (configurable). The state account pays deli
 5. Growth takes 10-20 minutes in real time -- be patient.
 6. Ensure the world is not frozen (at least one player must be online).
 
-### Vehicles Not Spawning or Driving
+### Vehicles Not Driving
 
-**Symptoms**: Cannot spawn vehicles or they do not respond to controls.
+**Symptoms**: A vehicle does not respond to controls.
 
 **Solutions**:
-1. Ensure **CoreLib 1.20.1-1.1.1** is installed in the `mods/` folder.
-2. Use the **Vehicle Spawn Tool** to place vehicles.
-3. Check that the vehicle has fuel (refuel at a Fuel Station or use a Diesel Canister).
-4. Verify the vehicle is not damaged beyond use (repair at a Vehicle Workshop).
+1. Start the engine (hold **R**). Starting needs a charged battery.
+2. Check that the vehicle has fuel (fuel station or diesel canister).
+3. Repair a heavily damaged vehicle at a vehicle workshop.
+4. A vehicle standing in a workshop is held until you pay or leave the workshop menu.
 
 ### System Health Diagnostics
 

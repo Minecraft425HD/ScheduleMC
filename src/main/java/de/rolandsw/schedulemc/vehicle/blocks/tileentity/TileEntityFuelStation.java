@@ -219,7 +219,8 @@ public class TileEntityFuelStation extends TileEntityBase implements IFluidHandl
             return;
         }
 
-        if (level.getGameTime() % 100 == 0) {
+        // die Preise gleich beim Aufstellen abgleichen, sonst zeigt das Menü bis zu 5 s lang 0 an
+        if (level.getGameTime() % 100 == 0 || morningPrice == 0 && eveningPrice == 0) {
             fixTop();
             // Sync price config to client via NBT
             int newMorning = ModConfigHandler.VEHICLE_SERVER.fuelStationMorningPricePer10mb.get();

@@ -596,13 +596,7 @@ Packaging tables come in 4 sizes: Small, Medium, Large, and XL (the larger table
 
 ### Q: How do I get a vehicle?
 
-**A:** There are two ways to obtain a vehicle:
-
-1. **Use a pre-built vehicle spawn item:** ScheduleMC includes spawn items for each of the 5 vehicle chassis types. Use the Vehicle Spawn Tool (left-click a surface) to place a vehicle.
-
-2. **Assemble from parts:** Collect individual vehicle components (chassis, engine, tires, fenders, fuel tank) and combine them at a Vehicle Workshop block.
-
-Vehicles can also be obtained through admin commands or NPC shops if the server is configured accordingly.
+**A:** Buy it from the vehicle dealer NPC. Each dealer sells only a few of each model per day and week. Boat and airplane have no dealer yet; in creative mode every vehicle is in the creative tab. See the [Vehicle System](features/Vehicle-System.md).
 
 ---
 
@@ -610,53 +604,27 @@ Vehicles can also be obtained through admin commands or NPC shops if the server 
 
 **A:** Vehicles consume fuel as you drive and need to be refueled:
 
-1. Drive to a **Fuel Station** block (multi-block structure).
-2. Right-click the Fuel Station with your vehicle nearby.
-3. Select the fuel type (diesel or gasoline) from the interface.
-4. Pay from your wallet/bank account for the fuel.
+1. Drive next to a **Fuel Station** block and get out.
+2. Right-click the fuel station and press Start; press Stop when you have enough.
+3. Pay the bill at the fuel station NPC.
 
-You can also carry fuel using **Diesel Cans** (empty or full variants). Fuel tanks come in 3 sizes: 5.5L, 7.5L, and 10L, which determine how far you can drive between refueling stops.
+You can also carry diesel in a **Diesel Canister** and pour it in with sneak + right-click. Tanks hold 5.5, 7.5 or 10 L depending on the upgrade.
 
 ---
 
 ### Q: What vehicle types are available?
 
-**A:** ScheduleMC features 5 vehicle chassis types:
-
-| Vehicle Type | Chassis | Description | Best For |
-|--------------|---------|-------------|----------|
-| **Limousine** | LIMOUSINE_CHASSIS | Standard sedan | General transport |
-| **Van** | VAN_CHASSIS | Cargo van | Hauling goods |
-| **Truck** | TRUCK_CHASSIS | Heavy-duty truck | Large cargo transport |
-| **SUV** | OFFROAD_CHASSIS | Off-road capable vehicle | Rough terrain |
-| **Sports Car** | LUXUS_CHASSIS | High-performance vehicle | Speed |
+**A:** 17: small, compact and sports car, station wagon, convertible, SUV, off-road car, offroader, delivery van, large and small pickup, motorcycle, quad, motorboat, airplane, police car and ambulance.
 
 ---
 
-### Q: How do vehicle parts work?
+### Q: Can I upgrade my vehicle?
 
-**A:** Vehicles use a modular parts system. You can customize and upgrade your vehicle with different components:
+**A:** Yes, at the vehicle workshop block: engine (3 levels), tank (3 levels), tires, summer/winter switch and paint. A car jack swaps tires anywhere.
 
-**Engines (3 upgrade tiers):**
-- Normal Motor (Tier 0) - Standard performance
-- Performance Motor (Tier 1) - Higher speed and acceleration
-- Performance 2 Motor (Tier 2) - Maximum performance upgrade
+### Q: Can someone take my parked vehicle?
 
-**Tires (6 types):**
-- Standard, Sport, Premium (for cars)
-- Offroad, Allterrain, Heavy Duty (for trucks/SUVs)
-
-**Chassis (5 types):** Limousine, Van, Truck, Offroad, Luxus
-
-**Fenders:** Basic, Chrome, Sport
-
-**Fuel Tanks:** 5.5L, 7.5L, 10L
-
-**Modules:** Cargo module, Fluid module, License Plate Holder
-
-**Other parts:** Battery, Key, Maintenance Kit (10 uses for repairs)
-
-Parts are swapped and installed at the **Vehicle Workshop block**. Vehicle health depletes over time and with damage; use a Maintenance Kit or Vehicle Workshop block to repair.
+**A:** No. A placed vehicle cannot be picked up by anyone, and a locked vehicle cannot be entered.
 
 ---
 

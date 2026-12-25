@@ -361,7 +361,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     /** Das Fahrzeug dreht sich als kleine Vorschau; die Länge bestimmt den Maßstab. */
     private void renderPreview(GuiGraphics g, int x, int y, float partialTicks) {
         previewTurn = (previewTurn + partialTicks) % 360;
-        float scale = 80F / Math.max(vehicle.type.dimensions.length(), vehicle.type.dimensions.width()) / 2.2F;
+        float scale = Math.min(20F, 80F / Math.max(vehicle.type.dimensions.length(), vehicle.type.dimensions.width()));
         g.pose().pushPose();
         g.pose().translate(x, y, 100D);
         g.pose().scale(scale, scale, -scale);

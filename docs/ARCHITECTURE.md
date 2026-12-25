@@ -268,14 +268,12 @@ vehicle/
   events/                -- Vehicle event handlers
   fluids/                -- Fluid system for fuel
   fuel/                  -- FuelStationRegistry, FuelBillManager
-  gui/                   -- Vehicle GUI screens
+  client/                -- Models, renderer, input, screens
+  menu/                  -- Server menus
   items/                 -- VehicleSpawnTool, vehicle items
-  net/                   -- Vehicle networking
-  sounds/                -- Vehicle sound system
+  network/               -- Vehicle networking
   util/                  -- Vehicle utilities
 ```
-
-**Dependencies:** CoreLib (`de.maxhenkel.corelib:corelib:1.20.1-1.1.1`) for networking, OBJ models, and GUI system.
 
 ### 2.5 production/ -- Shared Production Building Blocks
 
@@ -972,7 +970,6 @@ This prevents any single event handler exception from crashing the server or bre
 **Runtime:**
 - `net.minecraftforge:forge:1.20.1-47.4.0`
 - `com.google.code.gson:gson:2.10.1`
-- `de.maxhenkel.corelib:corelib:1.20.1-1.1.1` (networking, config, OBJ models, GUI)
 
 **Compile-only (optional integrations):**
 - JEI 15.2.0.27

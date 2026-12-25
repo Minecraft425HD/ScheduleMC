@@ -53,7 +53,7 @@ public final class VehiclePainter {
 
     private static void drawPlate(VehicleModel.Plate plate, String text, PoseStack pose, MultiBufferSource buffers, int light) {
         Font font = Minecraft.getInstance().font;
-        Vec3 c = plate.center().add(plate.normal().scale(0.003));
+        Vec3 c = plate.center().add(plate.normal().scale(0.006));
         Vec3 right = plate.right(), down = plate.down(), depth = right.cross(down);
         pose.pushPose();
         pose.translate(c.x, c.y, c.z);
@@ -62,12 +62,21 @@ public final class VehiclePainter {
                 (float) down.x, (float) down.y, (float) down.z, 0,
                 (float) depth.x, (float) depth.y, (float) depth.z, 0,
                 0, 0, 0, 1));
-        int width = font.width(text);
-        // links ist der blaue Streifen, die Schrift rückt nach rechts
-        float scale = Math.min(plate.height() * 0.85F / 8F, plate.width() * 0.8F / width);
-        pose.translate(plate.width() * 0.08F, 0, 0);
+        // fast quadratische Schilder (Motorrad, Quad) sind zweizeilig: "ABC" über "001"
+        int cut = Math.max(text.lastIndexOf('-'), text.lastIndexOf(' '));
+        String[] lines = plate.width() < 2 * plate.height() && cut > 0
+                ? new String[]{text.substring(0, cut), text.substring(cut + 1)} : new String[]{text};
+        int width = 1;
+        for (String line : lines) width = Math.max(width, font.width(line));
+        int height = lines.length * 9 - 1;
+        // links ist der blaue Streifen (ein Fünftel des Schilds), die Schrift steht rechts davon
+        // der dunkle Rahmen nimmt oben und unten je ein Sechstel ein
+        float scale = Math.min(plate.height() * 0.64F / (height - 1), plate.width() * 0.72F / width);
+        pose.translate(plate.width() * 0.085F, 0, 0);
         pose.scale(scale, scale, scale);
-        font.drawInBatch(text, -width / 2F, -3.5F, 0xFF101014, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, light);
+        for (int i = 0; i < lines.length; i++)
+            font.drawInBatch(lines[i], -font.width(lines[i]) / 2F, -(height - 1) / 2F + i * 9, 0xFF101014, false, pose.last().pose(),
+                    buffers, Font.DisplayMode.NORMAL, 0, light);
         pose.popPose();
     }
 }

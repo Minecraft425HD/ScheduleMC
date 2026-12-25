@@ -118,7 +118,6 @@ cd ScheduleMC
 |---|---|---|
 | Minecraft Forge | 1.20.1-47.4.0 | Mod loader |
 | Gson | 2.10.1 | JSON serialization for persistence |
-| CoreLib | 1.20.1-1.1.1 | Networking, config, OBJ models, GUI |
 | JUnit 5 | 5.10.1 | Unit testing |
 | Mockito | 5.8.0 | Mocking framework |
 | AssertJ | 3.24.2 | Fluent test assertions |

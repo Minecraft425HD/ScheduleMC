@@ -564,7 +564,7 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
 | `machines.fuel_station.transfer_rate` | `5` | 1 - 32,767 | Fuel transfer rate (mB per tick) |
-| `machines.fuel_station.valid_fuels` | `["#vehicle:fuel_station"]` | -- | Valid fuel tag(s) |
+| `machines.fuel_station.valid_fuels` | `["#schedulemc:fuel_station"]` | -- | Valid fuel tag(s) |
 | `machines.fuel_station.morning_price_per_10mb` | `10` | 0 - MAX_INT | Price per 10 mB during morning (6:00-18:00) |
 | `machines.fuel_station.evening_price_per_10mb` | `5` | 0 - MAX_INT | Price per 10 mB during evening (18:00-6:00) |
 
@@ -582,26 +582,9 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 |-----|---------|-------|-------------|
 | `items.canister.max_fuel` | `1,000` | 1 - 10,000 | Maximum fuel in canister (mB) |
 
-### 6.3 Engine Types and Speeds
+### 6.3 Engines and Speeds
 
-**Motor Types:**
-
-| Property | Normal | Performance | Performance 2 |
-|----------|--------|-------------|---------------|
-| Fuel Efficiency | 0.50 | 0.25 | 0.15 |
-| Acceleration | 0.030 | 0.035 | 0.040 |
-| Max Speed | 0.55 | 0.65 | 0.75 |
-| Max Reverse Speed | 0.15 | 0.18 | 0.20 |
-
-**Chassis Types:**
-
-| Chassis | Fuel Efficiency | Acceleration | Max Speed | Inventory Slots |
-|---------|----------------|-------------|-----------|-----------------|
-| Limousine | 0.80 | 1.00 | 0.90 | 4 |
-| Van | 0.70 | 0.95 | 0.85 | 6 |
-| Luxus/Sport | 0.90 | 1.00 | 1.00 | 3 |
-| Offroad/SUV | 0.60 | 0.80 | 0.70 | 6 |
-| Truck | 0.60 | 0.80 | 0.765 | 0 (uses containers) |
+Each vehicle has three engine levels with fixed top speeds (see the [Vehicle System](../wiki/features/Vehicle-System.md)); fuel consumption per level is configured in 6.2.
 
 ### 6.4 Fuel Tank Capacities
 
@@ -625,20 +608,18 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `vehicle.collide_with_entities` | `true` | Vehicles collide with non-vehicle entities |
 | `vehicle.damage_entities` | `true` | Vehicles damage entities on collision |
 | `vehicle.horn_flee` | `true` | Animals flee from horn |
 | `vehicle.use_battery` | `true` | Starting requires battery |
 | `vehicle.offroad_speed_modifier` | `1.0` | Speed on non-road blocks |
 | `vehicle.onroad_speed_modifier` | `1.0` | Speed on road blocks |
 
-### 6.7 Container Configuration
+### 6.7 Vehicle Sales
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `vehicle.parts.item_container.slots` | `12` | Item Container inventory slots (truck-only) |
-| `vehicle.parts.fluid_container.capacity` | `100,000 mB` | Fluid Container capacity (truck-only) |
-| `vehicle.parts.container.reinstallation_cost` | `7,500.0` | Cost to reinstall a container (first install free) |
+| `sales.<vehicle id>.per_day` | 1 - 2 | Sales per dealer and model each Minecraft day |
+| `sales.<vehicle id>.per_week` | 1 - 6 | Sales per dealer and model in 7 days |
 
 ### 6.8 Vehicle Aging (Odometer)
 
@@ -648,7 +629,6 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 | `vehicle.aging.odometer_tier_1` | `250,000` (250 km) | Distance to tier 1 |
 | `vehicle.aging.odometer_tier_2` | `500,000` (500 km) | Distance to tier 2 |
 | `vehicle.aging.odometer_tier_3` | `750,000` (750 km) | Distance to tier 3 |
-| `vehicle.aging.odometer_tier_4` | `1,000,000` (1000 km) | Distance to tier 4 |
 | `vehicle.aging.max_health_tier_0` | `1.0` (100%) | Max health at tier 0 |
 | `vehicle.aging.max_health_tier_1` | `0.75` (75%) | Max health at tier 1 |
 | `vehicle.aging.max_health_tier_2` | `0.5` (50%) | Max health at tier 2 |
@@ -702,7 +682,6 @@ Located under `[workshop]`:
 |---------|-------------|-------------|
 | Motor (Normal -> Performance -> Performance 2) | 500.0 | 1,000.0 |
 | Tank (5.5L -> 7.5L -> 10L) | 200.0 | 400.0 |
-| Fender (Basic -> Chrome -> Sport) | 250.0 | 500.0 |
 | Tires (per level) | 150.0 | -- |
 | Paint change | 100.0 | -- |
 

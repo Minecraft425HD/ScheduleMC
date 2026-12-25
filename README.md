@@ -70,14 +70,14 @@
 
 **ScheduleMC** is a large-scale Minecraft Forge mod that transforms a vanilla Minecraft server into a fully-featured roleplay and economy experience. It covers every aspect of city life simulation: owning and managing property, running businesses through complex production chains, interacting with AI-driven NPCs that follow daily schedules, driving vehicles, managing finances through a realistic banking system, and navigating a GTA-inspired police and crime system.
 
-The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and leverages CoreLib for OBJ model rendering, GUI systems, and networking utilities.
+The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and needs no other mod.
 
 ### Key Highlights
 
 - **~254k LOC (main + tests)** and **1,592 Java files** in the current repository snapshot
 - **16 major interconnected systems** with dozens of supporting subsystems
 - **14 production chains** (8 illegal, 6 legal) each with multi-step crafting processes
-- **114 vehicle system files** with 5 chassis types, 3 engines, 7 tire types
+- **17 vehicles** for land, water and air with engine, tank, tire and paint upgrades
 - **NPC behavior engine** with 9 AI goals, 5 behavior actions, and 15 behavior states driving realistic daily life simulation
 
 > Hinweis: Detaillierte, automatisch erzeugte Metriken (Datei-/LOC-Zahlen) stehen in `docs/REPO_METRICS.md`.
@@ -106,25 +106,23 @@ Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` ve
 
 1. Download and install [Minecraft Forge 47.4.0](https://files.minecraftforge.net/) for Minecraft 1.20.1.
 2. Download the latest `schedulemc-4.0.0-beta.jar` release from [GitHub Releases](https://github.com/Minecraft425HD/ScheduleMC/releases).
-3. Download [CoreLib 1.20.1-1.1.1](https://maven.maxhenkel.de/repository/public/de/maxhenkel/corelib/) and place it in your `mods/` folder.
-4. Place `schedulemc-4.0.0-beta.jar` into the server's `mods/` folder.
-5. Start the server once to generate default configuration files.
-6. Gameplay settings are **per world** (`<world>/serverconfig/schedulemc-server.toml`, `schedulemc-weapons.toml`). Put your standard values into `defaultconfigs/` of the server directory; Forge copies them into every new world. Client settings stay in `config/schedulemc-client.toml`.
-7. Restart the server.
+3. Place `schedulemc-4.0.0-beta.jar` into the server's `mods/` folder.
+4. Start the server once to generate default configuration files.
+5. Gameplay settings are **per world** (`<world>/serverconfig/schedulemc-server.toml`, `schedulemc-weapons.toml`). Put your standard values into `defaultconfigs/` of the server directory; Forge copies them into every new world. Client settings stay in `config/schedulemc-client.toml`.
+6. Restart the server.
 
 **Minimum requirements:** Java 17, 4 GB RAM allocated to the server (8 GB recommended).
 
 ### Client Installation
 
 1. Install Minecraft Forge 47.4.0 for your Minecraft 1.20.1 client.
-2. Place `schedulemc-4.0.0-beta.jar` and `corelib-1.20.1-1.1.1.jar` into your `.minecraft/mods/` folder.
+2. Place `schedulemc-4.0.0-beta.jar` into your `.minecraft/mods/` folder.
 3. Launch Minecraft with the Forge profile.
 
 ```
 .minecraft/
   mods/
     schedulemc-4.0.0-beta.jar
-    corelib-1.20.1-1.1.1.jar
 ```
 
 ## Quick Start
@@ -137,7 +135,7 @@ Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` ve
 4. **Rent an apartment.** Use `/plot apartment rent <name>` to rent an apartment unit.
 5. **Start earning money.** Sell items at shops, complete NPC quests, or start your own production business.
 6. **Explore production.** Grow coffee, produce wine, brew beer, make chocolate, harvest honey, or age cheese -- all legally. Or take risks with illegal operations for higher profits.
-7. **Buy a vehicle.** Visit a vehicle dealer, choose your chassis, engine, and tires, fuel up, and explore the city.
+7. **Buy a vehicle.** Visit the vehicle dealer, pick a model, fuel up, and explore the city. Upgrades are done at the vehicle workshop.
 8. **Interact with NPCs.** Talk to residents, buy from merchants, and watch out for the police if your wanted level rises.
 9. **Join a gang.** Create or join a gang with `/gang create <name>` or accept invitations, and claim territory.
 
@@ -770,45 +768,30 @@ All legal production chains follow similar multi-step patterns with dedicated it
 
 ### 6. Vehicle System
 
-A complete vehicle system spanning 114 files, covering chassis types, engines, tires, fuel mechanics, vehicle workshops, license plates, and OBJ model rendering through CoreLib.
-
-**Vehicle Components:**
-
-| Component | Options | Details |
-|---|---|---|
-| Chassis Types | 5 | Limousine, Van, Truck, Offroad (SUV), Luxus (Sports) |
-| Engine Types | 3 | Normal Motor, Performance Motor, Performance 2 Motor (upgrade tiers 0/1/2) |
-| Tire Types | 7 | Standard, Sport, Premium, Winter, Offroad, All-Terrain, Heavy Duty |
-| Fenders | 3 | Basic, Chrome, Sport |
-| Fuel Tanks | 3 | 5.5L, 7.5L, 10L |
-| Modules | 3 | Cargo, Fluid, License Plate Holder |
+17 vehicles for land, water and air: eleven cars and pickups, motorcycle, quad, motorboat, airplane, police car and ambulance. Full guide: [wiki/features/Vehicle-System.md](wiki/features/Vehicle-System.md).
 
 **Features:**
-- **Fuel system** with diesel and gasoline fuel types, fuel cans (empty/full), and fuel station blocks for refueling
-- **Workshop system** with vehicle workshop blocks for storage, retrieval, maintenance, and upgrades
-- **License plate system** with customizable plate text
-- **OBJ model support** via CoreLib for detailed 3D vehicle models with proper rendering
-- **Vehicle damage** system with durability, collision damage, and repair mechanics using maintenance kits
-- **Towing integration** for abandoned or illegally parked vehicles (see Towing System)
-- **Vehicle sounds** for engine start, idle, driving, horn, and collisions
-- **Physics-based movement** with speed, acceleration, braking, and handling varying by component configuration
-- **Vehicle creative tab** (`ModCreativeTabs`) for easy access in creative mode
-- **Vehicle constants** (`VehicleConstants`) for centralized configuration values
+- **Own models and physics** for every vehicle, with a multi-part hitbox, up to several seats, wheelies and a flying airplane
+- **Upgrades** for engine (3 levels), tank (3 levels) and tires, summer/winter switch and 5 paint colors
+- **Fuel, battery, oil, temperature, damage and aging**, maintenance slot and trunk
+- **Keys and locking**, license plates, state plates for police and ambulance
+- **Dealer with limited stock**: per model a small number of sales per day and week
+- **Vehicle workshop** and **fuel station** blocks, **towing** through the smartphone
+- Placed vehicles cannot be picked up
 
 **Package Structure:**
 
 | Package | Contents |
 |---|---|
-| `vehicle/entity/` | Vehicle entity definitions and behavior |
-| `vehicle/vehicle/` | Vehicle data models, configurations |
-| `vehicle/blocks/` | Fuel stations, vehicle workshops |
-| `vehicle/items/` | Parts, fuel, tools, keys |
-| `vehicle/gui/` | Vehicle-related GUI screens |
-| `vehicle/fuel/` | Fuel types, consumption calculations |
-| `vehicle/sounds/` | Vehicle sound events |
-| `vehicle/net/` | Vehicle network packets |
-| `vehicle/events/` | Vehicle event handlers |
-| `vehicle/util/` | Vehicle utility classes |
+| `vehicle/` | Vehicle types, registry, menus, keys |
+| `vehicle/entity/` | Vehicle entity, condition (fuel, damage), hitbox parts, engine sounds |
+| `vehicle/client/` | Models, renderer, input, sounds, screens |
+| `vehicle/blocks/` | Fuel station, vehicle workshop |
+| `vehicle/items/` | Vehicle items, tires, key, canisters, maintenance items |
+| `vehicle/menu/` | Server menus |
+| `vehicle/network/` | Network packets |
+| `vehicle/vehicle/` | Ownership, plates, purchase and sale limits |
+| `vehicle/fuel/` | Fuel billing |
 | `vehicle/fluids/` | Fluid types for fuel |
 
 ---
@@ -1097,7 +1080,7 @@ ScheduleMC registers about **422 item IDs** across all systems (see [wiki/Items.
 | Cheese | 7 | Universal cheese wheel (variety in NBT), curd, whey, packaging |
 | Chocolate | 35 | Bean-to-bar, additives, molds, finished products |
 | Honey | 22 | Beekeeping, by-products, tools |
-| Vehicle | 19 | 5 vehicles, 7 tires, tools (parts are `PartRegistry` IDs) |
+| Vehicle | 33 | 17 vehicles, 7 tires, key, tools, maintenance and block items |
 | Weapons | 28 | Guns, magazines, ammo, melee, grenades, attachments, fire-mode upgrades |
 
 ---
@@ -1407,7 +1390,6 @@ ScheduleMC/
 | Java | 17 | Primary programming language (Mojang ships Java 17 with MC 1.18+) |
 | Minecraft Forge | 47.4.0 | Mod loader, event bus, registry system, networking |
 | Minecraft | 1.20.1 | Target game version |
-| CoreLib | 1.20.1-1.1.1 | OBJ model rendering, GUI utilities, networking helpers |
 | Gson | 2.10.1 | JSON serialization/deserialization for data persistence |
 | JUnit 5 (Jupiter) | 5.10.1 | Unit testing framework with parameterized tests |
 | Mockito | 5.8.0 | Mocking framework with JUnit 5 extension |
@@ -1535,9 +1517,6 @@ Each system reports HEALTHY, DEGRADED, or UNHEALTHY status. Use `/health <system
 
 ## Troubleshooting / FAQ
 
-**Q: The mod fails to load with a missing dependency error for CoreLib.**
-A: CoreLib is a required dependency. Download [CoreLib 1.20.1-1.1.1](https://maven.maxhenkel.de/repository/public/de/maxhenkel/corelib/) and place the JAR file in your `mods/` folder alongside the ScheduleMC JAR. CoreLib provides essential functionality for OBJ model rendering, GUI systems, and networking.
-
 **Q: Players cannot interact with blocks on their own plot.**
 A: Verify the plot is correctly defined and the player is listed as the owner or member. Use `/plot debug` while standing on the plot to check ownership and boundaries. If the issue persists, check the server logs for `PlotProtectionHandler` messages. You can also run `/health plot` to verify the plot subsystem is healthy.
 
@@ -1549,9 +1528,6 @@ A: Run `/health economy` to verify the economy subsystem is healthy. Check serve
 
 **Q: A meth production block exploded and destroyed my base.**
 A: This is intended behavior. The Reduction Vessel (Reduction Kettle) has a configurable chance of explosion during the reduction step. The explosion destroys the block and damages surrounding blocks in a radius. Always build meth labs in isolated locations away from valuable structures. The explosion risk is part of the risk/reward balance for methamphetamine production.
-
-**Q: Vehicles are invisible or rendering incorrectly.**
-A: Ensure CoreLib 1.20.1-1.1.1 is installed and matches the expected version. Vehicle models use OBJ format rendered through CoreLib's model system. If models appear invisible or distorted, try: (1) verifying CoreLib is the correct version, (2) reinstalling both mods, and (3) clearing your Minecraft shader cache. Check client logs for rendering errors.
 
 **Q: The dynamic market shows all prices at 1.0x multiplier.**
 A: The market system needs actual buy/sell transaction data to adjust prices. On a new server, all prices start at their base values (1.0x multiplier). As players buy and sell items, supply and demand data accumulates and prices will diverge from base values. The multiplier range is 0.5x to 2.0x.
@@ -1611,7 +1587,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 **Special Thanks:**
 - The [Minecraft Forge](https://minecraftforge.net/) team for the modding framework and toolchain
-- [Max Henkel](https://github.com/henkelmax) for [CoreLib](https://github.com/henkelmax/corelib), providing OBJ model rendering, GUI systems, and networking utilities
 - The [Mojang](https://www.mojang.com/) team for Minecraft and the official mapping files
 - The [JUnit 5](https://junit.org/junit5/) team for the unit testing framework
 - The [Mockito](https://site.mockito.org/) team for the mocking framework

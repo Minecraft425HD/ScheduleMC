@@ -75,7 +75,8 @@ public final class VehicleSelfTest {
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
-        if (PLAN_PROPERTY.isEmpty() || event.phase != TickEvent.Phase.END) return;
+        // "remote" steuert VehicleRemoteClient, dort darf hier keine Welt angelegt werden
+        if (PLAN_PROPERTY.isEmpty() || PLAN_PROPERTY.equals("remote") || event.phase != TickEvent.Phase.END) return;
         if (!started && MC.screen instanceof TitleScreen) {
             started = true;
             MC.options.pauseOnLostFocus = false;
@@ -99,15 +100,15 @@ public final class VehicleSelfTest {
         }
     }
 
-    private static void after(int ticks, Runnable r) { PLAN.add(new Step(ticks, r)); }
+    static void after(int ticks, Runnable r) { PLAN.add(new Step(ticks, r)); }
 
-    private static void check(String what, boolean good, Object value) {
+    static void check(String what, boolean good, Object value) {
         checks++;
         if (!good) failures++;
         LOG.info("TEST {} {} -> {}", good ? "OK  " : "FAIL", what, value);
     }
 
-    private static void server(Consumer<ServerPlayer> r) {
+    static void server(Consumer<ServerPlayer> r) {
         MC.getSingleplayerServer().execute(() -> {
             try {
                 r.accept(MC.getSingleplayerServer().getPlayerList().getPlayers().get(0));
@@ -118,28 +119,28 @@ public final class VehicleSelfTest {
         });
     }
 
-    private static void key(KeyMapping k, boolean down) { KeyMapping.set(k.getKey(), down); }
+    static void key(KeyMapping k, boolean down) { KeyMapping.set(k.getKey(), down); }
 
-    private static void press(KeyMapping k) { KeyMapping.click(k.getKey()); }
+    static void press(KeyMapping k) { KeyMapping.click(k.getKey()); }
 
-    private static void shot(String name) {
+    static void shot(String name) {
         Screenshot.grab(MC.gameDirectory, "vehicle_" + name + ".png", MC.getMainRenderTarget(), t -> {});
     }
 
-    private static VehicleEntity car() {
+    static VehicleEntity car() {
         if (MC.player.getVehicle() instanceof VehicleEntity v) return v;
         for (Entity e : MC.level.entitiesForRendering()) if (e instanceof VehicleEntity v) return v;
         return null;
     }
 
-    private static VehicleEntity serverCar(ServerPlayer p) {
+    static VehicleEntity serverCar(ServerPlayer p) {
         Entity e = p.getVehicle();
         if (e instanceof VehicleEntity v) return v;
         for (Entity x : p.serverLevel().getAllEntities()) if (x instanceof VehicleEntity v) return v;
         return null;
     }
 
-    private static void standAt(double x, double y, double z, double tx, double ty, double tz) {
+    static void standAt(double x, double y, double z, double tx, double ty, double tz) {
         Vec3 d = new Vec3(tx - x, ty - (y + 1.62), tz - z);
         float yaw = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), pitch = (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)));
         server(p -> {
@@ -154,7 +155,7 @@ public final class VehicleSelfTest {
     private static double halfWidth(VehicleType t) { return t.dimensions.hitbox().stream().filter(k -> k.y() < 0.5).mapToDouble(k -> Math.abs(k.x()) + k.width() / 2).max().orElse(1); }
 
     /** Leere Testfläche; Wasserbecken bei x 50 bis 90. */
-    private static void ground(ServerLevel l) {
+    static void ground(ServerLevel l) {
         for (BlockPos b : BlockPos.betweenClosed(-22, Y - 1, -20, 40, Y + 4, 120)) {
             var want = b.getY() == Y - 1 ? Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState() : Blocks.AIR.defaultBlockState();
             if (l.getBlockState(b) != want) l.setBlock(b, want, 2);
@@ -162,18 +163,39 @@ public final class VehicleSelfTest {
         for (BlockPos b : BlockPos.betweenClosed(50, Y - 2, -20, 90, Y - 1, 90)) l.setBlock(b, Blocks.WATER.defaultBlockState(), 2);
     }
 
-    private static void clear(ServerLevel l) {
+    static void clear(ServerLevel l) {
         List<Entity> away = new ArrayList<>();
         for (Entity e : l.getAllEntities()) if (!(e instanceof ServerPlayer)) away.add(e);
         away.forEach(Entity::discard);
     }
 
-    private static VehicleEntity spawn(ServerLevel l, VehicleType type, double x, double y, double z, float yaw) {
+    static VehicleEntity spawn(ServerLevel l, VehicleType type, double x, double y, double z, float yaw) {
         VehicleEntity v = VehicleRegistry.entity(type).create(l);
         v.moveTo(x, y, z, yaw, 0);
         v.fillNewVehicle();
         l.addFreshEntity(v);
         return v;
+    }
+
+    /** Kennzeichen ansehen: jedes Fahrzeug von hinten, Boot und Flugzeug von der Seite. */
+    private static void showPlates(VehicleType type) {
+        boolean sides = type.kind != VehicleType.Kind.LAND;
+        after(5, () -> {
+            MC.options.hideGui = true;
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+            server(p -> {
+                ServerLevel l = p.serverLevel();
+                clear(l);
+                if (type.ordinal() == 0) ground(l);
+                p.setGameMode(GameType.CREATIVE);
+                VehicleEntity v = spawn(l, type, 0.5, Y, 4.5, 0);
+                v.setPlate(type == VehicleType.POLICE_CAR ? "ST-P 001" : type == VehicleType.AMBULANCE ? "ST-R 001" : String.format("DEV-%03d", type.ordinal() + 1));
+            });
+            // Front nach Süden: hinten ist Norden, die linke Seite Osten
+            if (sides) standAt(0.5 + (type == VehicleType.AIRPLANE ? 4.2 : 3.6), Y, type == VehicleType.AIRPLANE ? 2.5 : 5, 0.5, Y + 0.8, type == VehicleType.AIRPLANE ? 2.5 : 5);
+            else standAt(0.5, Y, 4.5 - back(type) - 1.7, 0.5, Y + 0.7, 4.5 - back(type));
+        });
+        after(30, () -> shot("plate_" + type.id));
     }
 
     private static void keepOpen() {
@@ -220,8 +242,14 @@ public final class VehicleSelfTest {
             after(60, () -> shot("all"));
             return;
         }
-        if (PLAN_PROPERTY.equals("ramming")) {
+        if (PLAN_PROPERTY.equals("plates")) {
+            for (VehicleType type : VehicleType.values()) showPlates(type);
+        } else if (PLAN_PROPERTY.equals("ramming")) {
             planRamming();
+        } else if (PLAN_PROPERTY.equals("features")) {
+            VehicleFeatureTest.plan();
+        } else if (PLAN_PROPERTY.equals("linkage")) {
+            VehicleFeatureTest.planLinkage();
         } else {
             List<VehicleType> types = new ArrayList<>();
             if (PLAN_PROPERTY.equals("all")) types.addAll(List.of(VehicleType.values()));

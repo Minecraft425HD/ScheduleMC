@@ -6,7 +6,16 @@ Format: `[version] - date — Summary of changes`
 
 ---
 
-## [Unreleased] - 2026-12-05
+## [Unreleased] - 2026-12-25
+
+### Changed
+- **Vehicles replaced:** the five modular vehicles are gone; 17 new vehicles for land, water and air (own models, physics and hitboxes) with the previous features (fuel, battery, oil, damage, aging, keys, license plates, trunk, workshop, fuel station, towing, dealer). See the Vehicle System wiki page.
+- **CoreLib is no longer required.**
+- Vehicle dealers sell only a few of each model per day and week (`sales.<id>.*`). Placed vehicles cannot be picked up.
+- NPCs walk around parked vehicles. Vehicles cannot be placed on another player's plot.
+- Existing worlds: the old vehicles and their items disappear; `/city build` creates new dealer spots.
+
+## [Previous] - 2026-12-05
 
 ### Added
 - **Achievements:** 35 achievements with requirements editable in the in-game config (`achievements.*` in `schedulemc-common.toml`, `AchievementConfigScreen`). Multiplayer-safe: values are read and saved on the server via `RequestAchievementConfigPacket` / `SyncAchievementConfigPacket` / `SaveAchievementConfigPacket` (permission level 2 or singleplayer owner). New event hooks for loans, savings, police escape, prison time, planting, harvest and machine output, rent income, production sites, positive ratings and clean days.
