@@ -158,25 +158,8 @@ public class PersistenceHelper {
      */
     public static <T> SaveResult save(File file, Gson gson, T data, String componentName) {
         try {
-            file.getParentFile().mkdirs();
-
-            // Backup erstellen falls Datei existiert
-            if (file.exists() && file.length() > 0) {
-                BackupManager.createBackup(file);
-            }
-
-            // Temporäre Datei für atomares Schreiben
-            File tempFile = new File(file.getParent(), file.getName() + ".tmp");
-
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                gson.toJson(data, writer);
-                writer.flush();
-            }
-
-            // Atomares Ersetzen
-            Files.move(tempFile.toPath(), file.toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE);
+            // Serialized now, written (with backup, atomically) in the background while the game runs
+            DiskWriter.write(file, gson.toJson(data).getBytes(StandardCharsets.UTF_8), true, null);
 
             LOGGER.debug("{}: data saved successfully", componentName);
             return SaveResult.success();
@@ -197,6 +180,7 @@ public class PersistenceHelper {
     // ========== Private Hilfsmethoden ==========
 
     private static <T> T loadFromFile(File file, Gson gson, Type type) throws IOException {
+        DiskWriter.flush();
         try (BufferedReader reader = Files.newBufferedReader(file.toPath(), StandardCharsets.UTF_8)) {
             T data = gson.fromJson(reader, type);
 

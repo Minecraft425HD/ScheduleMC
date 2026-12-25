@@ -213,19 +213,8 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             }
         }
 
-        // 3. Fallback: Wenn Spatial Index nichts findet, prüfe alle Plots
-        // Dies fängt Edge-Cases ab und wird nur selten ausgeführt
-        for (PlotRegion plot : plots.values()) {
-            if (plot.contains(pos)) {
-                LOGGER.warn("Spatial Index Miss - Plot {} not found in index at position {}",
-                           plot.getPlotId(), pos);
-                // Re-indexiere diesen Plot
-                spatialIndex.addPlot(plot);
-                // In Cache einfügen
-                plotCache.put(pos, plot);
-                return plot;
-            }
-        }
+        // Der Index wird bei jeder Aenderung der Plot-Liste mitgepflegt: was er nicht kennt, ist kein Plot.
+        // (Eine Suche ueber alle Plots waere hier der Normalfall fuer jede Strasse und Wiese.)
 
         return null;
     }
@@ -343,6 +332,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      * Lädt alle Plots aus der Datei mit Backup-Wiederherstellung
      */
     public static void loadPlots() {
+        de.rolandsw.schedulemc.util.DiskWriter.flush();
         if (!dataFile().exists()) {
             LOGGER.info("Plots file does not exist, creating new");
             dataFile().getParentFile().mkdirs();
@@ -456,27 +446,14 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static void savePlots() {
         try {
-            dataFile().getParentFile().mkdirs();
-
-            // Erstelle Backup vor dem Speichern (falls Datei existiert)
-            if (dataFile().exists() && dataFile().length() > 0) {
-                BackupManager.createBackup(dataFile());
-            }
-
-            // Temporäre Datei für atomares Schreiben
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(plots, writer);
-                writer.flush();
-            }
-
-            // Atomares Ersetzen
-            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-
+            // Serialisiert wird sofort, geschrieben (mit Backup, atomar) waehrend des Spiels im Hintergrund
+            byte[] json = GSON.toJson(plots).getBytes(StandardCharsets.UTF_8);
             dirty.set(false);
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(), json, true, error -> {
+                dirty.set(true);
+                isHealthy = false;
+                lastError = "Save failed: " + error.getMessage();
+            });
             isHealthy = true;
             lastError = null;
             LOGGER.info("Plots saved: {} plots", plots.size());

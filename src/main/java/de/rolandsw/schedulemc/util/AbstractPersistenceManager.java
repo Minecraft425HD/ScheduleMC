@@ -85,6 +85,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
      * Lädt die Daten mit Backup-Wiederherstellung
      */
     public void load() {
+        DiskWriter.flush();
         if (!dataFile().exists()) {
             LOGGER.info("{}: no file found, starting with empty data", getComponentName());
             isHealthy = true;
@@ -176,27 +177,20 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
             byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
 
             // Forced/periodic saves of unchanged data: no rewrite and no new backup
-            if (lastSavedDigest != null && java.util.Arrays.equals(lastSavedDigest, digest) && dataFile().exists()) {
+            if (lastSavedDigest != null && java.util.Arrays.equals(lastSavedDigest, digest)
+                && (dataFile().exists() || DiskWriter.isPending(dataFile()))) {
                 isHealthy = true;
                 lastError = null;
                 return;
             }
 
-            dataFile().getParentFile().mkdirs();
-
-            // Create backup before overwriting
-            if (dataFile().exists() && dataFile().length() > 0) {
-                BackupManager.createBackup(dataFile());
-            }
-
-            // Temporary file for atomic writing
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            Files.write(tempFile.toPath(), bytes);
-
-            // Atomic replace
-            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE);
+            // Backup and atomic replace; during the game this happens in the background
+            DiskWriter.write(dataFile(), bytes, true, error -> {
+                lastSavedDigest = null;
+                isHealthy = false;
+                lastError = "Save failed: " + error.getMessage();
+                needsSave = true; // Keep dirty flag for retry
+            });
 
             lastSavedDigest = digest;
             isHealthy = true;  // NOPMD

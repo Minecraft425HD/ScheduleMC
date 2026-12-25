@@ -4,6 +4,7 @@ import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
+import de.rolandsw.schedulemc.npc.pathfinding.NPCPathNavigation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +29,7 @@ public class StandardActions {
     public static class FleeAction extends BehaviorAction {
 
         private static final double FLEE_DISTANCE = 30.0;
+        private static final float FLEE_NODE_BUDGET = 2.0F;
 
         private Vec3 fleeDirection;
         private BlockPos fleeTarget;
@@ -69,6 +71,8 @@ public class StandardActions {
             Vec3 fleePos = npc.position().add(fleeDirection.scale(FLEE_DISTANCE));
             fleeTarget = BlockPos.containing(fleePos.x, fleePos.y, fleePos.z);
 
+            // A panic run needs no search around whole streets; a partial route still leads away
+            npc.getNavigation().setMaxVisitedNodesMultiplier(FLEE_NODE_BUDGET);
             // Navigation starten
             npc.getNavigation().moveTo(fleeTarget.getX(), fleeTarget.getY(), fleeTarget.getZ(), 1.3);
         }
@@ -126,6 +130,7 @@ public class StandardActions {
         @Override
         public void stop(CustomNPCEntity npc, boolean interrupted) {
             npc.getNavigation().stop();
+            npc.getNavigation().setMaxVisitedNodesMultiplier(NPCPathNavigation.NODE_BUDGET);
             stuckCounter = 0;
 
             // Emotion abklingen lassen
