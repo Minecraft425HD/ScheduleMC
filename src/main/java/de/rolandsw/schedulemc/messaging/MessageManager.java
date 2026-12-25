@@ -63,13 +63,38 @@ public class MessageManager {
     private static final int SYNC_MAX_MESSAGES = 100;
     private static final int SYNC_MAX_CONVERSATIONS = 50;
 
+    /** Changes whenever one of the player's conversations does; cheap enough to ask every time. */
+    public static long revisionOf(UUID playerUUID) {
+        Map<UUID, Conversation> convMap = playerConversations.get(playerUUID);
+        if (convMap == null) return 0;
+        long newest = 0;
+        for (Conversation conv : convMap.values()) {
+            newest = Math.max(newest, conv.getRevision());
+        }
+        return newest * 10_000 + convMap.size();
+    }
+
     /** Server side: the player's conversations for the client sync (newest conversations first). */
     public static String toSnapshotJson(UUID playerUUID) {
+        return toSnapshotJson(playerUUID, Map.of(), new HashMap<>());
+    }
+
+    /**
+     * Like {@link #toSnapshotJson(UUID)}, but a conversation the client already has (same revision in {@code sent})
+     * is only named, without its messages. The revisions of this snapshot are written to {@code current}.
+     */
+    public static String toSnapshotJson(UUID playerUUID, Map<UUID, Long> sent, Map<UUID, Long> current) {
         com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
         List<Conversation> list = getConversations(playerUUID);
         for (Conversation c : list.subList(0, Math.min(list.size(), SYNC_MAX_CONVERSATIONS))) {
             com.google.gson.JsonObject o = new com.google.gson.JsonObject();
             o.addProperty("id", c.getParticipantUUID().toString());
+            long revision = c.getRevision();
+            current.put(c.getParticipantUUID(), revision);
+            if (Long.valueOf(revision).equals(sent.get(c.getParticipantUUID()))) {
+                arr.add(o);
+                continue;
+            }
             o.addProperty("name", c.getParticipantName());
             o.addProperty("player", c.isPlayerParticipant());
             o.addProperty("rep", c.getReputation());
@@ -104,6 +129,7 @@ public class MessageManager {
             com.google.gson.JsonObject o = el.getAsJsonObject();
             UUID id = UUID.fromString(o.get("id").getAsString());
             seen.add(id);
+            if (!o.has("msgs")) continue; // unchanged since the last sync
             List<Message> msgs = new ArrayList<>();
             for (com.google.gson.JsonElement me : o.getAsJsonArray("msgs")) {
                 com.google.gson.JsonObject mo = me.getAsJsonObject();

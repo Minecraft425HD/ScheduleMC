@@ -8,11 +8,9 @@ import net.minecraft.core.BlockPos;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -67,19 +65,16 @@ public class FuelStationRegistry {
      * Speichert Registry auf Disk
      */
     public static void save() {
-        dataFile().getParentFile().mkdirs();
         try {
             List<FuelStationEntry> toSave = new ArrayList<>(fuelStations.values());
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(toSave, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             isDirty = false;
-            LOGGER.info("Fuel pump registry saved");
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(toSave).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        isDirty = true;
+                        LOGGER.error("Error saving fuel pump registry!", e);
+                    });
         } catch (Exception e) {
+            isDirty = true;
             LOGGER.error("Error saving fuel pump registry!", e);
         }
     }

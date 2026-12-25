@@ -56,7 +56,9 @@ public class PhoneSyncPacket {
             MessageManager.setServerClockOffset(msg.serverTime - System.currentTimeMillis());
             try {
                 MessageManager.applyClientSnapshot(self, PlotSyncPacket.decompress(msg.compressedMessages));
-                PlayerTracker.applyClientSnapshot(PlotSyncPacket.decompress(msg.compressedContacts));
+                if (msg.compressedContacts.length > 0) { // empty: unchanged
+                    PlayerTracker.applyClientSnapshot(PlotSyncPacket.decompress(msg.compressedContacts));
+                }
             } catch (IOException | RuntimeException e) {
                 org.slf4j.LoggerFactory.getLogger(PhoneSyncPacket.class).warn("Invalid phone sync payload", e);
             }

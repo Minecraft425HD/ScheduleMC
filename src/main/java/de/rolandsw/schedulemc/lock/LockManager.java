@@ -8,7 +8,6 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -165,14 +164,14 @@ public class LockManager {
             for (var entry : locks.entrySet()) {
                 arr.add(serializeLock(entry.getKey(), entry.getValue()));
             }
-            // Atomic write: temp file + move verhindert Korruption bei Crash
-            File tempFile = new File(saveFile.toFile().getParent(), saveFile.getFileName() + ".tmp");
-            try (Writer w = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(arr, w);
-            }
-            Files.move(tempFile.toPath(), saveFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             dirty = false;
+            de.rolandsw.schedulemc.util.DiskWriter.write(saveFile.toFile(),
+                    GSON.toJson(arr).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Failed to save locks", e);
+                    });
         } catch (IOException e) {
+            dirty = true;
             LOGGER.error("Failed to save locks", e);
         }
     }

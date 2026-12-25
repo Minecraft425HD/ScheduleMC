@@ -11,12 +11,10 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -411,15 +409,12 @@ public class DynamicMarketManager {
             }
 
             // Atomic write: temp file + move
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(toSave, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
             dirty = false;
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(toSave).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Error saving market data", e);
+                    });
             LOGGER.info("Market data saved: {} items", toSave.size());
 
         } catch (IOException e) {

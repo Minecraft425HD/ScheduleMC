@@ -625,9 +625,18 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     // Custom Name Handling
+    private String cachedNameText;
+    private Component cachedName;
+
     @Override
     public Component getName() {
-        return Component.literal(getNpcName());
+        // asked for several times per frame; the text is only built when the name changes
+        String name = getNpcName();
+        if (cachedName == null || !name.equals(cachedNameText)) {
+            cachedName = Component.literal(name);
+            cachedNameText = name;
+        }
+        return cachedName;
     }
 
     @Override

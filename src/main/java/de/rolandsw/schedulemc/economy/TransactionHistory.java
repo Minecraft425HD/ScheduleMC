@@ -243,22 +243,19 @@ public class TransactionHistory {
             return;
         }
 
+        // Transactions never change, so a copy of the lists can be turned into JSON on the writing thread
+        Map<UUID, List<Transaction>> snapshot = new HashMap<>();
+        transactions.forEach((player, list) -> snapshot.put(player, new ArrayList<>(list)));
+        needsSave = false;
         try {
-            // Erstelle config Verzeichnis falls nicht vorhanden
-            Files.createDirectories(savePath.getParent());
-
-            java.nio.file.Path temp = savePath.resolveSibling(savePath.getFileName() + ".tmp");
-            try (Writer writer = Files.newBufferedWriter(temp)) {
-                gson.toJson(transactions, writer);
-            }
-            // Erst ersetzen, wenn vollstaendig geschrieben (Absturz mitten im Speichern)
-            Files.move(temp, savePath, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-            needsSave = false;
-
-            LOGGER.debug("Saved {} transactions for {} players",
-                countTotalTransactions(), transactions.size());
+            de.rolandsw.schedulemc.util.DiskWriter.write(savePath.toFile(),
+                    () -> gson.toJson(snapshot).getBytes(java.nio.charset.StandardCharsets.UTF_8), false, null,
+                    e -> {
+                        needsSave = true;
+                        LOGGER.error("Failed to save transaction history", e);
+                    });
         } catch (Exception e) {
+            needsSave = true;
             LOGGER.error("Failed to save transaction history", e);
         }
     }

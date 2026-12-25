@@ -140,7 +140,9 @@ public class ScenarioManager {
             for (MissionScenario scenario : scenarios.values()) {
                 saveData.add(toSaved(scenario));
             }
-            Files.writeString(saveFile, GSON.toJson(saveData));
+            de.rolandsw.schedulemc.util.DiskWriter.write(saveFile.toFile(),
+                    GSON.toJson(saveData).getBytes(java.nio.charset.StandardCharsets.UTF_8), false,
+                    e -> LOGGER.error("Failed to save scenarios", e));
         } catch (Exception e) {
             LOGGER.error("Failed to save scenarios", e);
         }

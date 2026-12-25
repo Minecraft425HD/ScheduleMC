@@ -10,12 +10,10 @@ import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -212,21 +210,14 @@ public class NPCNameRegistry {
      */
     public static void saveRegistry() {
         try {
-            dataFile().getParentFile().mkdirs();
-
-            // Atomic write: temp file + move
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(nameToEntityId, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
             dirty = false;
-            LOGGER.info("NPC names saved: {} NPCs", nameToEntityId.size());
-
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(nameToEntityId).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Error saving NPC names", e);
+                    });
         } catch (Exception e) {
+            dirty = true;
             LOGGER.error("Error saving NPC names", e);
         }
     }

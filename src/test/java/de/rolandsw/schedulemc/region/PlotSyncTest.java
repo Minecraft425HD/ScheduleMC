@@ -143,6 +143,37 @@ class PlotSyncTest {
     }
 
     @Test
+    void onlyChangedConversationsCarryTheirMessages() {
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+        UUID me = UUID.randomUUID();
+        UUID anna = UUID.randomUUID();
+        UUID ben = UUID.randomUUID();
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(anna, "Anna", true, me, "Me", true, "first");
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(ben, "Ben", true, me, "Me", true, "second");
+
+        java.util.Map<UUID, Long> sent = new java.util.HashMap<>();
+        String full = de.rolandsw.schedulemc.messaging.MessageManager.toSnapshotJson(me, java.util.Map.of(), sent);
+        long before = de.rolandsw.schedulemc.messaging.MessageManager.revisionOf(me);
+        assertEquals(before, de.rolandsw.schedulemc.messaging.MessageManager.revisionOf(me));
+
+        de.rolandsw.schedulemc.messaging.MessageManager.sendMessage(ben, "Ben", true, me, "Me", true, "third");
+        assertNotEquals(before, de.rolandsw.schedulemc.messaging.MessageManager.revisionOf(me));
+        String delta = de.rolandsw.schedulemc.messaging.MessageManager.toSnapshotJson(me, sent, new java.util.HashMap<>());
+        assertTrue(delta.contains("third"));
+        assertFalse(delta.contains("first"), "Anna's unchanged chat is only named");
+        assertTrue(delta.contains(anna.toString()));
+
+        // the client keeps what it was not sent again
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+        de.rolandsw.schedulemc.messaging.MessageManager.applyClientSnapshot(me, full);
+        de.rolandsw.schedulemc.messaging.MessageManager.applyClientSnapshot(me, delta);
+        assertEquals("first", de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, anna)
+            .getLastMessage().getContent());
+        assertEquals(2, de.rolandsw.schedulemc.messaging.MessageManager.getConversation(me, ben).getMessageCount());
+        de.rolandsw.schedulemc.messaging.MessageManager.resetForNewWorld();
+    }
+
+    @Test
     void readStateIsPersistedSyncedAndOwnMessagesCountAsRead() throws InterruptedException {
         UUID me = UUID.randomUUID();
         UUID friend = UUID.randomUUID();

@@ -30,6 +30,7 @@ public class StandardActions {
 
         private static final double FLEE_DISTANCE = 30.0;
         private static final float FLEE_NODE_BUDGET = 2.0F;
+        private static final int FLEE_REAIM_TICKS = 20;
 
         private Vec3 fleeDirection;
         private BlockPos fleeTarget;
@@ -93,7 +94,7 @@ public class StandardActions {
                 }
 
                 // Richtung neu berechnen wenn Bedrohung näher kommt
-                if (distance < 10) {
+                if (distance < 10 && (npc.getNavigation().isDone() || npc.tickCount % FLEE_REAIM_TICKS == 0)) {
                     Vec3 npcPos = npc.position();
                     Vec3 threatPos = targetEntity.position();
                     fleeDirection = npcPos.subtract(threatPos).normalize();

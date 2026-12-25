@@ -936,6 +936,7 @@ public class ScheduleMC {
         if (saveManager != null) saveManager.stop();
         // The final save happened in onServerStopping; now forget this world completely
         de.rolandsw.schedulemc.util.DiskWriter.flush();
+        de.rolandsw.schedulemc.npc.pathfinding.PathTypeCache.clear();
         de.rolandsw.schedulemc.util.WorldLifecycle.resetAll();
         de.rolandsw.schedulemc.util.WorldPaths.clear();
     }

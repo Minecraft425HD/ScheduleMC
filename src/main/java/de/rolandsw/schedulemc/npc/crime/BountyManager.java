@@ -82,13 +82,13 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         if (existing != null && existing.isActive()) {
             // Erhöhe bestehendes Bounty
             existing.increaseAmount(AUTO_BOUNTY_PER_STAR);
-            LOGGER.info("Increased bounty for {}: +{}", criminal, AUTO_BOUNTY_PER_STAR);
+            LOGGER.debug("Increased bounty for {}: +{}", criminal, AUTO_BOUNTY_PER_STAR);
         } else {
             // Erstelle neues Bounty
             BountyData bounty = new BountyData(criminal, bountyAmount, null,
                 "Wanted Level: " + wantedLevel + " ⭐");
             activeBounties.put(criminal, bounty);
-            LOGGER.info("Created auto-bounty for {}: {}", criminal, bountyAmount);
+            LOGGER.debug("Created auto-bounty for {}: {}", criminal, bountyAmount);
 
             // Benachrichtige Spieler
             ServerPlayer player = server.getPlayerList().getPlayer(criminal);
@@ -97,7 +97,7 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
             }
         }
 
-        save();
+        markDirty(); // no money moves: written with the periodic save
     }
 
     /**
@@ -213,7 +213,7 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
         } else {
             activeBounties.remove(targetUUID);
         }
-        save();
+        markDirty();
     }
 
     public boolean settleByArrest(UUID targetUUID) {
@@ -295,7 +295,7 @@ public class BountyManager extends AbstractPersistenceManager<BountyManager.Boun
 
         if (removed > 0) {
             LOGGER.info("Removed {} expired bounties", removed);
-            save();
+            markDirty();
         }
     }
 

@@ -195,7 +195,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
             lastSavedDigest = digest;
             isHealthy = true;  // NOPMD
             lastError = null;  // NOPMD – success-state; only overwritten in catch-path, not in success-path
-            LOGGER.info("{}: data saved successfully", getComponentName());
+            LOGGER.debug("{}: data saved successfully", getComponentName());
 
         } catch (Exception e) {
             LOGGER.error("{}: CRITICAL: error while saving!", getComponentName(), e);

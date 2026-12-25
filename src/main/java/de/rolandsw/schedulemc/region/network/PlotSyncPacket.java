@@ -78,13 +78,20 @@ public class PlotSyncPacket {
             // In single player / LAN host the client shares the server's PlotManager - never overwrite it
             if (Minecraft.getInstance().getSingleplayerServer() != null) return;
             try {
-                PlotManager.applyClientSnapshot(decompress(data));
-                de.rolandsw.schedulemc.utility.PlotUtilityManager.applyClientSnapshot(decompress(utilities));
-                java.util.UUID self = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
-                com.google.gson.JsonObject t = com.google.gson.JsonParser.parseString(decompress(towing)).getAsJsonObject();
-                de.rolandsw.schedulemc.towing.TowingYardManager.applyClientSummary(t.get("yards").toString());
-                if (self != null) {
-                    de.rolandsw.schedulemc.towing.MembershipManager.applyClientSnapshot(self, t.get("membership").toString());
+                // an empty part has not changed
+                if (data.length > 0) {
+                    PlotManager.applyClientSnapshot(decompress(data));
+                }
+                if (utilities.length > 0) {
+                    de.rolandsw.schedulemc.utility.PlotUtilityManager.applyClientSnapshot(decompress(utilities));
+                }
+                if (towing.length > 0) {
+                    java.util.UUID self = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
+                    com.google.gson.JsonObject t = com.google.gson.JsonParser.parseString(decompress(towing)).getAsJsonObject();
+                    de.rolandsw.schedulemc.towing.TowingYardManager.applyClientSummary(t.get("yards").toString());
+                    if (self != null) {
+                        de.rolandsw.schedulemc.towing.MembershipManager.applyClientSnapshot(self, t.get("membership").toString());
+                    }
                 }
             } catch (IOException | RuntimeException e) {
                 org.slf4j.LoggerFactory.getLogger(PlotSyncPacket.class).warn("Invalid plot sync payload", e);

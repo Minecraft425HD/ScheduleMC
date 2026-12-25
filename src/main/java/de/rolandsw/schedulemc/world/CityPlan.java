@@ -44,6 +44,7 @@ final class CityPlan {
         ILLEGAL_DEALER(3, NORTH_SIDE, -26, false, Blocks.BLACK_CONCRETE, "enum.merchant_category.illegal_dealer"),
         GAS_STATION(3, SOUTH_SIDE, -13, true, Blocks.WHITE_CONCRETE, "enum.merchant_category.gas_station"),
         CAR_DEALER(3, SOUTH_SIDE, 0, true, Blocks.LIGHT_GRAY_CONCRETE, "enum.merchant_category.car_dealer"),
+        ANIMAL_DEALER(3, SOUTH_SIDE, -26, false, Blocks.BROWN_TERRACOTTA, "enum.merchant_category.animal_dealer"),
         TOWING_SERVICE(3, SOUTH_SIDE, 13, true, Blocks.GRAY_TERRACOTTA, "enum.service_category.towing_service");
 
         private final int street;
@@ -145,7 +146,7 @@ final class CityPlan {
         other("Officer Novak", NPCType.POLICE, Workplace.POLICE_STATION, Hours.LONG),
         other("Ricky Shade", NPCType.DRUG_DEALER, null, Hours.NIGHT),
         other("Lena Fischer", NPCType.CITIZEN, null, Hours.FREE),
-        other("Ben Hoffman", NPCType.CITIZEN, null, Hours.FREE)
+        merchant("Ben Hoffman", MerchantCategory.ANIMAL_DEALER, Workplace.ANIMAL_DEALER, Hours.DAY)
     );
 
     private static Resident merchant(String name, MerchantCategory category, Workplace work, Hours hours) {

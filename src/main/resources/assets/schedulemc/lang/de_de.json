@@ -1531,6 +1531,7 @@
   "enum.mdma_quality.poor": "Schlecht",
   "enum.mdma_quality.premium": "Premium",
   "enum.mdma_quality.standard": "Standard",
+  "enum.merchant_category.animal_dealer": "Tierhändler",
   "enum.merchant_category.car_dealer": "Autohändler",
   "enum.merchant_category.gas_station": "Tankstelle",
   "enum.merchant_category.grocery": "Lebensmittel",

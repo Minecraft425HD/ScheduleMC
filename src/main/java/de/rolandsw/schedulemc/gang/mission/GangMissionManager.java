@@ -537,8 +537,9 @@ public class GangMissionManager {
                 saveData.put(entry.getKey().toString(), saved);
             }
 
-            String json = GSON.toJson(saveData);
-            Files.writeString(saveFile, json);
+            de.rolandsw.schedulemc.util.DiskWriter.write(saveFile.toFile(),
+                    GSON.toJson(saveData).getBytes(java.nio.charset.StandardCharsets.UTF_8), false,
+                    e -> LOGGER.error("Failed to save gang missions", e));
         } catch (Exception e) {
             LOGGER.error("Failed to save gang missions", e);
         }

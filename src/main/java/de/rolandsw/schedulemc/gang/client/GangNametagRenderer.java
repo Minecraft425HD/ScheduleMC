@@ -14,6 +14,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
+import javax.annotation.Nullable;
+import java.util.Map;
+import java.util.WeakHashMap;
+
 /**
  * Rendert Gang-Tag, Sterne, Rang und Level-Fortschritt ueber Spielerkoepfen.
  *
@@ -27,6 +31,18 @@ import org.joml.Matrix4f;
  */
 @Mod.EventBusSubscriber(value = Dist.CLIENT, modid = "schedulemc")
 public class GangNametagRenderer {
+
+    /** Die Zeilen eines Spielers, gemerkt solange seine Gang-Daten gelten. */
+    private static final Map<PlayerGangInfo, Lines> LINES = new WeakHashMap<>();
+
+    private record Lines(@Nullable Component top, float topX, Component bottom, float bottomX) {
+        static Lines of(PlayerGangInfo info, Font font) {
+            String topText = buildTopLine(info);
+            Component top = topText.isEmpty() ? null : Component.literal(topText);
+            Component bottom = Component.literal(info.getFormattedLevel());
+            return new Lines(top, top == null ? 0.0f : -font.width(top) / 2.0f, bottom, -font.width(bottom) / 2.0f);
+        }
+    }
 
     @SubscribeEvent
     public static void onRenderNameTag(RenderNameTagEvent event) {
@@ -51,15 +67,12 @@ public class GangNametagRenderer {
             int packedLight = event.getPackedLight();
             Font font = mc.font;
 
-            // Zeile ueber dem Nametag: [TAG ★★★] Rang
-            String topLine = buildTopLine(info);
-            if (!topLine.isEmpty()) {
-                renderLine(player, poseStack, buffer, font, topLine, 0.3f, packedLight);
+            // Die Texte aendern sich nur mit neuen Gang-Daten und werden nicht in jedem Bild neu gebaut
+            Lines lines = LINES.computeIfAbsent(info, key -> Lines.of(key, font));
+            if (lines.top() != null) {
+                renderLine(player, poseStack, buffer, font, lines.top(), lines.topX(), 0.3f, packedLight);
             }
-
-            // Zeile unter dem Nametag: Lv.X ████░░ XX%
-            String bottomLine = info.getFormattedLevel();
-            renderLine(player, poseStack, buffer, font, bottomLine, -0.3f, packedLight);
+            renderLine(player, poseStack, buffer, font, lines.bottom(), lines.bottomX(), -0.3f, packedLight);
 
         }, "onRenderNameTag");
     }
@@ -79,10 +92,7 @@ public class GangNametagRenderer {
 
     /** Zeile ueber/unter dem Namensschild, zur Kamera gedreht und auf Schriftgroesse verkleinert. */
     private static void renderLine(Player player, PoseStack poseStack, MultiBufferSource buffer,
-                                   Font font, String text, float yOffset, int packedLight) {
-        Component component = Component.literal(text);
-        float x = -font.width(component) / 2.0f;
-
+                                   Font font, Component component, float x, float yOffset, int packedLight) {
         poseStack.pushPose();
         poseStack.translate(0.0, player.getNameTagOffsetY() + yOffset, 0.0);
         poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());

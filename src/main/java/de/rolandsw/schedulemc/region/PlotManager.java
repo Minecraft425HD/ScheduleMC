@@ -151,6 +151,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         synchronized (PLOT_LOCK) {
             plots.put(plotId, plot);
             spatialIndex.addPlot(plot);
+            PlotRegion.touch();
 
             // Automatisch ShopAccount erstellen für Shop-Plots
             if (type.isShop()) {
@@ -271,6 +272,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
 
             plots.put(plot.getPlotId(), plot);
             spatialIndex.addPlot(plot);
+            PlotRegion.touch();
 
             // Invalidiere Cache-Einträge in der Plot-Region
             plotCache.invalidateRegion(plot.getMin(), plot.getMax());
@@ -288,6 +290,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             PlotRegion removed = plots.remove(plotId);
             if (removed != null) {
                 spatialIndex.removePlot(plotId);
+                PlotRegion.touch();
 
                 // Invalidiere alle Cache-Einträge für diesen Plot
                 plotCache.invalidatePlot(plotId);
@@ -321,6 +324,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static void rebuildSpatialIndex() {
         spatialIndex.rebuild(plots.values());
+        PlotRegion.touch();
         LOGGER.info("Spatial index manually rebuilt");
     }
 
@@ -408,6 +412,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
 
                 // Spatial Index neu aufbauen
                 spatialIndex.rebuild(plots.values());
+                PlotRegion.touch();
             }
         }
     }
@@ -456,7 +461,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             });
             isHealthy = true;
             lastError = null;
-            LOGGER.info("Plots saved: {} plots", plots.size());
+            LOGGER.debug("Plots saved: {} plots", plots.size());
 
         } catch (Exception e) {
             LOGGER.error("CRITICAL: Error saving plots", e);
@@ -589,11 +594,13 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
     
     /** Serializes the given plots for the client sync (same format as the save file). */
     public static String toSnapshotJson(java.util.Collection<PlotRegion> snapshot) {
-        Map<String, PlotRegion> map = new java.util.LinkedHashMap<>();
+        // each plot keeps its text until it changes, so it is serialized once and not once per player
+        StringBuilder json = new StringBuilder("{");
         for (PlotRegion plot : snapshot) {
-            map.put(plot.getPlotId(), plot);
+            if (json.length() > 1) json.append(',');
+            json.append(GSON.toJson(plot.getPlotId())).append(':').append(plot.syncJson(GSON));
         }
-        return GSON.toJson(map);
+        return json.append('}').toString();
     }
 
     /**
@@ -608,6 +615,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             plots.clear();
             plots.putAll(received);
             spatialIndex.rebuild(plots.values());
+            PlotRegion.touch();
             plotCache.clear();
         }
     }

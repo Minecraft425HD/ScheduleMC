@@ -66,7 +66,7 @@ public class PlotDescriptionPacket {
             }
 
             plot.setDescription(msg.description.trim());
-            PlotManager.savePlots();
+            PlotManager.markDirty(); // written with the periodic save
 
             player.sendSystemMessage(Component.translatable("message.plot.description_updated"));
         });

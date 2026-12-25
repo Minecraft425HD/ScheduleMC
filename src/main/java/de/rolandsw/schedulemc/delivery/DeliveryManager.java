@@ -115,7 +115,9 @@ public final class DeliveryManager {
     private static void save() {
         if (file == null) return;
         try {
-            Files.writeString(file, GSON.toJson(ORDERS));
+            de.rolandsw.schedulemc.util.DiskWriter.write(file.toFile(),
+                    GSON.toJson(ORDERS).getBytes(java.nio.charset.StandardCharsets.UTF_8), false,
+                    e -> LOGGER.error("Failed to save deliveries", e));
         } catch (IOException e) {
             LOGGER.error("Failed to save deliveries", e);
         }

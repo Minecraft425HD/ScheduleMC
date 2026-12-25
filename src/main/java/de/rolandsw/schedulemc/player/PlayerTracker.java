@@ -47,7 +47,15 @@ public class PlayerTracker {
         persistence.saveIfNeeded();
     }
 
+    private static volatile int revision;
+
+    /** Changes with every change of the contact list; used to sync it only then. */
+    public static int getRevision() {
+        return revision;
+    }
+
     private static void markDirty() {
+        revision++;
         persistence.markDirty();
     }
 
@@ -192,6 +200,7 @@ public class PlayerTracker {
         @Override
         protected void onDataLoaded(Map<String, PlayerContactData> data) {
             playerContacts.clear();
+            revision++;
 
             int invalidCount = 0;
             int correctedCount = 0;
@@ -303,6 +312,7 @@ public class PlayerTracker {
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
     public static void resetForNewWorld() {
         playerContacts.clear();
+        revision++;
         persistence.resetPersistenceState();
     }
 }

@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
@@ -48,6 +49,12 @@ final class NPCNodeEvaluator extends WalkNodeEvaluator {
         if (plot != null) {
             ownPlots.add(plot);
         }
+    }
+
+    @Override
+    public BlockPathTypes getBlockPathType(BlockGetter region, int x, int y, int z) {
+        // outside of a search there is no mob to take the world from
+        return mob == null ? super.getBlockPathType(region, x, y, z) : PathTypeCache.get(mob.level(), region, x, y, z);
     }
 
     @Override

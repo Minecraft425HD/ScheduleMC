@@ -78,6 +78,7 @@ public class PlotAbandonPacket {
             plot.setForSale(false);
             plot.setForRent(false);
             plot.getTrustedPlayers().clear();
+            plot.changed();
             plot.setDescription("");
             plot.setPlotName("Free plot");
             plot.setPurchaseTime(0L);

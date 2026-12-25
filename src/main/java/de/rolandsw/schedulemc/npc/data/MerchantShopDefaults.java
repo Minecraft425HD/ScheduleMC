@@ -37,6 +37,9 @@ public class MerchantShopDefaults {
             case CAR_DEALER:
                 setupCarDealerShop(shop);
                 break;
+            case ANIMAL_DEALER:
+                setupAnimalDealerShop(shop);
+                break;
             default:
                 break;
         }
@@ -156,6 +159,19 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_TRANSPORTER.get(), 1), 12000, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_SUV.get(), 1), 10000, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_SPORT.get(), 1), 15000, false, 0));
+    }
+
+    private static void setupAnimalDealerShop(ShopInventory shop) {
+        // Tiere - als Spawn-Ei, ausgesetzt wird es vom Kaeufer selbst
+        shop.addEntry(new ShopEntry(new ItemStack(Items.CHICKEN_SPAWN_EGG, 1), 150, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.RABBIT_SPAWN_EGG, 1), 150, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.PIG_SPAWN_EGG, 1), 250, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.SHEEP_SPAWN_EGG, 1), 300, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.CAT_SPAWN_EGG, 1), 350, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.COW_SPAWN_EGG, 1), 400, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.WOLF_SPAWN_EGG, 1), 500, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.DONKEY_SPAWN_EGG, 1), 900, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.HORSE_SPAWN_EGG, 1), 1500, false, 0));
     }
 
     // === SERVICE CATEGORY SHOPS ===

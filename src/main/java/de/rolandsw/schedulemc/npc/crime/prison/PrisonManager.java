@@ -23,7 +23,6 @@ import java.io.*;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -647,13 +646,9 @@ public class PrisonManager {
             }
 
             // Atomic write: temp file + move
-            File tempFile = new File(file.getAbsolutePath() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(saveData, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), file.toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            de.rolandsw.schedulemc.util.DiskWriter.write(file,
+                    GSON.toJson(saveData).getBytes(StandardCharsets.UTF_8), false,
+                    e -> LOGGER.error("Error saving prisoner data", e));
         } catch (IOException e) {
             LOGGER.error("Error saving prisoner data", e);
         }

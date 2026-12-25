@@ -80,7 +80,7 @@ public class PlotSalePacket {
                     plot.setSalePrice(msg.price);
                     plot.setForSale(true);
                     plot.setForRent(false);
-                    PlotManager.savePlots();
+                    PlotManager.markDirty(); // written with the periodic save
                     player.sendSystemMessage(Component.translatable("message.plot.listed_for_sale")
                         .append(de.rolandsw.schedulemc.util.MoneyText.of(msg.price, 2)
                             .withStyle(ChatFormatting.GOLD)));
@@ -101,14 +101,14 @@ public class PlotSalePacket {
                     plot.setRentPricePerDay(msg.price);
                     plot.setForRent(true);
                     plot.setForSale(false);
-                    PlotManager.savePlots();
+                    PlotManager.markDirty(); // written with the periodic save
                     player.sendSystemMessage(Component.translatable("message.plot.rent_listed", de.rolandsw.schedulemc.util.MoneyText.number(msg.price, 2)));
                     break;
 
                 case CANCEL:
                     plot.setForSale(false);
                     plot.setForRent(false);
-                    PlotManager.savePlots();
+                    PlotManager.markDirty(); // written with the periodic save
                     player.sendSystemMessage(Component.translatable("message.plot.offer_ended"));
                     break;
             }

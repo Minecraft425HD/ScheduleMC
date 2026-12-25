@@ -104,9 +104,15 @@ public final class ScenarioEngine {
     public static void save() {
         if (saveFile == null) return;
         try {
-            Files.writeString(saveFile, GSON.toJson(new ArrayList<>(RUNS.values())));
             dirty = false;
+            de.rolandsw.schedulemc.util.DiskWriter.write(saveFile.toFile(),
+                    GSON.toJson(new ArrayList<>(RUNS.values())).getBytes(java.nio.charset.StandardCharsets.UTF_8), false,
+                    e -> {
+                        dirty = true;
+                        LOGGER.error("Failed to save scenario runs", e);
+                    });
         } catch (IOException e) {
+            dirty = true;
             LOGGER.error("Failed to save scenario runs", e);
         }
     }

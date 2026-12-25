@@ -7,7 +7,6 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -61,13 +60,14 @@ public class PlayerSettingsManager {
      */
     public static void save() {
         try {
-            dataFile().getParentFile().mkdirs();
-            try (BufferedWriter writer = Files.newBufferedWriter(dataFile().toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(settingsMap, writer);
-            }
             needsSave = false;
-            LOGGER.debug("Saved settings for {} players", settingsMap.size());
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(settingsMap).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        needsSave = true;
+                        LOGGER.error("Failed to save player settings", e);
+                    });
         } catch (IOException e) {
+            needsSave = true;
             LOGGER.error("Failed to save player settings", e);
         }
     }

@@ -69,7 +69,7 @@ public class PlotRatingPacket {
             // Rating hinzufügen/aktualisieren
             boolean wasUpdated = plot.hasRated(player.getUUID());
             plot.addRating(player.getUUID(), msg.rating);
-            PlotManager.savePlots();
+            PlotManager.markDirty(); // written with the periodic save
 
             String stars = "★".repeat(msg.rating) + "☆".repeat(5 - msg.rating);
             if (wasUpdated) {

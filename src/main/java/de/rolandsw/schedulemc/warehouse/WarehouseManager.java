@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -248,9 +247,7 @@ public class WarehouseManager {
         if (!dirty) return;
 
         File dataFile = getDataFile(server);
-        dataFile.getParentFile().mkdirs();
-
-        try (OutputStream fos = Files.newOutputStream(dataFile.toPath())) {
+        try (java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
             CompoundTag tag = new CompoundTag();
 
             ListTag levelsList = new ListTag();
@@ -269,7 +266,11 @@ public class WarehouseManager {
             }
 
             tag.put("Levels", levelsList);
-            net.minecraft.nbt.NbtIo.writeCompressed(tag, fos);
+            net.minecraft.nbt.NbtIo.writeCompressed(tag, bytes);
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile, bytes.toByteArray(), false, e -> {
+                dirty = true;
+                LOGGER.error("Error saving warehouse data", e);
+            });
 
             int totalWarehouses = warehouses.values().stream().mapToInt(Set::size).sum();
             LOGGER.info("Warehouse data saved: {} levels, {} warehouses", warehouses.size(), totalWarehouses);

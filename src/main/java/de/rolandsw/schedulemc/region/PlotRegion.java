@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.region;
 
+import de.rolandsw.schedulemc.util.UuidText;
 import net.minecraft.core.BlockPos;
 import java.util.*;
 
@@ -15,6 +16,48 @@ import java.util.*;
  * - Statistiken
  */
 public class PlotRegion {
+
+    /** Zaehlt jede Aenderung an irgendeinem Grundstueck; der Client-Abgleich baut nur dann neu. */
+    private static volatile long revision;
+
+    public static long revision() {
+        return revision;
+    }
+
+    public static void touch() {
+        revision++;
+    }
+
+    /** Teilgrundstuecke kennen ihr Grundstueck nicht: eine Aenderung macht alle gemerkten Texte ungueltig. */
+    private static volatile long areaRevision;
+
+    static void touchAreas() {
+        areaRevision++;
+        touch();
+    }
+
+    /** Der Text fuer den Client-Abgleich, fuer alle Spieler gemeinsam. */
+    private transient String syncJson;
+    private transient long syncJsonAreas;
+    private transient long syncJsonTime;
+    /** Spaetestens dann neu, falls eine Aenderung an {@link #changed} vorbeiging. */
+    private static final long SYNC_JSON_LIFETIME_NANOS = 30_000_000_000L;
+
+    public void changed() {
+        syncJson = null;
+        touch();
+    }
+
+    String syncJson(com.google.gson.Gson gson) {
+        long areas = areaRevision;
+        long now = System.nanoTime();
+        if (syncJson == null || syncJsonAreas != areas || now - syncJsonTime > SYNC_JSON_LIFETIME_NANOS) {
+            syncJson = gson.toJson(this);
+            syncJsonAreas = areas;
+            syncJsonTime = now;
+        }
+        return syncJson;
+    }
     
     // ═══════════════════════════════════════════════════════════
     // BASIS-DATEN
@@ -127,7 +170,7 @@ public class PlotRegion {
     // ═══════════════════════════════════════════════════════════
     
     public String getOwnerUUID() { return ownerUUID; }
-    public void setOwnerUUID(String uuid) { this.ownerUUID = uuid; }
+    public void setOwnerUUID(String uuid) { changed(); this.ownerUUID = uuid; }
     
     public UUID getOwnerUUIDAsUUID() {
         if (ownerUUID == null || ownerUUID.isEmpty()) return null;
@@ -136,6 +179,7 @@ public class PlotRegion {
     }
     
     public void setOwnerUUID(UUID uuid) {
+        changed();
         this.ownerUUID = uuid != null ? uuid.toString() : "";
     }
     
@@ -143,6 +187,7 @@ public class PlotRegion {
      * Setzt Besitzer mit UUID und Namen gleichzeitig
      */
     public void setOwner(UUID uuid, String name) {
+        changed();
         this.ownerUUID = uuid.toString();
         this.ownerName = name;
     }
@@ -159,6 +204,7 @@ public class PlotRegion {
      * Setzt den Namen des Besitzers
      */
     public void setOwnerName(String name) {
+        changed();
         this.ownerName = name;
     }
     
@@ -166,6 +212,7 @@ public class PlotRegion {
      * Ist Plot öffentlich?
      */
     public void setPublic(boolean value) {
+        changed();
         this.isPublic = value;
     }
 
@@ -177,7 +224,7 @@ public class PlotRegion {
     public BlockPos getMin() { return min; }
     public BlockPos getMax() { return max; }
     public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+    public void setPrice(double price) { changed(); this.price = price; }
 
     // ═══════════════════════════════════════════════════════════
     // PLOT-IDENTIFIKATION
@@ -187,11 +234,12 @@ public class PlotRegion {
     
     public String getPlotName() { return plotName; }
     public void setPlotName(String name) {
+        changed();
         this.plotName = name != null ? name : "";
     }
     
     public String getDescription() { return description != null ? description : ""; }
-    public void setDescription(String desc) { this.description = desc != null ? desc : ""; }
+    public void setDescription(String desc) { changed(); this.description = desc != null ? desc : ""; }
 
     // ═══════════════════════════════════════════════════════════
     // TRUSTED PLAYERS
@@ -203,15 +251,17 @@ public class PlotRegion {
     }
     
     public void addTrustedPlayer(UUID uuid) {
+        changed();
         getTrustedPlayers().add(uuid.toString());
     }
     
     public void removeTrustedPlayer(UUID uuid) {
+        changed();
         getTrustedPlayers().remove(uuid.toString());
     }
     
     public boolean isTrusted(UUID uuid) {
-        return getTrustedPlayers().contains(uuid.toString());
+        return getTrustedPlayers().contains(UuidText.of(uuid));
     }
     
     public int getTrustedCount() {
@@ -219,6 +269,7 @@ public class PlotRegion {
     }
     
     public void clearTrustedPlayers() {
+        changed();
         getTrustedPlayers().clear();
     }
 
@@ -243,7 +294,7 @@ public class PlotRegion {
     // setForSale() ist am Ende der Klasse überschrieben (respektiert PlotType)
 
     public double getSalePrice() { return salePrice; }
-    public void setSalePrice(double price) { this.salePrice = price; }
+    public void setSalePrice(double price) { changed(); this.salePrice = price; }
 
     // ═══════════════════════════════════════════════════════════
     // MIETSYSTEM
@@ -253,13 +304,13 @@ public class PlotRegion {
     // setForRent() ist am Ende der Klasse überschrieben (respektiert PlotType)
     
     public double getRentPricePerDay() { return rentPricePerDay; }
-    public void setRentPricePerDay(double price) { this.rentPricePerDay = price; }
+    public void setRentPricePerDay(double price) { changed(); this.rentPricePerDay = price; }
     
     public String getRenterUUID() { return renterUUID != null ? renterUUID : ""; }
-    public void setRenterUUID(String uuid) { this.renterUUID = uuid; }
+    public void setRenterUUID(String uuid) { changed(); this.renterUUID = uuid; }
     
     public long getRentEndTime() { return rentEndTime; }
-    public void setRentEndTime(long time) { this.rentEndTime = time; }
+    public void setRentEndTime(long time) { changed(); this.rentEndTime = time; }
     
     /**
      * Prüft ob Plot aktuell vermietet ist (und Miete noch läuft)
@@ -299,6 +350,7 @@ public class PlotRegion {
      * Beendet die Miete
      */
     public void endRent() {
+        changed();
         this.renterUUID = "";
         this.rentEndTime = 0;
     }
@@ -316,6 +368,7 @@ public class PlotRegion {
      * Fügt ein Rating hinzu (1-5 Sterne)
      */
     public void addRating(UUID playerUUID, int stars) {
+        changed();
         int clampedStars = Math.max(1, Math.min(5, stars));
         getRatings().put(playerUUID.toString(), clampedStars);
     }
@@ -341,14 +394,14 @@ public class PlotRegion {
      * Prüft ob Spieler bereits bewertet hat
      */
     public boolean hasRated(UUID playerUUID) {
-        return getRatings().containsKey(playerUUID.toString());
+        return getRatings().containsKey(UuidText.of(playerUUID));
     }
     
     /**
      * Gibt Rating des Spielers zurück (oder 0 wenn nicht bewertet)
      */
     public int getPlayerRating(UUID playerUUID) {
-        return getRatings().getOrDefault(playerUUID.toString(), 0);
+        return getRatings().getOrDefault(UuidText.of(playerUUID), 0);
     }
     
     /**
@@ -372,7 +425,7 @@ public class PlotRegion {
     
 
     public long getPurchaseTime() { return purchaseTime; }
-    public void setPurchaseTime(long time) { this.purchaseTime = time; }
+    public void setPurchaseTime(long time) { changed(); this.purchaseTime = time; }
 
     
     /**
@@ -392,7 +445,7 @@ public class PlotRegion {
     }
     
     public boolean isOwnedBy(UUID uuid) {
-        return uuid != null && uuid.toString().equals(ownerUUID);
+        return uuid != null && UuidText.of(uuid).equals(ownerUUID);
     }
     
     /**
@@ -402,7 +455,7 @@ public class PlotRegion {
     public boolean hasAccess(UUID uuid) {
         if (uuid == null) return false;
         if (isOwnedBy(uuid)) return true;
-        return isTrusted(uuid) || isRented() && uuid.toString().equals(renterUUID);
+        return isTrusted(uuid) || isRented() && UuidText.of(uuid).equals(renterUUID);
     }
 
     /**
@@ -417,7 +470,7 @@ public class PlotRegion {
         if (isTrusted(uuid)) return true;
 
         // Haupt-Mieter hat Zugriff (außer in Apartments)
-        boolean isMainRenter = isRented() && uuid.toString().equals(renterUUID);
+        boolean isMainRenter = isRented() && UuidText.of(uuid).equals(renterUUID);
 
         // Prüfe ob Position in einem Apartment liegt
         PlotArea apartment = getSubAreaAt(pos);
@@ -501,6 +554,7 @@ public class PlotRegion {
      * Fügt einen Unterbereich hinzu
      */
     public void addSubArea(PlotArea area) {
+        changed();
         getSubAreas().add(area);
     }
 
@@ -508,6 +562,7 @@ public class PlotRegion {
      * Entfernt einen Unterbereich
      */
     public boolean removeSubArea(String areaId) {
+        changed();
         return getSubAreas().removeIf(area -> area.getId().equals(areaId));
     }
 
@@ -576,6 +631,7 @@ public class PlotRegion {
     }
 
     public void setType(PlotType type) {
+        changed();
         this.type = type;
     }
 
@@ -594,6 +650,7 @@ public class PlotRegion {
      * null = Typ-Standard verwenden; true/false = explizit setzen.
      */
     public void setPurchasable(Boolean purchasable) {
+        changed();
         this.purchasable = purchasable;
     }
 
@@ -614,6 +671,7 @@ public class PlotRegion {
     }
 
     public void setWarehouseLocation(BlockPos pos) {
+        changed();
         this.warehouseLocation = pos;
     }
 
@@ -646,6 +704,7 @@ public class PlotRegion {
      * (Duplicate method - old ones commented out above)
      */
     public void setForSale(boolean forSale) {
+        changed();
         if (!isPurchasable()) {
             // Nicht-kaufbare Plots (basierend auf Typ oder expliziter Überschreibung) können nicht verkauft werden
             return;
@@ -662,6 +721,7 @@ public class PlotRegion {
      * (Duplicate method - old ones commented out above)
      */
     public void setForRent(boolean forRent) {
+        changed();
         if (type != null && !type.canBeRented()) {
             // Shop-Plots und andere nicht-vermietbare Plots können nicht vermietet werden
             return;

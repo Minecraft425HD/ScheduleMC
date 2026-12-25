@@ -133,6 +133,7 @@ public enum ItemCategory {
             case STAFF_MANAGEMENT -> SERVICE;
             case ILLEGAL_DEALER -> CHEMICAL;
             case CAR_DEALER -> VEHICLE;
+            case ANIMAL_DEALER -> SERVICE;
         };
     }
 }

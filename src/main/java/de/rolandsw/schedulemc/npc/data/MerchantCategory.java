@@ -15,7 +15,8 @@ public enum MerchantCategory {
     GROCERY,
     STAFF_MANAGEMENT,
     ILLEGAL_DEALER,
-    CAR_DEALER;
+    CAR_DEALER,
+    ANIMAL_DEALER;
 
     /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
     public net.minecraft.network.chat.Component displayName() {

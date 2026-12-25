@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -95,29 +94,21 @@ public class PlotUtilityManager {
         if (!dirty) return;
 
         try {
-            dataFile().getParentFile().mkdirs();
-
             JsonObject root = new JsonObject();
             JsonArray plotsArray = new JsonArray();
-
             for (PlotUtilityData data : plotData.values()) {
                 plotsArray.add(data.toJson());
             }
-
             root.add("plots", plotsArray);
 
-            // Atomic write: temp file + move
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(root, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
             dirty = false;
-            LOGGER.debug("Utility data saved: {} plots", plotData.size());
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(root).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Error saving utility data", e);
+                    });
         } catch (Exception e) {
+            dirty = true;
             LOGGER.error("Error saving utility data", e);
         }
     }

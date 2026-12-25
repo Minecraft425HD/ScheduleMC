@@ -103,7 +103,7 @@ public class PlotTrustPacket {
 
                     plot.addTrustedPlayer(targetUUID);
                     plot.rememberTrustedName(targetUUID, targetName);
-                    PlotManager.savePlots();
+                    PlotManager.markDirty(); // written with the periodic save
 
                     player.sendSystemMessage(Component.translatable("message.plot.player_trust_added", msg.playerName));
                     break;
@@ -115,7 +115,7 @@ public class PlotTrustPacket {
                     }
 
                     plot.removeTrustedPlayer(targetUUID);
-                    PlotManager.savePlots();
+                    PlotManager.markDirty(); // written with the periodic save
 
                     player.sendSystemMessage(Component.translatable("message.plot.player_trust_removed", targetName));
                     break;

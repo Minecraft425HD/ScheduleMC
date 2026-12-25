@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Writes data files (backup, temporary file, atomic move) without holding up the server tick.
@@ -27,10 +28,13 @@ public final class DiskWriter {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private record Job(byte[] content, boolean backup, Consumer<Exception> onError) {
+    private record Job(Supplier<byte[]> content, boolean backup, File previousCopy, Consumer<Exception> onError) {
     }
 
     private static final Map<File, Job> PENDING = new ConcurrentHashMap<>();
+    /** A few backups must reach back further than a few seconds: at most one per file in this time. */
+    private static final long BACKUP_INTERVAL_MILLIS = 30 * 60 * 1000L;
+    private static final Map<File, Long> LAST_BACKUP = new ConcurrentHashMap<>();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(task -> {
         Thread thread = new Thread(task, "ScheduleMC-Disk");
         thread.setDaemon(true);
@@ -46,13 +50,24 @@ public final class DiskWriter {
      */
     public static void write(File target, byte[] content, boolean backup, @Nullable Consumer<Exception> onError)
             throws IOException {
+        write(target, () -> content, backup, null, onError);
+    }
+
+    /**
+     * Like {@link #write(File, byte[], boolean, Consumer)}, but the content is produced by the writing thread.
+     * The supplier must therefore only read data that no longer changes (a copy).
+     *
+     * @param previousCopy where the file being replaced is copied to first, or null
+     */
+    public static void write(File target, Supplier<byte[]> content, boolean backup, @Nullable File previousCopy,
+                             @Nullable Consumer<Exception> onError) throws IOException {
         File file = target.getAbsoluteFile();
         if (!inBackground()) {
             flush(); // an older waiting write must not overwrite this one
-            writeNow(file, content, backup);
+            writeNow(file, content.get(), backup, previousCopy);
             return;
         }
-        if (PENDING.put(file, new Job(content, backup, onError)) == null) {
+        if (PENDING.put(file, new Job(content, backup, previousCopy, onError)) == null) {
             IO.execute(() -> drain(file));
         }
     }
@@ -87,11 +102,11 @@ public final class DiskWriter {
             return;
         }
         try {
-            writeNow(file, job.content(), job.backup());
+            writeNow(file, job.content().get(), job.backup(), job.previousCopy());
         } catch (Exception first) {
             LOGGER.warn("Could not write {}, trying again: {}", file, first.toString());
             try {
-                writeNow(file, job.content(), false);
+                writeNow(file, job.content().get(), false, job.previousCopy());
             } catch (Exception e) {
                 LOGGER.error("CRITICAL: could not write {}", file, e);
                 if (job.onError() != null) {
@@ -105,16 +120,26 @@ public final class DiskWriter {
         }
     }
 
-    private static void writeNow(File file, byte[] content, boolean backup) throws IOException {
+    private static boolean isBackupDue(File file) {
+        Long last = LAST_BACKUP.get(file);
+        return last == null || System.currentTimeMillis() - last >= BACKUP_INTERVAL_MILLIS;
+    }
+
+    private static void writeNow(File file, byte[] content, boolean backup, @Nullable File previousCopy)
+            throws IOException {
         File parent = file.getParentFile();
         if (parent != null) {
             Files.createDirectories(parent.toPath());
         }
-        if (backup && file.exists() && file.length() > 0) {
+        if (backup && file.exists() && file.length() > 0 && isBackupDue(file)) {
             BackupManager.createBackup(file);
+            LAST_BACKUP.put(file, System.currentTimeMillis());
         }
         File temp = new File(parent, file.getName() + ".tmp");
         Files.write(temp.toPath(), content);
+        if (previousCopy != null && file.exists()) {
+            Files.copy(file.toPath(), previousCopy.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        }
         Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 }

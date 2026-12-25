@@ -68,11 +68,6 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
     @Override
     public void render(CustomNPCEntity entity, float entityYaw, float partialTicks,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        // Name-Tag immer anzeigen
-        if (this.shouldShowName(entity)) {
-            this.renderNameTag(entity, entity.getName(), poseStack, buffer, packedLight);
-        }
-
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         de.rolandsw.schedulemc.npc.overhead.NPCOverheadRenderer.render(entity, poseStack, buffer, packedLight);
     }

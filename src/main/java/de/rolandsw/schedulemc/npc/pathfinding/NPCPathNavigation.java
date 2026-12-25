@@ -23,12 +23,15 @@ public class NPCPathNavigation extends GroundPathNavigation {
     /** A target that could not be reached is tried again after this time, or once the NPC has moved. */
     private static final int HOPELESS_TICKS = 60;
     private static final double MOVED = 2.0;
-    /** Time all NPCs together may spend per tick on replacing routes they are already walking. */
-    private static final long REFRESH_BUDGET_NANOS = 6_000_000L;
+    /** Time all NPCs together may spend on searches in one tick before further ones are put off or cut short. */
+    private static final long TICK_BUDGET_NANOS = 6_000_000L;
+    /** Node budget after that: a partial route that already leads the right way and is completed later. */
+    private static final float RUSHED_NODE_BUDGET = 1.0F;
 
     private static long budgetTick;
     private static long budgetSpent;
 
+    private float nodeBudget;
     private long lastSearch;
     @Nullable
     private BlockPos lastGoal;
@@ -63,23 +66,60 @@ public class NPCPathNavigation extends GroundPathNavigation {
                 return path;
             }
         }
-        if (now != budgetTick) {
-            budgetTick = now;
-            budgetSpent = 0;
-        }
+        boolean rushed = isBudgetSpent();
         // Many NPCs wanting a fresher route in the same tick: the rest keeps walking and gets it a little later
-        if (budgetSpent > REFRESH_BUDGET_NANOS && path != null && !path.isDone()
+        if (rushed && path != null && !path.isDone()
             && goal != null && lastGoal != null && goal.closerThan(lastGoal, SAME_TARGET * 4)) {
             return path;
+        }
+        float wanted = nodeBudget;
+        if (rushed) {
+            super.setMaxVisitedNodesMultiplier(Math.min(wanted, RUSHED_NODE_BUDGET));
         }
         long start = System.nanoTime();
         Path found = super.createPath(targets, regionOffset, offsetUpward, reach, range);
         budgetSpent += System.nanoTime() - start;
+        if (rushed) {
+            super.setMaxVisitedNodesMultiplier(wanted);
+        }
         lastSearch = now;
         lastGoal = goal;
         lastStart = mob.blockPosition();
-        lastReached = found != null && found.canReach();
+        // a cut short search says nothing about whether the goal can be reached
+        lastReached = rushed || found != null && found.canReach();
         return found;
+    }
+
+    /** Vanilla searches again after block changes; that waits for the next tick if this one is full. */
+    @Override
+    public void recomputePath() {
+        if (isBudgetSpent()) {
+            hasDelayedRecomputation = true;
+            return;
+        }
+        super.recomputePath();
+    }
+
+    @Override
+    public boolean shouldRecomputePath(BlockPos changed) {
+        // called for every changed collision shape, whether or not this NPC is walking
+        PathTypeCache.invalidate(changed);
+        return super.shouldRecomputePath(changed);
+    }
+
+    @Override
+    public void setMaxVisitedNodesMultiplier(float multiplier) {
+        nodeBudget = multiplier;
+        super.setMaxVisitedNodesMultiplier(multiplier);
+    }
+
+    private boolean isBudgetSpent() {
+        long now = level.getGameTime();
+        if (now != budgetTick) {
+            budgetTick = now;
+            budgetSpent = 0;
+        }
+        return budgetSpent > TICK_BUDGET_NANOS;
     }
 
     @Override

@@ -73,7 +73,7 @@ public class PlotRenamePacket {
 
             String oldName = plot.getPlotName();
             plot.setPlotName(msg.newName.trim());
-            PlotManager.savePlots();
+            PlotManager.markDirty(); // written with the periodic save
 
             player.sendSystemMessage(Component.translatable("message.plot.renamed")
                 .append(Component.literal(oldName).withStyle(ChatFormatting.GRAY))

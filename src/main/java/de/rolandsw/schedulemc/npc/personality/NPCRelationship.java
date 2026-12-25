@@ -145,7 +145,7 @@ public class NPCRelationship {
         RelationshipTier newTier = RelationshipTier.fromLevel(relationshipLevel);
 
         if (oldTier != newTier) {
-            LOGGER.info("NPC {} relationship with {} changed from {} to {}",
+            LOGGER.debug("NPC {} relationship with {} changed from {} to {}",
                 npcId, playerId, oldTier.getDisplayName(), newTier.getDisplayName());
         }
     }
