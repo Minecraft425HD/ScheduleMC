@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "schedulemc:block/fermentation_tank"
-    }
+    "facing=north,lit=false": { "model": "schedulemc:block/fermentation_tank" },
+    "facing=north,lit=true": { "model": "schedulemc:block/fermentation_tank_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/fermentation_tank", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/fermentation_tank_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/fermentation_tank", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/fermentation_tank_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/fermentation_tank", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/fermentation_tank_on", "y": 270 }
   }
 }

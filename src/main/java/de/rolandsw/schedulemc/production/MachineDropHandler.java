@@ -4,6 +4,7 @@ import de.rolandsw.schedulemc.ScheduleMC;
 import de.rolandsw.schedulemc.production.blockentity.AbstractItemHandlerBlockEntity;
 import de.rolandsw.schedulemc.tobacco.blockentity.AbstractDryingRackBlockEntity;
 import de.rolandsw.schedulemc.tobacco.blockentity.AbstractPackagingTableBlockEntity;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -26,13 +27,18 @@ public final class MachineDropHandler {
         if (!(event.getLevel() instanceof Level level) || level.isClientSide) {
             return;
         }
-        dropAt(level, event.getPos());
+        dropAt(level, MultiblockMachineBlock.controllerPos(level, event.getPos()));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onExplosion(ExplosionEvent.Detonate event) {
         if (!event.getLevel().isClientSide) {
-            event.getAffectedBlocks().forEach(pos -> dropAt(event.getLevel(), pos));
+            // Mehrblock-Maschinen nur einmal leeren, egal wie viele Teile die Explosion trifft
+            event.getAffectedBlocks().stream()
+                .map(pos -> MultiblockMachineBlock.controllerPos(event.getLevel(), pos))
+                .distinct()
+                .toList()
+                .forEach(pos -> dropAt(event.getLevel(), pos));
         }
     }
 

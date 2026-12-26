@@ -1,13 +1,12 @@
 {
   "variants": {
-    "half=lower,facing=north": { "model": "schedulemc:block/atm_lower" },
-    "half=lower,facing=south": { "model": "schedulemc:block/atm_lower", "y": 180 },
-    "half=lower,facing=east":  { "model": "schedulemc:block/atm_lower", "y": 90 },
-    "half=lower,facing=west":  { "model": "schedulemc:block/atm_lower", "y": 270 },
-
-    "half=upper,facing=north": { "model": "schedulemc:block/atm_upper" },
-    "half=upper,facing=south": { "model": "schedulemc:block/atm_upper", "y": 180 },
-    "half=upper,facing=east":  { "model": "schedulemc:block/atm_upper", "y": 90 },
-    "half=upper,facing=west":  { "model": "schedulemc:block/atm_upper", "y": 270 }
+    "facing=north,lit=false": { "model": "schedulemc:block/atm" },
+    "facing=north,lit=true": { "model": "schedulemc:block/atm_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/atm", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/atm_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/atm", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/atm_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/atm", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/atm_on", "y": 270 }
   }
 }

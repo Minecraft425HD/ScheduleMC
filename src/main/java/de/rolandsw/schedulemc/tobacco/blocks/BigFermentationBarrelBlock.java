@@ -4,16 +4,15 @@ import de.rolandsw.schedulemc.tobacco.blockentity.BigFermentationBarrelBlockEnti
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
+/** Grosses Fermentationsfass: 3x3x3 Bloecke. */
 public class BigFermentationBarrelBlock extends AbstractFermentationBarrelBlock {
     public BigFermentationBarrelBlock(Properties properties) {
-        super(properties);
+        super(properties, 3);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new BigFermentationBarrelBlockEntity(pos, state);
     }
 }

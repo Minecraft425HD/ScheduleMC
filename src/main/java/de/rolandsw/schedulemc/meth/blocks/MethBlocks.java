@@ -63,6 +63,7 @@ public class MethBlocks {
                             .strength(3.5f)
                             .sound(SoundType.GLASS)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 

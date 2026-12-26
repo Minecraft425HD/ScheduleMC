@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "schedulemc:atm",
+    "schedulemc:small_sprinkler",
+    "schedulemc:medium_sprinkler",
+    "schedulemc:large_sprinkler",
     "schedulemc:beer_bottling_station",
     "schedulemc:bottling_station",
     "schedulemc:cannabis_hash_press",

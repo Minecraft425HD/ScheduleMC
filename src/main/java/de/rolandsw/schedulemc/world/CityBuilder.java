@@ -229,8 +229,8 @@ public final class CityBuilder {
 
         if (work == CityPlan.Workplace.BANK) {
             BlockState atm = EconomyBlocks.ATM_BLOCK.get().defaultBlockState().setValue(ATMBlock.FACING, outward);
-            set(cx + 3, 0, front + 5 * depth, atm.setValue(ATMBlock.HALF, ATMBlock.DoubleBlockHalf.LOWER));
-            set(cx + 3, 1, front + 5 * depth, atm.setValue(ATMBlock.HALF, ATMBlock.DoubleBlockHalf.UPPER));
+            set(cx + 3, 0, front + 5 * depth, atm.setValue(ATMBlock.PART, 0));
+            set(cx + 3, 1, front + 5 * depth, atm.setValue(ATMBlock.PART, 1));
         } else if (work == CityPlan.Workplace.PRISON) {
             buildCells(cx, front, depth);
         }

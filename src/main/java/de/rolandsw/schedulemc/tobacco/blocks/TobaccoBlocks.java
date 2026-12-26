@@ -115,7 +115,9 @@ public class TobaccoBlocks {
         () -> new SmallFermentationBarrelBlock(
             BlockBehaviour.Properties.of()
                 .strength(2.5f)
-                .sound(SoundType.WOOD)
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -124,7 +126,9 @@ public class TobaccoBlocks {
         () -> new MediumFermentationBarrelBlock(
             BlockBehaviour.Properties.of()
                 .strength(2.5f)
-                .sound(SoundType.WOOD)
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -133,7 +137,9 @@ public class TobaccoBlocks {
         () -> new BigFermentationBarrelBlock(
             BlockBehaviour.Properties.of()
                 .strength(2.5f)
-                .sound(SoundType.WOOD)
+                .sound(SoundType.METAL)
+                .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -246,6 +252,36 @@ public class TobaccoBlocks {
     /**
      * Registriert Block + BlockItem
      */
+    public static final RegistryObject<Block> SMALL_SPRINKLER = registerBlockWithItem(
+        "small_sprinkler",
+        () -> new SprinklerBlock(BlockBehaviour.Properties.of()
+            .strength(2.0f)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+            SprinklerBlock.Size.SMALL));
+
+    public static final RegistryObject<Block> MEDIUM_SPRINKLER = registerBlockWithItem(
+        "medium_sprinkler",
+        () -> new SprinklerBlock(BlockBehaviour.Properties.of()
+            .strength(2.0f)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+            SprinklerBlock.Size.MEDIUM));
+
+    public static final RegistryObject<Block> LARGE_SPRINKLER = registerBlockWithItem(
+        "large_sprinkler",
+        () -> new SprinklerBlock(BlockBehaviour.Properties.of()
+            .strength(2.0f)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+            SprinklerBlock.Size.LARGE));
+
     private static <T extends Block> RegistryObject<T> registerBlockWithItem(String name, Supplier<T> block) {
         RegistryObject<T> registeredBlock = BLOCKS.register(name, block);
         ITEMS.register(name, () -> new BlockItem(registeredBlock.get(), new Item.Properties()));

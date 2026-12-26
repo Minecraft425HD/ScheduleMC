@@ -104,7 +104,9 @@ public class HoneyBlocks {
     // ABFÜLLSTATION (zum Abfüllen in Gläser)
     // ═══════════════════════════════════════════════════════════
     public static final RegistryObject<Block> BOTTLING_STATION = BLOCKS.register("bottling_station",
-        () -> new BottlingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+        () -> new BottlingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Item> BOTTLING_STATION_ITEM = ITEMS.register("bottling_station",
         () -> new BlockItem(BOTTLING_STATION.get(), new Item.Properties()));
 

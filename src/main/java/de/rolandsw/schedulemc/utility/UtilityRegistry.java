@@ -115,6 +115,14 @@ public class UtilityRegistry {
         registerById("schedulemc:golden_pot",
                 UtilityConsumptionData.constant(0, 25, UtilityCategory.IRRIGATION));
 
+        // Sprinkler (Wasser nur, solange sie giessen)
+        registerById("schedulemc:small_sprinkler",
+                UtilityConsumptionData.of(0, 40, UtilityCategory.IRRIGATION));
+        registerById("schedulemc:medium_sprinkler",
+                UtilityConsumptionData.of(0, 80, UtilityCategory.IRRIGATION));
+        registerById("schedulemc:large_sprinkler",
+                UtilityConsumptionData.of(0, 240, UtilityCategory.IRRIGATION));
+
         // WaterTank (Pilze)
         registerById("schedulemc:water_tank",
                 UtilityConsumptionData.constant(5, 50, UtilityCategory.IRRIGATION));
@@ -488,6 +496,12 @@ public class UtilityRegistry {
                 de.rolandsw.schedulemc.mushroom.blocks.MushroomBlocks.CLIMATE_LAMP_MEDIUM);
         tryResolve("schedulemc:climate_lamp_large",
                 de.rolandsw.schedulemc.mushroom.blocks.MushroomBlocks.CLIMATE_LAMP_LARGE);
+        tryResolve("schedulemc:small_sprinkler",
+                de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.SMALL_SPRINKLER);
+        tryResolve("schedulemc:medium_sprinkler",
+                de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.MEDIUM_SPRINKLER);
+        tryResolve("schedulemc:large_sprinkler",
+                de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.LARGE_SPRINKLER);
         tryResolve("schedulemc:water_tank",
                 de.rolandsw.schedulemc.mushroom.blocks.MushroomBlocks.WATER_TANK);
 

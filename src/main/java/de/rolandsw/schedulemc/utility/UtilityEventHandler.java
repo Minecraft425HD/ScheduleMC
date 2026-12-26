@@ -3,6 +3,7 @@ import de.rolandsw.schedulemc.util.EventHelper;
 import de.rolandsw.schedulemc.util.ModConstants;
 
 import de.rolandsw.schedulemc.ScheduleMC;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -54,7 +55,7 @@ public class UtilityEventHandler {
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         EventHelper.handleBlockBreak(event, player -> {
-            BlockPos pos = event.getPos();
+            BlockPos pos = MultiblockMachineBlock.controllerPos((Level) event.getLevel(), event.getPos());
             Block block = event.getState().getBlock();
 
             // Entferne Block aus Utility-System

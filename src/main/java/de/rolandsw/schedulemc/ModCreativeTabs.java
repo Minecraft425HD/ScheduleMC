@@ -327,6 +327,9 @@ public class ModCreativeTabs {
                 output.accept(MushroomBlocks.CLIMATE_LAMP_MEDIUM_ITEM.get());
                 output.accept(MushroomBlocks.CLIMATE_LAMP_LARGE_ITEM.get());
                 output.accept(MushroomBlocks.WATER_TANK_ITEM.get());
+                output.accept(de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.SMALL_SPRINKLER.get());
+                output.accept(de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.MEDIUM_SPRINKLER.get());
+                output.accept(de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.LARGE_SPRINKLER.get());
 
                 // ═══════════════════════════════════════════════════════════
                 // LSD

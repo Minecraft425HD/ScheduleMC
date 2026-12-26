@@ -1,49 +1,46 @@
 package de.rolandsw.schedulemc.tobacco.blocks;
 
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import de.rolandsw.schedulemc.tobacco.blockentity.AbstractFermentationBarrelBlockEntity;
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
-import org.jetbrains.annotations.Nullable;
 
-/** Shared by the three sizes; each size only creates its block entity. */
-public abstract class AbstractFermentationBarrelBlock extends Block implements EntityBlock {
+/** Fermentationsfass mit n Bloecken Kantenlaenge; das Modell ist je Block in ein Stueck geteilt. */
+public abstract class AbstractFermentationBarrelBlock extends MultiblockMachineBlock {
 
-    protected AbstractFermentationBarrelBlock(Properties properties) {
-        super(properties);
+    protected AbstractFermentationBarrelBlock(Properties properties, int size) {
+        super(properties, size, size, size, boxes(size));
     }
 
-    @Nullable
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : (lvl, pos, st, be) -> {
-            if (be instanceof AbstractFermentationBarrelBlockEntity barrelBE) {
-                barrelBE.tick();
-            }
+    /** Hitbox passend zum Modell (Modellkoordinaten, 16 je Block). */
+    private static double[][] boxes(int n) {
+        double w = 16.0 * n;
+        double c = w / 2;
+        double r = w * 0.43 + 0.4 * n;
+        double feet = w * 0.07;
+        double q = w * 0.43 * 0.6;
+        double d = 0.6 + 0.7 * n;
+        return new double[][]{
+            {c - q - d, 0, c - q - d, c - q + d, feet + 0.5, c - q + d},   // Fuesse
+            {c + q - d, 0, c - q - d, c + q + d, feet + 0.5, c - q + d},
+            {c - q - d, 0, c + q - d, c - q + d, feet + 0.5, c + q + d},
+            {c + q - d, 0, c + q - d, c + q + d, feet + 0.5, c + q + d},
+            {c - r, feet, c - 0.45 * r, c + r, w, c + 0.45 * r},           // Fass, gestuft rund
+            {c - 0.8 * r, feet, c - 0.8 * r, c + 0.8 * r, w, c + 0.8 * r},
+            {c - 0.45 * r, feet, c - r, c + 0.45 * r, w, c + r}
         };
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected boolean hasSplitModel() {
+        return true;
+    }
 
-        if (level.getBlockEntity(pos) instanceof AbstractFermentationBarrelBlockEntity barrelBE
-            && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, (net.minecraft.world.MenuProvider) barrelBE, pos);
+    @Override
+    protected boolean tickMachine(BlockEntity machine) {
+        if (machine instanceof AbstractFermentationBarrelBlockEntity barrel) {
+            barrel.tick();
+            return barrel.isActivelyConsuming();
         }
-
-        return InteractionResult.SUCCESS;
+        return false;
     }
 }

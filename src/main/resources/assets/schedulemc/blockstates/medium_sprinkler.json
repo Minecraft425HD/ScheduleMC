@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": { "model": "schedulemc:block/medium_sprinkler" },
+    "facing=north,lit=true": { "model": "schedulemc:block/medium_sprinkler_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/medium_sprinkler", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/medium_sprinkler_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/medium_sprinkler", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/medium_sprinkler_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/medium_sprinkler", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/medium_sprinkler_on", "y": 270 }
+  }
+}
