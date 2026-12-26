@@ -944,9 +944,3 @@ Coffee cherries are dried on the shared drying racks (`small_drying_rack`, `medi
 [⬆ Back to Wiki Home](Home.md) | [Items Reference](Items.md) | [Commands Reference](Commands.md)
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

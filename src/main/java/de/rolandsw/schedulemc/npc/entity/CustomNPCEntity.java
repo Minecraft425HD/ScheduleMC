@@ -313,6 +313,7 @@ public class CustomNPCEntity extends PathfinderMob {
 
     private void openInteractionMenu(ServerPlayer player) {
         sendDataTo(player);
+        holdFor(player, BehaviorState.CONVERSING);
         NetworkHooks.openScreen(player, new SimpleMenuProvider(
             (id, playerInventory, p) -> new NPCInteractionMenu(id, playerInventory, this),
             Component.literal(this.getNpcName())
@@ -830,6 +831,19 @@ public class CustomNPCEntity extends PathfinderMob {
      */
     public BehaviorState getBehaviorState() {
         return behaviorEngine != null ? behaviorEngine.getCurrentState() : BehaviorState.IDLE;
+    }
+
+    /** A player opened a menu of this NPC: it stays put until the menu closes. */
+    public void holdFor(Player player, BehaviorState state) {
+        if (behaviorEngine != null) {
+            behaviorEngine.beginInteraction(player, state);
+        }
+    }
+
+    /** Talking, trading or reacting to danger: the daily schedule does not walk the NPC away. */
+    public boolean isBusy() {
+        BehaviorState state = getBehaviorState();
+        return state.isEmergency() || state == BehaviorState.CONVERSING || state == BehaviorState.TRADING;
     }
 
     /**

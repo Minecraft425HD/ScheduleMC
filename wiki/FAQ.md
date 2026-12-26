@@ -620,7 +620,7 @@ You can also carry diesel in a **Diesel Canister** and pour it in with sneak + r
 
 ### Q: Can I upgrade my vehicle?
 
-**A:** Yes, at the vehicle workshop block: engine (3 levels), tank (3 levels), tires, summer/winter switch and paint. A car jack swaps tires anywhere.
+**A:** Yes, at the vehicle workshop block: engine (3 levels), tank (3 levels), tires (9 types) and paint. A car jack swaps to tires of another season anywhere.
 
 ### Q: Can someone take my parked vehicle?
 
@@ -861,9 +861,3 @@ The `HealthCheckManager` automatically runs an initial health check on server st
 [Back to Wiki Home](Home.md)
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

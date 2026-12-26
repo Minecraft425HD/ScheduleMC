@@ -244,7 +244,7 @@ public class WorldMapScreen extends PopupScreen {
             int totalPaletteWidth = types.length * PALETTE_BUTTON_SIZE + (types.length - 1) * PALETTE_PADDING;
             int clearButtonX = paletteStartX + totalPaletteWidth + PALETTE_PADDING * 2;
             clearTerritoryButton = new UiButton(clearButtonX, paletteY, PALETTE_BUTTON_SIZE, PALETTE_BUTTON_SIZE, 
-                Component.literal("🗑"), btn -> {
+                Component.literal(""), btn -> {
                     selectedType = null;
                     currentTerritoryName = "";
                     if (territoryNameInput != null) {

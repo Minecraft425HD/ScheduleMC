@@ -47,6 +47,31 @@ class VehicleAssetsTest {
     }
 
     @Test
+    @DisplayName("every tire has an item, a name and a texture for the wheels")
+    void tires() throws IOException {
+        String english = text("lang/en_us.json");
+        String german = text("lang/de_de.json");
+        for (TireType tire : TireType.values()) {
+            String item = tire.id + "_tire";
+            assertThat(english).contains("\"item.schedulemc." + item + "\"", "\"workshop.gui.tire." + tire.id + "\"");
+            assertThat(german).contains("\"item.schedulemc." + item + "\"", "\"workshop.gui.tire." + tire.id + "\"");
+            assertThat(exists("models/item/" + item + ".json")).as("item model " + item).isTrue();
+            assertThat(exists("textures/item/" + item + ".png")).as("item texture " + item).isTrue();
+            assertThat(exists("textures/entity/vehicle/tire/" + tire.id + ".png")).as("wheel texture " + tire.id).isTrue();
+        }
+    }
+
+    @Test
+    @DisplayName("every wheel takes the tire texture, the spare wheel too")
+    void wheels() {
+        for (VehicleType type : VehicleType.values()) {
+            if (type.tires == VehicleType.TireFamily.NONE) continue;
+            int expected = type == VehicleType.MOTORCYCLE ? 2 : type == VehicleType.OFF_ROAD_CAR ? 5 : 4;
+            assertThat(VehicleModels.build(type).tireWheels()).as("wheels of " + type.id).isEqualTo(expected);
+        }
+    }
+
+    @Test
     @DisplayName("every vehicle has a seat and a license plate at the back or on both sides")
     void seatsAndPlates() {
         for (VehicleType type : VehicleType.values()) {

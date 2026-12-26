@@ -238,8 +238,8 @@ public class TobaccoPotHudOverlay {
         // ═══════════════════════════════════════════════════════════
         // Header: Topf-Typ
         // ═══════════════════════════════════════════════════════════
-        String potName = "🏺 " + potBlock.getName().getString();
-        String qualityBadge = type.hasQualityBoost() ? "     §d🌟" : "";
+        String potName = "" + potBlock.getName().getString();
+        String qualityBadge = type.hasQualityBoost() ? "     §d" : "";
         drawScaledText(guiGraphics, mc, potName + qualityBadge, x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT;
 
@@ -258,7 +258,7 @@ public class TobaccoPotHudOverlay {
         // Wasser
         int waterLevel = potData.getWaterLevel();
         int maxWater = potData.getMaxWater();
-        drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("💧 WATER    §b%s", waterLevel), x + PADDING, currentY, 0xFFFFFF);
+        drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("WATER    §b%s", waterLevel), x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT;
 
         float waterRatio = (float) waterLevel / maxWater;
@@ -271,7 +271,7 @@ public class TobaccoPotHudOverlay {
         int maxSoil = potData.getMaxSoil();
         int plantsCapacity = currentSoil / PotType.SOIL_PER_PLANT;
 
-        String soilLabel = potData.hasMist() ? de.rolandsw.schedulemc.util.Tx.s("🍄 SUBSTRATE §d%s", currentSoil) : de.rolandsw.schedulemc.util.Tx.s("🌱 SOIL     §6%s", currentSoil);
+        String soilLabel = potData.hasMist() ? de.rolandsw.schedulemc.util.Tx.s("SUBSTRATE §d%s", currentSoil) : de.rolandsw.schedulemc.util.Tx.s("SOIL     §6%s", currentSoil);
         drawScaledText(guiGraphics, mc, soilLabel, x + PADDING, currentY, 0xFFFFFF);
         currentY += LINE_HEIGHT;
 
@@ -326,7 +326,7 @@ public class TobaccoPotHudOverlay {
             currentY += 4;
 
             String plantInfo = getPlantInfoCompact(potData);
-            drawScaledText(guiGraphics, mc, "🌿 " + plantInfo, x + PADDING, currentY, 0xFFFFFF);
+            drawScaledText(guiGraphics, mc, "" + plantInfo, x + PADDING, currentY, 0xFFFFFF);
             currentY += LINE_HEIGHT;
 
             String qualityInfo = getQualityInfo(potData);
@@ -337,7 +337,7 @@ public class TobaccoPotHudOverlay {
             int maxStage = getPlantMaxStage(potData);
             int growthPercent = (growthStage * 100) / maxStage;
 
-            drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("📊 Growth   §e%s%%", growthPercent), x + PADDING, currentY, 0xFFFFFF);
+            drawScaledText(guiGraphics, mc, de.rolandsw.schedulemc.util.Tx.s("Growth   §e%s%%", growthPercent), x + PADDING, currentY, 0xFFFFFF);
             currentY += LINE_HEIGHT;
 
             drawCompactBar(guiGraphics, x + PADDING, currentY, growthPercent / 100.0f, 0xFFFDD835);

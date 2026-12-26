@@ -369,7 +369,7 @@ public class TileEntityFuelStation extends TileEntityBase implements IFluidHandl
         Player player = level.getPlayerByUUID(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
-            player.sendSystemMessage(Component.literal("📄 ").withStyle(ChatFormatting.YELLOW)
+            player.sendSystemMessage(Component.literal("").withStyle(ChatFormatting.YELLOW)
                 .append(Component.translatable("gui.fuel.bill_title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
             player.sendSystemMessage(Component.translatable("message.fuel.pump_label").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(FuelStationRegistry.getDisplayName(fuelStationId)).withStyle(ChatFormatting.AQUA)));

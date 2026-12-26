@@ -38,6 +38,7 @@ public class OpenStockMarketMenuPacket {
             if (entity instanceof CustomNPCEntity npc) {
                 // Prüfe ob es ein Bank-NPC mit Börse-Kategorie ist
                 if (npc.getNpcType() == NPCType.BANK && npc.getBankCategory() == BankCategory.STOCK_MARKET) {
+                    npc.holdFor(player, de.rolandsw.schedulemc.npc.life.behavior.BehaviorState.TRADING);
                     NetworkHooks.openScreen(player, new SimpleMenuProvider(
                         (id, playerInventory, p) -> new StockMarketMenu(id, playerInventory, npc),
                         Component.translatable("gui.npc.stockbroker")

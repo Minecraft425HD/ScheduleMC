@@ -25,6 +25,8 @@ public class MoveToWorkGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (npc.isBusy()) return false;
+
         // Alle NPCs mit Arbeitsplatz (Bewohner arbeiten nicht, Polizei hat eigene Goals)
         de.rolandsw.schedulemc.npc.data.NPCType type = npc.getNpcData().getNpcType();
         if (type == de.rolandsw.schedulemc.npc.data.NPCType.CITIZEN ||
@@ -92,6 +94,8 @@ public class MoveToWorkGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+        if (npc.isBusy()) return false;
+
         // Wenn NPC fährt, Goal weiterlaufen lassen bis Fahrt beendet
         if (npc.isDriving()) {
             // Prüfe ob noch Arbeitszeit ist

@@ -46,7 +46,7 @@ public class DeleteRecurringPaymentPacket {
                 // Erfolgs-Nachricht
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.YELLOW));
-                player.sendSystemMessage(Component.literal("🗑 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.RED)
                     .append(Component.translatable("message.bank.order_deleted")
                         .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));

@@ -18,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CrimeTriggerCoverageTest {
 
     /**
-     * E5: PvP-Verbrechen und Verkehr/Fahrzeuge sind laut Entscheidung 2026-12-13 TODO.
+     * Zur Zeit ist nichts zurueckgestellt.
      */
-    private static final Set<CrimeType> DEFERRED = EnumSet.of(CrimeType.GANG_VIOLENCE, CrimeType.TRAFFIC_VIOLATION);
+    private static final Set<CrimeType> DEFERRED = EnumSet.noneOf(CrimeType.class);
 
     @Test
     void everyCrimeTypeHasATrigger() throws IOException {

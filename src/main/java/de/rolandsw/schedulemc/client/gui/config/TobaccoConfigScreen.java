@@ -43,7 +43,7 @@ public class TobaccoConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === GENERAL SETTINGS ===
-        configList.addHeader(ConfigLabel.t("§2🌿 GENERAL SETTINGS"));
+        configList.addHeader(ConfigLabel.t("§2GENERAL SETTINGS"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Tobacco Enabled"),
                 ModConfigHandler.TOBACCO.TOBACCO_ENABLED),
@@ -63,7 +63,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === DRYING RACKS ===
-        configList.addHeader(ConfigLabel.t("§6📦 DRYING RACKS"));
+        configList.addHeader(ConfigLabel.t("§6DRYING RACKS"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Small Rack: %d",
                 ModConfigHandler.TOBACCO.SMALL_DRYING_RACK_CAPACITY, 1, 64),
@@ -77,7 +77,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === FERMENTATION BARRELS ===
-        configList.addHeader(ConfigLabel.t("§c🛢 FERMENTATION BARRELS"));
+        configList.addHeader(ConfigLabel.t("§cFERMENTATION BARRELS"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Small Barrel: %d",
                 ModConfigHandler.TOBACCO.SMALL_FERMENTATION_BARREL_CAPACITY, 1, 64),
@@ -91,7 +91,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === POT WATER CAPACITY ===
-        configList.addHeader(ConfigLabel.t("§9💧 POT WATER CAPACITY"));
+        configList.addHeader(ConfigLabel.t("§9POT WATER CAPACITY"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Terracotta: %d",
                 ModConfigHandler.TOBACCO.TERRACOTTA_WATER_CAPACITY, 10, 10000),
@@ -106,7 +106,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === POT SOIL CAPACITY ===
-        configList.addHeader(ConfigLabel.t("§e🏺 POT SOIL CAPACITY"));
+        configList.addHeader(ConfigLabel.t("§ePOT SOIL CAPACITY"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Terracotta: %d",
                 ModConfigHandler.TOBACCO.TERRACOTTA_SOIL_CAPACITY, 10, 10000),
@@ -121,7 +121,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === BOTTLE EFFECTS ===
-        configList.addHeader(ConfigLabel.t("§d🧪 BOTTLE EFFECTS"));
+        configList.addHeader(ConfigLabel.t("§dBOTTLE EFFECTS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Fertilizer: %.1fx",
                 ModConfigHandler.TOBACCO.FERTILIZER_YIELD_BONUS, 0, 5.0),
@@ -130,7 +130,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === LIGHT REQUIREMENTS ===
-        configList.addHeader(ConfigLabel.t("§6💡 LIGHT REQUIREMENTS"));
+        configList.addHeader(ConfigLabel.t("§6LIGHT REQUIREMENTS"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Require Light"),
                 ModConfigHandler.TOBACCO.REQUIRE_LIGHT_FOR_GROWTH),
@@ -139,7 +139,7 @@ public class TobaccoConfigScreen extends Screen {
         );
 
         // === BASIC GROW LIGHT ===
-        configList.addHeader(ConfigLabel.t("§a🔦 BASIC GROW LIGHT"));
+        configList.addHeader(ConfigLabel.t("§aBASIC GROW LIGHT"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Light Level: %d",
                 ModConfigHandler.TOBACCO.BASIC_GROW_LIGHT_LEVEL, 0, 15),

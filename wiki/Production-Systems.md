@@ -331,7 +331,7 @@ Dynamic pricing delegates to `EconomyController.getSellPrice()` when available.
 | Hybrid | `&e` | 35.0 | 140 (2800 reg) | 20.0 | 2.0 | 6 | 63 | Yes |
 | Autoflower | `&b` | 20.0 | 70 (1400 reg) | 15.0 | 3.0 | 6 | 42 | **No** |
 
-Autoflower is unique: it does not require light (`requiresLight = false`).
+Autoflower is unique: it does not require light.
 
 #### Production Chain
 
@@ -652,7 +652,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 |  *** WARNING: EXPLOSION RISK! ***                 |
 |  Do not interrupt mid-process!                    |
 |                                                   |
-|  Quality: fromTemperaturePerformance(0.0 - 1.0)   |
+|  Quality: temperature performance (0 - 1)    |
 |  >= 0.95 -> LEGENDAER (Blue Sky)                  |
 |  >= 0.80 -> SEHR_GUT                              |
 |  >= 0.60 -> GUT                                   |
@@ -692,7 +692,7 @@ Price formula: `seedPrice * 3.5 * potencyMultiplier * quality.getPriceMultiplier
 
 #### Meth Quality (Temperature Performance)
 
-The `MethQuality.fromTemperaturePerformance()` method maps the percentage of time spent in the
+The temperature minigame maps the percentage of time spent in the
 optimal temperature range to quality:
 
 ```
@@ -1284,9 +1284,3 @@ Grain / Hops
 [Back to Wiki Home](Home.md)
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

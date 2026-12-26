@@ -272,7 +272,7 @@ public class OverdraftManager extends AbstractPersistenceManager<Map<String, Obj
         double interest = overdraftAmount * interestRate;
 
         // Ziehe Zinsen ab (macht Balance noch negativer)
-        EconomyManager.setBalance(playerUUID, balance - interest, TransactionType.OVERDRAFT_FEE,
+        EconomyManager.charge(playerUUID, interest, TransactionType.OVERDRAFT_FEE,
             de.rolandsw.schedulemc.util.StoredText.of("transaction.overdraft_interest"));
 
         ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);

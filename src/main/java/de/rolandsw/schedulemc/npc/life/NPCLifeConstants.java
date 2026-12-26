@@ -222,7 +222,6 @@ public final class NPCLifeConstants {
 
     public static final class Behavior {
         // Probabilities
-        public static final float INVESTIGATE_BASE_PROBABILITY = 0.3f;
 
         private Behavior() {}
     }

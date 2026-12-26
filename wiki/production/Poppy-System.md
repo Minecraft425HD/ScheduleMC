@@ -219,10 +219,3 @@ With Afghan + Fertilizer + Quality Booster: 72.5% upgrade chance per growth stag
 *See also: [Coca System](Coca-System.md) | [Meth System](Meth-System.md) | [Production Systems Overview](../Production-Systems.md)*
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

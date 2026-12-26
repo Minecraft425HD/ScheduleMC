@@ -2,8 +2,6 @@ package de.rolandsw.schedulemc.npc.driving;
 
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.managers.NPCEntityRegistry;
-import de.rolandsw.schedulemc.mapview.navigation.graph.RoadGraph;
-import de.rolandsw.schedulemc.mapview.navigation.graph.RoadNavigationService;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.util.EventHelper;
 import net.minecraft.core.BlockPos;
@@ -25,7 +23,7 @@ import java.util.concurrent.ConcurrentLinkedDeque;
  * unabhaengig davon wie viele NPCs gleichzeitig fahren.
  *
  * Nutzt Round-Robin: Jeder fahrende NPC wird fair abwechselnd geupdated.
- * Pfade werden ueber den bestehenden RoadGraph (Spieler-Navigation) berechnet und gecacht.
+ * Pfade berechnet {@link RoadPathfinder} auf dem Server.
  */
 @Mod.EventBusSubscriber
 public class NPCDrivingScheduler {
@@ -34,6 +32,9 @@ public class NPCDrivingScheduler {
 
     /** Max Anzahl NPC-Bewegungs-Updates pro Server-Tick */
     private static final int BUDGET_PER_TICK = 3;
+
+    private static final int NODE_BUDGET = 4000;
+    private static final double MAX_WALK_FROM_ROAD = 24.0;
 
     /** Minimale Entfernung zum Ziel damit ein NPC faehrt statt laeuft */
     private static final double MIN_DRIVING_DISTANCE = 80.0;
@@ -59,21 +60,10 @@ public class NPCDrivingScheduler {
             return false;
         }
 
-        // RoadGraph verfuegbar?
-        RoadNavigationService navService = RoadNavigationService.getInstance();
-        if (navService == null) {
-            return false;
-        }
-
-        RoadGraph graph = navService.getGraph();
-        if (graph == null || graph.isEmpty()) {
-            return false;
-        }
-
-        // Pfad berechnen
-        List<BlockPos> path = graph.findPath(npc.blockPosition(), destination);
-        if (path.isEmpty() || path.size() < 3) {
-            return false; // Zu kurz fuer Autofahrt
+        // Pfad auf den Strassen berechnen (auf dem Server, geladene Chunks)
+        List<BlockPos> path = RoadPathfinder.find(new LevelRoads(npc.level()), npc.blockPosition(), destination, NODE_BUDGET);
+        if (path.size() < 3 || !path.get(path.size() - 1).closerThan(destination, MAX_WALK_FROM_ROAD)) {
+            return false; // Zu kurz, oder die Strasse fuehrt nicht zum Ziel
         }
 
         // Task erstellen und registrieren

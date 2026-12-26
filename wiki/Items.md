@@ -720,7 +720,7 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 
 `small_car`, `compact_car`, `station_wagon`, `convertible`, `sports_car`, `suv`, `off_road_car`, `offroader`, `delivery_van`, `large_pickup`, `small_pickup`, `police_car`, `ambulance`, `motorcycle`, `quad`, `motorboat`, `airplane`. A vehicle item is placed once; the placed vehicle cannot be picked up. See the [Vehicle System](features/Vehicle-System.md).
 
-### Tires (7)
+### Tires (9)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
@@ -728,9 +728,11 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 | Sport Tire | `sport_tire` | Performance summer road tire. | Creative tab / Workshop |
 | Premium Tire | `premium_tire` | Premium summer road tire. | Creative tab / Workshop |
 | Winter Tire | `winter_tire` | Winter tire (see Tire Season System). | Creative tab / Workshop |
-| Offroad Tire | `offroad_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
-| Allterrain Tire | `allterrain_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
-| Heavy Duty Tire | `heavyduty_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
+| Offroad Tire | `offroad_tire` | Off-road tire, all-season type. | Creative tab / Workshop |
+| Allterrain Tire | `allterrain_tire` | Off-road tire, all-season type. | Creative tab / Workshop |
+| Heavy Duty Tire | `heavyduty_tire` | Off-road tire, all-season type. | Creative tab / Workshop |
+| All-Season Tire | `allseason_tire` | All-season road tire. | Creative tab / Workshop |
+| Off-Road Winter Tire | `offroad_winter_tire` | Winter tire for off-road vehicles. | Creative tab / Workshop |
 
 ### Tools, Consumables & Blocks (8)
 
@@ -769,7 +771,7 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 | Cheese | 7 | Universal cheese wheel (variety in NBT), curd, whey, packaging |
 | Chocolate | 35 | Bean-to-bar, additives, molds, finished products |
 | Honey | 22 | Beekeeping, by-products, tools |
-| Vehicle | 33 | 17 vehicles, 7 tires, key, tools, maintenance and block items |
+| Vehicle | 35 | 17 vehicles, 9 tires, key, tools, maintenance and block items |
 | Weapons | 28 | Guns, magazines, ammo, melee, grenades, attachments, fire-mode upgrades |
 
 ### Fans (3 block items)
@@ -786,13 +788,6 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 
 [Back to Wiki Home](Home.md) | [Blocks Reference](Blocks.md) | [Commands Reference](Commands.md)
 
----
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 
 <!-- BEGIN SOURCE-ITEM-REGISTRY -->
 # Source item registry

@@ -101,7 +101,7 @@ public class ApplyCreditLoanPacket {
                     // Erfolgs-Nachricht
                     player.sendSystemMessage(Component.literal("═══════════════════════════════")
                         .withStyle(ChatFormatting.GREEN));
-                    player.sendSystemMessage(Component.literal("🏦 ")
+                    player.sendSystemMessage(Component.literal("")
                         .withStyle(ChatFormatting.YELLOW)
                         .append(Component.translatable("message.bank.loan_approved")
                             .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

@@ -224,12 +224,19 @@ public class TileEntityWorkshop extends TileEntityBase {
 
     public void openWorkshopGUI(ServerPlayer player, VehicleEntity vehicle) {
         NetworkHooks.openScreen(player, new SimpleMenuProvider((id, inventory, p) -> new WorkshopMenu(id, inventory, vehicle, this), getName()),
-                buf -> buf.writeVarInt(vehicle.getId()));
+                buf -> {
+                    buf.writeVarInt(vehicle.getId());
+                    buf.writeBoolean(isPaintShop());
+                });
     }
 
     @Override
     public Component getTranslatedName() {
-        return Component.translatable("container.schedulemc.workshop");
+        return Component.translatable(isPaintShop() ? "block.schedulemc.paint_shop" : "container.schedulemc.workshop");
+    }
+
+    public boolean isPaintShop() {
+        return getBlockState().is(de.rolandsw.schedulemc.vehicle.blocks.ModBlocks.PAINT_SHOP.get());
     }
 
     @Override

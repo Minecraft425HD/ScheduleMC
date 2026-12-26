@@ -11,6 +11,7 @@ import de.rolandsw.schedulemc.vehicle.VehicleType;
 import de.rolandsw.schedulemc.vehicle.items.ItemDieselCanister;
 import de.rolandsw.schedulemc.vehicle.items.ItemKey;
 import de.rolandsw.schedulemc.vehicle.items.ModItems;
+import de.rolandsw.schedulemc.vehicle.items.ItemLicensePlate;
 import de.rolandsw.schedulemc.vehicle.menu.VehicleMenu;
 import de.rolandsw.schedulemc.vehicle.network.VehicleNetwork;
 import de.rolandsw.schedulemc.vehicle.sounds.ModSounds;
@@ -93,6 +94,8 @@ public class VehicleEntity extends Entity {
     private static final EntityDataAccessor<Integer> MOTOR_LEVEL = define(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TANK_LEVEL = define(EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIRE = define(EntityDataSerializers.INT);
+    /** Höchste bezahlte Reifenstufe; synchron, weil die Werkstatt daraus den Preis anzeigt. */
+    private static final EntityDataAccessor<Integer> PAID_TIRE_STAGE = define(EntityDataSerializers.INT);
 
     private static <T> EntityDataAccessor<T> define(net.minecraft.network.syncher.EntityDataSerializer<T> serializer) {
         return SynchedEntityData.defineId(VehicleEntity.class, serializer);
@@ -143,7 +146,6 @@ public class VehicleEntity extends Entity {
     @Nullable private BlockPos workshopPosition;
     private int summerTireSwaps;
     private int winterTireSwaps;
-    private int storedSummerTire;
     private int engineStoppedAt = -COAST_TICKS;
     private int lastHorn = -100;
     private int lastDamageTick = -1;
@@ -187,6 +189,7 @@ public class VehicleEntity extends Entity {
         entityData.define(MOTOR_LEVEL, 1);
         entityData.define(TANK_LEVEL, 1);
         entityData.define(TIRE, TireType.STANDARD.ordinal());
+        entityData.define(PAID_TIRE_STAGE, 0);
     }
 
     /** Ein frisch aufgestelltes Fahrzeug: Tank zu einem Viertel voll, Batterie halb. */
@@ -209,6 +212,7 @@ public class VehicleEntity extends Entity {
         tag.putLong("Odometer", condition.getOdometer());
         tag.putBoolean("Locked", isLocked());
         tag.putString("Plate", getPlate());
+        tag.putBoolean("FakePlate", fakePlate);
         UUID owner = getOwnerId();
         if (owner != null) tag.putUUID("Owner", owner);
         tag.putInt("Paint", getPaintColor());
@@ -222,7 +226,7 @@ public class VehicleEntity extends Entity {
         tag.putBoolean("SpawnPointReleased", spawnPointReleased);
         tag.putInt("SummerTireSwaps", summerTireSwaps);
         tag.putInt("WinterTireSwaps", winterTireSwaps);
-        tag.putInt("StoredSummerTire", storedSummerTire);
+        tag.putInt("PaidTireStage", getPaidTireStage());
         ContainerNbt.save(tag, "Trunk", trunk);
     }
 
@@ -242,6 +246,7 @@ public class VehicleEntity extends Entity {
         entityData.set(ENGINE_ON, tag.getBoolean("EngineOn"));
         setLocked(tag.getBoolean("Locked"), false);
         setPlate(tag.getString("Plate"));
+        fakePlate = tag.getBoolean("FakePlate");
         setOwnerId(tag.hasUUID("Owner") ? tag.getUUID("Owner") : null);
         setPaintColor(tag.getInt("Paint"));
         setOnTowingYard(tag.getBoolean("OnTowingYard"));
@@ -251,7 +256,7 @@ public class VehicleEntity extends Entity {
         spawnPointReleased = tag.getBoolean("SpawnPointReleased");
         summerTireSwaps = tag.getInt("SummerTireSwaps");
         winterTireSwaps = tag.getInt("WinterTireSwaps");
-        storedSummerTire = tag.getInt("StoredSummerTire");
+        entityData.set(PAID_TIRE_STAGE, tag.getInt("PaidTireStage"));
         ContainerNbt.read(tag, "Trunk", trunk);
         if (tag.contains("Battery")) {
             setBattery(tag.getInt("Battery"));
@@ -365,7 +370,7 @@ public class VehicleEntity extends Entity {
         float max = type.topSpeedPerTick(motor) * modifier;
         float reverse = flying ? 0 : handling.reverse() / 20 * type.accelerationFactor(motor);
         float gas = handling.acceleration() / 400 * type.accelerationFactor(motor);
-        float brake = handling.brake() / 400;
+        float brake = handling.brake() / 400 * getTire().brakeFactor();
         if (wet) {
             max *= 0.2F;
             reverse *= 0.3F;
@@ -384,7 +389,7 @@ public class VehicleEntity extends Entity {
         }
 
         // Bei hohem Tempo wird weniger stark eingelenkt
-        float angle = handling.steeringAngle() / (1 + 1.6F * Math.abs(speed) / type.topSpeedPerTick(motor));
+        float angle = handling.steeringAngle() * getTire().steeringFactor() / (1 + 1.6F * Math.abs(speed) / type.topSpeedPerTick(motor));
         if (wheelie) angle *= VehicleType.WHEELIE_STEERING_FACTOR;
         steering = Mth.approach(steering, left * angle, 5F);
         if (grip && Math.abs(speed) > 0.001F)
@@ -427,8 +432,10 @@ public class VehicleEntity extends Entity {
     private float groundModifier() {
         BlockState state = level().getBlockState(BlockPos.containing(getX(), getY() - 0.1D, getZ()));
         var config = ModConfigHandler.VEHICLE_SERVER;
-        boolean road = state.isAir() || config.isRoad(state.getBlock());
-        return (road ? config.vehicleOnroadSpeed : config.vehicleOffroadSpeed).get().floatValue();
+        if (state.isAir() || config.isRoad(state.getBlock())) return config.vehicleOnroadSpeed.get().floatValue();
+        // abseits der Straße zählt der Reifen; Boot und Flugzeug haben keinen
+        float tire = type.tires == VehicleType.TireFamily.NONE ? 1 : getTire().offroadSpeed();
+        return config.vehicleOffroadSpeed.get().floatValue() * tire;
     }
 
     private float tireModifier() {
@@ -771,6 +778,10 @@ public class VehicleEntity extends Entity {
             if (player instanceof ServerPlayer serverPlayer) VehicleNetwork.openTireChange(serverPlayer, this);
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (hand == InteractionHand.MAIN_HAND && stack.is(ModItems.LICENSE_PLATE.get())) {
+            if (player instanceof ServerPlayer serverPlayer) swapPlate(serverPlayer, stack);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (player.isSecondaryUseActive()) {
             if (isLocked()) {
                 if (level().isClientSide) player.displayClientMessage(Component.translatable("message.vehicle_locked"), true);
@@ -793,6 +804,21 @@ public class VehicleEntity extends Entity {
         if (freeSeat() < 0) return InteractionResult.PASS;
         if (level().isClientSide) return InteractionResult.SUCCESS;
         return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    /** Mounts the plate in the player's hand on their own vehicle and hands them the old one. */
+    private void swapPlate(ServerPlayer player, ItemStack held) {
+        if (type.isStateVehicle() || !player.getUUID().equals(getOwnerId()) && !player.getAbilities().instabuild) {
+            player.displayClientMessage(Component.translatable("message.license_plate.not_yours"), true);
+            return;
+        }
+        ItemStack old = ItemLicensePlate.create(getPlate(), fakePlate);
+        boolean fake = ItemLicensePlate.isFake(held);
+        setPlate(ItemLicensePlate.numberOf(held, level().random));
+        fakePlate = fake;
+        held.shrink(1);
+        if (!player.getInventory().add(old)) player.drop(old, false);
+        player.displayClientMessage(Component.translatable("message.license_plate.mounted", getPlate()), true);
     }
 
     public void openMenu(ServerPlayer player) {
@@ -1024,6 +1050,9 @@ public class VehicleEntity extends Entity {
     public long getOdometer() { return level().isClientSide ? entityData.get(ODOMETER) : condition.getOdometer(); }
     void setOdometerSynced(long value) { entityData.set(ODOMETER, (int) Math.min(value, Integer.MAX_VALUE)); }
 
+    /** A plate from the black market is mounted. */
+    private boolean fakePlate;
+    public boolean hasFakePlate() { return fakePlate; }
     public String getPlate() { return entityData.get(PLATE); }
     public void setPlate(String plate) { entityData.set(PLATE, plate); }
 
@@ -1075,8 +1104,9 @@ public class VehicleEntity extends Entity {
     public void addSummerTireSwap() { summerTireSwaps++; }
     public int getWinterTireSwaps() { return winterTireSwaps; }
     public void addWinterTireSwap() { winterTireSwaps++; }
-    public int getStoredSummerTire() { return storedSummerTire; }
-    public void setStoredSummerTire(int index) { storedSummerTire = index; }
+    /** Bis zu dieser Stufe kostet ein Reifenwechsel nur die Montage. */
+    public int getPaidTireStage() { return Math.max(entityData.get(PAID_TIRE_STAGE), getTire().stage()); }
+    public void setPaidTireStage(int stage) { entityData.set(PAID_TIRE_STAGE, Math.max(stage, entityData.get(PAID_TIRE_STAGE))); }
 
     public boolean isOnTowingYard() { return entityData.get(ON_TOWING_YARD); }
     public void setOnTowingYard(boolean on) { entityData.set(ON_TOWING_YARD, on); }

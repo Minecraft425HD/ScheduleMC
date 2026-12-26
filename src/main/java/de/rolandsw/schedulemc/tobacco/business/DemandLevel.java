@@ -8,9 +8,9 @@ import java.util.Locale;
  * Nachfrage-Level für Tabak-Käufe
  */
 public enum DemandLevel {
-    LOW(0.7, "§c🔻 "),
+    LOW(0.7, "§c"),
     MEDIUM(1.0, "§e➡️ "),
-    HIGH(1.3, "§a📈 ");
+    HIGH(1.3, "§a");
 
     private final double priceMultiplier;
     private final String prefix;

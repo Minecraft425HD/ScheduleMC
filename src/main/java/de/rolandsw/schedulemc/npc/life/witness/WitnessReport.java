@@ -276,6 +276,7 @@ public class WitnessReport {
         tag.putInt("PendingStars", pendingStars);
         tag.putBoolean("CarriesCrime", carriesCrime);
         tag.putBoolean("WillCall", willCall);
+        tag.putInt("CallSecondsLeft", callSecondsLeft);
         return tag;
     }
 
@@ -306,9 +307,10 @@ public class WitnessReport {
         report.pendingStars = tag.getInt("PendingStars");
         report.carriesCrime = tag.getBoolean("CarriesCrime");
         report.willCall = tag.getBoolean("WillCall");
-        // Nach einem Neustart laeuft der Anruf eines ungemeldeten Berichts neu an
+        // Ein laufender Anruf geht nach einem Neustart mit seiner Restzeit weiter
         if (report.willCall && !report.reported && !report.bribed) {
-            report.callSecondsLeft = WitnessCallRules.MIN_SECONDS;
+            int left = tag.contains("CallSecondsLeft") ? tag.getInt("CallSecondsLeft") : -1;
+            report.callSecondsLeft = left >= 0 ? left : WitnessCallRules.MIN_SECONDS;
         }
 
         return report;

@@ -43,6 +43,7 @@ public class ModConfigHandler {
 
         // Overdraft (Dispo)
         public final ForgeConfigSpec.DoubleValue OVERDRAFT_INTEREST_RATE;
+        public final ForgeConfigSpec.DoubleValue OVERDRAFT_LIMIT;
 
         // Recurring Payments (Daueraufträge)
         public final ForgeConfigSpec.IntValue RECURRING_MAX_PER_PLAYER;
@@ -331,11 +332,15 @@ public class ModConfigHandler {
 
             builder.pop();
 
-            builder.comment("Overdraft Settings (Dispo - UNBEGRENZT!)",
-                            "Players can go into unlimited overdraft.",
+            builder.comment("Overdraft Settings (Dispo)",
+                            "Purchases are refused below the limit; interest and taxes can still go past it.",
                             "Tag 7: Auto-Ausgleich (Bargeld -> Sparkonto)",
                             "Day 28: prison (1000€ = 1 minute)")
                     .push("overdraft");
+
+            OVERDRAFT_LIMIT = builder
+                    .comment("How far below zero an account may go by spending (0 = no overdraft)")
+                    .defineInRange("limit", 5000.0, 0.0, 1_000_000_000.0);
 
             OVERDRAFT_INTEREST_RATE = builder
                     .comment("Dispo-Zinssatz pro Woche (0.25 = 25%)")
@@ -816,11 +821,11 @@ public class ModConfigHandler {
                     .comment("Hoerweite der Sirene in Bloecken")
                     .defineInRange("siren_sound_radius", 50, 10, 200);
             POLICE_ROADBLOCK_ENABLED = builder
-                    .comment("Aktiviert Strassensperren bei Wanted >= 4")
+                    .comment("Road blocks ahead of players who flee in a vehicle from police cars (2 stars or more)")
                     .define("roadblock_enabled", true);
             POLICE_MAX_ROADBLOCKS = builder
-                    .comment("Maximale Anzahl Strassensperren pro Spieler")
-                    .defineInRange("max_roadblocks", 2, 1, 5);
+                    .comment("Road blocks standing at once per player; never more than one per chunk")
+                    .defineInRange("max_roadblocks", 8, 1, 32);
             POLICE_ROADBLOCK_DURATION_SECONDS = builder
                     .comment("Dauer einer Strassensperre in Sekunden")
                     .defineInRange("roadblock_duration_seconds", 300, 60, 1200);
@@ -861,10 +866,10 @@ public class ModConfigHandler {
                     .comment("Spawn SWAT units (more health, heavier weapons) at 4 and 5 stars in addition to the normal patrols")
                     .define("swat_enabled", true);
             POLICE_OFFICER_SKIN = builder
-                    .comment("Skin file (assets/schedulemc/skins/) for patrol officers spawned by the director and for new station police; used only if the file exists")
+                    .comment("Skin file (assets/schedulemc/textures/entity/npc/) for patrol officers spawned by the director and for new station police; used only if the file exists")
                     .define("officer_skin", "police_officer.png");
             POLICE_SWAT_SKIN = builder
-                    .comment("Skin file (assets/schedulemc/skins/) for SWAT units; falls back to the officer skin while the file is missing")
+                    .comment("Skin file (assets/schedulemc/textures/entity/npc/) for SWAT units; falls back to the officer skin while the file is missing")
                     .define("swat_skin", "police_swat.png");
             POLICE_DIRECTOR_ENABLED = builder
                     .comment("Police director: sends units to wanted players and spawns temporary patrols")

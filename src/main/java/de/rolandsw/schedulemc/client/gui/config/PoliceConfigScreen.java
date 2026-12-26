@@ -43,7 +43,7 @@ public class PoliceConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === DETECTION & ARREST ===
-        configList.addHeader(ConfigLabel.t("§c👮 DETECTION & ARREST"));
+        configList.addHeader(ConfigLabel.t("§cDETECTION & ARREST"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Arrest Cooldown: %ds",
                 ModConfigHandler.COMMON.POLICE_ARREST_COOLDOWN_SECONDS, 1, 60),
@@ -58,7 +58,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === SEARCH & PURSUIT ===
-        configList.addHeader(ConfigLabel.t("§e🔍 SEARCH & PURSUIT"));
+        configList.addHeader(ConfigLabel.t("§eSEARCH & PURSUIT"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Start Search Radius: %d blocks",
                 ModConfigHandler.COMMON.POLICE_SEARCH_RADIUS, 5, 60),
@@ -90,7 +90,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === RAIDS & SCANNING ===
-        configList.addHeader(ConfigLabel.t("§4🏠 RAIDS & SCANNING"));
+        configList.addHeader(ConfigLabel.t("§4RAIDS & SCANNING"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Illegal Cash: %.0f€",
                 ModConfigHandler.COMMON.POLICE_ILLEGAL_CASH_THRESHOLD, 1000.0, 100000.0),
@@ -120,7 +120,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === STATION & PATROL ===
-        configList.addHeader(ConfigLabel.t("§9🏢 STATION & PATROL"));
+        configList.addHeader(ConfigLabel.t("§9STATION & PATROL"));
         configList.addRow(
             new IntSlider(0, 0, 180, "Station Wait: %d min",
                 ModConfigHandler.COMMON.POLICE_STATION_WAIT_MINUTES, 1, 60),
@@ -135,7 +135,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === VEHICLES & PURSUIT ===
-        configList.addHeader(ConfigLabel.t("§b🚓 VEHICLES & PURSUIT"));
+        configList.addHeader(ConfigLabel.t("§bVEHICLES & PURSUIT"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Vehicle Chase"),
                 ModConfigHandler.COMMON.POLICE_VEHICLE_PURSUIT_ENABLED),
@@ -150,12 +150,12 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === ROADBLOCKS ===
-        configList.addHeader(ConfigLabel.t("§6🚧 ROADBLOCKS"));
+        configList.addHeader(ConfigLabel.t("§6ROADBLOCKS"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Roadblocks"),
                 ModConfigHandler.COMMON.POLICE_ROADBLOCK_ENABLED),
             new IntSlider(0, 0, 180, "Max Roadblocks: %d",
-                ModConfigHandler.COMMON.POLICE_MAX_ROADBLOCKS, 1, 5)
+                ModConfigHandler.COMMON.POLICE_MAX_ROADBLOCKS, 1, 32)
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Duration: %ds",
@@ -164,7 +164,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === TRAFFIC & VIOLATIONS ===
-        configList.addHeader(ConfigLabel.t("§a🚦 TRAFFIC & VIOLATIONS"));
+        configList.addHeader(ConfigLabel.t("§aTRAFFIC & VIOLATIONS"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Traffic Violations"),
                 ModConfigHandler.COMMON.POLICE_TRAFFIC_VIOLATIONS_ENABLED),
@@ -187,7 +187,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === COMBAT ===
-        configList.addHeader(ConfigLabel.t("§c🔫 POLICE COMBAT"));
+        configList.addHeader(ConfigLabel.t("§cPOLICE COMBAT"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Combat"),
                 ModConfigHandler.COMMON.POLICE_COMBAT_ENABLED),
@@ -202,7 +202,7 @@ public class PoliceConfigScreen extends Screen {
         );
 
         // === DIRECTOR ===
-        configList.addHeader(ConfigLabel.t("§b🚓 POLICE DIRECTOR"));
+        configList.addHeader(ConfigLabel.t("§bPOLICE DIRECTOR"));
         configList.addRow(
             new BoolButton(0, 0, 180, ConfigLabel.t("Director"),
                 ModConfigHandler.COMMON.POLICE_DIRECTOR_ENABLED),

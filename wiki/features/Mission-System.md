@@ -121,7 +121,7 @@ Static or dynamically loaded mission template. Created at startup from `MissionR
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `id` | `String` | Unique mission identifier (e.g., `"haupt_lieferung_01"`) |
+| `id` | `String` | Unique mission identifier (e.g., `"main_delivery_01"`) |
 | `title` | `String` | Display title |
 | `description` | `String` | Mission description text |
 | `category` | `MissionCategory` | HAUPT or NEBEN |
@@ -384,45 +384,45 @@ START ─→ MISSION_INFO (desc: "Liefere 3 Pakete", npc: "Händler Karl")
 
 | ID | Title | Target | Tracking Key | Reward (XP / money) | Prerequisites |
 |----|-------|--------|-------------|---------------------|---------------|
-| `haupt_erster_kontakt` | Erster Kontakt | 1 | `npc_interaction_dealer` | 500 / 2,000 | — |
-| `haupt_lieferung_01` | Die erste Lieferung | 5 | `package_delivered` | 800 / 5,000 | — |
-| `haupt_territorium` | Territorium sichern | 3 | `territory_captured` | 1,200 / 8,000 | — |
-| `haupt_grossauftrag` | The Big Job | 10 | `transaction_completed` | 2,000 / 15,000 | haupt_lieferung_01 |
-| `haupt_unterwelt` | Tief in der Unterwelt | 10 | `item_sold_to_npc` | 1,500 / 10,000 | haupt_erster_kontakt |
-| `haupt_der_coup` | Der Coup | 5 | `robbery_completed` | 2,500 / 20,000 | haupt_grossauftrag |
-| `haupt_stadtboss` | Stadtboss | 5 | `territory_captured` | 3,000 / 30,000 | haupt_territorium, haupt_der_coup |
-| `haupt_geldkoenig` | The Money King | 50,000 | `money_earned` | 2,200 / 25,000 | haupt_unterwelt |
-| `haupt_zeugenschutz` | Protect the witness | 5 | `enemy_killed` | 1,800 / 12,000 | haupt_erster_kontakt |
-| `haupt_korruption` | Korruption aufdecken | 5 | `item_collected` | 2,400 / 18,000 | haupt_unterwelt |
-| `haupt_kronzeuge` | Kronzeuge | 4 | `npc_talked` | 2,800 / 22,000 | haupt_korruption, haupt_der_coup |
-| `haupt_rache` | Die Abrechnung | 1 | `enemy_killed` | 3,500 / 35,000 | haupt_stadtboss, haupt_kronzeuge |
-| `haupt_mafia_koenig` | King of the Mafia | 10 | `transaction_completed` | 4,000 / 50,000 | haupt_rache |
+| `main_first_contact` | First contact | 1 | `npc_interaction_dealer` | 500 / 2,000 | — |
+| `main_delivery_01` | The first delivery | 5 | `package_delivered` | 800 / 5,000 | — |
+| `main_territory` | Secure territory | 3 | `territory_captured` | 1,200 / 8,000 | — |
+| `main_big_job` | The Big Job | 10 | `transaction_completed` | 2,000 / 15,000 | main_delivery_01 |
+| `main_underworld` | Deep in the underworld | 10 | `item_sold_to_npc` | 1,500 / 10,000 | main_first_contact |
+| `main_the_heist` | The heist | 5 | `robbery_completed` | 2,500 / 20,000 | main_big_job |
+| `main_city_boss` | City boss | 5 | `territory_captured` | 3,000 / 30,000 | main_territory, main_the_heist |
+| `main_money_king` | The Money King | 50,000 | `money_earned` | 2,200 / 25,000 | main_underworld |
+| `main_witness_protection` | Protect the witness | 5 | `enemy_killed` | 1,800 / 12,000 | main_first_contact |
+| `main_corruption` | Expose corruption | 5 | `item_collected` | 2,400 / 18,000 | main_underworld |
+| `main_crown_witness` | Crown witness | 4 | `npc_talked` | 2,800 / 22,000 | main_corruption, main_the_heist |
+| `main_revenge` | The reckoning | 1 | `enemy_killed` | 3,500 / 35,000 | main_city_boss, main_crown_witness |
+| `main_mafia_king` | King of the Mafia | 10 | `transaction_completed` | 4,000 / 50,000 | main_revenge |
 
 ### Nebenmissionen (eingebaut, statisch) - 21
 
 | ID | Title | Target | Tracking Key | Reward (XP / money) |
 |----|-------|--------|-------------|---------------------|
-| `neben_fahrzeuge_01` | Stadtfahrer | 10 | `km_driven` | 200 / 500 |
-| `neben_handel_01` | Small-time Dealer | 20 | `item_sold_to_npc` | 300 / 800 |
-| `neben_erkunder` | Stadterkunder | 5 | `district_visited` | 150 / 400 |
-| `neben_banker` | Thrifty Citizen | 3 | `bank_deposit` | 250 / 600 |
-| `neben_killer` | Street Fighter | 25 | `enemy_killed` | 400 / 1,000 |
-| `neben_schmuggler` | Kurierdienst | 10 | `package_delivered` | 350 / 900 |
-| `neben_gangmissionar` | Gangmissionar | 5 | `gang_mission_completed` | 500 / 1,500 |
-| `neben_millionaer` | Auf dem Weg nach oben | 10,000 | `money_earned` | 300 / 1,000 |
-| `neben_handwerker` | Handwerker | 10 | `item_crafted` | 200 / 600 |
-| `neben_vielbereist` | Vielgereister | 50 | `km_driven` | 450 / 1,200 |
-| `neben_polizeiflucht` | Entkommen! | 5 | `mission_completed` | 380 / 1,100 |
-| `neben_sozial` | Stadtbekannter | 20 | `npc_talked` | 180 / 500 |
-| `neben_geldwaescher` | Money Launderer | 5 | `bank_deposit` | 280 / 700 |
-| `neben_safeknacker` | Safeknacker | 3 | `robbery_completed` | 420 / 1,200 |
-| `neben_spion` | Informant | 8 | `npc_talked` | 320 / 900 |
-| `neben_gebietskontrolle` | Gebietskontrolle | 8 | `territory_captured` | 550 / 1,600 |
-| `neben_traders` | Wholesaler | 50 | `item_sold_to_npc` | 480 / 1,400 |
-| `neben_gangchef` | Gangchef | 15 | `gang_mission_completed` | 700 / 2,200 |
-| `neben_strassenrennen` | Street Racer | 100 | `km_driven` | 600 / 1,800 |
-| `neben_bankier` | Millionaire | 100,000 | `money_earned` | 900 / 3,000 |
-| `neben_legende` | Lebende Legende | 25 | `mission_completed` | 1,000 / 5,000 |
+| `side_vehicles_01` | City driver | 10 | `km_driven` | 200 / 500 |
+| `side_trade_01` | Small-time dealer | 20 | `item_sold_to_npc` | 300 / 800 |
+| `side_explorer` | City explorer | 5 | `district_visited` | 150 / 400 |
+| `side_saver` | Thrifty citizen | 3 | `bank_deposit` | 250 / 600 |
+| `side_killer` | Street fighter | 25 | `enemy_killed` | 400 / 1,000 |
+| `side_smuggler` | Courier service | 10 | `package_delivered` | 350 / 900 |
+| `side_gang_missionary` | Gang missionary | 5 | `gang_mission_completed` | 500 / 1,500 |
+| `side_millionaire` | On the way up | 10,000 | `money_earned` | 300 / 1,000 |
+| `side_craftsman` | Craftsman | 10 | `item_crafted` | 200 / 600 |
+| `side_traveler` | Frequent traveler | 50 | `km_driven` | 450 / 1,200 |
+| `side_police_escape` | Escaped! | 5 | `police_escape` | 380 / 1,100 |
+| `side_social` | Known around town | 20 | `npc_talked` | 180 / 500 |
+| `side_money_launderer` | Money launderer | 5 | `bank_deposit` | 280 / 700 |
+| `side_safecracker` | Safecracker | 3 | `robbery_completed` | 420 / 1,200 |
+| `side_spy` | Informant | 8 | `npc_talked` | 320 / 900 |
+| `side_area_control` | Territory control | 8 | `territory_captured` | 550 / 1,600 |
+| `side_traders` | Wholesaler | 50 | `item_sold_to_npc` | 480 / 1,400 |
+| `side_gang_boss` | Gang leader | 15 | `gang_mission_completed` | 700 / 2,200 |
+| `side_street_race` | Street racer | 100 | `km_driven` | 600 / 1,800 |
+| `side_banker` | Millionaire | 100,000 | `money_earned` | 900 / 3,000 |
+| `side_legend` | Living legend | 25 | `mission_completed` | 1,000 / 5,000 |
 
 **Dynamische Missionen** (aus dem Editor erstellt) werden zusätzlich in `MissionRegistry` registriert und gespeichert in `schedulemc_scenarios.json` (gemeinsam mit Gang-Szenarien, gefiltert nach `missionType = STORY_*`).
 
@@ -471,11 +471,11 @@ Missionen können andere Missionen als Voraussetzung haben (muss CLAIMED sein):
 // Statisch (MissionRegistry):
 new MissionDefinition(
     "haupt_grossauftrag", ...,
-    List.of("haupt_lieferung_01"),  // prerequisiteIds
+    List.of("main_delivery_01"),  // prerequisiteIds
     null, ""
 );
 
-// Dynamisch (Editor): MISSION_PREREQ-Block mit prereq_id = "haupt_lieferung_01"
+// Dynamisch (Editor): MISSION_PREREQ-Block mit prereq_id = "main_delivery_01"
 ```
 
 ---
@@ -536,12 +536,3 @@ if (manager != null) {
 ---
 
 *Part of the ScheduleMC documentation.*
-
----
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

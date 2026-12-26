@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -34,7 +33,6 @@ import static org.mockito.Mockito.*;
  * of Minecraft's registry system. This causes NoClassDefFoundError in unit test
  * environments. These tests require a full Minecraft test harness.
  */
-@Disabled("Requires full Minecraft test environment - mocking ServerPlayer triggers static initialization")
 class CommandExecutorTest {
 
     private CommandContext<CommandSourceStack> mockContext;
@@ -84,7 +82,7 @@ class CommandExecutorTest {
     @DisplayName("executePlayerCommand should handle CommandSyntaxException")
     void testExecutePlayerCommandNoPlayer() throws Exception {
         // Arrange
-        when(mockSource.getPlayerOrException()).thenThrow(new CommandSyntaxException(null, null));
+        when(mockSource.getPlayerOrException()).thenThrow(new CommandSyntaxException(mock(com.mojang.brigadier.exceptions.CommandExceptionType.class), new com.mojang.brigadier.LiteralMessage("no player")));
 
         // Act
         int result = CommandExecutor.executePlayerCommand(
@@ -98,7 +96,7 @@ class CommandExecutorTest {
 
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Test error");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("Test error");
     }
 
     @Test
@@ -121,7 +119,7 @@ class CommandExecutorTest {
 
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        String message = captor.getValue().getString();
+        String message = de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue());
         assertThat(message).contains("Command failed");
         assertThat(message).contains("Something went wrong");
     }
@@ -167,7 +165,7 @@ class CommandExecutorTest {
 
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        String message = captor.getValue().getString();
+        String message = de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue());
         assertThat(message).contains("Source command failed");
         assertThat(message).contains("Invalid state");
     }
@@ -196,7 +194,7 @@ class CommandExecutorTest {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Supplier<Component>> captor = ArgumentCaptor.forClass(Supplier.class);
         verify(mockSource).sendSuccess(captor.capture(), eq(false));
-        assertThat(captor.getValue().get().getString()).isEqualTo("§aSuccess!");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue().get())).isEqualTo("§aSuccess!");
     }
 
     @Test
@@ -220,7 +218,7 @@ class CommandExecutorTest {
 
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Command error");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("Command error");
         verify(mockSource, never()).sendSuccess(any(), anyBoolean());
     }
 
@@ -268,7 +266,7 @@ class CommandExecutorTest {
 
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Keine Berechtigung");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("no_permission");
     }
 
     @Test
@@ -292,7 +290,7 @@ class CommandExecutorTest {
 
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Admin command failed");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("Admin command failed");
     }
 
     @Test
@@ -334,7 +332,7 @@ class CommandExecutorTest {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Supplier<Component>> captor = ArgumentCaptor.forClass(Supplier.class);
         verify(mockSource).sendSuccess(captor.capture(), eq(false));
-        assertThat(captor.getValue().get().getString()).isEqualTo("§aSuccess message");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue().get())).isEqualTo("message.command.success_green Success message");
     }
 
     @Test
@@ -346,7 +344,7 @@ class CommandExecutorTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        assertThat(captor.getValue().getString()).isEqualTo("§cError message");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).isEqualTo("message.command.failure_red Error message");
     }
 
     @Test
@@ -359,7 +357,7 @@ class CommandExecutorTest {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Supplier<Component>> captor = ArgumentCaptor.forClass(Supplier.class);
         verify(mockSource).sendSuccess(captor.capture(), eq(false));
-        assertThat(captor.getValue().get().getString()).isEqualTo("§eInfo message");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue().get())).isEqualTo("message.command.info_yellow Info message");
     }
 
     // ==================== Integration-like Tests ====================
@@ -399,7 +397,7 @@ class CommandExecutorTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        String message = captor.getValue().getString();
+        String message = de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue());
         assertThat(message).contains("äöü §");
     }
 
@@ -421,7 +419,7 @@ class CommandExecutorTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockSource).sendFailure(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Command failed");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("Command failed");
     }
 
     @Test

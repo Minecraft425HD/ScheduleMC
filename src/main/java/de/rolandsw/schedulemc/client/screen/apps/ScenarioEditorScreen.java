@@ -667,7 +667,7 @@ public class ScenarioEditorScreen extends Screen {
             case DROPDOWN_METHOD -> "\u00A73\u2699 ";
             case DROPDOWN_EVENT -> "\u00A7c? ";
             case DROPDOWN_COLOR -> "\u00A7e\u25CF ";
-            case DROPDOWN_LOCK -> "\u00A7b\uD83D\uDD12 ";
+            case DROPDOWN_LOCK -> "\u00A7b";
             case DROPDOWN_TRACKING_KEY -> "\u00A7b\u21D7 ";
             default -> "\u00A77\u25AA ";
         };

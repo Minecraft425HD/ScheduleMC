@@ -7,19 +7,19 @@ package de.rolandsw.schedulemc.utility;
 public enum UtilityCategory {
 
     // Beleuchtung
-    LIGHTING("Beleuchtung", "💡"),
+    LIGHTING("Beleuchtung", ""),
 
     // Klimatisierung (Heizung, Kühlung, Belüftung)
-    CLIMATE("Klimatisierung", "🌡️"),
+    CLIMATE("Klimatisierung", ""),
 
     // Pflanzentöpfe und Bewässerung
-    IRRIGATION("Irrigation", "💧"),
+    IRRIGATION("Irrigation", ""),
 
     // Trocknungs-Equipment
-    DRYING("Trocknung", "🌬️"),
+    DRYING("Trocknung", ""),
 
     // Fermentierung
-    FERMENTATION("Fermentierung", "🍺"),
+    FERMENTATION("Fermentierung", ""),
 
     // Chemische Verarbeitung (Meth, LSD, MDMA, etc.)
     CHEMICAL("Chemie-Labor", "⚗️"),
@@ -28,10 +28,10 @@ public enum UtilityCategory {
     MECHANICAL("Mechanisch", "⚙️"),
 
     // Verpackung
-    PACKAGING("Verpackung", "📦"),
+    PACKAGING("Verpackung", ""),
 
     // Sonstiges
-    OTHER("Sonstiges", "📊");
+    OTHER("Sonstiges", "");
 
     private final String displayName;
     private final String icon;

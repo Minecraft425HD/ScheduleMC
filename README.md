@@ -74,29 +74,23 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and needs no other mod.
 
 ### Key Highlights
 
-- **~254k LOC (main + tests)** and **1,592 Java files** in the current repository snapshot
+- **~255k LOC (main + tests)** and **1,598 Java files** in the current repository snapshot
 - **16 major interconnected systems** with dozens of supporting subsystems
 - **14 production chains** (8 illegal, 6 legal) each with multi-step crafting processes
 - **17 vehicles** for land, water and air with engine, tank, tire and paint upgrades
 - **NPC behavior engine** with 9 AI goals, 5 behavior actions, and 15 behavior states driving realistic daily life simulation
 
-> Hinweis: Detaillierte, automatisch erzeugte Metriken (Datei-/LOC-Zahlen) stehen in `docs/REPO_METRICS.md`.
 
 ---
 
 ## Project Statistics
 
-> Live/aktualisierte Metriken stehen in `docs/REPO_METRICS.md` (generiert via `scripts/generate_repo_metrics.sh`).
-
 | Metric | Current value |
 |---|---|
-| Main Java files | 1,552 |
-| Test Java files | 40 |
-| LOC (main + test Java) | 254,280 |
-| Largest Java file | `MapViewRenderer.java` (~1687 LOC) |
-| Auto-generated timestamp | siehe Kopfzeile in `docs/REPO_METRICS.md` |
-
-Für alle weiteren Detailzahlen (inkl. Historie) bitte `docs/REPO_METRICS.md` verwenden.
+| Main Java files | 1,598 |
+| Test Java files | 90 |
+| LOC (main + test Java) | 255,304 |
+| Largest Java file | `MapViewRenderer.java` (~1680 LOC) |
 
 ---
 
@@ -175,7 +169,7 @@ The plot system provides full land management with chunk-based spatial indexing 
 
 **Core Features:**
 - **Chunk-based spatial indexing** with O(1) lookup performance via `PlotSpatialIndex` (ConcurrentHashMap with 16x16x16 grid)
-- **Multi-level LRU caching** (`PlotCache` for plot-level, `PlotChunkCache` for chunk-level) for high-frequency spatial queries
+- **Multi-level LRU caching** (`PlotCache`) for high-frequency spatial queries
 - **Plot protection** preventing unauthorized building, breaking, and interaction through `PlotProtectionHandler`
 - **Apartment system** with individual units within a single plot, each with separate ownership and rent
 - **Plot rating and review** system with 1-5 star ratings and leaderboards
@@ -193,7 +187,6 @@ The plot system provides full land management with chunk-based spatial indexing 
 | `PlotManager` | Central plot management, CRUD operations, persistence |
 | `PlotSpatialIndex` | Chunk-based spatial indexing for O(1) lookups |
 | `PlotCache` | LRU cache for frequently accessed plot objects |
-| `PlotChunkCache` | Chunk-level caching for rapid spatial queries |
 | `PlotProtectionHandler` | Block and interaction protection enforcement |
 | `PlotRegion` | Spatial region definition with world coordinates |
 | `PlotArea` | Abstract area representation for plot boundaries |
@@ -772,7 +765,7 @@ All legal production chains follow similar multi-step patterns with dedicated it
 
 **Features:**
 - **Own models and physics** for every vehicle, with a multi-part hitbox, up to several seats, wheelies and a flying airplane
-- **Upgrades** for engine (3 levels), tank (3 levels) and tires, summer/winter switch and 5 paint colors
+- **Upgrades** for engine (3 levels), tank (3 levels) and tires, 9 tire types and 5 paint colors
 - **Fuel, battery, oil, temperature, damage and aging**, maintenance slot and trunk
 - **Keys and locking**, license plates, state plates for police and ambulance
 - **Dealer with limited stock**: per model a small number of sales per day and week
@@ -1080,7 +1073,7 @@ ScheduleMC registers about **422 item IDs** across all systems (see [wiki/Items.
 | Cheese | 7 | Universal cheese wheel (variety in NBT), curd, whey, packaging |
 | Chocolate | 35 | Bean-to-bar, additives, molds, finished products |
 | Honey | 22 | Beekeeping, by-products, tools |
-| Vehicle | 33 | 17 vehicles, 7 tires, key, tools, maintenance and block items |
+| Vehicle | 35 | 17 vehicles, 9 tires, key, tools, maintenance and block items |
 | Weapons | 28 | Guns, magazines, ammo, melee, grenades, attachments, fire-mode upgrades |
 
 ---
@@ -1170,218 +1163,20 @@ cd ScheduleMC
 
 ### Project Structure
 
-> Package overview of **1,552 main Java files**, **40 test files** and **1,864 resource files** (generated with `python3 scripts/generate_project_tree.py packages`). The complete file-level tree lives in [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md).
-
 ```
 ScheduleMC/
-├── .github/workflows/
-│   ├── ci.yml
-│   └── restore-full-docs.yml
-├── docs/
-│   ├── vehicle-analysis/
-│   │   ├── body_textures.png
-│   │   ├── colors.png
-│   │   ├── items.png
-│   │   ├── limousine_views.png
-│   │   ├── part_textures.png
-│   │   ├── sports_car_views.png
-│   │   ├── suv_sides.png
-│   │   ├── suv_views.png
-│   │   ├── truck_views.png
-│   │   └── van_views.png
-│   ├── ANALYSE_FAHRZEUGSYSTEM.md
-│   ├── ARCHITECTURE.md
-│   ├── CHANGELOG.md
-│   ├── CLAUDE_IMPLEMENTATION_BRIEF.md
-│   ├── CLAUDE_IMPLEMENTATION_BRIEF_02_DEDUP.md
-│   ├── CODEBASE_AUDIT_2026-04-10.md
-│   ├── CONFIGURATION.md
-│   ├── DEEPSCAN_ANALYSE_2026-04-10.md
-│   ├── DEVELOPER_GUIDE.md
-│   ├── HARDCODED_STRING_SCAN_2026-04-14.md
-│   ├── I18N_MIGRATION_PLAN.md
-│   ├── PLAN_DOOR_LOCKS.md
-│   ├── PLAN_VEHICLE_BODIES.md
-│   ├── PLAN_VEHICLE_CLEANUP.md
-│   ├── PLAN_VEHICLE_NAMING_DUPLICATES_DEADCODE.md
-│   ├── PLAN_WORLD_BOUND_DATA.md
-│   ├── PROJECT_STRUCTURE.md
-│   ├── README_ERRATA.md
-│   ├── REPO_METRICS.md
-│   ├── TASK_VORSCHLAEGE_2026-04-14.md
-│   ├── TESTING.md
-│   ├── TODO_USER_VERIFICATION.md
-│   ├── TOWING_NPC_INVOICE_SCREEN.md
-│   ├── TOWING_SYSTEM_SETUP.md
-│   └── VERSION.md
-├── gradle/wrapper/
-│   ├── gradle-wrapper.jar
-│   └── gradle-wrapper.properties
-├── scripts/
-│   ├── __pycache__/
-│   │   └── check_hardcoded_text.cpython-313.pyc
-│   ├── vehicle_analysis/
-│   │   ├── __pycache__/
-│   │   │   ├── bodies.cpython-313.pyc
-│   │   │   ├── objlib.cpython-313.pyc
-│   │   │   └── scene.cpython-313.pyc
-│   │   ├── bodies.py
-│   │   ├── facecov.py
-│   │   ├── objlib.py
-│   │   ├── README.md
-│   │   └── scene.py
-│   ├── check-german-strings.sh
-│   ├── check-world-paths.sh
-│   ├── check_hardcoded_text.py
-│   ├── generate_project_tree.py
-│   ├── generate_repo_metrics.sh
-│   ├── german_data_baseline.txt
-│   ├── hardcoded_text_baseline.txt
-│   ├── local_quality_pipeline.sh
-│   ├── quality_baseline.env
-│   ├── quality_guard.sh
-│   ├── repo_hygiene_check.sh
-│   ├── run_gradle_tests.sh
-│   ├── sync_catalogs.py
-│   └── toolchain_check.sh
-├── src/
-│   ├── main/
-│   │   ├── java/de/rolandsw/schedulemc/
-│   │   │   ├── achievement  (15 files)
-│   │   │   ├── beer  (62 files)
-│   │   │   ├── cannabis  (32 files)
-│   │   │   ├── cheese  (52 files)
-│   │   │   ├── chocolate  (69 files)
-│   │   │   ├── client  (64 files)
-│   │   │   ├── coca  (36 files)
-│   │   │   ├── coffee  (48 files)
-│   │   │   ├── commands  (5 files)
-│   │   │   ├── config  (10 files)
-│   │   │   ├── data  (1 file)
-│   │   │   ├── economy  (67 files)
-│   │   │   ├── events  (4 files)
-│   │   │   ├── fan  (4 files)
-│   │   │   ├── gang  (33 files)
-│   │   │   ├── gui  (1 file)
-│   │   │   ├── honey  (60 files)
-│   │   │   ├── items  (2 files)
-│   │   │   ├── level  (12 files)
-│   │   │   ├── lock  (17 files)
-│   │   │   ├── lsd  (22 files)
-│   │   │   ├── managers  (6 files)
-│   │   │   ├── mapview  (118 files)
-│   │   │   ├── market  (4 files)
-│   │   │   ├── mdma  (21 files)
-│   │   │   ├── messaging  (10 files)
-│   │   │   ├── meth  (23 files)
-│   │   │   ├── mission  (19 files)
-│   │   │   ├── ModCreativeTabs.java
-│   │   │   ├── multiblock  (2 files)
-│   │   │   ├── mushroom  (15 files)
-│   │   │   ├── network  (1 file)
-│   │   │   ├── npc  (201 files)
-│   │   │   ├── package-info.java
-│   │   │   ├── player  (8 files)
-│   │   │   ├── poppy  (29 files)
-│   │   │   ├── production  (43 files)
-│   │   │   ├── region  (20 files)
-│   │   │   ├── ScheduleMC.java
-│   │   │   ├── secretdoors  (22 files)
-│   │   │   ├── territory  (11 files)
-│   │   │   ├── tobacco  (90 files)
-│   │   │   ├── towing  (15 files)
-│   │   │   ├── util  (32 files)
-│   │   │   ├── utility  (8 files)
-│   │   │   ├── vehicle  (111 files)
-│   │   │   ├── warehouse  (20 files)
-│   │   │   ├── weapon  (45 files)
-│   │   │   └── wine  (63 files)
-│   │   └── resources/
-│   │       ├── assets  (1854 files)
-│   │       ├── data  (7 files)
-│   │       ├── log4j2.xml  (1 file)
-│   │       ├── META-INF  (1 file)
-│   │       └── pack.mcmeta  (1 file)
-│   └── test/
-│       ├── java/de/rolandsw/schedulemc/
-│       │   ├── commands  (1 file)
-│       │   ├── economy  (8 files)
-│       │   ├── gang  (3 files)
-│       │   ├── integration  (3 files)
-│       │   ├── mapview  (1 file)
-│       │   ├── mission  (1 file)
-│       │   ├── npc  (4 files)
-│       │   ├── production  (4 files)
-│       │   ├── region  (2 files)
-│       │   ├── test  (2 files)
-│       │   ├── tobacco  (1 file)
-│       │   ├── util  (4 files)
-│       │   ├── vehicle  (5 files)
-│       │   └── warehouse  (1 file)
-│       └── resources/mockito-extensions/
-│           └── org.mockito.plugins.MockMaker
-├── wiki/
-│   ├── features/
-│   │   ├── Achievement-System.md
-│   │   ├── Economy-System.md
-│   │   ├── Gang-System.md
-│   │   ├── Level-System.md
-│   │   ├── Lock-System.md
-│   │   ├── MapView-System.md
-│   │   ├── Market-System.md
-│   │   ├── Messaging-System.md
-│   │   ├── Mission-System.md
-│   │   ├── NPC-System.md
-│   │   ├── Player-Settings-System.md
-│   │   ├── Plot-System.md
-│   │   ├── Police-Crime-System.md
-│   │   ├── Secret-Doors-System.md
-│   │   ├── Smartphone-System.md
-│   │   ├── Territory-System.md
-│   │   ├── Towing-System.md
-│   │   ├── Tutorial-System.md
-│   │   ├── Utility-System.md
-│   │   ├── Vehicle-System.md
-│   │   ├── Warehouse-System.md
-│   │   └── Weapon-System.md
-│   ├── production/
-│   │   ├── Beer-System.md
-│   │   ├── Cannabis-System.md
-│   │   ├── Cheese-System.md
-│   │   ├── Chocolate-System.md
-│   │   ├── Coca-System.md
-│   │   ├── Coffee-System.md
-│   │   ├── Honey-System.md
-│   │   ├── LSD-System.md
-│   │   ├── MDMA-System.md
-│   │   ├── Meth-System.md
-│   │   ├── Mushroom-System.md
-│   │   ├── Poppy-System.md
-│   │   ├── Tobacco-System.md
-│   │   └── Wine-System.md
-│   ├── Blocks.md
-│   ├── Commands.md
-│   ├── FAQ.md
-│   ├── Getting-Started.md
-│   ├── Home.md
-│   ├── Items.md
-│   └── Production-Systems.md
-├── .gitignore
-├── build.gradle
-├── CLAUDE.md
-├── gitignore
-├── gradle.properties
-├── gradlew
-├── gradlew.bat
-├── LICENSE
-├── pmd-ruleset.xml
-├── README.md
-├── run-pmd.sh
-├── settings.gradle
-├── spotbugs-exclude.xml
-├── TEXTURES_LIST.md
-└── update.json
+âââ .github/workflows/ci.yml   build and tests
+âââ docs/                      architecture, developer guide, configuration, changelog, TODO
+âââ src/main/java/             mod source (package de.rolandsw.schedulemc)
+âââ src/main/resources/        assets, data, mods.toml
+âââ src/test/java/             unit tests
+âââ wiki/                      player and admin documentation
+âââ build.gradle
+âââ pmd-ruleset.xml, spotbugs-exclude.xml
+âââ update.json
 ```
+
+Package overview of 1,598 main Java files, 90 test files and 2,056 resource files.
 
 ### Technology Stack
 
@@ -1413,7 +1208,7 @@ The codebase employs the following design patterns consistently across all syste
 | **Command Pattern** | Forge command framework | `CommandExecutor` base, `PlotCommand`, `MoneyCommand`, `AdminCommand`, `HealthCommand` |
 | **State** | State machine transitions | NPC schedule states, `EconomyCycle` phases, wanted level states, production growth stages |
 | **Spatial Index** | Efficient geometric queries | `PlotSpatialIndex` for O(1) chunk-based plot containment lookups |
-| **Cache (LRU)** | High-frequency data access optimization | `PlotCache` (plot-level), `PlotChunkCache` (chunk-level) |
+| **Cache (LRU)** | High-frequency data access optimization | `PlotCache` |
 | **Bridge** | Connecting independent system hierarchies | `WarehouseMarketBridge` linking warehouse stock to market pricing |
 | **Rate Limiter** | Throttling to prevent abuse | `RateLimiter` in economy preventing transaction spam |
 | **Template Method** | Shared base logic with customizable steps | Production system base classes with chain-specific overrides |
@@ -1611,9 +1406,3 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 </p>
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).

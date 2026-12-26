@@ -94,7 +94,7 @@ public class PlotTaxService {
         if (!isInSpeculationWindow(purchaseTime)) return 0.0;
 
         double specTax = salePrice * SPECULATION_RATE;
-        EconomyManager.withdraw(sellerUUID, specTax, TransactionType.TAX_SPECULATION,
+        EconomyManager.charge(sellerUUID, specTax, TransactionType.TAX_SPECULATION,
                 de.rolandsw.schedulemc.util.StoredText.of("transaction.speculation_tax", plotName));
         StateAccount.deposit((int) Math.round(specTax),
                 "Spekulationssteuer 40%: " + plotName);

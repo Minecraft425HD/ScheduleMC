@@ -1,13 +1,12 @@
 package de.rolandsw.schedulemc.npc.life.behavior;
 
-import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.pathfinding.NPCPathNavigation;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -143,95 +142,97 @@ public class StandardActions {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // ALERT POLICE ACTION
+    // TAKE COVER WHILE CALLING THE POLICE
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * AlertPoliceAction - NPC alarmiert die Polizei
+     * A witness who calls the police gets out of the criminal's sight and stays there for the call.
+     * The call itself runs in {@code WitnessManager}.
      */
-    public static class AlertPoliceAction extends BehaviorAction {
+    public static class TakeCoverAction extends BehaviorAction {
 
-        private int alertTimer = 0;
-        private boolean hasAlerted = false;
+        private static final int SEARCH_RADIUS = 12;
+        private static final int REPATH_TICKS = 40;
 
-        public AlertPoliceAction() {
-            super("alert_police", "Polizei alarmieren", BehaviorPriority.CRITICAL, BehaviorState.ALERTING);
-            setMaxDurationSeconds(10);
+        private BlockPos cover;
+
+        public TakeCoverAction() {
+            super("take_cover", "Take cover", BehaviorPriority.CRITICAL, BehaviorState.ALERTING);
+            setMaxDurationSeconds(30);
+        }
+
+        @Override
+        public boolean isEventOnly() {
+            return true;
         }
 
         @Override
         public boolean canExecute(CustomNPCEntity npc) {
-            NPCLifeData lifeData = npc.getLifeData();
-            if (lifeData == null) return false;
-
-            // Kann alarmieren wenn: Trait erlaubt und Emotion passt
-            return lifeData.getEmotions().wouldCallPolice() ||
-                   (lifeData.getTraits().wouldReport(5) && lifeData.getEmotions().hasActiveEmotion());
+            return true;
         }
 
         @Override
         public void start(CustomNPCEntity npc) {
-            alertTimer = 0;
-            hasAlerted = false;
-
-            // NPC bleibt stehen
-            npc.getNavigation().stop();
+            cover = findCover(npc);
+            walk(npc);
         }
 
         @Override
         public boolean tick(CustomNPCEntity npc) {
-            alertTimer = Math.min(alertTimer + 1, 40);
-
-            // Nach 2 Sekunden: Alarmierung auslösen
-            if (alertTimer >= 40 && !hasAlerted) {
-                hasAlerted = true;
-                triggerPoliceAlert(npc);
-            }
-
-            // Nach der Alarmierung noch kurz warten
-            return alertTimer < 200; // 10 Sekunden insgesamt
-        }
-
-        private void triggerPoliceAlert(CustomNPCEntity npc) {
-            if (!(npc.level() instanceof ServerLevel serverLevel)) return;
-
-            // Police-System Integration:
-            // 1. Finde Polizei-NPCs in der Nähe (100 Block Radius)
-            var policeNPCs = serverLevel.getEntitiesOfClass(
-                CustomNPCEntity.class,
-                npc.getBoundingBox().inflate(100),
-                police -> police.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE
-            );
-
-            // 2. Wenn Polizei in der Nähe und Ziel ist ein Spieler
-            if (targetEntity instanceof ServerPlayer serverPlayer) {
-                // Polizei-NPCs zum Spieler schicken
-                for (CustomNPCEntity police : policeNPCs) {
-                    police.setTarget(serverPlayer);
+            if (npc.tickCount % REPATH_TICKS == 0 && targetEntity != null) {
+                if (cover == null || isSeenFrom(npc, cover)) {
+                    cover = findCover(npc);
                 }
-
-                // Verbrechen melden (Record, 1 Stern, Zeugen, Ruf je einmal)
-                de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(serverPlayer, de.rolandsw.schedulemc.npc.life.witness.CrimeType.ASSAULT,
-                    npc.blockPosition(), null, 1);
-
-                // Erinnerung speichern dass alarmiert wurde
-                if (npc.getLifeData() != null) {
-                    npc.getLifeData().getMemory().addPlayerTag(serverPlayer.getUUID(), NPCLifeConstants.PlayerTags.POLICE_CALLED);
-                }
+                walk(npc);
             }
+            return true;
         }
 
         @Override
         public void stop(CustomNPCEntity npc, boolean interrupted) {
-            alertTimer = 0;
+            npc.getNavigation().stop();
+            cover = null;
+        }
 
-            if (!interrupted && hasAlerted) {
-                // Nach erfolgreicher Alarmierung: Etwas ruhiger
-                NPCLifeData lifeData = npc.getLifeData();
-                if (lifeData != null) {
-                    lifeData.getNeeds().modifySafety(20);
+        private void walk(CustomNPCEntity npc) {
+            if (cover != null) {
+                npc.getNavigation().moveTo(cover.getX() + 0.5, cover.getY(), cover.getZ() + 0.5, 1.3);
+            } else if (targetEntity != null) {
+                Vec3 away = npc.position().subtract(targetEntity.position()).normalize().scale(SEARCH_RADIUS);
+                npc.getNavigation().moveTo(npc.getX() + away.x, npc.getY(), npc.getZ() + away.z, 1.3);
+            }
+        }
+
+        private boolean isSeenFrom(CustomNPCEntity npc, BlockPos pos) {
+            Vec3 eye = new Vec3(pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5);
+            return npc.level().clip(new ClipContext(targetEntity.getEyePosition(), eye,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, targetEntity)).getType() == HitResult.Type.MISS;
+        }
+
+        /** Nearest spot to stand on that the criminal cannot see, or null. */
+        private BlockPos findCover(CustomNPCEntity npc) {
+            if (targetEntity == null) return null;
+            BlockPos origin = npc.blockPosition();
+            BlockPos best = null;
+            double bestDist = Double.MAX_VALUE;
+            for (int dx = -SEARCH_RADIUS; dx <= SEARCH_RADIUS; dx += 2) {
+                for (int dz = -SEARCH_RADIUS; dz <= SEARCH_RADIUS; dz += 2) {
+                    BlockPos p = origin.offset(dx, 0, dz);
+                    double dist = origin.distSqr(p);
+                    if (dist >= bestDist || !npc.level().hasChunkAt(p) || !standable(npc, p) || isSeenFrom(npc, p)) {
+                        continue;
+                    }
+                    bestDist = dist;
+                    best = p;
                 }
             }
+            return best;
+        }
+
+        private boolean standable(CustomNPCEntity npc, BlockPos p) {
+            var level = npc.level();
+            return level.getBlockState(p.below()).isSolid()
+                && level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir();
         }
     }
 
@@ -251,6 +252,11 @@ public class StandardActions {
         public InvestigateAction() {
             super("investigate", "Untersuchen", BehaviorPriority.HIGH, BehaviorState.INVESTIGATING);
             setMaxDurationSeconds(30);
+        }
+
+        @Override
+        public boolean isEventOnly() {
+            return true;
         }
 
         @Override
@@ -459,7 +465,7 @@ public class StandardActions {
      */
     public static void registerAllStandardActions(NPCBehaviorEngine engine) {
         engine.registerAction(new FleeAction());
-        engine.registerAction(new AlertPoliceAction());
+        engine.registerAction(new TakeCoverAction());
         engine.registerAction(new InvestigateAction());
         engine.registerAction(new HideAction());
         engine.registerAction(new IdleAction());

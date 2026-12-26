@@ -226,10 +226,3 @@ Legendary-quality cocaine input provides a bonus: if the cook result is below Fi
 *See also: [Poppy System](Poppy-System.md) | [Meth System](Meth-System.md) | [Production Systems Overview](../Production-Systems.md)*
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

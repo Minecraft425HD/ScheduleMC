@@ -19,13 +19,21 @@ public class WorkshopMenu extends AbstractContainerMenu {
     public WorkshopMenu(int id, Inventory inventory, FriendlyByteBuf data) {
         super(VehicleMenus.WORKSHOP.get(), id);
         this.vehicle = inventory.player.level().getEntity(data.readVarInt()) instanceof VehicleEntity v ? v : null;
+        this.paintShop = data.readBoolean();
         addDataSlots(new SimpleContainerData(1));
     }
 
     public WorkshopMenu(int id, Inventory inventory, VehicleEntity vehicle, TileEntityWorkshop workshop) {
         super(VehicleMenus.WORKSHOP.get(), id);
         this.vehicle = vehicle;
+        this.paintShop = workshop.isPaintShop();
         addDataSlots(workshop.getFields());
+    }
+
+    private final boolean paintShop;
+
+    public boolean isPaintShop() {
+        return paintShop;
     }
 
     @Nullable

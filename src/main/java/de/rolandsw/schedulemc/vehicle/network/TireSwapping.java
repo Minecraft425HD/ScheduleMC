@@ -2,6 +2,7 @@ package de.rolandsw.schedulemc.vehicle.network;
 
 import de.rolandsw.schedulemc.vehicle.TireSeasonType;
 import de.rolandsw.schedulemc.vehicle.TireType;
+import de.rolandsw.schedulemc.vehicle.VehicleUpgrades;
 import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import de.rolandsw.schedulemc.vehicle.items.ModItems;
 import de.rolandsw.schedulemc.vehicle.items.TireItem;
@@ -10,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-/** Sommer-/Winterwechsel mit dem Wagenheber. Ein Reifensatz hält nur einen Ausbau aus. */
+/** Wechsel zwischen Reifen verschiedener Jahreszeit mit dem Wagenheber. Ein Reifensatz hält nur einen Ausbau aus. */
 final class TireSwapping {
     private TireSwapping() {}
 
@@ -21,29 +22,27 @@ final class TireSwapping {
             return;
         }
         if (vehicle.isLocked()) return;
-        TireType current = vehicle.getTire();
-        TireSeasonType season = current.getSeasonType();
-        if (season == TireSeasonType.ALL_SEASON) {
-            player.displayClientMessage(Component.translatable("message.tire_swap.truck_not_supported").withStyle(ChatFormatting.RED), false);
-            return;
-        }
         ItemStack stack = player.getInventory().getItem(hotbarSlot);
         if (!(stack.getItem() instanceof TireItem item)) return;
-        TireSeasonType newSeason = item.tire.getSeasonType();
-        if (newSeason == season) {
+        if (!VehicleUpgrades.fits(vehicle.type, item.tire)) {
+            player.displayClientMessage(Component.translatable("message.tire_swap.wrong_vehicle").withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        TireType current = vehicle.getTire();
+        TireSeasonType season = current.getSeasonType();
+        if (item.tire.getSeasonType() == season) {
             player.displayClientMessage(Component.translatable("message.tire_swap.same_season").withStyle(ChatFormatting.RED), false);
             return;
         }
-        if (newSeason == TireSeasonType.ALL_SEASON) return;
 
+        vehicle.setPaidTireStage(vehicle.getPaidTireStage());
         int removals;
-        if (season == TireSeasonType.SUMMER) {
-            vehicle.setStoredSummerTire(de.rolandsw.schedulemc.vehicle.VehicleUpgrades.tireStage(vehicle));
-            vehicle.addSummerTireSwap();
-            removals = vehicle.getSummerTireSwaps();
-        } else {
+        if (season == TireSeasonType.WINTER) {
             vehicle.addWinterTireSwap();
             removals = vehicle.getWinterTireSwaps();
+        } else {
+            vehicle.addSummerTireSwap();
+            removals = vehicle.getSummerTireSwaps();
         }
         ItemStack removed = new ItemStack(ModItems.tire(current));
         stack.shrink(1);

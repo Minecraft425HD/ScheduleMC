@@ -142,7 +142,7 @@ public class CreateRecurringPaymentPacket {
                 // Erfolgs-Nachricht
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("📋 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.GOLD)
                     .append(Component.translatable("message.bank.standing_order_created")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

@@ -136,7 +136,7 @@ public class BankTransferPacket {
                 // Erfolgs-Nachricht an Sender
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("💸 ").append(Component.translatable("message.bank.transfer_header"))
+                player.sendSystemMessage(Component.literal("").append(Component.translatable("message.bank.transfer_header"))
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("message.bank.transfer_successful")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
@@ -171,7 +171,7 @@ public class BankTransferPacket {
                 if (targetPlayer != null) {
                 targetPlayer.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                targetPlayer.sendSystemMessage(Component.literal("💰 ").append(Component.translatable("message.bank.transfer_received"))
+                targetPlayer.sendSystemMessage(Component.literal("").append(Component.translatable("message.bank.transfer_received"))
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("network.bank.money_received")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

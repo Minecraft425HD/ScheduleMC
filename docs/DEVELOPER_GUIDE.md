@@ -283,13 +283,13 @@ src/main/resources/
 │   │   ├── block/               Block model JSON files
 │   │   └── item/                Item model JSON files
 │   ├── textures/
+│   │   ├── entity/npc/          NPC skins (64x64); every PNG here is selectable
 │   │   ├── block/               Block textures
 │   │   ├── item/                Item textures
 │   │   └── gui/                 GUI textures (smartphone app icons, etc.)
 │   ├── lang/
 │   │   ├── de_de.json           German translations (primary)
 │   │   └── en_us.json           English translations
-│   ├── skins/                   NPC skin files
 │   ├── sounds.json              Sound definitions
 │   └── sounds/                  Sound files
 └── data/schedulemc/             Data-driven content (recipes, loot tables)
@@ -1825,10 +1825,3 @@ Follow the established pattern for DeferredRegister usage:
 | Build output | `build/libs/schedulemc-4.0.0-beta.jar` |
 | Mod metadata | `src/main/resources/META-INF/mods.toml` |
 | Gradle properties | `gradle.properties` |
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

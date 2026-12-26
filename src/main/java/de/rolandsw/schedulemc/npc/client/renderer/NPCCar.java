@@ -64,7 +64,7 @@ final class NPCCar {
         VehiclePainter.pose(model, radius > 0 ? (float) -Math.toDegrees(way / radius) % 360 : 0, 0, 0);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(180 - npc.getVehicleYaw()));
-        VehiclePainter.draw(model, VehiclePainter.texture(type, npc.getVehicleColor()), plate(npc), pose, buffers, light);
+        VehiclePainter.draw(model, VehiclePainter.texture(type, npc.getVehicleColor()), VehiclePainter.defaultTire(type), plate(npc), pose, buffers, light);
         if (npc.isSirenActive()) blink(model, type, npc, pose, buffers);
         pose.popPose();
     }
@@ -72,7 +72,7 @@ final class NPCCar {
     private static void blink(VehicleModel model, VehicleType type, CustomNPCEntity npc, PoseStack pose, MultiBufferSource buffers) {
         if (npc.tickCount / BLINK_TICKS % 2 != 0) return;
         VehicleModel.Bone light = model.bone("blue_light");
-        light.render(pose, buffers.getBuffer(RenderType.eyes(VehiclePainter.texture(type, 0))), 0xF000F0, OverlayTexture.NO_OVERLAY, false);
+        light.render(pose, buffers.getBuffer(RenderType.eyes(VehiclePainter.texture(type, 0))), 0xF000F0, OverlayTexture.NO_OVERLAY, false, VehicleModel.Layer.ALL);
     }
 
     /** Abstand vom Fuß des NPCs zum Fahrersitz, in Weltkoordinaten. */

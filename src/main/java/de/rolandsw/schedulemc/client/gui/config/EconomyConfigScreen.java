@@ -43,7 +43,7 @@ public class EconomyConfigScreen extends Screen {
         this.addWidget(this.configList);
 
         // === BASIC ECONOMY ===
-        configList.addHeader(ConfigLabel.t("§6💰 BASIC ECONOMY"));
+        configList.addHeader(ConfigLabel.t("§6BASIC ECONOMY"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Start Balance: %.0f€",
                 ModConfigHandler.COMMON.START_BALANCE, 0, 10000),
@@ -65,7 +65,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === SAVINGS ACCOUNTS ===
-        configList.addHeader(ConfigLabel.t("§2💳 SAVINGS ACCOUNTS"));
+        configList.addHeader(ConfigLabel.t("§2SAVINGS ACCOUNTS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Max Per Player: %.0f€",
                 ModConfigHandler.COMMON.SAVINGS_MAX_PER_PLAYER, 1000, 10000000),
@@ -89,7 +89,8 @@ public class EconomyConfigScreen extends Screen {
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Dispo Rate: %.0f%%",
                 ModConfigHandler.COMMON.OVERDRAFT_INTEREST_RATE, 0, 1.0, 100),
-            null
+            new DoubleSlider(0, 0, 180, "Dispo Limit: %.0f€",
+                ModConfigHandler.COMMON.OVERDRAFT_LIMIT, 0, 50000, 1)
         );
 
         // === RECURRING PAYMENTS ===
@@ -101,7 +102,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === TAX SYSTEM ===
-        configList.addHeader(ConfigLabel.t("§d📊 TAX SYSTEM"));
+        configList.addHeader(ConfigLabel.t("§dTAX SYSTEM"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Property Tax: %.0f€/chunk",
                 ModConfigHandler.COMMON.TAX_PROPERTY_PER_CHUNK, 0, 1000),
@@ -110,7 +111,7 @@ public class EconomyConfigScreen extends Screen {
         );
 
         // === SHOP MULTIPLIERS ===
-        configList.addHeader(ConfigLabel.t("§a🛒 SHOP MULTIPLIERS"));
+        configList.addHeader(ConfigLabel.t("§aSHOP MULTIPLIERS"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Buy Multiplier: %.1fx",
                 ModConfigHandler.COMMON.BUY_MULTIPLIER, 0.1, 10.0),

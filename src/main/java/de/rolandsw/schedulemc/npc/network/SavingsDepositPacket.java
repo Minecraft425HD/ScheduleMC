@@ -69,7 +69,7 @@ public class SavingsDepositPacket {
                     // Erfolgs-Nachricht
                     player.sendSystemMessage(Component.literal("═══════════════════════════════")
                         .withStyle(ChatFormatting.GREEN));
-                    player.sendSystemMessage(Component.literal("💰 ")
+                    player.sendSystemMessage(Component.literal("")
                         .withStyle(ChatFormatting.GOLD)
                         .append(Component.translatable("message.bank.savings_opened")
                             .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
@@ -108,7 +108,7 @@ public class SavingsDepositPacket {
                     // Erfolgs-Nachricht
                     player.sendSystemMessage(Component.literal("═══════════════════════════════")
                         .withStyle(ChatFormatting.GREEN));
-                    player.sendSystemMessage(Component.literal("💰 ")
+                    player.sendSystemMessage(Component.literal("")
                         .withStyle(ChatFormatting.GOLD)
                         .append(Component.translatable("message.bank.deposit_successful")
                             .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

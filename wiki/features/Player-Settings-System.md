@@ -68,7 +68,7 @@ Player joins:
 
 Player changes setting (future GUI):
   → PlayerSettingsPacket sent to server
-    → PlayerSettingsManager.updateSettings(uuid, settings)
+    → PlayerSettingsManager.setUtilityWarningsEnabled / setElectricityThreshold / setWaterThreshold
     → SyncPlayerSettingsPacket sent back to confirm
     → needsSave = true
 
@@ -131,7 +131,7 @@ Static manager class with thread-safe `ConcurrentHashMap` storage. Does not foll
 | `save()` | Force save all settings to JSON file |
 | `saveIfNeeded()` | Save only if `needsSave` flag is true |
 | `getSettings(uuid)` | Get settings for player (creates default if missing) |
-| `updateSettings(uuid, settings)` | Replace full settings object, mark dirty |
+| `setUtilityWarningsEnabled`, `setElectricityThreshold`, `setWaterThreshold` | Change one setting and mark dirty |
 | `setUtilityWarningsEnabled(uuid, enabled)` | Update single field, mark dirty |
 | `setElectricityThreshold(uuid, threshold)` | Update single field, mark dirty |
 | `setWaterThreshold(uuid, threshold)` | Update single field, mark dirty |
@@ -204,7 +204,6 @@ Tracks all players who have joined the server. Primary use: powering the **Conta
 | `registerPlayer(uuid, name)` | `void` | Called on PlayerJoinEvent |
 | `getAllContacts()` | `List<PlayerContact>` | Alphabetically sorted |
 | `getContact(uuid)` | `PlayerContact` | Get specific player |
-| `getServiceContacts()` | `List<ServiceContact>` | Built-in services |
 | `load()` | `void` | Load from JSON |
 | `save()` | `void` | Force save to JSON |
 | `saveIfNeeded()` | `void` | Save if dirty |
@@ -214,7 +213,6 @@ Tracks all players who have joined the server. Primary use: powering the **Conta
 ```java
 // When building the contacts list for the Contacts App:
 List<PlayerTracker.PlayerContact> players = PlayerTracker.getAllContacts();
-List<ServiceContact> services = PlayerTracker.getServiceContacts();
 
 // Display in GUI:
 for (PlayerTracker.PlayerContact contact : players) {
@@ -291,7 +289,7 @@ Represents a built-in game service that appears in the Contacts App alongside pl
 
 Sends current settings to the client. Triggered:
 - On player join
-- After any `PlayerSettingsManager.updateSettings()` call
+- After any `PlayerSettingsManager` setter call
 
 **Packet fields:**
 
@@ -355,7 +353,6 @@ The Contacts App uses `PlayerTracker` to populate the contacts list:
 ```java
 // When opening contacts:
 List<PlayerTracker.PlayerContact> contacts = PlayerTracker.getAllContacts();
-List<ServiceContact> services = PlayerTracker.getServiceContacts();
 // Combine and render
 ```
 
@@ -378,17 +375,9 @@ Future integration: Police officers may appear as `ServiceContact.ServiceType.EM
 | Settings reset to defaults | `<world>/schedulemc/schedulemc_player_settings.json` was deleted (e.g., world reset) | Settings are per-world; expected behavior |
 | Contacts list shows "Unknown Player" | Player's name was null/empty in saved data | Data was auto-corrected; will update on next login |
 | Warning thresholds not working | Client cache stale | Relog to trigger `SyncPlayerSettingsPacket` on join |
-| `getServiceContacts()` returning empty | `PlayerTracker.getServiceContacts()` is hardcoded | Services are not loaded from file; check the method directly |
 
 ---
 
 *Part of the ScheduleMC v4.0.0-beta documentation.*
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

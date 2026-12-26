@@ -136,12 +136,12 @@ public enum ObjectiveType {
                     new ParamDef("item_id", "Item", "minecraft:bread", ParamWidget.TEXT),
                     new ParamDef("amount", "Amount", "1", ParamWidget.NUMBER)
             }),
-    RECEIVE_KEY("Obtain key", "\uD83D\uDD11", 0xFF8E44AD, Category.INTERACTION,
+    RECEIVE_KEY("Obtain key", "", 0xFF8E44AD, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("lock_id", "Lock", "", ParamWidget.DROPDOWN_LOCK),
                     new ParamDef("npc_name", "From NPC", "", ParamWidget.DROPDOWN_NPC_NAME)
             }),
-    RECEIVE_CODE("Obtain code", "\uD83D\uDD22", 0xFF9B59B6, Category.INTERACTION,
+    RECEIVE_CODE("Obtain code", "", 0xFF9B59B6, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("lock_id", "Lock", "", ParamWidget.DROPDOWN_LOCK),
                     new ParamDef("npc_name", "From NPC", "", ParamWidget.DROPDOWN_NPC_NAME)
@@ -152,22 +152,22 @@ public enum ObjectiveType {
                     new ParamDef("clue_count", "Find clues", "3", ParamWidget.NUMBER),
                     new ParamDef("time_limit", "Time limit (s)", "120", ParamWidget.NUMBER)
             }),
-    PICK_POCKET("Pickpocketing", "\uD83D\uDC5C", 0xFFC07000, Category.INTERACTION,
+    PICK_POCKET("Pickpocketing", "", 0xFFC07000, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    CALL_NPC("Call NPC", "\uD83D\uDCF1", 0xFFE5A800, Category.INTERACTION,
+    CALL_NPC("Call NPC", "", 0xFFE5A800, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("dialog_id", "Dialogue ID", "call_default", ParamWidget.TEXT)
             }),
-    REPAIR_ITEM("Repair item", "\uD83D\uDD27", 0xFFB35A00, Category.INTERACTION,
+    REPAIR_ITEM("Repair item", "", 0xFFB35A00, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("item_id", "Item", "minecraft:iron_sword", ParamWidget.TEXT),
                     new ParamDef("plot_id", "Workshop", "", ParamWidget.DROPDOWN_PLOT)
             }),
-    INSTALL_DEVICE("Install device", "\uD83D\uDCE1", 0xFF9E4B00, Category.INTERACTION,
+    INSTALL_DEVICE("Install device", "", 0xFF9E4B00, Category.INTERACTION,
             new ParamDef[]{
                     new ParamDef("device_type", "Type (WANZE/KAMERA/BOMBE)", "WANZE", ParamWidget.TEXT),
                     new ParamDef("plot_id", "Target location", "", ParamWidget.DROPDOWN_PLOT),
@@ -258,7 +258,7 @@ public enum ObjectiveType {
                     new ParamDef("npc_name", "Hostage NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("ransom", "Ransom", "10000", ParamWidget.NUMBER)
             }),
-    BLOW_WALL("Blast wall", "\uD83D\uDCA5", 0xFF4A235A, Category.ROBBERY,
+    BLOW_WALL("Blast wall", "", 0xFF4A235A, Category.ROBBERY,
             new ParamDef[]{
                     new ParamDef("plot_id", "Destination", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("explosive_amount", "Explosive amount", "1", ParamWidget.NUMBER)
@@ -294,7 +294,7 @@ public enum ObjectiveType {
             new ParamDef[]{
                     new ParamDef("min_hearts", "Min. hearts", "10", ParamWidget.NUMBER)
             }),
-    AVOID_DETECTION("Stay undetected", "\uD83D\uDC41", 0xFF6C3483, Category.SURVIVAL,
+    AVOID_DETECTION("Stay undetected", "", 0xFF6C3483, Category.SURVIVAL,
             new ParamDef[]{
                     new ParamDef("duration", "Duration (s)", "60", ParamWidget.NUMBER),
                     new ParamDef("plot_id", "Area", "", ParamWidget.DROPDOWN_PLOT)
@@ -309,7 +309,7 @@ public enum ObjectiveType {
                     new ParamDef("plot_id", "Cover location", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("duration", "Duration (s)", "30", ParamWidget.NUMBER)
             }),
-    OUTRUN_VEHICLE("Shake off pursuers", "\uD83C\uDFC3", 0xFF76448A, Category.SURVIVAL,
+    OUTRUN_VEHICLE("Shake off pursuers", "", 0xFF76448A, Category.SURVIVAL,
             new ParamDef[]{
                     new ParamDef("vehicle_type", "Pursuer type", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("time_limit", "Time limit (s)", "90", ParamWidget.NUMBER)
@@ -355,7 +355,7 @@ public enum ObjectiveType {
                     new ParamDef("weapon_id", "Weapon (item ID)", "schedulemc:pistol", ParamWidget.TEXT),
                     new ParamDef("count", "Count", "5", ParamWidget.NUMBER)
             }),
-    HEADSHOT("Score headshots", "\uD83C\uDFAF", 0xFF212F3D, Category.COMBAT,
+    HEADSHOT("Score headshots", "", 0xFF212F3D, Category.COMBAT,
             new ParamDef[]{
                     new ParamDef("count", "Count", "3", ParamWidget.NUMBER)
             }),
@@ -412,17 +412,17 @@ public enum ObjectiveType {
                     new ParamDef("plot_id", "Business", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("amount", "Investment", "5000", ParamWidget.NUMBER)
             }),
-    COLLECT_RENT("Collect rent", "\uD83C\uDFE0", 0xFFA0840A, Category.ECONOMY,
+    COLLECT_RENT("Collect rent", "", 0xFFA0840A, Category.ECONOMY,
             new ParamDef[]{
                     new ParamDef("plot_id", "Property", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("expected_amount", "Expected amount", "1000", ParamWidget.NUMBER)
             }),
-    BRIBE_NPC("Bribe NPC", "\uD83D\uDCB0", 0xFF8A7308, Category.ECONOMY,
+    BRIBE_NPC("Bribe NPC", "", 0xFF8A7308, Category.ECONOMY,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("bribe_amount", "Bribe", "2000", ParamWidget.NUMBER)
             }),
-    NEGOTIATE("Negotiate", "\uD83E\uDD1D", 0xFF756207, Category.ECONOMY,
+    NEGOTIATE("Negotiate", "", 0xFF756207, Category.ECONOMY,
             new ParamDef[]{
                     new ParamDef("npc_name", "Negotiation partner", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("target_price", "Target price", "5000", ParamWidget.NUMBER),
@@ -488,27 +488,27 @@ public enum ObjectiveType {
                     new ParamDef("flag_key", "Flag name", "custom_flag", ParamWidget.TEXT),
                     new ParamDef("flag_value", "Value", "1", ParamWidget.TEXT)
             }),
-    RADIO_CALL("Radio call", "\uD83D\uDCFB", 0xFF717D7E, Category.MISC,
+    RADIO_CALL("Radio call", "", 0xFF717D7E, Category.MISC,
             new ParamDef[]{
                     new ParamDef("caller", "Caller name", "Boss", ParamWidget.TEXT),
                     new ParamDef("message", "Message", "Well done.", ParamWidget.TEXT)
             }),
-    TAKE_PHOTO("Take photo", "\uD83D\uDCF7", 0xFF616A6B, Category.MISC,
+    TAKE_PHOTO("Take photo", "", 0xFF616A6B, Category.MISC,
             new ParamDef[]{
                     new ParamDef("target", "Target (NPC/plot/text)", "", ParamWidget.TEXT),
                     new ParamDef("radius", "Maximum distance", "10", ParamWidget.NUMBER)
             }),
-    TRIGGER_ALARM("Trigger alarm", "\uD83D\uDEA8", 0xFF515A5A, Category.MISC,
+    TRIGGER_ALARM("Trigger alarm", "", 0xFF515A5A, Category.MISC,
             new ParamDef[]{
                     new ParamDef("plot_id", "Building", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("alarm_type", "Type (POLICE/PRIVAT/BRAND)", "POLICE", ParamWidget.TEXT)
             }),
-    UNLOCK_DOOR("Open door", "\uD83D\uDEAA", 0xFF424949, Category.MISC,
+    UNLOCK_DOOR("Open door", "", 0xFF424949, Category.MISC,
             new ParamDef[]{
                     new ParamDef("lock_id", "Lock", "", ParamWidget.DROPDOWN_LOCK),
                     new ParamDef("method", "Method (CODE/SCHLUESSEL/HACK)", "CODE", ParamWidget.TEXT)
             }),
-    SECRET_BLOCK_LIST("Choose secret block", "\uD83D\uDD10", 0xFF37474F, Category.MISC,
+    SECRET_BLOCK_LIST("Choose secret block", "", 0xFF37474F, Category.MISC,
             new ParamDef[]{
                     new ParamDef("lock_id", "Secret Door/Hatch/Switch", "", ParamWidget.DROPDOWN_LOCK)
             }),
@@ -531,7 +531,7 @@ public enum ObjectiveType {
                     new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Destination", "", ParamWidget.DROPDOWN_PLOT)
             }),
-    ESCAPE_IN_VEHICLE("Flee in vehicle", "\uD83D\uDE97", 0xFF1565C0, Category.VEHICLE,
+    ESCAPE_IN_VEHICLE("Flee in vehicle", "", 0xFF1565C0, Category.VEHICLE,
             new ParamDef[]{
                     new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Escape location", "", ParamWidget.DROPDOWN_PLOT)
@@ -547,7 +547,7 @@ public enum ObjectiveType {
                     new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    REPAIR_VEHICLE("Repair vehicle", "\uD83D\uDD27", 0xFF0F3470, Category.VEHICLE,
+    REPAIR_VEHICLE("Repair vehicle", "", 0xFF0F3470, Category.VEHICLE,
             new ParamDef[]{
                     new ParamDef("vehicle_type", "Vehicle", "CAR", ParamWidget.DROPDOWN_VEHICLE),
                     new ParamDef("plot_id", "Workshop", "", ParamWidget.DROPDOWN_PLOT)
@@ -575,28 +575,28 @@ public enum ObjectiveType {
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("method", "Method", "DISTRACTION", ParamWidget.DROPDOWN_METHOD)
             }),
-    TAIL_NPC("Tail NPC", "\uD83D\uDC64", 0xFF4D6570, Category.STEALTH,
+    TAIL_NPC("Tail NPC", "", 0xFF4D6570, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("duration", "Duration (s)", "120", ParamWidget.NUMBER),
                     new ParamDef("max_distance", "Max. distance", "15", ParamWidget.NUMBER)
             }),
-    HACK_CAMERA("Hack security camera", "\uD83D\uDCF9", 0xFF415A65, Category.STEALTH,
+    HACK_CAMERA("Hack security camera", "", 0xFF415A65, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("plot_id", "Building", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    PLANT_BUG("Plant bug", "\uD83D\uDC1B", 0xFF364F58, Category.STEALTH,
+    PLANT_BUG("Plant bug", "", 0xFF364F58, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("plot_id", "Target room", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    AVOID_GUARDS("Bypass guards", "\uD83D\uDEAB", 0xFF293F4A, Category.STEALTH,
+    AVOID_GUARDS("Bypass guards", "", 0xFF293F4A, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("plot_id", "Area", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("guard_count", "Guard count", "3", ParamWidget.NUMBER)
             }),
-    SILENTLY_ELIMINATE("Take out silently", "\uD83E\uDD35", 0xFF1C2A33, Category.STEALTH,
+    SILENTLY_ELIMINATE("Take out silently", "", 0xFF1C2A33, Category.STEALTH,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("method", "Method", "DISTRACTION", ParamWidget.DROPDOWN_METHOD)
@@ -632,7 +632,7 @@ public enum ObjectiveType {
                     new ParamDef("tracking_key", "Tracking key", "item_collected", ParamWidget.DROPDOWN_TRACKING_KEY),
                     new ParamDef("target_amount", "Target amount", "1", ParamWidget.NUMBER)
             }),
-    NPC_GIVE_MISSION("Accept job", "\uD83D\uDCCB", 0xFF26C6DA, Category.STORY,
+    NPC_GIVE_MISSION("Accept job", "", 0xFF26C6DA, Category.STORY,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("dialog_id", "Dialogue ID", "give_mission", ParamWidget.TEXT),
@@ -650,7 +650,7 @@ public enum ObjectiveType {
                     new ParamDef("threshold", "Threshold", "1", ParamWidget.NUMBER),
                     new ParamDef("fail_message", "Error message", "", ParamWidget.TEXT)
             }),
-    PLAYER_NOTIFY("Show hint", "\uD83D\uDCAC", 0xFF80DEEA, Category.STORY,
+    PLAYER_NOTIFY("Show hint", "", 0xFF80DEEA, Category.STORY,
             new ParamDef[]{
                     new ParamDef("text", "Text", "Hint...", ParamWidget.TEXT),
                     new ParamDef("color", "Color", "YELLOW", ParamWidget.DROPDOWN_COLOR),
@@ -661,7 +661,7 @@ public enum ObjectiveType {
                     new ParamDef("time_limit", "Time limit (s)", "300", ParamWidget.NUMBER),
                     new ParamDef("fail_message", "Error message", "Time's up!", ParamWidget.TEXT)
             }),
-    DIALOG_CHOICE("Dialogue choice", "\uD83D\uDCAC", 0xFF00838F, Category.STORY,
+    DIALOG_CHOICE("Dialogue choice", "", 0xFF00838F, Category.STORY,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("question", "Question", "What do you want to do?", ParamWidget.TEXT),
@@ -673,7 +673,7 @@ public enum ObjectiveType {
                     new ParamDef("stage_name", "Section name", "Part 2", ParamWidget.TEXT),
                     new ParamDef("notify_player", "Notify player (0/1)", "1", ParamWidget.NUMBER)
             }),
-    GRANT_ITEM("Give item", "\uD83C\uDF81", 0xFF00ACC1, Category.STORY,
+    GRANT_ITEM("Give item", "", 0xFF00ACC1, Category.STORY,
             new ParamDef[]{
                     new ParamDef("item_id", "Item ID", "minecraft:diamond", ParamWidget.TEXT),
                     new ParamDef("amount", "Amount", "1", ParamWidget.NUMBER),
@@ -687,22 +687,22 @@ public enum ObjectiveType {
     // ═══════════════════════════════════════════════════════════
     // MAFIA (8) – Unterwelt-Hierarchie & Organisationsaufgaben
     // ═══════════════════════════════════════════════════════════
-    CONTACT_BOSS("Contact boss", "\uD83D\uDC51", 0xFFAD1457, Category.MAFIA,
+    CONTACT_BOSS("Contact boss", "", 0xFFAD1457, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("npc_name", "Boss NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("dialog_id", "Dialogue ID", "orders", ParamWidget.TEXT)
             }),
-    GANG_MEETING("Gang meeting", "\uD83E\uDD1C", 0xFF9C1151, Category.MAFIA,
+    GANG_MEETING("Gang meeting", "", 0xFF9C1151, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("plot_id", "Meeting point", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("attendees", "Min. participants", "3", ParamWidget.NUMBER)
             }),
-    TERRITORY_CLAIM("Claim territory", "\uD83C\uDFF4", 0xFF880E4F, Category.MAFIA,
+    TERRITORY_CLAIM("Claim territory", "", 0xFF880E4F, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("plot_id", "Area", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("hold_time", "Hold time (s)", "300", ParamWidget.NUMBER)
             }),
-    SEND_SOLDIER("Dispatch soldiers", "\uD83D\uDC82", 0xFF6A1140, Category.MAFIA,
+    SEND_SOLDIER("Dispatch soldiers", "", 0xFF6A1140, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("npc_name", "Soldier NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("target_plot", "Destination", "", ParamWidget.DROPDOWN_PLOT),
@@ -713,13 +713,13 @@ public enum ObjectiveType {
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("difficulty", "Difficulty", "3", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    BRIBE_OFFICIAL("Bribe official", "\uD83D\uDD25", 0xFF880E4F, Category.MAFIA,
+    BRIBE_OFFICIAL("Bribe official", "", 0xFF880E4F, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("npc_name", "Official NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("bribe_amount", "Bribe", "5000", ParamWidget.NUMBER),
                     new ParamDef("favor", "Favor in return", "wanted_reduce", ParamWidget.TEXT)
             }),
-    COLLECT_TRIBUTE("Collect tribute", "\uD83D\uDCB4", 0xFF9C1151, Category.MAFIA,
+    COLLECT_TRIBUTE("Collect tribute", "", 0xFF9C1151, Category.MAFIA,
             new ParamDef[]{
                     new ParamDef("npc_name", "Tribute payer NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("amount", "Amount", "3000", ParamWidget.NUMBER)
@@ -733,43 +733,43 @@ public enum ObjectiveType {
     // ═══════════════════════════════════════════════════════════
     // TECHNOLOGY (8) – Digital-Kriminalitaet & Ueberwachung
     // ═══════════════════════════════════════════════════════════
-    HACK_NETWORK("Hack network", "\uD83D\uDD78", 0xFF006064, Category.TECHNOLOGY,
+    HACK_NETWORK("Hack network", "", 0xFF006064, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("target_system", "Target system", "police_db", ParamWidget.TEXT),
                     new ParamDef("difficulty", "Difficulty", "3", ParamWidget.DROPDOWN_DIFFICULTY),
                     new ParamDef("time_limit", "Time limit (s)", "120", ParamWidget.NUMBER)
             }),
-    CLONE_PHONE("Clone phone", "\uD83D\uDCF2", 0xFF00575B, Category.TECHNOLOGY,
+    CLONE_PHONE("Clone phone", "", 0xFF00575B, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    TRACK_DEVICE("Set up tracking", "\uD83D\uDCE1", 0xFF004D55, Category.TECHNOLOGY,
+    TRACK_DEVICE("Set up tracking", "", 0xFF004D55, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("target", "Target (NPC/vehicle)", "", ParamWidget.TEXT),
                     new ParamDef("duration", "Tracking duration (s)", "600", ParamWidget.NUMBER)
             }),
-    INTERCEPT_CALL("Eavesdrop on communication", "\uD83D\uDCDE", 0xFF00434E, Category.TECHNOLOGY,
+    INTERCEPT_CALL("Eavesdrop on communication", "", 0xFF00434E, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("info_type", "Sought information", "meeting_location", ParamWidget.TEXT)
             }),
-    DECRYPT_FILE("Decrypt file", "\uD83D\uDD13", 0xFF00575B, Category.TECHNOLOGY,
+    DECRYPT_FILE("Decrypt file", "", 0xFF00575B, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("file_id", "File ID", "encrypted_data", ParamWidget.TEXT),
                     new ParamDef("difficulty", "Difficulty", "4", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    INSTALL_MALWARE("Install malware", "\uD83D\uDDA5", 0xFF006064, Category.TECHNOLOGY,
+    INSTALL_MALWARE("Install malware", "", 0xFF006064, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("plot_id", "Target system location", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("malware_type", "Type (SPYWARE/RANSOMWARE/BACKDOOR)", "BACKDOOR", ParamWidget.TEXT)
             }),
-    DISABLE_SECURITY("Disable security system", "\uD83D\uDEAB", 0xFF004D55, Category.TECHNOLOGY,
+    DISABLE_SECURITY("Disable security system", "", 0xFF004D55, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("plot_id", "Building", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("duration", "Disable duration (s)", "120", ParamWidget.NUMBER)
             }),
-    DRONE_RECON("Drone reconnaissance", "\uD83D\uDE81", 0xFF00696E, Category.TECHNOLOGY,
+    DRONE_RECON("Drone reconnaissance", "", 0xFF00696E, Category.TECHNOLOGY,
             new ParamDef[]{
                     new ParamDef("plot_id", "Reconnaissance area", "", ParamWidget.DROPDOWN_PLOT),
                     new ParamDef("scan_time", "Scan duration (s)", "60", ParamWidget.NUMBER)
@@ -778,18 +778,18 @@ public enum ObjectiveType {
     // ═══════════════════════════════════════════════════════════
     // SOCIAL (8) – Manipulation, Ruf & Beziehungen
     // ═══════════════════════════════════════════════════════════
-    INTIMIDATE_NPC("Intimidate NPC", "\uD83D\uDCAA", 0xFF4527A0, Category.SOCIAL,
+    INTIMIDATE_NPC("Intimidate NPC", "", 0xFF4527A0, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("method", "Method", "DISTRACTION", ParamWidget.DROPDOWN_METHOD),
                     new ParamDef("goal", "Goal (SCHWEIGEN/KOOPERATION/FLUCHT)", "KOOPERATION", ParamWidget.TEXT)
             }),
-    BEFRIEND_NPC("Befriend NPC", "\uD83E\uDD1D", 0xFF3D1A91, Category.SOCIAL,
+    BEFRIEND_NPC("Befriend NPC", "", 0xFF3D1A91, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("interactions", "Required interactions", "5", ParamWidget.NUMBER)
             }),
-    SPREAD_RUMOR("Spread rumor", "\uD83D\uDDE3", 0xFF311782, Category.SOCIAL,
+    SPREAD_RUMOR("Spread rumor", "", 0xFF311782, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("target_npc", "Target (about whom)", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("rumor_type", "Type (VERRAT/SCHWAECHE/DIEBSTAHL)", "VERRAT", ParamWidget.TEXT),
@@ -801,24 +801,24 @@ public enum ObjectiveType {
                     new ParamDef("rep_type", "Reputation type (RESPEKT/ANGST/BELIEBT)", "RESPEKT", ParamWidget.TEXT),
                     new ParamDef("target_points", "Target points", "100", ParamWidget.NUMBER)
             }),
-    BLACKMAIL_NPC("Blackmail NPC", "\uD83D\uDD0D", 0xFF37219A, Category.SOCIAL,
+    BLACKMAIL_NPC("Blackmail NPC", "", 0xFF37219A, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "Target NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("leverage", "Leverage (INFO/FOTO/ZEUGE)", "INFO", ParamWidget.TEXT),
                     new ParamDef("demand", "Demand", "5000", ParamWidget.TEXT)
             }),
-    RECRUIT_NPC("Recruit NPC", "\uD83D\uDC65", 0xFF3D1A91, Category.SOCIAL,
+    RECRUIT_NPC("Recruit NPC", "", 0xFF3D1A91, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "Candidate NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("offer", "Offer (money/protection/status)", "Money", ParamWidget.TEXT)
             }),
-    CONVINCE_NPC("Persuade NPC", "\uD83D\uDCAC", 0xFF311782, Category.SOCIAL,
+    CONVINCE_NPC("Persuade NPC", "", 0xFF311782, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("argument", "Argument", "Cooperation pays off.", ParamWidget.TEXT),
                     new ParamDef("difficulty", "Difficulty", "2", ParamWidget.DROPDOWN_DIFFICULTY)
             }),
-    WIN_TRUST("Gain trust", "\uD83E\uDD1C", 0xFF4527A0, Category.SOCIAL,
+    WIN_TRUST("Gain trust", "", 0xFF4527A0, Category.SOCIAL,
             new ParamDef[]{
                     new ParamDef("npc_name", "NPC/group", "", ParamWidget.DROPDOWN_NPC_NAME),
                     new ParamDef("tasks_needed", "Required tasks", "3", ParamWidget.NUMBER)
@@ -848,7 +848,7 @@ public enum ObjectiveType {
                     new ParamDef("parallel_ids", "Block IDs (comma-separated)", "", ParamWidget.TEXT),
                     new ParamDef("wait_all", "Wait for all (0/1)", "1", ParamWidget.NUMBER)
             }),
-    SAVE_CHECKPOINT("Save point", "\uD83D\uDCBE", 0xFF455A64, Category.LOGIC,
+    SAVE_CHECKPOINT("Save point", "", 0xFF455A64, Category.LOGIC,
             new ParamDef[]{
                     new ParamDef("checkpoint_id", "Checkpoint ID", "cp1", ParamWidget.TEXT)
             });

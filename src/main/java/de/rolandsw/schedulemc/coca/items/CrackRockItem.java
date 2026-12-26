@@ -76,7 +76,7 @@ public class CrackRockItem extends Item {
     public Component getName(ItemStack stack) {
         CrackQuality quality = getQuality(stack);
 
-        String icon = quality == CrackQuality.LEGENDARY ? "§b💎" : "§f🪨";
+        String icon = quality == CrackQuality.LEGENDARY ? "§b" : "§f";
         return Component.literal(icon + " ")
             .append(Component.translatable("item.crack_rock.name"));
     }

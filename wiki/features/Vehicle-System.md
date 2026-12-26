@@ -30,7 +30,7 @@ Top speed in km/h with motor level 1 / 2 / 3. Price and limits are per dealer an
 
 - Land vehicles are sold by the vehicle dealer NPC. A dealer keeps at most 20 of each model and only sells the daily and weekly amount above (Minecraft days, a week is 7 days).
 - A bought vehicle is placed on a free spot near the dealer. You get two keys and a license plate made from the first three letters of your name, for example `DEV-001`.
-- Boat and airplane have no dealer yet (see `docs/PLAN_BOAT_AIRCRAFT_DEALERS.md`); they exist as items in the creative tab.
+- Boat and airplane have no dealer yet (see `docs/TODO.md`); they exist as items in the creative tab.
 - Police car and ambulance get state plates (`ST-P 001`, `ST-R 001`).
 - A vehicle placed from the creative menu gets a plate from the name of the player who places it.
 
@@ -63,14 +63,38 @@ Right-click with the key to lock or unlock your vehicle (up to 25 blocks away). 
 
 - **Fuel:** fill at a fuel station (the bill is paid at the fuel station NPC) or with a diesel canister (sneak + right-click).
 - **Battery and repairs:** put a starter battery or a maintenance kit into the maintenance slot of the vehicle menu.
-- **Tires:** right-click with a car jack to swap summer and winter tires. Wrong tires for the season slow you down (needs Serene Seasons).
+- **Tires:** see below. A car jack swaps to tires of another season anywhere.
 - **Damage:** collisions, explosions and weapons damage a vehicle. The maximum condition drops with the distance driven.
 
 ## Vehicle workshop
 
-Drive onto a workshop block. The workshop menu offers service (repair, battery, oil), upgrades (motor, tank, tires, winter switch) and paint (white, black, red, blue, yellow; not for police car and ambulance). The vehicle is held until you pay or leave.
+Drive onto a workshop block. The workshop menu offers service (repair, battery, oil), upgrades (motor, tank), tires (every fitting tire) and paint (white, black, red, blue, yellow; not for police car and ambulance). The vehicle is held until you pay or leave.
 
-Default prices: inspection 25 €, repair 2 € per %, battery 0.50 € per %, oil change 15 €, motor 500 € / 1,000 €, tank 200 € / 400 €, tires 150 €, paint 100 €.
+Default prices: inspection 25 €, repair 2 € per %, battery 0.50 € per %, oil change 15 €, motor 500 € / 1,000 €, tank 200 € / 400 €, tires 150 € per mount (see below), paint 100 €.
+
+## Tires
+
+Each tire looks different on the vehicle.
+
+| Tire | For | Season | Braking / steering | Top speed off road |
+|---|---|---|---|---|
+| Standard | road | summer | normal | 80 % |
+| Sport | road | summer | +10 % / +8 % | 80 % |
+| Premium | road | summer | +20 % / +15 % | 80 % |
+| Winter | road | winter | normal | 80 % |
+| All-season | road | all-season | normal | 85 % |
+| Offroad | off-road | all-season | normal | 90 % |
+| All-terrain | off-road | all-season | +10 % / +8 % | 95 % |
+| Heavy duty | off-road | all-season | +20 % / +15 % | 100 % |
+| Off-road winter | off-road | winter | normal | 90 % |
+
+In the workshop, mounting costs the tire price once; every stage above the highest one already paid for the vehicle costs it once more. The old set is gone. The car jack returns the removed set only the first time. The season only matters with Serene Seasons installed: wrong season 50 % speed, all-season 85 %.
+
+## Paint shop, garage door and plates
+
+- Vehicles are painted at the **paint shop** block, no longer in the workshop.
+- The **garage door** fills an opening up to 20x20; open it by hand, with the remote control or redstone.
+- Right-click your own car with a **license plate** to swap plates. Forged plates from the black market dealer are contraband.
 
 ## Towing
 

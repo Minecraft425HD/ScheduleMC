@@ -314,7 +314,10 @@ public class IllegalActivityScanner {
         if (!itemName.startsWith("schedulemc:")) return;
         String path = itemName.substring("schedulemc:".length());
 
-        if (path.equals("packaged_drug")) {
+        if (path.equals("license_plate") && de.rolandsw.schedulemc.vehicle.items.ItemLicensePlate.isFake(stack)) {
+            result.illegalItemCount += stack.getCount();
+            result.foundIllegalItems.add(Component.translatable("police.scan.forged_plate").getString());
+        } else if (path.equals("packaged_drug")) {
             // Verpackte Drogen: Gramm je Droge sammeln, Bewertung nach DrugLaw am Ende des Inventar-Scans
             de.rolandsw.schedulemc.production.core.DrugType drug =
                 de.rolandsw.schedulemc.production.items.PackagedDrugItem.getDrugType(stack);

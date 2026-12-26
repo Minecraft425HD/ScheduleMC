@@ -260,7 +260,7 @@ public class TradeEventHelper {
 
         // Behavior Engine warnen
         if (npc.getBehaviorEngine() != null) {
-            npc.getBehaviorEngine().onWitnessCrime(player, "ATTEMPTED_THEFT", 5);
+            npc.getBehaviorEngine().onWitnessCrime(player, "ATTEMPTED_THEFT", 5, false);
         }
     }
 

@@ -49,6 +49,11 @@ public abstract class BehaviorAction {
      */
     public abstract boolean canExecute(CustomNPCEntity npc);
 
+    /** Actions that need a cause are never picked by the periodic decision. */
+    public boolean isEventOnly() {
+        return false;
+    }
+
     /**
      * Startet die Aktion
      *

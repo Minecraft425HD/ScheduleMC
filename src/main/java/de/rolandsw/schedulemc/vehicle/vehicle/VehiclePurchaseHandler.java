@@ -94,7 +94,7 @@ public class VehiclePurchaseHandler {
         LOGGER.info("Vehicle purchase completed: player={}, vehicle={}, plate={}", player.getName().getString(), type.id, vehicle.getPlate());
         Component line = Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD);
         player.sendSystemMessage(line);
-        player.sendSystemMessage(Component.literal("🚗 ").withStyle(ChatFormatting.YELLOW)
+        player.sendSystemMessage(Component.literal("").withStyle(ChatFormatting.YELLOW)
                 .append(Component.translatable("message.vehicle.purchased").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
         player.sendSystemMessage(Component.translatable("vehicle.purchase.model_label").withStyle(ChatFormatting.GRAY)
                 .append(vehicle.getDisplayName().copy().withStyle(ChatFormatting.AQUA)));

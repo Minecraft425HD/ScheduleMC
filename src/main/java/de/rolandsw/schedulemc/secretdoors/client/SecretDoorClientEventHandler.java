@@ -43,6 +43,7 @@ public class SecretDoorClientEventHandler {
 
         // Nur für offene Geheimtüren / Bodenluken relevant
         boolean isSecretDoor = state.is(SecretDoors.SECRET_DOOR.get())
+            || state.is(SecretDoors.GARAGE_DOOR.get())
                             || state.is(SecretDoors.HATCH.get());
         if (!isSecretDoor || !state.getValue(AbstractSecretDoorBlock.OPEN)) return;
 

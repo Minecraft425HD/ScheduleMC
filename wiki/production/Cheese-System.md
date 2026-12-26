@@ -112,10 +112,3 @@ Das Kaese-System bietet eine vollstaendige Produktionskette von der Milch bis zu
 | packaging_station | Verpackungsstation |
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

@@ -70,6 +70,7 @@ public class ModCreativeTabs {
                 // ═══════════════════════════════════════════════════════════
                 output.accept(PlotBlocks.PLOT_INFO_BLOCK.get());
                 output.accept(PlotBlocks.INDUSTRIAL_FLOOR.get());
+                output.accept(PlotBlocks.SPEED_CAMERA.get());
 
                 // ═══════════════════════════════════════════════════════════
                 // NPC TOOLS
@@ -87,6 +88,7 @@ public class ModCreativeTabs {
                 output.accept(de.rolandsw.schedulemc.secretdoors.SecretDoors.HIDDEN_SWITCH_STONE.get());
                 // Geheime Türen (1×1 bis 20×20 via Rechtsklick oder /secretdoor size)
                 output.accept(de.rolandsw.schedulemc.secretdoors.SecretDoors.SECRET_DOOR.get());
+                output.accept(de.rolandsw.schedulemc.secretdoors.SecretDoors.GARAGE_DOOR.get());
                 output.accept(de.rolandsw.schedulemc.secretdoors.SecretDoors.HATCH.get());
 
                 // ═══════════════════════════════════════════════════════════
@@ -123,6 +125,8 @@ public class ModCreativeTabs {
                 // ═══════════════════════════════════════════════════════════
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.blocks.ModBlocks.FUEL_STATION.get()));
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.blocks.ModBlocks.WORKSHOP.get()));
+                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.blocks.ModBlocks.PAINT_SHOP.get()));
+                output.accept(de.rolandsw.schedulemc.vehicle.items.ModItems.LICENSE_PLATE.get());
 
                 // Fahrzeuge
                 de.rolandsw.schedulemc.vehicle.VehicleRegistry.items().forEach(output::accept);
@@ -142,6 +146,8 @@ public class ModCreativeTabs {
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.ALLTERRAIN_TIRE.get()));
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.HEAVY_DUTY_TIRE.get()));
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.WINTER_TIRE.get()));
+                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.ALLSEASON_TIRE.get()));
+                output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.OFFROAD_WINTER_TIRE.get()));
                 output.accept(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.WAGON_JACK.get()));
 
                 // ═══════════════════════════════════════════════════════════

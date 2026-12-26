@@ -11,7 +11,7 @@ import java.util.Locale;
 public enum TemperatureMode implements StringRepresentable {
     OFF("off", "⚫"),
     COLD("cold", "❄"),
-    WARM("warm", "🔥");
+    WARM("warm", "");
 
     private final String name;
     private final String icon;

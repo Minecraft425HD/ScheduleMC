@@ -42,7 +42,7 @@ ScheduleMC uses the Forge configuration system managed by `ModConfigHandler`. Al
 
 ### Hot-Reload Support
 
-The configuration supports Forge's hot-reload mechanism. When TOML files are edited while the server is running, Forge detects the changes and triggers `ModConfigEvent.Reloading`. The `ServerConfig` class extends `ConfigBase` and overrides `onReload()` to re-parse dynamic lists such as fuel types and drivable blocks. Additionally, the `ConfigCache` utility (`de.rolandsw.schedulemc.util.ConfigCache`) maintains an in-memory cache of frequently accessed config values (police detection radius, arrest cooldown, warehouse delivery interval, start balance) and exposes an `invalidate()` method that is called on config reload to force a refresh.
+The configuration supports Forge's hot-reload mechanism. When TOML files are edited while the server is running, Forge detects the changes and triggers `ModConfigEvent.Reloading`. `ServerConfig` uses this event to re-parse dynamic lists such as fuel types and drivable blocks. Additionally, the `ConfigCache` utility (`de.rolandsw.schedulemc.util.ConfigCache`) maintains an in-memory cache of frequently accessed config values (police detection radius, arrest cooldown, warehouse delivery interval, start balance) and exposes an `invalidate()` method that is called on config reload to force a refresh.
 
 ### Architecture
 
@@ -372,17 +372,7 @@ Defined in `NPCType` (`de.rolandsw.schedulemc.npc.data.NPCType`):
 | `TOW_TRUCK_DRIVER` | Tow Truck Driver | Towing service NPC |
 | `DRUG_DEALER` | Drug Dealer | Underground dealer NPC |
 
-### 4.2 NPC Walkable Blocks
-
-Located under `[npc]`:
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `npc.walkable_blocks` | (see below) | Block types NPCs are allowed to walk on |
-
-Default walkable blocks include: `stone`, `grass_block`, `dirt`, `cobblestone`, all plank and stair variants, `gravel`, `sand`, `stone_bricks`, `bricks`.
-
-### 4.3 Schedule System
+### 4.2 Schedule System
 
 NPCs follow a daily schedule based on Minecraft tick time (0-24000 ticks per day). Schedules are configured per NPC entity via the NPC Spawner Tool.
 
@@ -438,13 +428,10 @@ All NPC behavioral constants are centralized in `NPCLifeConstants` (`de.rolandsw
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `NEEDS_UPDATE_INTERVAL` | 20 ticks (1s) | How often NPC needs are updated |
-| `BEHAVIOR_DECISION_INTERVAL` | 10 ticks (0.5s) | NPC behavior decision frequency |
+| `DECISION_INTERVAL` | 10 ticks (0.5s) | NPC behavior decision frequency |
 | `REPORT_CHECK_INTERVAL` | 200 ticks (10s) | Crime report check frequency |
 | `MARKET_UPDATE_INTERVAL` | 24000 ticks (1 day) | Market condition update frequency |
 | `INTERACTION_COOLDOWN` | 600 ticks (30s) | Player-NPC interaction cooldown |
-| `NPC_INTERACTION_COOLDOWN` | 60 ticks (3s) | NPC-NPC interaction cooldown |
-| `COMPANION_RESPAWN_COOLDOWN` | 6000 ticks (5 min) | Companion respawn delay |
 
 **Emotions:**
 
@@ -463,15 +450,12 @@ All NPC behavioral constants are centralized in `NPCLifeConstants` (`de.rolandsw
 |----------|-------|-------------|
 | `MAX_MEMORIES_PER_PLAYER` | 10 | Memory entries per player |
 | `MAX_DAILY_SUMMARIES` | 30 | Stored daily summaries |
-| `MAX_PLAYER_PROFILES` | 50 | Tracked player profiles |
 
 **Witness Detection:**
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `DETECTION_RANGE` | 20.0 blocks | Crime witness detection range |
 | `MAX_REPORTS_PER_PLAYER` | 50 | Maximum stored reports per player |
-| `SEVERITY_FOR_WANTED_LIST` | 7 | Crime severity to be added to wanted list |
 
 ---
 
@@ -682,7 +666,7 @@ Located under `[workshop]`:
 |---------|-------------|-------------|
 | Motor (Normal -> Performance -> Performance 2) | 500.0 | 1,000.0 |
 | Tank (5.5L -> 7.5L -> 10L) | 200.0 | 400.0 |
-| Tires (per level) | 150.0 | -- |
+| Tires (per mount and per unpaid stage) | 150.0 | -- |
 | Paint change | 100.0 | -- |
 
 ### 6.13 Repair Kit
@@ -702,7 +686,6 @@ Defined in `CrimeManager` (`de.rolandsw.schedulemc.npc.crime.CrimeManager`):
 | Constant | Value | Description |
 |----------|-------|-------------|
 | `MAX_WANTED_LEVEL` | `5` | Maximum wanted stars |
-| `ESCAPE_SECONDS_PER_STAR` | `15` | Hiding time per wanted star (level 1: 15 s ... level 5: 75 s); `BASE_ESCAPE_DURATION` = 400 ticks (20 s) when level is 0 |
 | `ESCAPE_DISTANCE` | `40.0 blocks` | Minimum distance from police to count as hiding |
 
 **Wanted Level Tiers:**
@@ -730,8 +713,7 @@ Located under `[police]`:
 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
-| `police.search_duration_seconds` | `60` | 10 - 300 | How long police searches for escaped player |
-| `police.search_radius` | `50` | 10 - 100 | Search radius in blocks |
+| `police.search_radius` | `15` | 5 - 60 | Start radius of the search in blocks |
 | `police.search_target_update_seconds` | `10` | 5 - 60 | How often search target changes |
 | `police.backup_search_radius` | `50` | 20 - 100 | Backup police search radius |
 
@@ -845,14 +827,6 @@ The `DynamicPriceManager` (`de.rolandsw.schedulemc.npc.life.economy.DynamicPrice
 - Time-based fluctuations
 - Event-based price changes
 - Category-specific supply/demand modifiers
-
-**Price Modifiers** (from `NPCLifeConstants.Prices`):
-
-| Modifier | Value | Description |
-|----------|-------|-------------|
-| `CRISIS_MULTIPLIER` | 1.5x | Price multiplier during crisis events |
-| `SURPLUS_MULTIPLIER` | 0.6x | Price multiplier during surplus |
-| `SHORTAGE_MULTIPLIER` | 1.8x | Price multiplier during shortage |
 
 ### 9.4 Supply/Demand Decay
 
@@ -1169,10 +1143,3 @@ If the UDPS system is unavailable or encounters an error, the static base price 
 ```
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

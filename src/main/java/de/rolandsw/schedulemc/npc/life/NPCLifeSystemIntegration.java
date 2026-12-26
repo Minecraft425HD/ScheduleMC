@@ -240,7 +240,6 @@ public class NPCLifeSystemIntegration {
             case THREAT -> "a threat";
             case EVADING_POLICE -> "fleeing from the police";
             case MURDER -> "a murder";
-            case GANG_VIOLENCE -> "gang violence";
             case ARSON -> "arson";
             case PRISON_ESCAPE -> "a prison break";
             case POLICE_ASSAULT -> "an attack on the police";

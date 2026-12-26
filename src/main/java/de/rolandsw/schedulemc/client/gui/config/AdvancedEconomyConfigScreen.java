@@ -96,7 +96,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         );
 
         // === STOCK MARKET ===
-        configList.addHeader(ConfigLabel.t("§6📈 STOCK MARKET"));
+        configList.addHeader(ConfigLabel.t("§6STOCK MARKET"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Gold Base: %.0f€",
                 ModConfigHandler.COMMON.STOCK_GOLD_BASE_PRICE, 10.0, 10000.0),

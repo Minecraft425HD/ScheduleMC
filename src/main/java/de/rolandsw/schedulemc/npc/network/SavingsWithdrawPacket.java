@@ -72,7 +72,7 @@ public class SavingsWithdrawPacket {
                 // Erfolgs-Nachricht
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("💰 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.GOLD)
                     .append(Component.translatable("message.bank.withdrawal_successful")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

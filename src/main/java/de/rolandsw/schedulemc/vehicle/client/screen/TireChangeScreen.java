@@ -3,6 +3,8 @@ package de.rolandsw.schedulemc.vehicle.client.screen;
 import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.vehicle.TireSeasonType;
+import de.rolandsw.schedulemc.vehicle.VehicleUpgrades;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import de.rolandsw.schedulemc.vehicle.items.TireItem;
 import de.rolandsw.schedulemc.vehicle.network.VehicleNetwork;
 import de.rolandsw.schedulemc.vehicle.util.SereneSeasonsCompat;
@@ -17,7 +19,7 @@ import net.minecraft.world.level.Level;
 
 
 /**
- * Wagenheber-GUI: Wechsel zwischen Sommer- und Winterreifen ohne Workshop.
+ * Wagenheber-GUI: Wechsel auf Reifen einer anderen Jahreszeit ohne Werkstatt.
  * Zeigt aktuellen Reifentyp, Saison und die Schnellzugriffsleiste des Spielers.
  * Ein kompatibler Reifen muss in der Schnellzugriffsleiste liegen.
  */
@@ -41,7 +43,6 @@ public class TireChangeScreen extends Screen {
     private final TireSeasonType currentTireSeasonType;
     private final int summerSwapCount;
     private final int winterSwapCount;
-    private final boolean isTruck;
 
     private int selectedSlot = -1;
     private Button btnSwap;
@@ -53,7 +54,6 @@ public class TireChangeScreen extends Screen {
         this.currentTireSeasonType = currentTireSeasonType;
         this.summerSwapCount = summerSwapCount;
         this.winterSwapCount = winterSwapCount;
-        this.isTruck = currentTireSeasonType == TireSeasonType.ALL_SEASON;
     }
 
     @Override
@@ -100,11 +100,9 @@ public class TireChangeScreen extends Screen {
         ty += 11;
 
         // Warnung Abnutzung
-        if (!isTruck) {
-            int outCount = (currentTireSeasonType == TireSeasonType.SUMMER) ? summerSwapCount : winterSwapCount;
-            if (outCount >= 1) {
-                g.drawWordWrap(font, Component.translatable("gui.tire_change.warn.worn"), tx, ty, GUI_W - 12, COL_WARN);
-            }
+        int outCount = (currentTireSeasonType == TireSeasonType.WINTER) ? winterSwapCount : summerSwapCount;
+        if (outCount >= 1) {
+            g.drawWordWrap(font, Component.translatable("gui.tire_change.warn.worn"), tx, ty, GUI_W - 12, COL_WARN);
         }
 
         ty = gy + 62;
@@ -116,31 +114,23 @@ public class TireChangeScreen extends Screen {
         ty += 11;
 
         // Hotbar-Slots zeichnen
-        if (!isTruck) {
-            drawHotbar(g, gx, ty, mouseX, mouseY);
-        } else {
-            g.drawString(font,
-                Component.translatable("gui.tire_change.warn.truck").getString(),
-                tx, ty, COL_WARN, false);
-        }
+        drawHotbar(g, gx, ty, mouseX, mouseY);
 
         // Keine passenden Reifen → Hinweis
-        if (!isTruck && selectedSlot < 0) {
+        if (selectedSlot < 0) {
             g.drawWordWrap(font, Component.translatable("gui.tire_change.warn.no_tire"), tx, gy + 96, GUI_W - 12, COL_WARN);
         }
 
         super.render(g, mouseX, mouseY, partialTick);
 
         // Item-Tooltip im Hover
-        if (!isTruck) {
-            int slotStartX = gx + (GUI_W - 9 * 18) / 2;
-            int slotY = gy + 73;
-            for (int i = 0; i < 9; i++) {
-                int sx = slotStartX + i * 18;
-                if (mouseX >= sx && mouseX < sx + 18 && mouseY >= slotY && mouseY < slotY + 18) {
-                    ItemStack stack = getHotbarStack(i);
-                    if (!stack.isEmpty()) g.renderTooltip(font, stack, mouseX, mouseY);
-                }
+        int slotStartX = gx + (GUI_W - 9 * 18) / 2;
+        int slotY = gy + 73;
+        for (int i = 0; i < 9; i++) {
+            int sx = slotStartX + i * 18;
+            if (mouseX >= sx && mouseX < sx + 18 && mouseY >= slotY && mouseY < slotY + 18) {
+                ItemStack stack = getHotbarStack(i);
+                if (!stack.isEmpty()) g.renderTooltip(font, stack, mouseX, mouseY);
             }
         }
     }
@@ -177,19 +167,17 @@ public class TireChangeScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!isTruck) {
-            int gx = (this.width  - GUI_W) / 2;
-            int gy = (this.height - GUI_H) / 2;
-            int slotStartX = gx + (GUI_W - 9 * 18) / 2;
-            int slotY = gy + 73;
-            for (int i = 0; i < 9; i++) {
-                int sx = slotStartX + i * 18;
-                if (mouseX >= sx && mouseX < sx + 18 && mouseY >= slotY && mouseY < slotY + 18) {
-                    if (isCompatibleSlot(i)) {
-                        selectedSlot = i;
-                        updateSwapButton();
-                        return true;
-                    }
+        int gx = (this.width  - GUI_W) / 2;
+        int gy = (this.height - GUI_H) / 2;
+        int slotStartX = gx + (GUI_W - 9 * 18) / 2;
+        int slotY = gy + 73;
+        for (int i = 0; i < 9; i++) {
+            int sx = slotStartX + i * 18;
+            if (mouseX >= sx && mouseX < sx + 18 && mouseY >= slotY && mouseY < slotY + 18) {
+                if (isCompatibleSlot(i)) {
+                    selectedSlot = i;
+                    updateSwapButton();
+                    return true;
                 }
             }
         }
@@ -213,10 +201,9 @@ public class TireChangeScreen extends Screen {
     private boolean isCompatibleSlot(int slot) {
         ItemStack stack = getHotbarStack(slot);
         if (stack.isEmpty() || !(stack.getItem() instanceof TireItem tire)) return false;
-        TireSeasonType s = tire.tire.getSeasonType();
-        if (s == TireSeasonType.ALL_SEASON) return false;
-        if (currentTireSeasonType == TireSeasonType.SUMMER) return s == TireSeasonType.WINTER;
-        return currentTireSeasonType == TireSeasonType.WINTER && s == TireSeasonType.SUMMER;
+        Level level = Minecraft.getInstance().level;
+        return level != null && level.getEntity(vehicleId) instanceof VehicleEntity vehicle
+                && VehicleUpgrades.fits(vehicle.type, tire.tire) && tire.tire.getSeasonType() != currentTireSeasonType;
     }
 
     private ItemStack getHotbarStack(int slot) {
@@ -226,7 +213,7 @@ public class TireChangeScreen extends Screen {
     }
 
     private void updateSwapButton() {
-        if (btnSwap != null) btnSwap.active = !isTruck && selectedSlot >= 0;
+        if (btnSwap != null) btnSwap.active = selectedSlot >= 0;
     }
 
     private void performSwap() {

@@ -697,7 +697,7 @@ public class PlotAppScreen extends Screen {
                 PlotUtilityData data = cachedUtilityByPlot.get(plot.getPlotId());
                 if (data != null) {
                     guiGraphics.drawString(this.font, "§e⚡ " + PlotUtilityManager.formatElectricity(data.getCurrentElectricity()), leftPos + 15, y + 15, 0xFFFFFF);
-                    guiGraphics.drawString(this.font, "§b💧 " + PlotUtilityManager.formatWater(data.getCurrentWater()), leftPos + 100, y + 15, 0xFFFFFF);
+                    guiGraphics.drawString(this.font, "§b" + PlotUtilityManager.formatWater(data.getCurrentWater()), leftPos + 100, y + 15, 0xFFFFFF);
                 }
 
                 // Status
@@ -779,7 +779,7 @@ public class PlotAppScreen extends Screen {
                 guiGraphics.drawString(this.font, "§a" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalElecCost), leftPos + 130, y + 15, 0x55FF55);
 
                 // Wasser
-                guiGraphics.drawString(this.font, "§b💧 " + PlotUtilityManager.formatWater(totalWater), leftPos + 15, y + 27, 0xFFFFFF);
+                guiGraphics.drawString(this.font, "§b" + PlotUtilityManager.formatWater(totalWater), leftPos + 15, y + 27, 0xFFFFFF);
                 guiGraphics.drawString(this.font, "§a" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalWaterCost), leftPos + 130, y + 27, 0x55FF55);
 
                 // Gesamtsumme

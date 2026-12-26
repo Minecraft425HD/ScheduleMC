@@ -171,7 +171,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             newReports.add(report);
 
             // NPC reagiert auf das Verbrechen
-            reactToCrime(witness, criminal, crimeType);
+            reactToCrime(witness, criminal, crimeType, report.willCall());
         }
 
         // Gerücht erstellen
@@ -213,7 +213,7 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
     /**
      * NPC-Reaktion auf beobachtetes Verbrechen
      */
-    private void reactToCrime(CustomNPCEntity witness, ServerPlayer criminal, CrimeType crimeType) {
+    private void reactToCrime(CustomNPCEntity witness, ServerPlayer criminal, CrimeType crimeType, boolean callsPolice) {
         NPCLifeData lifeData = witness.getLifeData();
         if (lifeData == null) return;
 
@@ -251,7 +251,8 @@ public class WitnessManager extends AbstractPersistenceManager<WitnessManager.Wi
             witness.getBehaviorEngine().onWitnessCrime(
                 criminal,
                 crimeType.name(),
-                crimeType.getSeverity()
+                crimeType.getSeverity(),
+                callsPolice
             );
         }
     }

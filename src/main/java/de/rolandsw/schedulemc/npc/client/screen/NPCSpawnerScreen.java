@@ -175,7 +175,7 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
     }
 
     /**
-     * Lädt alle verfügbaren Skins aus dem assets/schedulemc/skins/ Ordner
+     * Lädt alle verfügbaren Skins aus dem assets/schedulemc/textures/entity/npc/ Ordner
      * und fügt Standard-Minecraft-Skins hinzu
      */
     private List<String> loadAvailableSkins() {
@@ -188,15 +188,15 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
 
         try {
             // Lade Skins aus dem Ressourcen-Ordner
-            // In der Entwicklung: src/main/resources/assets/schedulemc/skins/
-            // Im Build: assets/schedulemc/skins/ im JAR
+            // In der Entwicklung: src/main/resources/assets/schedulemc/textures/entity/npc/
+            // Im Build: assets/schedulemc/textures/entity/npc/ im JAR
             var resourceManager = Minecraft.getInstance().getResourceManager();
             var namespace = ScheduleMC.MOD_ID;
 
-            ScheduleMC.LOGGER.info("Loading custom NPC skins from assets/{}/skins/", namespace);
+            ScheduleMC.LOGGER.info("Loading custom NPC skins from assets/{}/textures/entity/npc/", namespace);
 
             // Liste alle Ressourcen im skins Ordner auf
-            resourceManager.listResources("skins", location ->
+            resourceManager.listResources("textures/entity/npc", location ->
                 location.getNamespace().equals(namespace) && location.getPath().endsWith(".png")
             ).forEach((location, resource) -> {
                 try {

@@ -5,11 +5,11 @@ import com.mojang.math.Axis;
 import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.vehicle.TireSeasonType;
 import de.rolandsw.schedulemc.vehicle.TireType;
 import de.rolandsw.schedulemc.vehicle.VehicleType;
 import de.rolandsw.schedulemc.vehicle.VehicleUpgrades;
 import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
+import de.rolandsw.schedulemc.vehicle.items.ModItems;
 import de.rolandsw.schedulemc.vehicle.menu.WorkshopMenu;
 import de.rolandsw.schedulemc.vehicle.network.VehicleNetwork;
 import de.rolandsw.schedulemc.vehicle.network.WorkshopCartItem;
@@ -20,12 +20,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Werkstatt: Übersicht, Wartung, Ausbauten und Lack mit Warenkorb. */
+/** Werkstatt: Übersicht, Wartung, Ausbauten, Reifen und Lack mit Warenkorb. */
 public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
 
     private static final int COL_BLACK = 0xFF000000;
@@ -52,14 +53,18 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     };
     private static final int[] COLOR_HEX = {0xF2F2F2, 0x222327, 0xC01A22, 0x1F4E9C, 0xF2C401};
 
-    private enum Tab { OVERVIEW, SERVICE, UPGRADE, PAINT }
+    private enum Tab { OVERVIEW, SERVICE, UPGRADE, TIRES, PAINT }
+
+    /** Zeilen im Reiter Reifen. */
+    private static final int TIRE_ROW_TOP = 39, TIRE_ROW_HEIGHT = 33;
 
     private final VehicleEntity vehicle;
     private Tab currentTab = Tab.OVERVIEW;
     private final List<WorkshopCartItem> cart = new ArrayList<>();
     private Button tabPaint;
-    private Button btnAddRepair, btnAddBattery, btnAddOil, btnTireSeasonSwitch;
-    private Button btnAddMotor, btnAddTank, btnAddTire;
+    private Button btnAddRepair, btnAddBattery, btnAddOil;
+    private Button btnAddMotor, btnAddTank;
+    private final List<Button> tireButtons = new ArrayList<>();
     private final List<Button> paintButtons = new ArrayList<>();
     private int selectedPaintColor = -1;
     private Button btnAddPaint;
@@ -106,23 +111,40 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         int tabH = 16;
         int tabY = topPos + 5;
         int tabX = leftPos + 5;
+        if (menu.isPaintShop()) {
+            currentTab = Tab.PAINT;
+        } else {
         addRenderableWidget(new UiButton(tabX, tabY, 56, tabH, Component.translatable("workshop.tab.overview"), b -> switchTab(Tab.OVERVIEW), UiButton.Style.NORMAL));
         tabX += 58;
         addRenderableWidget(new UiButton(tabX, tabY, 50, tabH, Component.translatable("workshop.tab.service"), b -> switchTab(Tab.SERVICE), UiButton.Style.NORMAL));
         tabX += 52;
         addRenderableWidget(new UiButton(tabX, tabY, 55, tabH, Component.translatable("workshop.tab.upgrades"), b -> switchTab(Tab.UPGRADE), UiButton.Style.NORMAL));
         tabX += 57;
-        tabPaint = addRenderableWidget(new UiButton(tabX, tabY, 50, tabH, Component.translatable("workshop.tab.paint"), b -> switchTab(Tab.PAINT), UiButton.Style.NORMAL));
+        if (hasTires()) {
+            addRenderableWidget(new UiButton(tabX, tabY, 50, tabH, Component.translatable("workshop.tab.tires"), b -> switchTab(Tab.TIRES), UiButton.Style.NORMAL));
+            tabX += 52;
+        }
+        }
+        tabPaint = menu.isPaintShop() ? addRenderableWidget(new UiButton(tabX, tabY, 50, tabH, Component.translatable("workshop.tab.paint"), b -> switchTab(Tab.PAINT), UiButton.Style.NORMAL)) : null;
 
         btnAddRepair = cartButton(leftPos + 100, topPos + 60, 96, 16, () -> new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_REPAIR));
         btnAddBattery = cartButton(leftPos + 100, topPos + 100, 96, 16, () -> new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_BATTERY));
         btnAddOil = cartButton(leftPos + 100, topPos + 140, 96, 16, () -> new WorkshopCartItem(WorkshopCartItem.Type.SERVICE_OIL));
-        // Wie bei den Ausbauten oben rechts, darunter stehen zwei Textzeilen
-        btnTireSeasonSwitch = cartButton(leftPos + 106, topPos + 162, 88, 13, () -> new WorkshopCartItem(WorkshopCartItem.Type.TIRE_SEASON_SWITCH));
 
         btnAddMotor = cartButton(leftPos + 106, topPos + 42, 88, 13, () -> new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_MOTOR, vehicle.getMotorLevel() + 1));
         btnAddTank = cartButton(leftPos + 106, topPos + 82, 88, 13, () -> new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TANK, vehicle.getTankLevel() + 1));
-        btnAddTire = cartButton(leftPos + 106, topPos + 122, 88, 13, () -> new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TIRE, VehicleUpgrades.tireStage(vehicle) + 1));
+
+        tireButtons.clear();
+        List<TireType> tires = VehicleUpgrades.tires(vehicle.type);
+        for (int i = 0; i < tires.size(); i++) {
+            TireType tire = tires.get(i);
+            tireButtons.add(addRenderableWidget(new UiButton(leftPos + 140, topPos + TIRE_ROW_TOP + i * TIRE_ROW_HEIGHT + 2, 56, 11,
+                    Component.translatable("workshop.btn.mount"), b -> {
+                        // nur ein Reifenwechsel je Auftrag: die neue Wahl ersetzt die alte
+                        cart.removeIf(item -> item.type() == WorkshopCartItem.Type.TIRE_CHANGE);
+                        addToCart(WorkshopCartItem.tire(tire));
+                    }, UiButton.Style.NORMAL)));
+        }
 
         paintButtons.clear();
         for (int i = 0; i < 5; i++) {
@@ -195,11 +217,14 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         if (btnAddRepair != null) btnAddRepair.visible = service && !inCart(WorkshopCartItem.Type.SERVICE_REPAIR) && damagePercent() > 0;
         if (btnAddBattery != null) btnAddBattery.visible = service && !inCart(WorkshopCartItem.Type.SERVICE_BATTERY) && batteryPercent() < 100;
         if (btnAddOil != null) btnAddOil.visible = service && !inCart(WorkshopCartItem.Type.SERVICE_OIL);
-        if (btnTireSeasonSwitch != null) btnTireSeasonSwitch.visible = service && VehicleUpgrades.canSwitchSeason(vehicle) && !inCart(WorkshopCartItem.Type.TIRE_SEASON_SWITCH);
 
         if (btnAddMotor != null) btnAddMotor.visible = upgrade && vehicle.getMotorLevel() < 3 && !inCart(WorkshopCartItem.Type.UPGRADE_MOTOR);
         if (btnAddTank != null) btnAddTank.visible = upgrade && vehicle.getTankLevel() < 3 && !inCart(WorkshopCartItem.Type.UPGRADE_TANK);
-        if (btnAddTire != null) btnAddTire.visible = upgrade && hasTires() && VehicleUpgrades.tireStage(vehicle) < 2 && !inCart(WorkshopCartItem.Type.UPGRADE_TIRE);
+
+        List<TireType> tires = VehicleUpgrades.tires(vehicle.type);
+        for (int i = 0; i < tireButtons.size(); i++) {
+            tireButtons.get(i).visible = currentTab == Tab.TIRES && tires.get(i) != vehicle.getTire() && !isOrdered(tires.get(i));
+        }
 
         for (Button button : paintButtons) button.visible = paint;
         if (btnAddPaint != null) btnAddPaint.visible = paint && selectedPaintColor >= 0 && selectedPaintColor != vehicle.getPaintColor()
@@ -217,6 +242,10 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         initCartRemoveButtons();
         updateCheckoutButton();
         updateWidgetVisibility();
+    }
+
+    private boolean isOrdered(TireType tire) {
+        return cart.stream().anyMatch(item -> item.tireType() == tire);
     }
 
     private boolean inCart(WorkshopCartItem.Type type) {
@@ -321,6 +350,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             case OVERVIEW -> renderOverviewTab(g, partialTicks);
             case SERVICE -> renderServiceTab(g);
             case UPGRADE -> renderUpgradeTab(g);
+            case TIRES -> renderTiresTab(g);
             case PAINT -> renderPaintTab(g);
         }
         renderCart(g);
@@ -393,14 +423,6 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         y += 40;
         drawServiceCard(g, x, y, tr("workshop.gui.service.oil"), tr("workshop.gui.service.oil_status", vehicle.getOil()),
                 ModConfigHandler.COMMON.WORKSHOP_OIL_CHANGE_COST.get(), inCart(WorkshopCartItem.Type.SERVICE_OIL));
-        y += 40;
-        if (VehicleUpgrades.canSwitchSeason(vehicle)) {
-            boolean winter = vehicle.getTireSeason() == TireSeasonType.WINTER;
-            drawUpgradeCard(g, x, y, tr("workshop.gui.tire.season_switch"),
-                    tr(winter ? "workshop.gui.tire.current_winter" : "workshop.gui.tire.current_summer"),
-                    tr(winter ? "workshop.gui.tire.switch_to_summer" : "workshop.gui.tire.switch_to_winter"),
-                    ModConfigHandler.COMMON.WORKSHOP_TIRE_UPGRADE_COST.get(), false, inCart(WorkshopCartItem.Type.TIRE_SEASON_SWITCH));
-        }
     }
 
     private void drawServiceCard(GuiGraphics g, int x, int y, String title, String subtitle, double cost, boolean inCart) {
@@ -430,14 +452,6 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
                 tank < 3 ? tr("workshop.gui.upgrade.next", tankName(tank + 1), tank + 1) : null,
                 tank < 3 ? new WorkshopCartItem(WorkshopCartItem.Type.UPGRADE_TANK, tank + 1).calculateCost(vehicle) : -1,
                 tank >= 3, inCart(WorkshopCartItem.Type.UPGRADE_TANK));
-        y += 40;
-
-        if (!hasTires()) return;
-        int stage = VehicleUpgrades.tireStage(vehicle);
-        drawUpgradeCard(g, x, y, tr("workshop.gui.upgrade.tire"), tr("workshop.gui.upgrade.current", tireName(vehicle.getTire()), stage + 1),
-                stage < 2 ? tr("workshop.gui.upgrade.next", tireName(VehicleUpgrades.tire(vehicle.type, stage + 1)), stage + 2) : null,
-                stage < 2 ? ModConfigHandler.COMMON.WORKSHOP_TIRE_UPGRADE_COST.get() : -1,
-                stage >= 2, inCart(WorkshopCartItem.Type.UPGRADE_TIRE));
     }
 
     /** Titel mit Preis (oben rechts liegt der Knopf), darunter Ist- und Zielzustand. */
@@ -454,6 +468,35 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
         g.drawString(font, price, x + 8 + font.width(title), y + 3, inCart ? COL_GREEN : COL_PRICE, false);
         g.drawString(font, current, x + 4, y + 15, COL_TEXT_LIGHT, false);
         if (next != null) g.drawString(font, next, x + 4, y + 26, COL_TEXT_LIGHT, false);
+    }
+
+    /** Alle passenden Reifen: Bild, Preis, Jahreszeit und was sie beim Fahren bringen. */
+    private void renderTiresTab(GuiGraphics g) {
+        int x = 8;
+        g.drawString(font, tr("workshop.gui.tires_title"), x, 28, COL_TEXT, false);
+        List<TireType> tires = VehicleUpgrades.tires(vehicle.type);
+        for (int i = 0; i < tires.size(); i++) {
+            TireType tire = tires.get(i);
+            int y = TIRE_ROW_TOP + i * TIRE_ROW_HEIGHT;
+            g.fill(x, y, x + 190, y + 32, UiTheme.LINE);
+            g.fill(x + 1, y + 1, x + 189, y + 31, UiTheme.SURFACE);
+            g.renderItem(new ItemStack(ModItems.tire(tire)), x + 3, y + 3);
+
+            String name = tireName(tire);
+            g.drawString(font, name, x + 22, y + 3, COL_TEXT, false);
+            boolean mounted = tire == vehicle.getTire();
+            String state = mounted ? tr("workshop.gui.tire.mounted") : isOrdered(tire) ? tr("workshop.gui.in_order")
+                    : tr("workshop.gui.price_format_short", WorkshopCartItem.tire(tire).calculateCost(vehicle));
+            g.drawString(font, state, x + 26 + font.width(name), y + 3, mounted || isOrdered(tire) ? COL_GREEN : COL_PRICE, false);
+
+            int loss = Math.round((1 - tire.offroadSpeed()) * 100);
+            String season = tr("workshop.gui.tire.season." + tire.getSeasonType().name().toLowerCase(Locale.ROOT));
+            g.drawString(font, season + " \u00B7 " + (loss > 0 ? tr("workshop.gui.tire.offroad_loss", loss) : tr("workshop.gui.tire.offroad_full")),
+                    x + 22, y + 13, COL_TEXT_LIGHT, false);
+            g.drawString(font, tire.stage() == 0 ? tr("workshop.gui.tire.handling_normal")
+                    : tr("workshop.gui.tire.handling", Math.round((tire.brakeFactor() - 1) * 100), Math.round((tire.steeringFactor() - 1) * 100)),
+                    x + 22, y + 22, COL_TEXT_LIGHT, false);
+        }
     }
 
     private void renderSwatches(GuiGraphics g) {
@@ -540,9 +583,8 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
             case SERVICE_OIL -> tr("workshop.gui.cart.item.oil");
             case UPGRADE_MOTOR -> tr("workshop.gui.cart.item.motor", item.value());
             case UPGRADE_TANK -> tr("workshop.gui.cart.item.tank", item.value());
-            case UPGRADE_TIRE -> tr("workshop.gui.cart.item.tire", item.value() + 1);
             case PAINT_CHANGE -> tr("workshop.gui.cart.item.paint");
-            case TIRE_SEASON_SWITCH -> tr("workshop.cart.tire_season_switch");
+            case TIRE_CHANGE -> tr("workshop.gui.cart.item.tire", tireName(item.tireType()));
         };
     }
 
@@ -583,15 +625,7 @@ public class WorkshopScreen extends AbstractContainerScreen<WorkshopMenu> {
     }
 
     private String tireName(TireType tire) {
-        return tr("workshop.gui.tire." + switch (tire) {
-            case STANDARD -> "standard";
-            case SPORT -> "sport";
-            case PREMIUM -> "premium";
-            case WINTER -> "winter";
-            case OFFROAD -> "offroad";
-            case ALLTERRAIN -> "allterrain";
-            case HEAVYDUTY -> "heavyduty";
-        });
+        return tr("workshop.gui.tire." + tire.id);
     }
 
     @Override

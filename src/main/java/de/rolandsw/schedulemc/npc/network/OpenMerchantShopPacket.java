@@ -117,6 +117,7 @@ public class OpenMerchantShopPacket {
                         ? npc.getMerchantCategory().displayName()
                         : npc.getServiceCategory().displayName();
 
+                    npc.holdFor(player, de.rolandsw.schedulemc.npc.life.behavior.BehaviorState.TRADING);
                     NetworkHooks.openScreen(player, new SimpleMenuProvider(
                         (id, playerInventory, p) -> new MerchantShopMenu(id, playerInventory, npc),
                         displayName
@@ -290,7 +291,7 @@ public class OpenMerchantShopPacket {
                 }
 
                 // Setze Namen mit Formatierung
-                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("🚗 Towing invoice - %s", yardName)
+                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("Towing invoice - %s", yardName)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
                 // Erstelle Shop-Entry

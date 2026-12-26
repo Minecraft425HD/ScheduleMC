@@ -180,8 +180,9 @@ public class MoneyCommand {
                 }
 
                 String adminName = source.getTextName();
-                boolean success = EconomyManager.withdraw(target.getUUID(), amount, TransactionType.ADMIN_TAKE,
+                EconomyManager.charge(target.getUUID(), amount, TransactionType.ADMIN_TAKE,
                     de.rolandsw.schedulemc.util.StoredText.of("transaction.admin", adminName));
+                boolean success = true;
 
                 if (success) {
                     CommandExecutor.sendSuccess(source,

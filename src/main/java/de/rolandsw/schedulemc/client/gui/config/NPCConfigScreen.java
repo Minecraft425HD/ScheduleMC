@@ -28,8 +28,8 @@ public class NPCConfigScreen extends Screen {
         super.init();
 
         int centerX = this.width / 2;
-        int y = 70;
-        int s = 25;
+        int y = 52;
+        int s = 22;
         int w = 200;
 
         // NAVIGATION SETTINGS
@@ -45,8 +45,15 @@ public class NPCConfigScreen extends Screen {
             "Arrival Distance: §e%.1f blocks",
             ModConfigHandler.COMMON.NAVIGATION_ARRIVAL_DISTANCE, 1.0, 50.0));
 
+        // TEXT ABOVE THE HEADS
+        this.addRenderableWidget(toggle(centerX - w/2, y + s * 3, w / 2 - 2, "Overhead Text", ModConfigHandler.COMMON.OVERHEAD_ENABLED));
+        this.addRenderableWidget(toggle(centerX + 2, y + s * 3, w / 2 - 2, "Speech", ModConfigHandler.COMMON.OVERHEAD_SPEECH_ENABLED));
+        this.addRenderableWidget(new IntSlider(centerX - w/2, y + s * 4, w,
+            "Overhead Distance: §e%d blocks",
+            ModConfigHandler.COMMON.OVERHEAD_MAX_DISTANCE, 8, 64));
+
         // Block Lists Button
-        this.addRenderableWidget(new UiButton(centerX - w / 2, y + s * 4, w, 20, 
+        this.addRenderableWidget(new UiButton(centerX - w / 2, y + s * 5, w, 20,
             Component.literal(ConfigLabel.t("§e⬛ NPC & Road Block Lists...")), button -> this.minecraft.setScreen(new NPCBlockListConfigScreen(this))
         , UiButton.Style.NORMAL));
 
@@ -56,15 +63,27 @@ public class NPCConfigScreen extends Screen {
         , UiButton.Style.NORMAL));
     }
 
+    private Button toggle(int x, int y, int w, String name, net.minecraftforge.common.ForgeConfigSpec.BooleanValue config) {
+        return new UiButton(x, y, w, 20, toggleText(name, ConfigIO.get(config)), button -> {
+            ConfigIO.set(config, !ConfigIO.get(config));
+            ConfigIO.flush();
+            button.setMessage(toggleText(name, ConfigIO.get(config)));
+        }, UiButton.Style.NORMAL);
+    }
+
+    private static Component toggleText(String name, boolean on) {
+        return Component.literal(ConfigLabel.t(name) + ": " + (on ? "§a✔" : "§c✘"));
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 18, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
             Component.literal(ConfigLabel.t("§7NPC Pathfinding & Navigation")),
-            this.width / 2, 40, 0x808080);
+            this.width / 2, 36, 0x808080);
 
     }
 

@@ -83,7 +83,7 @@ public class CuredBudItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.literal("§6🫙 ")
+        return Component.literal("§6")
             .append(Component.translatable("item.cured_bud.name"));
     }
 

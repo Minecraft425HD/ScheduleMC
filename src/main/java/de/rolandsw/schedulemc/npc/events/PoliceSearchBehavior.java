@@ -85,6 +85,11 @@ public class PoliceSearchBehavior {
      * @return true, wenn der Spieler versteckt ist und nicht gesehen werden kann
      */
     public static boolean isPlayerHidden(ServerPlayer player, CustomNPCEntity police) {
+        // a new plate and new paint: the police only recognise the driver up close
+        if (WantedVehicle.unrecognised(player, police.distanceTo(player))) {
+            return true;
+        }
+
         if (!ModConfigHandler.COMMON.POLICE_INDOOR_HIDING_ENABLED.get()) {
             return false; // Feature deaktiviert
         }
@@ -302,7 +307,8 @@ public class PoliceSearchBehavior {
 
         // Speichere letzte bekannte Position
         lastKnownPositions.put(playerUUID, player.blockPosition());
-        searchTimers.put(playerUUID, currentTick);
+        // Counts from the last sighting, so a restart does not give the police a fresh search
+        searchTimers.put(playerUUID, currentTick - (long) (CrimeManager.secondsOutOfSight(playerUUID, currentTick) * 20));
         activeSearches.put(policeUUID, playerUUID);
 
         if (LOGGER.isDebugEnabled()) {

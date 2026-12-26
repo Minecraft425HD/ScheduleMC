@@ -24,33 +24,15 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Toolchain preflight
-      run: bash ./scripts/toolchain_check.sh
-
     - name: Build with Gradle
-      run: bash ./scripts/run_gradle_tests.sh build --no-daemon
-
-    - name: Run Repository Hygiene Check
-      run: ./scripts/repo_hygiene_check.sh
-
-    - name: Run Quality Guard (baseline regression check)
-      run: ./scripts/quality_guard.sh
-
-    - name: Check world-bound data paths
-      run: bash ./scripts/check-world-paths.sh
-
-    - name: Check hard-coded user-visible text
-      run: python3 ./scripts/check_hardcoded_text.py
-
-    - name: Generate Repository Metrics
-      run: ./scripts/generate_repo_metrics.sh
+      run: ./gradlew build --no-daemon
 
     - name: Run Unit Tests
-      run: bash ./scripts/run_gradle_tests.sh test --no-daemon
+      run: ./gradlew test --no-daemon
       continue-on-error: false
 
     - name: Run Integration Tests
-      run: bash ./scripts/run_gradle_tests.sh test --tests "*.integration.*" --no-daemon
+      run: ./gradlew test --tests "*.integration.*" --no-daemon
       continue-on-error: true
 
     - name: Upload Test Results

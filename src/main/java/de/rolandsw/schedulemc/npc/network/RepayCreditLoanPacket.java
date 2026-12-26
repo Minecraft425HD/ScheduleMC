@@ -56,7 +56,7 @@ public class RepayCreditLoanPacket {
             if (loanManager.repayLoan(player.getUUID())) {
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("🏦 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("message.bank.loan_paid_off")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

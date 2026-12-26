@@ -306,11 +306,16 @@ public class PoliceAIHandler {
         // Wenn kein zugewiesenes Ziel, suche Verbrecher in der Nähe
         if (targetCriminal == null) {
             // OPTIMIERT: Nutze gecachte Spieler-Positionen statt teuren Entity-Scan
-            List<ServerPlayer> nearbyPlayers = getPlayersInRadius(npc.position(), detectionRadius);
+            List<ServerPlayer> nearbyPlayers = getPlayersInRadius(npc.position(),
+                    (int) Math.ceil(detectionRadius * RecognitionRules.KNOWN));
 
             // Finde Spieler mit höchstem Wanted-Level
             for (ServerPlayer player : nearbyPlayers) {
                 int wantedLevel = huntedLevel(player.getUUID());
+                // the car the police are looking for is spotted from further away
+                if (npc.distanceTo(player) > detectionRadius * WantedVehicle.recognition(player)) {
+                    continue;
+                }
 
                 // Hoechste Stufe zuerst, bei Gleichstand der naechste
                 if (wantedLevel > 0 && (wantedLevel > highestWantedLevel || wantedLevel == highestWantedLevel
@@ -382,6 +387,11 @@ public class PoliceAIHandler {
             PoliceCombat.holster(npc);
         }
 
+        // everything but the chase itself happens on foot
+        if (state != PoliceStateMachine.State.PURSUE && hasTarget) {
+            PoliceCarPursuit.stop(npc);
+        }
+
         switch (state) {
             case ARREST -> {
                 // Spieler gefunden! Stoppe Suchverhalten falls aktiv
@@ -446,10 +456,7 @@ public class PoliceAIHandler {
                     targetCriminal.sendSystemMessage(Component.translatable("event.police.escaped"));
                 }
                 // Fahrzeugverfolgung wenn Spieler in Fahrzeug, sonst zu Fuss ueber das Verfolgungs-Goal
-                if (PoliceVehiclePursuit.isPlayerInVehicle(targetCriminal)
-                        && PoliceVehiclePursuit.canStartVehiclePursuit(npc, targetCriminal)) {
-                    PoliceVehiclePursuit.startVehiclePursuit(npc, targetCriminal);
-                } else if (!npc.isDriving()) {
+                if (!PoliceCarPursuit.start(npc, targetCriminal) && !npc.isDriving()) {
                     PoliceOrders.chase(npc.getUUID(), targetCriminal.getUUID());
                 }
                 // Warnung alle 5 Sekunden
@@ -535,9 +542,7 @@ public class PoliceAIHandler {
         }
 
         // Feature 1: Stoppe Fahrzeugverfolgung falls aktiv
-        if (PoliceVehiclePursuit.isInVehiclePursuit(police.getUUID())) {
-            PoliceVehiclePursuit.stopVehiclePursuit(police);
-        }
+        PoliceCarPursuit.stop(police);
         // Feature 8: Verwarnung aufloesen
         PoliceWarningSystem.clearWarning(player.getUUID());
 
@@ -738,6 +743,9 @@ public class PoliceAIHandler {
         }
 
         int wantedLevel = huntedLevel(player.getUUID());
+        if (wantedLevel <= 0 && player.tickCount % 20 == 0) {
+            WantedVehicle.forget(player);
+        }
         if (wantedLevel > 0) {
             long currentTick = player.level().getGameTime();
 
@@ -779,8 +787,19 @@ public class PoliceAIHandler {
                 }
             }
 
+            // Ab 4 Sternen sucht ein Hubschrauber aus der Luft mit
+            if (wantedLevel >= 4) {
+                de.rolandsw.schedulemc.npc.entity.PoliceHelicopterEntity.dispatch(player);
+            }
+            if (de.rolandsw.schedulemc.npc.entity.PoliceHelicopterEntity.watches(player)) {
+                canHide = false;
+            }
+
             if (!canHide) {
                 // Polizei sieht den Spieler: Position merken (Mittelpunkt des Suchkreises)
+                if (!nearbyPolice.isEmpty()) {
+                    WantedVehicle.seen(player);
+                }
                 CrimeManager.setLastKnownPosition(player.getUUID(), player.getX(), player.getZ());
             }
 

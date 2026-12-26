@@ -261,18 +261,17 @@ public class LoanManagerTest {
     public void testEarlyRepayment_InsufficientFunds() {
         loanManager.applyForLoan(testPlayer, Loan.LoanType.SMALL);
 
-        // Drain balance
-        EconomyManager.setBalance(testPlayer, 100.0);
+        // Nothing left, and the repayment would go past the overdraft limit of 5,000
+        EconomyManager.setBalance(testPlayer, 0.0);
 
         double balanceBefore = EconomyManager.getBalance(testPlayer);
 
         // Try to repay loan
         boolean success = loanManager.repayLoan(testPlayer);
 
-        // Dispo ist per Design unbegrenzt: Rückzahlung gelingt, Konto rutscht ins Minus
-        assertThat(success).isTrue();
-        assertThat(loanManager.hasActiveLoan(testPlayer)).isFalse();
-        assertThat(EconomyManager.getBalance(testPlayer)).isLessThan(balanceBefore);
+        assertThat(success).isFalse();
+        assertThat(loanManager.hasActiveLoan(testPlayer)).isTrue();
+        assertThat(EconomyManager.getBalance(testPlayer)).isEqualTo(balanceBefore);
     }
 
     @Test

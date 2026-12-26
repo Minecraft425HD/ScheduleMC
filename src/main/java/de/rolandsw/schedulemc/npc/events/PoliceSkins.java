@@ -7,11 +7,11 @@ import java.util.function.Predicate;
 /**
  * Skins der Polizei: normale Beamte (Wache und Director) und SWAT.
  *
- * <p>Die PNG-Dateien liegen unter {@code src/main/resources/assets/schedulemc/skins/} (Namen in der Config:
+ * <p>Die PNG-Dateien liegen unter {@code src/main/resources/assets/schedulemc/textures/entity/npc/} (Namen in der Config:
  * {@code officer_skin} und {@code swat_skin}, Standard {@value #DEFAULT_OFFICER} und {@value #DEFAULT_SWAT}).
  * Solange eine Datei fehlt, gilt die Rueckfall-Kette: SWAT-Skin, dann Beamten-Skin, dann der Skin einer Wach-Polizei
  * in der Naehe, dann {@code default.png}. Es muss also nichts weiter angepasst werden, wenn die Dateien eingefuegt werden.
- * Format: 64x64, klassisches Steve-Layout, nur die Grundschicht (siehe {@code docs/POLICE_SKINS.md}).</p>
+ * Format: 64x64, klassisches Steve-Layout, nur die Grundschicht.</p>
  */
 public final class PoliceSkins {
 
@@ -57,6 +57,6 @@ public final class PoliceSkins {
     }
 
     private static boolean packaged(String name) {
-        return PoliceSkins.class.getResource("/assets/schedulemc/skins/" + name) != null;
+        return PoliceSkins.class.getResource("/assets/schedulemc/textures/entity/npc/" + name) != null;
     }
 }

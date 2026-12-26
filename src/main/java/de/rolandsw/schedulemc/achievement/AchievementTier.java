@@ -8,10 +8,10 @@ import java.util.Locale;
  * Schwierigkeits-Stufen für Achievements
  */
 public enum AchievementTier {
-    BRONZE("🥉", "§7", 100.0),
-    SILVER("🥈", "§f", 500.0),
-    GOLD("🥇", "§e", 2000.0),
-    DIAMOND("💎", "§b", 10000.0),
+    BRONZE("", "§7", 100.0),
+    SILVER("", "§f", 500.0),
+    GOLD("", "§e", 2000.0),
+    DIAMOND("", "§b", 10000.0),
     PLATINUM("⭐", "§d", 50000.0);
 
     private final String emoji;

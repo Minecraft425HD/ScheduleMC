@@ -8,6 +8,10 @@ public final class VehicleModels {
     private VehicleModels() {}
 
     public static VehicleModel build(VehicleType type) {
+        return model(type).mapTires();
+    }
+
+    private static VehicleModel model(VehicleType type) {
         return switch (type) {
             case SMALL_CAR -> SmallCarModel.build();
             case COMPACT_CAR -> CompactCarModel.build();

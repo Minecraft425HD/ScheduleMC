@@ -38,7 +38,8 @@ public class VehicleRenderer extends EntityRenderer<VehicleEntity> {
             pose.mulPose(Axis.ZP.rotationDegrees(roll));
             pose.translate(0, -pivotHeight, -pivotBack);
         }
-        VehiclePainter.draw(model, getTextureLocation(vehicle), vehicle.getPlate(), pose, buffers, light);
+        VehiclePainter.draw(model, getTextureLocation(vehicle), vehicle.type.tires == VehicleType.TireFamily.NONE ? null : vehicle.getTire(),
+                vehicle.getPlate(), pose, buffers, light);
         pose.popPose();
         super.render(vehicle, yaw, partial, pose, buffers, light);
     }

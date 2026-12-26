@@ -521,6 +521,7 @@ public class BlockProtectionHandler {
 
     private boolean isSecretDoorControlledBlockState(BlockState state) {
         return state.is(SecretDoors.SECRET_DOOR.get())
+            || state.is(SecretDoors.GARAGE_DOOR.get())
             || state.is(SecretDoors.HATCH.get())
             || state.is(SecretDoors.HIDDEN_SWITCH_STONE.get());
     }

@@ -42,6 +42,9 @@ public final class PoliceConfiscation {
             if (stack.is(ILLEGAL_WEAPONS) || (mod && ConfiscationRules.isAmmoPath(path))) {
                 inv.setItem(i, ItemStack.EMPTY);
                 removed++;
+            } else if (mod && path.equals("license_plate") && de.rolandsw.schedulemc.vehicle.items.ItemLicensePlate.isFake(stack)) {
+                // forged plates are taken too (they are no weapons, so they are not counted)
+                inv.setItem(i, ItemStack.EMPTY);
             }
         }
         return removed;

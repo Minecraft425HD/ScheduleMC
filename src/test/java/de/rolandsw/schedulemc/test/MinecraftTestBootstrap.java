@@ -28,8 +28,13 @@ public class MinecraftTestBootstrap {
     public static synchronized void init() {
         if (!initialized) {
             try {
-                // Mockito inline mock maker handles everything automatically
-                // No need to bootstrap Minecraft for unit tests
+                // mocking players and building block states needs the vanilla registries
+                net.minecraft.SharedConstants.tryDetectVersion();
+                try {
+                    net.minecraft.server.Bootstrap.bootStrap();
+                } catch (ExceptionInInitializerError | NoClassDefFoundError e) {
+                    // the last step sets up Forge networking, which needs the mod loader; the registries are ready by then
+                }
                 initialized = true;
                 LOGGER.debug("Test environment initialized for Minecraft classes");
             } catch (Exception e) {

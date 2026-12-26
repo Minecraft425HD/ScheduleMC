@@ -7,7 +7,6 @@ import de.rolandsw.schedulemc.util.MoneyText;
 import de.rolandsw.schedulemc.util.StoredText;
 import de.rolandsw.schedulemc.vehicle.TireSeasonType;
 import de.rolandsw.schedulemc.vehicle.TireType;
-import de.rolandsw.schedulemc.vehicle.VehicleType;
 import de.rolandsw.schedulemc.vehicle.VehicleUpgrades;
 import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import de.rolandsw.schedulemc.vehicle.menu.WorkshopMenu;
@@ -30,6 +29,8 @@ final class WorkshopCheckout {
         }
         VehicleEntity vehicle = menu.getVehicle();
         List<WorkshopCartItem> cart = allowed(vehicle, items);
+        // painting is done at the paint shop, everything else at the workshop
+        cart.removeIf(item -> (item.type() == WorkshopCartItem.Type.PAINT_CHANGE) != menu.isPaintShop());
         if (cart.isEmpty()) {
             vehicle.unlockFromWorkshop();
             player.closeContainer();
@@ -65,10 +66,9 @@ final class WorkshopCheckout {
                 case SERVICE_REPAIR, SERVICE_BATTERY, SERVICE_OIL -> true;
                 case UPGRADE_MOTOR -> item.value() == vehicle.getMotorLevel() + 1 && item.value() <= 3;
                 case UPGRADE_TANK -> item.value() == vehicle.getTankLevel() + 1 && item.value() <= 3;
-                case UPGRADE_TIRE -> vehicle.type.tires != VehicleType.TireFamily.NONE
-                        && item.value() == VehicleUpgrades.tireStage(vehicle) + 1 && item.value() <= 2;
                 case PAINT_CHANGE -> vehicle.type.isPaintable() && item.value() >= 0 && item.value() <= 4;
-                case TIRE_SEASON_SWITCH -> VehicleUpgrades.canSwitchSeason(vehicle);
+                case TIRE_CHANGE -> item.tireType() != null && item.tireType() != vehicle.getTire()
+                        && VehicleUpgrades.fits(vehicle.type, item.tireType());
             };
             if (ok) result.add(item);
         }
@@ -85,19 +85,19 @@ final class WorkshopCheckout {
             case SERVICE_OIL -> vehicle.setOil(100);
             case UPGRADE_MOTOR -> vehicle.setMotorLevel(item.value());
             case UPGRADE_TANK -> vehicle.setTankLevel(item.value());
-            case UPGRADE_TIRE -> vehicle.setTire(VehicleUpgrades.tire(vehicle.type, item.value()));
             case PAINT_CHANGE -> vehicle.setPaintColor(item.value());
-            case TIRE_SEASON_SWITCH -> {
-                // Die alten Reifen sind weg (keine Rückgabe), die Sommerstufe wird gemerkt
-                if (vehicle.getTireSeason() == TireSeasonType.SUMMER) {
-                    vehicle.setStoredSummerTire(VehicleUpgrades.tireStage(vehicle));
-                    vehicle.addSummerTireSwap();
-                    vehicle.setTire(TireType.WINTER);
-                } else {
-                    vehicle.addWinterTireSwap();
-                    vehicle.setTire(VehicleUpgrades.tire(vehicle.type, vehicle.getStoredSummerTire()));
-                }
-            }
+            case TIRE_CHANGE -> mount(vehicle, item.tireType());
         }
+    }
+
+    /** Die alten Reifen sind weg (keine Rückgabe), die bezahlte Stufe wird gemerkt. */
+    private static void mount(VehicleEntity vehicle, TireType tire) {
+        TireSeasonType before = vehicle.getTireSeason();
+        vehicle.setPaidTireStage(Math.max(vehicle.getPaidTireStage(), tire.stage()));
+        if (before != tire.getSeasonType()) {
+            if (before == TireSeasonType.WINTER) vehicle.addWinterTireSwap();
+            else if (before == TireSeasonType.SUMMER) vehicle.addSummerTireSwap();
+        }
+        vehicle.setTire(tire);
     }
 }

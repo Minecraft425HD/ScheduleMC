@@ -25,7 +25,7 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
     private static final ResourceLocation DEFAULT_SKIN =
         ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/entity/npc/default.png");
     private static final ResourceLocation POLICE_SKIN =
-        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/entity/npc/police.png");
+        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/entity/npc/police_officer.png");
     private static final ResourceLocation STEVE_SKIN =
         ResourceLocation.fromNamespaceAndPath("minecraft", "textures/entity/player/wide/steve.png");
     private static final ResourceLocation ALEX_SKIN =
@@ -51,7 +51,7 @@ public class CustomNPCRenderer extends MobRenderer<CustomNPCEntity, CustomNPCMod
         }
 
         // Prüfe, ob es ein Custom Skin ist (endet mit .png)
-        ResourceLocation skin = skinFileName.endsWith(".png")
+        ResourceLocation skin = skinFileName.endsWith(".png") && !"default.png".equals(skinFileName)
             // Lade den Custom Skin dynamisch (mit Cache)
             ? customSkinCache.computeIfAbsent(skinFileName, CustomSkinManager::loadCustomSkin)
             : DEFAULT_SKIN;

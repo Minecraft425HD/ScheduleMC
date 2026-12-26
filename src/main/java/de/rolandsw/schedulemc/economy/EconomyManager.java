@@ -310,6 +310,19 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     }
 
     /**
+     * Charges the account even past the overdraft limit: interest, taxes and admin corrections are owed, not bought.
+     */
+    public static void charge(UUID uuid, double amount, TransactionType type, @Nullable String description) {
+        if (!Double.isFinite(amount) || amount < 0) {
+            LOGGER.warn("Attempt to charge invalid amount: {}", amount);
+            return;
+        }
+        double resultBalance = balances.merge(uuid, -amount, Double::sum);
+        markDirty();
+        logTransaction(uuid, type, uuid, null, -amount, description, resultBalance);
+    }
+
+    /**
      * Hebt Geld von einem Konto ab mit Transaktions-Logging
      * SICHERHEIT: Atomare Operation verhindert Race Conditions + Rate Limiting
      * @return true wenn erfolgreich, false wenn nicht genug Guthaben (oder Dispo-Limit erreicht)
@@ -330,9 +343,20 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
 
         // SICHERHEIT: Atomare read-modify-write Operation mit merge()
         // OPTIMIERT: Kein Array-Wrapper mehr für Lambda-Capture
-        // UNBEGRENZTES Dispo - Spieler kann immer ins Minus gehen
-        // OverdraftManager regelt Konsequenzen (Tag 7: Auto-Repay, Tag 28: Gefängnis)
-        double resultBalance = balances.merge(uuid, -amount, Double::sum);
+        // Dispo bis zum Limit; OverdraftManager regelt die Folgen (Tag 7: Auto-Repay, Tag 28: Gefängnis)
+        double limit = ModConfigHandler.COMMON.OVERDRAFT_LIMIT.get();
+        boolean[] refused = {false};
+        double resultBalance = balances.compute(uuid, (id, balance) -> {
+            double current = balance == null ? 0.0 : balance;
+            if (current - amount < -limit) {
+                refused[0] = true;
+                return current;
+            }
+            return current - amount;
+        });
+        if (refused[0]) {
+            return false;
+        }
 
         markDirty();
         LOGGER.debug("Withdrawal: {} € from {} ({}) - New balance: {}", amount, uuid, type, resultBalance);

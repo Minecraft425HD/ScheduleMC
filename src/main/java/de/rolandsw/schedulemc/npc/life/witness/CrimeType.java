@@ -54,7 +54,6 @@ public enum CrimeType {
     // ═══════════════════════════════════════════════════════════
 
     MURDER("Murder", 10, 5000, RumorType.ASSAULT, 3, 10000.0, 7),
-    GANG_VIOLENCE("Gang violence", 8, 2500, RumorType.ASSAULT, 3, 5000.0, 5),
     ARSON("Arson", 8, 3000, RumorType.VANDALISM, 3, 7000.0, 6),
 
     // ═══════════════════════════════════════════════════════════
@@ -155,7 +154,7 @@ public enum CrimeType {
     public boolean isViolent() {
         return this == THREAT || this == ASSAULT ||
                this == AGGRAVATED_ASSAULT || this == ARMED_VIOLENCE ||
-               this == ROBBERY || this == MURDER || this == GANG_VIOLENCE;
+               this == ROBBERY || this == MURDER;
     }
 
     // ═══════════════════════════════════════════════════════════

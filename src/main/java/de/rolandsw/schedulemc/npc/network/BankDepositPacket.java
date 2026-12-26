@@ -79,7 +79,7 @@ public class BankDepositPacket {
                 // Erfolgs-Nachricht
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("🏦 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("message.bank.deposit_successful")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

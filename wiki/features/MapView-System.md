@@ -472,10 +472,3 @@ Check the client log for MapView errors; MapView has no `/health` subcommand.
 3. **Atomic writes** — The system uses atomic file writes to prevent corruption during saves. If corruption occurs despite this, investigate disk health.
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

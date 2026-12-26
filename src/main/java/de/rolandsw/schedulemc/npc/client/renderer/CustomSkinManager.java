@@ -42,7 +42,7 @@ public class CustomSkinManager {
         ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/entity/npc/default.png");
 
     /**
-     * Lädt einen benutzerdefinierten Skin aus dem assets/schedulemc/skins/ Ordner und registriert ihn als Textur
+     * Lädt einen benutzerdefinierten Skin aus assets/schedulemc/textures/entity/npc/ und registriert ihn als Textur
      *
      * @param skinFileName Der Dateiname des Skins (z.B. "my_skin.png")
      * @return Die ResourceLocation der geladenen Textur, oder DEFAULT_SKIN bei Fehler
@@ -55,10 +55,10 @@ public class CustomSkinManager {
 
         try {
             // Erstelle ResourceLocation für den Skin im Ressourcen-Ordner
-            // Pfad: assets/schedulemc/skins/skinFileName
+            // Pfad: assets/schedulemc/textures/entity/npc/skinFileName
             ResourceLocation skinResourceLocation = ResourceLocation.fromNamespaceAndPath(
                 ScheduleMC.MOD_ID,
-                "skins/" + skinFileName
+                "textures/entity/npc/" + skinFileName
             );
 
             var resourceManager = Minecraft.getInstance().getResourceManager();

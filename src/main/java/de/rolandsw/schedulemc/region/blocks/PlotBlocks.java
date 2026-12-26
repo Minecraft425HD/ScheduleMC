@@ -41,4 +41,13 @@ public class PlotBlocks {
 
     public static final RegistryObject<Item> INDUSTRIAL_FLOOR_ITEM = ITEMS.register("industrial_floor",
         () -> new BlockItem(INDUSTRIAL_FLOOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> SPEED_CAMERA = BLOCKS.register("speed_camera",
+        () -> new de.rolandsw.schedulemc.traffic.SpeedCameraBlock(BlockBehaviour.Properties.of()
+            .strength(3.0f)
+            .sound(SoundType.METAL)
+            .noOcclusion()));
+
+    public static final RegistryObject<Item> SPEED_CAMERA_ITEM = ITEMS.register("speed_camera",
+        () -> new BlockItem(SPEED_CAMERA.get(), new Item.Properties()));
 }

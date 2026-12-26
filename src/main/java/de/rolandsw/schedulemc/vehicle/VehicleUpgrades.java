@@ -1,32 +1,35 @@
 package de.rolandsw.schedulemc.vehicle;
 
-import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
+import java.util.List;
 
-/** Reifenstufen (0 bis 2) je Reifenfamilie. */
+/** Welche Reifen auf welches Fahrzeug passen und wie viel der Wechsel in der Werkstatt kostet. */
 public final class VehicleUpgrades {
-    private static final TireType[] ROAD = {TireType.STANDARD, TireType.SPORT, TireType.PREMIUM};
-    private static final TireType[] OFFROAD = {TireType.OFFROAD, TireType.ALLTERRAIN, TireType.HEAVYDUTY};
+    private static final List<TireType> ROAD = List.of(
+            TireType.STANDARD, TireType.SPORT, TireType.PREMIUM, TireType.WINTER, TireType.ALLSEASON);
+    private static final List<TireType> OFFROAD = List.of(
+            TireType.OFFROAD, TireType.ALLTERRAIN, TireType.HEAVYDUTY, TireType.OFFROAD_WINTER);
 
     private VehicleUpgrades() {}
 
-    /** Stufe der montierten Reifen; Winterreifen zählen als Stufe 0. */
-    public static int tireStage(VehicleEntity vehicle) {
-        TireType[] family = family(vehicle.type);
-        for (int i = 0; i < family.length; i++) if (family[i] == vehicle.getTire()) return i;
-        return 0;
+    /** Die passenden Reifen in der Reihenfolge der Werkstatt, leer bei Boot und Flugzeug. */
+    public static List<TireType> tires(VehicleType type) {
+        return switch (type.tires) {
+            case ROAD -> ROAD;
+            case OFFROAD -> OFFROAD;
+            case NONE -> List.of();
+        };
     }
 
-    public static TireType tire(VehicleType type, int stage) {
-        TireType[] family = family(type);
-        return family[Math.max(0, Math.min(family.length - 1, stage))];
+    public static boolean fits(VehicleType type, TireType tire) {
+        return tires(type).contains(tire);
     }
 
-    private static TireType[] family(VehicleType type) {
-        return type.tires == VehicleType.TireFamily.OFFROAD ? OFFROAD : ROAD;
-    }
-
-    /** Sommer-/Winterwechsel gibt es nur für Straßenreifen. */
-    public static boolean canSwitchSeason(VehicleEntity vehicle) {
-        return vehicle.type.tires == VehicleType.TireFamily.ROAD;
+    /**
+     * Vielfaches des Werkstattpreises: die Montage kostet ihn einmal, jede noch nicht bezahlte Stufe noch einmal.
+     *
+     * @param paidStage höchste Stufe, die für dieses Fahrzeug schon bezahlt ist
+     */
+    public static int priceFactor(int paidStage, TireType tire) {
+        return Math.max(1, tire.stage() - paidStage);
     }
 }

@@ -39,10 +39,10 @@ public class ServiceContact {
     }
 
     public enum ServiceType {
-        TOWING("🔧"),
-        TAXI("🚕"),
-        EMERGENCY("🚑"),
-        DELIVERY("📦");
+        TOWING(""),
+        TAXI(""),
+        EMERGENCY(""),
+        DELIVERY("");
 
         private final String icon;
 

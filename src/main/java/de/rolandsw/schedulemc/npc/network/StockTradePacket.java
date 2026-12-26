@@ -164,7 +164,7 @@ public class StockTradePacket {
         // Erfolgs-Nachricht
         player.sendSystemMessage(Component.literal("═══════════════════════════════")
             .withStyle(ChatFormatting.GREEN));
-        player.sendSystemMessage(Component.literal("📈 ")
+        player.sendSystemMessage(Component.literal("")
             .withStyle(ChatFormatting.YELLOW)
             .append(Component.translatable("message.stock.purchase_successful")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
@@ -250,7 +250,7 @@ public class StockTradePacket {
         // Erfolgs-Nachricht
         player.sendSystemMessage(Component.literal("═══════════════════════════════")
             .withStyle(ChatFormatting.GREEN));
-        player.sendSystemMessage(Component.literal("📉 ")
+        player.sendSystemMessage(Component.literal("")
             .withStyle(ChatFormatting.YELLOW)
             .append(Component.translatable("message.stock.sale_successful")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

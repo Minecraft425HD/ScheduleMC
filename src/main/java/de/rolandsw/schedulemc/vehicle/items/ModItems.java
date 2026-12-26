@@ -29,10 +29,14 @@ public class ModItems {
     public static final RegistryObject<TireItem> ALLTERRAIN_TIRE = ITEM_REGISTER.register("allterrain_tire", () -> new TireItem(TireType.ALLTERRAIN));
     public static final RegistryObject<TireItem> HEAVY_DUTY_TIRE = ITEM_REGISTER.register("heavyduty_tire", () -> new TireItem(TireType.HEAVYDUTY));
     public static final RegistryObject<TireItem> WINTER_TIRE = ITEM_REGISTER.register("winter_tire", () -> new TireItem(TireType.WINTER));
+    public static final RegistryObject<TireItem> ALLSEASON_TIRE = ITEM_REGISTER.register("allseason_tire", () -> new TireItem(TireType.ALLSEASON));
+    public static final RegistryObject<TireItem> OFFROAD_WINTER_TIRE = ITEM_REGISTER.register("offroad_winter_tire", () -> new TireItem(TireType.OFFROAD_WINTER));
 
     public static final RegistryObject<ItemCarJack> WAGON_JACK = ITEM_REGISTER.register("wagon_jack", ItemCarJack::new);
 
     public static final RegistryObject<Item> FUEL_STATION = ITEM_REGISTER.register("fuel_station", () -> ModBlocks.FUEL_STATION.get().toItem());
+    public static final RegistryObject<Item> PAINT_SHOP = ITEM_REGISTER.register("paint_shop", () -> ModBlocks.PAINT_SHOP.get().toItem());
+    public static final RegistryObject<Item> LICENSE_PLATE = ITEM_REGISTER.register("license_plate", () -> new ItemLicensePlate());
     public static final RegistryObject<Item> WORKSHOP = ITEM_REGISTER.register("workshop", () -> ModBlocks.WORKSHOP.get().toItem());
 
     public static Item tire(TireType type) {
@@ -44,6 +48,8 @@ public class ModItems {
             case OFFROAD -> OFFROAD_TIRE.get();
             case ALLTERRAIN -> ALLTERRAIN_TIRE.get();
             case HEAVYDUTY -> HEAVY_DUTY_TIRE.get();
+            case ALLSEASON -> ALLSEASON_TIRE.get();
+            case OFFROAD_WINTER -> OFFROAD_WINTER_TIRE.get();
         };
     }
 

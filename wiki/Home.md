@@ -127,11 +127,8 @@ Technical documentation for mod developers and server plugin authors.
 | Architecture | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) | System design, patterns, and mod lifecycle |
 | Developer Guide | [docs/DEVELOPER_GUIDE.md](../docs/DEVELOPER_GUIDE.md) | Setup, extending, and contributing to ScheduleMC |
 | Configuration | [docs/CONFIGURATION.md](../docs/CONFIGURATION.md) | Complete reference for all config options |
-| Testing Guide | [docs/TESTING.md](../docs/TESTING.md) | Running tests, writing tests, CI/CD pipeline |
 | Changelog | [docs/CHANGELOG.md](../docs/CHANGELOG.md) | Version history and release notes |
-| Towing System Setup | [docs/TOWING_SYSTEM_SETUP.md](../docs/TOWING_SYSTEM_SETUP.md) | Setup guide for the vehicle towing and impound system |
-| Towing NPC Invoice Screen | [docs/TOWING_NPC_INVOICE_SCREEN.md](../docs/TOWING_NPC_INVOICE_SCREEN.md) | Technical documentation for the towing NPC invoice GUI |
-| Project Structure | [docs/PROJECT_STRUCTURE.md](../docs/PROJECT_STRUCTURE.md) | Complete source tree with all 1,592 Java files |
+| Open Items | [docs/TODO.md](../docs/TODO.md) | Everything still open, with recommendations |
 
 ---
 
@@ -394,10 +391,3 @@ Licensed under the GNU General Public License v3
 </div>
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

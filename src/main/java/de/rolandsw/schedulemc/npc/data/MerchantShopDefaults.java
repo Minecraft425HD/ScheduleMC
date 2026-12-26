@@ -150,6 +150,8 @@ public class MerchantShopDefaults {
             new net.minecraft.world.item.enchantment.EnchantmentInstance(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, 3)), 600, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TNT, 8), 400, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.END_CRYSTAL, 1), 1000, false, 0));
+        // forged license plate: gets its number when mounted on a car
+        shop.addEntry(new ShopEntry(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.LICENSE_PLATE.get()), 2500, true, 0));
     }
 
     private static void setupCarDealerShop(ShopInventory shop) {

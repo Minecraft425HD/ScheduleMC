@@ -58,9 +58,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
     // Tabs
     private enum Tab {
-        ITEMS("gui.warehouse.tab_items", "📦"),
-        SELLERS("gui.warehouse.tab_sellers", "👥"),
-        STATS("gui.warehouse.tab_stats", "📊"),
+        ITEMS("gui.warehouse.tab_items", ""),
+        SELLERS("gui.warehouse.tab_sellers", ""),
+        STATS("gui.warehouse.tab_stats", ""),
         SETTINGS("gui.warehouse.tab_settings", "⚙");
 
         final String translationKey;

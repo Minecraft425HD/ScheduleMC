@@ -2,6 +2,8 @@ package de.rolandsw.schedulemc.vehicle.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.rolandsw.schedulemc.vehicle.Main;
+import de.rolandsw.schedulemc.vehicle.TireType;
+import de.rolandsw.schedulemc.vehicle.VehicleUpgrades;
 import de.rolandsw.schedulemc.vehicle.VehicleType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -10,12 +12,13 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Zeichnet ein Fahrzeugmodell in seiner Farbe samt Kennzeichen; für Entities und NPC-Fahrten. */
+/** Zeichnet ein Fahrzeugmodell in seiner Farbe samt Reifen und Kennzeichen; für Entities und NPC-Fahrten. */
 public final class VehiclePainter {
     private static final String[] COLORS = {"white", "black", "red", "blue", "yellow"};
     private static final Map<VehicleType, VehicleModel> MODELS = new EnumMap<>(VehicleType.class);
@@ -32,6 +35,16 @@ public final class VehiclePainter {
         return ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/entity/vehicle/" + name + ".png");
     }
 
+    public static ResourceLocation tireTexture(TireType tire) {
+        return ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/entity/vehicle/tire/" + tire.id + ".png");
+    }
+
+    /** Der Reifen, mit dem ein Fahrzeug geliefert wird; null bei Boot und Flugzeug. */
+    @Nullable
+    public static TireType defaultTire(VehicleType type) {
+        return VehicleUpgrades.tires(type).isEmpty() ? null : VehicleUpgrades.tires(type).get(0);
+    }
+
     /** wheelRoll in Grad, steering in Grad (positiv = links), propeller in Grad. */
     public static void pose(VehicleModel model, float wheelRoll, float steering, float propeller) {
         for (String wheel : new String[]{"wheel_front_left", "wheel_front_right", "wheel_rear_left", "wheel_rear_right",
@@ -45,8 +58,14 @@ public final class VehiclePainter {
     }
 
     /** Der PoseStack steht schon am Fahrzeug, gedreht und geneigt. */
-    public static void draw(VehicleModel model, ResourceLocation texture, String plate, PoseStack pose, MultiBufferSource buffers, int light) {
-        model.render(pose, buffers.getBuffer(RenderType.entityCutout(texture)), light, OverlayTexture.NO_OVERLAY, false);
+    public static void draw(VehicleModel model, ResourceLocation texture, @Nullable TireType tire, String plate, PoseStack pose,
+                            MultiBufferSource buffers, int light) {
+        if (tire == null) {
+            model.render(pose, buffers.getBuffer(RenderType.entityCutout(texture)), light, OverlayTexture.NO_OVERLAY, false);
+        } else {
+            model.render(pose, buffers.getBuffer(RenderType.entityCutout(texture)), light, OverlayTexture.NO_OVERLAY, false, VehicleModel.Layer.BODY);
+            model.render(pose, buffers.getBuffer(RenderType.entityCutout(tireTexture(tire))), light, OverlayTexture.NO_OVERLAY, false, VehicleModel.Layer.TIRES);
+        }
         model.render(pose, buffers.getBuffer(GlassRenderType.glass(texture)), light, OverlayTexture.NO_OVERLAY, true);
         if (!plate.isEmpty()) for (VehicleModel.Plate p : model.plates()) drawPlate(p, plate, pose, buffers, light);
     }

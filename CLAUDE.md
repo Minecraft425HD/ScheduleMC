@@ -111,33 +111,16 @@ abgedeckt, weil es einen `ServerPlayer` braucht. Snapshot/Kompression/Apply sind
 (`MessageManager.SYNC_MAX_CONVERSATIONS` / `SYNC_MAX_MESSAGES`). Ältere Nachrichten bleiben auf dem Server
 gespeichert, sind auf einem dedizierten Server aber im Client nicht sichtbar.
 
+
+## Polizeistation als Sperrzone und Verbrechen zwischen Spielern (2026-12-26)
+
+**Status:** ABGELEHNT — nicht erneut vorschlagen.
+
+Die Polizeistation wird keine Sperrzone (kein Fahndungslevel beim Betreten), und es gibt keine Verbrechen zwischen
+Spielern (der Verbrechenstyp `GANG_VIOLENCE` ist entfernt).
+
 ---
 
-## Dokumentationsstatus
+## Offene Punkte
 
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-05**.
-- Diese Datei wurde im Rahmen der Cannabis-GUI-Überarbeitung erweitert.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-
-
----
-
-## Sprachkonvention (Architekturentscheidung, 2026-06-10)
-
-**Alles im Code ist Englisch.** Verbindlich für:
-- Registry-Keys (Blöcke, Items, BlockEntities, Menüs, Entities)
-- Java-Identifier: Klassen, Methoden, Felder, Enum-Konstanten
-- Übersetzungsschlüssel (lang keys) — Werte in `de_de.json` bleiben deutsch
-- NBT-/Config-Keys, Asset-Dateinamen (Texturen, Models, Blockstates)
-
-**Keine Rückwärtskompatibilität nötig** — die Mod ist in Entwicklung.
-Kein MissingMappings-Remap, keine Legacy-Aliase (NPCType-Duplikate wurden
-zusammengeführt: BEWOHNER→CITIZEN, VERKAEUFER→MERCHANT, POLIZEI→POLICE,
-ABSCHLEPPER→TOW_TRUCK_DRIVER).
-
-**Erledigt (2026-06-10):** Alle hartkodierten deutschen User-facing-
-Strings wurden entfernt (Phasen 1-8, siehe docs/I18N_MIGRATION_PLAN.md).
-Guard gegen Rückfälle: `scripts/check-german-strings.sh` (String-Literale) und
-`scripts/check-german-identifiers.sh` (Java-Identifier, Enum-Konstanten, Lang-Schlüssel, Asset-Namen).
-Mission-IDs sind ebenfalls englisch (`main_*`, `side_*`); der Guard prüft auch snake_case-String-IDs.
-Deutsche Code-Kommentare sind weiterhin erlaubt.
+Alle offenen Punkte stehen in `docs/TODO.md` – keine weiteren Analyse- oder Plandateien im Repository anlegen.
