@@ -50,7 +50,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -76,10 +76,11 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerMilk = itemHandler.getStackInSlot(0);
         ItemStack handlerRennet = itemHandler.getStackInSlot(1);
 
-        if (!handlerMilk.isEmpty() && milkInput.isEmpty()) {
+        if (!handlerMilk.isEmpty() && !ItemStack.isSameItemSameTags(milkInput, handlerMilk)) {
             milkInput = handlerMilk.copy();
             curdlingProgress = 0;
         } else if (handlerMilk.isEmpty()) {
@@ -89,19 +90,22 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
             milkInput = handlerMilk.copy();
         }
 
-        if (!handlerRennet.isEmpty() && rennetInput.isEmpty()) {
+        if (!handlerRennet.isEmpty() && !ItemStack.isSameItemSameTags(rennetInput, handlerRennet)) {
             rennetInput = handlerRennet.copy();
         } else if (handlerRennet.isEmpty()) {
             rennetInput = ItemStack.EMPTY;
         } else {
             rennetInput = handlerRennet.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, milkInput.copy());
-        itemHandler.setStackInSlot(1, rennetInput.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, milkInput.copy());
+            itemHandler.setStackInSlot(1, rennetInput.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getCurdlingProgressValue() {
@@ -113,8 +117,12 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 
@@ -124,7 +132,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
-        if (!milkInput.isEmpty() && !rennetInput.isEmpty() && outputStack.isEmpty()) {
+        if (milkInput.is(Items.MILK_BUCKET) && !rennetInput.isEmpty() && outputStack.isEmpty()) {
             int prevCurdlingProgress = curdlingProgress;
             curdlingProgress = Math.min(curdlingProgress + (int) ticksPassed, getTotalCurdlingTime());
 
@@ -134,6 +142,9 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
                 if (quality == null) {
                     quality = CheeseQuality.determineQuality(1.0, ThreadLocalRandom.current());
                 }
+                if (PasteurizedMilk.is(milkInput) && quality == CheeseQuality.POOR) {
+                    quality = CheeseQuality.GOOD; // keimfreie Milch ergibt nie schlechten Kaese
+                }
 
                 // Curdling complete: Milk + Rennet → Cheese Curd
                 int curdCount = milkInput.getCount() * 4; // 1 bucket = 4 curds
@@ -142,7 +153,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
                 outputStack = curd;
 
                 // Consume all milk used for this batch
-                milkInput = ItemStack.EMPTY;
+                milkInput = new ItemStack(Items.BUCKET); // leerer Eimer zurueck
 
                 // Consume one rennet
                 rennetInput.shrink(1);
@@ -176,7 +187,7 @@ public class CurdlingVatBlockEntity extends AbstractItemHandlerBlockEntity imple
 
     @Override
     public boolean isActivelyConsuming() {
-        return !milkInput.isEmpty() && !rennetInput.isEmpty() && outputStack.isEmpty();
+        return milkInput.is(Items.MILK_BUCKET) && !rennetInput.isEmpty() && outputStack.isEmpty();
     }
 
     @Override

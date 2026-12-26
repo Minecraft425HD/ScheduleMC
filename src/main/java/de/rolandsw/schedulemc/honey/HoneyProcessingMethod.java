@@ -22,9 +22,10 @@ public enum HoneyProcessingMethod {
         this.translationKey = translationKey;
     }
 
-    public String getDisplayName() {
-        return colorCode + displayName;
-    }
+    public String getDisplayName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     public String getColorCode() {
         return colorCode;
@@ -49,25 +50,4 @@ public enum HoneyProcessingMethod {
         };
     }
 
-    /**
-     * Prüft ob diese Verarbeitungsmethode besondere Ausrüstung benötigt
-     */
-    public boolean requiresSpecialEquipment() {
-        return switch (this) {
-            case LIQUID -> false;  // Kann mit Standardausrüstung hergestellt werden
-            case CREAMED -> true;  // Benötigt Cremiermaschine
-            case CHUNK -> true;    // Benötigt spezielle Verpackung
-        };
-    }
-
-    /**
-     * Gibt die benötigte Verarbeitungszeit in Ticks zurück
-     */
-    public int getProcessingTicks() {
-        return switch (this) {
-            case LIQUID -> 200;    // 10 Sekunden
-            case CREAMED -> 600;   // 30 Sekunden
-            case CHUNK -> 400;     // 20 Sekunden
-        };
-    }
 }

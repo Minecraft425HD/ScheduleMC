@@ -42,10 +42,4 @@ public final class MoneyFormat {
         return MoneyText.of(amount, 0).getString();
     }
 
-    /**
-     * Formatiert einen Geldbetrag mit einer Nachkommastelle sprachabhängig.
-     */
-    public static String formatOneDecimal(double amount) {
-        return MoneyText.of(amount, 1).getString();
-    }
 }

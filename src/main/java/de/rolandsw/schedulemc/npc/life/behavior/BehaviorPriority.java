@@ -75,13 +75,6 @@ public enum BehaviorPriority {
     }
 
     /**
-     * Prüft ob diese Priorität gleich oder höher ist als eine andere
-     */
-    public boolean isAtLeast(BehaviorPriority other) {
-        return this.value >= other.value;
-    }
-
-    /**
      * Gibt die höhere von zwei Prioritäten zurück
      */
     public static BehaviorPriority max(BehaviorPriority a, BehaviorPriority b) {
@@ -99,15 +92,4 @@ public enum BehaviorPriority {
         return NORMAL;
     }
 
-    /**
-     * Gibt BehaviorPriority aus numerischem Wert zurück (nächste Stufe)
-     */
-    public static BehaviorPriority fromValue(int value) {
-        for (BehaviorPriority priority : values()) {
-            if (priority.value >= value) {
-                return priority;
-            }
-        }
-        return OVERRIDE;
-    }
 }

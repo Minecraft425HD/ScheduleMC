@@ -54,6 +54,7 @@ public class OpenCreditAdvisorMenuPacket {
                 }
 
                 // Öffne Kreditberater-Menu
+                npc.holdFor(player, de.rolandsw.schedulemc.npc.life.behavior.BehaviorState.TRADING);
                 NetworkHooks.openScreen(player, new SimpleMenuProvider(
                     (id, playerInventory, p) -> new CreditAdvisorMenu(id, playerInventory, npc),
                     Component.translatable("gui.npc.credit_advisor")

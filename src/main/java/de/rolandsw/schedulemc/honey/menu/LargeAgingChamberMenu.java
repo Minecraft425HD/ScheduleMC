@@ -37,16 +37,16 @@ public class LargeAgingChamberMenu extends AbstractContainerMenu {
         // 16 slots in 4x4 grid
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
-                addSlot(new SlotItemHandler(h, j + i * 4, 35 + j * 18, 8 + i * 18));
+                addSlot(new SlotItemHandler(h, j + i * 4, 35 + j * 18, 22 + i * 18));
             }
         }
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                addSlot(new Slot(inv, j + i * 9 + 9, 8 + j * 18, 104 + i * 18));
             }
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inv, i, 8 + i * 18, 142));
+            addSlot(new Slot(inv, i, 8 + i * 18, 162));
         }
     }
 

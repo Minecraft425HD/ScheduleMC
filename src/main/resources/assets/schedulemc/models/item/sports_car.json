@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "schedulemc:item/sports_car"
+    "layer0": "schedulemc:item/vehicle/sports_car"
   }
 }

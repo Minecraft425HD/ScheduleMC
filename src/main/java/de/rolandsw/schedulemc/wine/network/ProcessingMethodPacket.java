@@ -34,7 +34,7 @@ public class ProcessingMethodPacket {
     public static void handle(ProcessingMethodPacket packet, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             BlockEntity be = player.level().getBlockEntity(packet.pos);
-            if (be instanceof WineBottlingStationBlockEntity station) {
+            if (player.distanceToSqr(packet.pos.getCenter()) <= 64 && be instanceof WineBottlingStationBlockEntity station) {
                 station.setProcessingMethod(packet.method);
             }
         });

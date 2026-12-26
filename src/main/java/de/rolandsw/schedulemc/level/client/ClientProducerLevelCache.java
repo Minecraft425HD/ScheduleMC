@@ -156,10 +156,6 @@ public class ClientProducerLevelCache {
         return totalRevenue;
     }
 
-    public static List<UnlockableData> getAllUnlockables() {
-        return new ArrayList<>(unlockables);
-    }
-
     /**
      * Gibt Unlockables einer Kategorie zurueck, sortiert nach Level-Anforderung.
      */

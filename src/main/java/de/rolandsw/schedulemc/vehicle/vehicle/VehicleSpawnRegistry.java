@@ -8,11 +8,9 @@ import net.minecraft.core.BlockPos;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -64,22 +62,21 @@ public class VehicleSpawnRegistry {
      * Speichert Spawn-Punkte auf Disk
      */
     public static void save() {
-        dataFile().getParentFile().mkdirs();
         try {
+            // UUID zu String konvertieren für JSON
             Map<String, List<VehicleSpawnPoint>> toSave = new HashMap<>();  // NOPMD
             for (Map.Entry<UUID, List<VehicleSpawnPoint>> entry : dealerSpawnPoints.entrySet()) {
                 toSave.put(entry.getKey().toString(), entry.getValue());
             }
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(toSave, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+
             isDirty = false;
-            LOGGER.info("Vehicle spawn points saved");
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(toSave).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        isDirty = true;
+                        LOGGER.error("Error saving vehicle spawn points!", e);
+                    });
         } catch (Exception e) {
+            isDirty = true;
             LOGGER.error("Error saving vehicle spawn points!", e);
         }
     }
@@ -103,35 +100,10 @@ public class VehicleSpawnRegistry {
     }
 
     /**
-     * Entfernt einen Spawn-Punkt
-     */
-    public static void removeSpawnPoint(UUID dealerId, BlockPos position) {
-        List<VehicleSpawnPoint> points = dealerSpawnPoints.get(dealerId);
-        if (points != null) {
-            points.removeIf(p -> p.position.equals(position));
-            isDirty = true;
-        }
-    }
-
-    /**
      * Gibt alle Spawn-Punkte eines Händlers zurück
      */
     public static List<VehicleSpawnPoint> getSpawnPoints(UUID dealerId) {
         return dealerSpawnPoints.getOrDefault(dealerId, new ArrayList<>());
-    }
-
-    /**
-     * Prüft ob ein Spawn-Punkt frei ist
-     */
-    public static boolean isSpawnPointFree(BlockPos position) {
-        for (List<VehicleSpawnPoint> points : dealerSpawnPoints.values()) {
-            for (VehicleSpawnPoint point : points) {
-                if (point.position.equals(position)) {
-                    return !point.occupied;
-                }
-            }
-        }
-        return false;
     }
 
     /**
@@ -207,9 +179,6 @@ public class VehicleSpawnRegistry {
             return occupied;
         }
 
-        public UUID getOccupyingVehicleId() {
-            return occupyingVehicleId;
-        }
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

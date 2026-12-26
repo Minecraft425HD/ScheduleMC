@@ -18,8 +18,18 @@ public enum RecurringPaymentInterval {
         this.daysInterval = daysInterval;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable(translationKey);
+    }
+
     public String getDisplayName() {
-        return Component.translatable(translationKey).getString();
+        return displayName().getString();
+    }
+
+    /** Fuer Chat-Nachrichten vom Server: uebersetzt erst beim Spieler. */
+    public Component getName() {
+        return Component.translatable(translationKey);
     }
 
     public int getDaysInterval() {
@@ -31,18 +41,6 @@ public enum RecurringPaymentInterval {
      */
     public RecurringPaymentInterval next() {
         return values()[(ordinal() + 1) % values().length];
-    }
-
-    /**
-     * Findet Intervall anhand Display-Name
-     */
-    public static RecurringPaymentInterval fromDisplayName(String displayName) {
-        for (RecurringPaymentInterval interval : values()) {
-            if (interval.getDisplayName().equals(displayName)) {
-                return interval;
-            }
-        }
-        return MONTHLY; // Default
     }
 
     /**

@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.mission.MissionCategory;
 import de.rolandsw.schedulemc.mission.MissionStatus;
 import de.rolandsw.schedulemc.mission.client.ClientMissionCache;
@@ -29,18 +32,18 @@ import java.util.List;
 public class MissionsAppScreen extends Screen {
 
     // Layout
-    private static final int APP_WIDTH = 220;
-    private static final int APP_HEIGHT = 260;
+    private static final int APP_WIDTH = 240;
+    private static final int APP_HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
     private static final int HEADER_HEIGHT = 30;
     private static final int TAB_HEIGHT = 22;
     private static final int ENTRY_HEIGHT = 56;
     private static final int ENTRY_PADDING = 4;
     private static final int SCROLL_SPEED = 10;
-    private static final int VISIBLE_AREA_HEIGHT = 160;
+    private static final int VISIBLE_AREA_HEIGHT = APP_HEIGHT - HEADER_HEIGHT - TAB_HEIGHT - 35;
 
     private final Screen previousScreen;
-    private MissionCategory activeTab = MissionCategory.HAUPT;
+    private MissionCategory activeTab = MissionCategory.MAIN;
 
     private int leftPos;
     private int topPos;
@@ -49,8 +52,8 @@ public class MissionsAppScreen extends Screen {
 
     // Cached for performance
     private String cachedTitle;
-    private String cachedTabHaupt;
-    private String cachedTabNeben;
+    private String cachedTabMain;
+    private String cachedTabSide;
     private String cachedEmpty;
 
     public MissionsAppScreen(Screen previousScreen) {
@@ -63,37 +66,34 @@ public class MissionsAppScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - APP_WIDTH) / 2;
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         cachedTitle = Component.translatable("gui.smartphone.app_missions").getString();
-        cachedTabHaupt = Component.translatable("gui.missions.tab_haupt").getString();
-        cachedTabNeben = Component.translatable("gui.missions.tab_neben").getString();
+        cachedTabMain = Component.translatable("gui.missions.tab_main").getString();
+        cachedTabSide = Component.translatable("gui.missions.tab_side").getString();
         cachedEmpty = Component.translatable("gui.missions.empty").getString();
 
-        // Schliessen-Button
-        addRenderableWidget(Button.builder(Component.literal("X"), btn -> this.onClose())
-            .bounds(leftPos + APP_WIDTH - 28, topPos + 6, 20, 20)
-            .build());
 
         // Tab-Buttons
         int tabY = topPos + HEADER_HEIGHT + 2;
         int tabWidth = (APP_WIDTH - 12) / 2;
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.missions.tab_haupt"), btn -> {
-            activeTab = MissionCategory.HAUPT;
+        UiButton mainTab = addRenderableWidget(new UiButton(leftPos + 6, tabY, tabWidth, TAB_HEIGHT, Component.translatable("gui.missions.tab_main"), btn -> {
+            activeTab = MissionCategory.MAIN;
             scrollOffset = 0;
-        }).bounds(leftPos + 6, tabY, tabWidth, TAB_HEIGHT).build());
+            children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == btn); });
+        }, UiButton.Style.TAB));
+        mainTab.setSelected(activeTab == MissionCategory.MAIN);
 
-        addRenderableWidget(Button.builder(Component.translatable("gui.missions.tab_neben"), btn -> {
-            activeTab = MissionCategory.NEBEN;
+        UiButton sideTab = addRenderableWidget(new UiButton(leftPos + 6 + tabWidth + 2, tabY, tabWidth, TAB_HEIGHT, Component.translatable("gui.missions.tab_side"), btn -> {
+            activeTab = MissionCategory.SIDE;
             scrollOffset = 0;
-        }).bounds(leftPos + 6 + tabWidth + 2, tabY, tabWidth, TAB_HEIGHT).build());
+            children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == btn); });
+        }, UiButton.Style.TAB));
+        sideTab.setSelected(activeTab == MissionCategory.SIDE);
 
         // Zurueck-Button
-        int backY = topPos + HEADER_HEIGHT + TAB_HEIGHT + VISIBLE_AREA_HEIGHT + 16;
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.back"), btn -> this.onClose())
-            .bounds(leftPos + (APP_WIDTH - 80) / 2, backY, 80, 20)
-            .build());
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + APP_HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), btn -> this.onClose(), UiButton.Style.NORMAL));
 
         // Missionen vom Server anfragen
         MissionNetworkHandler.sendToServer(new RequestMissionsPacket());
@@ -103,25 +103,7 @@ public class MissionsAppScreen extends Screen {
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         renderBackground(gui);
 
-        // App-Hintergrund
-        gui.fill(leftPos - 5, topPos - 5, leftPos + APP_WIDTH + 5, topPos + APP_HEIGHT + 5, 0xFF1C1C1C);
-        gui.fill(leftPos, topPos, leftPos + APP_WIDTH, topPos + APP_HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        gui.fill(leftPos, topPos, leftPos + APP_WIDTH, topPos + HEADER_HEIGHT, 0xFF1A1A1A);
-        gui.drawCenteredString(this.font, "§f" + cachedTitle,
-            leftPos + APP_WIDTH / 2, topPos + 11, 0xFFFFFF);
-
-        // Tab-Hervorhebung
-        int tabY = topPos + HEADER_HEIGHT + 2;
-        int tabWidth = (APP_WIDTH - 12) / 2;
-        if (activeTab == MissionCategory.HAUPT) {
-            gui.fill(leftPos + 6, tabY + TAB_HEIGHT - 2,
-                leftPos + 6 + tabWidth, tabY + TAB_HEIGHT, 0xFF5588FF);
-        } else {
-            gui.fill(leftPos + 6 + tabWidth + 2, tabY + TAB_HEIGHT - 2,
-                leftPos + 6 + tabWidth + 2 + tabWidth, tabY + TAB_HEIGHT, 0xFF5588FF);
-        }
+        PhoneScreen.chrome(gui, font, leftPos, topPos, cachedTitle);
 
         // Missions-Liste
         int listY = topPos + HEADER_HEIGHT + TAB_HEIGHT + 6;
@@ -207,7 +189,7 @@ public class MissionsAppScreen extends Screen {
         // Aktions-Button (nur wenn in sichtbarem Bereich)
         int listStartY = topPos + HEADER_HEIGHT + TAB_HEIGHT + 6;
         if (y >= listStartY - ENTRY_HEIGHT && y <= listStartY + VISIBLE_AREA_HEIGHT) {
-            renderActionButton(gui, x + width - 54, y + ENTRY_HEIGHT - 18, 50, 14, mission, mouseX, mouseY);
+            renderActionButton(gui, x + width - 72, y + ENTRY_HEIGHT - 18, 68, 14, mission, mouseX, mouseY);
         }
     }
 
@@ -255,10 +237,10 @@ public class MissionsAppScreen extends Screen {
             for (PlayerMissionDto mission : missions) {
                 int entryX = leftPos + 4;
                 int entryWidth = APP_WIDTH - 8;
-                int btnX = entryX + entryWidth - 54;
+                int btnX = entryX + entryWidth - 72;
                 int btnY = y + ENTRY_HEIGHT - 18;
 
-                if (mouseX >= btnX && mouseX <= btnX + 50
+                if (mouseX >= btnX && mouseX <= btnX + 68
                         && mouseY >= btnY && mouseY <= btnY + 14
                         && mouseY >= listStartY && mouseY <= listStartY + VISIBLE_AREA_HEIGHT) {
                     handleActionClick(mission);

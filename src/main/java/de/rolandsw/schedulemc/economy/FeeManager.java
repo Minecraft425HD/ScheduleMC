@@ -59,7 +59,7 @@ public class FeeManager {
      * @return true wenn erfolgreich, false wenn nicht genug Guthaben
      */
     public static boolean chargeATMFee(UUID playerUUID, MinecraftServer server) {
-        if (EconomyManager.withdraw(playerUUID, ATM_FEE, TransactionType.ATM_FEE, "ATM fee")) {
+        if (EconomyManager.withdraw(playerUUID, ATM_FEE, TransactionType.ATM_FEE, de.rolandsw.schedulemc.util.StoredText.of("transaction.atm_fee"))) {
             StateAccount.getInstance(server).deposit(ATM_FEE, "ATM fee");
             LOGGER.debug("ATM fee {} € deducted from {}", ATM_FEE, playerUUID);
             return true;
@@ -77,19 +77,12 @@ public class FeeManager {
             return true;
         }
         if (EconomyManager.withdraw(playerUUID, fee, TransactionType.TRANSFER_FEE,
-                String.format("Transfer fee (%.2f%%)", getTransferFeePercentage() * 100))) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.transfer_fee", String.format(java.util.Locale.ROOT, "%.2f", getTransferFeePercentage() * 100)))) {
             StateAccount.getInstance(server).deposit(fee, "Transfer fee");
             LOGGER.debug("Transfer fee {} € deducted from {}", fee, playerUUID);
             return true;
         }
         return false;
-    }
-
-    /**
-     * Prüft ob Spieler sich ATM-Gebühr leisten kann
-     */
-    public static boolean canAffordATMFee(UUID playerUUID) {
-        return EconomyManager.getBalance(playerUUID) >= ATM_FEE;
     }
 
     /**
@@ -101,14 +94,4 @@ public class FeeManager {
         return EconomyManager.getBalance(playerUUID) >= totalCost;
     }
 
-    /**
-     * Gibt Gebühren-Info als formatierten Text zurück
-     */
-    public static String getFeeInfo() {
-        return "§e§l" + net.minecraft.network.chat.Component.translatable("ui.fees.title").getString() + "\n" +
-            "§7" + net.minecraft.network.chat.Component.translatable("ui.fees.atm", String.format("§c%.2f", ATM_FEE)).getString() + "\n" +
-            "§7" + net.minecraft.network.chat.Component.translatable("ui.fees.transfer",
-                String.format("§c%.1f", getTransferFeePercentage() * 100),
-                String.format("§7%.2f", getMinTransferFee())).getString();
-    }
 }

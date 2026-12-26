@@ -1,12 +1,10 @@
 package de.rolandsw.schedulemc.vehicle.events;
 
 import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityGenericVehicle;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.slf4j.Logger;
@@ -31,7 +29,7 @@ public class VehicleSessionHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         Entity vehicle = player.getVehicle();
-        if (!(vehicle instanceof EntityGenericVehicle genericVehicle)) return;
+        if (!(vehicle instanceof VehicleEntity genericVehicle)) return;
 
         // Save vehicle UUID so we can find it on rejoin
         CompoundTag data = player.getPersistentData();
@@ -56,17 +54,8 @@ public class VehicleSessionHandler {
         data.remove(TAG_VEHICLE_UUID);
 
         // Search for the vehicle in the world
-        Vec3 playerPos = player.position();
-        AABB searchBox = new AABB(
-                playerPos.subtract(SEARCH_RADIUS, SEARCH_RADIUS, SEARCH_RADIUS),
-                playerPos.add(SEARCH_RADIUS, SEARCH_RADIUS, SEARCH_RADIUS)
-        );
-
-        EntityGenericVehicle vehicle = player.serverLevel().getEntitiesOfClass(
-                EntityGenericVehicle.class,
-                searchBox,
-                v -> v.getUUID().equals(vehicleUUID)
-        ).stream().findFirst().orElse(null);
+        VehicleEntity vehicle = player.serverLevel().getEntity(vehicleUUID) instanceof VehicleEntity v
+                && v.distanceTo(player) <= SEARCH_RADIUS ? v : null;
 
         if (vehicle == null) {
             LOGGER.debug("[VehicleSession] Player {} rejoined but vehicle {} not found nearby",

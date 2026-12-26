@@ -1,0 +1,8 @@
+{
+    "variants": {
+        "facing=north": { "model": "schedulemc:block/paint_shop", "y": 180 },
+        "facing=south": { "model": "schedulemc:block/paint_shop" },
+        "facing=west":  { "model": "schedulemc:block/paint_shop", "y": 90 },
+        "facing=east":  { "model": "schedulemc:block/paint_shop", "y": 270 }
+    }
+}

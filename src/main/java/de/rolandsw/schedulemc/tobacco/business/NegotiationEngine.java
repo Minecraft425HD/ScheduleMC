@@ -183,7 +183,7 @@ public class NegotiationEngine {
                 return new NPCResponse(
                     true,
                     playerOffer,
-                    "Na gut, einverstanden!",
+                    msg("accept_grudging"),
                     +2
                 );
             }
@@ -287,14 +287,6 @@ public class NegotiationEngine {
 
     public double getFairPrice() {
         return fairPrice;
-    }
-
-    public double getMinAcceptable() {
-        return minAcceptable;
-    }
-
-    public double getMaxAcceptable() {
-        return maxAcceptable;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -533,7 +525,8 @@ public class NegotiationEngine {
                 response.getMessage(),
                 response.getReputationChange(),
                 100.0f,  // Reset mood nach Deal
-                round
+                round,
+                engine.getFairPrice()
             );
         }
 

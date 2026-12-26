@@ -43,6 +43,7 @@ public class ModConfigHandler {
 
         // Overdraft (Dispo)
         public final ForgeConfigSpec.DoubleValue OVERDRAFT_INTEREST_RATE;
+        public final ForgeConfigSpec.DoubleValue OVERDRAFT_LIMIT;
 
         // Recurring Payments (Daueraufträge)
         public final ForgeConfigSpec.IntValue RECURRING_MAX_PER_PLAYER;
@@ -116,7 +117,11 @@ public class ModConfigHandler {
         // ═══════════════════════════════════════════════════════════
         // NPC SYSTEM
         // ═══════════════════════════════════════════════════════════
+        public final ForgeConfigSpec.BooleanValue OVERHEAD_ENABLED;
+        public final ForgeConfigSpec.BooleanValue OVERHEAD_SPEECH_ENABLED;
+        public final ForgeConfigSpec.IntValue OVERHEAD_MAX_DISTANCE;
         public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> NPC_WALKABLE_BLOCKS;
+        public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> NPC_ROAD_BLOCKS;
 
         // ═══════════════════════════════════════════════════════════
         // MAP NAVIGATION SYSTEM
@@ -132,7 +137,9 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.IntValue POLICE_ARREST_COOLDOWN_SECONDS;
         public final ForgeConfigSpec.IntValue POLICE_DETECTION_RADIUS;
         public final ForgeConfigSpec.DoubleValue POLICE_ARREST_DISTANCE;
-        public final ForgeConfigSpec.IntValue POLICE_SEARCH_DURATION_SECONDS;
+        public final ForgeConfigSpec.DoubleValue POLICE_SEARCH_OUT_OF_SIGHT_FACTOR;
+        public final ForgeConfigSpec.DoubleValue POLICE_SEARCH_MAX_RADIUS_FACTOR;
+        public final ForgeConfigSpec.DoubleValue POLICE_SEARCH_MAX_DURATION_FACTOR;
         public final ForgeConfigSpec.IntValue POLICE_SEARCH_RADIUS;
         public final ForgeConfigSpec.IntValue POLICE_SEARCH_TARGET_UPDATE_SECONDS;
         public final ForgeConfigSpec.IntValue POLICE_BACKUP_SEARCH_RADIUS;
@@ -140,13 +147,11 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.BooleanValue POLICE_BLOCK_DOORS_DURING_PURSUIT;
 
         // Police Raid System
-        public final ForgeConfigSpec.IntValue POLICE_RAID_SCAN_RADIUS;
         public final ForgeConfigSpec.DoubleValue POLICE_ILLEGAL_CASH_THRESHOLD;
         public final ForgeConfigSpec.DoubleValue POLICE_RAID_ACCOUNT_PERCENTAGE;
         public final ForgeConfigSpec.DoubleValue POLICE_RAID_MIN_FINE;
 
         // Police Room-Based Scanning (Smart Search)
-        public final ForgeConfigSpec.BooleanValue POLICE_ROOM_SCAN_ENABLED;
         public final ForgeConfigSpec.IntValue POLICE_ROOM_SCAN_MAX_SIZE;
         public final ForgeConfigSpec.IntValue POLICE_ROOM_SCAN_MAX_DEPTH;
         public final ForgeConfigSpec.IntValue POLICE_ROOM_SCAN_MAX_ADDITIONAL_ROOMS;
@@ -173,6 +178,17 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.BooleanValue POLICE_EVIDENCE_MULTIPLIER_ENABLED;
         public final ForgeConfigSpec.BooleanValue POLICE_FLANKING_ENABLED;
         public final ForgeConfigSpec.IntValue POLICE_WANTED_POSTERS_MIN_LEVEL;
+        public final ForgeConfigSpec.BooleanValue POLICE_COMBAT_ENABLED;
+        public final ForgeConfigSpec.DoubleValue POLICE_COMBAT_DAMAGE_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue POLICE_COMBAT_ACCURACY_MULTIPLIER;
+        public final ForgeConfigSpec.BooleanValue POLICE_SWAT_ENABLED;
+        public final ForgeConfigSpec.ConfigValue<String> POLICE_OFFICER_SKIN;
+        public final ForgeConfigSpec.ConfigValue<String> POLICE_SWAT_SKIN;
+        public final ForgeConfigSpec.BooleanValue POLICE_DIRECTOR_ENABLED;
+        public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_MAX_UNITS;
+        public final ForgeConfigSpec.DoubleValue POLICE_DIRECTOR_UNITS_MULTIPLIER;
+        public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_SPAWN_MIN_DISTANCE;
+        public final ForgeConfigSpec.IntValue POLICE_DIRECTOR_SPAWN_MAX_DISTANCE;
 
         // ═══════════════════════════════════════════════════════════
         // STEALING MINIGAME
@@ -279,8 +295,6 @@ public class ModConfigHandler {
         public final ForgeConfigSpec.DoubleValue WORKSHOP_TANK_UPGRADE_COST_LVL3;
         public final ForgeConfigSpec.DoubleValue WORKSHOP_TIRE_UPGRADE_COST;
         public final ForgeConfigSpec.DoubleValue WORKSHOP_PAINT_CHANGE_COST;
-        public final ForgeConfigSpec.DoubleValue WORKSHOP_FENDER_UPGRADE_COST_LVL2;
-        public final ForgeConfigSpec.DoubleValue WORKSHOP_FENDER_UPGRADE_COST_LVL3;
 
         public Common(ForgeConfigSpec.Builder builder) {
             
@@ -318,11 +332,15 @@ public class ModConfigHandler {
 
             builder.pop();
 
-            builder.comment("Overdraft Settings (Dispo - UNBEGRENZT!)",
-                            "Players can go into unlimited overdraft.",
+            builder.comment("Overdraft Settings (Dispo)",
+                            "Purchases are refused below the limit; interest and taxes can still go past it.",
                             "Tag 7: Auto-Ausgleich (Bargeld -> Sparkonto)",
                             "Day 28: prison (1000€ = 1 minute)")
                     .push("overdraft");
+
+            OVERDRAFT_LIMIT = builder
+                    .comment("How far below zero an account may go by spending (0 = no overdraft)")
+                    .defineInRange("limit", 5000.0, 0.0, 1_000_000_000.0);
 
             OVERDRAFT_INTEREST_RATE = builder
                     .comment("Dispo-Zinssatz pro Woche (0.25 = 25%)")
@@ -609,24 +627,38 @@ public class ModConfigHandler {
             builder.comment("NPC System Settings")
                     .push("npc");
 
+            OVERHEAD_ENABLED = builder
+                    .comment("Show status texts above the heads of NPCs and players (e.g. 'surrendering', 'calling the police')")
+                    .define("overhead_enabled", true);
+            OVERHEAD_SPEECH_ENABLED = builder
+                    .comment("Show NPC speech bubbles above their heads (only if overhead_enabled is on)")
+                    .define("overhead_speech_enabled", true);
+            OVERHEAD_MAX_DISTANCE = builder
+                    .comment("Players within this many blocks receive overhead texts")
+                    .defineInRange("overhead_max_distance", 24, 8, 64);
+
             NPC_WALKABLE_BLOCKS = builder
-                    .comment("Block types NPCs are allowed to walk on (example: minecraft:stone, minecraft:grass_block)")
-                    .defineList("walkable_blocks",
+                    .comment("Sidewalk and path blocks: NPCs prefer to walk on these")
+                    .defineList("preferred_blocks",
                         java.util.Arrays.asList(
+                            "minecraft:smooth_stone",
+                            "minecraft:smooth_stone_slab",
                             "minecraft:stone",
-                            "minecraft:grass_block",
-                            "minecraft:dirt",
                             "minecraft:cobblestone",
+                            "minecraft:stone_bricks",
+                            "minecraft:bricks",
+                            "minecraft:polished_andesite",
+                            "minecraft:polished_diorite",
+                            "minecraft:polished_granite",
+                            "minecraft:light_gray_concrete",
+                            "minecraft:gravel",
+                            "minecraft:dirt_path",
                             "minecraft:oak_planks",
                             "minecraft:spruce_planks",
                             "minecraft:birch_planks",
                             "minecraft:jungle_planks",
                             "minecraft:acacia_planks",
                             "minecraft:dark_oak_planks",
-                            "minecraft:gravel",
-                            "minecraft:sand",
-                            "minecraft:stone_bricks",
-                            "minecraft:bricks",
                             "minecraft:oak_stairs",
                             "minecraft:spruce_stairs",
                             "minecraft:birch_stairs",
@@ -637,6 +669,15 @@ public class ModConfigHandler {
                             "minecraft:cobblestone_stairs",
                             "minecraft:brick_stairs",
                             "minecraft:stone_brick_stairs"
+                        ),
+                        obj -> obj instanceof String);
+            NPC_ROAD_BLOCKS = builder
+                    .comment("Road surface blocks: NPCs only step on these to cross")
+                    .defineList("road_blocks",
+                        java.util.Arrays.asList(
+                            "minecraft:gray_concrete",
+                            "minecraft:yellow_concrete",
+                            "minecraft:black_concrete"
                         ),
                         obj -> obj instanceof String);
 
@@ -694,13 +735,21 @@ public class ModConfigHandler {
                     .comment("Distance in blocks at which an arrest is possible")
                     .defineInRange("arrest_distance", 2.0, 1.0, 10.0);
 
-            POLICE_SEARCH_DURATION_SECONDS = builder
-                    .comment("Dauer in Sekunden, wie lange Polizei nach entkommenem Spieler sucht")
-                    .defineInRange("search_duration_seconds", 60, 10, 300);
+            POLICE_SEARCH_OUT_OF_SIGHT_FACTOR = builder
+                    .comment("Factor on the time out of sight needed to shake the police (base 20/30/45/60/90 s at 1-5 stars)")
+                    .defineInRange("search_out_of_sight_factor", 1.0, 0.25, 4.0);
+
+            POLICE_SEARCH_MAX_RADIUS_FACTOR = builder
+                    .comment("Factor on the final search radius (base 40/60/80/100/120 blocks at 1-5 stars)")
+                    .defineInRange("search_max_radius_factor", 1.0, 0.25, 4.0);
+
+            POLICE_SEARCH_MAX_DURATION_FACTOR = builder
+                    .comment("Factor on the maximum search duration after which police give up (base 60/90/120/150/180 s at 1-5 stars)")
+                    .defineInRange("search_max_duration_factor", 1.0, 0.25, 4.0);
 
             POLICE_SEARCH_RADIUS = builder
-                    .comment("Search radius in blocks in which police search for players")
-                    .defineInRange("search_radius", 50, 10, 100);
+                    .comment("Initial search radius in blocks around the last known position; it grows up to the final radius of the star level")
+                    .defineInRange("search_radius", 15, 5, 60);
 
             POLICE_SEARCH_TARGET_UPDATE_SECONDS = builder
                     .comment("Interval in seconds for how often police pick a new search target")
@@ -718,10 +767,6 @@ public class ModConfigHandler {
                     .comment("Blocks opening doors during active pursuit")
                     .define("block_doors_during_pursuit", true);
 
-            POLICE_RAID_SCAN_RADIUS = builder
-                    .comment("Scan radius for illegal items on arrest (in blocks)")
-                    .defineInRange("raid_scan_radius", 20, 5, 50);
-
             POLICE_ILLEGAL_CASH_THRESHOLD = builder
                     .comment("Cash threshold for illegal cash (above this value it is illegal)")
                     .defineInRange("illegal_cash_threshold", 10000.0, 1000.0, 100000.0);
@@ -733,10 +778,6 @@ public class ModConfigHandler {
             POLICE_RAID_MIN_FINE = builder
                     .comment("Mindest-Geldstrafe bei Raid in Euro")
                     .defineInRange("raid_min_fine", 1000.0, 100.0, 50000.0);
-
-            POLICE_ROOM_SCAN_ENABLED = builder
-                    .comment("Enables smart room-based scanning (true = only seen rooms, false = full radius)")
-                    .define("room_scan_enabled", true);
 
             POLICE_ROOM_SCAN_MAX_SIZE = builder
                     .comment("Maximum room size in blocks (safety limit against performance issues)")
@@ -780,11 +821,11 @@ public class ModConfigHandler {
                     .comment("Hoerweite der Sirene in Bloecken")
                     .defineInRange("siren_sound_radius", 50, 10, 200);
             POLICE_ROADBLOCK_ENABLED = builder
-                    .comment("Aktiviert Strassensperren bei Wanted >= 4")
+                    .comment("Road blocks ahead of players who flee in a vehicle from police cars (2 stars or more)")
                     .define("roadblock_enabled", true);
             POLICE_MAX_ROADBLOCKS = builder
-                    .comment("Maximale Anzahl Strassensperren pro Spieler")
-                    .defineInRange("max_roadblocks", 2, 1, 5);
+                    .comment("Road blocks standing at once per player; never more than one per chunk")
+                    .defineInRange("max_roadblocks", 8, 1, 32);
             POLICE_ROADBLOCK_DURATION_SECONDS = builder
                     .comment("Dauer einer Strassensperre in Sekunden")
                     .defineInRange("roadblock_duration_seconds", 300, 60, 1200);
@@ -812,6 +853,39 @@ public class ModConfigHandler {
             POLICE_WANTED_POSTERS_MIN_LEVEL = builder
                     .comment("Minimum wanted level for wanted posters on smartphone")
                     .defineInRange("wanted_posters_min_level", 3, 1, 5);
+            POLICE_COMBAT_ENABLED = builder
+                    .comment("Police fight back: rubber rounds at 1 star, firearms from 2 stars when resisted, shoot-on-sight at 5 stars (no arrests at 5 stars)")
+                    .define("combat_enabled", true);
+            POLICE_COMBAT_DAMAGE_MULTIPLIER = builder
+                    .comment("Multiplier on the damage of police weapons (base damage = the mod's real gun damage)")
+                    .defineInRange("combat_damage_multiplier", 0.6, 0.1, 3.0);
+            POLICE_COMBAT_ACCURACY_MULTIPLIER = builder
+                    .comment("Multiplier on the hit chance of police weapons")
+                    .defineInRange("combat_accuracy_multiplier", 1.0, 0.25, 1.5);
+            POLICE_SWAT_ENABLED = builder
+                    .comment("Spawn SWAT units (more health, heavier weapons) at 4 and 5 stars in addition to the normal patrols")
+                    .define("swat_enabled", true);
+            POLICE_OFFICER_SKIN = builder
+                    .comment("Skin file (assets/schedulemc/textures/entity/npc/) for patrol officers spawned by the director and for new station police; used only if the file exists")
+                    .define("officer_skin", "police_officer.png");
+            POLICE_SWAT_SKIN = builder
+                    .comment("Skin file (assets/schedulemc/textures/entity/npc/) for SWAT units; falls back to the officer skin while the file is missing")
+                    .define("swat_skin", "police_swat.png");
+            POLICE_DIRECTOR_ENABLED = builder
+                    .comment("Police director: sends units to wanted players and spawns temporary patrols")
+                    .define("director_enabled", true);
+            POLICE_DIRECTOR_MAX_UNITS = builder
+                    .comment("Maximum number of temporary police units alive on the whole server")
+                    .defineInRange("director_max_units", 24, 4, 64);
+            POLICE_DIRECTOR_UNITS_MULTIPLIER = builder
+                    .comment("Multiplier for the number of units per wanted level (2/4/6/8/12 at 1-5 stars)")
+                    .defineInRange("director_units_multiplier", 1.0, 0.25, 3.0);
+            POLICE_DIRECTOR_SPAWN_MIN_DISTANCE = builder
+                    .comment("Temporary patrols spawn at least this many blocks away from the wanted player")
+                    .defineInRange("director_spawn_min_distance", 60, 30, 120);
+            POLICE_DIRECTOR_SPAWN_MAX_DISTANCE = builder
+                    .comment("Temporary patrols spawn at most this many blocks away from the wanted player")
+                    .defineInRange("director_spawn_max_distance", 90, 40, 160);
 
             builder.pop();
 
@@ -929,14 +1003,6 @@ public class ModConfigHandler {
             WORKSHOP_PAINT_CHANGE_COST = builder
                     .comment("Cost for paint change")
                     .defineInRange("paint_change_cost", 100.0, 10.0, 5000.0);
-
-            WORKSHOP_FENDER_UPGRADE_COST_LVL2 = builder
-                    .comment("Cost for fender upgrade level 2 (Basic -> Chrome)")
-                    .defineInRange("fender_upgrade_cost_lvl2", 250.0, 10.0, 5000.0);
-
-            WORKSHOP_FENDER_UPGRADE_COST_LVL3 = builder
-                    .comment("Cost for fender upgrade level 3 (Chrome -> Sport)")
-                    .defineInRange("fender_upgrade_cost_lvl3", 500.0, 10.0, 10000.0);
 
             builder.pop();
 
@@ -1143,13 +1209,13 @@ public class ModConfigHandler {
                     // Heroin (Mohn)
                     "POPPY_INDIAN=20.0", "POPPY_TURKISH=35.0", "POPPY_AFGHAN=55.0",
                     // Meth
-                    "METH_STANDARD=30.0", "METH_GUT=50.0", "METH_BLUE_SKY=80.0",
+                    "METH_STANDARD=30.0", "METH_GOOD=50.0", "METH_BLUE_SKY=80.0",
                     // MDMA
-                    "MDMA_SCHLECHT=8.0", "MDMA_STANDARD=18.0",
-                    "MDMA_GUT=30.0", "MDMA_PREMIUM=50.0",
+                    "MDMA_POOR=8.0", "MDMA_STANDARD=18.0",
+                    "MDMA_GOOD=30.0", "MDMA_PREMIUM=50.0",
                     // LSD
-                    "LSD_SCHWACH=15.0", "LSD_STANDARD=25.0",
-                    "LSD_STARK=40.0", "LSD_BICYCLE_DAY=70.0",
+                    "LSD_WEAK=15.0", "LSD_STANDARD=25.0",
+                    "LSD_STRONG=40.0", "LSD_BICYCLE_DAY=70.0",
                     // Pilze
                     "MUSHROOM_MEXICANA=10.0", "MUSHROOM_CUBENSIS=18.0", "MUSHROOM_AZURESCENS=35.0",
                     // Wein
@@ -1171,9 +1237,14 @@ public class ModConfigHandler {
                     "HONEY_ACACIA=6.0", "HONEY_WILDFLOWER=8.0",
                     "HONEY_FOREST=11.0", "HONEY_MANUKA=18.0",
                     // Fahrzeuge
-                    "VEHICLE_OAK=5000.0", "VEHICLE_BIG_OAK=7500.0",
-                    "VEHICLE_SUV=10000.0", "VEHICLE_TRANSPORTER=12000.0",
-                    "VEHICLE_SPORT=15000.0",
+                    "VEHICLE_SMALL_CAR=5000.0", "VEHICLE_COMPACT_CAR=7000.0",
+                    "VEHICLE_STATION_WAGON=7500.0", "VEHICLE_CONVERTIBLE=11000.0",
+                    "VEHICLE_SPORTS_CAR=15000.0", "VEHICLE_SUV=10000.0",
+                    "VEHICLE_OFF_ROAD_CAR=13000.0", "VEHICLE_OFFROADER=11000.0",
+                    "VEHICLE_DELIVERY_VAN=12000.0", "VEHICLE_LARGE_PICKUP=12500.0",
+                    "VEHICLE_SMALL_PICKUP=8000.0", "VEHICLE_MOTORCYCLE=3000.0",
+                    "VEHICLE_QUAD=4000.0", "VEHICLE_MOTORBOAT=20000.0",
+                    "VEHICLE_AIRPLANE=75000.0",
                     // Toepfe
                     "POT_TERRACOTTA=20.0", "POT_CERAMIC=40.0",
                     "POT_IRON=80.0", "POT_GOLDEN=150.0",

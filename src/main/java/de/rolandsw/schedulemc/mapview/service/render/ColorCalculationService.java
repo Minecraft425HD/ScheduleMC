@@ -104,10 +104,6 @@ public class ColorCalculationService {
         return this.blockColors[BlockDatabase.airID];
     }
 
-    public BufferedImage getColorPicker() {
-        return this.colorPicker;
-    }
-
     public void onResourceManagerReload(ResourceManager resourceManager) {
         this.resourcePacksChanged = true;
     }

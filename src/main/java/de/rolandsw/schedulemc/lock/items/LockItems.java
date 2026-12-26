@@ -31,11 +31,11 @@ public class LockItems {
 
     // ─── Schluessel-Rohlinge (3 Stufen) ───
     public static final RegistryObject<Item> KEY_BLANK_COPPER = ITEMS.register("key_blank_copper",
-            () -> new KeyItem(0, "Kupfer-Rohling"));
+            () -> new KeyItem(0));
     public static final RegistryObject<Item> KEY_BLANK_IRON = ITEMS.register("key_blank_iron",
-            () -> new KeyItem(1, "Eisen-Rohling"));
+            () -> new KeyItem(1));
     public static final RegistryObject<Item> KEY_BLANK_NETHERITE = ITEMS.register("key_blank_netherite",
-            () -> new KeyItem(2, "Netherite-Rohling"));
+            () -> new KeyItem(2));
 
     // ─── Schluesselring ───
     public static final RegistryObject<Item> KEY_RING = ITEMS.register("key_ring",

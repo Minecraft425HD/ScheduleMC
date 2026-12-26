@@ -32,7 +32,6 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
@@ -152,6 +151,15 @@ public class BigDryingRackBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!level.isClientSide && !state.is(newState.getBlock())
+            && level.getBlockEntity(pos) instanceof de.rolandsw.schedulemc.tobacco.blockentity.AbstractDryingRackBlockEntity rack) {
+            de.rolandsw.schedulemc.production.MachineDropHandler.drop(level, pos, rack);
+        }
+        super.onRemove(state, level, pos, newState, isMoving);
+    }
+
+    @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             RackPart part = state.getValue(PART);
@@ -162,6 +170,9 @@ public class BigDryingRackBlock extends Block implements EntityBlock {
 
             // Entferne alle 6 Blöcke
             removeAllParts(level, masterPos, facing);
+            if (!player.isCreative()) {
+                popResource(level, masterPos, new net.minecraft.world.item.ItemStack(this));
+            }
         }
 
         super.playerWillDestroy(level, pos, state, player);

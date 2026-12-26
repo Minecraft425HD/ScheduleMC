@@ -69,8 +69,9 @@ public class RecurringPayment {
         }
 
         // Versuche Überweisung
-        boolean success = EconomyManager.transfer(fromPlayer, toPlayer, amount,
-            "Dauerauftrag: " + description);
+        // Dauerauftrag nur aus Guthaben (wie die Ueberweisung im Bankfenster)
+        boolean success = EconomyManager.canCover(fromPlayer, amount) && EconomyManager.transfer(fromPlayer, toPlayer, amount,
+            "Standing order: " + description);
 
         if (success) {
             // Nächste Ausführung planen

@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.cheese.blockentity;
 
-import de.rolandsw.schedulemc.cheese.items.CheeseItems;
 import de.rolandsw.schedulemc.production.blockentity.AbstractItemHandlerBlockEntity;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -44,7 +43,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -54,7 +53,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
 
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-                return slot == 0 && stack.getItem() == Items.MILK_BUCKET;
+                return slot == 0 && stack.getItem() == Items.MILK_BUCKET && !PasteurizedMilk.is(stack);
             }
 
             @Override
@@ -67,8 +66,9 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             pasteurizationProgress = 0;
         } else if (handlerInput.isEmpty()) {
@@ -77,11 +77,14 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public int getPasteurizationProgressValue() {
@@ -93,8 +96,12 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 
@@ -111,7 +118,7 @@ public class PasteurizationStationBlockEntity extends AbstractItemHandlerBlockEn
             if (pasteurizationProgress >= getTotalPasteurizationTime()) {
                 de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                 // Pasteurization complete: Raw Milk → Pasteurized Milk
-                ItemStack pasteurizedMilk = new ItemStack(Items.MILK_BUCKET, inputStack.getCount());
+                ItemStack pasteurizedMilk = PasteurizedMilk.create(inputStack.getCount());
 
                 outputStack = pasteurizedMilk;
                 inputStack = ItemStack.EMPTY;

@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.cannabis.CannabisStrain;
 import de.rolandsw.schedulemc.cannabis.CannabisQuality;
 import de.rolandsw.schedulemc.cannabis.items.TrimItem;
 import de.rolandsw.schedulemc.cannabis.items.HashItem;
-import de.rolandsw.schedulemc.cannabis.items.CannabisItems;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
 import net.minecraft.core.BlockPos;
@@ -61,7 +60,7 @@ public class HashPressBlockEntity extends BlockEntity implements IUtilityConsume
         if (canAdd <= 0) return 0;
 
         strain = trimStrain;
-        if (trimWeight == 0) trimQuality = addQuality;
+        if (trimWeight == 0 || addQuality.getLevel() < trimQuality.getLevel()) trimQuality = addQuality;
         trimWeight += canAdd;
 
         setChanged();

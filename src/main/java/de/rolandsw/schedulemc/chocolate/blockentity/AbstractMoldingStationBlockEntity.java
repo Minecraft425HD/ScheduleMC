@@ -65,7 +65,7 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -91,10 +91,11 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerChocolate = itemHandler.getStackInSlot(0);
         ItemStack handlerMold = itemHandler.getStackInSlot(1);
 
-        if (!handlerChocolate.isEmpty() && chocolateInput.isEmpty()) {
+        if (!handlerChocolate.isEmpty() && !ItemStack.isSameItemSameTags(chocolateInput, handlerChocolate)) {
             chocolateInput = handlerChocolate.copy();
             // Extract quality and metadata from NBT
             CompoundTag tag = handlerChocolate.getTag();
@@ -123,19 +124,22 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
             chocolateInput = handlerChocolate.copy();
         }
 
-        if (!handlerMold.isEmpty() && moldInput.isEmpty()) {
+        if (!handlerMold.isEmpty() && !ItemStack.isSameItemSameTags(moldInput, handlerMold)) {
             moldInput = handlerMold.copy();
         } else if (handlerMold.isEmpty()) {
             moldInput = ItemStack.EMPTY;
         } else {
             moldInput = handlerMold.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, chocolateInput.copy());
-        itemHandler.setStackInSlot(1, moldInput.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, chocolateInput.copy());
+            itemHandler.setStackInSlot(1, moldInput.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getMoldingProgressValue() {
@@ -154,6 +158,7 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
@@ -192,7 +197,7 @@ public abstract class AbstractMoldingStationBlockEntity extends AbstractItemHand
 
                 // Production timestamp
                 if (level != null) {
-                    tag.putLong("ProductionTime", level.getGameTime());
+                    tag.putLong("ProductionDate", level.getGameTime());
                 }
 
                 outputStack = chocolateBar;

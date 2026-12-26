@@ -101,7 +101,8 @@ public enum NPCPersonalityTrait {
     // ═══════════════════════════════════════════════════════════
 
     public String getDisplayName() {
-        return displayName;
+        return net.minecraft.network.chat.Component.translatable(
+            "enum.npc_trait." + name().toLowerCase(java.util.Locale.ROOT)).getString();
     }
 
     public String getColorCode() {
@@ -137,20 +138,6 @@ public enum NPCPersonalityTrait {
     // ═══════════════════════════════════════════════════════════
     // BEHAVIOR METHODS
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Sollte NPC Polizei rufen?
-     */
-    public boolean shouldCallPolice() {
-        return ThreadLocalRandom.current().nextDouble() < policeCallChance;
-    }
-
-    /**
-     * Sollte NPC Gratis-Item geben?
-     */
-    public boolean shouldGiveFreeItem() {
-        return ThreadLocalRandom.current().nextDouble() < freeItemChance;
-    }
 
     /**
      * Berechnet finalen Preis basierend auf Trait

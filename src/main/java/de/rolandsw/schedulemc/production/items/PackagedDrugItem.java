@@ -5,6 +5,9 @@ import de.rolandsw.schedulemc.cannabis.items.CuredBudItem;
 import de.rolandsw.schedulemc.cannabis.items.TrimmedBudItem;
 import de.rolandsw.schedulemc.coca.items.CocaineItem;
 import de.rolandsw.schedulemc.coca.items.CrackRockItem;
+import de.rolandsw.schedulemc.lsd.LSDDosage;
+import de.rolandsw.schedulemc.lsd.items.BlotterItem;
+import de.rolandsw.schedulemc.mdma.items.EcstasyPillItem;
 import de.rolandsw.schedulemc.meth.items.MethItem;
 import de.rolandsw.schedulemc.mushroom.items.DriedMushroomItem;
 import de.rolandsw.schedulemc.poppy.items.HeroinItem;
@@ -36,7 +39,7 @@ import java.util.List;
 /**
  * Universelles verpacktes Drogen-Item
  * Speichert alle Informationen in NBT:
- * - DrugType (TOBACCO, COCAINE, HEROIN, METH, MUSHROOM, CANNABIS)
+ * - DrugType (TOBACCO, COCAINE, HEROIN, METH, MUSHROOM, CANNABIS, LSD, MDMA)
  * - ItemType (COCAINE, CRACK, TRIMMED_CANNABIS, CURED_CANNABIS, etc.)
  * - Weight (1g, 5g, 10g, 20g)
  * - Quality (als String, da verschiedene Enum-Typen)
@@ -61,6 +64,8 @@ public class PackagedDrugItem extends Item {
                item instanceof CrackRockItem ||
                item instanceof HeroinItem ||
                item instanceof MethItem ||
+               item instanceof BlotterItem ||
+               item instanceof EcstasyPillItem ||
                item instanceof DriedMushroomItem ||
                item instanceof TrimmedBudItem ||
                item instanceof CuredBudItem;
@@ -191,6 +196,7 @@ public class PackagedDrugItem extends Item {
                 case "CannabisQuality" -> CannabisQuality.valueOf(enumValue);
                 case "CrackQuality" -> CrackQuality.valueOf(enumValue);
                 case "MDMAQuality" -> MDMAQuality.valueOf(enumValue);
+                case "LSDDosage" -> LSDDosage.valueOf(enumValue);
                 default -> TobaccoQuality.GOOD;
             };
         } catch (IllegalArgumentException e) {
@@ -229,6 +235,19 @@ public class PackagedDrugItem extends Item {
     // ═══════════════════════════════════════════════════════════
     // PRICE CALCULATION
     // ═══════════════════════════════════════════════════════════
+
+    /** Preis-Editor: Meth, MDMA und LSD haben je Qualitätsstufe einen eigenen Eintrag. */
+    private static double configuredPriceFactor(DrugType drugType, ProductionQuality quality) {
+        String[] ids = switch (drugType) {
+            case METH -> new String[] {"METH_STANDARD", "METH_STANDARD", "METH_GOOD", "METH_BLUE_SKY"};
+            case MDMA -> new String[] {"MDMA_POOR", "MDMA_STANDARD", "MDMA_GOOD", "MDMA_PREMIUM"};
+            case LSD -> new String[] {"LSD_WEAK", "LSD_STANDARD", "LSD_STRONG", "LSD_BICYCLE_DAY"};
+            default -> null;
+        };
+        if (ids == null) return 1.0;
+        int level = Math.max(0, Math.min(ids.length - 1, quality.getLevel()));
+        return de.rolandsw.schedulemc.economy.EconomyController.getInstance().getPriceFactor(ids[level]);
+    }
 
     /**
      * Berechnet Verkaufspreis basierend auf Typ, Qualität, Variante und Gewicht
@@ -271,11 +290,13 @@ public class PackagedDrugItem extends Item {
                 case METH -> 3.00;
                 case MUSHROOM -> 3.50;
                 case CANNABIS -> 2.75;
+                case LSD -> 25.0;   // je Blotter-Tab (1 Stueck = 1 g)
+                case MDMA -> 30.0;  // je Pille (1 Stueck = 1 g)
             };
         }
 
         double qualityMultiplier = quality.getPriceMultiplier();
-        return basePricePerGram * weight * qualityMultiplier;
+        return basePricePerGram * weight * qualityMultiplier * configuredPriceFactor(drugType, quality);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -296,28 +317,28 @@ public class PackagedDrugItem extends Item {
             switch (itemType) {
                 case "CRACK":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.crack"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.crack"));
                     } else {
                         name = Component.translatable("item.packaged.crack");
                     }
                     break;
                 case "COCAINE":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.cocaine"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.cocaine"));
                     } else {
                         name = Component.translatable("item.packaged.cocaine");
                     }
                     break;
                 case "CURED_CANNABIS":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.cannabis_cured"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.cannabis_cured"));
                     } else {
                         name = Component.translatable("item.packaged.cannabis_cured");
                     }
                     break;
                 case "TRIMMED_CANNABIS":
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.translatable("item.packaged.cannabis"));
+                        name = variant.coloredName().copy().append(Component.translatable("item.packaged.cannabis"));
                     } else {
                         name = Component.translatable("item.packaged.cannabis");
                     }
@@ -325,17 +346,17 @@ public class PackagedDrugItem extends Item {
                 default:
                     // Fallback auf Standard-Logik
                     if (variant != null) {
-                        name = Component.literal(variant.getColoredName()).append(Component.literal(" " + drugType.getDisplayName()));
+                        name = variant.coloredName().copy().append(Component.literal(" ").append(drugType.displayName()));
                     } else {
-                        name = Component.literal(drugType.getColoredName());
+                        name = drugType.coloredName().copy();
                     }
             }
         } else {
             // Alte Logik für Items ohne ItemType (Backwards Compatibility)
             if (variant != null) {
-                name = Component.literal(variant.getColoredName()).append(Component.literal(" " + drugType.getDisplayName()));
+                name = variant.coloredName().copy().append(Component.literal(" ").append(drugType.displayName()));
             } else {
-                name = Component.literal(drugType.getColoredName());
+                name = drugType.coloredName().copy();
             }
         }
 
@@ -353,11 +374,11 @@ public class PackagedDrugItem extends Item {
 
         // Variante (falls vorhanden)
         if (variant != null) {
-            tooltip.add(Component.translatable("tooltip.packaged.type_label").append(variant.getColoredName()));
+            tooltip.add(Component.translatable("tooltip.packaged.type_label").append(variant.coloredName()));
         }
 
         // Qualität
-        tooltip.add(Component.translatable("tooltip.quality.label").append(quality.getColoredName()));
+        tooltip.add(Component.translatable("tooltip.quality.label").append(quality.coloredName()));
 
         // Gewicht
         tooltip.add(Component.translatable("tooltip.packaged.weight", weight));

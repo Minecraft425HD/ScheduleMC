@@ -118,16 +118,8 @@ public class WorldMapConfiguration implements SubSettingsManager {
         return cacheSize;
     }
 
-    public void setCacheSize(int cacheSize) {
-        this.cacheSize = cacheSize;
-        this.bindCacheSize();
-    }
-
     public boolean isOutputImages() {
         return outputImages;
     }
 
-    public void setOutputImages(boolean outputImages) {
-        this.outputImages = outputImages;
-    }
 }

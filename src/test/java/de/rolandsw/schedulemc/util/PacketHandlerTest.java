@@ -4,7 +4,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -31,18 +30,23 @@ import static org.mockito.Mockito.*;
  * of Minecraft's registry system. This causes NoClassDefFoundError in unit test
  * environments. These tests require a full Minecraft test harness.
  */
-@Disabled("Requires full Minecraft test environment - mocking ServerPlayer triggers static initialization")
 class PacketHandlerTest {
 
     private NetworkEvent.Context mockContext;
     private Supplier<NetworkEvent.Context> contextSupplier;
     private ServerPlayer mockPlayer;
 
+    @org.junit.jupiter.api.BeforeAll
+    static void initMinecraft() {
+        de.rolandsw.schedulemc.test.MinecraftTestBootstrap.init();
+    }
+
     @BeforeEach
     void setUp() {
         mockContext = mock(NetworkEvent.Context.class);
         contextSupplier = () -> mockContext;
         mockPlayer = mock(ServerPlayer.class);
+        when(mockPlayer.getName()).thenReturn(Component.literal("Tester"));
 
         // Default: enqueueWork executes immediately for testing
         when(mockContext.enqueueWork(any())).thenAnswer(invocation -> {
@@ -102,8 +106,8 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString())
-            .contains("Packet-Fehler")
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue()))
+            .contains("error.packet.failed")
             .contains("Test exception");
         verify(mockContext).setPacketHandled(true);
     }
@@ -144,7 +148,7 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Keine Berechtigung");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("no_permission");
         verify(mockContext).setPacketHandled(true);
     }
 
@@ -281,8 +285,8 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString())
-            .startsWith("§a✓")
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue()))
+            .startsWith("message.packet.success")
             .contains("Operation completed");
     }
 
@@ -295,8 +299,8 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString())
-            .startsWith("§c✗")
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue()))
+            .startsWith("message.packet.error")
             .contains("Something failed");
     }
 
@@ -309,8 +313,8 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString())
-            .startsWith("§7")
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue()))
+            .startsWith("message.packet.info")
             .contains("Information");
     }
 
@@ -323,8 +327,8 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString())
-            .startsWith("§e⚠")
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue()))
+            .startsWith("message.packet.warning")
             .contains("Be careful");
     }
 
@@ -352,7 +356,7 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString()).contains("äöü § special");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("äöü § special");
     }
 
     @Test
@@ -369,7 +373,7 @@ class PacketHandlerTest {
         // Assert
         ArgumentCaptor<Component> captor = ArgumentCaptor.forClass(Component.class);
         verify(mockPlayer).sendSystemMessage(captor.capture());
-        assertThat(captor.getValue().getString()).contains("Packet-Fehler");
+        assertThat(de.rolandsw.schedulemc.test.Texts.flatten(captor.getValue())).contains("error.packet.failed");
     }
 
     @Test
@@ -394,12 +398,12 @@ class PacketHandlerTest {
     void testEnqueueWork() {
         // Arrange
         boolean[] workEnqueued = {false};
-        when(mockContext.enqueueWork(any())).thenAnswer(invocation -> {
+        org.mockito.Mockito.doAnswer(invocation -> {
             workEnqueued[0] = true;
             Runnable task = invocation.getArgument(0);
             task.run();
             return null;
-        });
+        }).when(mockContext).enqueueWork(any());
         when(mockContext.getSender()).thenReturn(mockPlayer);
 
         // Act

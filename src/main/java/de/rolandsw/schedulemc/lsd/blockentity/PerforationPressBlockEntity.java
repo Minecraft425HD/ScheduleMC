@@ -1,10 +1,13 @@
 package de.rolandsw.schedulemc.lsd.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.lsd.BlotterDesign;
 import de.rolandsw.schedulemc.lsd.LSDDosage;
 import de.rolandsw.schedulemc.lsd.items.BlotterItem;
 import de.rolandsw.schedulemc.lsd.items.BlotterPaperItem;
-import de.rolandsw.schedulemc.lsd.items.LSDItems;
 import de.rolandsw.schedulemc.lsd.items.LSDSolutionItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -23,10 +26,11 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Perforations-Presse - Vierter und letzter Schritt der LSD-Herstellung
  * Träufelt LSD-Lösung auf Blotter-Papier und stanzt in Tabs
  */
-public class PerforationPressBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class PerforationPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int PRESS_TIME = 100; // 5 Sekunden pro Batch
     private static final int TABS_PER_PAPER = 9; // 9 Tabs pro Blotter-Papier (3x3)
+    private static final int MAX_TABS = 64; // ein Stapel Blotter
 
     private boolean lastActiveState = false;
     private ItemStack lsdSolution = ItemStack.EMPTY;
@@ -64,14 +68,6 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         blotterPaperCount = Math.min(blotterPaperCount + 1, 16);
         setChanged();
         return true;
-    }
-
-    /**
-     * Setzt das Blotter-Design
-     */
-    public void setDesign(BlotterDesign design) {
-        this.selectedDesign = design;
-        setChanged();
     }
 
     /**
@@ -120,7 +116,10 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -141,7 +140,8 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
                 // Berechne wie viele Blotter wir machen können
                 int possibleFromPaper = blotterPaperCount * TABS_PER_PAPER;
                 int possibleFromCharges = charges;
-                int actualTabs = Math.min(possibleFromPaper, possibleFromCharges);
+                // mehr als ein Stapel wuerde beim Speichern verloren gehen
+                int actualTabs = Math.min(Math.min(possibleFromPaper, possibleFromCharges), MAX_TABS);
 
                 // Verbrauche Ressourcen
                 int paperUsed = (int) Math.ceil((double) actualTabs / TABS_PER_PAPER);
@@ -185,14 +185,13 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     public boolean hasPaper() { return blotterPaperCount > 0; }
     public int getBlotterPaperCount() { return blotterPaperCount; }
     public BlotterDesign getSelectedDesign() { return selectedDesign; }
-    public ItemStack getLsdSolution() { return lsdSolution; }
     public float getProgress() { return (float) pressProgress / PRESS_TIME; }
 
     public int getExpectedTabs() {
         if (lsdSolution.isEmpty() || blotterPaperCount <= 0) return 0;
         int fromPaper = blotterPaperCount * TABS_PER_PAPER;
         int fromCharges = LSDSolutionItem.getCharges(lsdSolution);
-        return Math.min(fromPaper, fromCharges);
+        return Math.min(Math.min(fromPaper, fromCharges), MAX_TABS);
     }
 
     @Override
@@ -206,7 +205,7 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         if (!lsdSolution.isEmpty()) {
             CompoundTag solutionTag = new CompoundTag();
             lsdSolution.save(solutionTag);
-            tag.put("LSDLoesung", solutionTag);
+            tag.put("LSDSolution", solutionTag);
         }
         tag.putInt("BlotterPaper", blotterPaperCount);
         tag.putString("Design", selectedDesign.name());
@@ -223,7 +222,7 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        lsdSolution = tag.contains("LSDLoesung") ? ItemStack.of(tag.getCompound("LSDLoesung")) : ItemStack.EMPTY;
+        lsdSolution = tag.contains("LSDSolution") ? ItemStack.of(tag.getCompound("LSDSolution")) : ItemStack.EMPTY;
         blotterPaperCount = tag.getInt("BlotterPaper");
         if (tag.contains("Design")) {
             try {
@@ -249,5 +248,77 @@ public class PerforationPressBlockEntity extends BlockEntity implements IUtility
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(lsdSolution);
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.BLOTTER_PAPER.get(), blotterPaperCount));
+        contents.add(outputItem);
+        lsdSolution = ItemStack.EMPTY;
+        blotterPaperCount = 0;
+        outputItem = ItemStack.EMPTY;
+        isPressing = false;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.solution",
+                s -> s.getItem() instanceof de.rolandsw.schedulemc.lsd.items.LSDSolutionItem,
+                (carried, player, onlyOne) -> {
+                    if (addLSDSolution(carried) && !player.isCreative()) {
+                        carried.shrink(1);
+                    }
+                    return carried;
+                }, () -> lsdSolution.copy()),
+            new FedMachine.Input("gui.machine.slot.paper", s -> s.getItem() instanceof de.rolandsw.schedulemc.lsd.items.BlotterPaperItem,
+                FedMachine.units(this::addBlotterPaper),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.BLOTTER_PAPER.get(), blotterPaperCount)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputItem.copy();
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress()), selectedDesign.ordinal(),
+            hasSolution() && hasPaper() && !isPressing() && !hasOutput() ? 1 : 0, getExpectedTabs(), isPressing() ? 1 : 0};
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        return List.of(FedMachine.progressLine(values),
+            Component.translatable("gui.machine.expected_tabs", values[3]));
+    }
+
+    @Override
+    public List<FedMachine.Action> actions(int[] values) {
+        String design = de.rolandsw.schedulemc.lsd.BlotterDesign.values()[values[1]].getColoredName().getString();
+        return List.of(
+            new FedMachine.Action(Component.translatable("gui.machine.action.design", design), values[4] == 0),
+            new FedMachine.Action(Component.translatable("gui.machine.action.press"), values[2] == 1));
+    }
+
+    @Override
+    public void runAction(int id, ServerPlayer player) {
+        if (id == 0 && !isPressing()) {
+            cycleDesign();
+        } else if (id == 1) {
+            startPressing();
+        }
     }
 }

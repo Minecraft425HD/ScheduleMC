@@ -67,7 +67,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1 || slot == 2) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -104,11 +104,12 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerBeer = itemHandler.getStackInSlot(0);
         ItemStack handlerContainer = itemHandler.getStackInSlot(1);
         ItemStack handlerCap = itemHandler.getStackInSlot(2);
 
-        if (!handlerBeer.isEmpty() && beerSource.isEmpty()) {
+        if (!handlerBeer.isEmpty() && !ItemStack.isSameItemSameTags(beerSource, handlerBeer)) {
             beerSource = handlerBeer.copy();
 
             // Extract beer data from NBT
@@ -154,7 +155,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             beerSource = handlerBeer.copy();
         }
 
-        if (!handlerContainer.isEmpty() && containerStack.isEmpty()) {
+        if (!handlerContainer.isEmpty() && !ItemStack.isSameItemSameTags(containerStack, handlerContainer)) {
             containerStack = handlerContainer.copy();
 
             // Determine processing method and bottle size from container
@@ -176,20 +177,23 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
             containerStack = handlerContainer.copy();
         }
 
-        if (!handlerCap.isEmpty() && capStack.isEmpty()) {
+        if (!handlerCap.isEmpty() && !ItemStack.isSameItemSameTags(capStack, handlerCap)) {
             capStack = handlerCap.copy();
         } else if (handlerCap.isEmpty()) {
             capStack = ItemStack.EMPTY;
         } else {
             capStack = handlerCap.copy();
         }
+        outputStack = itemHandler.getStackInSlot(3).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, beerSource.copy());
-        itemHandler.setStackInSlot(1, containerStack.copy());
-        itemHandler.setStackInSlot(2, capStack.copy());
-        itemHandler.setStackInSlot(3, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, beerSource.copy());
+            itemHandler.setStackInSlot(1, containerStack.copy());
+            itemHandler.setStackInSlot(2, capStack.copy());
+            itemHandler.setStackInSlot(3, outputStack.copy());
+        });
     }
 
     public int getBottlingProgress() {
@@ -213,8 +217,12 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 
@@ -282,7 +290,7 @@ public class BottlingStationBlockEntity extends AbstractItemHandlerBlockEntity i
 
     @Override
     public boolean isActivelyConsuming() {
-        return !beerSource.isEmpty() && !containerStack.isEmpty() && !capStack.isEmpty();
+        return !beerSource.isEmpty() && !containerStack.isEmpty() && !capStack.isEmpty() && outputStack.isEmpty();
     }
 
     @Override

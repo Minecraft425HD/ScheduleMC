@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -82,15 +83,13 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
         fields = List.of(residential, commercial, industrial, shop, publicPlot, government, prison, towingYard);
         refreshFieldLayout();
 
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("Save")),
-            button -> saveAndClose()
-        ).bounds(this.width / 2 - 100, this.height - 34, 98, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 34, 98, 20, 
+            Component.literal(ConfigLabel.t("Save")), button -> saveAndClose()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 + 2, this.height - 34, 98, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 + 2, this.height - 34, 98, 20, 
+            Component.literal(ConfigLabel.t("Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
 
         updateFocusedSuggestion();
     }
@@ -111,7 +110,7 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
         for (int i = 0; i < fields.size(); i++) {
             EditBox field = fields.get(i);
             int y = START_Y + i * ROW_SPACING - scrollOffset;
-            boolean visible = y >= START_Y - 4 && y <= START_Y + listHeight - 18;
+            boolean visible = y >= START_Y && y <= START_Y + listHeight - 18;
 
             field.setX(FIELD_X);
             field.setY(y);
@@ -257,7 +256,7 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
         }
 
         String match = findBestMatch(token);
-        focused.setSuggestion(match == null ? "" : match);
+        focused.setSuggestion(match == null || this.font.width(focused.getValue() + match) > focused.getInnerWidth() ? "" : match);
         currentSuggestionText = match == null ? "" : match;
     }
 
@@ -307,12 +306,6 @@ public class PlotBlockRestrictionConfigScreen extends Screen {
         int comma = fullText.lastIndexOf(',');
         if (comma < 0) return fullText.trim();
         return fullText.substring(comma + 1).trim();
-    }
-
-    private String replaceCurrentToken(String fullText, String replacement) {
-        int comma = fullText.lastIndexOf(',');
-        if (comma < 0) return replacement;
-        return fullText.substring(0, comma + 1) + replacement;
     }
 
     private String mergeCompletion(String fullText, String currentToken, String completion) {

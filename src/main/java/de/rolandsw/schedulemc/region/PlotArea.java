@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.region;
 
+import de.rolandsw.schedulemc.util.UuidText;
 import net.minecraft.core.BlockPos;
 
 import java.util.HashSet;
@@ -38,6 +39,7 @@ public class PlotArea {
     private long rentalStartDate;         // Mietbeginn (System.currentTimeMillis())
     private long rentalEndDate;           // Mietende (0 = unbefristet)
     private boolean forRent;              // Zur Miete verfügbar?
+    private double depositPaid;           // beim Einzug bezahlte Kaution
 
     // ═══════════════════════════════════════════════════════════
     // RECHTE
@@ -72,10 +74,9 @@ public class PlotArea {
     // ═══════════════════════════════════════════════════════════
 
     public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
 
     public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setName(String name) { PlotRegion.touchAreas(); this.name = name; }
 
     public String getParentPlotId() { return parentPlotId; }
 
@@ -83,28 +84,13 @@ public class PlotArea {
     public BlockPos getMaxCorner() { return maxCorner; }
 
     public double getMonthlyRent() { return monthlyRent; }
-    public void setMonthlyRent(double rent) { this.monthlyRent = rent; }
+    public void setMonthlyRent(double rent) { PlotRegion.touchAreas(); this.monthlyRent = rent; }
 
     public String getRenterUUID() { return renterUUID != null ? renterUUID : ""; }
-    public void setRenterUUID(String uuid) { this.renterUUID = uuid; }
-
-    public UUID getRenterUUIDAsUUID() {
-        if (renterUUID == null || renterUUID.isEmpty()) return null;
-        try {
-            return UUID.fromString(renterUUID);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
-    }
-
-    public long getRentalStartDate() { return rentalStartDate; }
-    public void setRentalStartDate(long date) { this.rentalStartDate = date; }
-
-    public long getRentalEndDate() { return rentalEndDate; }
-    public void setRentalEndDate(long date) { this.rentalEndDate = date; }
+    public void setRenterUUID(String uuid) { PlotRegion.touchAreas(); this.renterUUID = uuid; }
 
     public boolean isForRent() { return forRent; }
-    public void setForRent(boolean forRent) { this.forRent = forRent; }
+    public void setForRent(boolean forRent) { PlotRegion.touchAreas(); this.forRent = forRent; }
 
     public Set<String> getTrustedPlayers() {
         if (trustedPlayers == null) trustedPlayers = new HashSet<>();
@@ -173,6 +159,7 @@ public class PlotArea {
      * Beendet die Miete
      */
     public void endRent() {
+        PlotRegion.touchAreas();
         this.renterUUID = "";
         this.rentalStartDate = 0;
         this.rentalEndDate = 0;
@@ -182,7 +169,21 @@ public class PlotArea {
     /**
      * Startet neue Miete
      */
+    /** Gibt die hinterlegte Kaution genau einmal heraus. */
+    public double takeDeposit() {
+        double deposit = depositPaid;
+        depositPaid = 0;
+        return deposit;
+    }
+
+    public void startRent(UUID renter, int durationDays, double deposit) {
+        PlotRegion.touchAreas();
+        this.depositPaid = deposit;
+        startRent(renter, durationDays);
+    }
+
     public void startRent(UUID renter, int durationDays) {
+        PlotRegion.touchAreas();
         this.renterUUID = renter.toString();
         this.rentalStartDate = System.currentTimeMillis();
 
@@ -198,18 +199,21 @@ public class PlotArea {
     // ═══════════════════════════════════════════════════════════
 
     public void addTrustedPlayer(UUID uuid) {
+        PlotRegion.touchAreas();
         getTrustedPlayers().add(uuid.toString());
     }
 
     public void removeTrustedPlayer(UUID uuid) {
+        PlotRegion.touchAreas();
         getTrustedPlayers().remove(uuid.toString());
     }
 
     public boolean isTrusted(UUID uuid) {
-        return getTrustedPlayers().contains(uuid.toString());
+        return getTrustedPlayers().contains(UuidText.of(uuid));
     }
 
     public void clearTrustedPlayers() {
+        PlotRegion.touchAreas();
         getTrustedPlayers().clear();
     }
 
@@ -225,7 +229,7 @@ public class PlotArea {
         if (uuid == null) return false;
 
         // Ist Mieter?
-        if (isRented() && uuid.toString().equals(renterUUID)) {
+        if (isRented() && UuidText.of(uuid).equals(renterUUID)) {
             return true;
         }
 
@@ -238,7 +242,7 @@ public class PlotArea {
      * (Nur Mieter, nicht Trusted Players)
      */
     public boolean canManage(UUID uuid) {
-        return isRented() && uuid.toString().equals(renterUUID);
+        return isRented() && UuidText.of(uuid).equals(renterUUID);
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -51,7 +51,7 @@ public class BountyCommand {
      * Zeigt alle aktiven Bounties
      */
     private static int listBounties(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.bounty.fetch_error").getString(),
+        return CommandExecutor.executePlayerCommand(ctx, "command.bounty.fetch_error",
             player -> {
                 BountyManager manager = BountyManager.initialize(player.getServer());
                 List<BountyData> bounties = manager.getTopBounties(10);
@@ -99,7 +99,7 @@ public class BountyCommand {
      * Platziert Kopfgeld
      */
     private static int placeBounty(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.bounty.place_error").getString(),
+        return CommandExecutor.executePlayerCommand(ctx, "command.bounty.place_error",
             player -> {
                 try {
                     ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
@@ -110,7 +110,7 @@ public class BountyCommand {
                     InputValidation.ValidationResult validation = InputValidation.validateAmount(amount);
                     if (validation.isFailure()) {
                         CommandExecutor.sendFailure(ctx.getSource(),
-                            Component.translatable("command.bounty.invalid_amount", validation.getErrorMessage()).getString());
+                            Component.translatable("command.bounty.invalid_amount", validation.getErrorMessage()));
                         return;
                     }
 
@@ -118,7 +118,7 @@ public class BountyCommand {
                     InputValidation.ValidationResult nameValidation = InputValidation.validateName(reason);
                     if (nameValidation.isFailure()) {
                         CommandExecutor.sendFailure(ctx.getSource(),
-                            Component.translatable("command.bounty.invalid_reason", nameValidation.getErrorMessage()).getString());
+                            Component.translatable("command.bounty.invalid_reason", nameValidation.getErrorMessage()));
                         return;
                     }
 
@@ -132,12 +132,12 @@ public class BountyCommand {
                         ));
                     } else {
                         CommandExecutor.sendFailure(ctx.getSource(),
-                            Component.translatable("command.bounty.place_failed").getString()
+                            Component.translatable("command.bounty.place_failed")
                         );
                     }
                 } catch (Exception e) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        Component.translatable("command.bounty.place_exception", e.getMessage()).getString());
+                        Component.translatable("command.bounty.place_exception", e.getMessage()));
                 }
             });
     }
@@ -146,7 +146,7 @@ public class BountyCommand {
      * Zeigt eigenes Bounty
      */
     private static int showOwnBounty(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.bounty.fetch_error").getString(),
+        return CommandExecutor.executePlayerCommand(ctx, "command.bounty.fetch_error",
             player -> {
                 BountyManager manager = BountyManager.initialize(player.getServer());
                 BountyData bounty = manager.getActiveBounty(player.getUUID());
@@ -163,7 +163,7 @@ public class BountyCommand {
      * Zeigt Bounty eines anderen Spielers
      */
     private static int showTargetBounty(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.bounty.fetch_error").getString(),
+        return CommandExecutor.executePlayerCommand(ctx, "command.bounty.fetch_error",
             player -> {
                 try {
                     ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
@@ -182,7 +182,7 @@ public class BountyCommand {
                     }
                 } catch (Exception e) {
                     CommandExecutor.sendFailure(ctx.getSource(),
-                        Component.translatable("command.bounty.player_not_found").getString());
+                        Component.translatable("command.bounty.player_not_found"));
                 }
             });
     }
@@ -191,7 +191,7 @@ public class BountyCommand {
      * Zeigt Bounty-Historie
      */
     private static int showHistory(CommandContext<CommandSourceStack> ctx) {
-        return CommandExecutor.executePlayerCommand(ctx, Component.translatable("command.bounty.history_error").getString(),
+        return CommandExecutor.executePlayerCommand(ctx, "command.bounty.history_error",
             player -> {
                 BountyManager manager = BountyManager.initialize(player.getServer());
                 List<BountyData> history = manager.getBountyHistory(player.getUUID());
@@ -207,7 +207,7 @@ public class BountyCommand {
                 for (BountyData bounty : history) {
                     if (count >= 5) break; // Nur letzte 5
 
-                    String status = bounty.isClaimed() ? Component.translatable("command.bounty.claimed").getString() : Component.translatable("command.bounty.expired").getString();
+                    Component status = bounty.isClaimed() ? Component.translatable("command.bounty.claimed") : Component.translatable("command.bounty.expired");
                     player.sendSystemMessage(Component.translatable(
                         "command.bounty.history_entry",
                         bounty.getFormattedDate(),

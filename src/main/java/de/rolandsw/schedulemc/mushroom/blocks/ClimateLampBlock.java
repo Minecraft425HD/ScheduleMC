@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.mushroom.blocks;
 
 import de.rolandsw.schedulemc.mushroom.blockentity.ClimateLampBlockEntity;
-import de.rolandsw.schedulemc.mushroom.blockentity.MushroomBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -70,7 +69,7 @@ public class ClimateLampBlock extends Block implements EntityBlock {
             TemperatureMode currentMode = state.getValue(MODE);
             player.displayClientMessage(Component.translatable(
                     "block.climate_lamp.info", tier.getColoredName(), currentMode.getColoredName()
-            ), true);
+            ), false);
             return InteractionResult.SUCCESS;
         }
 
@@ -91,8 +90,8 @@ public class ClimateLampBlock extends Block implements EntityBlock {
     public int getLightEmission(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
         TemperatureMode mode = state.getValue(MODE);
         return switch (mode) {
-            case COLD -> 4;   // Leichtes blaues Licht
-            case WARM -> 8;   // Wärmeres Licht
+            case COLD -> 2;   // Leichtes blaues Licht
+            case WARM -> 3;   // schwach, damit die Pilze daneben dunkel bleiben
             case OFF -> 0;
         };
     }

@@ -56,13 +56,6 @@ public class ClientGangCache {
         return playerInfos.get(playerUUID);
     }
 
-    /**
-     * Alle Player-Infos (fuer TAB-Liste Sortierung).
-     */
-    public static Map<UUID, PlayerGangInfo> getAllPlayerInfos() {
-        return playerInfos;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // EIGENE GANG-DATEN (Gang-App)
     // ═══════════════════════════════════════════════════════════

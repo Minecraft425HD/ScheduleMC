@@ -27,6 +27,7 @@ import de.rolandsw.schedulemc.npc.goals.PolicePatrolGoal;
 import de.rolandsw.schedulemc.npc.goals.PoliceStationGoal;
 import de.rolandsw.schedulemc.npc.menu.NPCInteractionMenu;
 import de.rolandsw.schedulemc.npc.pathfinding.NPCPathNavigation;
+import de.rolandsw.schedulemc.npc.pathfinding.NPCWalker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -50,7 +51,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 
 import javax.annotation.Nullable;
@@ -75,6 +75,8 @@ public class CustomNPCEntity extends PathfinderMob {
         SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BANK_CATEGORY_ORDINAL =
         SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> ON_WORK_PLOT =
+        SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SERVICE_CATEGORY_ORDINAL =
         SynchedEntityData.defineId(CustomNPCEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> PERSONALITY =
@@ -128,6 +130,12 @@ public class CustomNPCEntity extends PathfinderMob {
     private int activityStatusUpdateCounter = 0;
     private static final int ACTIVITY_STATUS_UPDATE_INTERVAL = 100; // Alle 100 Ticks (5 Sekunden)
 
+    private final NPCWalker walker = new NPCWalker(this);
+
+    public NPCWalker getWalker() {
+        return walker;
+    }
+
     public CustomNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         this.npcData = new NPCData();
@@ -157,8 +165,9 @@ public class CustomNPCEntity extends PathfinderMob {
         this.entityData.define(NPC_TYPE_ORDINAL, 0); // CITIZEN
         this.entityData.define(MERCHANT_CATEGORY_ORDINAL, 0); // HARDWARE_STORE
         this.entityData.define(BANK_CATEGORY_ORDINAL, 0); // BANKER
+        this.entityData.define(ON_WORK_PLOT, false);
         this.entityData.define(SERVICE_CATEGORY_ORDINAL, 0); // TOWING_SERVICE
-        this.entityData.define(PERSONALITY, NPCPersonality.AUSGEWOGEN.name()); // Standard-Persönlichkeit
+        this.entityData.define(PERSONALITY, NPCPersonality.BALANCED.name()); // Standard-Persönlichkeit
         this.entityData.define(ACTIVITY_STATUS, NPCActivityStatus.ROAMING.ordinal()); // Standard: Unterwegs
         // NPC Life System - Emotion syncing für Client-Rendering
         this.entityData.define(EMOTION_STATE, 0); // EmotionState.NEUTRAL.ordinal()
@@ -179,6 +188,9 @@ public class CustomNPCEntity extends PathfinderMob {
 
         // Registriere ALLE Goals - die Goals prüfen selbst ob sie aktiv sein sollen
         // Police Goals (nur aktiv für POLICE NPCs)
+        this.goalSelector.addGoal(1, new de.rolandsw.schedulemc.npc.goals.QuestEscortGoal(this)); // Eskort-Quests (nur aktiv bei aktiver Quest)
+        this.goalSelector.addGoal(1, new de.rolandsw.schedulemc.npc.goals.PoliceCombatGoal(this)); // Kampf (Gegenwehr/Schiessbefehl)
+        this.goalSelector.addGoal(1, new de.rolandsw.schedulemc.npc.goals.PolicePursuitGoal(this)); // Verfolgung (Befehl aus PoliceAIHandler/PoliceDirector)
         this.goalSelector.addGoal(2, new PolicePatrolGoal(this)); // Patrouillieren zwischen Punkten
         this.goalSelector.addGoal(3, new PoliceStationGoal(this)); // An Station bleiben (wenn keine Patrol)
 
@@ -188,7 +200,16 @@ public class CustomNPCEntity extends PathfinderMob {
         this.goalSelector.addGoal(6, new MoveToLeisureGoal(this)); // Zu Freizeitorten gehen (Freizeit)
 
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F)); // Spieler anschauen
+        this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, CustomNPCEntity.class, 6.0F)); // Andere NPCs ansehen
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this)); // Zufällig umschauen
+    }
+
+    /** NPCs do not push each other: two of them would jam in a doorway or on a narrow sidewalk. */
+    @Override
+    protected void doPush(net.minecraft.world.entity.Entity other) {
+        if (!(other instanceof CustomNPCEntity)) {
+            super.doPush(other);
+        }
     }
 
     @Override
@@ -200,15 +221,24 @@ public class CustomNPCEntity extends PathfinderMob {
         return PathfinderMob.createMobAttributes()
             .add(Attributes.MAX_HEALTH, 20.0D)
             .add(Attributes.MOVEMENT_SPEED, 0.3D)
-            .add(Attributes.FOLLOW_RANGE, 32.0D);
+            .add(Attributes.FOLLOW_RANGE, 32.0D)
+            .add(Attributes.ATTACK_DAMAGE, 3.0D); // Begleiter greifen an (doHurtTarget)
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!this.level().isClientSide && player instanceof ServerPlayer serverPlayer) {
+            // Der eigene Begleiter oeffnet seine Tasche
+            if (temporaryCompanion && de.rolandsw.schedulemc.npc.life.companion.CompanionEventHandler
+                    .openInventory(serverPlayer, this)) {
+                return InteractionResult.SUCCESS;
+            }
             // Normal: Öffne Interaktions-GUI (auch für TOW_TRUCK_DRIVER)
             // Rechnungen können über die GUI aufgerufen werden
-            openInteractionMenu(serverPlayer);
+            // Ein Missionsschritt mit diesem NPC geht dem normalen Menue vor
+            if (hand != InteractionHand.MAIN_HAND || !de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onNpcInteract(serverPlayer, this)) {
+                openInteractionMenu(serverPlayer);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -271,7 +301,19 @@ public class CustomNPCEntity extends PathfinderMob {
     /**
      * Öffnet das Interaktionsmenü für den Spieler
      */
+    /**
+     * Sends the full NPC data (schedule, missions, dialogue, inventory, personality ...) to one player.
+     * The client-side entity only knows the synched entity data, so this must happen before a menu that
+     * reads {@link NPCData} on the client is opened.
+     */
+    public void sendDataTo(ServerPlayer player) {
+        de.rolandsw.schedulemc.npc.network.NPCNetworkHandler.sendToPlayer(
+            new de.rolandsw.schedulemc.npc.network.SyncNPCDataPacket(this.getId(), npcData.save(new CompoundTag())), player);
+    }
+
     private void openInteractionMenu(ServerPlayer player) {
+        sendDataTo(player);
+        holdFor(player, BehaviorState.CONVERSING);
         NetworkHooks.openScreen(player, new SimpleMenuProvider(
             (id, playerInventory, p) -> new NPCInteractionMenu(id, playerInventory, this),
             Component.literal(this.getNpcName())
@@ -325,6 +367,7 @@ public class CustomNPCEntity extends PathfinderMob {
             playerLookupCounter++;
             if (playerLookupCounter >= PLAYER_LOOKUP_INTERVAL) {
                 playerLookupCounter = 0;
+                this.entityData.set(ON_WORK_PLOT, checkOnWorkPlot());
 
                 if (npcData.getBehavior().shouldLookAtPlayer()) {
                     Player nearestPlayer = this.level().getNearestPlayer(this, 8.0D);
@@ -450,6 +493,22 @@ public class CustomNPCEntity extends PathfinderMob {
         return distance < 25; // 5 Blöcke Radius
     }
 
+    /** Whether the NPC stands on the plot it works on. Merchants only sell there. */
+    public boolean isOnWorkPlot() {
+        return level().isClientSide ? this.entityData.get(ON_WORK_PLOT) : checkOnWorkPlot();
+    }
+
+    private boolean checkOnWorkPlot() {
+        net.minecraft.core.BlockPos workPos = npcData.getLocationData().getWorkLocation();
+        if (workPos == null) {
+            return false;
+        }
+        de.rolandsw.schedulemc.region.PlotRegion plot =
+            de.rolandsw.schedulemc.region.PlotManager.getPlotAt(workPos);
+        // Without a plot around the work location, standing close to it counts
+        return plot != null ? plot.contains(blockPosition()) : isAtWorkLocation();
+    }
+
     /**
      * Prüft ob der NPC zuhause ist
      */
@@ -522,6 +581,9 @@ public class CustomNPCEntity extends PathfinderMob {
     @Override
     public void onAddedToWorld() {
         super.onAddedToWorld();
+        if (!level().isClientSide && !temporaryCompanion) {
+            NPCNameRegistry.updateEntityId(getNpcName(), getId());
+        }
 
         // Nur Server-Side registrieren
         if (!this.level().isClientSide && this.level() instanceof ServerLevel) {
@@ -564,9 +626,18 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     // Custom Name Handling
+    private String cachedNameText;
+    private Component cachedName;
+
     @Override
     public Component getName() {
-        return Component.literal(getNpcName());
+        // asked for several times per frame; the text is only built when the name changes
+        String name = getNpcName();
+        if (cachedName == null || !name.equals(cachedNameText)) {
+            cachedName = Component.literal(name);
+            cachedNameText = name;
+        }
+        return cachedName;
     }
 
     @Override
@@ -583,6 +654,22 @@ public class CustomNPCEntity extends PathfinderMob {
     // Getters & Setters
     public NPCData getNpcData() {
         return npcData;
+    }
+
+    /** Beschworene Begleiter gehoeren dem CompanionManager und werden nicht mit der Welt gespeichert. */
+    private boolean temporaryCompanion;
+
+    public void markTemporaryCompanion() {
+        this.temporaryCompanion = true;
+    }
+
+    public boolean isTemporaryCompanion() {
+        return temporaryCompanion;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !temporaryCompanion && super.shouldBeSaved();
     }
 
     public void setNpcData(NPCData data) {
@@ -643,21 +730,13 @@ public class CustomNPCEntity extends PathfinderMob {
     public NPCPersonality getPersonality() {
         String personalityStr = this.entityData.get(PERSONALITY);
         if (personalityStr.isEmpty()) {
-            return NPCPersonality.AUSGEWOGEN; // Standard-Persönlichkeit
+            return NPCPersonality.BALANCED; // Standard-Persönlichkeit
         }
         try {
             return NPCPersonality.valueOf(personalityStr);
         } catch (IllegalArgumentException e) {
-            return NPCPersonality.AUSGEWOGEN;
+            return NPCPersonality.BALANCED;
         }
-    }
-
-    /**
-     * Setzt die Persönlichkeit des NPCs
-     */
-    public void setPersonality(NPCPersonality personality) {
-        npcData.getCustomData().putString("personality", personality.name());
-        this.entityData.set(PERSONALITY, personality.name());
     }
 
     // Gecachtes enum-Array um wiederholte Allokation durch .values() zu vermeiden
@@ -678,14 +757,6 @@ public class CustomNPCEntity extends PathfinderMob {
     // ═══════════════════════════════════════════════════════════
     // COMPONENT SYSTEM
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Gibt den Component-Holder zurueck fuer Zugriff auf modulare Komponenten.
-     * Beispiel: entity.getComponents().getComponent(DrivingComponent.class)
-     */
-    public NPCComponentHolder getComponents() {
-        return components;
-    }
 
     /**
      * Shortcut: Holt eine bestimmte Komponente nach Typ.
@@ -741,28 +812,11 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     /**
-     * Aktiviert/Deaktiviert das Life-System
-     */
-    public void setLifeSystemEnabled(boolean enabled) {
-        this.lifeSystemEnabled = enabled;
-        if (lifeData != null) {
-            lifeData.setEnabled(enabled);
-        }
-    }
-
-    /**
      * Gibt die aktuelle Emotion zurück (Client-safe via synced data)
      */
     public EmotionState getCurrentEmotion() {
         int ordinal = this.entityData.get(EMOTION_STATE);
         return EmotionState.fromOrdinal(ordinal);
-    }
-
-    /**
-     * Gibt die Emotions-Intensität zurück (Client-safe via synced data)
-     */
-    public float getEmotionIntensity() {
-        return this.entityData.get(EMOTION_INTENSITY);
     }
 
     /**
@@ -777,6 +831,19 @@ public class CustomNPCEntity extends PathfinderMob {
      */
     public BehaviorState getBehaviorState() {
         return behaviorEngine != null ? behaviorEngine.getCurrentState() : BehaviorState.IDLE;
+    }
+
+    /** A player opened a menu of this NPC: it stays put until the menu closes. */
+    public void holdFor(Player player, BehaviorState state) {
+        if (behaviorEngine != null) {
+            behaviorEngine.beginInteraction(player, state);
+        }
+    }
+
+    /** Talking, trading or reacting to danger: the daily schedule does not walk the NPC away. */
+    public boolean isBusy() {
+        BehaviorState state = getBehaviorState();
+        return state.isEmergency() || state == BehaviorState.CONVERSING || state == BehaviorState.TRADING;
     }
 
     /**
@@ -902,6 +969,12 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     // Verhindern von Despawning
+    /** Beim Fahren ist das Fahrzeug um den NPC herum mit sichtbar. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return isDriving() ? super.getBoundingBoxForCulling().inflate(3) : super.getBoundingBoxForCulling();
+    }
+
     @Override
     public boolean isPersistenceRequired() {
         return true;
@@ -918,6 +991,10 @@ public class CustomNPCEntity extends PathfinderMob {
     }
 
     // Verhindern von Schaden (optional - kann angepasst werden)
+    public void setMissionVulnerable(boolean vulnerable) {
+        this.missionVulnerable = vulnerable;
+    }
+
     @Override
     public boolean isInvulnerable() {
         // Im normalen Zustand sind NPCs unverwundbar.
@@ -925,23 +1002,9 @@ public class CustomNPCEntity extends PathfinderMob {
         return !missionVulnerable;
     }
 
-    /** Aktiviert oder deaktiviert die Verwundbarkeit fuer Missionsszenarien. */
-    public void setMissionVulnerable(boolean vulnerable) {
-        this.missionVulnerable = vulnerable;
-    }
-
-    public boolean isMissionVulnerable() {
-        return missionVulnerable;
-    }
-
     /** Setzt den Spieler, dem dieser NPC als Captive folgt (null = normaler Zustand). */
     public void setCaptiveFollower(@Nullable java.util.UUID playerUUID) {
         this.captiveFollower = playerUUID;
-    }
-
-    @Nullable
-    public java.util.UUID getCaptiveFollower() {
-        return captiveFollower;
     }
 
     // Cleanup bei Entity-Removal
@@ -952,6 +1015,11 @@ public class CustomNPCEntity extends PathfinderMob {
         if (!this.level().isClientSide) {
             // Unregistriere aus NPCEntityRegistry
             NPCEntityRegistry.unregisterNPC(this);
+
+            // Polizei-Zustand (Magazin, Befehle, Verfolgungsziel) freigeben
+            if (getNpcType() == NPCType.POLICE) {
+                de.rolandsw.schedulemc.npc.events.PoliceAIHandler.cleanupNPC(getUUID());
+            }
 
             // Unregistriere Namen aus dem Registry
             String npcName = getNpcName();

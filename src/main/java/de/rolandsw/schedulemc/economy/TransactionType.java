@@ -52,7 +52,12 @@ public enum TransactionType {
         return Component.translatable("enum.transaction_type." + this.name().toLowerCase(Locale.ROOT));
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable("enum.transaction_type." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
-        return Component.translatable("enum.transaction_type." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return displayName().getString();
     }
 }

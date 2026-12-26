@@ -134,15 +134,6 @@ public class CompanionData {
     }
 
     /**
-     * Setzt den Begleiter auf "Warten"
-     */
-    public void setWaiting(BlockPos position) {
-        this.state = CompanionState.WAITING;
-        this.currentCommand = CompanionCommand.STAY;
-        this.waitPosition = position;
-    }
-
-    /**
      * Gibt einen Befehl
      */
     public boolean giveCommand(CompanionCommand command) {
@@ -191,24 +182,25 @@ public class CompanionData {
     /**
      * Wird jeden Tick aufgerufen
      */
-    public void tick() {
-        ticksSinceOwnerInteraction++;
+    public void tick(int elapsedTicks) {
+        int before = ticksSinceOwnerInteraction;
+        ticksSinceOwnerInteraction += elapsedTicks;
 
         // Zufriedenheit sinkt über Zeit
         if (ticksSinceOwnerInteraction > 6000) { // 5 Minuten
-            satisfaction = Math.max(0, satisfaction - 0.01f);
+            satisfaction = Math.max(0, satisfaction - 0.01f * elapsedTicks);
         }
 
         // Loyalität sinkt bei niedriger Zufriedenheit
-        if (satisfaction < 20 && ticksSinceOwnerInteraction % 1200 == 0) {
+        if (satisfaction < 20 && ticksSinceOwnerInteraction / 1200 != before / 1200) {
             loyalty = Math.max(0, loyalty - 1);
         }
 
         // Respawn-Cooldown
         if (respawnCooldown > 0) {
-            respawnCooldown--;
+            respawnCooldown -= elapsedTicks;
             if (respawnCooldown <= 0) {
-                summonable = true;
+                onRevive(); // sonst bliebe der Begleiter trotz Ablauf der Wartezeit kampfunfaehig
             }
         }
     }
@@ -283,6 +275,10 @@ public class CompanionData {
     /**
      * Holt das Inventar
      */
+    public void setWaitPosition(BlockPos waitPosition) {
+        this.waitPosition = waitPosition;
+    }
+
     public NonNullList<ItemStack> getInventory() {
         return inventory;
     }
@@ -307,16 +303,6 @@ public class CompanionData {
             }
         }
         return false;
-    }
-
-    /**
-     * Prüft ob das Inventar voll ist
-     */
-    public boolean isInventoryFull() {
-        for (ItemStack stack : inventory) {
-            if (stack.isEmpty()) return false;
-        }
-        return true;
     }
 
     /**
@@ -363,13 +349,6 @@ public class CompanionData {
 
     public boolean isSummonable() { return summonable; }
     public int getRespawnCooldown() { return respawnCooldown; }
-
-    /**
-     * Berechnet die aktuelle Angriffsstärke
-     */
-    public float getAttackDamage() {
-        return type.getBaseAttack() * (1 + (level - 1) * 0.1f) * type.getCombatMultiplier();
-    }
 
     /**
      * Berechnet die Bewegungsgeschwindigkeit

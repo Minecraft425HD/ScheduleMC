@@ -88,16 +88,6 @@ public class DialogueNode {
     }
 
     /**
-     * Fügt mehrere Optionen hinzu
-     */
-    public DialogueNode addOptions(DialogueOption... options) {
-        for (DialogueOption option : options) {
-            this.options.add(option);
-        }
-        return this;
-    }
-
-    /**
      * Fügt eine Entry-Aktion hinzu
      */
     public DialogueNode addEntryAction(DialogueAction action) {
@@ -127,14 +117,6 @@ public class DialogueNode {
     public DialogueNode autoNext(String nodeId, int delayTicks) {
         this.autoNextNodeId = nodeId;
         this.autoNextDelay = delayTicks;
-        return this;
-    }
-
-    /**
-     * Setzt den Sprechernamen
-     */
-    public DialogueNode speaker(String name) {
-        this.speakerName = name;
         return this;
     }
 
@@ -219,20 +201,8 @@ public class DialogueNode {
         return text;
     }
 
-    public List<ConditionalText> getConditionalTexts() {
-        return conditionalTexts;
-    }
-
     public List<DialogueOption> getOptions() {
         return options;
-    }
-
-    public List<DialogueAction> getEntryActions() {
-        return entryActions;
-    }
-
-    public DialogueCondition getEntryCondition() {
-        return entryCondition;
     }
 
     @Nullable
@@ -240,18 +210,9 @@ public class DialogueNode {
         return autoNextNodeId;
     }
 
-    public int getAutoNextDelay() {
-        return autoNextDelay;
-    }
-
     @Nullable
     public String getSpeakerName() {
         return speakerName;
-    }
-
-    @Nullable
-    public String getImageId() {
-        return imageId;
     }
 
     // ═══════════════════════════════════════════════════════════

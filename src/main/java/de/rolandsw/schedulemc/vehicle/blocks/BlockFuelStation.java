@@ -2,12 +2,13 @@ package de.rolandsw.schedulemc.vehicle.blocks;
 
 import de.rolandsw.schedulemc.vehicle.blocks.tileentity.TileEntityFuelStation;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry;
-import de.rolandsw.schedulemc.vehicle.gui.ContainerFuelStation;
-import de.rolandsw.schedulemc.vehicle.gui.TileEntityContainerProvider;
+import de.rolandsw.schedulemc.vehicle.menu.FuelStationMenu;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraftforge.network.NetworkHooks;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
-import de.maxhenkel.corelib.block.DirectionalVoxelShape;
-import de.maxhenkel.corelib.blockentity.SimpleBlockEntityTicker;
+import de.rolandsw.schedulemc.vehicle.blocks.tileentity.TileEntityBase;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,9 +33,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nullable;
 
@@ -44,23 +42,8 @@ public class BlockFuelStation extends BlockOrientableHorizontal {
     public static VoxelShape SHAPE_EAST_WEST = Block.box(5D, 0D, 2D, 11D, 31D, 14D);
     public static VoxelShape SHAPE_SLAB = Block.box(0D, 0D, 0D, 16D, 8.01D, 16D);
 
-    private static final DirectionalVoxelShape SHAPES = new DirectionalVoxelShape.Builder()
-            .direction(Direction.NORTH,
-                    SHAPE_NORTH_SOUTH,
-                    SHAPE_SLAB
-            )
-            .direction(Direction.SOUTH,
-                    SHAPE_NORTH_SOUTH,
-                    SHAPE_SLAB
-            )
-            .direction(Direction.EAST,
-                    SHAPE_EAST_WEST,
-                    SHAPE_SLAB
-            )
-            .direction(Direction.WEST,
-                    SHAPE_EAST_WEST,
-                    SHAPE_SLAB
-            ).build();
+    private static final VoxelShape NORTH_SOUTH = Shapes.or(SHAPE_NORTH_SOUTH, SHAPE_SLAB);
+    private static final VoxelShape EAST_WEST = Shapes.or(SHAPE_EAST_WEST, SHAPE_SLAB);
 
     public BlockFuelStation() {
         super(MapColor.METAL, SoundType.METAL, 4F, 50F);
@@ -82,7 +65,9 @@ public class BlockFuelStation extends BlockOrientableHorizontal {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return new SimpleBlockEntityTicker<>();
+        return (tickLevel, pos, tickState, entity) -> {
+            if (entity instanceof TileEntityBase base) base.tick();
+        };
     }
 
     @Override
@@ -93,30 +78,10 @@ public class BlockFuelStation extends BlockOrientableHorizontal {
             return InteractionResult.FAIL;
         }
 
-        ItemStack stack = player.getItemInHand(handIn);
-
-        if (station.isOwner(player) || !station.hasTrade()) {
-            FluidStack fluidStack = FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
-
-            if (!fluidStack.isEmpty()) {
-                boolean success = FluidUtil.interactWithFluidHandler(player, handIn, station);
-                if (success) {
-                    return InteractionResult.SUCCESS;
-                }
-            }
-            IFluidHandler handler = FluidUtil.getFluidHandler(stack).orElse(null);
-
-            if (handler != null) {
-                boolean success1 = FluidUtil.interactWithFluidHandler(player, handIn, station);
-                if (success1) {
-                    return InteractionResult.SUCCESS;
-                }
-            }
-        }
-
         if (!player.isShiftKeyDown()) {
             if (player instanceof ServerPlayer) {
-                TileEntityContainerProvider.openGui((ServerPlayer) player, station, (i, playerInventory, playerEntity) -> new ContainerFuelStation(i, station, playerInventory));
+                NetworkHooks.openScreen((ServerPlayer) player, new SimpleMenuProvider(
+                        (id, inventory, p) -> new FuelStationMenu(id, inventory, station), station.getName()), pos);
             }
             return InteractionResult.SUCCESS;
         }
@@ -126,7 +91,7 @@ public class BlockFuelStation extends BlockOrientableHorizontal {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
+        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NORTH_SOUTH : EAST_WEST;
     }
 
     @Override

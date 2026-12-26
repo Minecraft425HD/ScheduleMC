@@ -5,12 +5,10 @@ import de.rolandsw.schedulemc.level.ProducerLevel;
 import de.rolandsw.schedulemc.level.XPSource;
 import de.rolandsw.schedulemc.market.MarketData;
 import de.rolandsw.schedulemc.production.core.ProductionQuality;
-import de.rolandsw.schedulemc.production.core.ProductionType;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -49,6 +47,7 @@ public class EconomyController {
      * Value: Referenz-Preis pro Einheit
      */
     private final ConcurrentHashMap<String, Double> referencePrices = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Double> defaultPrices = new ConcurrentHashMap<>();
 
     /**
      * Item-zu-Kategorie Mapping für schnellen Lookup.
@@ -97,7 +96,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: VERKAUFS-PREIS (was der Spieler bekommt)
+    // MAIN-API: VERKAUFS-PREIS (was der Spieler bekommt)
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -212,7 +211,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: EINKAUFS-PREIS (was der Spieler zahlt)
+    // MAIN-API: EINKAUFS-PREIS (was der Spieler zahlt)
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -245,7 +244,21 @@ public class EconomyController {
      * @return Dynamischer Einkaufspreis
      */
     public double getDynamicShopPrice(double baseShopPrice, ItemCategory category, int amount) {
-        double sdMult = 1.0; // Shop-Items haben kein eigenes S&D
+        return getDynamicShopPrice(baseShopPrice, category, amount, null);
+    }
+
+    /**
+     * Like {@link #getDynamicShopPrice(double, ItemCategory, int)}, additionally taking the warehouse
+     * stock level of the item into account: scarce items get more expensive, oversupplied items cheaper.
+     *
+     * @param itemKey description id of the item ({@code Item#getDescriptionId()}), or null for no stock influence
+     */
+    public double getDynamicShopPrice(double baseShopPrice, ItemCategory category, int amount,
+                                      @Nullable String itemKey) {
+        // Shop items have no own S&D data; the warehouse stock level acts as supply signal
+        double sdMult = itemKey != null
+                ? WarehouseMarketBridge.getInstance().getWarehousePriceMultiplier(itemKey)
+                : 1.0;
         double inflationAdj = GlobalEconomyTracker.getInstance().getInflationAdjustment();
 
         double unitPrice = UnifiedPriceCalculator.calculateBuyPrice(
@@ -256,18 +269,8 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: GEHÄLTER & REWARDS
+    // MAIN-API: GEHÄLTER & REWARDS
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Berechnet das harmonisierte Gehalt.
-     *
-     * @param baseSalary Basis-Gehalt des Jobs
-     * @return Angepasstes Gehalt
-     */
-    public double getHarmonizedSalary(double baseSalary) {
-        return UnifiedPriceCalculator.calculateSalary(baseSalary, cycleMultiplier);
-    }
 
     /**
      * Berechnet den harmonisierten Daily Reward.
@@ -280,7 +283,7 @@ public class EconomyController {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-API: LIEFERKOSTEN (dynamisch via UDPS)
+    // MAIN-API: LIEFERKOSTEN (dynamisch via UDPS)
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -308,18 +311,6 @@ public class EconomyController {
         return total;
     }
 
-    /**
-     * Gibt den aktuellen Lieferkosten-Multiplikator zurück (für UI-Anzeige).
-     * Kombiniert Wirtschaftszyklus (60% gedämpft) und Inflation.
-     *
-     * @return Multiplikator relativ zum Basispreis (1.0 = neutral)
-     */
-    public double getDeliveryCostMultiplier() {
-        double inflationAdj = GlobalEconomyTracker.getInstance().getInflationAdjustment();
-        double dampedCycle = 1.0 + (cycleMultiplier - 1.0) * 0.6;
-        return dampedCycle * inflationAdj;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PREIS-INFO (für UI/Tooltip-Anzeige)
     // ═══════════════════════════════════════════════════════════
@@ -336,19 +327,11 @@ public class EconomyController {
         LOGGER.info("Economy cycle multiplier set to: {}", multiplier);
     }
 
-    public double getCycleMultiplier() {
-        return cycleMultiplier;
-    }
-
     /**
      * Setzt das globale Wanted-Level (Durchschnitt aller Spieler).
      */
     public void setGlobalWantedLevel(int level) {
         this.globalWantedLevel = Math.max(0, Math.min(5, level));
-    }
-
-    public int getGlobalWantedLevel() {
-        return globalWantedLevel;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -360,6 +343,7 @@ public class EconomyController {
      */
     public void registerProduct(String productId, double referencePrice, ItemCategory category) {
         referencePrices.put(productId, referencePrice);
+        defaultPrices.put(productId, referencePrice);
         itemCategories.put(productId, category);
         LOGGER.debug("Product registered: {} = {}€ ({})", productId, referencePrice, category.name());
     }
@@ -372,20 +356,20 @@ public class EconomyController {
     }
 
     /**
+     * Verhältnis des eingestellten zum eingebauten Referenzpreis (1.0 = unverändert).
+     * Für Produkte mit eigener Preisformel (Meth, MDMA, LSD).
+     */
+    public double getPriceFactor(String productId) {
+        Double configured = referencePrices.get(productId);
+        Double builtIn = defaultPrices.get(productId);
+        return configured == null || builtIn == null || builtIn <= 0 ? 1.0 : configured / builtIn;
+    }
+
+    /**
      * Gibt die Kategorie eines Produkts zurück.
      */
     public ItemCategory getCategory(String productId) {
         return itemCategories.getOrDefault(productId, ItemCategory.OTHER);
-    }
-
-    /**
-     * Setzt den Referenz-Preis eines Produkts direkt (live-Update).
-     * Nur bekannte Produkte werden akzeptiert.
-     */
-    public void setRefPrice(String productId, double price) {
-        if (price > 0 && referencePrices.containsKey(productId)) {
-            referencePrices.put(productId, price);
-        }
     }
 
     /**
@@ -463,30 +447,10 @@ public class EconomyController {
      * Extrahiert den durchschnittlichen Multiplikator eines Events.
      */
     private float getAverageEventMultiplier(EconomicEvent event) {
-        // Da PriceManager.createEvent() alle Items mit dem gleichen Multiplikator erstellt,
-        // ist der Durchschnitt = der einheitliche Multiplikator
-        // Wir testen ein paar bekannte Items um den Multiplikator zu finden
-        float testMult = event.getMultiplier(null); // null gibt 1.0f zurück
-        if (testMult != 1.0f) return testMult;
-
-        // Versuche bekannte Items
-        try {
-            var testItems = new net.minecraft.world.item.Item[] {
-                de.rolandsw.schedulemc.cannabis.items.CannabisItems.CURED_BUD.get(),
-                de.rolandsw.schedulemc.coca.items.CocaItems.COCAINE.get(),
-                de.rolandsw.schedulemc.meth.items.MethItems.METH.get(),
-                de.rolandsw.schedulemc.tobacco.items.TobaccoItems.FERMENTED_VIRGINIA_LEAF.get()
-            };
-            for (var item : testItems) {
-                if (item != null && event.affectsItem(item)) {
-                    return event.getMultiplier(item);
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.debug("Error calculating event multiplier: {}", e.getMessage(), e);
-        }
-
-        return 1.0f;
+        return (float) event.getMultipliers().values().stream()
+            .mapToDouble(Float::doubleValue)
+            .average()
+            .orElse(1.0);
     }
 
     /**
@@ -532,13 +496,6 @@ public class EconomyController {
         if (md != null) {
             md.onItemSold(amount);
         }
-    }
-
-    /**
-     * Registriert MarketData für ein Produkt.
-     */
-    public void registerMarketData(String productId, MarketData data) {
-        marketDataMap.put(productId, data);
     }
 
     /**
@@ -600,19 +557,19 @@ public class EconomyController {
 
         // ═══ METH ═══
         registerProduct("METH_STANDARD", 30.0, ItemCategory.METH);
-        registerProduct("METH_GUT", 50.0, ItemCategory.METH);
+        registerProduct("METH_GOOD", 50.0, ItemCategory.METH);
         registerProduct("METH_BLUE_SKY", 80.0, ItemCategory.METH);
 
         // ═══ MDMA ═══
-        registerProduct("MDMA_SCHLECHT", 8.0, ItemCategory.MDMA);
+        registerProduct("MDMA_POOR", 8.0, ItemCategory.MDMA);
         registerProduct("MDMA_STANDARD", 18.0, ItemCategory.MDMA);
-        registerProduct("MDMA_GUT", 30.0, ItemCategory.MDMA);
+        registerProduct("MDMA_GOOD", 30.0, ItemCategory.MDMA);
         registerProduct("MDMA_PREMIUM", 50.0, ItemCategory.MDMA);
 
         // ═══ LSD ═══
-        registerProduct("LSD_SCHWACH", 15.0, ItemCategory.LSD);
+        registerProduct("LSD_WEAK", 15.0, ItemCategory.LSD);
         registerProduct("LSD_STANDARD", 25.0, ItemCategory.LSD);
-        registerProduct("LSD_STARK", 40.0, ItemCategory.LSD);
+        registerProduct("LSD_STRONG", 40.0, ItemCategory.LSD);
         registerProduct("LSD_BICYCLE_DAY", 70.0, ItemCategory.LSD);
 
         // ═══ PILZE ═══
@@ -658,11 +615,9 @@ public class EconomyController {
         registerProduct("HONEY_MANUKA", 18.0, ItemCategory.HONEY);
 
         // ═══ FAHRZEUGE ═══
-        registerProduct("VEHICLE_OAK", 5000.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_BIG_OAK", 7500.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_SUV", 10000.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_TRANSPORTER", 12000.0, ItemCategory.VEHICLE);
-        registerProduct("VEHICLE_SPORT", 15000.0, ItemCategory.VEHICLE);
+        for (de.rolandsw.schedulemc.vehicle.VehicleType type : de.rolandsw.schedulemc.vehicle.VehicleType.values()) {
+            if (type.sale != null) registerProduct("VEHICLE_" + type.name(), type.sale.price(), ItemCategory.VEHICLE);
+        }
 
         // ═══ TÖPFE ═══
         registerProduct("POT_TERRACOTTA", 20.0, ItemCategory.POT);
@@ -753,7 +708,7 @@ public class EconomyController {
     public void onServerShutdown() {
         GlobalEconomyTracker.getInstance().saveData();
         EconomyCycle.getInstance().save();
-        PriceManager.clearAllEvents();
+        PriceManager.save();
         LOGGER.info("EconomyController shutdown - data saved");
     }
 

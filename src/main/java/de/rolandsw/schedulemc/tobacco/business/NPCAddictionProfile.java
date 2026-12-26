@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.tobacco.business;
 
+import de.rolandsw.schedulemc.production.core.DrugAddiction;
 import de.rolandsw.schedulemc.production.core.DrugType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
@@ -68,44 +69,9 @@ public class NPCAddictionProfile {
         return preferences.getOrDefault(type, DEFAULT_PREFERENCE);
     }
 
-    /**
-     * Erhöht die Präferenz (bei Konsum)
-     */
-    public void increasePreference(DrugType type, int amount) {
-        int current = getPreference(type);
-        setPreference(type, current + amount);
-    }
-
-    /**
-     * Reduziert die Präferenz (bei Entzug/Zeit)
-     */
-    public void decreasePreference(DrugType type, int amount) {
-        int current = getPreference(type);
-        setPreference(type, current - amount);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // INTEREST LEVEL CALCULATION
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Prüft ob der NPC an diesem Drogentyp interessiert ist
-     */
-    public boolean isInterestedIn(DrugType type) {
-        return getPreference(type) >= THRESHOLD_NO_INTEREST;
-    }
-
-    /**
-     * Gibt das Interesse-Level als String zurück
-     */
-    public InterestLevel getInterestLevel(DrugType type) {
-        int pref = getPreference(type);
-        if (pref < THRESHOLD_NO_INTEREST) return InterestLevel.NONE;
-        if (pref < THRESHOLD_LOW_INTEREST) return InterestLevel.LOW;
-        if (pref < THRESHOLD_MEDIUM_INTEREST) return InterestLevel.MEDIUM;
-        if (pref < THRESHOLD_HIGH_INTEREST) return InterestLevel.HIGH;
-        return InterestLevel.ADDICTED;
-    }
 
     /**
      * Berechnet den Score-Bonus basierend auf Suchtlevel
@@ -118,19 +84,6 @@ public class NPCAddictionProfile {
         if (pref < THRESHOLD_MEDIUM_INTEREST) return 10; // Mittleres Interesse = kleiner Bonus
         if (pref < THRESHOLD_HIGH_INTEREST) return 20;   // Hohes Interesse = guter Bonus
         return 25; // Sucht = maximaler Bonus
-    }
-
-    /**
-     * Berechnet den Preis-Toleranz-Multiplikator
-     * Süchtige NPCs akzeptieren höhere Preise
-     */
-    public float getPriceToleranceMultiplier(DrugType type) {
-        int pref = getPreference(type);
-        if (pref < THRESHOLD_NO_INTEREST) return 0.7f;  // Will Schnäppchen
-        if (pref < THRESHOLD_LOW_INTEREST) return 0.9f;
-        if (pref < THRESHOLD_MEDIUM_INTEREST) return 1.0f;
-        if (pref < THRESHOLD_HIGH_INTEREST) return 1.1f;
-        return 1.3f; // Sucht = zahlt 30% mehr
     }
 
     /**
@@ -173,18 +126,33 @@ public class NPCAddictionProfile {
             }
         } else if (roll < 0.70f) {
             // Leichte Tendenz
-            DrugType preferredType = DrugType.values()[random.nextInt(DrugType.values().length)];
-            profile.setPreference(preferredType, 20 + random.nextInt(31)); // 20-50
+            DrugType preferredType = DrugAddiction.pickWeighted(random.nextDouble());
+            profile.setPreference(preferredType, Math.min(DrugAddiction.maxPreference(preferredType), 20 + random.nextInt(31))); // 20-50
         } else if (roll < 0.90f) {
             // Moderate Sucht
-            DrugType preferredType = DrugType.values()[random.nextInt(DrugType.values().length)];
-            profile.setPreference(preferredType, 50 + random.nextInt(31)); // 50-80
+            DrugType preferredType = DrugAddiction.pickWeighted(random.nextDouble());
+            profile.setPreference(preferredType, Math.min(DrugAddiction.maxPreference(preferredType), 50 + random.nextInt(31))); // 50-80
         } else {
             // Starke Sucht
-            DrugType preferredType = DrugType.values()[random.nextInt(DrugType.values().length)];
-            profile.setPreference(preferredType, 80 + random.nextInt(21)); // 80-100
+            DrugType preferredType = DrugAddiction.pickWeighted(random.nextDouble());
+            profile.setPreference(preferredType, Math.min(DrugAddiction.maxPreference(preferredType), 80 + random.nextInt(21))); // 80-100
         }
 
+        return profile;
+    }
+
+    /** Der NPC hat Gramm dieser Droge gekauft: Sucht waechst je nach Droge schneller oder langsamer. */
+    public void onPurchase(DrugType type, double grams) {
+        setPreference(type, DrugAddiction.afterPurchase(type, getPreference(type), grams));
+    }
+
+    /** Laedt das Profil aus den Custom-Daten des NPCs oder erzeugt und speichert ein neues. */
+    public static NPCAddictionProfile getOrCreate(CompoundTag customData, RandomSource random) {
+        if (customData.contains(NBT_PREFIX + DrugType.TOBACCO.name())) {
+            return load(customData);
+        }
+        NPCAddictionProfile profile = generateRandom(random);
+        profile.save(customData);
         return profile;
     }
 

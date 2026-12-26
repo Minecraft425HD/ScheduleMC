@@ -1,6 +1,10 @@
 {
-    "parent": "item/handheld",
-    "textures": {
-        "layer0": "schedulemc:item/shotgun"
-    }
+  "parent": "forge:item/default",
+  "loader": "forge:separate_transforms",
+  "base": {"parent": "schedulemc:item/shotgun_held"},
+  "perspectives": {
+    "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/shotgun"}},
+    "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/shotgun"}},
+    "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/shotgun"}}
+  }
 }

@@ -45,6 +45,11 @@ public class StartDialoguePacket {
             DialogueManager mgr = DialogueManager.getInstance();
             if (mgr == null) return;
 
+            // Closing the chat does not end the conversation: talking to somebody else starts a new one
+            if (mgr.isInDialogue(player) && mgr.getActiveDialogue(player).getNpc() != npc) {
+                mgr.endDialogue(player);
+            }
+
             DialogueContext context;
             if (mgr.isInDialogue(player)) {
                 // Bereits im Dialog → einfach aktuelle Optionen erneut senden
@@ -70,6 +75,9 @@ public class StartDialoguePacket {
     // ───────────────────────────────────────────────────────────
 
     static void sendNPCMessage(ServerPlayer player, CustomNPCEntity npc, String npcName, String text) {
+        // Antwort zusaetzlich als Sprechblase ueber dem Kopf (Text ist schon in der Sprache des Gespraechspartners)
+        de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayLiteral(npc, text,
+            de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.NORMAL);
         MessageManager.sendMessage(
             npc.getUUID(), npcName, false,
             player.getUUID(), player.getName().getString(), true,

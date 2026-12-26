@@ -22,9 +22,10 @@ public enum BeerProcessingMethod {
         this.translationKey = translationKey;
     }
 
-    public String getDisplayName() {
-        return colorCode + displayName;
-    }
+    public String getDisplayName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     public String getColorCode() {
         return colorCode;
@@ -38,24 +39,4 @@ public enum BeerProcessingMethod {
         return translationKey;
     }
 
-    /**
-     * Prüft ob das Bier als Fass-Bier serviert wird
-     */
-    public boolean isDraft() {
-        return this == DRAFT;
-    }
-
-    /**
-     * Prüft ob das Bier in Flaschen abgefüllt ist
-     */
-    public boolean isBottled() {
-        return this == BOTTLED;
-    }
-
-    /**
-     * Prüft ob das Bier in Dosen abgefüllt ist
-     */
-    public boolean isCanned() {
-        return this == CANNED;
-    }
 }

@@ -1,8 +1,10 @@
 package de.rolandsw.schedulemc.npc.life.behavior;
 
+import de.rolandsw.schedulemc.npc.data.NPCType;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.life.core.*;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 
 import javax.annotation.Nullable;
@@ -44,14 +46,20 @@ public class NPCBehaviorEngine {
     private int tickCounter = 0;
     private static final int DECISION_INTERVAL = 10; // Alle 10 Ticks entscheiden
 
+    private static final double PARTNER_RANGE_SQR = 8.0 * 8.0;
+    private static final double HOME_RANGE = 4.0;
+    private static final long SLEEP_FROM = 14000L;
+    private static final long SLEEP_UNTIL = 23000L;
+
     // Notfall-Modus
     private boolean inEmergency = false;
     private int emergencyTicksRemaining = 0;
 
-    // Temporäre Zustände
+    /** Player with an open menu of this NPC; null when nobody is talking to it. */
     @Nullable
-    private Player lastInteractingPlayer;
-    private int interactionCooldown = 0;
+    private Player partner;
+    private BehaviorState partnerState = BehaviorState.CONVERSING;
+    private boolean asleep;
 
     // ═══════════════════════════════════════════════════════════
     // CONSTRUCTOR
@@ -90,20 +98,6 @@ public class NPCBehaviorEngine {
     }
 
     /**
-     * Entfernt eine Aktion aus dem Pool
-     */
-    public void unregisterAction(String actionId) {
-        availableActions.removeIf(a -> {
-            if (a.getId().equals(actionId)) {
-                List<BehaviorAction> stateList = actionsByState.get(a.getResultState());
-                if (stateList != null) stateList.remove(a);
-                return true;
-            }
-            return false;
-        });
-    }
-
-    /**
      * Findet die erste ausführbare Aktion für einen BehaviorState via Index (O(1) statt O(n)).
      */
     @Nullable
@@ -137,7 +131,12 @@ public class NPCBehaviorEngine {
      */
     public void tick() {
         tickCounter++;
-        interactionCooldown = Math.max(0, interactionCooldown - 1);
+
+        // Driving, knocked out, companion and police NPCs are steered elsewhere
+        if (!mayControlNpc()) {
+            abort();
+            return;
+        }
 
         // Notfall-Timer
         if (inEmergency) {
@@ -158,8 +157,52 @@ public class NPCBehaviorEngine {
         // Regelmäßige Entscheidung (Performance)
         if (tickCounter >= DECISION_INTERVAL) {
             tickCounter = 0;
-            makeDecision();
+            updateAmbientState();
+            if (partner == null) {
+                makeDecision();
+            }
         }
+    }
+
+    private boolean mayControlNpc() {
+        return !npc.isDriving()
+            && !npc.isTemporaryCompanion()
+            && npc.getNpcType() != NPCType.POLICE
+            && !npc.getPersistentData().getBoolean("IsKnockedOut");
+    }
+
+    private void abort() {
+        partner = null;
+        asleep = false;
+        if (currentAction != null) {
+            finishCurrentAction(true);
+        }
+    }
+
+    /** Conversation, trade and sleep are not actions: they follow from what is happening around the NPC. */
+    private void updateAmbientState() {
+        if (partner != null && (!partner.isAlive() || partner.containerMenu == partner.inventoryMenu
+                || partner.distanceToSqr(npc) > PARTNER_RANGE_SQR)) {
+            partner = null;
+        }
+        asleep = isBedtimeAtHome();
+    }
+
+    private boolean isBedtimeAtHome() {
+        BlockPos home = npc.getNpcData().getLocationData().getHomeLocation();
+        if (home == null) return false;
+        long time = npc.level().getDayTime() % 24000;
+        return time >= SLEEP_FROM && time < SLEEP_UNTIL
+            && !npc.getNpcData().getScheduleData().isWithinWorkingHours(npc.level())
+            && home.closerToCenterThan(npc.position(), HOME_RANGE);
+    }
+
+    /** A player opened a menu of this NPC: it stands still until the menu closes. */
+    public void beginInteraction(Player player, BehaviorState state) {
+        if (!mayControlNpc() || currentState.isEmergency()) return;
+        partner = player;
+        partnerState = state;
+        npc.getNavigation().stop();
     }
 
     /**
@@ -204,16 +247,10 @@ public class NPCBehaviorEngine {
             if (safety != null) return safety;
         }
 
-        // Trait-basierte Entscheidung: Mutige NPCs untersuchen eher
-        if (lifeData.getTraits().wouldInvestigate()
-                && ThreadLocalRandom.current().nextDouble() < NPCLifeConstants.Behavior.INVESTIGATE_BASE_PROBABILITY) {
-            BehaviorAction investigate = findExecutableByState(BehaviorState.INVESTIGATING);
-            if (investigate != null) return investigate;
-        }
-
         // Standard: Erste passende Aktion mit höchster Priorität
         for (BehaviorAction action : availableActions) {
-            if (action.canExecute(npc)) {
+            // Investigating and taking cover need a cause and are only started by an event
+            if (!action.isEventOnly() && action.canExecute(npc)) {
                 return action;
             }
         }
@@ -238,8 +275,8 @@ public class NPCBehaviorEngine {
         // History
         addToHistory(newAction.getId());
 
-        // Emergency-Check
-        if (currentState.isEmergency() && !inEmergency) {
+        // Emergency-Check (looking into something is not an emergency)
+        if (currentState.isEmergency() && currentState != BehaviorState.INVESTIGATING && !inEmergency) {
             startEmergency();
         }
     }
@@ -281,49 +318,14 @@ public class NPCBehaviorEngine {
         emergencyTicksRemaining = 0;
     }
 
-    /**
-     * Erzwingt einen Notfall-Zustand
-     */
-    public void triggerEmergency(BehaviorState emergencyState, int durationTicks) {
-        inEmergency = true;
-        emergencyTicksRemaining = durationTicks;
-        currentState = emergencyState;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // EXTERNAL TRIGGERS
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Wird aufgerufen wenn ein Spieler den NPC anspricht
-     */
-    public void onPlayerInteract(Player player) {
-        if (interactionCooldown > 0) return;
-
-        lastInteractingPlayer = player;
-        interactionCooldown = 60; // 3 Sekunden Cooldown
-
-        // Entscheidung basierend auf Emotion und Traits
-        NPCLifeData lifeData = npc.getLifeData();
-        if (lifeData == null) return;
-
-        // Wenn in Notfall, Interaktion ignorieren
-        if (inEmergency) return;
-
-        // Wenn nicht gesprächsbereit, kurze Antwort
-        if (!lifeData.isWillingToTalk()) {
-            // Kurze Abweisung
-            return;
-        }
-
-        // Wechsle zu Konversations-Zustand
-        currentState = BehaviorState.CONVERSING;
-    }
-
-    /**
      * Wird aufgerufen wenn der NPC Zeuge eines Verbrechens wird
      */
-    public void onWitnessCrime(Player criminal, String crimeType, int severity) {
+    public void onWitnessCrime(Player criminal, String crimeType, int severity, boolean callsPolice) {
         NPCLifeData lifeData = npc.getLifeData();
         if (lifeData == null) return;
 
@@ -336,7 +338,7 @@ public class NPCBehaviorEngine {
         );
 
         // Tag hinzufügen
-        lifeData.getMemory().addPlayerTag(criminal.getUUID(), "Kriminell");
+        lifeData.getMemory().addPlayerTag(criminal.getUUID(), NPCLifeConstants.PlayerTags.CRIMINAL);
 
         // Emotion auslösen
         if (severity >= 5) {
@@ -345,16 +347,22 @@ public class NPCBehaviorEngine {
             lifeData.getEmotions().trigger(EmotionState.SUSPICIOUS, severity * 8.0f);
         }
 
-        // Verhalten: Entscheidung ob melden oder nicht (nutze State-Index)
-        if (lifeData.getTraits().wouldReport(severity)) {
-            BehaviorAction alert = findExecutableByState(BehaviorState.ALERTING);
-            if (alert != null) { switchToAction(alert); return; }
+        if (!mayControlNpc()) return;
+
+        // Whoever is calling the police gets out of the criminal's sight first
+        if (callsPolice) {
+            BehaviorAction cover = findExecutableByState(BehaviorState.ALERTING);
+            if (cover != null) {
+                cover.setTargetEntity(criminal);
+                switchToAction(cover);
+                return;
+            }
         }
 
         // Wenn nicht melden, vielleicht fliehen
         if (severity >= 7 || lifeData.getEmotions().wouldFlee()) {
             BehaviorAction flee = findExecutableByState(BehaviorState.FLEEING);
-            if (flee != null) { switchToAction(flee); return; }
+            if (flee != null) { flee.setTargetEntity(criminal); switchToAction(flee); }
         }
     }
 
@@ -363,7 +371,7 @@ public class NPCBehaviorEngine {
      */
     public void onThreatened(Player attacker, float threatLevel) {
         NPCLifeData lifeData = npc.getLifeData();
-        if (lifeData == null) return;
+        if (lifeData == null || !mayControlNpc()) return;
 
         // Sicherheit senken
         lifeData.getNeeds().modifySafety(-threatLevel * 20);
@@ -401,7 +409,7 @@ public class NPCBehaviorEngine {
      */
     public void onSuspiciousActivity(@Nullable Player suspect, String description) {
         NPCLifeData lifeData = npc.getLifeData();
-        if (lifeData == null) return;
+        if (lifeData == null || !mayControlNpc()) return;
 
         // Emotion
         lifeData.getEmotions().trigger(EmotionState.SUSPICIOUS, 40.0f);
@@ -420,26 +428,6 @@ public class NPCBehaviorEngine {
     // STATE MANAGEMENT
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Erzwingt einen bestimmten Zustand (für Quests, etc.)
-     */
-    public void forceState(BehaviorState state, int durationTicks) {
-        finishCurrentAction(true);
-        currentState = state;
-        if (state.isEmergency()) {
-            triggerEmergency(state, durationTicks);
-        }
-    }
-
-    /**
-     * Setzt den Zustand auf Idle zurück
-     */
-    public void resetToIdle() {
-        finishCurrentAction(false);
-        currentState = BehaviorState.IDLE;
-        inEmergency = false;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // HISTORY / DEBUG
     // ═══════════════════════════════════════════════════════════
@@ -451,38 +439,14 @@ public class NPCBehaviorEngine {
         actionHistory.addFirst(actionId);
     }
 
-    public Collection<String> getActionHistory() {
-        return Collections.unmodifiableCollection(actionHistory);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GETTERS
     // ═══════════════════════════════════════════════════════════
 
     public BehaviorState getCurrentState() {
-        return currentState;
-    }
-
-    @Nullable
-    public BehaviorAction getCurrentAction() {
-        return currentAction;
-    }
-
-    public boolean isInEmergency() {
-        return inEmergency;
-    }
-
-    public int getEmergencyTicksRemaining() {
-        return emergencyTicksRemaining;
-    }
-
-    @Nullable
-    public Player getLastInteractingPlayer() {
-        return lastInteractingPlayer;
-    }
-
-    public List<BehaviorAction> getAvailableActions() {
-        return Collections.unmodifiableList(availableActions);
+        if (currentState.isEmergency()) return currentState;
+        if (partner != null) return partnerState;
+        return asleep ? BehaviorState.SLEEPING : currentState;
     }
 
     @Override

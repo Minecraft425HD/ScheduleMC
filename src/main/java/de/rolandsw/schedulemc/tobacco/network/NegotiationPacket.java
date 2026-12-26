@@ -22,7 +22,6 @@ import de.rolandsw.schedulemc.util.PacketHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
@@ -64,7 +63,8 @@ public class NegotiationPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             Entity entity = player.level().getEntity(npcEntityId);
-            if (!(entity instanceof CustomNPCEntity npc)) return;
+            if (!(entity instanceof CustomNPCEntity npc) || player.distanceToSqr(entity) > 64) return;
+            if (!(offeredPrice > 0) || Double.isInfinite(offeredPrice)) return;
 
             // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
             if (npc.getNpcData() == null) {
@@ -92,6 +92,7 @@ public class NegotiationPacket {
                 return;
             }
 
+            if (playerSlot < 0 || playerSlot >= player.getInventory().getContainerSize()) return;
             ItemStack playerItem = player.getInventory().getItem(playerSlot);
             if (!(playerItem.getItem() instanceof PackagedDrugItem)) {
                 player.sendSystemMessage(Component.translatable("message.negotiation.not_a_drug_item"));
@@ -232,10 +233,9 @@ public class NegotiationPacket {
 
                 // Geld zum Wallet hinzufügen (WalletManager)
                 ItemStack walletItem = player.getInventory().getItem(8);
-                if (walletItem.getItem() instanceof CashItem) {
-                    // Füge Geld im WalletManager hinzu
-                    WalletManager.addMoney(player.getUUID(), price);
+                WalletManager.addMoney(player.getUUID(), price);
                     WalletManager.save();
+                    if (walletItem.getItem() instanceof CashItem) {
 
                     // Client sofort synchronisieren — ohne diesen Packet-Aufruf
                     // bleibt die Wallet-Anzeige veraltet bis der Spieler ein ATM öffnet
@@ -278,8 +278,40 @@ public class NegotiationPacket {
                 currentDay = player.level().getDayTime() / 24000;
                 npc.getNpcData().getCustomData().putLong("LastTobaccoSale_" + player.getStringUUID(), currentDay);
 
+                de.rolandsw.schedulemc.market.DynamicMarketManager.getInstance()
+                        .recordTrade(soldItem.getItem(), price, 1, false);
+
                 // Quest-System: Melde erfolgreiche Verhandlung
                 QuestEventHandler.reportSuccessfulNegotiation(player, npc);
+
+                // Missionen: Verkauf an NPC zaehlen
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireItemSoldToNpc(player, 1);
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "sale", 1,
+                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(soldItem.getItem()) + "|" + npc.getNpcName());
+                // Gang missions: sale, variety, trade and tip (price above the fair price)
+                de.rolandsw.schedulemc.gang.mission.GangMissionHooks.sold(player.getUUID(),
+                        drugType + ":" + variantStr, 1, drugType != DrugType.TOBACCO);
+                de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) price);
+                if (response.getFairPrice() > 0) {
+                    de.rolandsw.schedulemc.gang.mission.GangMissionHooks.tip(player.getUUID(),
+                            (int) Math.max(0, price - response.getFairPrice() * combinedModifier));
+                }
+                de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) price);
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackMoneyEarned(player.getUUID(), price);
+                reportIllegalDeal(player, npc, drugType, offeredGrams);
+
+                // Sucht: je nach Droge waechst die Abhaengigkeit des NPCs schneller oder langsamer
+                var addictionData = npc.getNpcData().getCustomData();
+                var addiction = de.rolandsw.schedulemc.tobacco.business.NPCAddictionProfile.getOrCreate(addictionData, npc.getRandom());
+                addiction.onPurchase(drugType, offeredGrams);
+                addiction.save(addictionData);
+
+                // NPC-Life: Verkauf als Handelsereignis (Erinnerung, Fairness, Fraktions-Ruf)
+                if (player.level() instanceof ServerLevel saleLevel) {
+                    de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processSale(
+                            npc, player, soldItem, (int) price,
+                            Math.max(1, (int) Math.round(adjustedOfferedPrice)), saleLevel);
+                }
 
                 // Life-System: Koordiniere Manager-Updates
                 if (player.level() instanceof ServerLevel serverLevel) {
@@ -290,7 +322,9 @@ public class NegotiationPacket {
                 // Erfolgsmeldung mit aktuellem Wallet-Wert
                 if (walletItem.getItem() instanceof CashItem) {
                     double walletValue = WalletManager.getBalance(player.getUUID());
-                    String drugName = drugType.getDisplayName();
+                    // Crack is booked as COCAINE but is its own product to the player
+                    net.minecraft.network.chat.Component drugName = "CRACK".equals(PackagedDrugItem.getItemType(soldItem))
+                        ? net.minecraft.network.chat.Component.literal("Crack") : de.rolandsw.schedulemc.util.Tx.c(drugType.getRawName());
                     player.sendSystemMessage(Component.translatable("message.negotiation.sale_success", offeredGrams, drugName, de.rolandsw.schedulemc.util.MoneyText.number(price, 2)));
                     player.sendSystemMessage(Component.translatable("message.tobacco.wallet_summary", de.rolandsw.schedulemc.util.MoneyText.number(walletValue, 2), npc.getNpcData().getWallet()));
                 }
@@ -311,10 +345,39 @@ public class NegotiationPacket {
                 };
             }
 
+            // Antwort des Kunden auch als Sprechblase (in der Sprache des Verkaeufers)
+            Component spoken = Component.Serializer.fromJson(response.getMessage());
+            if (spoken != null) {
+                de.rolandsw.schedulemc.npc.overhead.NPCOverhead.sayLiteral(npc, de.rolandsw.schedulemc.util.ServerLang.render(
+                    de.rolandsw.schedulemc.util.PlayerLanguage.get(player.getUUID()), spoken),
+                    de.rolandsw.schedulemc.npc.overhead.OverheadStatus.Style.NORMAL);
+            }
+
             ModNetworking.sendToClient(
                 new NegotiationResponsePacket(response, maxRounds),
                 player
             );
         });
+    }
+
+    private static final de.rolandsw.schedulemc.npc.crime.CrimeThrottle DEAL_THROTTLE =
+        new de.rolandsw.schedulemc.npc.crime.CrimeThrottle();
+    private static final long DEAL_COOLDOWN_TICKS = 60 * 20L;
+
+    /**
+     * Strafbar ist nur, was {@link de.rolandsw.schedulemc.production.core.DrugLaw} so einstuft (Tabak ab 50 g,
+     * Cannabis ab 5 g, Kokain/Heroin/Pilze jede Menge). Folgen nur, wenn jemand hinsieht: Sterne sofort bei Polizei in
+     * Sichtweite, sonst erst bei einer Zeugenmeldung.
+     */
+    private static void reportIllegalDeal(net.minecraft.server.level.ServerPlayer player, de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc,
+                                          DrugType drugType, double grams) {
+        if (!de.rolandsw.schedulemc.production.core.DrugLaw.isIllegal(drugType, grams)) return;
+        if (!DEAL_THROTTLE.tryAcquire("deal:" + player.getUUID(), player.level().getGameTime(), DEAL_COOLDOWN_TICKS)) return;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeType type =
+            de.rolandsw.schedulemc.production.core.DrugLaw.isLarge(drugType, grams)
+                ? de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_LARGE
+                : de.rolandsw.schedulemc.npc.life.witness.CrimeType.DRUG_DEALING_SMALL;
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player, type, npc.blockPosition(),
+            npc.getNpcData() != null ? npc.getNpcData().getNpcUUID() : null, type.getWantedStars());
     }
 }

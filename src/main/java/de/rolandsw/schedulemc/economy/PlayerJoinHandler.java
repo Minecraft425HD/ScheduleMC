@@ -6,8 +6,6 @@ import de.rolandsw.schedulemc.player.network.PlayerSettingsNetworkHandler;
 import de.rolandsw.schedulemc.player.network.SyncPlayerSettingsPacket;
 import de.rolandsw.schedulemc.util.EventHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameRules;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -24,22 +22,14 @@ import java.util.UUID;
  * Wenn kein Spieler online - ALLES friert ein:
  * - Zeit stoppt (doDaylightCycle = false)
  * - Pflanzen wachsen nicht (randomTickSpeed = 0)
- * - Mobs spawnen nicht (doMobSpawning = false)
  * - Wetter ändert sich nicht (doWeatherCycle = false)
  * - Entities ticken nicht
  *
- * Wenn Spieler online - Alles läuft normal:
- * - Zeit läuft (doDaylightCycle = true)
- * - Pflanzen wachsen (randomTickSpeed = 3)
- * - Mobs spawnen (doMobSpawning = true)
- * - Wetter läuft (doWeatherCycle = true)
+ * Ist wieder jemand online, gelten die Spielregeln von vorher (siehe {@link WorldFreezeData}).
  */
 public class PlayerJoinHandler {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-
-    // Original-Werte für Wiederherstellung
-    private static int savedRandomTickSpeed = 3; // Minecraft Standard
 
     /**
      * Erstellt automatisch ein Konto für neue Spieler beim ersten Join
@@ -136,44 +126,15 @@ public class PlayerJoinHandler {
      * Friert die GESAMTE Welt ein wenn keine Spieler online sind
      */
     private void freezeWorld(ServerLevel level) {
-        // Speichere aktuelle randomTickSpeed vor dem Einfrieren
-        savedRandomTickSpeed = level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
-
-        // Stoppe ALLES:
-        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());        // Zeit stoppt
-        level.getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(0, level.getServer());       // Pflanzen wachsen nicht
-        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());   // Mobs spawnen nicht
-        level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());   // Wetter ändert sich nicht
-
-        long currentTime = level.getDayTime();
-        LOGGER.info("═══════════════════════════════════════════════════════════");
-        LOGGER.info("WELT EINGEFROREN - Letzter Spieler hat den Server verlassen");
-        LOGGER.info("Zeit: {} | Tag: {} | Tageszeit: {}", currentTime, currentTime / 24000, currentTime % 24000);
-        LOGGER.info("✓ Time stopped (doDaylightCycle = false)");
-        LOGGER.info("✓ Plant growth stopped (randomTickSpeed = 0)");
-        LOGGER.info("✓ Mob spawning stopped (doMobSpawning = false)");
-        LOGGER.info("✓ Weather stopped (doWeatherCycle = false)");
-        LOGGER.info("═══════════════════════════════════════════════════════════");
+        WorldFreezeData.get(level).freeze(level);
+        LOGGER.info("World frozen: the last player left (day time {})", level.getDayTime());
     }
 
     /**
      * Entfriert die Welt wenn der erste Spieler joined
      */
     private void unfreezeWorld(ServerLevel level) {
-        // Starte ALLES wieder:
-        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, level.getServer());         // Zeit läuft
-        level.getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(savedRandomTickSpeed, level.getServer()); // Pflanzen wachsen
-        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(true, level.getServer());    // Mobs spawnen
-        level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(true, level.getServer());    // Wetter läuft
-
-        long currentTime = level.getDayTime();
-        LOGGER.info("═══════════════════════════════════════════════════════════");
-        LOGGER.info("WORLD UNFROZEN - First player joined");
-        LOGGER.info("Time: {} | Day: {} | Time of day: {}", currentTime, currentTime / 24000, currentTime % 24000);
-        LOGGER.info("✓ Time is running (doDaylightCycle = true)");
-        LOGGER.info("✓ Plants growing (randomTickSpeed = {})", savedRandomTickSpeed);
-        LOGGER.info("✓ Mob spawning active (doMobSpawning = true)");
-        LOGGER.info("✓ Weather active (doWeatherCycle = true)");
-        LOGGER.info("═══════════════════════════════════════════════════════════");
+        WorldFreezeData.get(level).unfreeze(level);
+        LOGGER.info("World running: first player joined (day time {})", level.getDayTime());
     }
 }

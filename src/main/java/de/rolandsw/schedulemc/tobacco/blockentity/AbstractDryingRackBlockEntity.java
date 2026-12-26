@@ -120,8 +120,9 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             if (handlerInput.getItem() instanceof FreshTobaccoLeafItem) {
                 contentType = ContentType.TOBACCO;
@@ -144,11 +145,14 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public boolean addFreshLeaves(ItemStack stack) {
@@ -204,24 +208,6 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
         return false;
     }
 
-    public ItemStack extractAllDriedLeaves() {
-        if (!outputStack.isEmpty()) {
-            ItemStack result = outputStack.copy();
-            outputStack = ItemStack.EMPTY;
-            inputStack = ItemStack.EMPTY;
-            dryingProgress = 0;
-            contentType = ContentType.NONE;
-            tobaccoType = null;
-            tobaccoQuality = null;
-            cannabisStrain = null;
-            cannabisQuality = null;
-            syncToHandler();
-            setChanged();
-            return result;
-        }
-        return ItemStack.EMPTY;
-    }
-
     public boolean isFull() {
         return inputStack.getCount() >= getCapacity() || !outputStack.isEmpty();
     }
@@ -242,13 +228,6 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
         return outputStack.getCount();
     }
 
-    public float getAverageDryingPercentage() {
-        if (inputStack.isEmpty()) return 0;
-        int totalTime = getDryingTime() * inputStack.getCount();
-        if (totalTime <= 0) return 0;
-        return (float) dryingProgress / totalTime;
-    }
-
     public int getDryingProgressValue() {
         return dryingProgress;
     }
@@ -263,6 +242,7 @@ public class AbstractDryingRackBlockEntity extends AbstractItemHandlerBlockEntit
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
 
         // ── Utility-Sperre: Trocknungsgestell pausiert bei ≥ 28 unbezahlten Tagen ─

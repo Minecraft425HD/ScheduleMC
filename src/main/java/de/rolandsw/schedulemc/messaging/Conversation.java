@@ -8,6 +8,9 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class Conversation {
     private static final int MAX_MESSAGES = 200;
+    /** Gemeinsam fuer alle Unterhaltungen: eine Aenderung bekommt immer eine neue, groessere Nummer. */
+    private static final AtomicLong REVISIONS = new AtomicLong();
+    private volatile long revision = REVISIONS.incrementAndGet();
 
     private final UUID participantUUID;
     private final String participantName;
@@ -29,10 +32,22 @@ public class Conversation {
     public void addMessage(Message message) {
         messages.add(message);
         lastMessageTime = message.getTimestamp();
+        touch();
         // Cap bei MAX_MESSAGES um unbegrenztes Wachstum zu verhindern
         while (messages.size() > MAX_MESSAGES) {
             messages.remove(0);
         }
+    }
+
+    /** Client sync: replaces the content in place so open chat screens keep their reference. */
+    public void replaceMessages(List<Message> newMessages, long lastMessageTime, int reputation, long serverLastRead) {
+        messages.clear();
+        messages.addAll(newMessages);
+        this.lastMessageTime = lastMessageTime;
+        this.reputation = Math.max(-100, Math.min(100, reputation));
+        // keep a local "read" that the server has not confirmed yet
+        lastReadTime.accumulateAndGet(serverLastRead, Math::max);
+        touch();
     }
 
     public UUID getParticipantUUID() {
@@ -74,6 +89,7 @@ public class Conversation {
 
     public void setReputation(int reputation) {
         this.reputation = Math.max(-100, Math.min(100, reputation));
+        touch();
     }
 
     public int getUnreadCount() {
@@ -81,16 +97,31 @@ public class Conversation {
         return (int) messages.stream().filter(m -> m.getTimestamp() > readTime).count();
     }
 
+    /** Marks everything up to the newest message as read (message timestamps are server time). */
     public void markAsRead() {
-        lastReadTime.set(System.currentTimeMillis());
+        Message last = getLastMessage();
+        if (last != null && last.getTimestamp() > lastReadTime.get()) {
+            lastReadTime.accumulateAndGet(last.getTimestamp(), Math::max);
+            touch();
+        }
     }
 
-    public boolean removeMessage(long timestamp) {
-        return messages.removeIf(m -> m.getTimestamp() == timestamp);
+    public long getLastReadTime() {
+        return lastReadTime.get();
     }
 
-    public void clearMessages() {
-        messages.clear();
+    public void setLastReadTime(long time) {
+        lastReadTime.set(time);
+        touch();
+    }
+
+    /** Changes with every change of this conversation; used to sync only what changed. */
+    long getRevision() {
+        return revision;
+    }
+
+    private void touch() {
+        revision = REVISIONS.incrementAndGet();
     }
 
     public int getMessageCount() {

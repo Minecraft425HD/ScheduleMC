@@ -4,10 +4,8 @@ import de.rolandsw.schedulemc.managers.NPCEntityRegistry;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.util.EventHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 
 /**
@@ -27,17 +25,13 @@ public class BusinessMetricsUpdateHandler {
             }
 
             ServerLevel level = server.overworld();
-            long dayTime = level.getDayTime() % 24000;
-
-            // Um Mitternacht (Zeit 0)
-            if (dayTime == 0) {
-                long currentDay = level.getDayTime() / 24000;
-
-                // Nur einmal pro Tag
-                if (currentDay != lastUpdateDay) {
-                    lastUpdateDay = currentDay;
+            // Am Tageswechsel, auch wenn /time oder Schlafen den ersten Tick des Tages ueberspringen
+            long currentDay = level.getDayTime() / 24000;
+            if (currentDay != lastUpdateDay) {
+                if (lastUpdateDay >= 0 && currentDay > lastUpdateDay) {
                     updateAllNPCMetrics(level, currentDay);
                 }
+                lastUpdateDay = currentDay;
             }
         });
     }

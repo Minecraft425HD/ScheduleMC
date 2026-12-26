@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public class GangActionPacket {
 
     public enum ActionType {
-        CREATE, INVITE, ACCEPT_INVITE, LEAVE, KICK, PROMOTE, DISBAND, UNLOCK_PERK, SET_FEE, CLAIM_MISSION
+        CREATE, INVITE, ACCEPT_INVITE, LEAVE, KICK, PROMOTE, DISBAND, UNLOCK_PERK, SET_FEE, CLAIM_MISSION, START_JOB
     }
 
     private final ActionType action;
@@ -78,6 +78,10 @@ public class GangActionPacket {
         return new GangActionPacket(ActionType.CLAIM_MISSION, missionId, "", UUID.randomUUID());
     }
 
+    public static GangActionPacket startJob(String missionId) {
+        return new GangActionPacket(ActionType.START_JOB, missionId, "", UUID.randomUUID());
+    }
+
     public void encode(FriendlyByteBuf buf) {
         buf.writeEnum(action);
         buf.writeUtf(stringParam, 64);
@@ -115,15 +119,16 @@ public class GangActionPacket {
                 case UNLOCK_PERK -> handleUnlockPerk(player, manager);
                 case SET_FEE -> handleSetFee(player, manager);
                 case CLAIM_MISSION -> handleClaimMission(player, manager);
+                case START_JOB -> handleStartJob(player, manager);
             }
         });
         ctx.get().setPacketHandled(true);
     }
 
-    private static final int GANG_CREATE_LEVEL = 15;
-    private static final double GANG_CREATE_COST = 25000.0;
-    private static final int GANG_JOIN_LEVEL = 5;
-    private static final double GANG_JOIN_COST = 2500.0;
+    public static final int GANG_CREATE_LEVEL = 15;
+    public static final double GANG_CREATE_COST = 25000.0;
+    public static final int GANG_JOIN_LEVEL = 5;
+    public static final double GANG_JOIN_COST = 2500.0;
 
     private void handleCreate(ServerPlayer player, GangManager manager) {
         // Level-Check
@@ -234,7 +239,7 @@ public class GangActionPacket {
         try {
             GangRank newRank = GangRank.valueOf(stringParam);
             if (manager.promoteMember(player.getUUID(), targetUUID, newRank)) {
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Player promoted to %s.", newRank.getDisplayName()));
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Player promoted to %s.", newRank.displayName()));
                 GangSyncHelper.broadcastAllPlayerInfos(player.getServer());
             } else {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Promotion failed."));
@@ -267,7 +272,9 @@ public class GangActionPacket {
             GangPerk perk = GangPerk.valueOf(stringParam);
             if (gang.unlockPerk(perk)) {
                 manager.markDirty();
-                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.getDisplayName()));
+                GangMissionManager perkMissions = GangMissionManager.getInstance();
+                if (perkMissions != null) perkMissions.onPerkUnlocked(gang.getGangId());
+                sendSuccess(player, de.rolandsw.schedulemc.util.Tx.c("Perk '%s' unlocked!", perk.displayName()));
             } else {
                 sendError(player, de.rolandsw.schedulemc.util.Tx.c("Perk cannot be unlocked (level/points insufficient)."));
             }
@@ -301,6 +308,19 @@ public class GangActionPacket {
         }
     }
 
+    private void handleStartJob(ServerPlayer player, GangManager manager) {
+        Gang gang = manager.getPlayerGang(player.getUUID());
+        GangMissionManager mm = GangMissionManager.getInstance();
+        if (gang == null || mm == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
+
+        de.rolandsw.schedulemc.gang.mission.GangMission job = mm.getMission(gang.getGangId(), stringParam);
+        if (job == null || job.getScenarioId() == null || job.isCompleted()
+                || !de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine
+                        .startGangJob(player, gang.getGangId(), job.getMissionId(), job.getScenarioId())) {
+            sendError(player, de.rolandsw.schedulemc.util.Tx.c("This job cannot be started."));
+        }
+    }
+
     private void handleClaimMission(ServerPlayer player, GangManager manager) {
         Gang gang = manager.getPlayerGang(player.getUUID());
         if (gang == null) { sendError(player, de.rolandsw.schedulemc.util.Tx.c("You are not in a gang.")); return; }
@@ -311,7 +331,7 @@ public class GangActionPacket {
         int[] reward = mm.claimReward(gang.getGangId(), stringParam);
         if (reward.length > 0) {
             if (reward[0] > 0) {
-                manager.awardGangXP(player.getUUID(), de.rolandsw.schedulemc.gang.GangXPSource.MISSION_COMPLETED, reward[0]);
+                manager.addMissionXP(player.getUUID(), reward[0]);
                 de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.COMPLETE_GANG_MISSION);
             }
             if (reward[1] > 0) {

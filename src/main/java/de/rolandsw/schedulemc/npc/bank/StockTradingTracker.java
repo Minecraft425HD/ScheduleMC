@@ -402,57 +402,6 @@ public class StockTradingTracker extends AbstractPersistenceManager<Map<UUID, St
             return "unknown";
         }
 
-        // Getters
-        public double getTotalProfit() { return totalProfit; }
-        public double getTotalLoss() { return totalLoss; }
-        public int getTotalTrades() { return totalTrades; }
-        public int getProfitableTrades() { return profitableTrades; }
-        public int getLosingTrades() { return losingTrades; }
-        public double getTotalTaxPaid() { return totalTaxPaid; }
-        public int getTaxFreeTrades() { return taxFreeTrades; }
-
-        public double getSuccessRate() {
-            return totalTrades > 0 ? (double) profitableTrades / totalTrades * 100.0 : 0.0;
-        }
-
-        public double getNetProfit() {
-            return totalProfit - totalLoss;
-        }
-
-        public double getTaxSavings() {
-            // Grobe Schätzung: Durchschnittliche Steuer pro besteuertem Trade * Anzahl steuerfreier Trades
-            // Entspricht der Steuer, die bei schlechterem Timing angefallen wäre
-            int taxedTrades = totalTrades - taxFreeTrades;
-            if (taxedTrades <= 0 || taxFreeTrades <= 0) return 0.0;
-            double avgTaxPerTaxedTrade = totalTaxPaid / taxedTrades;
-            return avgTaxPerTaxedTrade * taxFreeTrades;
-        }
-
-        /**
-         * Gibt Durchschnittsalter der aktuellen Holdings für ein Item zurück (in Tagen)
-         */
-        public double getAverageHoldingAge(Item item) {
-            String itemKey = getItemKey(item);
-            List<Purchase> purchases = holdings.get(itemKey);
-            if (purchases == null || purchases.isEmpty()) {
-                return 0.0;
-            }
-
-            long currentTime = System.currentTimeMillis();
-            long totalAge = 0;
-            int totalQuantity = 0;
-
-            for (Purchase purchase : purchases) {
-                long age = currentTime - purchase.timestamp;
-                totalAge += age * purchase.quantity;
-                totalQuantity += purchase.quantity;
-            }
-
-            if (totalQuantity == 0) return 0.0;
-
-            long avgAgeMs = totalAge / totalQuantity;
-            return avgAgeMs / (24.0 * 60.0 * 60.0 * 1000.0); // Convert to days
-        }
     }
 
     /**

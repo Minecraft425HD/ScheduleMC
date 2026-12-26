@@ -190,7 +190,6 @@ Each towing yard should have a dedicated Towing NPC (spawned by the server admin
 | Discount | Membership coverage applied |
 | **Total Due** | **Final amount to pay** |
 
-For full technical documentation of the invoice screen GUI, see [TOWING_NPC_INVOICE_SCREEN.md](../../docs/TOWING_NPC_INVOICE_SCREEN.md).
 
 ---
 
@@ -335,16 +334,9 @@ towing.membership.gold.coverage_percent = 100
 
 ---
 
-## Admin Commands
+## Admin Setup
 
-| Command | Permission | Description |
-|---------|-----------|-------------|
-| `/towing addspot <yardId> <x> <y> <z>` | OP Level 2 | Add a parking spot to a yard |
-| `/towing removespot <spotId>` | OP Level 2 | Remove a parking spot |
-| `/towing listspots [yardId]` | OP Level 2 | List parking spots |
-| `/towing revenue [yardId]` | OP Level 2 | View revenue statistics |
-| `/towing clearinvoices <player>` | OP Level 2 | Clear all invoices for a player |
-| `/towing setmembership <player> <tier>` | OP Level 2 | Manually set a player's membership |
+There are no `/towing` chat commands. A towing yard is a plot of type `TOWING_YARD`; parking spots are added with the Vehicle Spawn Tool linked to the yard.
 
 ---
 
@@ -392,10 +384,3 @@ towing.membership.gold.coverage_percent = 100
 2. **Check plot type** - Ensure the yard plot was created with `TOWING_YARD` type, not `COMMERCIAL`.
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

@@ -42,14 +42,14 @@ public class ClientPrisonScreenHandler {
 
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                Component.translatable("message.prison.released", reason),
+                Component.translatable("message.prison.released", Component.translatable(reason)),
                 false
             );
         }
     }
 
     /**
-     * Updates the balance displayed in the PrisonScreen if currently open
+     * Updates the balance displayed in the PrisonScreen if currently open.
      * IMPORTANT: This method must ONLY be called from client-side code
      */
     public static void updatePrisonBalance(double newBalance) {
@@ -58,4 +58,5 @@ public class ClientPrisonScreenHandler {
             prisonScreen.updateBalance(newBalance);
         }
     }
+
 }

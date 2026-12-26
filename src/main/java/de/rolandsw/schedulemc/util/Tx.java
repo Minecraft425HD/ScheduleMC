@@ -5,6 +5,9 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import java.util.zip.CRC32;
 
 /**
@@ -22,9 +25,28 @@ public final class Tx {
     private Tx() {
     }
 
+    /** Keys are asked for every frame; templates are few, the limit only guards against made-up texts. */
+    private static final Map<String, String> KEYS = new ConcurrentHashMap<>();
+    private static final int MAX_CACHED_KEYS = 8192;
+    private static final Pattern COLOR_CODES = Pattern.compile("§.");
+    private static final Pattern OTHER_CHARS = Pattern.compile("[^a-z0-9]+");
+    private static final Pattern EDGE_UNDERSCORES = Pattern.compile("^_+|_+$");
+
     /** Language key of a source text (must match the generator of the language files). */
     public static String key(String template) {
-        String slug = template.replaceAll("§.", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        String key = KEYS.get(template);
+        if (key == null) {
+            key = buildKey(template);
+            if (KEYS.size() < MAX_CACHED_KEYS) {
+                KEYS.put(template, key);
+            }
+        }
+        return key;
+    }
+
+    private static String buildKey(String template) {
+        String slug = OTHER_CHARS.matcher(COLOR_CODES.matcher(template).replaceAll("").toLowerCase(Locale.ROOT)).replaceAll("_");
+        slug = EDGE_UNDERSCORES.matcher(slug).replaceAll("");
         if (slug.length() > 40) {
             slug = slug.substring(0, 40);
         }

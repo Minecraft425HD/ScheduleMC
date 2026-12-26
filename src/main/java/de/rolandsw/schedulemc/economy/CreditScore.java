@@ -175,13 +175,6 @@ public class CreditScore {
     // ========== Getters ==========
 
     public UUID getPlayerUUID() { return playerUUID; }
-    public int getTotalLoansCompleted() { return totalLoansCompleted; }
-    public int getTotalLoansDefaulted() { return totalLoansDefaulted; }
-    public int getMissedPayments() { return missedPayments; }
-    public int getOnTimePayments() { return onTimePayments; }
-    public long getFirstLoginDay() { return firstLoginDay; }
-    public double getTotalAmountRepaid() { return totalAmountRepaid; }
-    public double getAverageBalance() { return averageBalance; }
 
     /**
      * Gibt die Anzahl der Sterne (1-5) für die GUI-Anzeige zurück
@@ -216,8 +209,13 @@ public class CreditScore {
             this.color = color;
         }
 
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component displayName() {
+            return Component.translatable("enum.credit_rating." + this.name().toLowerCase(Locale.ROOT));
+        }
+
         public String getDisplayName() {
-            return Component.translatable("enum.credit_rating." + this.name().toLowerCase(Locale.ROOT)).getString();
+            return displayName().getString();
         }
         public int getStars() { return stars; }
         public double getMaxLoanAmount() { return maxLoanAmount; }

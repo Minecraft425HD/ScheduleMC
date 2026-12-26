@@ -175,19 +175,6 @@ public class ClientBankDataCache {
     }
 
     /**
-     * Update stock market data (legacy method - ohne Historie)
-     */
-    public static void updateStockData(double gold, int goldT, double diamond, int diamondT, double emerald, int emeraldT) {
-        goldPrice = gold;
-        goldTrend = goldT;
-        diamondPrice = diamond;
-        diamondTrend = diamondT;
-        emeraldPrice = emerald;
-        emeraldTrend = emeraldT;
-        lastUpdateTime = System.currentTimeMillis();
-    }
-
-    /**
      * Update stock market data with full statistics
      */
     public static void updateStockDataFull(
@@ -226,6 +213,30 @@ public class ClientBankDataCache {
     // Getters
     // ═══════════════════════════════════════════════════════════════════════════
 
+    /**
+     * Bank balance of the local player for screens that are not bank screens.
+     * Single player / LAN host reads the live value; on a dedicated server the synced value is used
+     * (refreshed through {@link #requestRefresh()}).
+     */
+    public static double currentBalance(java.util.UUID playerId) {
+        if (net.minecraft.client.Minecraft.getInstance().getSingleplayerServer() != null) {
+            return de.rolandsw.schedulemc.economy.EconomyManager.getBalance(playerId);
+        }
+        requestRefresh();
+        return balance;
+    }
+
+    private static long lastRequestMs;
+
+    /** Asks the server for fresh bank data without side effects (no tutorial progress); at most every 3 seconds. */
+    public static void requestRefresh() {
+        if (net.minecraft.client.Minecraft.getInstance().getSingleplayerServer() != null) return;
+        long now = System.currentTimeMillis();
+        if (now - lastRequestMs < 3000) return;
+        lastRequestMs = now;
+        de.rolandsw.schedulemc.npc.network.NPCNetworkHandler.INSTANCE.sendToServer(new RequestBankDataPacket(true));
+    }
+
     public static double getBalance() {
         return balance;
     }
@@ -240,10 +251,6 @@ public class ClientBankDataCache {
 
     public static double getRemainingTransferLimit() {
         return remainingTransferLimit;
-    }
-
-    public static double getMaxTransferLimit() {
-        return maxTransferLimit;
     }
 
     public static List<Transaction> getTransactions() {
@@ -372,13 +379,6 @@ public class ClientBankDataCache {
 
     public static long getLastUpdateTime() {
         return lastUpdateTime;
-    }
-
-    /**
-     * Check if data is stale (older than 5 seconds)
-     */
-    public static boolean isDataStale() {
-        return System.currentTimeMillis() - lastUpdateTime > 5000;
     }
 
     /**

@@ -92,7 +92,7 @@ public class GangSyncHelper {
                 gang.getTag(),
                 gang.getColor().ordinal(),
                 gang.getGangLevel(),
-                rank.getDisplayName(),
+                rank.name(), // der Spieler uebersetzt
                 rank.getColorCode(),
                 playerLevel,
                 playerProgress

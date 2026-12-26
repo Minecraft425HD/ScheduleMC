@@ -212,7 +212,7 @@ Sterne-Anzeige: 1-5 Sterne im Gang-Tag (1 pro ~6 Level)
 
 - **Bereich**: 0-10.000 EUR pro Woche (vom Boss festgelegt)
 - **Erhebung**: Automatisch woechentlich bei Online-Mitgliedern
-- **Gebuehr nach Rang** (Anteil der Basisgebuehr): Boss 100%, Underboss 75%, Member 50%, Recruit 25%
+- **Gebuehr nach Rang** (Anteil der Basisgebuehr): Boss befreit (zahlt nichts), Underboss 75%, Member 50%, Recruit 25%
 - **Auto-Kick**: Nach 6 verpassten Zahlungen
 
 ## Missions-System
@@ -339,12 +339,3 @@ Der Szenario-Editor (OP Level 2) ermoeglicht das Erstellen komplexer Missionsabl
 1. **Datei pruefen** — `<world>/schedulemc/schedulemc_gangs.json` auf gueltiges JSON pruefen.
 2. **Backup wiederherstellen** — Aus the backup next to the data file in `<world>/schedulemc/` wiederherstellen.
 3. **Schreibrechte** — Der Server braucht Schreibzugriff auf das `config/`-Verzeichnis.
-
----
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

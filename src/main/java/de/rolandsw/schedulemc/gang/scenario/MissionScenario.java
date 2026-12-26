@@ -30,7 +30,7 @@ public class MissionScenario {
      */
     public MissionScenario() {
         this.id = UUID.randomUUID().toString().substring(0, 8);
-        this.name = "Neues Szenario";
+        this.name = de.rolandsw.schedulemc.util.Tx.s("New scenario");
         this.description = "";
         this.difficulty = 1;
         this.minGangLevel = 0;

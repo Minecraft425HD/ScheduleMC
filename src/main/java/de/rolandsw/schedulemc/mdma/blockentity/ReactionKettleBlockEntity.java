@@ -1,8 +1,9 @@
 package de.rolandsw.schedulemc.mdma.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.items.MDMABaseItem;
-import de.rolandsw.schedulemc.mdma.items.MDMAItems;
 import de.rolandsw.schedulemc.mdma.items.SafroleItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -22,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Synthetisiert Safrol zu MDMA-Base
  * Passiver Prozess - keine aktive Interaktion nötig
  */
-public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -44,6 +45,8 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
         if (!(stack.getItem() instanceof SafroleItem)) return false;
         if (safroleCount >= CAPACITY || outputCount > 0) return false;
 
+        synthesisProgress = synthesisProgress * safroleCount / (safroleCount + 1);
+
         safroleCount = Math.min(safroleCount + 1, CAPACITY);
         if (synthesisProgress == 0) isActive = true;
         setChanged();
@@ -64,7 +67,10 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -125,7 +131,7 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Safrol", safroleCount);
+        tag.putInt("Safrole", safroleCount);
         tag.putInt("Progress", synthesisProgress);
         tag.putInt("Output", outputCount);
         tag.putString("Quality", outputQuality.name());
@@ -136,7 +142,7 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        safroleCount = tag.getInt("Safrol");
+        safroleCount = tag.getInt("Safrole");
         synthesisProgress = tag.getInt("Progress");
         outputCount = tag.getInt("Output");
         lastGameTime = tag.contains("LastGameTime") ? tag.getLong("LastGameTime") : -1L;
@@ -161,5 +167,43 @@ public class ReactionKettleBlockEntity extends BlockEntity implements IUtilityCo
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.SAFROLE.get(), safroleCount));
+        contents.add(shownOutput());
+        safroleCount = 0;
+        outputCount = 0;
+        synthesisProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.safrole", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.SafroleItem,
+                FedMachine.units(this::addSafrole),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.SAFROLE.get(), safroleCount)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputCount > 0 ? de.rolandsw.schedulemc.mdma.items.MDMABaseItem.create(outputQuality, outputCount) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress())};
     }
 }

@@ -3,14 +3,11 @@ package de.rolandsw.schedulemc.npc.items;
 import de.rolandsw.schedulemc.managers.NPCEntityRegistry;
 import de.rolandsw.schedulemc.managers.NPCNameRegistry;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
-import de.rolandsw.schedulemc.vehicle.entity.vehicle.base.EntityVehicleBase;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -86,8 +83,9 @@ public class EntityRemoverItem extends Item {
             }
 
             // Prüfe ob es ein Fahrzeug ist
-            if (target instanceof EntityVehicleBase vehicle) {
-                String vehicleType = vehicle.getType().getDescription().getString();
+            VehicleEntity vehicle = VehicleEntity.of(target);
+            if (vehicle != null) {
+                Component vehicleType = vehicle.getType().getDescription();
 
                 // Entferne Entity
                 vehicle.discard();
@@ -96,7 +94,7 @@ public class EntityRemoverItem extends Item {
                     Component.translatable("item.entity_remover.vehicle_removed")
                         .withStyle(ChatFormatting.GREEN)
                         .append(Component.literal(" ").withStyle(ChatFormatting.WHITE))
-                        .append(Component.literal(vehicleType).withStyle(ChatFormatting.AQUA))
+                        .append(vehicleType.copy().withStyle(ChatFormatting.AQUA))
                 );
 
                 return true;

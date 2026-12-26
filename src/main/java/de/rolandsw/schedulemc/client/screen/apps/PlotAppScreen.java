@@ -1,5 +1,8 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
@@ -35,11 +38,9 @@ import java.util.Optional;
 public class PlotAppScreen extends Screen {
 
     private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
 
     // Tab-System
     private int currentTab = 0;
@@ -57,7 +58,7 @@ public class PlotAppScreen extends Screen {
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private static final int SCROLL_SPEED = 15;
-    private static final int CONTENT_HEIGHT = 125; // Sichtbarer Bereich (HEIGHT - 55 Tabs - 60 Buttons)
+    private static final int CONTENT_HEIGHT = HEIGHT - 114;
     private static final long DATA_REFRESH_INTERVAL_MS = 250L;
 
     private int leftPos;
@@ -157,9 +158,7 @@ public class PlotAppScreen extends Screen {
         super.init();
 
         this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // Währungssymbol zuerst initialisieren, da refreshData() es bereits nutzt
         cachedCurrencySymbol = Component.translatable("format.currency").getString();
@@ -233,27 +232,26 @@ public class PlotAppScreen extends Screen {
         // Tab-Buttons
         for (int i = 0; i < getTabNames().length; i++) {
             final int tabIndex = i;
-            addRenderableWidget(Button.builder(
-                Component.literal(getTabNames()[i]),
+            UiButton tab = addRenderableWidget(new UiButton(leftPos + 10 + (i * TAB_WIDTH), topPos + 28, TAB_WIDTH - 2, TAB_HEIGHT, Component.literal(getTabNames()[i]),
                 button -> {
                     currentTab = tabIndex;
+                    children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == button); });
                     scrollOffset = 0;
                     refreshData();
                     updateButtonVisibility();
-                }
-            ).bounds(leftPos + 10 + (i * TAB_WIDTH), topPos + 30, TAB_WIDTH - 2, TAB_HEIGHT).build());
+                }, UiButton.Style.TAB));
+            tab.setSelected(i == currentTab);
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.back_arrows"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Tab-1: Kaufen / Mieten Buttons (Sichtbarkeit wird in updateButtonVisibility() gesetzt)
-        buyButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.app.plot.button.buy"),
+        buyButton = addRenderableWidget(new UiButton(leftPos + 10, topPos + HEIGHT - 55, 85, 18, Component.translatable("gui.app.plot.button.buy"),
             button -> {
                 if (currentPlot != null) {
                     PlotNetworkHandler.sendToServer(
@@ -262,25 +260,24 @@ public class PlotAppScreen extends Screen {
                     refreshData();
                     updateButtonVisibility();
                 }
-            }
-        ).bounds(leftPos + 10, topPos + HEIGHT - 55, 85, 18).build());
+            }, UiButton.Style.NORMAL));
 
-        rentButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.app.plot.button.rent"),
+        rentButton = addRenderableWidget(new UiButton(leftPos + 105, topPos + HEIGHT - 55, 85, 18, Component.translatable("gui.app.plot.button.rent"),
             button -> {
                 if (currentPlot != null) {
                     PlotNetworkHandler.sendToServer(
-                        new PlotPurchasePacket(currentPlot.getPlotId(), PlotPurchasePacket.PurchaseType.RENT)
+                        new PlotPurchasePacket(currentPlot.getPlotId(),
+                            isRentedByLocalPlayer(currentPlot)
+                                ? PlotPurchasePacket.PurchaseType.EXTEND
+                                : PlotPurchasePacket.PurchaseType.RENT)
                     );
                     refreshData();
                     updateButtonVisibility();
                 }
-            }
-        ).bounds(leftPos + 105, topPos + HEIGHT - 55, 85, 18).build());
+            }, UiButton.Style.NORMAL));
 
         // AutoPay-Toggle links (schmaler), Rechnungen zahlen rechts (breiter als primäre Aktion)
-        autoPayButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.app.plot.button.autopay_off"),
+        autoPayButton = addRenderableWidget(new UiButton(leftPos + 10, topPos + HEIGHT - 55, 75, 18, Component.translatable("gui.app.plot.button.autopay_off"),
             button -> {
                 if (minecraft == null || minecraft.player == null) {
                     return;
@@ -289,17 +286,14 @@ public class PlotAppScreen extends Screen {
                 PlotNetworkHandler.sendToServer(PlotUtilityBillingPacket.setAutoPay(!currentlyEnabled));
                 refreshData();
                 updateButtonVisibility();
-            }
-        ).bounds(leftPos + 10, topPos + HEIGHT - 55, 75, 18).build());
+            }, UiButton.Style.NORMAL));
 
-        payBillsButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.app.plot.button.pay_bills"),
+        payBillsButton = addRenderableWidget(new UiButton(leftPos + 90, topPos + HEIGHT - 55, 140, 18, Component.translatable("gui.app.plot.button.pay_bills"),
             button -> {
                 PlotNetworkHandler.sendToServer(PlotUtilityBillingPacket.payAll());
                 refreshData();
                 updateButtonVisibility();
-            }
-        ).bounds(leftPos + 90, topPos + HEIGHT - 55, 100, 18).build());
+            }, UiButton.Style.NORMAL));
 
         updateButtonVisibility();
     }
@@ -318,8 +312,7 @@ public class PlotAppScreen extends Screen {
         // Config-Preise (aus gemeinsamer COMMON-Config, auf Client verfügbar)
         electricityPricePerKwh = ModConfigHandler.COMMON.UTILITY_ELECTRICITY_PRICE_PER_KWH.get();
         waterPricePerLiter = ModConfigHandler.COMMON.UTILITY_WATER_PRICE_PER_LITER.get();
-        cachedPrices = String.format("§8%.2f%s/kWh, %.2f%s/100L",
-            electricityPricePerKwh, cachedCurrencySymbol, waterPricePerLiter * 100, cachedCurrencySymbol);
+        cachedPrices = "§8" + de.rolandsw.schedulemc.util.MoneyFormat.format(electricityPricePerKwh) + "/kWh, " + de.rolandsw.schedulemc.util.MoneyFormat.format(waterPricePerLiter * 100) + "/100L";
 
         // Aktueller Plot
         currentPlot = PlotManager.getPlotAt(playerPos);
@@ -377,6 +370,11 @@ public class PlotAppScreen extends Screen {
     /**
      * Zeigt/versteckt Kauf-/Miet-Buttons je nach aktuellem Tab und Plot-Status.
      */
+    private boolean isRentedByLocalPlayer(PlotRegion plot) {
+        return plot.isRented() && minecraft != null && minecraft.player != null
+            && plot.getRenterUUID().equals(minecraft.player.getUUID().toString());
+    }
+
     private void updateButtonVisibility() {
         if (buyButton == null || rentButton == null || payBillsButton == null || autoPayButton == null) return;
         boolean onTab0 = currentTab == 0;
@@ -385,8 +383,11 @@ public class PlotAppScreen extends Screen {
             && ((!currentPlot.hasOwner() && currentPlot.isPurchasable()) || currentPlot.isForSale());
         boolean canRent = onTab0 && currentPlot != null
             && currentPlot.isForRent() && !currentPlot.isRented();
+        boolean canExtend = onTab0 && currentPlot != null && isRentedByLocalPlayer(currentPlot);
         buyButton.visible = canBuy;
-        rentButton.visible = canRent;
+        rentButton.visible = canRent || canExtend;
+        rentButton.setMessage(Component.translatable(canExtend
+            ? "gui.app.plot.button.extend_rent" : "gui.app.plot.button.rent"));
         payBillsButton.visible = onTab3 && !myPlots.isEmpty();
         autoPayButton.visible = onTab3 && !myPlots.isEmpty();
         if (minecraft != null && minecraft.player != null) {
@@ -405,28 +406,14 @@ public class PlotAppScreen extends Screen {
 
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, cachedTitle, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
-
-        // Tab-Hintergrund (aktiver Tab hervorheben)
-        for (int i = 0; i < getTabNames().length; i++) {
-            int tabX = leftPos + 10 + (i * TAB_WIDTH);
-            int tabY = topPos + 30;
-            if (i == currentTab) {
-                guiGraphics.fill(tabX - 1, tabY - 1, tabX + TAB_WIDTH - 1, tabY + TAB_HEIGHT + 1, 0xFF4A90E2);
-            }
-        }
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitle);
 
         // Content-Bereich: endet 60px vom unteren Rand, damit Text die Buttons (bei -55) nicht überlappt
         int contentY = topPos + 55;
-        int contentEndY = topPos + HEIGHT - 60;
+        int contentEndY = topPos + HEIGHT - 59;
 
         // Render Tab-Content
+        guiGraphics.enableScissor(leftPos, contentY, leftPos + WIDTH, contentEndY);
         switch (currentTab) {
             case 0 -> renderCurrentPlotTab(guiGraphics, contentY, contentEndY);
             case 1 -> renderMarketTab(guiGraphics, contentY, contentEndY);
@@ -434,16 +421,7 @@ public class PlotAppScreen extends Screen {
             case 3 -> renderFinanceTab(guiGraphics, contentY, contentEndY);
             default -> {}
         }
-
-        // Gradient-Fade am unteren Content-Rand: blendet scrollenden Text sanft aus
-        // (verhindert, dass Text über die Buttons läuft)
-        final int FADE_HEIGHT = 15;
-        for (int fi = 0; fi < FADE_HEIGHT; fi++) {
-            int alpha = (255 * fi / FADE_HEIGHT) << 24;
-            guiGraphics.fill(leftPos, contentEndY - FADE_HEIGHT + fi,
-                leftPos + WIDTH, contentEndY - FADE_HEIGHT + fi + 1,
-                alpha | 0x2A2A2A);
-        }
+        guiGraphics.disableScissor();
 
         // Scroll-Indikator
         if (maxScroll > 0) {
@@ -539,7 +517,7 @@ public class PlotAppScreen extends Screen {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 25, 0x44228B22);
                 guiGraphics.drawString(this.font, cachedForSale, leftPos + 15, y + 3, 0x00FF00);
-                guiGraphics.drawString(this.font, cachedPriceLabel + String.format("%.0f", currentPlot.getPrice()) + cachedCurrencySymbol, leftPos + 15, y + 14, 0xFFFFFF);
+                guiGraphics.drawString(this.font, cachedPriceLabel + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getPrice()), leftPos + 15, y + 14, 0xFFFFFF);
             }
             y += 30;
             contentHeight += 30;
@@ -547,7 +525,7 @@ public class PlotAppScreen extends Screen {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 25, 0x44228B22);
                 guiGraphics.drawString(this.font, cachedForSale, leftPos + 15, y + 3, 0x00FF00);
-                guiGraphics.drawString(this.font, cachedPriceLabel + String.format("%.0f", currentPlot.getSalePrice()) + cachedCurrencySymbol, leftPos + 15, y + 14, 0xFFFFFF);
+                guiGraphics.drawString(this.font, cachedPriceLabel + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getSalePrice()), leftPos + 15, y + 14, 0xFFFFFF);
             }
             y += 30;
             contentHeight += 30;
@@ -555,7 +533,7 @@ public class PlotAppScreen extends Screen {
             if (y >= startY - 10 && y < endY) {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 25, 0x44C71585);
                 guiGraphics.drawString(this.font, cachedForRent, leftPos + 15, y + 3, 0xFF00FF);
-                guiGraphics.drawString(this.font, cachedRentPriceLabel + String.format("%.0f", currentPlot.getRentPricePerDay()) + cachedCurrencySymbol + cachedPerDay, leftPos + 15, y + 14, 0xFFFFFF);
+                guiGraphics.drawString(this.font, cachedRentPriceLabel + de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(currentPlot.getRentPricePerDay()) + cachedPerDay, leftPos + 15, y + 14, 0xFFFFFF);
             }
             y += 30;
             contentHeight += 30;
@@ -659,13 +637,13 @@ public class PlotAppScreen extends Screen {
                 String price;
                 if (!plot.hasOwner()) {
                     status = cachedBuyLabel;
-                    price = String.format("%.0f", plot.getPrice()) + cachedCurrencySymbol;
+                    price = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(plot.getPrice());
                 } else if (plot.isForSale()) {
                     status = cachedBuyLabel;
-                    price = String.format("%.0f", plot.getSalePrice()) + cachedCurrencySymbol;
+                    price = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(plot.getSalePrice());
                 } else {
                     status = cachedRentLabel;
-                    price = String.format("%.0f", plot.getRentPricePerDay()) + cachedCurrencySymbol + cachedPerDay;
+                    price = de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(plot.getRentPricePerDay()) + cachedPerDay;
                 }
 
                 guiGraphics.drawString(this.font, status, leftPos + 15, y + 14, 0xFFFFFF);
@@ -719,7 +697,7 @@ public class PlotAppScreen extends Screen {
                 PlotUtilityData data = cachedUtilityByPlot.get(plot.getPlotId());
                 if (data != null) {
                     guiGraphics.drawString(this.font, "§e⚡ " + PlotUtilityManager.formatElectricity(data.getCurrentElectricity()), leftPos + 15, y + 15, 0xFFFFFF);
-                    guiGraphics.drawString(this.font, "§b💧 " + PlotUtilityManager.formatWater(data.getCurrentWater()), leftPos + 100, y + 15, 0xFFFFFF);
+                    guiGraphics.drawString(this.font, "§b" + PlotUtilityManager.formatWater(data.getCurrentWater()), leftPos + 100, y + 15, 0xFFFFFF);
                 }
 
                 // Status
@@ -798,22 +776,22 @@ public class PlotAppScreen extends Screen {
 
                 // Strom
                 guiGraphics.drawString(this.font, "§e⚡ " + PlotUtilityManager.formatElectricity(totalElectricity), leftPos + 15, y + 15, 0xFFFFFF);
-                guiGraphics.drawString(this.font, String.format("§a%.2f", totalElecCost) + cachedCurrencySymbol, leftPos + 130, y + 15, 0x55FF55);
+                guiGraphics.drawString(this.font, "§a" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalElecCost), leftPos + 130, y + 15, 0x55FF55);
 
                 // Wasser
-                guiGraphics.drawString(this.font, "§b💧 " + PlotUtilityManager.formatWater(totalWater), leftPos + 15, y + 27, 0xFFFFFF);
-                guiGraphics.drawString(this.font, String.format("§a%.2f", totalWaterCost) + cachedCurrencySymbol, leftPos + 130, y + 27, 0x55FF55);
+                guiGraphics.drawString(this.font, "§b" + PlotUtilityManager.formatWater(totalWater), leftPos + 15, y + 27, 0xFFFFFF);
+                guiGraphics.drawString(this.font, "§a" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalWaterCost), leftPos + 130, y + 27, 0x55FF55);
 
                 // Gesamtsumme
                 guiGraphics.fill(leftPos + 15, y + 38, leftPos + WIDTH - 15, y + 39, 0x44FFFFFF);
                 guiGraphics.drawString(this.font, cachedSum, leftPos + 15, y + 41, 0xFFFFFF);
-                guiGraphics.drawString(this.font, String.format("§e§l%.2f", totalCost) + cachedCurrencySymbol, leftPos + 100, y + 41, 0xFFAA00);
+                guiGraphics.drawString(this.font, "§e§l" + de.rolandsw.schedulemc.util.MoneyFormat.format(totalCost), leftPos + 100, y + 41, 0xFFAA00);
             }
             y += 55;
             contentHeight += 55;
 
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, String.format(cachedOutstandingFmt, totalOutstandingBills),
+                guiGraphics.drawString(this.font, String.format(cachedOutstandingFmt, String.format("%.2f", (double) totalOutstandingBills)),
                     leftPos + 15, y, 0xFF5555);
             }
             y += 12;
@@ -840,13 +818,13 @@ public class PlotAppScreen extends Screen {
                     if (plotName == null || plotName.isEmpty()) {
                         plotName = cachedUnnamed;
                     }
-                    guiGraphics.drawString(this.font, "§7" + plotName, leftPos + 15, y + 3, 0xAAAAAA);
-                    guiGraphics.drawString(this.font, String.format("§e%.2f", cost) + cachedCurrencySymbol, leftPos + 140, y + 3, 0xFFAA00);
+                    guiGraphics.drawString(this.font, "§7" + de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, plotName, 118), leftPos + 15, y + 3, 0xAAAAAA);
+                    guiGraphics.drawString(this.font, "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(cost), leftPos + 140, y + 3, 0xFFAA00);
                     guiGraphics.drawString(this.font, Component.translatable("ui.plot.utility_display",
                         de.rolandsw.schedulemc.util.MoneyText.number(elec, 0),
                         de.rolandsw.schedulemc.util.MoneyText.number(water, 0)).getString(), leftPos + 15, y + 14, 0x666666);
                     guiGraphics.drawString(this.font,
-                        String.format(cachedBillDetailFmt, outstanding, unpaidDays),
+                        String.format(cachedBillDetailFmt, String.format("%.2f", (double) outstanding), unpaidDays),
                         leftPos + 15, y + 24, 0xAA6666);
                 }
                 y += 37;
@@ -896,7 +874,7 @@ public class PlotAppScreen extends Screen {
                 guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 14, bgColor);
 
                 guiGraphics.drawString(this.font, "§7" + cachedDayLabels[i], leftPos + 15, y + 3, 0xAAAAAA);
-                guiGraphics.drawString(this.font, String.format("§e%.2f", cost) + cachedCurrencySymbol, leftPos + 80, y + 3, 0xFFAA00);
+                guiGraphics.drawString(this.font, "§e" + de.rolandsw.schedulemc.util.MoneyFormat.format(cost), leftPos + 80, y + 3, 0xFFAA00);
                 guiGraphics.drawString(this.font, "§8" + String.format("%.0f", elec) + "kWh", leftPos + 130, y + 3, 0x666666);
             }
             y += 16;

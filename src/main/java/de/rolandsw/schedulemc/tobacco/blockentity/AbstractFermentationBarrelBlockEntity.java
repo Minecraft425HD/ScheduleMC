@@ -84,14 +84,14 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
                     ItemStack firstInput = getFirstInputStack();
                     if (firstInput.isEmpty()) return ItemStack.EMPTY;
                     ItemStack preview = firstInput.copy();
-                    preview.setCount(getInputCount());
+                    preview.setCount(countMatching(inputs, firstInput));
                     return preview;
                 }
                 if (slot == 1) {
                     ItemStack firstOutput = getFirstOutputStack();
                     if (firstOutput.isEmpty()) return ItemStack.EMPTY;
                     ItemStack preview = firstOutput.copy();
-                    preview.setCount(getOutputCount());
+                    preview.setCount(countMatching(outputs, firstOutput));
                     return preview;
                 }
                 return ItemStack.EMPTY;
@@ -105,6 +105,24 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 return slot == 0 && stack.getItem() instanceof DriedTobaccoLeafItem;
+            }
+
+            /** Menus place items with this method; without it they would vanish from the barrel. */
+            @Override
+            public void setStackInSlot(int slot, @NotNull ItemStack stack) {
+                ItemStack current = getStackInSlot(slot);
+                if (!current.isEmpty() && !ItemStack.isSameItemSameTags(current, stack)) {
+                    extractItem(slot, current.getCount(), false);
+                    current = ItemStack.EMPTY;
+                }
+                int difference = stack.getCount() - current.getCount();
+                if (difference > 0 && slot == 0) {
+                    ItemStack added = stack.copy();
+                    added.setCount(difference);
+                    insertItem(slot, added, false);
+                } else if (difference < 0) {
+                    extractItem(slot, -difference, false);
+                }
             }
 
             @Override
@@ -147,6 +165,17 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
         };
     }
 
+    /** Wie viele Faecher genau diese Sorte enthalten; gemischte Sorten werden nacheinander entnommen. */
+    private static int countMatching(ItemStack[] stacks, ItemStack sample) {
+        int count = 0;
+        for (ItemStack stack : stacks) {
+            if (ItemStack.isSameItemSameTags(stack, sample)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private ItemStack getFirstInputStack() {
         for (ItemStack input : inputs) {
             if (!input.isEmpty()) {
@@ -169,14 +198,14 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
         ItemStack firstInput = getFirstInputStack();
         if (firstInput.isEmpty()) return ItemStack.EMPTY;
 
-        int extractCount = Math.min(amount, getInputCount());
+        int extractCount = Math.min(amount, countMatching(inputs, firstInput));
         ItemStack result = firstInput.copy();
         result.setCount(extractCount);
 
         if (!simulate) {
             int remaining = extractCount;
             for (int i = 0; i < getCapacity() && remaining > 0; i++) {
-                if (!inputs[i].isEmpty()) {
+                if (ItemStack.isSameItemSameTags(inputs[i], firstInput)) {
                     inputs[i] = ItemStack.EMPTY;
                     fermentationProgress[i] = 0;
                     tobaccoTypes[i] = null;
@@ -197,14 +226,14 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
         ItemStack firstOutput = getFirstOutputStack();
         if (firstOutput.isEmpty()) return ItemStack.EMPTY;
 
-        int extractCount = Math.min(amount, getOutputCount());
+        int extractCount = Math.min(amount, countMatching(outputs, firstOutput));
         ItemStack result = firstOutput.copy();
         result.setCount(extractCount);
 
         if (!simulate) {
             int remaining = extractCount;
             for (int i = 0; i < getCapacity() && remaining > 0; i++) {
-                if (!outputs[i].isEmpty()) {
+                if (ItemStack.isSameItemSameTags(outputs[i], firstOutput)) {
                     outputs[i] = ItemStack.EMPTY;
                     inputs[i] = ItemStack.EMPTY;
                     fermentationProgress[i] = 0;
@@ -240,31 +269,6 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
             }
         }
         return false;
-    }
-
-    public ItemStack extractAllFermentedLeaves() {
-        int totalCount = 0;
-        TobaccoType type = null;
-        TobaccoQuality quality = null;
-
-        // Sammle alle fertigen Blätter
-        for (int i = 0; i < getCapacity(); i++) {
-            if (!outputs[i].isEmpty()) {
-                if (type == null) {
-                    type = FermentedTobaccoLeafItem.getType(outputs[i]);
-                    quality = FermentedTobaccoLeafItem.getQuality(outputs[i]);
-                }
-                totalCount += outputs[i].getCount();
-                outputs[i] = ItemStack.EMPTY;
-                inputs[i] = ItemStack.EMPTY;
-                fermentationProgress[i] = 0;
-                tobaccoTypes[i] = null;
-                qualities[i] = null;
-            }
-        }
-
-        setChanged();
-        return totalCount > 0 ? FermentedTobaccoLeafItem.create(type, quality, totalCount) : ItemStack.EMPTY;
     }
 
     public boolean isFull() {
@@ -326,7 +330,10 @@ public class AbstractFermentationBarrelBlockEntity extends AbstractItemHandlerBl
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,

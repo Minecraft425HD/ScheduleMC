@@ -20,4 +20,13 @@ public class NPCEntities {
             .clientTrackingRange(10)
             .build("custom_npc")
     );
+
+    public static final RegistryObject<EntityType<PoliceHelicopterEntity>> POLICE_HELICOPTER = ENTITIES.register("police_helicopter",
+        () -> EntityType.Builder.<PoliceHelicopterEntity>of(PoliceHelicopterEntity::new, MobCategory.MISC)
+            .sized(3.0F, 2.0F)
+            .clientTrackingRange(16)
+            .updateInterval(2)
+            .noSave()
+            .build("police_helicopter")
+    );
 }

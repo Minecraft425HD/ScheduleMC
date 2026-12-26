@@ -72,22 +72,6 @@ public class NavigationTarget {
         return forEntity(entity.getUUID(), name);
     }
 
-    /**
-     * Erstellt ein NPC-Ziel
-     */
-    public static NavigationTarget forNPC(CustomNPCEntity npc) {
-        return forEntity(npc.getUUID(), npc.getNpcName());
-    }
-
-    /**
-     * Erstellt ein POI-Ziel
-     */
-    public static NavigationTarget forPOI(String poiId, BlockPos position, String name) {
-        NavigationTarget target = new NavigationTarget(TargetType.POI, position, null, poiId, name);
-        target.lastKnownPosition = position;
-        return target;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ═══════════════════════════════════════════════════════════
@@ -112,14 +96,6 @@ public class NavigationTarget {
 
     public String getDisplayName() {
         return displayName;
-    }
-
-    public UUID getEntityUUID() {
-        return entityUUID;
-    }
-
-    public String getPoiId() {
-        return poiId;
     }
 
     /**
@@ -223,13 +199,6 @@ public class NavigationTarget {
         double distance = Math.sqrt(dx * dx + dz * dz);
 
         return distance >= threshold;
-    }
-
-    /**
-     * Gibt die Zeit seit dem letzten Positions-Update zurück
-     */
-    public long getMillisSinceLastUpdate() {
-        return System.currentTimeMillis() - lastPositionUpdate;
     }
 
     // ═══════════════════════════════════════════════════════════

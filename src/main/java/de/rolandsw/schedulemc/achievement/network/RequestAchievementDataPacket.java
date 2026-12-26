@@ -70,7 +70,7 @@ public class RequestAchievementDataPacket {
             int unlockedCount = playerAch.getUnlockedCount();
             double totalEarned = playerAch.getTotalPointsEarned();
 
-            LOGGER.info("Sending {} achievements to player {} (unlocked: {}, earned: {}€)",
+            LOGGER.debug("Sending {} achievements to player {} (unlocked: {}, earned: {}€)",
                 totalAchievements, player.getName().getString(), unlockedCount, totalEarned);
 
             // Send response

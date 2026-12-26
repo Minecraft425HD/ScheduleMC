@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.warehouse.network.packet;
 
 import de.rolandsw.schedulemc.managers.NPCEntityRegistry;
-import de.rolandsw.schedulemc.npc.data.NPCData;
 import de.rolandsw.schedulemc.npc.data.ShopEntry;
 import de.rolandsw.schedulemc.npc.data.ShopInventory;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
@@ -14,7 +13,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -65,7 +63,7 @@ public class AddItemToSlotPacket {
             Item item = BuiltInRegistries.ITEM.get(itemLoc);
 
             if (item == null || item == net.minecraft.world.item.Items.AIR) {
-                PacketHandler.sendError(player, Component.translatable("warehouse.packet.invalid_item", msg.itemId).getString());
+                PacketHandler.sendError(player, Component.translatable("warehouse.packet.invalid_item", msg.itemId));
                 return;
             }
 
@@ -81,7 +79,7 @@ public class AddItemToSlotPacket {
             }
 
             if (emptySlotIndex == -1) {
-                PacketHandler.sendError(player, Component.translatable("warehouse.packet.no_empty_slot").getString());
+                PacketHandler.sendError(player, Component.translatable("warehouse.packet.no_empty_slot"));
                 return;
             }
 
@@ -98,13 +96,13 @@ public class AddItemToSlotPacket {
                 player.sendSystemMessage(
                     Component.translatable("message.warehouse.item_added")
                         .append(Component.literal("\n"))
-                        .append(Component.translatable("message.warehouse.item_label", item.getDescription().getString()))
+                        .append(Component.translatable("message.warehouse.item_label", item.getDescription()))
                         .append(Component.literal("\n"))
                         .append(Component.translatable("message.warehouse.slot_label", emptySlotIndex))
                         .append(Component.translatable("message.warehouse.status_stock"))
                 );
             } else {
-                PacketHandler.sendWarning(player, Component.translatable("warehouse.packet.added_no_shop_update").getString());
+                PacketHandler.sendWarning(player, Component.translatable("warehouse.packet.added_no_shop_update"));
             }
         });
     }

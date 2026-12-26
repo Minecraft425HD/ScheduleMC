@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.economy;
 
 import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.production.core.ProductionQuality;
 import org.slf4j.Logger;
 
 /**
@@ -34,21 +33,8 @@ public class UnifiedPriceCalculator {
     // REFERENZ-PREISE (kalibriert auf Tagesgehalt-Basis)
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Tages-Referenz-Gehalt: Das Einkommen das ein durchschnittlicher
-     * Spieler pro Tag durch Arbeit verdienen sollte.
-     * Alle Produktpreise sind relativ dazu kalibriert.
-     */
-    public static final double DAILY_REFERENCE_INCOME = 150.0;
-
-    /**
-     * Tägliche Grundkosten (Essen auf Hard-Difficulty).
-     * Ein Spieler muss mindestens dies verdienen um zu überleben.
-     */
-    public static final double DAILY_FOOD_COST = 20.0;
-
     // ═══════════════════════════════════════════════════════════
-    // HAUPT-PREISBERECHNUNG
+    // MAIN-PREISBERECHNUNG
     // ═══════════════════════════════════════════════════════════
 
     /**
@@ -92,73 +78,9 @@ public class UnifiedPriceCalculator {
         return Math.max(ABSOLUTE_MIN_TOTAL, totalPrice);
     }
 
-    /**
-     * Vereinfachte Berechnung wenn nicht alle Multiplikatoren bekannt sind.
-     * Nutzt Standardwerte für fehlende Multiplikatoren.
-     */
-    public static double calculateSimplePrice(double referencePrice, double qualityMultiplier,
-                                               ItemCategory category, int amount) {
-        return calculatePrice(referencePrice, qualityMultiplier, 1.0, 1.0, 1.0, 1.0, category, amount);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // REFERENZ-PREIS-BERECHNUNG
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Berechnet den Referenz-Preis für ein Produkt basierend auf:
-     * - Rohstoff-Kosten (Samen, Chemikalien)
-     * - Produktionszeit
-     * - Erwartete Marge
-     *
-     * @param inputCostPerUnit  Kosten für Rohstoffe pro Einheit Endprodukt
-     * @param productionTimeTicks Produktionszeit in Ticks
-     * @param targetMarginPercent Ziel-Gewinnmarge in Prozent (z.B. 100 = 100% Gewinn)
-     * @return Referenz-Preis pro Einheit
-     */
-    public static double calculateReferencePrice(double inputCostPerUnit, int productionTimeTicks,
-                                                  double targetMarginPercent) {
-        // Zeitwert: Längere Produktion = höherer Preis
-        // 1 MC-Tag = 24000 Ticks = ~20 Min Echtzeit
-        double dayFraction = productionTimeTicks / 24000.0;
-        double timeValue = dayFraction * DAILY_REFERENCE_INCOME * 0.1; // 10% des Tageseinkommens pro Tag Produktionszeit
-
-        // Rohstoff-Kosten + Zeitwert + Marge
-        double costBasis = inputCostPerUnit + timeValue;
-        double withMargin = costBasis * (1.0 + targetMarginPercent / 100.0);
-
-        return Math.max(ABSOLUTE_MIN_TOTAL, withMargin);
-    }
-
-    /**
-     * Berechnet den Referenz-Preis für Drogen mit Potenz-System.
-     * Berücksichtigt die zusätzliche Potenz als Preisfaktor.
-     *
-     * @param inputCostPerUnit    Rohstoff-Kosten pro Einheit
-     * @param productionTimeTicks Produktionszeit
-     * @param potencyMultiplier   Potenz-Multiplikator (1.0 = Standard)
-     * @param targetMarginPercent Ziel-Gewinnmarge
-     * @return Referenz-Preis pro Einheit
-     */
-    public static double calculateDrugReferencePrice(double inputCostPerUnit, int productionTimeTicks,
-                                                      double potencyMultiplier, double targetMarginPercent) {
-        double baseRef = calculateReferencePrice(inputCostPerUnit, productionTimeTicks, targetMarginPercent);
-        return baseRef * potencyMultiplier;
-    }
-
-    /**
-     * Berechnet den Referenz-Preis für gealterte Produkte (Wein, Käse, etc.).
-     * Alterung erhöht den Wert.
-     *
-     * @param baseReferencePrice  Basis-Referenzpreis
-     * @param ageMultiplier       Alterungs-Multiplikator (aus AgeLevel-Enum)
-     * @param processingMultiplier Verarbeitungs-Multiplikator (aus ProcessingMethod-Enum)
-     * @return Referenz-Preis mit Alterung und Verarbeitung
-     */
-    public static double calculateAgedProductPrice(double baseReferencePrice, double ageMultiplier,
-                                                    double processingMultiplier) {
-        return baseReferencePrice * ageMultiplier * processingMultiplier;
-    }
 
     // ═══════════════════════════════════════════════════════════
     // EINKAUFS-PREIS (was Spieler für Rohstoffe zahlen)
@@ -193,20 +115,6 @@ public class UnifiedPriceCalculator {
     // ═══════════════════════════════════════════════════════════
 
     /**
-     * Berechnet das harmonisierte Gehalt für einen Job.
-     * Gehälter skalieren mit der Wirtschaft, aber gedämpft.
-     *
-     * @param baseSalary      Basis-Gehalt des Jobs
-     * @param cycleMultiplier Wirtschaftszyklus-Multiplikator
-     * @return Angepasstes Gehalt
-     */
-    public static double calculateSalary(double baseSalary, double cycleMultiplier) {
-        // Gehälter schwanken nur mit 30% der Zyklusstärke
-        double dampedCycle = 1.0 + (cycleMultiplier - 1.0) * 0.3;
-        return Math.max(1.0, baseSalary * dampedCycle);
-    }
-
-    /**
      * Berechnet den harmonisierten Daily Reward.
      * Passive Einkommen werden reduziert wenn Produktion profitabel ist.
      *
@@ -224,32 +132,6 @@ public class UnifiedPriceCalculator {
     // PROFIT-BERECHNUNG (für Spieler-Info)
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Berechnet den erwarteten Profit pro Einheit nach Abzug aller Kosten.
-     *
-     * @param sellPrice    Verkaufspreis pro Einheit
-     * @param inputCost    Rohstoff-Kosten pro Einheit
-     * @param taxRate      Steuersatz (0.0-1.0)
-     * @return Netto-Profit pro Einheit
-     */
-    public static double calculateNetProfit(double sellPrice, double inputCost, double taxRate) {
-        double afterTax = sellPrice * (1.0 - taxRate);
-        return afterTax - inputCost;
-    }
-
-    /**
-     * Berechnet den erwarteten täglichen Profit einer Produktionskette.
-     *
-     * @param profitPerUnit     Profit pro Einheit
-     * @param unitsPerDay       Einheiten pro Tag
-     * @param maintenanceCostPerDay Tägliche Unterhaltskosten
-     * @return Täglicher Netto-Profit
-     */
-    public static double calculateDailyProfit(double profitPerUnit, double unitsPerDay,
-                                               double maintenanceCostPerDay) {
-        return (profitPerUnit * unitsPerDay) - maintenanceCostPerDay;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // KONSTANTEN
     // ═══════════════════════════════════════════════════════════
@@ -258,16 +140,6 @@ public class UnifiedPriceCalculator {
      * Absoluter Mindestpreis für jede Transaktion
      */
     private static final double ABSOLUTE_MIN_TOTAL = 0.01;
-
-    /**
-     * Steuersatz für legale Verkäufe (MwSt)
-     */
-    public static final double DEFAULT_TAX_RATE = 0.19;
-
-    /**
-     * Steuersatz für illegale Verkäufe (0 - keine Steuern im Schwarzmarkt)
-     */
-    public static final double ILLEGAL_TAX_RATE = 0.0;
 
     /**
      * Gibt den passenden Steuersatz für eine Kategorie zurück.

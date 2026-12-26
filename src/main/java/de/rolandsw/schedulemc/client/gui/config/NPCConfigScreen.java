@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -26,34 +28,51 @@ public class NPCConfigScreen extends Screen {
         super.init();
 
         int centerX = this.width / 2;
-        int y = 70;
-        int s = 25;
+        int y = 52;
+        int s = 22;
         int w = 200;
 
         // NAVIGATION SETTINGS
         this.addRenderableWidget(new IntSlider(centerX - w/2, y, w,
             "Scan Radius: §e%d blocks",
-            ModConfigHandler.COMMON.NAVIGATION_SCAN_RADIUS, 5, 100));
+            ModConfigHandler.COMMON.NAVIGATION_SCAN_RADIUS, 100, 2000));
 
         this.addRenderableWidget(new IntSlider(centerX - w/2, y + s, w,
-            "Path Update: §e%d ticks",
-            ModConfigHandler.COMMON.NAVIGATION_PATH_UPDATE_INTERVAL, 1, 100));
+            "Path Update: §e%d ms",
+            ModConfigHandler.COMMON.NAVIGATION_PATH_UPDATE_INTERVAL, 500, 10000));
 
         this.addRenderableWidget(new DoubleSlider(centerX - w/2, y + s * 2, w,
             "Arrival Distance: §e%.1f blocks",
-            ModConfigHandler.COMMON.NAVIGATION_ARRIVAL_DISTANCE, 0.5, 5.0));
+            ModConfigHandler.COMMON.NAVIGATION_ARRIVAL_DISTANCE, 1.0, 50.0));
+
+        // TEXT ABOVE THE HEADS
+        this.addRenderableWidget(toggle(centerX - w/2, y + s * 3, w / 2 - 2, "Overhead Text", ModConfigHandler.COMMON.OVERHEAD_ENABLED));
+        this.addRenderableWidget(toggle(centerX + 2, y + s * 3, w / 2 - 2, "Speech", ModConfigHandler.COMMON.OVERHEAD_SPEECH_ENABLED));
+        this.addRenderableWidget(new IntSlider(centerX - w/2, y + s * 4, w,
+            "Overhead Distance: §e%d blocks",
+            ModConfigHandler.COMMON.OVERHEAD_MAX_DISTANCE, 8, 64));
 
         // Block Lists Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("§e⬛ NPC & Road Block Lists...")),
-            button -> this.minecraft.setScreen(new NPCBlockListConfigScreen(this))
-        ).bounds(centerX - w / 2, y + s * 4, w, 20).build());
+        this.addRenderableWidget(new UiButton(centerX - w / 2, y + s * 5, w, 20,
+            Component.literal(ConfigLabel.t("§e⬛ NPC & Road Block Lists...")), button -> this.minecraft.setScreen(new NPCBlockListConfigScreen(this))
+        , UiButton.Style.NORMAL));
 
         // Back Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
+    }
+
+    private Button toggle(int x, int y, int w, String name, net.minecraftforge.common.ForgeConfigSpec.BooleanValue config) {
+        return new UiButton(x, y, w, 20, toggleText(name, ConfigIO.get(config)), button -> {
+            ConfigIO.set(config, !ConfigIO.get(config));
+            ConfigIO.flush();
+            button.setMessage(toggleText(name, ConfigIO.get(config)));
+        }, UiButton.Style.NORMAL);
+    }
+
+    private static Component toggleText(String name, boolean on) {
+        return Component.literal(ConfigLabel.t(name) + ": " + (on ? "§a✔" : "§c✘"));
     }
 
     @Override
@@ -61,10 +80,10 @@ public class NPCConfigScreen extends Screen {
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 18, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
             Component.literal(ConfigLabel.t("§7NPC Pathfinding & Navigation")),
-            this.width / 2, 40, 0x808080);
+            this.width / 2, 36, 0x808080);
 
     }
 
@@ -75,7 +94,7 @@ public class NPCConfigScreen extends Screen {
 
     // === SLIDER CLASSES ===
 
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max;
         private final String format;
@@ -105,7 +124,7 @@ public class NPCConfigScreen extends Screen {
         }
     }
 
-    private static class IntSlider extends AbstractSliderButton {
+    private static class IntSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.IntValue config;
         private final int min, max;
         private final String format;
@@ -123,13 +142,13 @@ public class NPCConfigScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             ConfigIO.set(config, val);
             ConfigIO.flush();
         }

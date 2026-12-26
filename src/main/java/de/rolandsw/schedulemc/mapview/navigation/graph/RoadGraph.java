@@ -63,10 +63,6 @@ public class RoadGraph {
         return nodesByPosition.get(pos);
     }
 
-    public RoadNode getNodeById(UUID id) {
-        return nodesById.get(id);
-    }
-
     public boolean isEmpty() {
         return nodesByPosition.isEmpty();
     }
@@ -113,28 +109,6 @@ public class RoadGraph {
             return nearest;
         }
         return null;
-    }
-
-    /**
-     * Findet den nächsten Punkt auf irgendeinem Segment
-     *
-     * @param pos Die Referenzposition
-     * @return Der nächste Punkt auf der Straße
-     */
-    public BlockPos findNearestRoadPoint(BlockPos pos) {
-        BlockPos nearest = null;
-        double minDist = Double.MAX_VALUE;
-
-        for (RoadSegment segment : segments) {
-            BlockPos segmentNearest = segment.findNearestPoint(pos);
-            double dist = distance(pos, segmentNearest);
-            if (dist < minDist) {
-                minDist = dist;
-                nearest = segmentNearest;
-            }
-        }
-
-        return nearest;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -352,19 +326,6 @@ public class RoadGraph {
     // ═══════════════════════════════════════════════════════════
     // HELPER
     // ═══════════════════════════════════════════════════════════
-
-    private static double distance(BlockPos a, BlockPos b) {
-        double dx = a.getX() - b.getX();
-        double dz = a.getZ() - b.getZ();
-        return Math.sqrt(dx * dx + dz * dz);
-    }
-
-    /**
-     * Leert den Pfad-Cache
-     */
-    public void clearCache() {
-        pathCache.clear();
-    }
 
     /**
      * Gibt Statistiken über den Graph zurück

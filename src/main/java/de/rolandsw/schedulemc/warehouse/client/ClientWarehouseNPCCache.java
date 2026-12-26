@@ -34,20 +34,6 @@ public class ClientWarehouseNPCCache {
     }
 
     /**
-     * Prüft ob ein NPC im Cache ist
-     */
-    public static boolean hasNPC(UUID uuid) {
-        return npcNames.containsKey(uuid);
-    }
-
-    /**
-     * Entfernt einen NPC aus dem Cache
-     */
-    public static void removeNPC(UUID uuid) {
-        npcNames.remove(uuid);
-    }
-
-    /**
      * Löscht den gesamten Cache (z.B. beim Disconnect)
      */
     public static void clear() {

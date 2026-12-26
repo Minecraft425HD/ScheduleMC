@@ -5,6 +5,7 @@ import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import de.rolandsw.schedulemc.chocolate.items.ChocolateItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -50,7 +51,7 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -62,7 +63,9 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 if (slot == 0) {
                     // Accept any chocolate-related item that has NBT data
-                    return stack.hasTag();
+                    CompoundTag tag = stack.getTag();
+                    return tag != null && !tag.getBoolean("Cooled")
+                            && (stack.getItem() == ChocolateItems.CHOCOLATE_BAR.get() || tag.getBoolean("ChocolateCovered"));
                 }
                 return false;
             }
@@ -77,8 +80,9 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             coolingProgress = 0;
         } else if (handlerInput.isEmpty()) {
@@ -87,11 +91,14 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public int getCoolingProgressValue() {
@@ -103,8 +110,12 @@ public class CoolingTunnelBlockEntity extends AbstractItemHandlerBlockEntity imp
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 

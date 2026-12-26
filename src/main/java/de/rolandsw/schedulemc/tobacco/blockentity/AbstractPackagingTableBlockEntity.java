@@ -4,6 +4,8 @@ import de.rolandsw.schedulemc.cannabis.items.CuredBudItem;
 import de.rolandsw.schedulemc.cannabis.items.TrimmedBudItem;
 import de.rolandsw.schedulemc.coca.items.CocaineItem;
 import de.rolandsw.schedulemc.coca.items.CrackRockItem;
+import de.rolandsw.schedulemc.lsd.items.BlotterItem;
+import de.rolandsw.schedulemc.mdma.items.EcstasyPillItem;
 import de.rolandsw.schedulemc.meth.items.MethItem;
 import de.rolandsw.schedulemc.mushroom.items.DriedMushroomItem;
 import de.rolandsw.schedulemc.poppy.items.HeroinItem;
@@ -23,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
-import org.jetbrains.annotations.NotNull;
 
 /**
  * Abstrakte Basisklasse für Packaging Table BlockEntities
@@ -193,6 +194,20 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
                 }
                 break;
 
+            case "BLOTTER": {
+                de.rolandsw.schedulemc.lsd.LSDDosage dosage = quality instanceof de.rolandsw.schedulemc.lsd.LSDDosage d
+                    ? d : de.rolandsw.schedulemc.lsd.LSDDosage.GOOD;
+                result = BlotterItem.create(dosage, dosage.getMicrograms(), de.rolandsw.schedulemc.lsd.BlotterDesign.SKULL, count);
+                break;
+            }
+
+            case "ECSTASY": {
+                de.rolandsw.schedulemc.mdma.MDMAQuality mq = quality instanceof de.rolandsw.schedulemc.mdma.MDMAQuality m
+                    ? m : de.rolandsw.schedulemc.mdma.MDMAQuality.GOOD;
+                result = EcstasyPillItem.create(mq, de.rolandsw.schedulemc.mdma.PillDesign.TESLA, de.rolandsw.schedulemc.mdma.PillColor.PINK, count);
+                break;
+            }
+
             case "MUSHROOM":
                 if (variant instanceof de.rolandsw.schedulemc.mushroom.MushroomType mushroomType &&
                     quality instanceof de.rolandsw.schedulemc.tobacco.TobaccoQuality tobaccoQuality) {
@@ -287,6 +302,20 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
                 null, // Meth has no variant/type
                 "METH"
             );
+        } else if (item instanceof BlotterItem) {
+            return new PackagingData(
+                DrugType.LSD,
+                BlotterItem.getDosage(input),
+                null,
+                "BLOTTER"
+            );
+        } else if (item instanceof EcstasyPillItem) {
+            return new PackagingData(
+                DrugType.MDMA,
+                EcstasyPillItem.getQuality(input),
+                null,
+                "ECSTASY"
+            );
         } else if (item instanceof DriedMushroomItem driedMushroom) {
             return new PackagingData(
                 DrugType.MUSHROOM,
@@ -350,6 +379,11 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
                 remaining -= toAdd;
             }
         }
+        if (remaining > 0 && level != null) {
+            ItemStack rest = item.copy();
+            rest.setCount(remaining);
+            net.minecraft.world.level.block.Block.popResource(level, worldPosition, rest);
+        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -372,6 +406,20 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
     // DROPS (eliminiert ~6 Zeilen × 3 = 18 Zeilen)
     // ═══════════════════════════════════════════════════════════
 
+    /** Nimmt ein Paket nur zurueck, wenn sein Inhalt zum Eingang passt und noch hineinpasst. */
+    protected boolean tryUnpack(ItemStack packagedItem) {
+        ItemStack content = reconstructItemFromPackage(packagedItem,
+            de.rolandsw.schedulemc.production.items.PackagedDrugItem.getWeight(packagedItem));
+        ItemStack input = getInputStack();
+        if (content.isEmpty() || content.getCount() + input.getCount() > content.getMaxStackSize()
+            || (!input.isEmpty() && !ItemStack.isSameItemSameTags(input, content))) {
+            return false;
+        }
+        content.grow(input.getCount());
+        setInputStack(content);
+        return true;
+    }
+
     public void drops() {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
         for (int i = 0; i < itemHandler.getSlots(); i++) {
@@ -384,7 +432,4 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
     // UTILITY CONSUMER INTERFACE
     // ═══════════════════════════════════════════════════════════
 
-    public BlockPos getConsumerPos() {
-        return this.worldPosition;
-    }
 }

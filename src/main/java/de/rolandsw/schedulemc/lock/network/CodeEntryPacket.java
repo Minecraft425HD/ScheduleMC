@@ -5,9 +5,7 @@ import de.rolandsw.schedulemc.lock.LockManager;
 import de.rolandsw.schedulemc.lock.LockType;
 import de.rolandsw.schedulemc.lock.items.KeyItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -24,6 +22,10 @@ import java.util.function.Supplier;
  * Tuer schliesst sich automatisch nach 3 Sekunden.
  */
 public class CodeEntryPacket {
+
+    /** Gegen Durchprobieren: Wartezeit zwischen Eingaben, nach Fehlversuchen Sperre. */
+    private static final de.rolandsw.schedulemc.lock.CodeAttemptLimiter ATTEMPTS =
+        new de.rolandsw.schedulemc.lock.CodeAttemptLimiter();
 
     /** Ticks bis die Tuer sich automatisch schliesst (3 Sekunden = 60 Ticks). */
     private static final int AUTO_CLOSE_TICKS = 60;
@@ -90,21 +92,23 @@ public class CodeEntryPacket {
             }
 
             // Pruefe Code
+            long now = player.level().getGameTime();
+            if (!ATTEMPTS.mayTry(player.getUUID(), now)) {
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.lock.wait"));
+                return;
+            }
+            ATTEMPTS.record(player.getUUID(), now,
+                lockData.getCode() != null && lockData.getCode().equals(enteredCode));
+
             if (lockData.getCode() != null && lockData.getCode().equals(enteredCode)) {
+                // Doppelschloss: Code allein genuegt nicht
+                if (lockData.getType() == LockType.DUAL && !KeyItem.useHeldKey(player, lockData.getLockId())) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("lock.dual.needs_key_and_code"));
+                    return;
+                }
                 // Code korrekt! Tuer oeffnen
                 player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code correct!"));
-
-                // DUAL-Lock: Schluessel-Nutzung abziehen (Schluessel wurde zuvor in KeyItem validiert)
-                if (lockData.getType() == LockType.DUAL) {
-                    ItemStack held = player.getMainHandItem();
-                    if (held.getItem() instanceof KeyItem) {
-                        boolean depleted = KeyItem.consumeUse(held);
-                        if (depleted) {
-                            player.getInventory().setItem(player.getInventory().selected, ItemStack.EMPTY);
-                            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§7(Key used up)"));
-                        }
-                    }
-                }
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
 
                 // Tuer oeffnen
                 Level level = player.level();

@@ -70,7 +70,7 @@ public class CuringJarMenu extends AbstractContainerMenu {
         super(CannabisMenuTypes.CURING_JAR_MENU.get(), containerId);
         BlockPos pos = extraData.readBlockPos();
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
-        this.blockEntity = be instanceof CuringJarBlockEntity glas ? glas : null;  // NOPMD
+        this.blockEntity = be instanceof CuringJarBlockEntity jar ? jar : null;  // NOPMD
         this.data = new SimpleContainerData(DATA_SIZE);
         addDataSlots(this.data);
         addMachineSlots();
@@ -96,11 +96,18 @@ public class CuringJarMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerHotbar(Inventory inv) {
-        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 142));
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 142 + row * 18));
+            }
+        }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 200));
     }
 
     @Override
     public void clicked(int slotId, int button, ClickType type, Player player) {
+        // Anzeige-Slots: Zahlentaste wuerde sonst eine Kopie ins Inventar legen
+        if (type == ClickType.SWAP && slotId >= 0 && slotId < HOTBAR_START) return;
         if (blockEntity == null) return;
         if (type == ClickType.PICKUP) {
             ItemStack cursor = getCarried();
@@ -171,26 +178,26 @@ public class CuringJarMenu extends AbstractContainerMenu {
         } else if (index == SLOT_OUTPUT) {
             if (blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractCuredBud();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
                 ItemStack original = extracted.copy();
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return original;
             }
         } else if (index == SLOT_INPUT) {
             if (blockEntity.hasContent() && !blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack stored = blockEntity.getStoredItem().copy();
                 blockEntity.clearStoredItem();
-                moveItemStackTo(stored, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(stored, HOTBAR_START, slots.size(), false);
                 return stored;
             }
         }

@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.secretdoors.mission;
 
 import de.rolandsw.schedulemc.gang.scenario.ScenarioObjective;
-import de.rolandsw.schedulemc.mission.scenario.PlayerMissionScenarioExecutor;
+import de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine;
 import de.rolandsw.schedulemc.secretdoors.blockentity.HiddenSwitchBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blockentity.SecretDoorBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -26,26 +26,6 @@ public final class SecretDoorMissionAccessManager {
     private static final ConcurrentHashMap<UUID, Set<Long>> USED_SECRET_DOORS = new ConcurrentHashMap<>();
 
     private SecretDoorMissionAccessManager() {
-    }
-
-    public static void grantTemporaryLockAccess(UUID playerUUID, String lockId) {
-        if (playerUUID == null || lockId == null || lockId.isBlank()) {
-            return;
-        }
-        TEMP_LOCK_ACCESS.computeIfAbsent(playerUUID, ignored -> ConcurrentHashMap.newKeySet())
-            .add(lockId.trim());
-    }
-
-    public static void revokeTemporaryLockAccess(UUID playerUUID, String lockId) {
-        if (playerUUID == null || lockId == null || lockId.isBlank()) {
-            return;
-        }
-        Set<String> set = TEMP_LOCK_ACCESS.get(playerUUID);
-        if (set == null) return;
-        set.remove(lockId.trim());
-        if (set.isEmpty()) {
-            TEMP_LOCK_ACCESS.remove(playerUUID);
-        }
     }
 
     public static void clearPlayerAccess(UUID playerUUID) {
@@ -90,7 +70,7 @@ public final class SecretDoorMissionAccessManager {
             return true;
         }
 
-        for (ScenarioObjective objective : PlayerMissionScenarioExecutor.getActiveObjectivesForPlayer(player.getUUID())) {
+        for (ScenarioObjective objective : ScenarioEngine.getActiveObjectivesForPlayer(player.getUUID())) {
             String objectiveLockId = objective.getParam("lock_id");
             if (objectiveLockId != null && objectiveLockId.equalsIgnoreCase(lockId)) {
                 return true;

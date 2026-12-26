@@ -6,6 +6,8 @@ import de.rolandsw.schedulemc.warehouse.WarehouseSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -58,21 +60,27 @@ public class ModifySlotPacket {
             }
 
             if (msg.amount > 0) {
-                // Hinzufügen - verwende warehouse.addItem() für korrekte Synchronisation
-                int added = warehouse.addItem(slot.getAllowedItem(), msg.amount);
+                // Hinzufügen: genau das gewählte Fach
+                int added = slot.addStock(slot.getAllowedItem(), msg.amount);
+                warehouse.setChanged();
+                warehouse.syncToClient();
                 player.sendSystemMessage(
                     Component.translatable("warehouse.packet.added",
                         added,
-                        slot.getAllowedItem().getDescription().getString()
+                        slot.getAllowedItem().getDescription()
                     )
                 );
             } else if (msg.amount < 0) {
-                // Entfernen - verwende warehouse.removeItem() für korrekte Synchronisation
-                int removed = warehouse.removeItem(slot.getAllowedItem(), -msg.amount);
+                // Entfernen: genau das gewählte Fach
+                Item assigned = slot.getAllowedItem();
+                int removed = slot.removeStock(-msg.amount);
+                if (slot.isEmpty()) slot.addStock(assigned, 0); // Belegung behalten
+                warehouse.setChanged();
+                warehouse.syncToClient();
                 player.sendSystemMessage(
                     Component.translatable("warehouse.packet.removed",
                         removed,
-                        slot.getAllowedItem().getDescription().getString()
+                        slot.getAllowedItem().getDescription()
                     )
                 );
             }

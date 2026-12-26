@@ -54,7 +54,7 @@ public class CocaPlantSerializer implements PlantSerializer {
                         plantTag.getString("Quality"), ex);
             }
             plant.setGrowthStage(plantTag.getInt("GrowthStage"));
-            // CocaPlantData uses incrementTicks not setTicksGrown; skip ticksGrown restoration
+            plant.setTicksGrown(plantTag.getInt("TicksGrown"));
         }
     }
 

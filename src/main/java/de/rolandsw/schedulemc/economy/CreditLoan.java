@@ -39,6 +39,9 @@ public class CreditLoan {
     @SerializedName("dailyPayment")
     private final double dailyPayment;
 
+    @SerializedName("lastPaidDay")
+    private long lastPaidDay;
+
     @SerializedName("totalInterest")
     private final double totalInterest; // Gesamte Zinsen
 
@@ -62,6 +65,7 @@ public class CreditLoan {
         this.effectiveInterestRate = effectiveInterestRate;
         this.durationDays = type.getDurationDays();
         this.startDay = currentDay;
+        this.lastPaidDay = currentDay;
 
         // Berechne Gesamtbetrag mit Zinsen
         this.totalInterest = principal * effectiveInterestRate;
@@ -84,6 +88,15 @@ public class CreditLoan {
      * Zahlt tägliche Rate
      * @return true wenn Zahlung erfolgreich, false wenn Kredit bereits abbezahlt
      */
+    /** true, wenn fuer diesen Tag noch keine Rate gebucht wurde (merkt ihn sich). */
+    public boolean claimDay(long day) {
+        if (day == lastPaidDay) {
+            return false;
+        }
+        lastPaidDay = day;
+        return true;
+    }
+
     public boolean payDailyInstallment() {
         if (remaining <= 0) {
             return false;
@@ -141,11 +154,6 @@ public class CreditLoan {
     public double getRemaining() { return remaining; }
     public double getDailyPayment() { return dailyPayment; }
     public double getTotalInterest() { return totalInterest; }
-    public UUID getGuarantorUUID() { return guarantorUUID; }
-
-    public void setGuarantorUUID(UUID guarantorUUID) {
-        this.guarantorUUID = guarantorUUID;
-    }
 
     /**
      * Kredittypen mit erweiterten Optionen
@@ -180,13 +188,6 @@ public class CreditLoan {
 
         public net.minecraft.network.chat.Component getDescription() {
             return net.minecraft.network.chat.Component.translatable("enum.credit_loan_type.desc." + this.name().toLowerCase(Locale.ROOT));
-        }
-
-        /**
-         * Formatiert den Zinssatz für die Anzeige
-         */
-        public String getInterestRateString() {
-            return String.format("%.0f%%", baseInterestRate * 100);
         }
 
     }

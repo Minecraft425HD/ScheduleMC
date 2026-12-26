@@ -94,11 +94,6 @@ public class Evidence {
         return new BlockPos(locationX, locationY, locationZ);
     }
 
-    @Nullable
-    public UUID getWitnessUUID() {
-        return witnessUUID != null ? UUID.fromString(witnessUUID) : null;
-    }
-
     /**
      * Berechnet den Beweiswert (0.0 - 1.0) unter Beruecksichtigung
      * von Beweistyp und individueller Zuverlaessigkeit

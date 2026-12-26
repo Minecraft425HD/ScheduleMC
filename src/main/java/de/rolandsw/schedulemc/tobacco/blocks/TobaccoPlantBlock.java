@@ -2,16 +2,11 @@ package de.rolandsw.schedulemc.tobacco.blocks;
 
 import de.rolandsw.schedulemc.production.blocks.PlantPotBlock;
 import de.rolandsw.schedulemc.production.blockentity.PlantPotBlockEntity;
-import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
 import de.rolandsw.schedulemc.tobacco.TobaccoType;
 import de.rolandsw.schedulemc.tobacco.items.FreshTobaccoLeafItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -27,11 +22,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.List;
 
 /**
  * Tabak-Pflanze Block - wächst in 8 Stufen, wird ab Stufe 4 zwei Blöcke hoch
@@ -129,20 +122,8 @@ public class TobaccoPlantBlock extends Block {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             DoubleBlockHalf half = state.getValue(HALF);
-            BlockPos potPos;
+            BlockPos potPos = half == DoubleBlockHalf.LOWER ? pos.below() : pos.below(2);
 
-            // Finde Topf-Position (unter der unteren Pflanzenhälfte)
-            if (half == DoubleBlockHalf.LOWER) {
-                potPos = pos.below();
-            } else {
-                // Obere Hälfte wurde abgebaut - Topf ist 2 Blöcke darunter
-                potPos = pos.below(2);  // NOPMD
-                // Bei oberer Hälfte: normale Destroy-Logik (entfernt Pflanze aus Topf)
-                super.playerWillDestroy(level, pos, state, player);
-                return;
-            }
-
-            // Nur untere Hälfte kann geerntet werden
             var be = level.getBlockEntity(potPos);
             if (be instanceof PlantPotBlockEntity potBE) {
                 var potData = potBE.getPotData();
@@ -174,7 +155,7 @@ public class TobaccoPlantBlock extends Block {
                             );
 
                             // Droppe Item an Spieler-Position
-                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield());
+                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield(), quality);
                             player.getInventory().add(leaves);
 
                             // Falls Inventar voll, droppe auf Boden
@@ -185,12 +166,13 @@ public class TobaccoPlantBlock extends Block {
                             potBE.setChanged();
                             level.sendBlockUpdated(potPos, level.getBlockState(potPos), level.getBlockState(potPos), 3);
 
-                            String qualityBoostMsg = potType.hasQualityBoost() ? " §d(+1 quality!)" : "";
+                            Component qualityBoostMsg = potType.hasQualityBoost()
+                                    ? Component.translatable("block.plant_pot.quality_boost") : Component.empty();
                             player.displayClientMessage(Component.translatable(
                                 "block.plant_pot.tobacco_harvested",
                                 harvested.getHarvestYield(),
-                                quality.getColoredName()
-                            ).append(qualityBoostMsg), true);
+                                quality.coloredName()
+                            ).append(qualityBoostMsg), false);
 
                             player.playSound(net.minecraft.sounds.SoundEvents.CROP_BREAK, 1.0f, 1.0f);
                         }
@@ -199,7 +181,7 @@ public class TobaccoPlantBlock extends Block {
                         player.displayClientMessage(Component.translatable(
                             "block.plant_pot.tobacco_not_fully_grown",
                             (plant.getGrowthStage() * 100 / 7)
-                        ), true);
+                        ), false);
                     }
 
                     // Entferne Pflanze aus Topf
@@ -217,7 +199,7 @@ public class TobaccoPlantBlock extends Block {
                 BlockPos lowerPos = pos.below();
                 BlockState lowerState = level.getBlockState(lowerPos);
                 if (lowerState.getBlock() instanceof TobaccoPlantBlock) {
-                    level.destroyBlock(lowerPos, false); // false = keine Drops
+                    level.setBlock(lowerPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }

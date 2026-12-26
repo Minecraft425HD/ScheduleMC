@@ -1,9 +1,7 @@
 package de.rolandsw.schedulemc.npc.menu;
 
 import de.rolandsw.schedulemc.npc.data.MerchantCategory;
-import de.rolandsw.schedulemc.npc.data.NPCData;
 import de.rolandsw.schedulemc.npc.data.ShopEntry;
-import de.rolandsw.schedulemc.npc.data.ShopInventory;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -14,7 +12,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -48,13 +45,13 @@ public class ShopEditorMenu extends AbstractContainerMenu {
         // Shop-Item-Slots (4x4 Grid)
         for (int row = 0; row < 4; ++row) {
             for (int col = 0; col < 4; ++col) {
-                this.addSlot(new Slot(shopContainer, col + row * 4, 8 + col * 18, 18 + row * 18));
+                this.addSlot(new Slot(shopContainer, col + row * 4, 8 + col * 18, 40 + row * 18));
             }
         }
 
         // Player Hotbar (Schnellauswahleiste)
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 186));
+            this.addSlot(new Slot(playerInventory, i, 88 + i * 18, 178));
         }
     }
 
@@ -83,13 +80,13 @@ public class ShopEditorMenu extends AbstractContainerMenu {
         // Shop-Item-Slots (4x4 Grid)
         for (int row = 0; row < 4; ++row) {
             for (int col = 0; col < 4; ++col) {
-                this.addSlot(new Slot(shopContainer, col + row * 4, 8 + col * 18, 18 + row * 18));
+                this.addSlot(new Slot(shopContainer, col + row * 4, 8 + col * 18, 40 + row * 18));
             }
         }
 
         // Player Hotbar (Schnellauswahleiste)
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 186));
+            this.addSlot(new Slot(playerInventory, i, 88 + i * 18, 178));
         }
     }
 

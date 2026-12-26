@@ -59,7 +59,7 @@ public class DefaultDialogueTrees {
      * Höherprioritäter Baum wenn CITIZEN Missionen in seiner NPCData hat.
      */
     private static DialogueTree buildCitizenMissionTree() {
-        String missionId = "neben_handel_01";
+        String missionId = "side_trade_01";
         return new DialogueTree("citizen_mission_global", "Resident mission dialog")
             .addTag("global")
             .startCondition(DialogueCondition.and(

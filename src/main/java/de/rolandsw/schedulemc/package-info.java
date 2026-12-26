@@ -36,7 +36,7 @@
  * </ul>
  *
  * @author RolandSW
- * @version 2.5.0-beta
+ * @version 4.0.0-beta
  * @since 1.0.0
  */
 package de.rolandsw.schedulemc;

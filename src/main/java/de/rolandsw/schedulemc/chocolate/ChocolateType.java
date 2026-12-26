@@ -36,9 +36,10 @@ public enum ChocolateType implements ProductionType {
     }
 
     @Override
-    public String getDisplayName() {
-        return displayName;
-    }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
 
     @Override
     public String getColorCode() {
@@ -100,34 +101,6 @@ public enum ChocolateType implements ProductionType {
         if (tempCelsius >= 15 && tempCelsius <= 35) return 1.15; // Gute Bedingungen: +15%
         if (tempCelsius >= 10 && tempCelsius <= 40) return 1.0; // Normale Bedingungen
         return 0.7; // Schlechte Bedingungen: -30%
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp dunkle Schokolade ist
-     */
-    public boolean isDarkChocolate() {
-        return this == DARK;
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp Milchschokolade ist
-     */
-    public boolean isMilkChocolate() {
-        return this == MILK;
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp weiße Schokolade ist
-     */
-    public boolean isWhiteChocolate() {
-        return this == WHITE;
-    }
-
-    /**
-     * Prüft ob dieser Schokoladentyp Ruby Schokolade ist (selten & wertvoll)
-     */
-    public boolean isRubyChocolate() {
-        return this == RUBY;
     }
 
     /**

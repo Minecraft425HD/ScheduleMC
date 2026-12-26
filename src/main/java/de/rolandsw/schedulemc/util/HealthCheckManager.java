@@ -58,8 +58,13 @@ public class HealthCheckManager {
             this.translationKey = translationKey;
         }
 
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component displayName() {
+            return Component.translatable(translationKey);
+        }
+
         public String getDisplayName() {
-            return Component.translatable(translationKey).getString();
+            return displayName().getString();
         }
     }
 
@@ -146,7 +151,7 @@ public class HealthCheckManager {
         registerManagerCheck("recurring", "Finanz", "Recurring Payments", () -> RecurringPaymentManager.getInstance(null));
         registerCheck("shopaccount", "Finanz", () -> {
             int count = ShopAccountManager.getShopCount();
-            return new ComponentHealth("Shop Accounts", SystemHealth.HEALTHY, "Aktiv, " + count + " Shops registriert");
+            return new ComponentHealth("Shop Accounts", SystemHealth.HEALTHY, "Active, " + count + " shops registered");
         });
         registerManagerCheck("interest", "Finanz", "Interest", () -> InterestManager.getInstance(null));
 
@@ -159,7 +164,7 @@ public class HealthCheckManager {
         registerCheck("prison", "NPC & Crime", () -> {
             PrisonManager mgr = PrisonManager.getInstance();
             if (mgr == null) return notInitialized("Prison");
-            return new ComponentHealth("Prison", SystemHealth.HEALTHY, "Aktiv, " + mgr.getPrisonerCount() + " Gefangene");
+            return new ComponentHealth("Prison", SystemHealth.HEALTHY, "Active, " + mgr.getPrisonerCount() + " prisoners");
         });
         registerManagerCheck("witness", "NPC & Crime", "Witness", WitnessManager::getInstance);
 
@@ -184,20 +189,20 @@ public class HealthCheckManager {
         registerCheck("gangmission", "Spieler", () -> {
             GangMissionManager mgr = GangMissionManager.getInstance();
             if (mgr == null) return notInitialized("Gang Mission");
-            return new ComponentHealth("Gang Mission", SystemHealth.HEALTHY, "Aktiv, Missions-System betriebsbereit");
+            return new ComponentHealth("Gang Mission", SystemHealth.HEALTHY, "Active, mission system ready");
         });
         registerCheck("scenario", "Spieler", () -> {
             ScenarioManager mgr = ScenarioManager.getInstance();
             if (mgr == null) return notInitialized("Scenario");
             return new ComponentHealth("Scenario", SystemHealth.HEALTHY,
-                "Aktiv, " + mgr.getActiveCount() + "/" + mgr.getScenarioCount() + " Szenarien aktiv");
+                "Active, " + mgr.getActiveCount() + "/" + mgr.getScenarioCount() + " scenarios active");
         });
 
         // === Welt-Systeme (4) ===
         registerCheck("lock", "Welt", () -> {
             LockManager mgr = LockManager.getInstance();
             if (mgr == null) return notInitialized("Lock");
-            return new ComponentHealth("Lock", SystemHealth.HEALTHY, "Aktiv, " + mgr.getLockCount() + " Locks registriert");
+            return new ComponentHealth("Lock", SystemHealth.HEALTHY, "Active, " + mgr.getLockCount() + " locks registered");
         });
         registerCheck("market", "Welt", () -> {
             DynamicMarketManager mgr = DynamicMarketManager.getInstance();
@@ -205,20 +210,20 @@ public class HealthCheckManager {
             boolean enabled = mgr.isEnabled();
             return new ComponentHealth("Dynamic Market",
                 enabled ? SystemHealth.HEALTHY : SystemHealth.DEGRADED,
-                enabled ? "Active, market simulation running" : "Deaktiviert");
+                enabled ? "Active, market simulation running" : "Disabled");
         });
         registerCheck("warehouse", "Welt", () -> {
             int count = WarehouseManager.getAllWarehouses().size();
-            return new ComponentHealth("Warehouse", SystemHealth.HEALTHY, "Aktiv, " + count + " Warehouses registriert");
+            return new ComponentHealth("Warehouse", SystemHealth.HEALTHY, "Active, " + count + " warehouses registered");
         });
         registerStaticCheck("towing", "Welt", "Towing",
-            () -> TowingYardManager.isHealthy(), () -> "Aktiv, Towing-System betriebsbereit", TowingYardManager::getLastError);
+            () -> TowingYardManager.isHealthy(), () -> "Active, towing system ready", TowingYardManager::getLastError);
 
         // === Infrastruktur (2) ===
         registerCheck("antiexploit", "Infrastruktur", () -> {
             AntiExploitManager mgr = AntiExploitManager.getInstance();
             if (mgr == null) return notInitialized("AntiExploit");
-            return new ComponentHealth("AntiExploit", SystemHealth.HEALTHY, "Aktiv, Exploit-Erkennung betriebsbereit");
+            return new ComponentHealth("AntiExploit", SystemHealth.HEALTHY, "Active, exploit detection ready");
         });
         registerCheck("threadpool", "Infrastruktur", () -> {
             String stats = ThreadPoolManager.getStatistics();
@@ -355,13 +360,6 @@ public class HealthCheckManager {
      */
     public static SystemHealth getOverallHealth() {
         return calculateOverallHealth(checkAllSystems());
-    }
-
-    /**
-     * Prüft ob alle Systeme gesund sind
-     */
-    public static boolean isAllHealthy() {
-        return getOverallHealth() == SystemHealth.HEALTHY;
     }
 
     /**

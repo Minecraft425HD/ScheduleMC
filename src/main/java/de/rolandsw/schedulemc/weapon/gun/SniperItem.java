@@ -14,4 +14,9 @@ public class SniperItem extends GunItem {
     protected int getConfigRange() {
         return WeaponConfig.SNIPER_RANGE.get();
     }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent shotSound() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.SHOT_SNIPER.get();
+    }
 }

@@ -1,13 +1,13 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
 import de.rolandsw.schedulemc.messaging.Conversation;
 import de.rolandsw.schedulemc.messaging.HeadRenderer;
 import de.rolandsw.schedulemc.messaging.MessageManager;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import de.rolandsw.schedulemc.npc.network.StartDialoguePacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,21 +18,12 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.List;
 
 /**
- * Nachrichten App - WhatsApp-style chat list
+ * Nachrichten App - chat list
  */
 @OnlyIn(Dist.CLIENT)
-public class MessagesAppScreen extends Screen {
+public class MessagesAppScreen extends PhoneScreen {
 
-    private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
-    private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
-    private static final int CHAT_ITEM_HEIGHT = 50;
-    private int leftPos;
-    private int topPos;
-    private int scrollOffset = 0;
+    private static final int CHAT_ITEM_HEIGHT = 32;
     private List<Conversation> conversations;
 
     // PERFORMANCE: Cache static strings and per-frame timestamp
@@ -43,18 +34,13 @@ public class MessagesAppScreen extends Screen {
     private long renderFrameTime;
 
     public MessagesAppScreen(Screen parent) {
-        super(Component.translatable("gui.app.messages.title"));
-        this.parentScreen = parent;
+        super(Component.translatable("gui.app.messages.title"), parent);
     }
 
     @Override
     protected void init() {
         super.init();
 
-        this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
 
         // Load conversations
         if (minecraft != null && minecraft.player != null) {
@@ -66,135 +52,47 @@ public class MessagesAppScreen extends Screen {
         cachedTapPlayerLine1 = Component.translatable("gui.app.messages.tap_player_line1").getString();
         cachedTapPlayerLine2 = Component.translatable("gui.app.messages.tap_player_line2").getString();
         cachedNowStr = Component.translatable("gui.app.chat.now").getString();
-
-        // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.app.messages.back"), button -> {
-            if (minecraft != null) {
-                minecraft.setScreen(parentScreen);
-            }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(guiGraphics);
-
-        // Smartphone border (dark frame)
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-
-        // WhatsApp background (light gray/white)
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFECE5DD);
-
-        // WhatsApp green header (#075E54)
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 35, 0xFF075E54);
-
-        // Header title in white - no shadow
-        guiGraphics.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("WhatsApp"), leftPos + 10, topPos + 13, 0xFFFFFFFF, false);
-
-        // Content area
-        int contentY = topPos + 40;
-        int contentHeight = HEIGHT - 80;
-
-        // PERFORMANCE: Single timestamp per frame instead of per conversation
-        renderFrameTime = System.currentTimeMillis();
-
+    protected int renderContent(GuiGraphics g, int y, int mouseX, int mouseY) {
         if (conversations == null || conversations.isEmpty()) {
-            // Empty state
-            guiGraphics.fill(leftPos, contentY, leftPos + WIDTH, contentY + 60, 0xFFFFFFFF);
-            guiGraphics.drawCenteredString(this.font, cachedNoChatsStr, leftPos + WIDTH / 2, contentY + 20, 0xFF666666);
-            guiGraphics.drawCenteredString(this.font, cachedTapPlayerLine1, leftPos + WIDTH / 2, contentY + 32, 0xFF999999);
-            guiGraphics.drawCenteredString(this.font, cachedTapPlayerLine2, leftPos + WIDTH / 2, contentY + 42, 0xFF999999);
-        } else {
-            // Render conversation list
-            for (int i = 0; i < conversations.size(); i++) {
-                int itemY = contentY + (i * CHAT_ITEM_HEIGHT) - scrollOffset;
-
-                // Skip if not visible
-                if (itemY + CHAT_ITEM_HEIGHT < contentY || itemY > contentY + contentHeight) {
-                    continue;
-                }
-
-                renderConversationItem(guiGraphics, conversations.get(i), leftPos, itemY, mouseX, mouseY);
+            return note(g, y, Component.literal(cachedNoChatsStr + " " + cachedTapPlayerLine1 + " " + cachedTapPlayerLine2));
+        }
+        renderFrameTime = MessageManager.serverNow();
+        for (int i = 0; i < conversations.size(); i++) {
+            Conversation conversation = conversations.get(i);
+            int itemY = y + 4 + i * CHAT_ITEM_HEIGHT;
+            int unread = conversation.getUnreadCount();
+            String right = getTimeString(conversation.getLastMessageTime());
+            row(g, itemY, CHAT_ITEM_HEIGHT, leftPos + 40, conversation.getParticipantName(),
+                conversation.getPreviewText(), right, mouseX, mouseY);
+            HeadRenderer.renderPlayerHead(g, leftPos + 10, itemY + 4, 22, (ResourceLocation) null);
+            if (unread > 0) {
+                g.fill(leftPos + 28, itemY + 2, leftPos + 36, itemY + 10, UiTheme.GREEN);
             }
         }
-
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-    }
-
-    private void renderConversationItem(GuiGraphics guiGraphics, Conversation conversation, int x, int y, int mouseX, int mouseY) {
-        int itemWidth = WIDTH;
-
-        // Check if mouse is hovering
-        boolean isHovering = mouseX >= x && mouseX <= x + itemWidth && mouseY >= y && mouseY <= y + CHAT_ITEM_HEIGHT;
-
-        // WhatsApp-style background (white with hover)
-        int bgColor = isHovering ? 0xFFF5F5F5 : 0xFFFFFFFF;
-        guiGraphics.fill(x, y, x + itemWidth, y + CHAT_ITEM_HEIGHT, bgColor);
-
-        // Bottom border line (light gray)
-        guiGraphics.fill(x + 70, y + CHAT_ITEM_HEIGHT - 1, x + itemWidth, y + CHAT_ITEM_HEIGHT, 0xFFE0E0E0);
-
-        // Profile picture
-        int headSize = 32;
-        int headX = x + 12;
-        int headY = y + (CHAT_ITEM_HEIGHT - headSize) / 2;
-
-        // Render head directly without circle background
-        HeadRenderer.renderPlayerHead(guiGraphics, headX, headY, headSize, (ResourceLocation) null);
-
-        // Text area
-        int textX = headX + headSize + 12;
-        int nameY = y + 10;
-        int previewY = y + 26;
-        int timeY = y + 10;
-
-        // Name (black, bold) - no shadow
-        String displayName = conversation.getParticipantName();
-        if (displayName.length() > 15) {
-            displayName = displayName.substring(0, 12) + "...";
-        }
-        guiGraphics.drawString(this.font, displayName, textX, nameY, 0xFF000000, false);
-
-        // Message preview (gray) - no shadow
-        String preview = conversation.getPreviewText();
-        if (preview.length() > 25) {
-            preview = preview.substring(0, 22) + "...";
-        }
-        guiGraphics.drawString(this.font, preview, textX, previewY, 0xFF667781, false);
-
-        // Timestamp (top right, small gray text) - no shadow
-        String timeStr = getTimeString(conversation.getLastMessageTime());
-        int timeWidth = this.font.width(timeStr);
-        guiGraphics.drawString(this.font, timeStr, x + itemWidth - timeWidth - 10, timeY, 0xFF667781, false);
+        return conversations.size() * CHAT_ITEM_HEIGHT + 4;
     }
 
     private String getTimeString(long timestamp) {
-        // PERFORMANCE: Use cached frame time instead of System.currentTimeMillis() per conversation
-        long diff = renderFrameTime - timestamp;
-
-        long seconds = diff / 1000;
-        long minutes = seconds / 60;
-        long hours = minutes / 60;
-        long days = hours / 24;
-
-        if (days > 0) {
-            return days + "d";
-        } else if (hours > 0) {
-            return hours + "h";
-        } else if (minutes > 0) {
-            return minutes + "m";
-        } else {
-            return cachedNowStr;
+        long minutes = (renderFrameTime - timestamp) / 60000;
+        if (minutes >= 1440) {
+            return (minutes / 1440) + "d";
         }
+        if (minutes >= 60) {
+            return (minutes / 60) + "h";
+        }
+        return minutes > 0 ? minutes + "m" : cachedNowStr;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && conversations != null) { // Left click
-            int contentY = topPos + 40;
+        if (button == 0 && conversations != null && inContent(mouseX, mouseY)) { // Left click
+            int contentY = contentTop() - scroll() + 4;
 
             for (int i = 0; i < conversations.size(); i++) {
-                int itemY = contentY + (i * CHAT_ITEM_HEIGHT) - scrollOffset;
+                int itemY = contentY + (i * CHAT_ITEM_HEIGHT);
                 int itemX = leftPos;
                 int itemWidth = WIDTH;
 
@@ -232,30 +130,5 @@ public class MessagesAppScreen extends Screen {
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (conversations != null && conversations.size() * CHAT_ITEM_HEIGHT > HEIGHT - 80) {
-            scrollOffset += (int)(delta * 10);
-            scrollOffset = Math.max(0, Math.min(scrollOffset, conversations.size() * CHAT_ITEM_HEIGHT - (HEIGHT - 80)));
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, delta);
-    }    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 264 || keyCode == 265) { // NOPMD
-            return true;
-        }
-
-        // Block E key (inventory key - 69) from closing the screen
-        return keyCode == 69 || super.keyPressed(keyCode, scanCode, modifiers); // Block E key (GLFW_KEY_E)
-    }
-
-
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
     }
 }

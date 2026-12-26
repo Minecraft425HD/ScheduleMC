@@ -29,16 +29,13 @@ public class StockTradePacket {
     }
 
     public enum StockType {
-        GOLD(Items.GOLD_INGOT, "Goldbarren"),
-        DIAMOND(Items.DIAMOND, "Diamant"),
-        EMERALD(Items.EMERALD, "Smaragd");
+        GOLD(Items.GOLD_INGOT),
+        DIAMOND(Items.DIAMOND),
+        EMERALD(Items.EMERALD);
 
         private final Item item;
-        private final String displayName;
-
-        StockType(Item item, String displayName) {
+        StockType(Item item) {
             this.item = item;
-            this.displayName = displayName;
         }
 
         public Item getItem() {
@@ -46,7 +43,7 @@ public class StockTradePacket {
         }
 
         public String getDisplayName() {
-            return displayName;
+            return item.getDescription().getString();
         }
     }
 
@@ -72,6 +69,8 @@ public class StockTradePacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            // nur beim Boersenmakler
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.StockMarketMenu menu) || !menu.stillValid(player)) return;
             if (quantity <= 0 || quantity > 9999) {
                 player.sendSystemMessage(Component.translatable("message.common.quantity_positive")
                     .withStyle(ChatFormatting.RED));
@@ -87,6 +86,13 @@ public class StockTradePacket {
                 handleBuy(player, tradedItem, stockType.getDisplayName(), quantity, currentPrice, totalCost);
             } else {
                 handleSell(player, tradedItem, stockType.getDisplayName(), quantity, currentPrice, totalCost);
+            }
+
+            // Solange ein Menü ohne Inventarslots offen ist, erfährt der Client sonst nichts von der Änderung
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(
+                    net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, i,
+                    player.getInventory().getItem(i)));
             }
         });
     }
@@ -135,7 +141,7 @@ public class StockTradePacket {
 
         // Ziehe Geld ab
         if (!EconomyManager.withdraw(player.getUUID(), totalCost, TransactionType.NPC_PURCHASE,
-                "Stock purchase: " + quantity + "x " + itemName)) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.stock_purchase", quantity, itemName))) {
             player.sendSystemMessage(Component.translatable("message.bank.debit_error")
                 .withStyle(ChatFormatting.RED));
             return;
@@ -153,11 +159,12 @@ public class StockTradePacket {
         // Tracke Kauf für Trading Achievements
         StockTradingTracker tracker = StockTradingTracker.initialize(player.server);
         tracker.recordPurchase(player.getUUID(), item, quantity, pricePerUnit);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) totalCost);
 
         // Erfolgs-Nachricht
         player.sendSystemMessage(Component.literal("═══════════════════════════════")
             .withStyle(ChatFormatting.GREEN));
-        player.sendSystemMessage(Component.literal("📈 ")
+        player.sendSystemMessage(Component.literal("")
             .withStyle(ChatFormatting.YELLOW)
             .append(Component.translatable("message.stock.purchase_successful")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
@@ -237,12 +244,13 @@ public class StockTradePacket {
 
         // Zahle Netto-Betrag an Spieler aus
         EconomyManager.deposit(player.getUUID(), netRevenue, TransactionType.OTHER,
-            "Stock sale: " + quantity + "x " + itemName);
+            de.rolandsw.schedulemc.util.StoredText.of("transaction.stock_sale", quantity, itemName));
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.traded(player.getUUID(), (int) totalRevenue);
 
         // Erfolgs-Nachricht
         player.sendSystemMessage(Component.literal("═══════════════════════════════")
             .withStyle(ChatFormatting.GREEN));
-        player.sendSystemMessage(Component.literal("📉 ")
+        player.sendSystemMessage(Component.literal("")
             .withStyle(ChatFormatting.YELLOW)
             .append(Component.translatable("message.stock.sale_successful")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

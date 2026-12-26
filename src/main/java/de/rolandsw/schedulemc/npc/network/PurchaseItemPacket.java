@@ -1,18 +1,18 @@
 package de.rolandsw.schedulemc.npc.network;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
+import de.rolandsw.schedulemc.towing.network.PayTowingInvoicePacket;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.BlockShopCatalog;
 import de.rolandsw.schedulemc.level.ProducerLevel;
 import de.rolandsw.schedulemc.util.PacketHandler;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry;
-import de.rolandsw.schedulemc.vehicle.items.ItemSpawnVehicle;
+import de.rolandsw.schedulemc.vehicle.items.VehicleItem;
 import de.rolandsw.schedulemc.vehicle.vehicle.VehiclePurchaseHandler;
 import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.npc.data.MerchantCategory;
-import de.rolandsw.schedulemc.npc.data.NPCData;
 import de.rolandsw.schedulemc.npc.data.ShopEntry;
-import de.rolandsw.schedulemc.npc.data.ShopInventory;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
@@ -26,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.network.NetworkEvent;
 import org.slf4j.Logger;
 
@@ -40,6 +39,8 @@ import java.util.function.Supplier;
  */
 public class PurchaseItemPacket {
     private static final Logger LOGGER = LogUtils.getLogger();
+
+    /** Bounds for the combined NPC price modifier (personality, relationship, NPC life system). */
 
     private final int merchantEntityId;
     private final int itemIndex;
@@ -68,7 +69,7 @@ public class PurchaseItemPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             Entity entity = player.level().getEntity(merchantEntityId);
-            if (entity instanceof CustomNPCEntity merchant) {
+            if (entity instanceof CustomNPCEntity merchant && player.distanceToSqr(merchant) <= 64) {
                 processPurchase(player, merchant, itemIndex, quantity);
             }
         });
@@ -78,6 +79,11 @@ public class PurchaseItemPacket {
      * Verarbeitet den Kauf
      */
     private void processPurchase(ServerPlayer player, CustomNPCEntity merchant, int itemIndex, int quantity) {
+        // Menge 0 oder negativ waere gratis (z. B. ein Fahrzeug)
+        if (quantity <= 0) {
+            return;
+        }
+
         // ═══════════════════════════════════════════════════════════
         // NPC LIFE SYSTEM INTEGRATION: Prüfe ob NPC handeln möchte
         // ═══════════════════════════════════════════════════════════
@@ -106,14 +112,20 @@ public class PurchaseItemPacket {
             return;
         }
 
-        // WICHTIG: Für Tankstellen müssen wir die Bill-Items auch hier hinzufügen, damit die Indizes stimmen!
-        List<ShopEntry> shopItems = new ArrayList<>(merchant.getNpcData().getShopData().getBuyShop().getEntries());
-
-        // Spezialbehandlung für Tankstelle: Füge unbezahlte Rechnungen hinzu (wie in OpenMerchantShopPacket)
-        if (merchant.getMerchantCategory() == MerchantCategory.GAS_STATION) {
-            List<ShopEntry> billEntries = createBillEntries(player);
-            shopItems.addAll(0, billEntries); // Am Anfang einfügen - GLEICHE LOGIK WIE BEIM ÖFFNEN!
+        if (merchant.getNpcData().getCustomData().getBoolean(de.rolandsw.schedulemc.delivery.PlayerShopManager.UNPAID)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                    "§cThe seller has not been paid and does not serve anyone."));
+            return;
         }
+
+        if (!merchant.isOnWorkPlot()) {
+            player.sendSystemMessage(Component.translatable("message.npc.not_at_workplace")
+                .withStyle(ChatFormatting.RED));
+            return;
+        }
+
+        // Same list as the one the client was shown, so the indices match
+        List<ShopEntry> shopItems = OpenMerchantShopPacket.shopEntries(merchant, player);
 
         if (itemIndex < 0 || itemIndex >= shopItems.size()) {
             player.sendSystemMessage(Component.translatable("message.common.invalid_item"));
@@ -121,6 +133,26 @@ public class PurchaseItemPacket {
         }
 
         ShopEntry entry = shopItems.get(itemIndex);
+
+        // Bill rows are not goods: pay the invoice instead of handing out an item
+        String billType = entry.getItem().hasTag() ? entry.getItem().getTag().getString("BillType") : "";
+        switch (billType) {
+            case "NoBill" -> {
+                player.sendSystemMessage(Component.translatable("message.bank.no_outstanding_bills")
+                    .withStyle(ChatFormatting.GREEN));
+                return;
+            }
+            case "FuelBill" -> {
+                processFuelBillPayment(player, merchant, entry, entry.getPrice());
+                return;
+            }
+            case "TowingBill" -> {
+                PayTowingInvoicePacket.payInvoice(player, entry.getItem().getTag().getUUID("InvoiceId"));
+                return;
+            }
+            default -> {
+            }
+        }
 
         // SICHERHEIT: Integer Overflow Prevention
         // Maximale Menge pro Transaktion begrenzen
@@ -150,29 +182,12 @@ public class PurchaseItemPacket {
             }
         }
 
-        // ═══════════════════════════════════════════════════════════
-        // NPC LIFE SYSTEM INTEGRATION: Dynamische Preisanpassung
-        // ═══════════════════════════════════════════════════════════
-        float priceModifier = merchant.getPersonalPriceModifier();
+        // Price = exactly what the shop GUI showed (same ShopPricing code path)
         java.util.UUID merchantUUID = merchant.getNpcData() != null ? merchant.getNpcData().getNpcUUID() : null;
-        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager
-                .getPriceModifier(merchantUUID, player.getUUID());
-        priceModifier *= (float) de.rolandsw.schedulemc.npc.personality.NPCPersonalityTrait.forNpc(merchantUUID).getPriceMultiplier();
-
-        // UDPS: Dynamischen Shop-Preis berechnen
-        double dynamicUnitPrice;
-        try {
-            de.rolandsw.schedulemc.economy.ItemCategory shopCategory =
-                    de.rolandsw.schedulemc.economy.ItemCategory.fromMerchantCategory(merchant.getMerchantCategory());
-            dynamicUnitPrice = de.rolandsw.schedulemc.economy.EconomyController.getInstance()
-                    .getDynamicShopPrice(entry.getPrice(), shopCategory, 1);
-        } catch (Exception e) {
-            dynamicUnitPrice = entry.getPrice();
-        }
+        boolean discountApplicable = de.rolandsw.schedulemc.npc.shop.ShopPricing.discountApplicable(merchant);
 
         // SICHERHEIT: Berechne mit long um Overflow zu erkennen
-        long basePriceLong = (long) Math.ceil(dynamicUnitPrice) * safeQuantity;
-        long totalPriceLong = (long) (basePriceLong * priceModifier);
+        long totalPriceLong = (long) de.rolandsw.schedulemc.npc.shop.ShopPricing.unitPrice(merchant, player, entry) * safeQuantity;
         if (totalPriceLong > Integer.MAX_VALUE) {
             player.sendSystemMessage(Component.translatable("message.shop.total_too_high"));
             return;
@@ -193,7 +208,7 @@ public class PurchaseItemPacket {
             }
             // Klare Meldung mit Item-Name, angeforderte Menge und verfügbare Menge
             player.sendSystemMessage(Component.translatable("message.shop.warehouse_shortage",
-                entry.getItem().getHoverName().getString(),
+                entry.getItem().getHoverName(),
                 quantity,
                 available));
             return;
@@ -202,30 +217,12 @@ public class PurchaseItemPacket {
         // HINWEIS: Balance-Prüfung erfolgt atomar in EconomyManager.withdraw()
         // Separate Prüfung hier entfernt wegen TOCTOU Race Condition
 
-        // Spezialbehandlung für Tankrechnungen (Tankstelle)
-        if (merchant.getMerchantCategory() == MerchantCategory.GAS_STATION &&
-            entry.getItem().hasTag() && entry.getItem().getTag() != null) {
-
-            String billType = entry.getItem().getTag().getString("BillType");
-
-            // Prüfe ob es "Keine Rechnungen" ist
-            if ("NoBill".equals(billType)) {
-                player.sendSystemMessage(Component.translatable("message.bank.no_outstanding_bills")
-                    .withStyle(ChatFormatting.GREEN));
-                return;
-            }
-
-            // Prüfe ob es eine echte Rechnung ist
-            if ("FuelBill".equals(billType)) {
-                // Rechnung bezahlen
-                processFuelBillPayment(player, merchant, entry, totalPrice);
-                return;
-            }
-        }
-
         // Spezialbehandlung für Fahrzeuge (Autohändler)
         if (merchant.getMerchantCategory() == MerchantCategory.CAR_DEALER &&
-            entry.getItem().getItem() instanceof ItemSpawnVehicle) {
+            entry.getItem().getItem() instanceof VehicleItem vehicleItem) {
+            if (quantity != 1) {
+                return; // es wird genau ein Fahrzeug geliefert
+            }
 
             LOGGER.info("Vehicle purchase packet received: player={}, merchant category={}, item={}",
                 player.getName().getString(), merchant.getMerchantCategory(), entry.getItem().getHoverName().getString());
@@ -234,12 +231,14 @@ public class PurchaseItemPacket {
             boolean success = VehiclePurchaseHandler.purchaseVehicle(
                 player,
                 merchant.getNpcData().getNpcUUID(),
-                entry.getItem(),
+                vehicleItem.type,
                 totalPrice
             );
 
             if (success) {
                 LOGGER.info("Vehicle purchase successful, reducing stock");
+                de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "purchase", 1, net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(entry.getItem().getItem()) + "|" + merchant.getNpcName());
                 // Reduziere Lagerbestand (nutze Warehouse-Integration)
                 merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
             } else {
@@ -260,12 +259,20 @@ public class PurchaseItemPacket {
         // Transaktion durchführen - EconomyManager.withdraw() ist atomar und prüft Balance
         if (EconomyManager.withdraw(player.getUUID(), totalPrice)) {
             player.getInventory().add(itemToGive);
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "purchase", quantity, net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getKey(entry.getItem().getItem()) + "|" + merchant.getNpcName());
+            if (discountApplicable) {
+                de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts.consume(merchantUUID, player.getUUID());
+            }
 
             // Reduziere Lagerbestand (nutze Warehouse-Integration)
+            de.rolandsw.schedulemc.market.DynamicMarketManager.getInstance()
+                    .recordTrade(itemToGive.getItem(), (double) totalPrice / quantity, quantity, true);
             merchant.getNpcData().onItemSoldFromWarehouse(player.level(), entry, quantity, totalPrice);
 
             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(merchantUUID, player.getUUID(),
                     rel -> rel.onPurchase(totalPrice));
+            de.rolandsw.schedulemc.npc.events.ShopRobbery.addToTill(merchant, totalPrice);
             de.rolandsw.schedulemc.managers.TutorialManager.complete(player.getUUID(), de.rolandsw.schedulemc.managers.TutorialManager.TutorialStep.TRADE_WITH_NPC);
 
             // Personality: generous/friendly NPCs sometimes give the purchase away for free (refund)
@@ -277,7 +284,7 @@ public class PurchaseItemPacket {
 
             player.sendSystemMessage(Component.translatable("network.purchase.success",
                 String.valueOf(quantity),
-                entry.getItem().getHoverName().getString(),
+                entry.getItem().getHoverName(),
                 String.valueOf(totalPrice)
             ));
 
@@ -303,7 +310,7 @@ public class PurchaseItemPacket {
 
                 // Bei großen Einkäufen: Spieler als "guter Kunde" merken
                 if (totalPrice > 1000) {
-                    lifeData.getMemory().addPlayerTag(player.getUUID(), "GutKunde");
+                    lifeData.getMemory().addPlayerTag(player.getUUID(), NPCLifeConstants.PlayerTags.GOOD_CUSTOMER);
                 }
             }
 
@@ -312,6 +319,10 @@ public class PurchaseItemPacket {
                 // NPC Life System: Transaktion verarbeiten
                 TradeEventHelper.processPurchase(merchant, player, entry.getItem(),
                     totalPrice, entry.getPrice() * safeQuantity, serverLevel);
+                if (TradeEventHelper.isIllegalItem(entry.getItem())) {
+                    TradeEventHelper.processIllegalPurchase(merchant, player, entry.getItem(),
+                        totalPrice, serverLevel);
+                }
 
                 // WorldEventManager Preismodifikator
                 de.rolandsw.schedulemc.npc.life.world.WorldEventManager worldEventManager =
@@ -396,75 +407,5 @@ public class PurchaseItemPacket {
         player.sendSystemMessage(Component.translatable("message.bank.remaining_credit_label").withStyle(ChatFormatting.GRAY)
             .append(de.rolandsw.schedulemc.util.MoneyText.of(EconomyManager.getBalance(player.getUUID()), 2).withStyle(ChatFormatting.YELLOW)));
         player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GREEN));
-    }
-
-    /**
-     * Erstellt Shop-Einträge für unbezahlte Rechnungen (kopiert von OpenMerchantShopPacket)
-     */
-    private List<ShopEntry> createBillEntries(ServerPlayer player) {
-        List<ShopEntry> billEntries = new ArrayList<>();
-
-        // Alle Tankstellen durchgehen
-        for (UUID fuelStationId : FuelStationRegistry.getAllFuelStationIds()) {
-            List<FuelBillManager.UnpaidBill> unpaidBills = FuelBillManager.getUnpaidBills(player.getUUID(), fuelStationId);
-
-            if (!unpaidBills.isEmpty()) {
-                // Summiere alle unbezahlten Rechnungen für diese Tankstelle
-                int totalFueled = 0;
-                double totalCost = 0.0;
-
-                for (FuelBillManager.UnpaidBill bill : unpaidBills) {
-                    totalFueled += bill.amountFueled;
-                    totalCost += bill.totalCost;
-                }
-
-                // Erstelle Bill-Item
-                String stationName = FuelStationRegistry.getDisplayName(fuelStationId);
-                ItemStack billItem = new ItemStack(Items.PAPER);
-                CompoundTag tag = billItem.getOrCreateTag();
-                tag.putString("BillType", "FuelBill");
-                tag.putUUID("FuelStationId", fuelStationId);
-                tag.putInt("TotalFueled", totalFueled);
-                tag.putDouble("TotalCost", totalCost);
-
-                // Setze Namen mit Formatierung
-                billItem.setHoverName(de.rolandsw.schedulemc.util.Tx.c("⛽ Fuel invoice - %s", stationName)
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-
-                // Erstelle Shop-Entry (Preis ist die Rechnungssumme)
-                ShopEntry billEntry = new ShopEntry(
-                    billItem,
-                    (int) Math.ceil(totalCost), // Preis aufgerundet
-                    true, // Unbegrenzt verfügbar (ist ja eine Rechnung)
-                    1     // Stock: 1
-                );
-
-                billEntries.add(billEntry);
-            }
-        }
-
-        // WICHTIG: Wenn keine Rechnungen vorhanden, zeige trotzdem ein Papier-Item
-        if (billEntries.isEmpty()) {
-            ItemStack noBillItem = new ItemStack(Items.PAPER);
-            CompoundTag tag = noBillItem.getOrCreateTag();
-            tag.putString("BillType", "NoBill");
-            tag.putDouble("TotalCost", 0.0);
-
-            // Setze Namen: Keine offenen Rechnungen
-            noBillItem.setHoverName(Component.translatable("message.bank.no_open_bills")
-                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
-
-            // Erstelle Shop-Entry mit Preis 0
-            ShopEntry noBillEntry = new ShopEntry(
-                noBillItem,
-                0, // Preis: 0€
-                true,
-                1
-            );
-
-            billEntries.add(noBillEntry);
-        }
-
-        return billEntries;
     }
 }

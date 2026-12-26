@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.Collectors;
 
 /**
  * NPCMemory - Smart-Gedächtnis-System für NPCs
@@ -143,12 +142,7 @@ public class NPCMemory {
         // Getters
         public long getDay() { return day; }
         public UUID getPlayerId() { return playerId; }
-        public int getTotalInteractions() { return totalInteractions; }
-        public int getPositiveInteractions() { return positiveInteractions; }
-        public int getNegativeInteractions() { return negativeInteractions; }
-        public int getTotalTradeValue() { return totalTradeValue; }
         public String getMood() { return mood; }
-        public List<String> getHighlights() { return highlights; }
 
         public CompoundTag save() {
             CompoundTag tag = new CompoundTag();
@@ -197,7 +191,7 @@ public class NPCMemory {
         private int crimeCount;
         private int helpCount;
         private long lastInteraction;
-        private final Set<String> reputationTags; // "Generous", "Dieb", etc.
+        private final Set<String> reputationTags; // "Generous", NPCLifeConstants.PlayerTags.THIEF, etc.
 
         public PlayerProfile(UUID playerId) {
             this.playerId = playerId;
@@ -283,11 +277,6 @@ public class NPCMemory {
         // Getters
         public UUID getPlayerId() { return playerId; }
         public int getTotalTransactions() { return totalTransactions; }
-        public long getTotalTradeVolume() { return totalTradeVolume; }
-        public int getCrimeCount() { return crimeCount; }
-        public int getHelpCount() { return helpCount; }
-        public long getLastInteraction() { return lastInteraction; }
-        public Set<String> getReputationTags() { return Collections.unmodifiableSet(reputationTags); }
 
         public CompoundTag save() {
             CompoundTag tag = new CompoundTag();
@@ -369,12 +358,7 @@ public class NPCMemory {
 
         if (type == MemoryType.TRANSACTION) {
             // Trade-Wert aus Details extrahieren (falls vorhanden)
-            try {
-                int value = Integer.parseInt(details.replaceAll("[^0-9]", ""));
-                profile.recordTransaction(value);
-            } catch (NumberFormatException ex) {
-                profile.recordTransaction(0);
-            }
+            profile.recordTransaction(tradeValueOf(details));
         } else if (type == MemoryType.CRIME_WITNESSED || type == MemoryType.CRIME_VICTIM) {
             profile.recordCrime();
         } else if (type == MemoryType.HELP_RECEIVED) {
@@ -385,31 +369,6 @@ public class NPCMemory {
     // ═══════════════════════════════════════════════════════════
     // QUERY (Erinnerungen abfragen)
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Prüft ob NPC etwas über einen Spieler weiß
-     */
-    public boolean knows(MemoryType type, UUID subject) {
-        List<MemoryEntry> memories = detailMemories.get(subject);
-        return memories != null && memories.stream().anyMatch(m -> m.type() == type);
-    }
-
-    /**
-     * Gibt alle Erinnerungen über einen Spieler zurück
-     */
-    public List<MemoryEntry> getMemoriesAbout(UUID subject) {
-        return detailMemories.getOrDefault(subject, Collections.emptyList());
-    }
-
-    /**
-     * Gibt Erinnerungen eines bestimmten Typs zurück
-     */
-    public List<MemoryEntry> getMemoriesOfType(MemoryType type) {
-        return detailMemories.values().stream()
-            .flatMap(List::stream)
-            .filter(m -> m.type() == type)
-            .collect(Collectors.toList());
-    }
 
     /**
      * Gibt das Spieler-Profil zurück (oder null)
@@ -461,11 +420,7 @@ public class NPCMemory {
 
                     // Trade-Wert extrahieren
                     if (memory.type() == MemoryType.TRANSACTION) {
-                        try {
-                            tradeValue += Integer.parseInt(memory.details().replaceAll("[^0-9]", ""));
-                        } catch (NumberFormatException ex) {
-                            LOGGER.debug("Ignoring malformed transaction detail '{}' in daily summary", memory.details());
-                        }
+                        tradeValue += tradeValueOf(memory.details());
                     }
                 }
 
@@ -485,15 +440,6 @@ public class NPCMemory {
         lastKnownDay = currentDay;
     }
 
-    /**
-     * Gibt Zusammenfassungen für einen Spieler zurück
-     */
-    public List<DailySummary> getSummariesFor(UUID playerId) {
-        return dailySummaries.stream()
-            .filter(s -> s.getPlayerId().equals(playerId))
-            .collect(Collectors.toList());
-    }
-
     // ═══════════════════════════════════════════════════════════
     // FORGET (Vergessen)
     // ═══════════════════════════════════════════════════════════
@@ -501,18 +447,19 @@ public class NPCMemory {
     /**
      * Vergisst alle Erinnerungen eines bestimmten Typs über einen Spieler
      */
+    private static final java.util.regex.Pattern TRADE_VALUE = java.util.regex.Pattern.compile(" for (\\d{1,9})$");
+
+    /** Handelssumme aus dem Text "... for 250"; Ziffern im Itemnamen zaehlen nicht. */
+    static int tradeValueOf(String details) {
+        java.util.regex.Matcher matcher = TRADE_VALUE.matcher(details);
+        return matcher.find() ? Integer.parseInt(matcher.group(1)) : 0;
+    }
+
     public void forget(MemoryType type, UUID subject) {
         List<MemoryEntry> memories = detailMemories.get(subject);
         if (memories != null) {
             memories.removeIf(m -> m.type() == type);
         }
-    }
-
-    /**
-     * Vergisst alle Erinnerungen über einen Spieler
-     */
-    public void forgetPlayer(UUID playerId) {
-        detailMemories.remove(playerId);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -633,14 +580,6 @@ public class NPCMemory {
         if (profile != null) {
             profile.reputationTags.remove(tag);
         }
-    }
-
-    /**
-     * Prüft ob der NPC Erinnerungen über einen Spieler hat
-     */
-    public boolean hasMemoryOf(UUID playerId) {
-        List<MemoryEntry> memories = detailMemories.get(playerId);
-        return memories != null && !memories.isEmpty();
     }
 
     /**

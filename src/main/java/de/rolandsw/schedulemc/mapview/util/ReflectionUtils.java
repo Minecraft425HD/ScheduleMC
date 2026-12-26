@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.mapview.util;
 
 import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -17,8 +16,6 @@ public final class ReflectionUtils {
 
     // PERFORMANCE: Cache für getDeclaredFields() Ergebnisse
     private static final Map<Class<?>, Field[]> fieldCache = new ConcurrentHashMap<>();
-    // PERFORMANCE: Cache für classExists() Ergebnisse
-    private static final Map<String, Boolean> classExistsCache = new ConcurrentHashMap<>();
 
     private static Field[] getCachedFields(Class<?> clazz) {
         return fieldCache.computeIfAbsent(clazz, Class::getDeclaredFields);
@@ -61,31 +58,4 @@ public final class ReflectionUtils {
         return null;
     }
 
-    public static ArrayList<Field> getFieldsByType(Object o, Class<?> objectClassBaseType, Class<?> fieldClasstype) {
-        ArrayList<Field> matches = new ArrayList<>();
-
-        for (Class<?> objectClass = o.getClass(); !objectClass.equals(objectClassBaseType) && objectClass.getSuperclass() != null; objectClass = objectClass.getSuperclass()) {
-            Field[] fields = getCachedFields(objectClass);
-
-            for (Field field : fields) {
-                if (fieldClasstype.isAssignableFrom(field.getType())) {
-                    field.setAccessible(true); // NOPMD - utility class for controlled reflection access
-                    matches.add(field);
-                }
-            }
-        }
-
-        return matches;
-    }
-
-    public static boolean classExists(String className) {
-        return classExistsCache.computeIfAbsent(className, name -> {
-            try {
-                Class.forName(name);
-                return true;
-            } catch (ClassNotFoundException e) {
-                return false;
-            }
-        });
-    }
 }

@@ -2,8 +2,6 @@ package de.rolandsw.schedulemc.vehicle.blocks;
 
 import de.rolandsw.schedulemc.vehicle.Main;
 import de.rolandsw.schedulemc.vehicle.blocks.tileentity.TileEntityWorkshop;
-import de.maxhenkel.corelib.block.IItemBlock;
-import de.maxhenkel.corelib.reflection.ReflectionUtils;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -19,8 +17,10 @@ public class ModBlocks {
     public static final RegistryObject<BlockFuelStation> FUEL_STATION = BLOCK_REGISTER.register("fuel_station", () -> new BlockFuelStation());
     public static final RegistryObject<BlockFuelStationTop> FUEL_STATION_TOP = BLOCK_REGISTER.register("fuel_station_top", () -> new BlockFuelStationTop());
     public static final RegistryObject<BlockWorkshop> WORKSHOP = BLOCK_REGISTER.register("workshop", () -> new BlockWorkshop());
+    /** Paints vehicles and does nothing else; the workshop no longer paints. */
+    public static final RegistryObject<BlockWorkshop> PAINT_SHOP = BLOCK_REGISTER.register("paint_shop", () -> new BlockWorkshop());
     public static final RegistryObject<BlockEntityType<TileEntityWorkshop>> WORKSHOP_TILE_ENTITY_TYPE = BLOCK_ENTITY_REGISTER.register("workshop", () ->
-            BlockEntityType.Builder.of(TileEntityWorkshop::new, WORKSHOP.get()).build(null)
+            BlockEntityType.Builder.of(TileEntityWorkshop::new, WORKSHOP.get(), PAINT_SHOP.get()).build(null)
     );
 
     public static void init(IEventBus modEventBus) {

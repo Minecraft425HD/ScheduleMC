@@ -31,7 +31,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Basis-Block für alle geheimen Türtypen.
@@ -175,12 +174,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (level.isClientSide) return;
 
         // Alte Füller löschen
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fp = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fp).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
         be.setOpen(false);
 
@@ -246,12 +240,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
      * Alle Füller-Blöcke eines Controllers entfernen.
      */
     public static void removeAllFillers(Level level, BlockPos controllerPos, SecretDoorBlockEntity be) {
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fillerPos = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fillerPos).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fillerPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
     }
 
@@ -276,6 +265,11 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
 
+        if (heldItem.getItem() instanceof BlockItem && !be.canUse(player)) {
+            player.sendSystemMessage(Component.translatable("message.secret_door.no_permission_door"));
+            return InteractionResult.SUCCESS;
+        }
+
         // Shift+Rechtsklick mit Block → Tarnung entfernen
         if (player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem) {
             be.clearCamoBlock();
@@ -288,7 +282,7 @@ public abstract class AbstractSecretDoorBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && heldItem.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             level.sendBlockUpdated(pos, state, state, 3);
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§aCamouflage set to: §e%s", heldItem.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§aCamouflage set to: §e%s", heldItem.getHoverName()));
             return InteractionResult.SUCCESS;
         }
 

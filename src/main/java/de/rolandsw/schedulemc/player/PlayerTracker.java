@@ -47,7 +47,15 @@ public class PlayerTracker {
         persistence.saveIfNeeded();
     }
 
+    private static volatile int revision;
+
+    /** Changes with every change of the contact list; used to sync it only then. */
+    public static int getRevision() {
+        return revision;
+    }
+
     private static void markDirty() {
+        revision++;
         persistence.markDirty();
     }
 
@@ -88,21 +96,48 @@ public class PlayerTracker {
             .collect(Collectors.toList());
     }
 
+    /** Spieler, der schon einmal auf dem Server war; null, wenn der Name unbekannt ist. */
+    public static PlayerContact findByName(String name) {
+        for (PlayerContact contact : playerContacts.values()) {
+            if (contact.getName().equalsIgnoreCase(name)) return contact;
+        }
+        return null;
+    }
+
+    private static final int SYNC_MAX_CONTACTS = 1000;
+
+    /** Server side: the contact list for the client sync. */
+    public static String toSnapshotJson() {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        List<PlayerContact> all = getAllContacts();
+        for (PlayerContact c : all.subList(0, Math.min(all.size(), SYNC_MAX_CONTACTS))) {
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("id", c.getUuid().toString());
+            o.addProperty("name", c.getName());
+            o.addProperty("seen", c.getLastSeen());
+            arr.add(o);
+        }
+        return arr.toString();
+    }
+
+    /** Client side: replaces the local contact list with the synced one. */
+    public static void applyClientSnapshot(String json) {
+        Map<UUID, PlayerContact> fresh = new HashMap<>();
+        for (com.google.gson.JsonElement el : com.google.gson.JsonParser.parseString(json).getAsJsonArray()) {
+            com.google.gson.JsonObject o = el.getAsJsonObject();
+            PlayerContact c = new PlayerContact(UUID.fromString(o.get("id").getAsString()), o.get("name").getAsString());
+            c.setLastSeen(o.get("seen").getAsLong());
+            fresh.put(c.getUuid(), c);
+        }
+        playerContacts.keySet().retainAll(fresh.keySet());
+        playerContacts.putAll(fresh);
+    }
+
     /**
      * Gets a specific player contact
      */
     public static PlayerContact getContact(UUID uuid) {
         return playerContacts.get(uuid);
-    }
-
-    /**
-     * Gets all service contacts (Pannenhilfe, Taxi, etc.)
-     */
-    public static List<ServiceContact> getServiceContacts() {
-        List<ServiceContact> services = new ArrayList<>();
-        services.add(new ServiceContact("towing_service", "Pannenhilfe ADAC", ServiceContact.ServiceType.TOWING));
-        // Future: Add more services like Taxi, Emergency, etc.
-        return services;
     }
 
     /**
@@ -165,6 +200,7 @@ public class PlayerTracker {
         @Override
         protected void onDataLoaded(Map<String, PlayerContactData> data) {
             playerContacts.clear();
+            revision++;
 
             int invalidCount = 0;
             int correctedCount = 0;
@@ -276,6 +312,7 @@ public class PlayerTracker {
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */
     public static void resetForNewWorld() {
         playerContacts.clear();
+        revision++;
         persistence.resetPersistenceState();
     }
 }

@@ -30,8 +30,13 @@ public enum MethQuality implements ProductionQuality {
         this.priceMultiplier = priceMultiplier;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable("enum.quality." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
-        return Component.translatable("enum.quality." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return displayName().getString();
     }
 
     public String getColorCode() {
@@ -50,18 +55,32 @@ public enum MethQuality implements ProductionQuality {
         return colorCode + getDisplayName();
     }
 
+    public net.minecraft.network.chat.Component coloredName() {
+        return de.rolandsw.schedulemc.util.Colored.of(colorCode, displayName());
+    }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component colorDescription() {
+        return Component.translatable("enum.meth_color." + name().toLowerCase(Locale.ROOT));
+    }
+
     public String getColorDescription() {
-        return switch (this) {
-            case POOR -> "White";
-            case GOOD -> "Gelblich";
-            case VERY_GOOD -> "Bluish";
-            case LEGENDARY -> "Blau";
-        };
+        return colorDescription().getString();
+    }
+
+    /** Text der Temperaturzone im Reduktionskessel. */
+    public static String zoneText(String zone, String format) {
+        return format + Component.translatable("gui.reduction_kettle.zone_" + zone).getString();
+    }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component description() {
+        return Component.translatable("enum.quality.desc." + this.name().toLowerCase(Locale.ROOT));
     }
 
     @Override
     public String getDescription() {
-        return Component.translatable("enum.quality.desc." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return description().getString();
     }
 
     @Override
@@ -91,14 +110,4 @@ public enum MethQuality implements ProductionQuality {
         return POOR;
     }
 
-    /**
-     * Berechnet Qualität basierend auf Temperatur-Performance im ReductionKettle
-     * @param optimalTimePercent Prozentsatz der Zeit im optimalen Temperaturbereich (0.0 - 1.0)
-     */
-    public static MethQuality fromTemperaturePerformance(double optimalTimePercent) {
-        if (optimalTimePercent >= 0.95) return LEGENDARY;
-        if (optimalTimePercent >= 0.80) return VERY_GOOD;
-        if (optimalTimePercent >= 0.60) return GOOD;
-        return POOR;
-    }
 }

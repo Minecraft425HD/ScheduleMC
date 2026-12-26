@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.npc.life.quest.QuestEventHandler;
 import de.rolandsw.schedulemc.util.ModConstants;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -70,6 +69,7 @@ public class NPCLifeSystemEvents {
 
         // System entfernen (räumt alle Manager auf)
         NPCLifeSystemIntegration.remove(level);
+        de.rolandsw.schedulemc.npc.life.social.RumorNetwork.remove(level);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -81,14 +81,11 @@ public class NPCLifeSystemEvents {
      */
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        // Alle Systeme für alle Levels speichern und entfernen
+        // Nur vormerken: entfernt wird erst beim Entladen, sonst schreibt der letzte Speichervorgang Standardwerte
         for (ServerLevel level : event.getServer().getAllLevels()) {
             // Daten speichern
             NPCLifeSystemSavedData savedData = NPCLifeSystemSavedData.get(level);
             savedData.forceSave();
-
-            // System entfernen
-            NPCLifeSystemIntegration.remove(level);
         }
     }
 
@@ -107,6 +104,8 @@ public class NPCLifeSystemEvents {
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         if (!(event.level instanceof ServerLevel level)) return;
+        // Die Manager sind global: nur einmal pro Server-Tick fortschreiben, nicht einmal je Dimension
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
 
         // Haupt-System ticken
         NPCLifeSystemIntegration.get(level).tick();
@@ -175,21 +174,6 @@ public class NPCLifeSystemEvents {
     // ═══════════════════════════════════════════════════════════
     // UTILITY
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Prüft ob das Life-System für ein Level aktiv ist
-     */
-    public static boolean isSystemActive(Level level) {
-        if (!(level instanceof ServerLevel serverLevel)) return false;  // NOPMD
-        return NPCLifeSystemIntegration.get(serverLevel).isEnabled();
-    }
-
-    /**
-     * Aktiviert/Deaktiviert das System für ein Level
-     */
-    public static void setSystemActive(ServerLevel level, boolean active) {
-        NPCLifeSystemIntegration.get(level).setEnabled(active);
-    }
 
     /**
      * Erzwingt sofortiges Speichern für ein Level

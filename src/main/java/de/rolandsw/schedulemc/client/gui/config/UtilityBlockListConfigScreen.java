@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.utility.UtilityRegistry;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,8 +29,6 @@ public class UtilityBlockListConfigScreen extends Screen {
     private static final int LABEL_X            = 24;
     private static final int FIELD_X            = 185;
     private static final int START_Y            = 56;
-    private static final int ROW_HEIGHT         = 20;
-    private static final int LIST_BOTTOM_PADDING = 50;
 
     private final Screen parent;
 
@@ -65,15 +64,13 @@ public class UtilityBlockListConfigScreen extends Screen {
         consumerList.setResponder(_unused -> updateSuggestion());
         this.addRenderableWidget(consumerList);
 
-        this.addRenderableWidget(Button.builder(
-                Component.literal(ConfigLabel.t("Save")),
-                button -> saveAndClose()
-        ).bounds(this.width / 2 - 100, this.height - 28, 98, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 98, 20, 
+                Component.literal(ConfigLabel.t("Save")), button -> saveAndClose()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-                Component.literal(ConfigLabel.t("Back")),
-                button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 + 2, this.height - 28, 98, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 + 2, this.height - 28, 98, 20, 
+                Component.literal(ConfigLabel.t("Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
 
         updateSuggestion();
     }
@@ -122,7 +119,7 @@ public class UtilityBlockListConfigScreen extends Screen {
             return;
         }
         String match = findBestMatch(token);
-        consumerList.setSuggestion(match == null ? "" : match);
+        consumerList.setSuggestion(match == null || this.font.width(consumerList.getValue() + match) > consumerList.getInnerWidth() ? "" : match);
         currentSuggestionText = match == null ? "" : match;
     }
 

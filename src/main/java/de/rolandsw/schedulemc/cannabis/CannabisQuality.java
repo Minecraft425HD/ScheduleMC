@@ -30,18 +30,32 @@ public enum CannabisQuality implements ProductionQuality {
         this.priceMultiplier = priceMultiplier;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable("enum.quality." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     public String getDisplayName() {
-        return Component.translatable("enum.quality." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return displayName().getString();
     }
 
     public String getColorCode() { return colorCode; }
     public String getColoredName() { return colorCode + getDisplayName(); }
+
+    public net.minecraft.network.chat.Component coloredName() {
+        return de.rolandsw.schedulemc.util.Colored.of(colorCode, displayName());
+    }
     public int getLevel() { return level; }
     public double getPriceMultiplier() { return priceMultiplier; }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component description() {
+        return Component.translatable("enum.quality.desc." + this.name().toLowerCase(Locale.ROOT));
+    }
+
     @Override
     public String getDescription() {
-        return Component.translatable("enum.quality.desc." + this.name().toLowerCase(Locale.ROOT)).getString();
+        return description().getString();
     }
 
     @Override
@@ -69,21 +83,4 @@ public enum CannabisQuality implements ProductionQuality {
         return POOR;
     }
 
-    /**
-     * Berechnet Qualität basierend auf Trim-Score (0.0 - 1.0)
-     */
-    public static CannabisQuality fromTrimScore(double score) {
-        if (score >= 0.90) return LEGENDARY;
-        if (score >= 0.70) return VERY_GOOD;
-        if (score >= 0.40) return GOOD;
-        return POOR;
-    }
-
-    /**
-     * Berechnet Qualität basierend auf Curing-Zeit: 1 Tag = +1 Qualitätsstufe.
-     */
-    public static CannabisQuality fromCuringTime(int days, CannabisQuality baseQuality) {
-        int newLevel = Math.min(LEGENDARY.level, baseQuality.level + days);
-        return fromLevel(newLevel);
-    }
 }

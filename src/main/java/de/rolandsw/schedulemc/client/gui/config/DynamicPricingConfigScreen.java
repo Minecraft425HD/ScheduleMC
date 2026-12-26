@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -28,15 +30,13 @@ public class DynamicPricingConfigScreen extends Screen {
         int s = 25;
 
         boolean enabled = ConfigIO.get(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED);
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("UDPS: ") + (enabled ? ConfigLabel.t("§aENABLED") : ConfigLabel.t("§cDISABLED"))),
-            button -> {
+        this.addRenderableWidget(new UiButton(this.width / 2 - 75, y, 150, 20, 
+            Component.literal(ConfigLabel.t("UDPS: ") + (enabled ? ConfigLabel.t("§aENABLED") : ConfigLabel.t("§cDISABLED"))), button -> {
                 boolean c = ConfigIO.get(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED);
                 ConfigIO.set(ModConfigHandler.COMMON.DYNAMIC_PRICING_ENABLED, !c);
                 ConfigIO.flush();
                 button.setMessage(Component.literal(ConfigLabel.t("UDPS: ") + (!c ? ConfigLabel.t("§aENABLED") : ConfigLabel.t("§cDISABLED"))));
-            }
-        ).bounds(this.width / 2 - 75, y, 150, 20).build());
+            }, UiButton.Style.NORMAL));
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y + s, w,
             "SD Factor: §e%.1f",
@@ -66,9 +66,7 @@ public class DynamicPricingConfigScreen extends Screen {
             "Ref Income: §e%.0f€",
             ModConfigHandler.COMMON.DYNAMIC_PRICING_DAILY_REFERENCE_INCOME, 50, 1000));
 
-        this.addRenderableWidget(Button.builder(Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent))
-            .bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent), UiButton.Style.NORMAL));
     }
 
     @Override
@@ -85,7 +83,7 @@ public class DynamicPricingConfigScreen extends Screen {
         this.minecraft.setScreen(parent);
     }
 
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max;
         private final String format;
@@ -115,7 +113,7 @@ public class DynamicPricingConfigScreen extends Screen {
         }
     }
 
-    private static class IntSlider extends AbstractSliderButton {
+    private static class IntSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.IntValue config;
         private final int min, max;
         private final String format;
@@ -133,13 +131,13 @@ public class DynamicPricingConfigScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             ConfigIO.set(config, val);
             ConfigIO.flush();
         }

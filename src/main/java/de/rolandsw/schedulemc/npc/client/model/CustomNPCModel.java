@@ -91,6 +91,11 @@ public class CustomNPCModel extends HierarchicalModel<CustomNPCEntity> {
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
+    /** Setzt den Pose-Stack auf die rechte Hand (fuer die Darstellung der Waffe in der Hand). */
+    public void translateToRightHand(PoseStack poseStack) {
+        this.rightArm.translateAndRotate(poseStack);
+    }
+
     @Override
     public ModelPart root() {
         return this.root;
@@ -123,6 +128,19 @@ public class CustomNPCModel extends HierarchicalModel<CustomNPCEntity> {
             // Idle arm swing
             this.rightArm.zRot = 0.0F;
             this.leftArm.zRot = 0.0F;
+
+            this.rightArm.yRot = 0.0F;
+            this.leftArm.yRot = 0.0F;
+
+            // Waffe gezogen: zielen wie ein Spieler, Pistolen einhaendig
+            if (entity.getMainHandItem().getItem() instanceof de.rolandsw.schedulemc.weapon.gun.GunItem gun) {
+                this.rightArm.xRot = -(float) (Math.PI / 2) + this.head.xRot;
+                this.rightArm.yRot = -0.1F + this.head.yRot;
+                if (gun.isTwoHanded()) {
+                    this.leftArm.xRot = -(float) (Math.PI / 2) + 0.1F + this.head.xRot;
+                    this.leftArm.yRot = 0.55F + this.head.yRot;
+                }
+            }
         }
     }
 

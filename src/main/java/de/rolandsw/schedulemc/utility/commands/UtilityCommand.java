@@ -80,7 +80,7 @@ public class UtilityCommand {
         }
 
         Vec3 pos = player.position();
-        PlotRegion plot = PlotManager.getPlotAt(new BlockPos((int) pos.x, (int) pos.y, (int) pos.z));
+        PlotRegion plot = PlotManager.getPlotAt(BlockPos.containing(pos.x, pos.y, pos.z));
 
         if (plot == null) {
             source.sendFailure(Component.translatable("command.utility.not_on_plot"));
@@ -101,7 +101,7 @@ public class UtilityCommand {
         PlotUtilityData data = dataOpt.get();
         data.calculateCurrentConsumption(); // Aktualisiere
 
-source.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§6§l═══ UTILITY CONSUMPTION ═══\n§7Plot: §f%s\n§7Consumers: §f%s\n\n§e⚡ ELECTRICITY:\n  §7Current: §f%s/day\n  §77-day average: §f%s/day\n\n§b💧 WATER:\n  §7Current: §f%s/day\n  §77-day average: §f%s/day",
+source.sendSuccess(() -> de.rolandsw.schedulemc.util.Tx.c("§6§l═══ UTILITY CONSUMPTION ═══\n§7Plot: §f%s\n§7Consumers: §f%s\n\n§e⚡ ELECTRICITY:\n  §7Current: §f%s/day\n  §77-day average: §f%s/day\n\n§bWATER:\n  §7Current: §f%s/day\n  §77-day average: §f%s/day",
             plotId, data.getConsumerCount(),
             PlotUtilityManager.formatElectricity(data.getCurrentElectricity()),
             PlotUtilityManager.formatElectricity(data.get7DayAverageElectricity()),
@@ -130,7 +130,7 @@ net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx
             }
         }
 
-        msg.append(de.rolandsw.schedulemc.util.Tx.c("\n§b💧 WATER by category:\n"));
+        msg.append(de.rolandsw.schedulemc.util.Tx.c("\n§bWATER by category:\n"));
         Map<UtilityCategory, Double> waterByCategory = data.getCategoryWater();
         for (Map.Entry<UtilityCategory, Double> entry : waterByCategory.entrySet()) {
             if (entry.getValue() > 0) {
@@ -159,7 +159,7 @@ net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx
             String water = PlotUtilityManager.formatWater(data.get7DayAverageWater());
 
             msg.append(Component.literal("§e" + rank + ". §f" + data.getPlotId() + "\n"
-                + "   §7⚡ " + elec + " §8| §7💧 " + water + "\n"));
+                + "   §7⚡ " + elec + " §8| §7" + water + "\n"));
             rank++;
         }
 
@@ -174,7 +174,7 @@ net.minecraft.network.chat.MutableComponent msg = de.rolandsw.schedulemc.util.Tx
         }
 
         Vec3 pos = player.position();
-        PlotRegion plot = PlotManager.getPlotAt(new BlockPos((int) pos.x, (int) pos.y, (int) pos.z));
+        PlotRegion plot = PlotManager.getPlotAt(BlockPos.containing(pos.x, pos.y, pos.z));
 
         if (plot == null) {
             source.sendFailure(Component.translatable("command.utility.not_on_plot"));

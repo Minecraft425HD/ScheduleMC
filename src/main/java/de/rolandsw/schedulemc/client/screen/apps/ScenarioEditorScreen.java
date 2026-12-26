@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.gang.network.OpenScenarioEditorPacket;
 import de.rolandsw.schedulemc.gang.scenario.*;
 import de.rolandsw.schedulemc.gang.scenario.ObjectiveType.ParamWidget;
@@ -35,10 +37,10 @@ public class ScenarioEditorScreen extends Screen {
     // LAYOUT
     // ═══════════════════════════════════════════════════════════
     private static final int TOOLBAR_H = 22;
-    private static final int PALETTE_W = 100;
+    private static final int PALETTE_W = 112;
     private static final int PROPS_W = 120;
     private static final int STATUS_H = 16;
-    private static final int BLOCK_W = 90;
+    private static final int BLOCK_W = 100;
     private static final int BLOCK_H = 32;
     private static final int CONNECTOR_R = 4;
     private static final int GRID = 5;
@@ -46,17 +48,17 @@ public class ScenarioEditorScreen extends Screen {
     // ═══════════════════════════════════════════════════════════
     // FARBEN
     // ═══════════════════════════════════════════════════════════
-    private static final int C_BG = 0xFF1A1A2E;
-    private static final int C_TOOLBAR = 0xFF16213E;
-    private static final int C_PALETTE = 0xFF0F3460;
-    private static final int C_CANVAS = 0xFF0A0A1A;
-    private static final int C_GRID = 0xFF1A1A30;
-    private static final int C_STATUS = 0xFF16213E;
-    private static final int C_SEL = 0xFFE94560;
+    private static final int C_BG = UiTheme.BG;
+    private static final int C_TOOLBAR = UiTheme.SURFACE;
+    private static final int C_PALETTE = UiTheme.BG;
+    private static final int C_CANVAS = 0xFF131417;
+    private static final int C_GRID = 0xFF2E323A;
+    private static final int C_STATUS = UiTheme.SURFACE;
+    private static final int C_SEL = UiTheme.AMBER;
     private static final int C_CONN = 0xFF53E0BC;
     private static final int C_ARROW = 0xBBE94560;
-    private static final int C_PROPS = 0xFF0F3460;
-    private static final int C_DD_BG = 0xEE16213E;
+    private static final int C_PROPS = UiTheme.BG;
+    private static final int C_DD_BG = 0xFC25282E;
     private static final int C_DD_HOVER = 0x33FFFFFF;
 
     // Statische Dropdown-Werte
@@ -64,7 +66,7 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] MERCHANT_CATS = {"HARDWARE_STORE", "WEAPONS_DEALER", "GAS_STATION", "GROCERY",
             "STAFF_MANAGEMENT", "ILLEGAL_DEALER", "CAR_DEALER"};
     private static final String[] BANK_CATS = {"BANKER", "STOCK_MARKET", "CREDIT_ADVISOR"};
-    private static final String[] SERVICE_CATS = {"TOWING_SERVICE", "PANNENHILFE", "TAXI", "NOTDIENST"};
+    private static final String[] SERVICE_CATS = {"TOWING_SERVICE", "ROADSIDE_ASSISTANCE", "TAXI", "EMERGENCY_SERVICE"};
     private static String[] trAll(String[] a) {
         String[] r = new String[a.length];
         for (int i = 0; i < a.length; i++) r[i] = de.rolandsw.schedulemc.util.Tx.s(a[i]);
@@ -74,14 +76,14 @@ public class ScenarioEditorScreen extends Screen {
     private static final String[] DIFFICULTIES = {"1 - Easy", "2 - Normal", "3 - Medium", "4 - Hard", "5 - Extreme"};
     private static final String[] ENTITY_TYPES = {"zombie", "skeleton", "spider", "creeper", "enderman",
             "witch", "pillager", "vindicator", "ravager", "phantom"};
-    private static final String[] VEHICLE_TYPES = {"AUTO", "MOTORRAD", "LKW", "BUS", "BOOT", "HELIKOPTER"};
-    private static final String[] OUTFIT_TYPES = {"POLIZIST", "ARZT", "BAUARBEITER", "GESCHAEFTSMANN",
-            "LIEFERANT", "MECHANIKER"};
-    private static final String[] METHOD_TYPES = {"ABLENKUNG", "BESTECHUNG", "FALSCHALARM", "GERAEUSCH", "KOEDER"};
-    private static final String[] EVENT_TYPES = {"POLIZEI_KONTROLLE", "ROBBERY", "UNFALL", "BRAND",
-            "STROMAUSFALL", "UNWETTER"};
-    private static final String[] COLOR_TYPES = {"WEISS", "ROT", "GRUEN", "BLAU", "GELB", "LILA", "ORANGE", "GRAU"};
-    private static final String[] MISSION_TYPES = {"HOURLY", "DAILY", "WEEKLY"};
+    // "CAR" steht fuer jedes Fahrzeug der Mod, die uebrigen fuer ein bestimmtes Fahrgestell
+    private static final String[] VEHICLE_TYPES = {"CAR", "LIMOUSINE", "VAN", "TRUCK", "OFFROAD", "LUXURY", "BOAT"};
+    private static final String[] OUTFIT_TYPES = {"POLICE_OFFICER", "DOCTOR", "CONSTRUCTION_WORKER", "BUSINESSPERSON",
+            "COURIER", "MECHANIC"};
+    private static final String[] METHOD_TYPES = {"DISTRACTION", "BRIBE", "FALSE_ALARM", "NOISE", "BAIT"};
+    private static final String[] EVENT_TYPES = {"POLICE_CHECK", "ROBBERY", "ACCIDENT", "FIRE",
+            "POWER_OUTAGE", "STORM"};
+    private static final String[] COLOR_TYPES = {"WHITE", "RED", "GREEN", "BLUE", "YELLOW", "PURPLE", "ORANGE", "GRAY"};
 
     // Separierte Gang- und Story-Typen fuer den zweigeteilten Selektor
     private static final String[] GANG_MISSION_TYPES = {"HOURLY", "DAILY", "WEEKLY"};
@@ -152,6 +154,7 @@ public class ScenarioEditorScreen extends Screen {
     // Toolbar-Dropdowns
     private enum ToolbarDD { NONE, OPEN, TEMPLATES, ACTIVE, MISSION_TYPE }
     private ToolbarDD toolbarDD = ToolbarDD.NONE;
+    private int toolbarScroll = 0;
 
     // Property-Dropdown (fuer ein bestimmtes Param-Feld)
     private String activeParamDD = null; // ParamDef.key des offenen Dropdowns
@@ -209,7 +212,7 @@ public class ScenarioEditorScreen extends Screen {
         this.savedPlayerScenario = newPlayerScenario();
 
         for (ObjectiveType.Category cat : ObjectiveType.Category.values()) {
-            if (cat != ObjectiveType.Category.SPEZIAL) catExpanded.put(cat, false);
+            if (cat != ObjectiveType.Category.SPECIAL) catExpanded.put(cat, false);
         }
     }
 
@@ -244,7 +247,7 @@ public class ScenarioEditorScreen extends Screen {
     private MissionScenario newPlayerScenario() {
         MissionScenario s = new MissionScenario();
         s.setMissionType("STORY_MAIN"); // Standard: Hauptmission
-        s.setName("New player mission");
+        s.setName(de.rolandsw.schedulemc.util.Tx.s("New player mission"));
         return s;
     }
 
@@ -256,7 +259,8 @@ public class ScenarioEditorScreen extends Screen {
         selectedBlockId = null;
         toolbarDD = ToolbarDD.NONE;
         scrollX = 0; scrollY = 0;
-        if (nameField != null) nameField.setValue(currentScenario.getName());
+        centerView();
+        showName();
         rebuildProps();
     }
 
@@ -268,7 +272,8 @@ public class ScenarioEditorScreen extends Screen {
         selectedBlockId = null;
         toolbarDD = ToolbarDD.NONE;
         scrollX = 0; scrollY = 0;
-        if (nameField != null) nameField.setValue(currentScenario.getName());
+        centerView();
+        showName();
         rebuildProps();
     }
 
@@ -279,14 +284,31 @@ public class ScenarioEditorScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        nameField = new EditBox(this.font, 44, this.height - STATUS_H + 3, 90, 10, de.rolandsw.schedulemc.util.Tx.c("Name"));
+        nameField = new EditBox(this.font, 44, this.height - STATUS_H + 3, 66, 10, de.rolandsw.schedulemc.util.Tx.c("Name"));
         nameField.setMaxLength(30);
         nameField.setValue(currentScenario.getName());
+        nameField.moveCursorToStart();
         nameField.setResponder(s -> currentScenario.setName(s));
         nameField.setBordered(false);
         nameField.setTextColor(0xFFFFFF);
         addRenderableWidget(nameField);
+        centerView();
         rebuildProps();
+    }
+
+    private void showName() {
+        if (nameField != null) {
+            nameField.setValue(currentScenario.getName());
+            nameField.moveCursorToStart();
+        }
+    }
+
+    /** Scrolls sideways so that the first block sits in the middle of the canvas. */
+    private void centerView() {
+        List<ScenarioObjective> objs = currentScenario.getObjectives();
+        if (!objs.isEmpty()) {
+            scrollX = Math.max(0, objs.get(0).getEditorX() - (propsLeft() - PALETTE_W - BLOCK_W) / 2);
+        }
     }
 
     private void rebuildProps() {
@@ -300,13 +322,15 @@ public class ScenarioEditorScreen extends Screen {
 
         int px = propsLeft() + 4;
         int pw = PROPS_W - 10;
-        int py = TOOLBAR_H + 24;
+        int row = 0;
 
         for (ObjectiveType.ParamDef def : obj.getType().getParamDefs()) {
             boolean isDropdown = def.widget().name().startsWith("DROPDOWN");
             if (!isDropdown) {
-                // EditBox fuer TEXT, NUMBER, COORD
-                EditBox box = new EditBox(this.font, px, py + 10, pw, 10, Component.literal(def.label()));
+                // EditBox fuer TEXT, NUMBER, COORD (+/- Knoepfe rechts freihalten)
+                boolean stepper = def.widget() == ParamWidget.NUMBER || def.widget() == ParamWidget.COORD;
+                EditBox box = new EditBox(this.font, px + 2, paramRowY(row) + 12, stepper ? pw - 24 : pw - 2, 10,
+                    Component.literal(def.label()));
                 box.setMaxLength(40);
                 box.setValue(obj.getParam(def.key()));
                 box.setBordered(false);
@@ -317,8 +341,12 @@ public class ScenarioEditorScreen extends Screen {
                 propFields.add(box);
                 propKeys.add(def.key());
             }
-            py += 22;
+            row++;
         }
+    }
+
+    private static int paramRowY(int row) {
+        return TOOLBAR_H + 20 + row * 23;
     }
 
     private int getParamColor(ObjectiveType.ParamDef def) {
@@ -395,13 +423,13 @@ public class ScenarioEditorScreen extends Screen {
     // ─── TOOLBAR ───
     private void renderToolbar(GuiGraphics g, int mx, int my) {
         g.fill(0, 0, this.width, TOOLBAR_H, C_TOOLBAR);
-        g.fill(0, TOOLBAR_H - 1, this.width, TOOLBAR_H, 0xFF2A2A4A);
+        g.fill(0, TOOLBAR_H - 1, this.width, TOOLBAR_H, UiTheme.LINE);
 
         // Modus-Umschalter (ganz links)
         boolean gangActive = viewMode == ViewMode.GANG_EDITOR;
         int toggleX = 4;
-        int gangW = this.font.width("Gang") + 10;
-        int playerW = this.font.width("Player") + 10;
+        int gangW = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Gang")) + 10;
+        int playerW = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Player")) + 10;
         // Hintergrund-Leiste fuer Toggle
         g.fill(toggleX - 1, 2, toggleX + gangW + playerW + 1, TOOLBAR_H - 2, 0xFF0A0A20);
         // Gang-Tab
@@ -414,7 +442,9 @@ public class ScenarioEditorScreen extends Screen {
         boolean playerHov = mx >= playerX && mx < playerX + playerW && my >= 2 && my < TOOLBAR_H - 2;
         g.fill(playerX, 2, playerX + playerW, TOOLBAR_H - 2,
             !gangActive ? 0xFFFFAA00 : (playerHov ? 0xFF443300 : 0xFF2A1A00));
-        g.drawCenteredString(this.font,de.rolandsw.schedulemc.util.Tx.s("Player"), playerX + playerW / 2, 7, !gangActive ? 0xFF000000 : 0xFF886600);
+        String playerLabel = de.rolandsw.schedulemc.util.Tx.s("Player");
+        g.drawString(this.font, playerLabel, playerX + (playerW - this.font.width(playerLabel)) / 2, 7,
+            !gangActive ? 0xFF000000 : 0xFFB89040, false);
 
         // Gemeinsamer Bereich: Oeffnen, Speichern, Vorlagen, Aktive (fuer beide Modi)
         int x = toggleX + gangW + playerW + 6;
@@ -429,16 +459,13 @@ public class ScenarioEditorScreen extends Screen {
         rx = tbBtnR(g, rx, "New", mx, my, 0xFF1ABC9C);
         tbBtnR(g, rx, "Delete", mx, my, 0xFF7F8C8D);
 
-        String editorLabel = gangActive ? de.rolandsw.schedulemc.util.Tx.s("\u00A78Gang editor") : de.rolandsw.schedulemc.util.Tx.s("\u00A78Player mission editor");
-        g.drawCenteredString(this.font, editorLabel, this.width / 2, 7, 0x666666);
     }
 
     private int tbBtn(GuiGraphics g, int x, String l, int mx, int my, int c) {
         l = de.rolandsw.schedulemc.util.Tx.s(l);
         int w = this.font.width(l) + 8;
         boolean h = mx >= x && mx < x + w && my >= 2 && my < TOOLBAR_H - 2;
-        g.fill(x, 3, x + w, TOOLBAR_H - 3, h ? c : (c & 0x88FFFFFF));
-        g.drawString(this.font, l, x + 4, 6, 0xFFFFFF);
+        UiButton.draw(g, x, 3, w, TOOLBAR_H - 6, l, h, true, c == 0xFF2ECC71);
         return x + w + 3;
     }
 
@@ -447,8 +474,7 @@ public class ScenarioEditorScreen extends Screen {
         int w = this.font.width(l) + 8;
         int x = re - w;
         boolean h = mx >= x && mx < x + w && my >= 2 && my < TOOLBAR_H - 2;
-        g.fill(x, 3, x + w, TOOLBAR_H - 3, h ? c : (c & 0x88FFFFFF));
-        g.drawString(this.font, l, x + 4, 6, 0xFFFFFF);
+        UiButton.draw(g, x, 3, w, TOOLBAR_H - 6, l, h, true, c == 0xFF2ECC71);
         return x - 3;
     }
 
@@ -456,7 +482,7 @@ public class ScenarioEditorScreen extends Screen {
     private void renderPalette(GuiGraphics g, int mx, int my) {
         int pB = this.height - STATUS_H;
         g.fill(0, TOOLBAR_H, PALETTE_W, pB, C_PALETTE);
-        g.fill(PALETTE_W - 1, TOOLBAR_H, PALETTE_W, pB, 0xFF2A2A4A);
+        g.fill(PALETTE_W - 1, TOOLBAR_H, PALETTE_W, pB, UiTheme.LINE);
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§lBuilding blocks"), 4, TOOLBAR_H + 3, 0xCCCCCC);
 
         g.enableScissor(0, TOOLBAR_H + 13, PALETTE_W - 1, pB);
@@ -467,7 +493,8 @@ public class ScenarioEditorScreen extends Screen {
             String arrow = exp ? "\u25BE " : "\u25B8 ";
             boolean cH = mx >= 2 && mx < PALETTE_W - 2 && my >= y && my < y + 11;
             if (cH) g.fill(2, y, PALETTE_W - 2, y + 11, 0x22FFFFFF);
-            g.drawString(this.font, arrow + cat.getDisplayName(), 4, y + 1, cat.getColor() | 0xFF000000);
+            g.drawString(this.font, UiTheme.fit(this.font, arrow + cat.getDisplayName(), PALETTE_W - 8), 4, y + 1,
+                blend(cat.getColor() | 0xFF000000, 0xFFFFFFFF));
             y += 12;
             if (exp) {
                 for (ObjectiveType t : ObjectiveType.values()) {
@@ -476,13 +503,15 @@ public class ScenarioEditorScreen extends Screen {
                     g.fill(4, y, PALETTE_W - 4, y + 14, bH ? (t.getColor() & 0x44FFFFFF) : (t.getColor() & 0x22FFFFFF));
                     g.fill(4, y, 6, y + 14, t.getColor());
                     g.drawString(this.font, t.getIcon(), 9, y + 3, t.getColor());
-                    g.drawString(this.font, "\u00A7f" + t.getDisplayName(), 18, y + 3, 0xDDDDDD);
+                    g.drawString(this.font, UiTheme.fit(this.font, t.getDisplayName(), PALETTE_W - 24), 18, y + 3, 0xDDDDDD);
                     y += 15;
                 }
             }
             y += 3;
         }
         g.disableScissor();
+        int contentHeight = y + paletteScroll - (TOOLBAR_H + 14);
+        paletteScroll = Math.max(0, Math.min(paletteScroll, contentHeight - (pB - TOOLBAR_H - 14)));
     }
 
     // ─── CANVAS ───
@@ -519,7 +548,7 @@ public class ScenarioEditorScreen extends Screen {
 
         if (currentScenario.getObjectives().size() <= 2) {
             String hint = de.rolandsw.schedulemc.util.Tx.s("\u00A78Drag blocks from the palette here");
-            g.drawString(this.font, hint, cL + (cR - cL) / 2 - this.font.width(hint) / 2, cT + (cB - cT) / 2, 0x444444);
+            g.drawWordWrap(this.font, Component.literal(hint), cL + 10, cB - 30, cR - cL - 20, 0x777777);
         }
         g.disableScissor();
     }
@@ -543,11 +572,11 @@ public class ScenarioEditorScreen extends Screen {
 
         g.fill(bx + 2, by + 2, bx + 14, by + 14, dk);
         g.drawCenteredString(this.font, obj.getType().getIcon(), bx + 8, by + 4, 0xFFFFFF);
-        g.drawString(this.font, "\u00A7l" + obj.getType().getDisplayName(), bx + 16, by + 4, 0xFFFFFF);
+        g.drawString(this.font, UiTheme.fit(this.font, obj.getType().getDisplayName(), BLOCK_W - 19), bx + 16, by + 4, 0xFFFFFF);
 
         String sum = obj.getParamSummary();
         if (!sum.isEmpty()) {
-            String t = sum.length() > 16 ? sum.substring(0, 15) + ".." : sum;
+            String t = UiTheme.fit(this.font, sum, BLOCK_W - 8);
             g.drawString(this.font, "\u00A77" + t, bx + 4, by + BLOCK_H - 12, 0xAAAAAA);
         }
 
@@ -568,7 +597,7 @@ public class ScenarioEditorScreen extends Screen {
     private void renderPropsPanel(GuiGraphics g, int mx, int my) {
         int pL = propsLeft(), pT = TOOLBAR_H, pB = this.height - STATUS_H;
         g.fill(pL, pT, this.width, pB, C_PROPS);
-        g.fill(pL, pT, pL + 1, pB, 0xFF2A2A4A);
+        g.fill(pL, pT, pL + 1, pB, UiTheme.LINE);
 
         if (selectedBlockId == null) {
             g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§8No block"), pL + 8, pT + 40, 0x555555);
@@ -581,7 +610,8 @@ public class ScenarioEditorScreen extends Screen {
 
         // Header
         g.fill(pL + 1, pT, this.width, pT + 16, obj.getType().getDarkerColor());
-        g.drawString(this.font, obj.getType().getIcon() + " " + obj.getType().getDisplayName(), pL + 4, pT + 4, 0xFFFFFF);
+        g.drawString(this.font, UiTheme.fit(this.font, obj.getType().getIcon() + " " + obj.getType().getDisplayName(), PROPS_W - 8),
+            pL + 4, pT + 4, 0xFFFFFF);
 
         int y = pT + 20;
         int fieldIdx = 0;  // NOPMD
@@ -598,9 +628,9 @@ public class ScenarioEditorScreen extends Screen {
                 String val = obj.getParam(def.key());
                 String displayVal = getDropdownDisplayValue(def, val);
                 boolean ddHover = mx >= pL + 3 && mx < this.width - 3 && my >= y && my < y + 12;
-                g.fill(pL + 3, y, this.width - 3, y + 12, ddHover ? 0xFF2A2A4A : 0xFF1A1A2A);
+                g.fill(pL + 3, y, this.width - 3, y + 12, ddHover ? UiTheme.LINE : 0xFF1A1A2A);
                 g.fill(pL + 3, y + 12, this.width - 3, y + 13, 0xFF3A3A5A);
-                String dv = displayVal.length() > 14 ? displayVal.substring(0, 13) + ".." : displayVal;
+                String dv = UiTheme.fit(this.font, displayVal, PROPS_W - 24);
                 g.drawString(this.font, "\u00A7f" + dv, pL + 6, y + 2, 0xDDDDDD);
                 g.drawString(this.font, "\u00A77\u25BC", this.width - 12, y + 2, 0x888888);
             } else {
@@ -615,6 +645,11 @@ public class ScenarioEditorScreen extends Screen {
                 }
             }
             y += 13;
+        }
+
+        for (EditBox box : propFields) {
+            g.fill(box.getX() - 3, box.getY() - 2, box.getX() + box.getWidth(), box.getY() + 10, 0xFF101114);
+            box.render(g, mx, my, 0);
         }
     }
 
@@ -632,7 +667,7 @@ public class ScenarioEditorScreen extends Screen {
             case DROPDOWN_METHOD -> "\u00A73\u2699 ";
             case DROPDOWN_EVENT -> "\u00A7c? ";
             case DROPDOWN_COLOR -> "\u00A7e\u25CF ";
-            case DROPDOWN_LOCK -> "\u00A7b\uD83D\uDD12 ";
+            case DROPDOWN_LOCK -> "\u00A7b";
             case DROPDOWN_TRACKING_KEY -> "\u00A7b\u21D7 ";
             default -> "\u00A77\u25AA ";
         };
@@ -658,24 +693,40 @@ public class ScenarioEditorScreen extends Screen {
                 }
                 yield val;
             }
-            default -> val;
+            default -> valueLabel(def.widget(), val);
         };
+    }
+
+    /** Gespeichert wird der technische Wert, angezeigt seine Uebersetzung. */
+    private static String valueLabel(ParamWidget widget, String raw) {
+        String prefix = switch (widget) {
+            case DROPDOWN_NPC_TYPE -> "enum.npc_type.";
+            case DROPDOWN_MERCHANT_CAT -> "enum.merchant_category.";
+            case DROPDOWN_BANK_CAT -> "enum.bank_category.";
+            case DROPDOWN_SERVICE_CAT -> "enum.service_category.";
+            case DROPDOWN_PLOT_TYPE -> "enum.plot_type.";
+            case DROPDOWN_ENTITY -> "entity.minecraft.";
+            case DROPDOWN_VEHICLE, DROPDOWN_OUTFIT, DROPDOWN_METHOD, DROPDOWN_EVENT, DROPDOWN_COLOR, DROPDOWN_TRACKING_KEY -> "gui.scenario.value.";
+            default -> null;
+        };
+        if (prefix == null || raw.isEmpty()) return raw;
+        return net.minecraft.network.chat.Component.translatable(prefix + raw.toLowerCase(java.util.Locale.ROOT)).getString();
     }
 
     // ─── STATUS BAR ───
     private void renderStatusBar(GuiGraphics g, int mx, int my) {
         int y = this.height - STATUS_H;
         g.fill(0, y, this.width, this.height, C_STATUS);
-        g.fill(0, y, this.width, y + 1, 0xFF2A2A4A);
+        g.fill(0, y, this.width, y + 1, UiTheme.LINE);
 
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Name:"), 4, y + 4, 0x888888);
         // nameField renders itself at (44, y+3)
 
-        int infoX = 140;
+        int infoX = 114;
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Phases:§f%s", currentScenario.getStepCount()), infoX, y + 4, 0xAAAAAA);
-        infoX += 56;
+        infoX += phasesWidth();
 
         // Schwierigkeit (klickbar)
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
@@ -726,13 +777,18 @@ public class ScenarioEditorScreen extends Screen {
         g.drawString(this.font, "\u00A78|", infoX, y + 4, 0x444444);
         infoX += 6;
         g.drawString(this.font,de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()), infoX, y + 4, 0xAAAAAA);
-        int lvlX = infoX + this.font.width("Lvl:" + currentScenario.getMinGangLevel());
+        int lvlX = infoX + this.font.width(de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()));
         boolean lvlMinH = mx >= lvlX + 2 && mx < lvlX + 10 && my >= y + 2 && my < y + 13;
         boolean lvlPlH = mx >= lvlX + 11 && mx < lvlX + 19 && my >= y + 2 && my < y + 13;
         g.fill(lvlX + 2, y + 2, lvlX + 10, y + 13, lvlMinH ? 0xFFE74C3C : 0xFF2A1A1A);
         g.fill(lvlX + 11, y + 2, lvlX + 19, y + 13, lvlPlH ? 0xFF2ECC71 : 0xFF1A2A1A);
         g.drawCenteredString(this.font, "-", lvlX + 6, y + 3, 0xFFFFFF);
         g.drawCenteredString(this.font, "+", lvlX + 15, y + 3, 0xFFFFFF);
+    }
+
+    /** Platz der Phasenanzeige in der Statuszeile (je nach Sprache verschieden breit). */
+    private int phasesWidth() {
+        return this.font.width(de.rolandsw.schedulemc.util.Tx.s("§7Phases:§f%s", currentScenario.getStepCount())) + 6;
     }
 
     private boolean isStoryMission() {
@@ -792,63 +848,53 @@ public class ScenarioEditorScreen extends Screen {
         ScenarioObjective obj = currentScenario.getObjective(selectedBlockId);
         if (obj == null) return;
 
-        ObjectiveType.ParamDef def = null;
-        int paramY = TOOLBAR_H + 20;
-        for (ObjectiveType.ParamDef d : obj.getType().getParamDefs()) {
-            if (d.key().equals(activeParamDD)) { def = d; break; }
-            paramY += 23;
-        }
-        if (def == null) return;
+        ParamDropdown dd = paramDropdown(obj);
+        if (dd == null) return;
 
-        String[] items = getDropdownItems(def);
-        int ddX = propsLeft() + 3;
-        int ddW = PROPS_W - 8;
-        int itemH = 12;
-        int maxVisible = Math.min(items.length, 10);
-        int ddH = maxVisible * itemH + 4;
-
-        // Dropdown kann ueber Properties-Panel hinausragen -> links erweitern wenn noetig
-        int actualDDW = Math.max(ddW, 120);
-        int actualDDX = ddX;
-        if (actualDDX + actualDDW > this.width) {
-            actualDDX = this.width - actualDDW - 2;
-        }
-
-        // Vordergrund: Z-Translation
         g.pose().pushPose();
         g.pose().translate(0, 0, 500);
-
-        // Abdunkelung
         g.fill(0, TOOLBAR_H, this.width, this.height, 0x66000000);
+        g.fill(dd.x() - 1, dd.y() - 1, dd.x() + dd.w() + 1, dd.y() + dd.h() + 1, 0xFF555A64);
+        g.fill(dd.x(), dd.y(), dd.x() + dd.w(), dd.y() + dd.h(), C_DD_BG);
 
-        // Rahmen + Hintergrund
-        g.fill(actualDDX - 2, paramY + 20, actualDDX + actualDDW + 2, paramY + 22 + ddH + 2, 0xFF000000);
-        g.fill(actualDDX - 1, paramY + 21, actualDDX + actualDDW + 1, paramY + 22 + ddH + 1, 0xFF3A3A5A);
-        g.fill(actualDDX, paramY + 22, actualDDX + actualDDW, paramY + 22 + ddH, C_DD_BG);
-        // Akzentlinie oben
-        g.fill(actualDDX, paramY + 22, actualDDX + actualDDW, paramY + 23, 0xFF3498DB);
-
-        g.enableScissor(actualDDX, paramY + 23, actualDDX + actualDDW, paramY + 22 + ddH);
-        for (int i = 0; i < items.length; i++) {
-            int iy = paramY + 24 + (i - paramDDScroll) * itemH;
-            if (iy < paramY + 20 || iy > paramY + 22 + ddH) continue;
-            boolean hover = mx >= actualDDX && mx < actualDDX + actualDDW && my >= iy && my < iy + itemH;
-            if (hover) g.fill(actualDDX + 1, iy, actualDDX + actualDDW - 1, iy + itemH, C_DD_HOVER);
-            String t = items[i].length() > 18 ? items[i].substring(0, 17) + ".." : items[i];
-            g.drawString(this.font, t, actualDDX + 3, iy + 2, 0xDDDDDD);
+        for (int row = 0; row < dd.visible(); row++) {
+            int iy = dd.y() + 2 + row * 12;
+            boolean hover = mx >= dd.x() && mx < dd.x() + dd.w() && my >= iy && my < iy + 12;
+            if (hover) g.fill(dd.x() + 1, iy, dd.x() + dd.w() - 1, iy + 12, C_DD_HOVER);
+            g.drawString(this.font, UiTheme.fit(this.font, valueLabel(dd.def().widget(), dd.items()[row + paramDDScroll]), dd.w() - 10),
+                dd.x() + 3, iy + 2, 0xDDDDDD);
         }
-        g.disableScissor();
 
-        // Scrollbar Hinweis
-        if (items.length > maxVisible) {
-            int sbH = ddH - 4;
-            int thumbH = Math.max(8, sbH * maxVisible / items.length);
-            int thumbY = paramY + 24 + (sbH - thumbH) * paramDDScroll / Math.max(1, items.length - maxVisible);
-            g.fill(actualDDX + actualDDW - 3, paramY + 24, actualDDX + actualDDW - 1, paramY + 22 + ddH - 2, 0x33FFFFFF);
-            g.fill(actualDDX + actualDDW - 3, thumbY, actualDDX + actualDDW - 1, thumbY + thumbH, 0xAAFFFFFF);
+        if (dd.items().length > dd.visible()) {
+            int track = dd.h() - 4;
+            int thumb = Math.max(8, track * dd.visible() / dd.items().length);
+            int ty = dd.y() + 2 + (track - thumb) * paramDDScroll / (dd.items().length - dd.visible());
+            g.fill(dd.x() + dd.w() - 3, dd.y() + 2, dd.x() + dd.w() - 1, dd.y() + dd.h() - 2, 0x33FFFFFF);
+            g.fill(dd.x() + dd.w() - 3, ty, dd.x() + dd.w() - 1, ty + thumb, 0xAAFFFFFF);
         }
 
         g.pose().popPose();
+    }
+
+    private record ParamDropdown(ObjectiveType.ParamDef def, String[] items, int x, int y, int w, int h, int visible) {}
+
+    /** Position and content of the open parameter list; it always stays inside the window. */
+    private ParamDropdown paramDropdown(ScenarioObjective obj) {
+        int row = 0;
+        for (ObjectiveType.ParamDef def : obj.getType().getParamDefs()) {
+            if (def.key().equals(activeParamDD)) {
+                String[] items = getDropdownItems(def);
+                int bottom = this.height - STATUS_H - 2;
+                int visible = Math.min(items.length, Math.min(10, (bottom - TOOLBAR_H - 6) / 12));
+                int h = visible * 12 + 4;
+                int w = 150;
+                int y = Math.max(TOOLBAR_H + 2, Math.min(paramRowY(row) + 23, bottom - h));
+                paramDDScroll = Math.max(0, Math.min(paramDDScroll, items.length - visible));
+                return new ParamDropdown(def, items, this.width - w - 3, y, w, h, visible);
+            }
+            row++;
+        }
+        return null;
     }
 
     private String[] getDropdownItems(ObjectiveType.ParamDef def) {
@@ -888,6 +934,7 @@ public class ScenarioEditorScreen extends Screen {
             } else if (def.widget() == ParamWidget.DROPDOWN_LOCK) {
                 for (var l : serverLocks) if (l.lockId().equals(val)) { val = l.lockId() + " (" + l.lockType() + ")"; break; }
             }
+            val = valueLabel(def.widget(), val);
             lines.add("\u00A77" + def.label() + ": \u00A7f" + (val.isEmpty() ? "-" : val));
         }
         if (obj.getNextObjectiveId() != null) lines.add(de.rolandsw.schedulemc.util.Tx.s("\u00A78\u2192 connected"));
@@ -909,16 +956,19 @@ public class ScenarioEditorScreen extends Screen {
 
     // ─── GENERIC DROPDOWN ───
     private void renderDD(GuiGraphics g, int x, int y, String[] items, int mx, int my, int ac, int w) {
-        int ih = 13, h = items.length * ih + 4;
+        int ih = 13;
+        int visible = Math.min(items.length, (this.height - STATUS_H - TOOLBAR_H - 6) / ih);
+        toolbarScroll = Math.max(0, Math.min(toolbarScroll, items.length - visible));
+        int h = visible * ih + 4;
         // Schatten + Rahmen
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF000000);
         g.fill(x, y, x + w, y + h, C_DD_BG);
         g.fill(x, y, x + w, y + 2, ac);
-        for (int i = 0; i < items.length; i++) {
+        for (int i = 0; i < visible; i++) {
             int iy = y + 3 + i * ih;
             boolean hov = mx >= x && mx < x + w && my >= iy && my < iy + ih;
             if (hov) g.fill(x + 1, iy, x + w - 1, iy + ih, ac & 0x33FFFFFF);
-            String t = items[i].length() > 22 ? items[i].substring(0, 21) + ".." : items[i];
+            String t = UiTheme.fit(this.font, items[i + toolbarScroll], w - 8);
             g.drawString(this.font, t, x + 4, iy + 2, 0xDDDDDD);
         }
     }
@@ -984,7 +1034,7 @@ public class ScenarioEditorScreen extends Screen {
         // Status Bar — nameField bei Klick auf EditBox-Bereich Fokus geben
         if (my >= this.height - STATUS_H) {
             int nfy = this.height - STATUS_H + 3;
-            if (mx >= 44 && mx < 134 && my >= nfy && my < nfy + 10) {
+            if (mx >= 44 && mx < 110 && my >= nfy && my < nfy + 10) {
                 return super.mouseClicked(mouseX, mouseY, button);
             }
             handleStatusBar(mx, my);
@@ -993,6 +1043,13 @@ public class ScenarioEditorScreen extends Screen {
 
         // Properties Panel
         if (mx >= propsLeft() && my >= TOOLBAR_H && my < this.height - STATUS_H) {
+            for (EditBox box : propFields) {
+                if (box.isMouseOver(mouseX, mouseY)) {
+                    setFocused(box);
+                    return box.mouseClicked(mouseX, mouseY, button);
+                }
+            }
+            setFocused(null);
             handlePropsClick(mx, my, button);
             return true;
         }
@@ -1010,10 +1067,11 @@ public class ScenarioEditorScreen extends Screen {
     }
 
     private void handleToolbar(int mx) {
+        toolbarScroll = 0;
         // Modus-Toggle (ganz links, immer sichtbar)
         int toggleX = 4;
-        int gangW = this.font.width("Gang") + 10;
-        int playerW = this.font.width("Player") + 10;
+        int gangW = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Gang")) + 10;
+        int playerW = this.font.width(de.rolandsw.schedulemc.util.Tx.s("Player")) + 10;
 
         if (mx >= toggleX && mx < toggleX + gangW) {
             if (viewMode != ViewMode.GANG_EDITOR) {
@@ -1062,7 +1120,7 @@ public class ScenarioEditorScreen extends Screen {
     private void handleStatusBar(int mx, int my) {
         int y = this.height - STATUS_H;
         // Schwierigkeit +/- Buttons
-        int infoX = 140 + 6 + 56 + 6;
+        int infoX = 114 + 6 + phasesWidth() + 6;
         int diffEndX = infoX + this.font.width(currentScenario.getDifficultyStars());
         if (mx >= diffEndX + 2 && mx < diffEndX + 10 && my >= y + 2)
             currentScenario.setDifficulty(currentScenario.getDifficulty() - 1);
@@ -1097,7 +1155,7 @@ public class ScenarioEditorScreen extends Screen {
         infoX += subW + 8 + 6; // +8 gap + +6 | separator
 
         // Min-Level +/-
-        int lvlX = infoX + this.font.width("Lvl:" + currentScenario.getMinGangLevel());
+        int lvlX = infoX + this.font.width(de.rolandsw.schedulemc.util.Tx.s("§7Lvl:§f%s", currentScenario.getMinGangLevel()));
         if (mx >= lvlX + 2 && mx < lvlX + 10 && my >= y + 2)
             currentScenario.setMinGangLevel(currentScenario.getMinGangLevel() - 1);
         if (mx >= lvlX + 11 && mx < lvlX + 19 && my >= y + 2)
@@ -1151,21 +1209,15 @@ public class ScenarioEditorScreen extends Screen {
         ScenarioObjective obj = currentScenario.getObjective(selectedBlockId);
         if (obj == null) return false;
 
-        ObjectiveType.ParamDef def = null;
-        int paramY = TOOLBAR_H + 20;
-        for (ObjectiveType.ParamDef d : obj.getType().getParamDefs()) {
-            if (d.key().equals(activeParamDD)) { def = d; break; }
-            paramY += 23;
-        }
-        if (def == null) return false;
+        ParamDropdown dd = paramDropdown(obj);
+        if (dd == null) return false;
+        ObjectiveType.ParamDef def = dd.def();
 
-        String[] items = getDropdownItems(def);
-        int ddX = propsLeft() + 3, ddW = PROPS_W - 8, itemH = 12;
-
-        for (int i = 0; i < items.length; i++) {
-            int iy = paramY + 24 + (i - paramDDScroll) * itemH;
-            if (mx >= ddX && mx < ddX + ddW && my >= iy && my < iy + itemH) {
-                String selected = items[i];
+        for (int row = 0; row < dd.visible(); row++) {
+            int i = row + paramDDScroll;
+            int iy = dd.y() + 2 + row * 12;
+            if (mx >= dd.x() && mx < dd.x() + dd.w() && my >= iy && my < iy + 12) {
+                String selected = dd.items()[i];
                 // Fuer Plots: ID extrahieren (format: "id|name")
                 if (def.widget() == ParamWidget.DROPDOWN_PLOT && selected.contains("|")) {
                     selected = selected.substring(0, selected.indexOf("|"));
@@ -1190,8 +1242,8 @@ public class ScenarioEditorScreen extends Screen {
         if (toolbarDD == ToolbarDD.OPEN && !allScenarios.isEmpty()) {
             int ih = 13;
             for (int i = 0; i < allScenarios.size(); i++) {
-                int iy = TOOLBAR_H + 2 + i * ih;
-                if (mx >= 4 && mx < 134 && my >= iy && my < iy + ih) {
+                int iy = TOOLBAR_H + 2 + (i - toolbarScroll) * ih;
+                if (i >= toolbarScroll && iy + ih <= this.height - STATUS_H && mx >= 4 && mx < 144 && my >= iy && my < iy + ih) {
                     loadScenario(allScenarios.get(i)); return true;
                 }
             }
@@ -1202,9 +1254,9 @@ public class ScenarioEditorScreen extends Screen {
             int ddX = 4 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Open")) + 8 + 3 + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Save")) + 8 + 3;
             int ih = 13;
             for (int i = 0; i < templates.size(); i++) {
-                int iy = TOOLBAR_H + 2 + i * ih;
-                if (mx >= ddX && mx < ddX + 150 && my >= iy && my < iy + ih) {
-                    loadScenario(templates.get(i)); return true;
+                int iy = TOOLBAR_H + 2 + (i - toolbarScroll) * ih;
+                if (i >= toolbarScroll && iy + ih <= this.height - STATUS_H && mx >= ddX && mx < ddX + 150 && my >= iy && my < iy + ih) {
+                    loadScenario(templates.get(i)); currentScenario.setName(de.rolandsw.schedulemc.util.Tx.s(currentScenario.getName())); showName(); return true;
                 }
             }
         }
@@ -1213,8 +1265,8 @@ public class ScenarioEditorScreen extends Screen {
                     + this.font.width(de.rolandsw.schedulemc.util.Tx.s("Templates")) + 8 + 3;
             int ih = 13;
             for (int i = 0; i < allScenarios.size(); i++) {
-                int iy = TOOLBAR_H + 2 + i * ih;
-                if (mx >= ddX && mx < ddX + 130 && my >= iy && my < iy + ih) {
+                int iy = TOOLBAR_H + 2 + (i - toolbarScroll) * ih;
+                if (i >= toolbarScroll && iy + ih <= this.height - STATUS_H && mx >= ddX && mx < ddX + 140 && my >= iy && my < iy + ih) {
                     allScenarios.get(i).setActive(!allScenarios.get(i).isActive()); return true;
                 }
             }
@@ -1224,6 +1276,7 @@ public class ScenarioEditorScreen extends Screen {
 
     private void handlePalette(int _mx, int my) {
         int pB = this.height - STATUS_H;  // NOPMD
+        if (my < TOOLBAR_H + 13 || my >= pB) return;
         int y = TOOLBAR_H + 14 - paletteScroll;
         for (var entry : catExpanded.entrySet()) {
             var cat = entry.getKey();
@@ -1322,8 +1375,10 @@ public class ScenarioEditorScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         int mx = (int) mouseX;
+        if (activeParamDD != null) { paramDDScroll = Math.max(0, paramDDScroll - (int) delta); return true; }
+        if (toolbarDD != ToolbarDD.NONE) { toolbarScroll = Math.max(0, toolbarScroll - (int) delta); return true; }
         if (mx < PALETTE_W) { paletteScroll = Math.max(0, paletteScroll - (int)(delta * 10)); return true; }
-        if (mx >= propsLeft() && activeParamDD != null) { paramDDScroll = Math.max(0, paramDDScroll - (int) delta); return true; }
+        
         if (mx >= PALETTE_W && mx < propsLeft()) { scrollY = Math.max(0, scrollY - (int)(delta * 20)); return true; }
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
@@ -1334,7 +1389,7 @@ public class ScenarioEditorScreen extends Screen {
             return true;
         }
 
-        if (key == 261 && selectedBlockId != null) { deleteSelectedBlock(); return true; }
+        if (key == 261 && selectedBlockId != null && !(getFocused() instanceof EditBox)) { deleteSelectedBlock(); return true; }
         if (key == 256 && connecting) { connecting = false; connectSrcId = null; return true; }
         return super.keyPressed(key, scan, mod);
     }
@@ -1368,7 +1423,8 @@ public class ScenarioEditorScreen extends Screen {
     private void loadScenario(MissionScenario s) {
         currentScenario = ScenarioManager.fromJson(ScenarioManager.scenarioToJson(s));
         selectedBlockId = null; scrollX = 0; scrollY = 0;
-        if (nameField != null) nameField.setValue(currentScenario.getName());
+        showName();
+        centerView();
         rebuildProps();
     }
 
@@ -1403,7 +1459,7 @@ public class ScenarioEditorScreen extends Screen {
             savedGangScenario = currentScenario;
         }
         selectedBlockId = null; scrollX = 0; scrollY = 0;
-        if (nameField != null) nameField.setValue(currentScenario.getName());
+        showName();
         rebuildProps();
     }
 

@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.coca.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.coca.menu.ExtractionVatMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -13,20 +14,20 @@ import java.util.List;
 
 public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMenu> {
 
-    private static final int COLOR_BG       = 0xFF1A2B1A;
-    private static final int COLOR_PANEL    = 0xFF2B3B2B;
-    private static final int COLOR_HEADER   = 0xFF0E1A0E;
-    private static final int COLOR_SEP      = 0xFF3A5A3A;
+    private static final int COLOR_BG       = UiTheme.LINE;
+    private static final int COLOR_PANEL    = UiTheme.BG;
+    private static final int COLOR_HEADER   = UiTheme.SURFACE;
+    private static final int COLOR_SEP      = UiTheme.LINE;
     private static final int COLOR_PROGRESS = 0xFF44AA44;
     private static final int COLOR_HIGHLIGHT = 0xFF66CC66;
-    private static final int COLOR_DIESEL_BG = 0xFF111A11;
+    private static final int COLOR_DIESEL_BG = UiTheme.SLOT;
     private static final int COLOR_DIESEL_FILL = 0xFF3388CC;
     private static final int COLOR_DIESEL_TOP  = 0xFF55AAFF;
 
     public ExtractionVatScreen(ExtractionVatMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth  = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 224;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -36,8 +37,8 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     @Override
@@ -46,8 +47,8 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
         int y = topPos;
 
         // Panel background
-        g.fill(x,     y,     x + 176, y + 166, COLOR_BG);
-        g.fill(x + 2, y + 2, x + 174, y + 164, COLOR_PANEL);
+        g.fill(x,     y,     x + 176, y + imageHeight, COLOR_BG);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, COLOR_PANEL);
         g.fill(x + 2, y + 2, x + 174, y + 18,  COLOR_HEADER);
 
         // Diesel bar background (x=8, y=22, 10px wide, 28px tall)
@@ -91,8 +92,8 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
         // Hotbar slots
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
@@ -107,7 +108,7 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
 
         // Title
         g.drawString(font, Component.translatable("gui.extraction_vat.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
         // Slot area labels — left-aligned with each slot
         g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Diesel"), x + 22, y + 19, 0x55AAFF, false);
@@ -138,10 +139,6 @@ public class ExtractionVatScreen extends AbstractContainerScreen<ExtractionVatMe
                 Component.translatable("gui.extraction_vat.info_progress").getString()
                 + String.format("%.1f", prog) + "%",
                 x + 8, y + 85, 0xFFFFFF, false);
-
-        // Inventar label
-        g.drawString(font, Component.translatable("gui.extraction_vat.inventory_label").getString(),
-                x + 8, y + 130, 0xAAAAAA, false);
 
         // Tooltip: diesel canister when hovering diesel bar/slot area
         if (mouseX >= x + 8 && mouseX < x + 44 && mouseY >= y + 18 && mouseY < y + 55) {

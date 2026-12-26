@@ -24,6 +24,10 @@ public class BountyData {
     @SerializedName("amount")
     private double amount;
 
+    /** Teil des Kopfgelds, den Spieler eingezahlt haben (der Rest kommt aus der Staatskasse). */
+    @SerializedName("playerAmount")
+    private double playerAmount;
+
     @SerializedName("placedBy")
     @Nullable
     private final UUID placedBy;           // null = automatic (police)
@@ -52,6 +56,7 @@ public class BountyData {
         this.targetUUID = targetUUID;
         this.amount = amount;
         this.placedBy = placedBy;
+        this.playerAmount = placedBy == null ? 0.0 : amount;
         this.reason = reason;
         this.timestamp = System.currentTimeMillis();
         this.expiresAt = 0; // Never expires by default
@@ -60,24 +65,14 @@ public class BountyData {
         this.claimedAt = 0;
     }
 
-    // Getters
-    public String getBountyId() { return bountyId; }
     public UUID getTargetUUID() { return targetUUID; }
     public double getAmount() { return amount; }
     @Nullable public UUID getPlacedBy() { return placedBy; }
     public String getReason() { return reason; }
     public long getTimestamp() { return timestamp; }
-    public long getExpiresAt() { return expiresAt; }
     public boolean isClaimed() { return claimed; }
     @Nullable public UUID getClaimedBy() { return claimedBy; }
     public long getClaimedAt() { return claimedAt; }
-
-    /**
-     * Setzt Ablaufdatum (in Millisekunden)
-     */
-    public void setExpiresAt(long expiresAt) {
-        this.expiresAt = expiresAt;
-    }
 
     /**
      * Erhöht Kopfgeld
@@ -89,6 +84,20 @@ public class BountyData {
     /**
      * Markiert Kopfgeld als eingelöst
      */
+    public double getPlayerAmount() {
+        return Math.min(amount, playerAmount);
+    }
+
+    public void increaseByPlayer(double additionalAmount) {
+        this.amount += additionalAmount;
+        this.playerAmount += additionalAmount;
+    }
+
+    /** Streicht den Anteil der Polizei. */
+    public void dropPoliceShare() {
+        this.amount = getPlayerAmount();
+    }
+
     public boolean claim(UUID claimerUUID) {
         if (claimed) {
             return false;
@@ -124,21 +133,11 @@ public class BountyData {
     }
 
     /**
-     * Gibt formatiertes Ablauf-Datum zurück
-     */
-    public String getFormattedExpiresAt() {
-        if (expiresAt == 0) {
-            return "§7Nie";
-        }
-        return FORMATTER.format(Instant.ofEpochMilli(expiresAt));
-    }
-
-    /**
      * Gibt Auftraggeber-String zurück (ohne Spielername-Auflösung)
      */
     public String getPlacedByString() {
         if (placedBy == null) {
-            return "§6Polizei (Automatisch)";
+            return "§6Police (automatic)";
         }
         return "§ePlayer (UUID: " + placedBy.toString().substring(0, 8) + "...)";
     }
@@ -148,7 +147,7 @@ public class BountyData {
      */
     public String getPlacedByString(@Nullable net.minecraft.server.MinecraftServer server) {
         if (placedBy == null) {
-            return "§6Polizei (Automatisch)";
+            return "§6Police (automatic)";
         }
         if (server != null) {
             var gameProfile = server.getProfileCache().get(placedBy).orElse(null);

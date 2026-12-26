@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.npc.network;
 
 import de.rolandsw.schedulemc.economy.WalletManager;
-import de.rolandsw.schedulemc.economy.items.CashItem;
 import de.rolandsw.schedulemc.lock.LockData;
 import de.rolandsw.schedulemc.lock.LockManager;
 import de.rolandsw.schedulemc.lock.LockType;
@@ -12,7 +11,6 @@ import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.util.PacketHandler;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -56,7 +54,7 @@ public class StealingAttemptPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
                 Entity entity = player.level().getEntity(npcEntityId);
-                if (entity instanceof CustomNPCEntity npc) {
+                if (entity instanceof CustomNPCEntity npc && player.distanceToSqr(npc) <= 36) {
                     // Null-Safety: Prüfe ob NPC-Daten vorhanden sind
                     if (npc.getNpcData() == null) {
                         LOGGER.warn("[STEALING] NPC {} has no NPCData!", npc.getId());
@@ -64,6 +62,13 @@ public class StealingAttemptPacket {
                     }
 
                     long currentDay = player.level().getDayTime() / 24000;
+
+                    // hoechstens ein erfolgreicher Diebstahl je NPC und Tag (der Client meldet den Erfolg)
+                    var custom = npc.getNpcData().getCustomData();
+                    String cooldownKey = "LastSteal_" + player.getStringUUID();
+                    if (custom.contains(cooldownKey) && custom.getLong(cooldownKey) == currentDay) {
+                        return;
+                    }
 
                     de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
                             npc.getNpcData().getNpcUUID(), player.getUUID(),
@@ -75,6 +80,7 @@ public class StealingAttemptPacket {
                         // ═══════════════════════════════════════════
                         ItemStack stolenItem = ItemStack.EMPTY;
                         double stolenMoney = 0.0;
+                        de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "theft", 1, "theft|" + npc.getNpcName());
 
                         if (LOGGER.isDebugEnabled()) {
                             LOGGER.debug("[STEALING] Player: {} - StealType: {}", player.getName().getString(), stealType);
@@ -256,7 +262,14 @@ public class StealingAttemptPacket {
                         }
 
                         if (!stolenItem.isEmpty()) {
-                            player.sendSystemMessage(Component.translatable("message.stealing.item_stolen", stolenItem.getHoverName().getString(), stolenItem.getCount()));
+                            player.sendSystemMessage(Component.translatable("message.stealing.item_stolen", stolenItem.getHoverName(), stolenItem.getCount()));
+                        }
+
+                        if (stolenMoney > 0 || !stolenItem.isEmpty()) {
+                            de.rolandsw.schedulemc.mission.MissionEventBridge.fireRobberyCompleted(player);
+                            if (stolenMoney > 0) {
+                                de.rolandsw.schedulemc.mission.MissionEventBridge.fireMoneyEarned(player, (int) stolenMoney);
+                            }
                         }
                     } else {
                         // ═══════════════════════════════════════════
@@ -264,6 +277,16 @@ public class StealingAttemptPacket {
                         // ═══════════════════════════════════════════
                         if (LOGGER.isDebugEnabled()) {
                             LOGGER.debug("[STEALING] Fehlgeschlagen - Player: {}", player.getName().getString());
+                        }
+
+                        if (player.level() instanceof ServerLevel failLevel) {
+                            ItemStack attempted = stealType == 0
+                                    ? new ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET)
+                                    : player.getMainHandItem().isEmpty()
+                                            ? new ItemStack(net.minecraft.world.item.Items.PAPER)
+                                            : player.getMainHandItem().copy();
+                            de.rolandsw.schedulemc.npc.life.economy.TradeEventHelper.processFailedTheft(
+                                    npc, player, attempted, failLevel);
                         }
 
                         // 33% Chance: NPC attackiert Spieler
@@ -309,27 +332,13 @@ public class StealingAttemptPacket {
 
                         if (ThreadLocalRandom.current().nextDouble() < detectionChance) {
                             // Verbrechen wurde gesehen!
-                            CrimeManager.addWantedLevel(player.getUUID(), 2, currentDay);
                             de.rolandsw.schedulemc.npc.personality.NPCRelationshipManager.apply(
                                     npc.getNpcData().getNpcUUID(), player.getUUID(),
                                     de.rolandsw.schedulemc.npc.personality.NPCRelationship::onTheftCaught);
 
-                            // WitnessManager: Verbrechen registrieren
-                            if (player.level() instanceof ServerLevel serverLevel) {
-                                var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                                witnessManager.registerCrime(
-                                    player,
-                                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
-                                    npc.blockPosition(),
-                                    serverLevel,
-                                    npc.getNpcData().getNpcUUID()
-                                );
-
-                                // NPCLifeSystemIntegration: onCrimeWitnessed aufrufen
-                                var integration = de.rolandsw.schedulemc.npc.life.NPCLifeSystemIntegration.get(serverLevel);
-                                integration.onCrimeWitnessed(player,
-                                    de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT, npc);
-                            }
+                            de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commit(player,
+                                de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
+                                npc.blockPosition(), npc.getNpcData().getNpcUUID(), 2);
 
                             int currentWantedLevel = CrimeManager.getWantedLevel(player.getUUID());
                             String stars = "⭐".repeat(currentWantedLevel);

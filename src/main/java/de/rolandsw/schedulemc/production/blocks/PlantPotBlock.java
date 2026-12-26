@@ -6,12 +6,10 @@ import de.rolandsw.schedulemc.coffee.blocks.CoffeePlantBlock;
 import de.rolandsw.schedulemc.coffee.items.CoffeeSeedlingItem;
 import de.rolandsw.schedulemc.coca.blocks.CocaPlantBlock;
 import de.rolandsw.schedulemc.coca.items.CocaSeedItem;
-import de.rolandsw.schedulemc.coca.items.FreshCocaLeafItem;
 import de.rolandsw.schedulemc.mushroom.items.FreshMushroomItem;
 import de.rolandsw.schedulemc.mushroom.items.ManureBagItem;
 import de.rolandsw.schedulemc.mushroom.items.SporeSyringeItem;
 import de.rolandsw.schedulemc.poppy.blocks.PoppyPlantBlock;
-import de.rolandsw.schedulemc.poppy.items.PoppyPodItem;
 import de.rolandsw.schedulemc.poppy.items.PoppySeedItem;
 import de.rolandsw.schedulemc.production.blockentity.PlantPotBlockEntity;
 import de.rolandsw.schedulemc.production.core.PotType;
@@ -20,7 +18,6 @@ import de.rolandsw.schedulemc.tobacco.items.SoilBagItem;
 import de.rolandsw.schedulemc.tobacco.items.TobaccoSeedItem;
 import de.rolandsw.schedulemc.tobacco.items.WateringCanItem;
 import de.rolandsw.schedulemc.wine.blocks.GrapevineBlock;
-import de.rolandsw.schedulemc.wine.blocks.WineBlocks;
 import de.rolandsw.schedulemc.wine.items.GrapeSeedlingItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -164,7 +161,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
                     (int)potData.getSoilLevel(),
                     potData.getMaxSoil(),
                     plantsPerBag
-                ), true);
+                ), false);
 
                 player.playSound(net.minecraft.sounds.SoundEvents.GRAVEL_PLACE, 1.0f, 0.8f);
                 return InteractionResult.SUCCESS;
@@ -180,7 +177,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
         // 2. GIEßEN (FIXED!)
         // ═══════════════════════════════════════════════════════════
         if (handStack.getItem() instanceof WateringCanItem) {
-            if (!potData.hasSoil()) {
+            // Pilztoepfe enthalten Mist statt Erde und brauchen in der Fruchtung Wasser
+            if (!potData.hasSoil() && !potData.hasMist()) {
                 player.displayClientMessage(Component.translatable(
                     "block.plant_pot.needs_soil_first"
                 ), true);
@@ -259,8 +257,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.tobacco_planted",
-                seedItem.getTobaccoType().getColoredName()
-            ), true);
+                seedItem.getTobaccoType().coloredName()
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -305,8 +303,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.cannabis_planted_strain",
-                CannabisSeedItem.getStrain(handStack).getColoredName()
-            ), true);
+                CannabisSeedItem.getStrain(handStack).coloredName()
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -351,8 +349,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.coca_planted",
-                cocaSeedItem.getCocaType().getColoredName()
-            ), true);
+                cocaSeedItem.getCocaType().coloredName()
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -397,8 +395,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.poppy_planted",
-                poppySeedItem.getPoppyType().getColoredName()
-            ), true);
+                poppySeedItem.getPoppyType().coloredName()
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
@@ -428,7 +426,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             handStack.shrink(1);
             CoffeePlantBlock.growToStage(level, pos, 0, coffeeSeedlingItem.getCoffeeType());
             player.displayClientMessage(Component.translatable("block.plant_pot.coffee_planted",
-                coffeeSeedlingItem.getCoffeeType().getColoredName()), true);
+                coffeeSeedlingItem.getCoffeeType().coloredName()), true);
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
         }
@@ -480,7 +478,7 @@ public class PlantPotBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.grape_planted",
                 grapeSeedlingItem.getWineType().getDisplayName()
-            ), true);
+            ), false);
             player.playSound(net.minecraft.sounds.SoundEvents.CROP_PLANTED, 1.0f, 1.0f);
             return InteractionResult.SUCCESS;
         }
@@ -514,8 +512,8 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             player.displayClientMessage(Component.translatable(
                 "block.plant_pot.mushroom_spores_inoculated",
-                syringeItem.getMushroomType().getColoredName()
-            ), true);
+                syringeItem.getMushroomType().coloredName()
+            ), false);
 
             player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 1.0f, 1.5f);
             return InteractionResult.SUCCESS;
@@ -536,12 +534,13 @@ public class PlantPotBlock extends Block implements EntityBlock {
 
             if (!mushroom.canHarvest()) {
                 if (!mushroom.isFullyGrown()) {
-                    String phase = mushroom.isIncubating() ? "Inkubation" : "Fruchtung";
+                    Component phase = Component.translatable(mushroom.isIncubating()
+                        ? "block.plant_pot.phase_incubation" : "block.plant_pot.phase_fruiting");
                     player.displayClientMessage(Component.translatable(
                         "block.plant_pot.mushroom_not_ready",
                         phase,
                         (mushroom.getGrowthStage() * 100 / 7)
-                    ), true);
+                    ), false);
                 } else {
                     player.displayClientMessage(Component.translatable(
                         "block.plant_pot.mushroom_substrate_exhausted"
@@ -567,6 +566,10 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 if (de.rolandsw.schedulemc.gang.GangEffects.rollQualityUpgrade(player.getUUID())) {
                     quality = quality.upgrade();
                 }
+                var lamp = potBE.matchingClimateLamp();
+                if (lamp != null && level.random.nextDouble() < lamp.getQualityBonus()) {
+                    quality = quality.upgrade();
+                }
 
                 ItemStack freshMushrooms = FreshMushroomItem.create(
                     harvested.getType(),
@@ -575,21 +578,25 @@ public class PlantPotBlock extends Block implements EntityBlock {
                 );
 
                 player.getInventory().add(freshMushrooms);
-                de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield);
+                if (!freshMushrooms.isEmpty()) {
+                    popResource(level, pos, freshMushrooms);
+                }
+                de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), yield, quality);
                 potBE.setChanged();
                 level.sendBlockUpdated(pos, state, state, 3);
 
-                String flushInfo = remainingFlushes > 0 ?
-                    Component.translatable("block.plant_pot.mushroom_remaining_flushes", remainingFlushes).getString() :
-                    Component.translatable("block.plant_pot.mushroom_last_flush").getString();
+                Component flushInfo = remainingFlushes > 0 ?
+                    Component.translatable("block.plant_pot.mushroom_remaining_flushes", remainingFlushes) :
+                    Component.translatable("block.plant_pot.mushroom_last_flush");
 
-                String qualityBoostMsg = potType.hasQualityBoost() ? " §d(+1 quality!)" : "";
+                Component qualityBoostMsg = potType.hasQualityBoost()
+                    ? Component.translatable("block.plant_pot.quality_boost") : Component.empty();
                 player.displayClientMessage(Component.translatable(
                     "block.plant_pot.mushroom_harvested",
                     yield,
-                    quality.getColoredName(),
+                    quality.coloredName(),
                     flushInfo
-                ).append(qualityBoostMsg), true);
+                ).append(qualityBoostMsg), false);
 
                 player.playSound(net.minecraft.sounds.SoundEvents.FUNGUS_BREAK, 1.0f, 1.0f);
                 return InteractionResult.SUCCESS;

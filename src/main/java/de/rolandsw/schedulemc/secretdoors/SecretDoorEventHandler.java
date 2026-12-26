@@ -5,12 +5,10 @@ import de.rolandsw.schedulemc.secretdoors.SecretDoors;
 import de.rolandsw.schedulemc.secretdoors.blockentity.DoorFillerBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blockentity.ElevatorBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blockentity.HiddenSwitchBlockEntity;
-import de.rolandsw.schedulemc.secretdoors.blockentity.SecretDoorBlockEntity;
 import de.rolandsw.schedulemc.secretdoors.blocks.AbstractSecretDoorBlock;
 import de.rolandsw.schedulemc.secretdoors.blocks.ElevatorBlock;
 import de.rolandsw.schedulemc.secretdoors.blocks.HiddenSwitchBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -140,36 +138,4 @@ public class SecretDoorEventHandler {
         }
     }
 
-    /**
-     * Hilfsmethode: Setzt die Größe einer Geheimtür.
-     * Wird über Befehl oder GUI aufgerufen.
-     */
-    public static void resizeDoor(Level level, BlockPos pos, int width, int height, ServerPlayer player) {
-        if (!level.getBlockState(pos).getBlock().getClass().getSuperclass()
-            .isAssignableFrom(AbstractSecretDoorBlock.class)
-            && !(level.getBlockState(pos).getBlock() instanceof AbstractSecretDoorBlock)) {
-            player.sendSystemMessage(Component.translatable("message.secret_door.not_a_secret_door"));
-            return;
-        }
-
-        if (!(level.getBlockEntity(pos) instanceof SecretDoorBlockEntity be)) {
-            player.sendSystemMessage(Component.translatable("message.secret_door.no_block_entity"));
-            return;
-        }
-
-        if (!be.canUse(player)) {
-            player.sendSystemMessage(Component.translatable("message.secret_door.no_permission"));
-            return;
-        }
-
-        int w = Math.max(1, Math.min(10, width));
-        int h = Math.max(1, Math.min(10, height));
-
-        AbstractSecretDoorBlock doorBlock = (AbstractSecretDoorBlock) level.getBlockState(pos).getBlock();
-        be.setSize(w, h, level);
-        doorBlock.spawnFillers(level, pos, be, w, h, level.getBlockState(pos)
-            .getValue(AbstractSecretDoorBlock.FACING));
-
-        player.sendSystemMessage(Component.translatable("message.secret_door.size_set_simple", w, h));
-    }
 }

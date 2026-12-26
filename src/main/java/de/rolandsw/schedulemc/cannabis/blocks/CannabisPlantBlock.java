@@ -8,8 +8,6 @@ import de.rolandsw.schedulemc.production.blocks.PlantPotBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -25,7 +23,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -122,33 +119,6 @@ public class CannabisPlantBlock extends Block {
 
 
     /**
-     * Drops beim Abbauen
-     */
-    @Override
-    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
-        List<ItemStack> drops = new java.util.ArrayList<>();
-
-        // Nur untere Hälfte droppt Items
-        if (state.getValue(HALF) == DoubleBlockHalf.LOWER) {
-            int age = state.getValue(AGE);
-
-            // Berechne Ertrag basierend auf Wachstumsstufe
-            if (age >= 7) {
-                // Voll ausgewachsen - voller Ertrag
-                int yield = strain.getBaseYield();
-                drops.add(FreshBudItem.create(strain, CannabisQuality.VERY_GOOD, yield));
-            } else if (age >= 4) {
-                // Teilweise gewachsen - reduzierter Ertrag
-                int yield = (int) (strain.getBaseYield() * 0.5);
-                drops.add(FreshBudItem.create(strain, CannabisQuality.GOOD, yield));
-            }
-            // Stufe 0-3: kein Drop
-        }
-
-        return drops;
-    }
-
-    /**
      * Wächst zur nächsten Stufe (wird vom PlantPotBlockEntity aufgerufen)
      */
     public static void growToStage(Level level, BlockPos potPos, int newAge, CannabisStrain strain) {
@@ -206,20 +176,8 @@ public class CannabisPlantBlock extends Block {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             DoubleBlockHalf half = state.getValue(HALF);
-            BlockPos potPos;
+            BlockPos potPos = half == DoubleBlockHalf.LOWER ? pos.below() : pos.below(2);
 
-            // Finde Topf-Position (unter der unteren Pflanzenhälfte)
-            if (half == DoubleBlockHalf.LOWER) {
-                potPos = pos.below();
-            } else {
-                // Obere Hälfte wurde abgebaut - Topf ist 2 Blöcke darunter
-                potPos = pos.below(2);  // NOPMD
-                // Bei oberer Hälfte: normale Destroy-Logik (entfernt Pflanze aus Topf)
-                super.playerWillDestroy(level, pos, state, player);
-                return;
-            }
-
-            // Nur untere Hälfte kann geerntet werden
             var be = level.getBlockEntity(potPos);
             if (be instanceof PlantPotBlockEntity potBE) {
                 var potData = potBE.getPotData();
@@ -251,7 +209,7 @@ public class CannabisPlantBlock extends Block {
                             );
 
                             // Droppe Item an Spieler-Position
-                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield());
+                            de.rolandsw.schedulemc.achievement.AchievementTracker.trackProduction(player.getUUID(), harvested.getHarvestYield(), quality);
                             player.getInventory().add(items);
 
                             // Falls Inventar voll, droppe auf Boden
@@ -262,12 +220,13 @@ public class CannabisPlantBlock extends Block {
                             potBE.setChanged();
                             level.sendBlockUpdated(potPos, level.getBlockState(potPos), level.getBlockState(potPos), 3);
 
-                            String qualityBoostMsg = potType.hasQualityBoost() ? " §d(+1 quality!)" : "";
+                            Component qualityBoostMsg = potType.hasQualityBoost()
+                                    ? Component.translatable("block.plant_pot.quality_boost") : Component.empty();
                             player.displayClientMessage(Component.translatable(
                                 "block.plant_pot.cannabis_harvested",
                                 harvested.getHarvestYield(),
-                                quality.getColoredName()
-                            ).append(qualityBoostMsg), true);
+                                quality.coloredName()
+                            ).append(qualityBoostMsg), false);
 
                             player.playSound(net.minecraft.sounds.SoundEvents.CROP_BREAK, 1.0f, 1.0f);
                         }
@@ -276,7 +235,7 @@ public class CannabisPlantBlock extends Block {
                         player.displayClientMessage(Component.translatable(
                             "block.plant_pot.cannabis_not_fully_grown",
                             (plant.getGrowthStage() * 100 / 7)
-                        ), true);
+                        ), false);
                     }
 
                     // Entferne Pflanze aus Topf
@@ -294,7 +253,7 @@ public class CannabisPlantBlock extends Block {
                 BlockPos lowerPos = pos.below();
                 BlockState lowerState = level.getBlockState(lowerPos);
                 if (lowerState.getBlock() instanceof CannabisPlantBlock) {
-                    level.destroyBlock(lowerPos, false); // false = keine Drops
+                    level.setBlock(lowerPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
                 }
             }
         }

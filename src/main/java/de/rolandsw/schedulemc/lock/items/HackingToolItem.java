@@ -42,9 +42,6 @@ public abstract class HackingToolItem extends Item {
     /** Welche Lock-Typen kann dieses Tool hacken? */
     protected abstract boolean canHackLockType(LockType type);
 
-    /** Name des Tools fuer Tooltip. */
-    protected abstract String getToolName();
-
     /** Farbcode des Tool-Namens (z.B. "\u00A7a"). */
     protected abstract String getToolColor();
 
@@ -87,12 +84,11 @@ public abstract class HackingToolItem extends Item {
 
         // Pruefen ob dieses Tool den Lock-Typ hacken kann
         if (!canHackLockType(type)) {
-            String msg = switch (type) {
-                case COMBINATION -> "\u00A7cThis tool is designed for dual locks! Use a code cracker or omni hack.";
-                case DUAL -> "\u00A7cThis tool is too weak for a dual lock! Use a bypass module or omni hack.";
-                default -> "\u00A7cThis tool does not work on this lock!";
-            };
-            player.sendSystemMessage(Component.literal(msg));
+            player.sendSystemMessage(switch (type) {
+                case COMBINATION -> de.rolandsw.schedulemc.util.Tx.c("§cThis tool is designed for dual locks! Use a code cracker or omni hack.");
+                case DUAL -> de.rolandsw.schedulemc.util.Tx.c("§cThis tool is too weak for a dual lock! Use a bypass module or omni hack.");
+                default -> de.rolandsw.schedulemc.util.Tx.c("§cThis tool does not work on this lock!");
+            });
             return InteractionResult.FAIL;
         }
 
@@ -106,6 +102,8 @@ public abstract class HackingToolItem extends Item {
         if (success) {
             // Tuer oeffnen
             player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a✔ Code cracked! Door unlocked."));
+            LockPickItem.reportBreakIn(player, pos, lockData);
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
             var state = level.getBlockState(pos);
             if (state.getBlock() instanceof DoorBlock door) {
                 door.setOpen(null, level, state, pos, true);
@@ -127,7 +125,9 @@ public abstract class HackingToolItem extends Item {
         } else {
             // Fehlschlag
             int remaining = stack.getMaxDamage() - stack.getDamageValue();
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed!%s", (remaining > 0 ? " \u00A77(noch " + remaining + " Versuche uebrig)" : "")));
+            player.sendSystemMessage(remaining > 0
+                    ? de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed! §7(%s attempts left)", remaining)
+                    : de.rolandsw.schedulemc.util.Tx.c("§c✖ Hacking failed!"));
 
             // Alarm bei Dual-Lock
             if (type.triggersAlarm()) {
@@ -140,28 +140,13 @@ public abstract class HackingToolItem extends Item {
     }
 
     private void triggerAlarm(ServerPlayer player) {
-        try {
-            long currentDay = player.level().getDayTime() / 24000;
-            de.rolandsw.schedulemc.npc.crime.CrimeManager.addWantedLevel(player.getUUID(), 2, currentDay);
-
-            if (player.level() instanceof ServerLevel serverLevel) {
-                var witnessManager = de.rolandsw.schedulemc.npc.life.witness.WitnessManager.getManager(serverLevel);
-                witnessManager.registerCrime(
-                        player,
-                        de.rolandsw.schedulemc.npc.life.witness.CrimeType.PETTY_THEFT,
-                        player.blockPosition(),
-                        serverLevel,
-                        null
-                );
-            }
-        } catch (Exception e) {
-            com.mojang.logging.LogUtils.getLogger().debug("Hacking tool interaction failed: {}", e.getMessage());
-        }
+        // Alarm beim Hacking = versuchter Einbruch (vorher faelschlich Diebstahl)
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player, de.rolandsw.schedulemc.npc.life.witness.CrimeType.BURGLARY, player.blockPosition(), null, 2);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tips, TooltipFlag flag) {
-        tips.add(Component.literal(getToolColor() + getToolName()));
+        tips.add(Component.literal(getToolColor()).append(stack.getHoverName()));
         tips.add(de.rolandsw.schedulemc.util.Tx.c("§7Right-click a code lock"));
         tips.add(de.rolandsw.schedulemc.util.Tx.c("§7Success chance: §a50%%"));
         tips.add(Component.literal(""));

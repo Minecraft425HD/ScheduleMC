@@ -134,16 +134,8 @@ public class NPCBusinessMetrics {
         return demand;
     }
 
-    public void setDemand(DemandLevel demand) {
-        this.demand = demand;
-    }
-
     public long getLastPurchaseDay() {
         return lastPurchaseDay;
-    }
-
-    public void setLastPurchaseDay(long day) {
-        this.lastPurchaseDay = day;
     }
 
     public int getTotalPurchases() {

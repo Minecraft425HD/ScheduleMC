@@ -170,6 +170,19 @@ public class CommandExecutor {
         }
     }
 
+    /** Wie oben, aber der Spieler uebersetzt den Text in seiner Sprache. */
+    public static void sendSuccess(CommandSourceStack source, Component message) {
+        source.sendSuccess(() -> Component.translatable("message.command.success_green", message), false);
+    }
+
+    public static void sendFailure(CommandSourceStack source, Component message) {
+        source.sendFailure(Component.translatable("message.command.failure_red", message));
+    }
+
+    public static void sendInfo(CommandSourceStack source, Component message) {
+        source.sendSuccess(() -> Component.translatable("message.command.info_yellow", message), false);
+    }
+
     /**
      * Sendet eine Success-Message
      */

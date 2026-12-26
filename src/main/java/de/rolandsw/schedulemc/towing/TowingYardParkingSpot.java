@@ -53,11 +53,6 @@ public class TowingYardParkingSpot {
         this.engineWasRunning = false;
     }
 
-    // Getters
-    public UUID getSpotId() {
-        return spotId;
-    }
-
     public BlockPos getLocation() {
         return location;
     }

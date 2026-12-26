@@ -1,14 +1,10 @@
 package de.rolandsw.schedulemc.warehouse.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.economy.ShopAccountManager;
-import de.rolandsw.schedulemc.economy.ShopAccount;
 import de.rolandsw.schedulemc.util.MoneyFormat;
 import de.rolandsw.schedulemc.util.ThreadPoolManager;
-import de.rolandsw.schedulemc.npc.data.NPCData;
-import de.rolandsw.schedulemc.npc.data.ShopEntry;
-import de.rolandsw.schedulemc.npc.data.ShopInventory;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.warehouse.WarehouseBlockEntity;
 import de.rolandsw.schedulemc.warehouse.WarehouseSlot;
@@ -16,12 +12,10 @@ import de.rolandsw.schedulemc.warehouse.client.ClientWarehouseNPCCache;
 import de.rolandsw.schedulemc.warehouse.menu.WarehouseMenu;
 import de.rolandsw.schedulemc.warehouse.network.WarehouseNetworkHandler;
 import de.rolandsw.schedulemc.warehouse.network.packet.*;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,9 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -54,9 +46,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     private static final int GUI_HEIGHT = 240;
 
     // Farben (Dark Theme)
-    private static final int COLOR_BG = 0xFF2B2B2B;
-    private static final int COLOR_BG_LIGHT = 0xFF3C3C3C;
-    private static final int COLOR_BORDER = 0xFF1A1A1A;
+    private static final int COLOR_BG = UiTheme.BG;
+    private static final int COLOR_BG_LIGHT = UiTheme.SURFACE;
+    private static final int COLOR_BORDER = UiTheme.LINE;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_TEXT_GRAY = 0xFFAAAAAA;
     private static final int COLOR_ACCENT = 0xFF4A90E2;
@@ -66,9 +58,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
     // Tabs
     private enum Tab {
-        ITEMS("gui.warehouse.tab_items", "📦"),
-        SELLERS("gui.warehouse.tab_sellers", "👥"),
-        STATS("gui.warehouse.tab_stats", "📊"),
+        ITEMS("gui.warehouse.tab_items", ""),
+        SELLERS("gui.warehouse.tab_sellers", ""),
+        STATS("gui.warehouse.tab_stats", ""),
         SETTINGS("gui.warehouse.tab_settings", "⚙");
 
         final String translationKey;
@@ -95,13 +87,10 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
     // Stats Tab - Scrolling
     private int statsScrollOffset = 0;
-    private static final int STATS_CONTENT_HEIGHT = 400; // Geschätzte Höhe des gesamten Inhalts
+    private int statsContentHeight = 0; // beim Zeichnen ermittelt
     private static final int STATS_VISIBLE_HEIGHT = 180; // Sichtbare Höhe im Tab
 
-    // Input fields
-    private EditBox slotCapacityInput;
     private EditBox maxCapacityInput;
-    private EditBox deliveryIntervalInput;
     private EditBox shopIdInput;
 
     // Item selection overlay
@@ -109,7 +98,6 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     final private List<Item> allItems = new ArrayList<>();
     private List<Item> filteredItems;
     private int itemSelectionScrollOffset = 0;
-    private static final int ITEM_SELECTION_VISIBLE_ROWS = 10;
     private EditBox itemSearchField;
 
     // Clickable areas for NPCs
@@ -185,10 +173,8 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         for (Tab tab : Tab.values()) {
             final Tab finalTab = tab;
-            addRenderableWidget(Button.builder(
-                Component.literal(tab.icon + " ").append(Component.translatable(tab.translationKey)),
-                button -> switchTab(finalTab)
-            ).bounds(tabX, tabY, tabWidth, tabHeight).build());
+            addRenderableWidget(new UiButton(tabX, tabY, tabWidth, tabHeight, 
+                Component.literal(tab.icon + " ").append(Component.translatable(tab.translationKey)), button -> switchTab(finalTab), UiButton.Style.NORMAL));
 
             tabX += tabWidth + 5;
         }
@@ -234,6 +220,8 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             currentTab = newTab;
             itemScrollOffset = 0;
             sellerScrollOffset = 0;
+            availableNpcScrollOffset = 0;
+            statsScrollOffset = 0;
             selectedSlotIndex = -1;
             init(); // Neu-initialisieren für neue Widgets
         }
@@ -257,76 +245,71 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         if (selectedSlotIndex >= 0 && selectedSlotIndex < slots.length) {
             WarehouseSlot selectedSlot = slots[selectedSlotIndex];
             int detailX = x + 270;
-            int detailY = y + 40;
+            int detailY = y + 48;
 
             // +100 Button
-            addRenderableWidget(Button.builder(Component.literal("+100"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY, 50, 20, Component.literal("+100"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, 100);
-            }).bounds(detailX, detailY, 50, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // +1000 Button
-            addRenderableWidget(Button.builder(Component.literal("+1000"), button -> {
+            addRenderableWidget(new UiButton(detailX + 55, detailY, 55, 20, Component.literal("+1000"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, 1000);
-            }).bounds(detailX + 55, detailY, 55, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // -100 Button
-            addRenderableWidget(Button.builder(Component.literal("-100"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 22, 50, 20, Component.literal("-100"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, -100);
-            }).bounds(detailX, detailY + 25, 50, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // -1000 Button
-            addRenderableWidget(Button.builder(Component.literal("-1000"), button -> {
+            addRenderableWidget(new UiButton(detailX + 55, detailY + 22, 55, 20, Component.literal("-1000"), button -> {
                 sendModifySlotPacket(selectedSlotIndex, -1000);
-            }).bounds(detailX + 55, detailY + 25, 55, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Leeren Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.common.clear"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 44, 110, 20, Component.translatable("gui.common.clear"), button -> {
                 sendClearSlotPacket(selectedSlotIndex);
                 selectedSlotIndex = -1;
                 initTabComponents();
-            }).bounds(detailX, detailY + 55, 105, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Auffüllen Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.auto_fill"), button -> {
+            addRenderableWidget(new UiButton(detailX, detailY + 66, 110, 20, Component.translatable("gui.warehouse.auto_fill"), button -> {
                 int restockAmount = selectedSlot.getRestockAmount();
                 if (restockAmount > 0) {
                     sendModifySlotPacket(selectedSlotIndex, restockAmount);
                 }
-            }).bounds(detailX, detailY + 80, 105, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Max Capacity Input
-            maxCapacityInput = new EditBox(this.font, detailX, detailY + 170, 70, 20,
+            maxCapacityInput = new EditBox(this.font, detailX, y + 196, 75, 18,
                 Component.translatable("gui.warehouse.max_capacity_input"));
             maxCapacityInput.setValue(String.valueOf(selectedSlot.getMaxCapacity()));
             maxCapacityInput.setMaxLength(10);
             addRenderableWidget(maxCapacityInput);
 
             // Set Max Capacity Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.set"), button -> {
+            addRenderableWidget(new UiButton(detailX + 80, y + 196, 30, 18, Component.translatable("gui.warehouse.set"), button -> {
                 int newCapacity = parsePositiveInt(maxCapacityInput.getValue());
                 if (newCapacity > 0) {
                     sendUpdateSlotCapacityPacket(selectedSlotIndex, newCapacity);
                     scheduleRefresh();
                 }
-            }).bounds(detailX + 75, detailY + 170, 30, 20).build());
+            }, UiButton.Style.NORMAL));
 
             // Remove Slot Button
-            addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.remove_slot"), button -> {
-                sendClearSlotPacket(selectedSlotIndex);
-                selectedSlotIndex = -1;
-                initTabComponents();
-            }).bounds(detailX, detailY + 195, 105, 20).build());
         }
 
         // Neuer Slot Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.new_slot"), button -> {
+        addRenderableWidget(new UiButton(x + 10, y + 210, 100, 20, Component.translatable("gui.warehouse.new_slot"), button -> {
             openItemSelection();
-        }).bounds(x + 10, y + 210, 100, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Auto-Fill Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.auto_fill"), button -> {
+        addRenderableWidget(new UiButton(x + 115, y + 210, 80, 20, Component.translatable("gui.warehouse.auto_fill"), button -> {
             sendAutoFillPacket();
-        }).bounds(x + 115, y + 210, 80, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void sendModifySlotPacket(int slotIndex, int amount) {
@@ -385,14 +368,14 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         addRenderableWidget(shopIdInput);
 
         // Save Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.save"), button -> {
+        addRenderableWidget(new UiButton(x + 280, y + 210, 100, 20, Component.translatable("gui.common.save"), button -> {
             sendUpdateSettingsPacket();
-        }).bounds(x + 280, y + 210, 100, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Reset Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.warehouse.reset"), button -> {
+        addRenderableWidget(new UiButton(x + 170, y + 210, 100, 20, Component.translatable("gui.warehouse.reset"), button -> {
             initTabComponents();
-        }).bounds(x + 170, y + 210, 100, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     private void sendUpdateSettingsPacket() {
@@ -455,7 +438,10 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         // Render item selection overlay on top
         if (showItemSelection) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 400); // ueber Icons und Knoepfen
             renderItemSelectionOverlay(graphics, mouseX, mouseY);
+            graphics.pose().popPose();
         }
     }
 
@@ -503,7 +489,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             // Item Name
             String itemName = slot.getAllowedItem() != null ?
                 slot.getAllowedItem().getDescription().getString() : Component.translatable("gui.warehouse.empty").getString();
-            graphics.drawString(this.font, itemName, x + 32, renderY + 4, COLOR_TEXT, false);
+            graphics.drawString(this.font, this.font.plainSubstrByWidth(itemName, 144), x + 32, renderY + 4, COLOR_TEXT, false);
 
             // Stock Info - Unlimited als ∞ anzeigen
             String stockInfo;
@@ -529,25 +515,25 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         if (selectedSlotIndex >= 0 && selectedSlotIndex < slots.length) {
             WarehouseSlot selectedSlot = slots[selectedSlotIndex];
-            int detailY = y + 120;
+            int detailY = y + 138;
 
-            graphics.drawString(this.font, Component.translatable("gui.warehouse.item").getString() +
+            graphics.drawString(this.font, this.font.plainSubstrByWidth(Component.translatable("gui.warehouse.item").getString() +
                 (selectedSlot.getAllowedItem() != null ?
-                    selectedSlot.getAllowedItem().getDescription().getString() : "N/A"),
+                    selectedSlot.getAllowedItem().getDescription().getString() : "N/A"), 125),
                 x + 270, detailY, COLOR_TEXT_GRAY, false);
 
             graphics.drawString(this.font, Component.translatable("gui.warehouse.inventory").getString() + selectedSlot.getStock(),
-                x + 270, detailY + 12, COLOR_TEXT_GRAY, false);
+                x + 270, detailY + 11, COLOR_TEXT_GRAY, false);
 
             graphics.drawString(this.font, Component.translatable("gui.warehouse.max").getString() + selectedSlot.getMaxCapacity(),
-                x + 270, detailY + 24, COLOR_TEXT_GRAY, false);
+                x + 270, detailY + 22, COLOR_TEXT_GRAY, false);
 
             graphics.drawString(this.font, Component.translatable("gui.warehouse.free").getString() + selectedSlot.getAvailableSpace(),
-                x + 270, detailY + 36, COLOR_TEXT_GRAY, false);
+                x + 270, detailY + 33, COLOR_TEXT_GRAY, false);
 
             // Label for max capacity input
             graphics.drawString(this.font, Component.translatable("gui.warehouse.set_max_capacity").getString(),
-                x + 270, y + 200, COLOR_TEXT, false);
+                x + 270, y + 184, COLOR_TEXT, false);
         } else {
             graphics.drawString(this.font, Component.translatable("gui.warehouse.no_slot_selected").getString(),
                 x + 270, y + 120, COLOR_TEXT_GRAY, false);
@@ -555,16 +541,13 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             // Zeige Hilfetext wenn keine Items vorhanden
             if (warehouse.getUsedSlots() == 0) {
                 int helpY = y + 140;
-                graphics.drawString(this.font, Component.translatable("gui.warehouse.how_to_add").getString(),
-                    x + 270, helpY, COLOR_TEXT_GRAY, false);
-                helpY += 12;
+                graphics.drawWordWrap(this.font, Component.translatable("gui.warehouse.how_to_add"), x + 270, helpY, 122, COLOR_TEXT_GRAY);
+                helpY += this.font.wordWrapHeight(Component.translatable("gui.warehouse.how_to_add"), 122) + 3;
 
-                graphics.drawString(this.font, Component.translatable("gui.warehouse.use_command").getString(),
-                    x + 270, helpY, COLOR_TEXT_GRAY, false);
-                helpY += 12;
+                graphics.drawWordWrap(this.font, Component.translatable("gui.warehouse.use_command"), x + 270, helpY, 122, COLOR_TEXT_GRAY);
+                helpY += this.font.wordWrapHeight(Component.translatable("gui.warehouse.use_command"), 122) + 3;
 
-                graphics.drawString(this.font, Component.translatable("gui.warehouse.command_example").getString(),
-                    x + 270, helpY, COLOR_WARNING, false);
+                graphics.drawWordWrap(this.font, Component.translatable("gui.warehouse.command_example"), x + 270, helpY, 122, COLOR_WARNING);
             }
         }
 
@@ -621,7 +604,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             clickableNPCs.add(new ClickableNPC(sellerId, removeX, removeY, 30, 12, true));
 
             renderY += 18;
-            visibleCount = Math.min(visibleCount + 1, ITEMS_VISIBLE_ROWS);
+            visibleCount++;
         }
 
         if (sellers.isEmpty()) {
@@ -629,7 +612,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
                 x + 15, y + 50, COLOR_TEXT_GRAY, false);
         } else if (sellers.size() > SELLER_VISIBLE_ROWS) {
             int maxScroll = sellers.size() - SELLER_VISIBLE_ROWS;
-            drawVerticalScrollbar(graphics, x + 188, y + 50, 90, sellerScrollOffset, maxScroll, SELLER_VISIBLE_ROWS, sellers.size());
+            drawVerticalScrollbar(graphics, x + 188, y + 50, 144, sellerScrollOffset, maxScroll, SELLER_VISIBLE_ROWS, sellers.size());
         }
 
         // Right Panel: Verfügbare NPCs
@@ -668,7 +651,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
                 x + 215, y + 50, COLOR_TEXT_GRAY, false);
         } else if (availableNpcs.size() > AVAILABLE_NPC_VISIBLE_ROWS) {
             int maxScroll = availableNpcs.size() - AVAILABLE_NPC_VISIBLE_ROWS;
-            drawVerticalScrollbar(graphics, x + imageWidth - 8, y + 50, 90, availableNpcScrollOffset, maxScroll,
+            drawVerticalScrollbar(graphics, x + imageWidth - 8, y + 50, 108, availableNpcScrollOffset, maxScroll,
                 AVAILABLE_NPC_VISIBLE_ROWS, availableNpcs.size());
         }
 
@@ -762,7 +745,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         graphics.fill(barX, contentY, barX + barWidth, contentY + barHeight, COLOR_BG_LIGHT);
         graphics.fill(barX, contentY, barX + filledWidth, contentY + barHeight, COLOR_SUCCESS);
         graphics.drawString(this.font, String.format(Component.translatable("gui.warehouse.utilization").getString(),
-            fillPercentage, usedSlots, totalSlots),
+            String.format("%.0f", fillPercentage), usedSlots, totalSlots),
             barX + 80, contentY + 6, COLOR_TEXT, false);
 
         contentY += 35;
@@ -801,9 +784,9 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         String shopId = warehouse.getShopId();
         if (shopId != null) {
-            ShopAccount account = ShopAccountManager.getAccount(shopId);
-            if (account != null) {
-                int netRevenue7Days = account.get7DayNetRevenue();
+            // The account lives on the server; its 7-day net revenue is synced with the block entity
+            if (warehouse.getNetRevenue7Days() != WarehouseBlockEntity.NO_ACCOUNT) {
+                int netRevenue7Days = warehouse.getNetRevenue7Days();
                 graphics.drawString(this.font, Component.translatable("gui.warehouse.net_revenue_7days").getString() + MoneyFormat.format(netRevenue7Days),
                     x + 15, contentY, netRevenue7Days >= 0 ? COLOR_SUCCESS : COLOR_DANGER, false);
                 contentY += 12;
@@ -881,12 +864,13 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             x + 15, contentY, COLOR_TEXT_GRAY, false);
 
         // Disable scissor after rendering
+        statsContentHeight = contentY + statsScrollOffset - clipY + 12;
         graphics.disableScissor();
 
-        int maxScrollOffset = Math.max(0, STATS_CONTENT_HEIGHT - STATS_VISIBLE_HEIGHT);
+        int maxScrollOffset = Math.max(0, statsContentHeight - STATS_VISIBLE_HEIGHT);
         if (maxScrollOffset > 0) {
             int visiblePseudoRows = STATS_VISIBLE_HEIGHT / 12;
-            int totalPseudoRows = STATS_CONTENT_HEIGHT / 12;
+            int totalPseudoRows = statsContentHeight / 12;
             drawVerticalScrollbar(graphics, x + imageWidth - 10, y + 35, STATS_VISIBLE_HEIGHT,
                 statsScrollOffset, maxScrollOffset, visiblePseudoRows, totalPseudoRows);
         }
@@ -1029,7 +1013,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         // Create search field
         int x = (width - 300) / 2;
-        int y = (height - 400) / 2;
+        int y = (height - itemDialogHeight()) / 2;
         itemSearchField = new EditBox(this.font, x + 10, y + 38, 280, 20, Component.translatable("gui.common.search"));
         itemSearchField.setMaxLength(50);
         itemSearchField.setValue("");
@@ -1039,6 +1023,10 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         itemSearchField.setTextColorUneditable(0xFFAAAAAA);
         // Set focus on search field
         this.setFocused(itemSearchField);
+    }
+
+    private int itemDialogHeight() {
+        return Math.min(400, height - 10);
     }
 
     private int parsePositiveInt(String rawValue) {
@@ -1074,7 +1062,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
 
         // Dialog box
         int dialogWidth = 300;
-        int dialogHeight = 400;
+        int dialogHeight = itemDialogHeight();
         int x = (width - dialogWidth) / 2;
         int y = (height - dialogHeight) / 2;
 
@@ -1154,7 +1142,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
             }
 
             int dialogWidth = 300;
-            int dialogHeight = 400;
+            int dialogHeight = itemDialogHeight();
             int x = (width - dialogWidth) / 2;
             int y = (height - dialogHeight) / 2;
 
@@ -1247,7 +1235,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (showItemSelection) {
             int dialogWidth = 300;
-            int dialogHeight = 400;
+            int dialogHeight = itemDialogHeight();
             int x = (width - dialogWidth) / 2;
             int y = (height - dialogHeight) / 2;
             int listY = y + 55;
@@ -1285,6 +1273,18 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
         }
 
         // Sellers Tab: Scrollen
+        if (currentTab == Tab.STATS) {
+            int max = Math.max(0, statsContentHeight - STATS_VISIBLE_HEIGHT);
+            statsScrollOffset = Math.max(0, Math.min(max, statsScrollOffset - (int) Math.signum(delta) * 12));
+            return true;
+        }
+
+        if (currentTab == Tab.SELLERS && mouseX >= leftPos + 200) {
+            int max = Math.max(0, getAvailableNPCs().size() - AVAILABLE_NPC_VISIBLE_ROWS);
+            availableNpcScrollOffset = Math.max(0, Math.min(max, availableNpcScrollOffset - (int) Math.signum(delta)));
+            return true;
+        }
+
         if (currentTab == Tab.SELLERS) {
             if (delta > 0 && sellerScrollOffset > 0) {
                 sellerScrollOffset--;
@@ -1360,7 +1360,7 @@ public class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
                 // Cache alle NPCs die wir finden
                 ClientWarehouseNPCCache.putNPC(npc.getUUID(), npc.getNpcName());
 
-                if (npc.getNpcData().getNpcUUID().equals(npcUUID)) {
+                if (npc.getUUID().equals(npcUUID)) {
                     return npc.getNpcName();
                 }
             }

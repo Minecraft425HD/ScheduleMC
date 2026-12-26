@@ -43,6 +43,7 @@ public class WantedLevelOverlay {
 
             // Nur anzeigen wenn Wanted-Level > 0
             if (wantedLevel <= 0 && escapeTime <= 0) return;
+            boolean searching = CrimeManager.isClientSearching();
 
             GuiGraphics guiGraphics = event.getGuiGraphics();
 
@@ -50,7 +51,9 @@ public class WantedLevelOverlay {
 
             // Berechne Hintergrund-Größe
             int bgWidth = 150;
-            int bgHeight = escapeTime > 0 ? 40 : 20;
+            int bgHeight = searching ? 40 : 20;
+            int surrenderSeconds = CrimeManager.getClientSurrenderSeconds();
+            if (wantedLevel > 0) bgHeight += 11;
 
             // Halbtransparenter Hintergrund
             guiGraphics.fill(HUD_X - 5, currentY - 5, HUD_X + bgWidth, currentY + bgHeight, 0x88000000);
@@ -65,16 +68,31 @@ public class WantedLevelOverlay {
                 }
                 String wantedText = WANTED_TEXTS[idx];
 
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().scale(SCALE, SCALE, 1.0f);
-                guiGraphics.drawString(mc.font, wantedText, (int)(HUD_X / SCALE), (int)(currentY / SCALE), 0xFF0000);
-                guiGraphics.pose().popPose();
+                // GTA: Sterne leuchten dauerhaft solange die Polizei dich sieht,
+                // und blinken (ca. 2x pro Sekunde) während sie nach dir sucht.
+                boolean visible = !CrimeManager.isClientSearching() || (System.currentTimeMillis() / 250) % 2 == 0;
+                if (visible) {
+                    guiGraphics.pose().pushPose();
+                    guiGraphics.pose().scale(SCALE, SCALE, 1.0f);
+                    guiGraphics.drawString(mc.font, wantedText, (int)(HUD_X / SCALE), (int)(currentY / SCALE), 0xFF0000);
+                    guiGraphics.pose().popPose();
+                }
 
                 currentY += 18;
             }
 
+            // === KAPITULATION / HINWEIS ===
+            if (wantedLevel > 0) {
+                net.minecraft.network.chat.Component line = surrenderSeconds > 0
+                    ? net.minecraft.network.chat.Component.translatable("hud.wanted.surrendering", surrenderSeconds)
+                    : net.minecraft.network.chat.Component.translatable("hud.wanted.surrender_hint",
+                        KeyBindings.SURRENDER.getTranslatedKeyMessage());
+                guiGraphics.drawString(mc.font, line, HUD_X, currentY - 2, surrenderSeconds > 0 ? 0xFFFF55 : 0xAAAAAA);
+                currentY += 11;
+            }
+
             // === ESCAPE TIMER ===
-            if (escapeTime > 0) {
+            if (searching) {
                 // Konvertiere Ticks zu Sekunden
                 int secondsRemaining = (int) Math.ceil(escapeTime / 20.0);
                 // PERFORMANCE: Only recompute string when seconds value changes
@@ -82,12 +100,13 @@ public class WantedLevelOverlay {
                     lastCachedEscapeSeconds = secondsRemaining;
                     cachedEscapeText = net.minecraft.network.chat.Component.translatable("hud.wanted.hidden", secondsRemaining).getString();
                 }
-                String escapeText = cachedEscapeText;
+                String escapeText = escapeTime > 0 ? cachedEscapeText
+                        : net.minecraft.network.chat.Component.translatable("hud.wanted.leave_area").getString();
 
                 // Fortschrittsbalken — relativ zur tatsächlichen Versteckdauer
-                // (15s pro Stern), auf [0..1] begrenzt, damit der Balken nie
+                // (je Stufe laut Suchmodell), auf [0..1] begrenzt, damit der Balken nie
                 // über seine Breite hinausläuft
-                long totalDuration = CrimeManager.getEscapeDuration(Math.max(wantedLevel, 1));
+                long totalDuration = Math.max(1, CrimeManager.getClientEligibleTotalTicks());
                 float progress = Math.min(1.0f, Math.max(0.0f, (float) escapeTime / totalDuration));
                 int barWidth = 120;
                 int barHeight = 6;

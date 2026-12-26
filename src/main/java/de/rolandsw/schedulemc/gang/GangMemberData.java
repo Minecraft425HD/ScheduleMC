@@ -60,6 +60,11 @@ public class GangMemberData {
         this.missedFeePayments = 0;
     }
 
+    /** Faelligkeit verschieben, ohne die Zahl der Rueckstaende zu loeschen. */
+    public void postponeFee() {
+        this.lastFeePaid = System.currentTimeMillis();
+    }
+
     public void incrementMissedFeePayments() {
         this.missedFeePayments++;
     }

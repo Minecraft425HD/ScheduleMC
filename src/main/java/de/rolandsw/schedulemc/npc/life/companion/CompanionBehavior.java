@@ -64,7 +64,7 @@ public class CompanionBehavior {
      */
     public void tick(ServerLevel level) {
         // Data ticken
-        data.tick();
+        data.tick(1);
 
         // Cooldowns
         if (attackCooldown > 0) attackCooldown--;
@@ -396,10 +396,6 @@ public class CompanionBehavior {
         return currentTarget;
     }
 
-    public void setCurrentTarget(@Nullable LivingEntity target) {
-        this.currentTarget = target;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // GOAL CLASSES (für AI-System Integration)
     // ═══════════════════════════════════════════════════════════
@@ -415,6 +411,11 @@ public class CompanionBehavior {
             this.companion = companion;
             this.behavior = behavior;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true; // Abklingzeiten sind in Ticks angegeben
         }
 
         @Override

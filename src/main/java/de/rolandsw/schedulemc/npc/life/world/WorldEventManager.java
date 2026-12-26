@@ -5,18 +5,13 @@ import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.NPCLifeData;
 import de.rolandsw.schedulemc.npc.life.economy.DynamicPriceManager;
-import de.rolandsw.schedulemc.npc.life.economy.MarketCondition;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -73,8 +68,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     /** Maximale gleichzeitige Events */
     private static final int MAX_ACTIVE_EVENTS = 3;
 
-    /** Ticks zwischen Event-Checks */
-    private static final int EVENT_CHECK_INTERVAL = 2400; // 2 Minuten
 
     /** Minimale Tage zwischen Events gleichen Typs */
     private static final int EVENT_COOLDOWN_DAYS = 5;
@@ -90,9 +83,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
 
     /** Event-History: Event Type -> letzter Tag */
     private final Map<WorldEventType, Long> eventHistory = new ConcurrentHashMap<>();
-
-    /** Tick-Zähler für Event-Checks (TRANSIENT - nicht persistiert) */
-    private int tickCounter = 0;
 
     /** Letzter geprüfter Tag */
     private long lastCheckedDay = -1;
@@ -118,14 +108,7 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
      * Haupttick - prüft auf neue Events und aktualisiert aktive
      */
     public void tick(ServerLevel level) {
-        tickCounter++;
-
-        // Nur periodisch prüfen
-        if (tickCounter < EVENT_CHECK_INTERVAL) {
-            return;
-        }
-        tickCounter = 0;
-
+        // NPCLifeSystemIntegration ruft nur alle 2400 Ticks auf; ein zweiter Zaehler hier liess Events nie entstehen
         long currentDay = level.getDayTime() / 24000;
 
         // Abgelaufene Events entfernen
@@ -237,20 +220,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     }
 
     /**
-     * Startet ein lokales Event
-     */
-    public WorldEvent startLocalEvent(WorldEventType type, long currentDay, BlockPos epicenter, int radius) {
-        WorldEvent event = WorldEvent.local(type, currentDay, epicenter, radius);
-        activeEvents.add(event);
-        eventHistory.put(type, currentDay);
-
-        onEventStart(event);
-        markDirty();
-
-        return event;
-    }
-
-    /**
      * Beendet ein Event vorzeitig
      */
     public void endEvent(UUID eventId) {
@@ -267,14 +236,8 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
      * Wird aufgerufen wenn ein Event startet
      */
     private void onEventStart(WorldEvent event) {
-        // Market-Condition aktualisieren
-        DynamicPriceManager priceManager = DynamicPriceManager.getInstance();
-        if (priceManager != null) {
-            MarketCondition condition = event.getType().getMarketEffect();
-            priceManager.setMarketCondition(condition);
-        }
-
-        // Event ankündigen
+        // Die Preiswirkung kommt allein aus getCombinedPriceModifier (mit An- und Abschwellen).
+        // Zusaetzlich die globale Marktlage zu setzen, wuerde denselben Effekt doppelt anwenden.
         if (!event.isAnnounced()) {
             announceEvent(event);
             event.setAnnounced(true);
@@ -285,29 +248,17 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
      * Wird aufgerufen wenn ein Event endet
      */
     private void onEventEnd(WorldEvent event) {
-        // Market-Condition zurücksetzen wenn keine anderen Events aktiv
-        boolean hasOtherMarketEvents = activeEvents.stream()
-            .filter(e -> e != event)
-            .anyMatch(e -> e.getType().getCategory() == WorldEventType.EventCategory.MARKET);
-
-        if (!hasOtherMarketEvents) {
-            DynamicPriceManager priceManager = DynamicPriceManager.getInstance();
-            if (priceManager != null) {
-                priceManager.setMarketCondition(MarketCondition.NORMAL);
-            }
-        }
+        LOGGER.debug("World event ended: {}", event.getType());
     }
 
     /**
      * Kündigt ein Event an (z.B. via Chat)
      */
-    private void announceEvent(WorldEvent _event) {
-        // Hier könnte eine Server-weite Nachricht gesendet werden
-        // level.getServer().getPlayerList().broadcastSystemMessage(
-        //     Component.literal("[Event] " + event.getType().getDisplayName() + ": " +
-        //         event.getType().getDescription()),
-        //     false
-        // );
+    private void announceEvent(WorldEvent event) {
+        if (server == null) return;
+        server.getPlayerList().broadcastSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§6[Event] §e%s§7: %s",
+            de.rolandsw.schedulemc.util.Tx.c(event.getType().getDisplayName()),
+            de.rolandsw.schedulemc.util.Tx.c(event.getType().getDescription())), false);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -385,24 +336,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
     }
 
     /**
-     * Prüft ob ein Event-Typ aktiv ist
-     */
-    public boolean isEventActive(WorldEventType type) {
-        return activeEvents.stream().anyMatch(e -> e.getType() == type);
-    }
-
-    /**
-     * Holt ein Event anhand ID
-     */
-    @Nullable
-    public WorldEvent getEvent(UUID eventId) {
-        return activeEvents.stream()
-            .filter(e -> e.getEventId().equals(eventId))
-            .findFirst()
-            .orElse(null);
-    }
-
-    /**
      * Berechnet den kombinierten Preismodifikator aller Events (convenience method)
      */
     public float getCombinedPriceModifier(BlockPos pos) {
@@ -425,29 +358,6 @@ public class WorldEventManager extends AbstractPersistenceManager<WorldEventMana
         }
 
         return modifier;
-    }
-
-    /**
-     * Berechnet den kombinierten Stimmungseffekt
-     */
-    public float getCombinedMoodEffect(BlockPos pos, long currentDay) {
-        float effect = 0;
-
-        for (WorldEvent event : activeEvents) {
-            if (event.affectsPosition(pos)) {
-                effect += event.getCurrentMoodEffect(currentDay) * event.getIntensityAt(pos);
-            }
-        }
-
-        return effect;
-    }
-
-    /**
-     * Prüft ob aktuell eine Krise herrscht
-     */
-    public boolean isCrisisActive() {
-        return activeEvents.stream()
-            .anyMatch(e -> e.getType().getCategory() == WorldEventType.EventCategory.CRISIS);
     }
 
     // ═══════════════════════════════════════════════════════════

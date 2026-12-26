@@ -1,6 +1,10 @@
 {
-    "parent": "item/handheld",
-    "textures": {
-        "layer0": "schedulemc:item/sniper"
-    }
+  "parent": "forge:item/default",
+  "loader": "forge:separate_transforms",
+  "base": {"parent": "schedulemc:item/sniper_held"},
+  "perspectives": {
+    "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/sniper"}},
+    "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/sniper"}},
+    "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/sniper"}}
+  }
 }

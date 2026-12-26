@@ -149,17 +149,16 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
                 if (!newUnlocks.isEmpty()) {
                     player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a§lNew unlocks:"));
                     for (Unlockable unlock : newUnlocks) {
-                        player.sendSystemMessage(Component.literal(
-                                "  §a✔ " + unlock.getCategory().getColorCode() +
-                                unlock.getDescription()
-                        ));
+                        player.sendSystemMessage(Component.literal("  §a✔ " + unlock.getCategory().getColorCode())
+                                .append(Component.translatable("gui.app.level.unlock."
+                                    + unlock.name().toLowerCase(java.util.Locale.ROOT) + ".desc")));
                     }
                 }
 
                 // Smartphone-Notification senden
                 List<String> unlockDescriptions = new ArrayList<>();
                 for (Unlockable unlock : newUnlocks) {
-                    unlockDescriptions.add(unlock.getDescription());
+                    unlockDescriptions.add("gui.app.level.unlock." + unlock.name().toLowerCase(java.util.Locale.ROOT) + ".desc");
                 }
                 ProducerLevelNetworkHandler.sendToPlayer(
                         new LevelUpNotificationPacket(newLevel, unlockDescriptions), player);
@@ -256,17 +255,6 @@ public class ProducerLevel implements IncrementalSaveManager.ISaveable {
         needsSave = true;
 
         LOGGER.info("Admin: Level for {} set to {}", playerUUID, clampedLevel);
-    }
-
-    /**
-     * Gibt die Top-Spieler nach Level zurück.
-     */
-    public List<Map.Entry<UUID, Integer>> getTopPlayers(int count) {
-        List<Map.Entry<UUID, Integer>> entries = new ArrayList<>();
-        playerData.forEach((uuid, data) -> entries.add(Map.entry(uuid, data.getLevel())));
-        entries.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
-        int limit = Math.max(0, Math.min(count, entries.size()));
-        return new ArrayList<>(entries.subList(0, limit));
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -60,7 +60,7 @@ public class FreshBudItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.literal("§a🌿 ")
+        return Component.literal("§a")
             .append(Component.translatable("item.fresh_bud.name"));
     }
 

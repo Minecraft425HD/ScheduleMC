@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.meth.screen;
 
+import java.util.Objects;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.meth.MethQuality;
 import de.rolandsw.schedulemc.meth.blockentity.ReductionKettleBlockEntity;
 import de.rolandsw.schedulemc.meth.menu.ReductionKettleMenu;
@@ -21,7 +23,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
     private static final int GUI_HEIGHT = 180;
 
     // Thermometer Position
-    private static final int THERMO_X = 30;
+    private static final int THERMO_X = 20;
     private static final int THERMO_Y = 30;
     private static final int THERMO_WIDTH = 40;
     private static final int THERMO_HEIGHT = 120;
@@ -58,13 +60,13 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         int y = this.topPos;
 
         // Haupthintergrund (dunkel)
-        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, 0xFF1A1A1A);
+        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, UiTheme.LINE);
 
         // Innerer Rahmen
-        graphics.fill(x + 4, y + 4, x + GUI_WIDTH - 4, y + GUI_HEIGHT - 4, 0xFF2D2D2D);
+        graphics.fill(x + 4, y + 4, x + GUI_WIDTH - 4, y + GUI_HEIGHT - 4, UiTheme.BG);
 
         // Header
-        graphics.fill(x + 4, y + 4, x + GUI_WIDTH - 4, y + 24, 0xFF0D0D0D);
+        graphics.fill(x + 4, y + 4, x + GUI_WIDTH - 4, y + 24, UiTheme.SURFACE);
 
         // Thermometer rendern
         renderThermometer(graphics, x + THERMO_X, y + THERMO_Y);
@@ -82,7 +84,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
     private void renderThermometer(GuiGraphics graphics, int x, int y) {
         // Thermometer Rahmen
         graphics.fill(x - 2, y - 2, x + THERMO_WIDTH + 2, y + THERMO_HEIGHT + 2, 0xFF555555);
-        graphics.fill(x, y, x + THERMO_WIDTH, y + THERMO_HEIGHT, 0xFF1E1E1E);
+        graphics.fill(x, y, x + THERMO_WIDTH, y + THERMO_HEIGHT, UiTheme.SURFACE);
 
         // Temperatur-Zonen (von unten nach oben)
         int zoneHeight = THERMO_HEIGHT;
@@ -180,11 +182,11 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         int barHeight = 16;
 
         // Hintergrund
-        graphics.fill(x, y, x + barWidth, y + barHeight, 0xFF1E1E1E);
+        graphics.fill(x, y, x + barWidth, y + barHeight, UiTheme.SURFACE);
 
         // Rahmen
         graphics.fill(x - 1, y - 1, x + barWidth + 1, y + barHeight + 1, 0xFF555555);
-        graphics.fill(x, y, x + barWidth, y + barHeight, 0xFF2D2D2D);
+        graphics.fill(x, y, x + barWidth, y + barHeight, UiTheme.SLOT);
 
         // Progress füllen
         float progress = menu.getProgressPercent();
@@ -209,7 +211,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
 
         // Hintergrund
         graphics.fill(x - 1, y - 1, x + 131, y + 17, 0xFF555555);
-        graphics.fill(x, y, x + 130, y + 16, 0xFF2D2D2D);
+        graphics.fill(x, y, x + 130, y + 16, UiTheme.SLOT);
 
         // Qualitäts-Farbe
         int qualityColor = switch (expected) {
@@ -235,7 +237,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         int y = this.topPos;
 
         // Titel
-        graphics.drawString(this.font, Component.translatable("gui.reduction_kettle.title").getString(), x + 10, y + 8, 0xFFAA00, true);
+        graphics.drawString(this.font, Component.translatable("gui.reduction_kettle.title").getString(), x + 10, y + 8, 0xFFFFFF, false);
 
         // Anleitung
         graphics.drawString(this.font, Component.translatable("gui.reduction_kettle.instruction").getString(), x + 100, y + 160, 0xAAAAAA, false);
@@ -264,6 +266,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
                 mouseY >= y && mouseY < y + BUTTON_HEIGHT) {
                 isButtonPressed = true;
                 menu.setHeating(true);
+                Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 1);
                 return true;
             }
         }
@@ -275,6 +278,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         if (button == 0 && isButtonPressed) {
             isButtonPressed = false;
             menu.setHeating(false);
+            Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
         }
         return super.mouseReleased(mouseX, mouseY, button);
     }
@@ -285,6 +289,7 @@ public class ReductionKettleScreen extends AbstractContainerScreen<ReductionKett
         if (isButtonPressed) {
             isButtonPressed = false;
             menu.setHeating(false);
+            Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
         }
         super.onClose();
     }    @Override

@@ -7,13 +7,11 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.lang.reflect.Type;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,7 +49,7 @@ public class PlayerSettingsManager {
             // SICHERHEIT: Konvertiere zu ConcurrentHashMap
             settingsMap = loaded != null ? new ConcurrentHashMap<>(loaded) : new ConcurrentHashMap<>();
             LOGGER.info("Loaded settings for {} players", settingsMap.size());
-        } catch (IOException e) {
+        } catch (Exception e) {
             LOGGER.error("Failed to load player settings", e);
             settingsMap = new ConcurrentHashMap<>();
         }
@@ -62,13 +60,14 @@ public class PlayerSettingsManager {
      */
     public static void save() {
         try {
-            dataFile().getParentFile().mkdirs();
-            try (BufferedWriter writer = Files.newBufferedWriter(dataFile().toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(settingsMap, writer);
-            }
             needsSave = false;
-            LOGGER.debug("Saved settings for {} players", settingsMap.size());
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(settingsMap).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        needsSave = true;
+                        LOGGER.error("Failed to save player settings", e);
+                    });
         } catch (IOException e) {
+            needsSave = true;
             LOGGER.error("Failed to save player settings", e);
         }
     }
@@ -88,15 +87,6 @@ public class PlayerSettingsManager {
     public static PlayerSettings getSettings(UUID playerUUID) {
         String uuidStr = playerUUID.toString();
         return settingsMap.computeIfAbsent(uuidStr, k -> new PlayerSettings(playerUUID));
-    }
-
-    /**
-     * Aktualisiert die Einstellungen für einen Spieler
-     */
-    public static void updateSettings(UUID playerUUID, PlayerSettings settings) {
-        settings.setPlayerUUID(playerUUID.toString());
-        settingsMap.put(playerUUID.toString(), settings);
-        needsSave = true;
     }
 
     /**

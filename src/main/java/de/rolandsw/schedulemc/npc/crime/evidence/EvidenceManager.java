@@ -9,7 +9,6 @@ import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -102,30 +101,11 @@ public class EvidenceManager extends AbstractPersistenceManager<EvidenceManager.
     }
 
     /**
-     * Erstellt automatisch Zeugen-Beweis
-     */
-    public void addWitnessTestimony(UUID criminalUUID, UUID witnessNPCUUID,
-                                     BlockPos crimeLocation, float witnessCredibility,
-                                     String crimeDescription) {
-        addEvidence(criminalUUID, Evidence.EvidenceType.WITNESS_TESTIMONY,
-            crimeLocation, witnessCredibility / 100.0f,
-            "Zeugenaussage: " + crimeDescription, witnessNPCUUID);
-    }
-
-    /**
      * Erstellt "Auf frischer Tat ertappt" Beweis (z.B. bei Polizei-Verfolgung)
      */
     public void addCaughtInAct(UUID criminalUUID, BlockPos location, String description) {
         addEvidence(criminalUUID, Evidence.EvidenceType.CAUGHT_IN_ACT,
             location, 1.0f, description, null);
-    }
-
-    /**
-     * Erstellt Polizei-Bericht Beweis (z.B. bei Raid)
-     */
-    public void addPoliceReport(UUID criminalUUID, BlockPos location, String description) {
-        addEvidence(criminalUUID, Evidence.EvidenceType.POLICE_REPORT,
-            location, 0.85f, description, null);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -173,18 +153,21 @@ public class EvidenceManager extends AbstractPersistenceManager<EvidenceManager.
     }
 
     /**
+     * Multiplikator fuer die Haftzeit: 1.0, wenn die Option aus ist oder keine Beweise vorliegen.
+     */
+    public float jailMultiplier(UUID criminalUUID) {
+        if (!de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.POLICE_EVIDENCE_MULTIPLIER_ENABLED.get()
+                || getEvidence(criminalUUID).isEmpty()) {
+            return 1.0f;
+        }
+        return calculateSentenceMultiplier(criminalUUID);
+    }
+
+    /**
      * Gibt alle Beweise fuer einen Spieler zurueck
      */
     public List<Evidence> getEvidence(UUID criminalUUID) {
         return evidenceByCriminal.getOrDefault(criminalUUID, Collections.emptyList());
-    }
-
-    /**
-     * Gibt die Anzahl Beweise fuer einen Spieler zurueck
-     */
-    public int getEvidenceCount(UUID criminalUUID) {
-        List<Evidence> list = evidenceByCriminal.get(criminalUUID);
-        return list != null ? list.size() : 0;
     }
 
     /**

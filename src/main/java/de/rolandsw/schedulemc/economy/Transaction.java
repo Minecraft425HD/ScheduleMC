@@ -82,7 +82,8 @@ public class Transaction {
             .append(net.minecraft.network.chat.Component.literal(" \u00A77- \u00A7e"))
             .append(type.getDisplayComponent());
         if (description != null && !description.isEmpty()) {
-            msg.append(net.minecraft.network.chat.Component.literal(" \u00A77(" + description + ")"));
+            msg.append(net.minecraft.network.chat.Component.literal(" \u00A77(")
+                .append(de.rolandsw.schedulemc.util.StoredText.read(description)).append(")"));
         }
         return msg.append(net.minecraft.network.chat.Component.literal("\n  "))
             .append(net.minecraft.network.chat.Component.translatable("transaction.new_balance",

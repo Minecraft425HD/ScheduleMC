@@ -5,7 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -31,7 +31,7 @@ public class MessageNotificationOverlay {
     }
 
     @SubscribeEvent
-    public static void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
+    public static void onRenderOverlay(RenderGuiEvent.Post event) {
         EventHelper.handleEvent(() -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null) return;
@@ -77,7 +77,9 @@ public class MessageNotificationOverlay {
         int boxWidth = notification.boxWidth;
         int boxHeight = 40;
         int x = (screenWidth - boxWidth) / 2;
-        int y = 10;
+        // unter die Fahndungsanzeige ausweichen, solange sie sichtbar ist
+        int y = de.rolandsw.schedulemc.npc.crime.CrimeManager.getClientWantedLevel() > 0
+            || de.rolandsw.schedulemc.npc.crime.CrimeManager.getClientEscapeTime() > 0 ? 70 : 10;
 
         int alphaValue = (int)(alpha * 255);
         int bgColor = (alphaValue << 24) | 0x1C1C1C;

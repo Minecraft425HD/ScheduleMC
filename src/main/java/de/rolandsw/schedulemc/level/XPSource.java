@@ -41,7 +41,7 @@ public enum XPSource {
     CRAFT_MACHINE("Machine crafted", 10, false),
 
     // ═══════════════════════════════════════════════════════════
-    // SONSTIGES
+    // MISC
     // ═══════════════════════════════════════════════════════════
     DAILY_LOGIN("Daily login", 5, false),
     COMPLETE_ACHIEVEMENT("Achievement completed", 25, false),

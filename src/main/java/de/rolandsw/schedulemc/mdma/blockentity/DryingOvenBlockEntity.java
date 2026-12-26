@@ -1,8 +1,9 @@
 package de.rolandsw.schedulemc.mdma.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.items.MDMABaseItem;
-import de.rolandsw.schedulemc.mdma.items.MDMAItems;
 import de.rolandsw.schedulemc.mdma.items.MDMACrystalItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -22,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Trocknet MDMA-Base zu reinen Kristallen
  * Passiver Prozess
  */
-public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -44,7 +45,12 @@ public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsum
         if (!(stack.getItem() instanceof MDMABaseItem)) return false;
         if (inputCount >= CAPACITY || outputCount > 0) return false;
 
+        if (inputCount > 0 && inputQuality != MDMABaseItem.getQuality(stack)) return false;
+
         inputQuality = MDMABaseItem.getQuality(stack);
+
+        dryingProgress = dryingProgress * inputCount / (inputCount + 1);
+
         inputCount = Math.min(inputCount + 1, CAPACITY);
         if (dryingProgress == 0) isActive = true;
         setChanged();
@@ -65,7 +71,10 @@ public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsum
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -154,5 +163,43 @@ public class DryingOvenBlockEntity extends BlockEntity implements IUtilityConsum
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        if (inputCount > 0) contents.add(de.rolandsw.schedulemc.mdma.items.MDMABaseItem.create(inputQuality, inputCount));
+        contents.add(shownOutput());
+        inputCount = 0;
+        outputCount = 0;
+        dryingProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.base", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.MDMABaseItem,
+                FedMachine.units(this::addMDMABase),
+                () -> inputCount > 0 ? de.rolandsw.schedulemc.mdma.items.MDMABaseItem.create(inputQuality, inputCount) : ItemStack.EMPTY));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputCount > 0 ? de.rolandsw.schedulemc.mdma.items.MDMACrystalItem.create(inputQuality, outputCount) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress())};
     }
 }

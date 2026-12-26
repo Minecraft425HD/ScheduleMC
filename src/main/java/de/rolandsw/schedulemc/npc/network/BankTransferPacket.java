@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.npc.network;
 
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.EconomyManager;
-import de.rolandsw.schedulemc.economy.TransactionType;
 import de.rolandsw.schedulemc.npc.bank.TransferLimitTracker;
 import de.rolandsw.schedulemc.util.PacketHandler;
 import net.minecraft.ChatFormatting;
@@ -36,7 +35,7 @@ public class BankTransferPacket {
      */
     public static BankTransferPacket decode(FriendlyByteBuf buf) {
         return new BankTransferPacket(
-            buf.readUtf(16), // MC username max 16 chars
+            buf.readUtf(256), // handle() meldet unbekannte Namen
             buf.readDouble()
         );
     }
@@ -44,7 +43,7 @@ public class BankTransferPacket {
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
             // Prüfe ob Betrag positiv
-            if (amount <= 0) {
+            if (!Double.isFinite(amount) || amount <= 0) {
                 player.sendSystemMessage(Component.translatable("message.common.amount_positive")
                     .withStyle(ChatFormatting.RED));
                 return;
@@ -82,7 +81,9 @@ public class BankTransferPacket {
 
             // Finde Ziel-Spieler
             ServerPlayer targetPlayer = player.server.getPlayerList().getPlayerByName(targetPlayerName);
-            if (targetPlayer == null) {
+            // Auch wer gerade nicht online ist, kann Geld bekommen - er muss nur schon einmal hier gewesen sein
+            var known = targetPlayer == null ? de.rolandsw.schedulemc.player.PlayerTracker.findByName(targetPlayerName) : null;
+            if (targetPlayer == null && known == null) {
                 player.sendSystemMessage(Component.translatable("message.common.player_not_found_prefix")
                     .withStyle(ChatFormatting.RED)
                     .append(Component.literal(targetPlayerName)
@@ -90,7 +91,7 @@ public class BankTransferPacket {
                 return;
             }
 
-            UUID targetUUID = targetPlayer.getUUID();
+            UUID targetUUID = targetPlayer != null ? targetPlayer.getUUID() : known.getUuid();
 
             // Prüfe ob nicht an sich selbst
             if (player.getUUID().equals(targetUUID)) {
@@ -135,7 +136,7 @@ public class BankTransferPacket {
                 // Erfolgs-Nachricht an Sender
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("💸 ").append(Component.translatable("message.bank.transfer_header"))
+                player.sendSystemMessage(Component.literal("").append(Component.translatable("message.bank.transfer_header"))
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("message.bank.transfer_successful")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
@@ -166,10 +167,11 @@ public class BankTransferPacket {
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
 
-                // Benachrichtigung an Empfänger
+                // Benachrichtigung an Empfänger (offline: er sieht die Buchung im Verlauf)
+                if (targetPlayer != null) {
                 targetPlayer.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                targetPlayer.sendSystemMessage(Component.literal("💰 ").append(Component.translatable("message.bank.transfer_received"))
+                targetPlayer.sendSystemMessage(Component.literal("").append(Component.translatable("message.bank.transfer_received"))
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("network.bank.money_received")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
@@ -187,6 +189,7 @@ public class BankTransferPacket {
                         .withStyle(ChatFormatting.AQUA)));
                 targetPlayer.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
+                }
             } else {
                 // Atomare Prüfung fehlgeschlagen - nicht genug Geld
                 player.sendSystemMessage(Component.translatable("message.bank.transfer_insufficient_funds")

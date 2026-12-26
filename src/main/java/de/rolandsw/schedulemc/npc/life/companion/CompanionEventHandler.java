@@ -4,8 +4,6 @@ import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -102,6 +100,22 @@ public class CompanionEventHandler {
         npc.discard();
     }
 
+    /**
+     * Kills by the owner give the active companions a little experience.
+     */
+    @SubscribeEvent
+    public static void onOwnerKill(LivingDeathEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+        if (event.getEntity() instanceof CustomNPCEntity || event.getEntity() instanceof ServerPlayer) return;
+        if (!(player.level() instanceof ServerLevel level)) return;
+        CompanionManager manager = CompanionManager.getManager(level);
+        for (CompanionData companion : manager.getCompanions(player.getUUID())) {
+            if (manager.isActive(companion.getCompanionUUID())) {
+                grantExperience(companion.getCompanionUUID(), level, 2);
+            }
+        }
+    }
+
     // ═══════════════════════════════════════════════════════════
     // PLAYER EVENTS
     // ═══════════════════════════════════════════════════════════
@@ -149,9 +163,51 @@ public class CompanionEventHandler {
 
         // Interaktion registrieren
         companionData.onOwnerInteraction();
+    }
 
-        // Hier könnte ein Companion-GUI geöffnet werden
-        // openCompanionGUI(player, companionData);
+    /**
+     * Oeffnet die Tasche eines beschworenen Begleiters, wenn der Spieler sein Besitzer ist.
+     *
+     * @return true, wenn das Fenster geoeffnet wurde
+     */
+    public static boolean openInventory(ServerPlayer player, CustomNPCEntity npc) {
+        CompanionData data = getCompanionData(npc, player.serverLevel());
+        if (data == null || !player.getUUID().equals(data.getOwnerUUID())) return false;
+
+        CompanionManager manager = CompanionManager.getManager(player.serverLevel());
+        int rows = data.getInventory().size() / 9;
+        var bag = new net.minecraft.world.SimpleContainer(rows * 9) {
+            private boolean loading = true;
+
+            {
+                for (int i = 0; i < getContainerSize(); i++) setItem(i, data.getInventory().get(i).copy());
+                loading = false;
+            }
+
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                if (loading) return;
+                for (int i = 0; i < getContainerSize(); i++) data.getInventory().set(i, getItem(i).copy());
+                manager.markDirty();
+            }
+
+            @Override
+            public boolean stillValid(net.minecraft.world.entity.player.Player user) {
+                return npc.isAlive() && user.distanceToSqr(npc) <= 64;
+            }
+        };
+        var menu = switch (rows) {
+            case 1 -> net.minecraft.world.inventory.MenuType.GENERIC_9x1;
+            case 2 -> net.minecraft.world.inventory.MenuType.GENERIC_9x2;
+            case 3 -> net.minecraft.world.inventory.MenuType.GENERIC_9x3;
+            default -> net.minecraft.world.inventory.MenuType.GENERIC_9x4;
+        };
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (id, inventory, user) -> new net.minecraft.world.inventory.ChestMenu(menu, id, inventory, bag, rows),
+                de.rolandsw.schedulemc.util.Tx.c("Bag of %s", data.getName())));
+        data.onOwnerInteraction();
+        return true;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -177,9 +233,9 @@ public class CompanionEventHandler {
         if (ownerUUID == null) return;
 
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-        if (owner != null) {  // NOPMD - intentionaler Stub
-            // Hier könnte eine Nachricht gesendet werden
-            // owner.displayClientMessage(Component.literal("Dein Begleiter ist schwer verletzt!"), true);
+        if (owner != null) {
+            owner.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c(
+                "§c%s is badly wounded!", companionData.getName()), true);
         }
     }
 
@@ -191,11 +247,9 @@ public class CompanionEventHandler {
         if (ownerUUID == null) return;
 
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-        if (owner != null) {  // NOPMD - intentionaler Stub
-            // owner.displayClientMessage(
-            //     Component.literal(companionData.getName() + " was defeated!"),
-            //     false
-            // );
+        if (owner != null) {
+            owner.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                "§c%s was defeated and needs healing.", companionData.getName()));
         }
     }
 
@@ -212,11 +266,9 @@ public class CompanionEventHandler {
 
         // Besitzer benachrichtigen
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(ownerUUID);
-        if (owner != null) {  // NOPMD - intentionaler Stub
-            // owner.displayClientMessage(
-            //     Component.literal(companionData.getName() + " hat dich verlassen!"),
-            //     false
-            // );
+        if (owner != null) {
+            owner.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+                "§c%s has left you - their loyalty is gone.", companionData.getName()));
         }
 
         // Entity wird zu normalem NPC
@@ -238,7 +290,12 @@ public class CompanionEventHandler {
 
         for (CompanionData companion : companions) {
             if (manager.isActive(companion.getCompanionUUID())) {
-                companion.giveCommand(command);
+                if (companion.giveCommand(command) && command == CompanionData.CompanionCommand.STAY) {
+                    CustomNPCEntity entity = manager.summon(player, companion.getCompanionUUID());
+                    if (entity != null) {
+                        companion.setWaitPosition(entity.blockPosition()); // ohne Position laeuft "Warten" ins Leere
+                    }
+                }
             }
         }
     }
@@ -282,14 +339,11 @@ public class CompanionEventHandler {
             return false;
         }
 
-        // Kosten prüfen und abziehen
-        net.minecraft.nbt.CompoundTag playerData = player.getPersistentData().getCompound("ScheduleMC");
-        long money = playerData.getLong("wallet");
-
-        if (money < cost) return false;
-
-        playerData.putLong("wallet", money - cost);
-        player.getPersistentData().put("ScheduleMC", playerData);
+        // Kosten abbuchen (Konto)
+        if (!de.rolandsw.schedulemc.economy.EconomyManager.withdraw(player.getUUID(), cost,
+                de.rolandsw.schedulemc.economy.TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.companion_healing"))) {
+            return false;
+        }
 
         // Heilen
         data.heal(data.getMaxHealth());

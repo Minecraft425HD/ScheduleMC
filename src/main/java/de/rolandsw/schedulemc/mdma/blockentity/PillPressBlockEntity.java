@@ -1,12 +1,15 @@
 package de.rolandsw.schedulemc.mdma.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.PillColor;
 import de.rolandsw.schedulemc.mdma.PillDesign;
 import de.rolandsw.schedulemc.mdma.items.BindingAgentItem;
 import de.rolandsw.schedulemc.mdma.items.EcstasyPillItem;
 import de.rolandsw.schedulemc.mdma.items.PillDyeItem;
-import de.rolandsw.schedulemc.mdma.items.MDMAItems;
 import de.rolandsw.schedulemc.mdma.items.MDMACrystalItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -32,7 +35,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * - Perfekt = Beste Qualität
  * - Zu spät = Pille ungleichmäßig (mittlere Qualität)
  */
-public class PillPressBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class PillPressBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
 
@@ -45,7 +48,7 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
 
     // Zustände
     private int crystalCount = 0;
-    private int binding_agentCount = 0;
+    private int bindingAgentCount = 0;
     private MDMAQuality inputQuality = MDMAQuality.POOR;
     private PillDesign selectedDesign = PillDesign.TESLA;
     private PillColor selectedColor = PillColor.PINK;
@@ -67,6 +70,8 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         if (!(stack.getItem() instanceof MDMACrystalItem)) return false;
         if (crystalCount >= 16 || !outputItem.isEmpty()) return false;
 
+        if (crystalCount > 0 && inputQuality != MDMACrystalItem.getQuality(stack)) return false;
+
         inputQuality = MDMACrystalItem.getQuality(stack);
         crystalCount = Math.min(crystalCount + 1, 16);
         setChanged();
@@ -75,9 +80,9 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
 
     public boolean addBindingAgent(ItemStack stack) {
         if (!(stack.getItem() instanceof BindingAgentItem)) return false;
-        if (binding_agentCount >= 16) return false;
+        if (bindingAgentCount >= 16) return false;
 
-        binding_agentCount = Math.min(binding_agentCount + 1, 16);
+        bindingAgentCount = Math.min(bindingAgentCount + 1, 16);
         setChanged();
         return true;
     }
@@ -102,20 +107,11 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         }
     }
 
-    public void cycleColor() {
-        int next = (selectedColor.ordinal() + 1) % PillColor.values().length;
-        selectedColor = PillColor.values()[next];
-        setChanged();
-        if (level != null) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-        }
-    }
-
     /**
      * Startet das Minigame
      */
     public boolean startMinigame(UUID playerUUID) {
-        if (crystalCount <= 0 || binding_agentCount <= 0 || !outputItem.isEmpty() || isMinigameActive) {
+        if (crystalCount <= 0 || bindingAgentCount <= 0 || !outputItem.isEmpty() || isMinigameActive) {
             return false;
         }
 
@@ -133,26 +129,25 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
      * Spieler drückt den Press-Button
      * Gibt Timing-Score zurück (0.0 - 1.0)
      */
+    /** Bewertung eines Tastendrucks zum Zeitpunkt tick (0.1 bis 1.0). */
+    public static double timingScore(int tick) {
+        if (tick >= PERFECT_WINDOW_START && tick <= PERFECT_WINDOW_END) {
+            int perfectCenter = (PERFECT_WINDOW_START + PERFECT_WINDOW_END) / 2;
+            return 1.0 - (Math.abs(tick - perfectCenter) / 10.0) * 0.1;
+        }
+        if (tick >= GOOD_WINDOW_START && tick <= GOOD_WINDOW_END) {
+            return 0.6 + (0.3 * (1.0 - Math.abs(tick - 30) / 15.0));
+        }
+        if (tick < GOOD_WINDOW_START) {
+            return 0.2 + (tick / (double) GOOD_WINDOW_START) * 0.3;
+        }
+        return Math.max(0.1, 0.5 - ((tick - GOOD_WINDOW_END) / 20.0) * 0.4);
+    }
+
     public double pressButton() {
         if (!isMinigameActive || !waitingForPress) return 0;
 
-        // Berechne Timing-Score
-        double score;
-        if (minigameTick >= PERFECT_WINDOW_START && minigameTick <= PERFECT_WINDOW_END) {
-            // Perfekt!
-            int perfectCenter = (PERFECT_WINDOW_START + PERFECT_WINDOW_END) / 2;
-            double distanceFromPerfect = Math.abs(minigameTick - perfectCenter);
-            score = 1.0 - (distanceFromPerfect / 10.0) * 0.1; // 0.9 - 1.0
-        } else if (minigameTick >= GOOD_WINDOW_START && minigameTick <= GOOD_WINDOW_END) {
-            // Gut
-            score = 0.6 + (0.3 * (1.0 - Math.abs(minigameTick - 30) / 15.0));
-        } else if (minigameTick < GOOD_WINDOW_START) {
-            // Zu früh
-            score = 0.2 + (minigameTick / (double) GOOD_WINDOW_START) * 0.3;
-        } else {
-            // Zu spät
-            score = Math.max(0.1, 0.5 - ((minigameTick - GOOD_WINDOW_END) / 20.0) * 0.4);
-        }
+        double score = timingScore(minigameTick);
 
         lastTimingScore = score;
         waitingForPress = false;
@@ -174,9 +169,9 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         }
 
         // Verbrauche Ressourcen
-        int pillsToMake = Math.min(crystalCount, binding_agentCount);
+        int pillsToMake = Math.min(crystalCount, bindingAgentCount);
         crystalCount -= pillsToMake;
-        binding_agentCount -= pillsToMake;
+        bindingAgentCount -= pillsToMake;
 
         outputItem = EcstasyPillItem.create(finalQuality, selectedDesign, selectedColor, pillsToMake);
 
@@ -206,7 +201,7 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
 
         if (isMinigameActive && waitingForPress) {
-            minigameTick = Math.min(minigameTick + 1, PERFECT_WINDOW_START);
+            minigameTick = Math.min(minigameTick + 1, PRESS_CYCLE_TICKS);
 
             // Timeout - automatisch schlechte Qualität
             if (minigameTick >= PRESS_CYCLE_TICKS) {
@@ -241,11 +236,10 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     public boolean isWaitingForPress() { return waitingForPress; }
     public int getMinigameTick() { return minigameTick; }
     public int getPressCycleTicks() { return PRESS_CYCLE_TICKS; }
-    public float getMinigameProgress() { return (float) minigameTick / PRESS_CYCLE_TICKS; }
     public boolean hasOutput() { return !outputItem.isEmpty(); }
-    public boolean canStart() { return crystalCount > 0 && binding_agentCount > 0 && outputItem.isEmpty() && !isMinigameActive; }
+    public boolean canStart() { return crystalCount > 0 && bindingAgentCount > 0 && outputItem.isEmpty() && !isMinigameActive; }
     public int getCrystalCount() { return crystalCount; }
-    public int getBindingAgentCount() { return binding_agentCount; }
+    public int getBindingAgentCount() { return bindingAgentCount; }
     public PillDesign getSelectedDesign() { return selectedDesign; }
     public PillColor getSelectedColor() { return selectedColor; }
     public MDMAQuality getInputQuality() { return inputQuality; }
@@ -271,8 +265,8 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Kristall", crystalCount);
-        tag.putInt("Bindemittel", binding_agentCount);
+        tag.putInt("Crystal", crystalCount);
+        tag.putInt("BindingAgent", bindingAgentCount);
         tag.putString("Quality", inputQuality.name());
         tag.putString("Design", selectedDesign.name());
         tag.putString("Color", selectedColor.name());
@@ -293,8 +287,8 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        crystalCount = tag.getInt("Kristall");
-        binding_agentCount = tag.getInt("Bindemittel");
+        crystalCount = tag.getInt("Crystal");
+        bindingAgentCount = tag.getInt("BindingAgent");
         if (tag.contains("Quality")) {
             try { inputQuality = MDMAQuality.valueOf(tag.getString("Quality")); }
             catch (IllegalArgumentException e) { inputQuality = MDMAQuality.POOR; }
@@ -328,5 +322,82 @@ public class PillPressBlockEntity extends BlockEntity implements IUtilityConsume
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        if (crystalCount > 0) contents.add(de.rolandsw.schedulemc.mdma.items.MDMACrystalItem.create(inputQuality, crystalCount));
+        contents.add(FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.BINDING_AGENT.get(), bindingAgentCount));
+        contents.add(outputItem);
+        crystalCount = 0;
+        bindingAgentCount = 0;
+        outputItem = ItemStack.EMPTY;
+        isMinigameActive = false;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.crystal", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.MDMACrystalItem,
+                FedMachine.units(this::addMDMACrystal),
+                () -> crystalCount > 0 ? de.rolandsw.schedulemc.mdma.items.MDMACrystalItem.create(inputQuality, crystalCount) : ItemStack.EMPTY),
+            new FedMachine.Input("gui.machine.slot.binder", s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.BindingAgentItem,
+                FedMachine.units(this::addBindingAgent),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.mdma.items.MDMAItems.BINDING_AGENT.get(), bindingAgentCount)),
+            new FedMachine.Input("gui.machine.slot.dye",
+                s -> s.getItem() instanceof de.rolandsw.schedulemc.mdma.items.PillDyeItem,
+                (carried, player, onlyOne) -> {
+                    if (addPillDye(carried) && !player.isCreative()) {
+                        carried.shrink(1);
+                    }
+                    return carried;
+                }, () -> ItemStack.EMPTY));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputItem.copy();
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{0, selectedDesign.ordinal(), selectedColor.ordinal(), canStart() ? 1 : 0, isMinigameActive() ? 1 : 0};
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        String color = de.rolandsw.schedulemc.mdma.PillColor.values()[values[2]].getColoredName().getString();
+        return List.of(Component.translatable("gui.machine.color", color),
+            Component.translatable(values[3] == 1 ? "gui.machine.ready" : "gui.machine.idle"));
+    }
+
+    @Override
+    public List<FedMachine.Action> actions(int[] values) {
+        String design = de.rolandsw.schedulemc.mdma.PillDesign.values()[values[1]].getColoredName().getString();
+        return List.of(
+            new FedMachine.Action(Component.translatable("gui.machine.action.design", design), values[4] == 0),
+            new FedMachine.Action(Component.translatable("gui.machine.action.press"), values[3] == 1));
+    }
+
+    @Override
+    public void runAction(int id, ServerPlayer player) {
+        if (id == 0 && !isMinigameActive()) {
+            cycleDesign();
+        } else if (id == 1 && startMinigame(player.getUUID())) {
+            net.minecraftforge.network.NetworkHooks.openScreen(player, new net.minecraft.world.SimpleMenuProvider(
+                (containerId, inventory, p) -> new de.rolandsw.schedulemc.mdma.menu.PillPressMenu(containerId, inventory, this),
+                Component.translatable("block.schedulemc.pill_press")), worldPosition);
+        }
     }
 }

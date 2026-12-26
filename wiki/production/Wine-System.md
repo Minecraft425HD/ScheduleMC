@@ -136,10 +136,3 @@ Reben werden in sortenspezifische Rebstock-Toepfe gepflanzt:
 | wine_bottling_station | Abfuellstation |
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

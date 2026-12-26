@@ -30,11 +30,16 @@ public class SecretDoorBlockEntityRenderer implements BlockEntityRenderer<Secret
 
         // Tarnung bestimmen (Standard: Steinquader)
         Block camoBlock = be.getCamoBlock();
-        BlockState renderState = (camoBlock != null ? camoBlock : Blocks.STONE_BRICKS).defaultBlockState();
+        BlockState renderState = (camoBlock != null ? camoBlock : defaultLook(be)).defaultBlockState();
 
         // Block rendern
         Minecraft.getInstance().getBlockRenderer()
             .renderSingleBlock(renderState, poseStack, bufferSource, packedLight, packedOverlay);
+    }
+
+    static Block defaultLook(SecretDoorBlockEntity be) {
+        return be.getBlockState().is(de.rolandsw.schedulemc.secretdoors.SecretDoors.GARAGE_DOOR.get())
+                ? de.rolandsw.schedulemc.secretdoors.SecretDoors.GARAGE_PANEL.get() : Blocks.STONE_BRICKS;
     }
 
     @Override

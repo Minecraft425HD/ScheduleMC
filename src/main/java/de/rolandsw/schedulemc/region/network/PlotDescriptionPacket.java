@@ -36,7 +36,7 @@ public class PlotDescriptionPacket {
      */
     public static PlotDescriptionPacket decode(FriendlyByteBuf buffer) {
         String plotId = buffer.readUtf(256);
-        String description = buffer.readUtf(16);
+        String description = buffer.readUtf(256); // zu lange Texte beantwortet handle() mit einer Meldung
         return new PlotDescriptionPacket(plotId, description);
     }
 
@@ -45,6 +45,7 @@ public class PlotDescriptionPacket {
      */
     public static void handle(PlotDescriptionPacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             PlotRegion plot = PlotManager.getPlot(msg.plotId);
 
             if (plot == null) {
@@ -65,7 +66,7 @@ public class PlotDescriptionPacket {
             }
 
             plot.setDescription(msg.description.trim());
-            PlotManager.savePlots();
+            PlotManager.markDirty(); // written with the periodic save
 
             player.sendSystemMessage(Component.translatable("message.plot.description_updated"));
         });

@@ -69,6 +69,11 @@ public class RoadBlockDetector {
         if (roadBlocks.isEmpty()) {
             loadDefaults();
         }
+
+        // Fahrbahn und Mittelstreifen der mitgebauten Stadt (CityBuilder) sind immer Strasse, auch in
+        // Welten, deren Konfiguration aelter ist
+        roadBlocks.add(net.minecraft.world.level.block.Blocks.GRAY_CONCRETE);
+        roadBlocks.add(net.minecraft.world.level.block.Blocks.YELLOW_CONCRETE);
     }
 
     /**
@@ -192,50 +197,6 @@ public class RoadBlockDetector {
      */
     public static boolean isRoadAt(WorldMapData mapData, BlockPos pos) {
         return isRoadAt(mapData, pos.getX(), pos.getZ());
-    }
-
-    /**
-     * Gibt die Anzahl der konfigurierten Straßenblöcke zurück
-     *
-     * @return Anzahl der Straßenblöcke
-     */
-    public static int getRoadBlockCount() {
-        if (!initialized) {
-            initialize();
-        }
-        return roadBlocks.size();
-    }
-
-    /**
-     * Fügt einen Straßenblock manuell hinzu (für Tests/Runtime)
-     *
-     * @param block Der hinzuzufügende Block
-     */
-    public static void addRoadBlock(Block block) {
-        if (block != null) {
-            roadBlocks.add(block);
-        }
-    }
-
-    /**
-     * Entfernt einen Straßenblock (für Tests/Runtime)
-     *
-     * @param block Der zu entfernende Block
-     */
-    public static void removeRoadBlock(Block block) {
-        roadBlocks.remove(block);
-    }
-
-    /**
-     * Gibt alle konfigurierten Straßenblöcke zurück
-     *
-     * @return Set der Straßenblöcke (unmodifiable)
-     */
-    public static Set<Block> getRoadBlocks() {
-        if (!initialized) {
-            initialize();
-        }
-        return Set.copyOf(roadBlocks);
     }
 
     /**

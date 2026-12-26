@@ -151,19 +151,4 @@ public class LevelRequirements {
         return (int) (BASE_XP * Math.pow(level, EXPONENT));
     }
 
-    /**
-     * Gibt die vollständige XP-Tabelle zurück (für Debug/Admin).
-     */
-    public static String getFullXPTable() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("§6═══ XP-Tabelle ═══\n");
-
-        for (int level = 1; level <= MAX_LEVEL; level++) {
-            int xp = XP_TABLE[level];
-            int diff = level > 1 ? xp - XP_TABLE[level - 1] : xp;
-            sb.append(String.format("§7Level §f%2d§7: §f%,6d XP §7(+%,d)\n", level, xp, diff));
-        }
-
-        return sb.toString();
-    }
 }

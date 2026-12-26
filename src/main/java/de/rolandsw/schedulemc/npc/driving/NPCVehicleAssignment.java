@@ -44,15 +44,6 @@ public class NPCVehicleAssignment extends SavedData {
     }
 
     /**
-     * Registriert einen NPC als Polizei (bekommt immer Fahrzeug + blaue Farbe)
-     */
-    public void registerPoliceNPC(UUID npcId) {
-        policeNPCs.add(npcId);
-        vehicleColors.put(npcId, 3); // Blau = Index 3
-        setDirty();
-    }
-
-    /**
      * Gibt die Fahrzeugfarbe des NPCs zurueck (0-4)
      */
     public int getVehicleColor(UUID npcId) {

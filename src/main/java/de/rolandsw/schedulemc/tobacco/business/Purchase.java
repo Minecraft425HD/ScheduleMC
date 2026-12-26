@@ -2,7 +2,6 @@ package de.rolandsw.schedulemc.tobacco.business;
 
 import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
 import de.rolandsw.schedulemc.tobacco.TobaccoType;
-import net.minecraft.nbt.CompoundTag;
 
 /**
  * Einzelner Tabak-Kauf (für History)
@@ -22,34 +21,6 @@ public class Purchase {
         this.weight = weight;
         this.price = price;
         this.day = day;
-    }
-
-    public CompoundTag toNBT() {
-        CompoundTag tag = new CompoundTag();
-        tag.putString("PlayerUUID", playerUUID);
-        tag.putString("Type", type.name());
-        tag.putString("Quality", quality.name());
-        tag.putInt("Weight", weight);
-        tag.putDouble("Price", price);
-        tag.putLong("Day", day);
-        return tag;
-    }
-
-    public static Purchase fromNBT(CompoundTag tag) {
-        TobaccoType type;
-        try { type = TobaccoType.valueOf(tag.getString("Type")); }
-        catch (IllegalArgumentException e) { type = TobaccoType.values()[0]; }
-        TobaccoQuality quality;
-        try { quality = TobaccoQuality.valueOf(tag.getString("Quality")); }
-        catch (IllegalArgumentException e) { quality = TobaccoQuality.values()[0]; }
-        return new Purchase(
-            tag.getString("PlayerUUID"),
-            type,
-            quality,
-            tag.getInt("Weight"),
-            tag.getDouble("Price"),
-            tag.getLong("Day")
-        );
     }
 
     // Getters

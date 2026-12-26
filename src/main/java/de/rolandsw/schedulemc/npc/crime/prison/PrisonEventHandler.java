@@ -33,11 +33,18 @@ public class PrisonEventHandler {
         EventHelper.handleEvent(() -> {
             if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-            PrisonManager manager = PrisonManager.getInstance();
-            if (manager.isPrisoner(player.getUUID())) {
-                manager.onPlayerLogin(player);
-            }
+            PrisonManager.getInstance().onPlayerLogin(player); // ohne Haftakte raeumt das alte Vermerke ab
         }, "onPrisonerLogin");
+    }
+
+    // Nach dem Krankenhaus-Spawn: ein Haeftling gehoert zurueck in die Zelle
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        EventHelper.handleEvent(() -> {
+            if (event.getEntity() instanceof ServerPlayer player) {
+                PrisonManager.getInstance().returnToCell(player);
+            }
+        }, "onPrisonerRespawn");
     }
 
     @SubscribeEvent

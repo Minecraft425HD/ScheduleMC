@@ -9,14 +9,12 @@ import de.rolandsw.schedulemc.vehicle.blocks.ModBlocks;
 import de.rolandsw.schedulemc.vehicle.fluids.ModFluids;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager;
 import de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry;
-import de.rolandsw.schedulemc.vehicle.net.MessageStartFuel;
+import de.rolandsw.schedulemc.vehicle.entity.VehicleEntity;
+import de.rolandsw.schedulemc.vehicle.network.VehicleNetwork;
 import de.rolandsw.schedulemc.vehicle.sounds.ModSounds;
 import de.rolandsw.schedulemc.vehicle.sounds.SoundLoopTileentity;
 import de.rolandsw.schedulemc.vehicle.sounds.SoundLoopTileentity.ISoundLoopable;
-import de.rolandsw.schedulemc.economy.WalletManager;
-import de.maxhenkel.corelib.CachedValue;
-import de.maxhenkel.corelib.blockentity.ITickableBlockEntity;
-import de.maxhenkel.corelib.item.ItemUtils;
+import de.rolandsw.schedulemc.vehicle.util.ContainerNbt;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +43,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class TileEntityFuelStation extends TileEntityBase implements ITickableBlockEntity, IFluidHandler, ISoundLoopable {
+public class TileEntityFuelStation extends TileEntityBase implements IFluidHandler, ISoundLoopable {
 
     private FluidStack storage;
 
@@ -101,7 +99,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         this.trading = new SimpleContainer(2);
         this.owner = new UUID(0L, 0L);
         this.storage = FluidStack.EMPTY;
-        this.tradeAmount = 1000;
+        this.tradeAmount = 0; // ohne Tauschhandel wird auf Rechnung getankt
 
         // Registriere Zapfsäule
         if (this.fuelStationId == null) {
@@ -111,10 +109,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
 
     public UUID getFuelStationId() {
         return fuelStationId;
-    }
-
-    public String getShopPlotId() {
-        return shopPlotId;
     }
 
     public void setShopPlotId(String shopPlotId) {
@@ -225,7 +219,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
             return;
         }
 
-        if (level.getGameTime() % 100 == 0) {
+        // die Preise gleich beim Aufstellen abgleichen, sonst zeigt das Menü bis zu 5 s lang 0 an
+        if (level.getGameTime() % 100 == 0 || morningPrice == 0 && eveningPrice == 0) {
             fixTop();
             // Sync price config to client via NBT
             int newMorning = ModConfigHandler.VEHICLE_SERVER.fuelStationMorningPricePer10mb.get();
@@ -267,7 +262,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
 
             Main.LOGGER.debug("[FuelStation] Current price: {}€ per 10mB (tradeAmount: {})", pricePerUnit, tradeAmount);
 
-            if (tradeAmount <= 0) {
+            // Ohne hinterlegte Tauschware immer auf Rechnung (sonst gaebe es Treibstoff umsonst)
+            if (tradeAmount <= 0 || trading.getItem(0).isEmpty()) {
                 // If no trade amount set, fuel on credit (bill payment system)
                 if (pricePerUnit > 0) {
                     // Find the player who owns the fueling entity
@@ -282,7 +278,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                             totalFueledThisSession = 0;
 
                             // Send welcome message with price
-                            String timeOfDay = getCurrentPrice() == ModConfigHandler.VEHICLE_SERVER.fuelStationMorningPricePer10mb.get() ? "Tag" : "Nacht";
+                            String timeOfDay = getCurrentPrice() == ModConfigHandler.VEHICLE_SERVER.fuelStationMorningPricePer10mb.get() ? "message.fuel.time_day" : "message.fuel.time_night";
                             String stationName = FuelStationRegistry.getDisplayName(fuelStationId);
                             player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
                             player.sendSystemMessage(Component.literal("⛽ ").withStyle(ChatFormatting.YELLOW)
@@ -292,7 +288,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
                             player.sendSystemMessage(Component.literal("ID: ").withStyle(ChatFormatting.GRAY)
                                 .append(Component.literal(fuelStationId.toString().substring(0, 8) + "...").withStyle(ChatFormatting.DARK_GRAY)));
                             player.sendSystemMessage(Component.translatable("message.common.current_price_prefix").withStyle(ChatFormatting.GRAY)
-                                .append(Component.literal(timeOfDay).withStyle(ChatFormatting.AQUA))
+                                .append(Component.translatable(timeOfDay).withStyle(ChatFormatting.AQUA))
                                 .append(Component.literal("): ").withStyle(ChatFormatting.GRAY))
                                 .append(de.rolandsw.schedulemc.util.MoneyText.of((double)pricePerUnit, 2).withStyle(ChatFormatting.GREEN))
                                 .append(Component.translatable("vehicle.fuel_station.per_10mb").withStyle(ChatFormatting.GRAY)));
@@ -373,7 +369,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         Player player = level.getPlayerByUUID(playerUUID);
         if (player != null) {
             player.sendSystemMessage(Component.literal("═══════════════════════════════").withStyle(ChatFormatting.GOLD));
-            player.sendSystemMessage(Component.literal("📄 ").withStyle(ChatFormatting.YELLOW)
+            player.sendSystemMessage(Component.literal("").withStyle(ChatFormatting.YELLOW)
                 .append(Component.translatable("gui.fuel.bill_title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
             player.sendSystemMessage(Component.translatable("message.fuel.pump_label").withStyle(ChatFormatting.GRAY)
                 .append(Component.literal(FuelStationRegistry.getDisplayName(fuelStationId)).withStyle(ChatFormatting.AQUA)));
@@ -417,6 +413,13 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
      * Morning (0-12000 ticks / 6:00-18:00): higher price
      * Evening (12000-24000 ticks / 18:00-6:00): lower price
      */
+    /** Kanister an der Zapfsaeule: wird wie Tanken auf Rechnung gestellt. */
+    public void billCanister(Player player, int amount) {
+        if (amount <= 0 || getCurrentPrice() <= 0) return;
+        double cost = getCurrentPrice() / 1000.0 * amount * (1.0 + ModConfigHandler.COMMON.TAX_SALES_RATE.get());
+        sendFuelBillToPlayer(player.getUUID(), amount, cost);
+    }
+
     private int getCurrentPrice() {
         long dayTime = level.getDayTime() % 24000;
 
@@ -438,7 +441,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         if (box == null) {
             return null;
         }
-        List<Entity> entities = level.getEntitiesOfClass(Entity.class, box);
+        List<Entity> entities = new ArrayList<>(VehicleEntity.vehiclesIn(level, box));
+        entities.addAll(level.getEntitiesOfClass(Entity.class, box));
 
         Entity vehicleWithFluidHandler = null;
 
@@ -530,7 +534,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
     }
 
     public boolean isValidFluid(Fluid f) {
-        return ModConfigHandler.VEHICLE_SERVER.fuelStationValidFuelList.stream().anyMatch(fluidTag -> fluidTag.contains(f));
+        return f == ModFluids.DIESEL.get() || ModConfigHandler.VEHICLE_SERVER.isValidFuel(f);
     }
 
     public void setOwner(UUID owner) {
@@ -574,9 +578,9 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
             compound.put("fluid", comp);
         }
 
-        ItemUtils.saveInventory(compound, "inventory", inventory);
+        ContainerNbt.save(compound, "inventory", inventory);
 
-        ItemUtils.saveInventory(compound, "trading", trading);
+        ContainerNbt.save(compound, "trading", trading);
 
         compound.putInt("trade_amount", tradeAmount);
         compound.putInt("free_amount", freeAmountLeft);
@@ -607,8 +611,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
             storage = FluidStack.loadFluidStackFromNBT(comp);
         }
 
-        ItemUtils.readInventory(compound, "inventory", inventory);
-        ItemUtils.readInventory(compound, "trading", trading);
+        ContainerNbt.read(compound, "inventory", inventory);
+        ContainerNbt.read(compound, "trading", trading);
 
         tradeAmount = compound.getInt("trade_amount");
         freeAmountLeft = compound.getInt("free_amount");
@@ -647,22 +651,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         return this.fuelCounter;
     }
 
-    public void setStorage(FluidStack storage) {
-        this.storage = storage;
-        setChanged();
-        synchronize();
-    }
-
-    public FluidStack getStorage() {
-        return storage;
-    }
-
-    public void setFuelCounter(int fuelCounter) {
-        this.fuelCounter = fuelCounter;
-        setChanged();
-        synchronize();
-    }
-
     public void setFueling(boolean isFueling) {
         if (fluidHandlerInFront == null) {
             return;
@@ -687,8 +675,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         }
     }
 
-    final private CachedValue<Vec3> center = new CachedValue<>(() -> new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY() + 1.5D, worldPosition.getZ() + 0.5D));
-
     @Nullable
     private Entity searchEntityWithFluidHandlerInFront() {
         if (level == null) {
@@ -698,9 +684,15 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         if (box == null) {
             return null;
         }
+        Vec3 center = new Vec3(worldPosition.getX() + 0.5D, worldPosition.getY() + 1.5D, worldPosition.getZ() + 0.5D);
+        // Fahrzeuge zählen mit der ganzen Hitbox, nicht nur mit ihrer Mitte
+        VehicleEntity vehicle = VehicleEntity.vehiclesIn(level, box).stream()
+                .min(Comparator.comparingDouble(o -> o.distanceToSqr(center)))
+                .orElse(null);
+        if (vehicle != null) return vehicle;
         return level.getEntitiesOfClass(Entity.class, box)
                 .stream()
-                .sorted(Comparator.comparingDouble(o -> o.distanceToSqr(center.get())))
+                .sorted(Comparator.comparingDouble(o -> o.distanceToSqr(center)))
                 .filter(entity -> entity.getCapability(ForgeCapabilities.FLUID_HANDLER).isPresent())
                 .findFirst()
                 .orElse(null);
@@ -716,7 +708,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         return entityInFront;
     }
 
-    final private CachedValue<AABB> detectionBox = new CachedValue<>(this::createDetectionBox);
+    @Nullable
+    private AABB detectionBox;
 
     private AABB createDetectionBox() {
         BlockState ownState = level.getBlockState(worldPosition);
@@ -732,7 +725,8 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
     }
 
     public AABB getDetectionBox() {
-        return detectionBox.get();
+        if (detectionBox == null && level != null) detectionBox = createDetectionBox();
+        return detectionBox;
     }
 
     public boolean canEntityBeFueled() {
@@ -749,7 +743,7 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
 
     public void sendStartFuelPacket(boolean start) {
         if (level.isClientSide) {
-            Main.SIMPLE_CHANNEL.sendToServer(new MessageStartFuel(worldPosition, start));
+            VehicleNetwork.CHANNEL.sendToServer(new VehicleNetwork.StartFuel(worldPosition, start));
         }
     }
 
@@ -777,10 +771,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
         return new AABB(worldPosition, worldPosition.offset(1, 2, 1));
     }
 
-    public int getTradeAmount() {
-        return tradeAmount;
-    }
-
     public void setTradeAmount(int tradeAmount) {
         this.tradeAmount = tradeAmount;
         synchronize();
@@ -806,10 +796,6 @@ public class TileEntityFuelStation extends TileEntityBase implements ITickableBl
      */
     public int getTotalCostThisSessionCents() {
         return (int) Math.round(totalCostThisSession * 100);
-    }
-
-    public int getTotalFueledThisSession() {
-        return totalFueledThisSession;
     }
 
     @Override

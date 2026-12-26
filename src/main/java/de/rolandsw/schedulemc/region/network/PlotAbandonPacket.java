@@ -47,6 +47,7 @@ public class PlotAbandonPacket {
      */
     public static void handle(PlotAbandonPacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             PlotRegion plot = PlotManager.getPlot(msg.plotId);
 
             if (plot == null) {
@@ -71,11 +72,13 @@ public class PlotAbandonPacket {
             double stateShare = split[1];
 
             // Plot zurück auf Server-Besitz setzen
+            de.rolandsw.schedulemc.utility.PlotUtilityManager.settleOnOwnerChange(plot.getPlotId(), player.getUUID());
             plot.setOwnerUUID(""); // Leer = Server-owned
             plot.setOwnerName(null);
             plot.setForSale(false);
             plot.setForRent(false);
             plot.getTrustedPlayers().clear();
+            plot.changed();
             plot.setDescription("");
             plot.setPlotName("Free plot");
             plot.setPurchaseTime(0L);
@@ -84,7 +87,7 @@ public class PlotAbandonPacket {
 
             // Geldüberweisung
             EconomyManager.deposit(player.getUUID(), playerShare, TransactionType.PLOT_SALE,
-                "Plot abandoned: " + plotName);
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.plot_abandoned", plotName));
             StateAccount.deposit((int) Math.round(stateShare),
                 "Plot dissolution: " + plotName);
 

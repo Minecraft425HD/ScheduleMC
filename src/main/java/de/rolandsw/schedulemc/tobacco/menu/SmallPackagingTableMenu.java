@@ -55,7 +55,7 @@ public class SmallPackagingTableMenu extends AbstractContainerMenu {
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
                 int index = 1 + col + row * 2;
-                this.addSlot(new SlotItemHandler(handler, index, 8 + col * 18, 50 + row * 18));
+                this.addSlot(new SlotItemHandler(handler, index, 8 + col * 18, 40 + row * 18));
             }
         }
 
@@ -63,14 +63,17 @@ public class SmallPackagingTableMenu extends AbstractContainerMenu {
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
                 int index = 11 + col + row * 2;
-                this.addSlot(new SlotItemHandler(handler, index, 134 + col * 18, 50 + row * 18));
+                this.addSlot(new SlotItemHandler(handler, index, 134 + col * 18, 40 + row * 18));
             }
         }
 
         // Player Hotbar (nur Schnellzugriffsleiste)
-        for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 168));  // Angepasst an neue GUI-Höhe
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 158 + row * 18));
+            }
         }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(playerInventory, i, 8 + i * 18, 216));
     }
 
     @Override

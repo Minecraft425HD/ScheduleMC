@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.tobacco.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.tobacco.menu.LargePackagingTableMenu;
 import de.rolandsw.schedulemc.tobacco.network.ModNetworking;
 import de.rolandsw.schedulemc.tobacco.network.LargePackageRequestPacket;
@@ -24,7 +26,7 @@ public class LargePackagingTableScreen extends AbstractContainerScreen<LargePack
 
     public LargePackagingTableScreen(LargePackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 190;
+        this.imageHeight = 240;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -39,22 +41,18 @@ public class LargePackagingTableScreen extends AbstractContainerScreen<LargePack
         int bw      = 50;
         int bh      = 18;
         int centerX = this.leftPos + this.imageWidth / 2;
-        int bY      = this.topPos + 145;
+        int bY      = this.topPos + 135;
 
         // 20g Button
         this.addRenderableWidget(
-            Button.builder(
-                Component.translatable("gui.packaging_table.weight_20g"),
-                btn -> onPackageButton(20)
-            ).bounds(centerX - 55, bY, bw, bh).build()
+            new UiButton(centerX - 55, bY, bw, bh, 
+                Component.translatable("gui.packaging_table.weight_20g"), btn -> onPackageButton(20), UiButton.Style.NORMAL)
         );
 
         // Entpacken Button
         this.addRenderableWidget(
-            Button.builder(
-                Component.translatable("gui.common.unpack"),
-                btn -> onPackageButton(-1)
-            ).bounds(centerX + 5, bY, bw, bh).build()
+            new UiButton(centerX + 5, bY, bw, bh, 
+                Component.translatable("gui.common.unpack"), btn -> onPackageButton(-1), UiButton.Style.NORMAL)
         );
     }
 
@@ -77,9 +75,9 @@ public class LargePackagingTableScreen extends AbstractContainerScreen<LargePack
         int y = this.topPos;
 
         // Rahmen / Panel / Header – identisch zu Small
-        g.fill(x,     y,     x + this.imageWidth,     y + this.imageHeight,     0xFF2B2B2B);
-        g.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, 0xFF4C4C4C);
-        g.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18,                   0xFF1E1E1E);
+        g.fill(x,     y,     x + this.imageWidth,     y + this.imageHeight,     UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, UiTheme.BG);
+        g.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18,                   UiTheme.SURFACE);
 
         renderSlotBorders(g, x, y);
 
@@ -87,24 +85,23 @@ public class LargePackagingTableScreen extends AbstractContainerScreen<LargePack
 
     private void renderSlotBorders(GuiGraphics g, int x, int y) {
         // Input-Slot – Mitte oben, wie Small + Medium
-        drawSlot(g, x + 80, y + 20);
 
         // Pakete-Output (2 × 5 Grid) links, wie Schachteln in Medium
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
-                drawSlot(g, x + 8 + col * 18, y + 50 + row * 18);
+                drawSlot(g, x + 8 + col * 18, y + 40 + row * 18);
             }
         }
 
         // Hotbar
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 168);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     // ─────────────────────────────────────────────────────────────

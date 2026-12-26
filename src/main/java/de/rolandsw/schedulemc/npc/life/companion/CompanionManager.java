@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.companion;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.entity.NPCEntities;
@@ -7,15 +8,13 @@ import de.rolandsw.schedulemc.npc.life.social.Faction;
 import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
+import de.rolandsw.schedulemc.util.NbtTypeAdapter;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,6 +33,11 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     // ═══════════════════════════════════════════════════════════
     // SINGLETON
     // ═══════════════════════════════════════════════════════════
+
+    /** CompanionData holds ItemStacks, so it is stored through its NBT form */
+    static final Gson GSON = GsonHelper.get().newBuilder()
+        .registerTypeAdapter(CompanionData.class, NbtTypeAdapter.of(CompanionData::save, CompanionData::load))
+        .create();
 
     private static volatile CompanionManager instance;
     private static final Object INSTANCE_LOCK = new Object();
@@ -94,7 +98,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     private CompanionManager(MinecraftServer server) {
         super(
             de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_companions.json"),
-            GsonHelper.get()
+            GSON
         );
         load();
     }
@@ -128,8 +132,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         }
 
         // Prüfe Geld
-        long playerMoney = getPlayerMoney(player);
-        if (playerMoney < type.getRecruitmentCost()) {
+        if (de.rolandsw.schedulemc.economy.EconomyManager.getBalance(playerUUID) < type.getRecruitmentCost()) {
             return RecruitmentResult.INSUFFICIENT_FUNDS;
         }
 
@@ -149,7 +152,8 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         UUID playerUUID = player.getUUID();
 
         // Kosten abziehen
-        deductPlayerMoney(player, type.getRecruitmentCost());
+        de.rolandsw.schedulemc.economy.EconomyManager.withdraw(playerUUID, type.getRecruitmentCost(),
+            de.rolandsw.schedulemc.economy.TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.companion_recruitment"));
 
         // Begleiter erstellen
         UUID companionUUID = UUID.randomUUID();
@@ -212,10 +216,14 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         ServerLevel level = (ServerLevel) player.level();
         CustomNPCEntity entity = new CustomNPCEntity(NPCEntities.CUSTOM_NPC.get(), level);
         entity.setPos(player.getX() + 1, player.getY(), player.getZ() + 1);
+        // Ohne diese Zuordnung finden die Schadens-/Todes-Ereignisse den Begleiter nicht
+        entity.getNpcData().setNpcUUID(companionUUID);
+        entity.markTemporaryCompanion();
         if (data.getName() != null && !data.getName().isEmpty()) {
-            entity.setCustomName(net.minecraft.network.chat.Component.literal(data.getName()));
-            entity.setCustomNameVisible(true);
+            entity.setNpcName(data.getName());
         }
+        // Behavior driver: follows the owner and executes commands (also ticks the companion data)
+        entity.goalSelector.addGoal(1, new CompanionBehavior.CompanionFollowGoal(entity, new CompanionBehavior(entity, data)));
         level.addFreshEntity(entity);
         activeCompanionEntities.put(companionUUID, entity);
         return entity;
@@ -266,6 +274,17 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         // Erst despawnen
         dismiss(companionUUID);
 
+        // Was er getragen hat, geht an den Besitzer zurueck
+        CompanionData data = allCompanions.get(companionUUID);
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        var owner = server == null ? null : server.getPlayerList().getPlayer(playerUUID);
+        if (data != null && owner != null) {
+            for (var stack : data.getInventory()) {
+                if (!stack.isEmpty() && !owner.getInventory().add(stack.copy())) owner.drop(stack.copy(), false);
+            }
+            data.clearInventory();
+        }
+
         // Aus Listen entfernen
         allCompanions.remove(companionUUID);
         List<UUID> companions = playerCompanions.get(playerUUID);
@@ -274,43 +293,6 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
         }
 
         markDirty();
-    }
-
-    /**
-     * Überträgt einen Begleiter an einen anderen Spieler
-     */
-    public boolean transferCompanion(UUID fromPlayer, UUID toPlayer, UUID companionUUID) {
-        CompanionData data = allCompanions.get(companionUUID);
-        if (data == null) return false;
-
-        // Prüfe Besitz
-        if (!fromPlayer.equals(data.getOwnerUUID())) {
-            return false;
-        }
-
-        // Prüfe ob Ziel-Spieler Platz hat
-        List<UUID> toCompanions = playerCompanions.getOrDefault(toPlayer, Collections.emptyList());
-        if (toCompanions.size() >= MAX_TOTAL_COMPANIONS) {
-            return false;
-        }
-
-        // Erst despawnen
-        dismiss(companionUUID);
-
-        // Transfer
-        data.setOwnerUUID(toPlayer);
-
-        List<UUID> fromCompanions = playerCompanions.get(fromPlayer);
-        if (fromCompanions != null) {
-            fromCompanions.remove(companionUUID);
-        }
-        playerCompanions.computeIfAbsent(toPlayer, k -> new ArrayList<>()).add(companionUUID);
-
-        // Loyalität sinkt bei Transfer
-        data.addLoyalty(-20);
-
-        markDirty();
-        return true;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -338,14 +320,6 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     @Nullable
     public CompanionData getCompanion(UUID companionUUID) {
         return allCompanions.get(companionUUID);
-    }
-
-    /**
-     * Holt die Entity eines aktiven Begleiters
-     */
-    @Nullable
-    public CustomNPCEntity getActiveEntity(UUID companionUUID) {
-        return activeCompanionEntities.get(companionUUID);
     }
 
     /**
@@ -378,8 +352,15 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
      */
     public void tick() {
         // Alle Begleiter-Daten ticken
-        for (CompanionData data : allCompanions.values()) {
-            data.tick();
+        // (summoned, active companions are ticked by their CompanionBehavior goal instead)
+        for (java.util.Map.Entry<UUID, CompanionData> e : allCompanions.entrySet()) {
+            CompanionData data = e.getValue();
+            CustomNPCEntity active = activeCompanionEntities.get(e.getKey());
+            boolean drivenByGoal = active != null && !active.isRemoved() && data.hasOwner()
+                && data.getState() != CompanionData.CompanionState.INCAPACITATED;
+            if (!drivenByGoal) {
+                data.tick(20); // Aufruf einmal pro Sekunde
+            }
         }
 
         // Tote Entity-Referenzen entfernen
@@ -400,23 +381,7 @@ public class CompanionManager extends AbstractPersistenceManager<CompanionManage
     // UTILITY
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Holt das Geld eines Spielers
-     */
-    private long getPlayerMoney(ServerPlayer player) {
-        CompoundTag data = player.getPersistentData().getCompound("ScheduleMC");
-        return data.getLong("wallet");
-    }
 
-    /**
-     * Zieht Geld vom Spieler ab
-     */
-    private void deductPlayerMoney(ServerPlayer player, int amount) {
-        CompoundTag data = player.getPersistentData().getCompound("ScheduleMC");
-        long current = data.getLong("wallet");
-        data.putLong("wallet", Math.max(0, current - amount));
-        player.getPersistentData().put("ScheduleMC", data);
-    }
 
     // ═══════════════════════════════════════════════════════════
     // ABSTRACT PERSISTENCE MANAGER IMPLEMENTATION

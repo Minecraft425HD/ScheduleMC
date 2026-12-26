@@ -162,6 +162,12 @@ public class EventHelper {
      */
     public static void handleBlockPlace(BlockEvent.EntityPlaceEvent event, Consumer<Player> handler) {
         if (!(event.getEntity() instanceof Player player)) return;
+        // Schluessel, Dietrich und Hackwerkzeug oeffnen Tueren ueber ihre Benutzung; Forge meldet das
+        // als Platzieren. Ob sie oeffnen duerfen, entscheidet das Schloss, nicht der Bauschutz.
+        if (event.getPlacedBlock().getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+                && event.getBlockSnapshot().getReplacedBlock().is(event.getPlacedBlock().getBlock())) {
+            return;
+        }
         safeExecute(() -> handler.accept(player), "handleBlockPlace");
     }
 

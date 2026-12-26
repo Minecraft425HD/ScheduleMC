@@ -10,7 +10,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -21,7 +20,6 @@ import org.slf4j.Logger;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -43,6 +41,8 @@ public class WarehouseManager {
     // SICHERHEIT: volatile für Memory Visibility zwischen Threads
     private static volatile boolean dirty = false;
     private static final AtomicInteger tickCounter = new AtomicInteger(0);
+    private static final int MARKET_UPDATE_INTERVAL = 6000; // 5 minutes: refresh stock levels for the price system
+    private static int marketTicks = MARKET_UPDATE_INTERVAL - 200; // first update ~10s after the first player joined
     private static final int CHECK_INTERVAL = 20; // Prüfe jede Sekunde (20 ticks) für schnelle Reaktion
 
     // OPTIMIERUNG: Cache für letzte Delivery-Tage (vermeidet Block-Entity-Lookups jeden Tick)
@@ -86,6 +86,15 @@ public class WarehouseManager {
         EventHelper.handleServerTickEnd(event, server -> {
             // Überspringe wenn keine Spieler online sind
             if (server.getPlayerCount() == 0) return;
+
+            // Warehouse stock levels feed the shop price calculation (WarehouseMarketBridge)
+            if (++marketTicks >= MARKET_UPDATE_INTERVAL) {
+                marketTicks = 0;
+                de.rolandsw.schedulemc.economy.WarehouseMarketBridge bridge =
+                        de.rolandsw.schedulemc.economy.WarehouseMarketBridge.getInstance();
+                bridge.setServer(server);
+                bridge.updateWarehouseData();
+            }
 
             // Prüfe nur jede Sekunde (20 ticks) statt jeden Tick
             if (tickCounter.incrementAndGet() < CHECK_INTERVAL) return;
@@ -182,18 +191,6 @@ public class WarehouseManager {
     /**
      * Block Break Event - Auto-deregistriere entfernte Warehouses
      */
-    @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        EventHelper.handleBlockBreak(event, player -> {
-            if (!(event.getLevel() instanceof ServerLevel level)) return;
-
-            BlockEntity be = level.getBlockEntity(event.getPos());
-            if (be instanceof WarehouseBlockEntity) {
-                unregisterWarehouse(level, event.getPos());
-            }
-        });
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PERSISTENCE
     // ═══════════════════════════════════════════════════════════
@@ -250,9 +247,7 @@ public class WarehouseManager {
         if (!dirty) return;
 
         File dataFile = getDataFile(server);
-        dataFile.getParentFile().mkdirs();
-
-        try (OutputStream fos = Files.newOutputStream(dataFile.toPath())) {
+        try (java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream()) {
             CompoundTag tag = new CompoundTag();
 
             ListTag levelsList = new ListTag();
@@ -271,7 +266,11 @@ public class WarehouseManager {
             }
 
             tag.put("Levels", levelsList);
-            net.minecraft.nbt.NbtIo.writeCompressed(tag, fos);
+            net.minecraft.nbt.NbtIo.writeCompressed(tag, bytes);
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile, bytes.toByteArray(), false, e -> {
+                dirty = true;
+                LOGGER.error("Error saving warehouse data", e);
+            });
 
             int totalWarehouses = warehouses.values().stream().mapToInt(Set::size).sum();
             LOGGER.info("Warehouse data saved: {} levels, {} warehouses", warehouses.size(), totalWarehouses);

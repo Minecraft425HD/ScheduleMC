@@ -1,19 +1,20 @@
 package de.rolandsw.schedulemc.cannabis.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.cannabis.blockentity.OilExtractorBlockEntity;
 import de.rolandsw.schedulemc.cannabis.menu.OilExtractorMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu> {
 
     private static final int COLOR_PROGRESS = 0xFF44AA44;
     private static final int COLOR_HIGHLIGHT = 0xFF66CC66;
-    private static final int COLOR_SEP       = 0xFF3A5A3A;
+    private static final int COLOR_SEP       = UiTheme.LINE;
 
     // OilExtractor: 2 input slots side-by-side, then arrow, then output
     private static final int SLOT_MAT_X = 14;   // material
@@ -26,14 +27,14 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
     private static final int ARROW_Y2   = 52;
 
     private static final int BUTTON_X = 48;
-    private static final int BUTTON_Y = 94;
+    private static final int BUTTON_Y = 97;
     private static final int BUTTON_W = 80;
-    private static final int BUTTON_H = 20;
+    private static final int BUTTON_H = 16;
 
     public OilExtractorScreen(OilExtractorMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth  = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 224;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -43,8 +44,8 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     @Override
@@ -53,9 +54,9 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, 0xFF1A2B1A);
-        g.fill(x + 2, y + 2, x + 174, y + 164, 0xFF2B3B2B);
-        g.fill(x + 2, y + 2, x + 174, y + 18,  0xFF0E1A0E);
+        g.fill(x,     y,     x + 176, y + imageHeight, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, UiTheme.BG);
+        g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots (2 inputs left, 1 output right)
         drawSlot(g, x + SLOT_MAT_X, y + SLOT_Y);
@@ -63,7 +64,7 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
         drawSlot(g, x + SLOT_OUT_X, y + SLOT_Y);
 
         // Arrow / extraction progress area
-        g.fill(x + ARROW_X1, y + ARROW_Y1, x + ARROW_X2, y + ARROW_Y2, 0xFF111A11);
+        g.fill(x + ARROW_X1, y + ARROW_Y1, x + ARROW_X2, y + ARROW_Y2, UiTheme.SLOT);
         if (menu.isExtracting()) {
             int filled = (int)(menu.getExtractionProgressF() * (ARROW_X2 - ARROW_X1));
             if (filled > 0) {
@@ -85,35 +86,26 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
         // Hotbar slots
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
     private void renderButton(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
         boolean hovered = mouseX >= x && mouseX < x + BUTTON_W && mouseY >= y && mouseY < y + BUTTON_H;
         String text;
-        int color;
 
         if (menu.hasOutput()) {
             text  = Component.translatable("gui.oel_extractor.oil_ready").getString();
-            color = 0xFF335533;
         } else if (menu.isExtracting()) {
             text  = Component.translatable("gui.oel_extractor.extracting").getString();
-            color = 0xFF2A3A4A;
         } else if (menu.canStart()) {
             text  = Component.translatable("gui.oel_extractor.button_start").getString();
-            color = hovered ? 0xFF55DD55 : 0xFF44AA44;
         } else {
             text  = Component.translatable("gui.oel_extractor.button_start").getString();
-            color = 0xFF2A3A2A;
         }
 
-        g.fill(x + 2, y + 2, x + BUTTON_W + 2, y + BUTTON_H + 2, 0x66000000);
-        g.fill(x - 1, y - 1, x + BUTTON_W + 1, y + BUTTON_H + 1, 0xFF224422);
-        g.fill(x, y, x + BUTTON_W, y + BUTTON_H, color);
-        int tw = font.width(text);
-        g.drawString(font, text, x + BUTTON_W / 2 - tw / 2, y + 6, 0xFFFFFF, true);
+        UiButton.draw(g, x, y, BUTTON_W, BUTTON_H, text, hovered, menu.canStart(), true);
     }
 
     @Override
@@ -127,7 +119,7 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
 
         // Title
         g.drawString(font, Component.translatable("gui.oel_extractor.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
         // Slot labels
         g.drawString(font,de.rolandsw.schedulemc.util.Tx.s("Mat"), x + 12, y + 19, 0xAAAAAA, false);
@@ -170,7 +162,7 @@ public class OilExtractorScreen extends AbstractContainerScreen<OilExtractorMenu
                         Component.translatable("gui.oel_extractor.hint_min_material").getString(),
                         OilExtractorBlockEntity.MIN_MATERIAL_WEIGHT);
             }
-            if (hint != null) g.drawString(font, hint, x + 8, y + 117, 0xAAAAAA, false);
+            if (hint != null) g.drawWordWrap(font, Component.literal(hint), x + 8, y + 116, 160, 0xAAAAAA);
         }
     }
 

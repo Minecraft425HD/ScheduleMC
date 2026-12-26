@@ -21,7 +21,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * CookingStation - kocht Rohopium zu Morphin-Base
  * Benötigt Wasser und Brennstoff
  */
-public class CookingStationBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class CookingStationBlockEntity extends BlockEntity implements IUtilityConsumer, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private static final int CAPACITY = 8;
@@ -106,31 +106,45 @@ public class CookingStationBlockEntity extends BlockEntity implements IUtilityCo
         return false;
     }
 
+    /** Entnimmt nur Ausgaben gleicher Sorte und Qualitaet, hoechstens einen Stapel. */
     public ItemStack extractAllMorphine() {
-        int totalCount = 0;
-        PoppyType type = null;
-        TobaccoQuality quality = null;
-
+        ItemStack result = ItemStack.EMPTY;
         for (int i = 0; i < CAPACITY; i++) {
-            if (!outputs[i].isEmpty()) {
-                if (type == null) {
-                    type = MorphineItem.getType(outputs[i]);
-                    quality = MorphineItem.getQuality(outputs[i]);
-                }
-                totalCount += outputs[i].getCount();
-                outputs[i] = ItemStack.EMPTY;
-                inputs[i] = ItemStack.EMPTY;
-                progress[i] = 0;
-                types[i] = null;
-                qualities[i] = null;
-            }
+            if (!fitsInto(result, outputs[i])) continue;
+            if (result.isEmpty()) result = outputs[i].copy();
+            else result.grow(outputs[i].getCount());
+            outputs[i] = ItemStack.EMPTY;
+            inputs[i] = ItemStack.EMPTY;
+            progress[i] = 0;
+            types[i] = null;
+            qualities[i] = null;
         }
 
         setChanged();
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
         }
-        return totalCount > 0 ? MorphineItem.create(type, quality, totalCount) : ItemStack.EMPTY;
+        return result;
+    }
+
+    private static boolean fitsInto(ItemStack group, ItemStack next) {
+        if (next.isEmpty()) return false;
+        return group.isEmpty() || (ItemStack.isSameItemSameTags(group, next)
+            && group.getCount() + next.getCount() <= group.getMaxStackSize());
+    }
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        for (int i = 0; i < CAPACITY; i++) {
+            if (!inputs[i].isEmpty()) contents.add(inputs[i]);
+            if (!outputs[i].isEmpty()) contents.add(outputs[i]);
+            inputs[i] = ItemStack.EMPTY;
+            outputs[i] = ItemStack.EMPTY;
+            progress[i] = 0;
+        }
+        setChanged();
+        return contents;
     }
 
     public boolean isFull() {
@@ -191,17 +205,13 @@ public class CookingStationBlockEntity extends BlockEntity implements IUtilityCo
     }
 
     public ItemStack getOutputDisplayItem() {
-        int count = 0;
-        ItemStack template = null;
+        ItemStack result = ItemStack.EMPTY;
         for (int i = 0; i < CAPACITY; i++) {
-            if (!outputs[i].isEmpty()) {
-                if (template == null) template = outputs[i].copy();
-                count += outputs[i].getCount();
-            }
+            if (!fitsInto(result, outputs[i])) continue;
+            if (result.isEmpty()) result = outputs[i].copy();
+            else result.grow(outputs[i].getCount());
         }
-        if (template == null) return ItemStack.EMPTY;
-        template.setCount(count);
-        return template;
+        return result;
     }
 
     public float getAverageProgress() {
@@ -220,7 +230,10 @@ public class CookingStationBlockEntity extends BlockEntity implements IUtilityCo
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,

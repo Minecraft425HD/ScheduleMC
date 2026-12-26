@@ -5,14 +5,12 @@ import de.rolandsw.schedulemc.weapon.attachment.BaseAttachmentItem;
 import de.rolandsw.schedulemc.weapon.attachment.WeaponAttachments;
 import de.rolandsw.schedulemc.weapon.entity.WeaponBulletEntity;
 import de.rolandsw.schedulemc.weapon.item.WeaponItems;
-import de.rolandsw.schedulemc.weapon.particle.WeaponParticles;
 import de.rolandsw.schedulemc.weapon.sound.WeaponSounds;
 import de.rolandsw.schedulemc.weapon.upgrade.BaseFireModeUpgradeItem;
 import de.rolandsw.schedulemc.weapon.upgrade.FireModeUpgradeType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -84,6 +82,33 @@ public abstract class GunItem extends Item {
         return Set.of(0);
     }
 
+    private static Component modeName(int mode) {
+        return Component.translatable("enum.fire_mode." + mode);
+    }
+
+    private static Component attachmentName(Attachment.Type type) {
+        return Component.translatable("enum.attachment." + type.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** Verbindet uebersetzbare Namen mit Kommas, ohne sie auf dem Server festzulegen. */
+    private static Component joined(List<Component> names) {
+        net.minecraft.network.chat.MutableComponent result = Component.empty();
+        for (int i = 0; i < names.size(); i++) {
+            if (i > 0) result.append(", ");
+            result.append(names.get(i));
+        }
+        return result;
+    }
+
+    /** Schussgeraeusch ohne Schalldaempfer. */
+    public net.minecraft.sounds.SoundEvent shotSound() {
+        return WeaponSounds.SHOT_AK47.get();
+    }
+
+    public net.minecraft.sounds.SoundEvent reloadSound() {
+        return WeaponSounds.RELOAD_RIFLE.get();
+    }
+
     public void cycleFireMode(ItemStack stack, Player player) {
         int current = getFireMode(stack);
         int unlocked = getUnlockedModes(stack);
@@ -92,14 +117,10 @@ public abstract class GunItem extends Item {
             int next = (current + i) % 3;
             if ((unlocked & (1 << next)) != 0) {
                 stack.getOrCreateTag().putInt(TAG_FIRE_MODE, next);
-                String modeName = switch (next) {
-                    case 0 -> "§aEinzelfeuer";
-                    case 1 -> "§eBurst (3)";
-                    case 2 -> "§cVollauto";
-                    default -> "";
-                };
-                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("Fire mode: %s", modeName), true);
-                player.playSound(WeaponSounds.CLICK.get(), 0.5F, 1.0F);
+                String color = next == 0 ? "§a" : next == 1 ? "§e" : "§c";
+                player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("Fire mode: %s",
+                        de.rolandsw.schedulemc.util.Colored.of(color, modeName(next))), true);
+                WeaponSounds.play(player.level(), player, WeaponSounds.MODE_SWITCH.get(), SoundSource.PLAYERS, 0.6F);
                 return;
             }
         }
@@ -118,12 +139,6 @@ public abstract class GunItem extends Item {
             return true;
         }
         return false;
-    }
-
-    public boolean hasAttachment(ItemStack gunStack) {
-        if (!gunStack.hasTag()) return false;
-        CompoundTag tag = gunStack.getTag();
-        return tag.contains(TAG_ATTACHMENT_1) || tag.contains(TAG_ATTACHMENT_2);
     }
 
     public boolean hasAttachmentType(ItemStack gunStack, Attachment.Type type) {
@@ -146,11 +161,6 @@ public abstract class GunItem extends Item {
             if (a != null) result.add(a);
         }
         return result;
-    }
-
-    public Attachment getAttachment(ItemStack gunStack) {
-        List<Attachment> atts = getAttachments(gunStack);
-        return atts.isEmpty() ? null : atts.get(0);
     }
 
     @Override
@@ -196,9 +206,10 @@ public abstract class GunItem extends Item {
                 thisStack.getOrCreateTag().putBoolean(TAG_SINGLE_PRECISION, true);
             }
             other.shrink(1);
+            player.playSound(WeaponSounds.MOUNT.get(), 0.7F, 1.0F);
             if (!player.level().isClientSide) {
                 player.displayClientMessage(
-                    de.rolandsw.schedulemc.util.Tx.c("§a%s applied!", upgradeType.getDisplayName()), true);
+                    de.rolandsw.schedulemc.util.Tx.c("§a%s applied!", de.rolandsw.schedulemc.util.Colored.of("§a", upgradeType.displayName())), true);
             }
             return true;
         }
@@ -221,12 +232,10 @@ public abstract class GunItem extends Item {
             return true;
         }
         other.shrink(1);
+        player.playSound(WeaponSounds.MOUNT.get(), 0.7F, 1.0F);
         if (!player.level().isClientSide) {
-            String name = switch (attachment.getType()) {
-                case SCOPE -> "Visier";
-                case SILENCER -> "Silencer";
-            };
-            player.displayClientMessage(de.rolandsw.schedulemc.util.Tx.c("§a%s mounted!", name), true);
+            player.displayClientMessage(
+                    de.rolandsw.schedulemc.util.Tx.c("§a%s mounted!", de.rolandsw.schedulemc.util.Colored.of("§a", attachmentName(attachment.getType()))), true);
         }
         return true;
     }
@@ -244,6 +253,26 @@ public abstract class GunItem extends Item {
         if (key != null) {
             gunStack.getOrCreateTag().putString(TAG_AMMO_TYPE, key.toString());
         }
+    }
+
+    /** Ob beide Haende die Waffe halten. */
+    public boolean isTwoHanded() {
+        return true;
+    }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        // Schon hier anlegen (beim Erzeugen des Gegenstands): eine Armhaltung, die erst nach dem ersten Zeichnen
+        // eines Spielers entsteht, laesst HumanoidModel abstuerzen
+        var pose = isTwoHanded() ? de.rolandsw.schedulemc.weapon.client.WeaponArmPoses.TWO_HANDED
+                : de.rolandsw.schedulemc.weapon.client.WeaponArmPoses.ONE_HANDED;
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(
+                    net.minecraft.world.entity.LivingEntity entity, InteractionHand hand, ItemStack stack) {
+                return pose;
+            }
+        });
     }
 
     @Override
@@ -268,11 +297,14 @@ public abstract class GunItem extends Item {
     public void performShots(Level level, Player player, ItemStack gunStack, int count) {
         if (isOnCooldown(gunStack, level)) return;
         for (int i = 0; i < count; i++) {
-            if (!canShoot(gunStack, player)) break;
+            if (!canShoot(gunStack, player) || (!player.isCreative() && getCurrentAmmo(gunStack) <= 0)) {
+                if (i == 0) {
+                    WeaponSounds.play(level, player, WeaponSounds.EMPTY_CLICK.get(), SoundSource.PLAYERS, 0.8F);
+                }
+                break;
+            }
             if (!player.isCreative()) {
-                int currentAmmo = getCurrentAmmo(gunStack);
-                if (currentAmmo <= 0) break;
-                setCurrentAmmo(gunStack, currentAmmo - 1);
+                setCurrentAmmo(gunStack, getCurrentAmmo(gunStack) - 1);
             }
             shootProjectile(level, player, gunStack);
             addShotHistory(gunStack, level);
@@ -286,11 +318,10 @@ public abstract class GunItem extends Item {
 
         float baseDamage = properties.getBaseDamage();
         if (ammoType == WeaponItems.AMMO_AP.get()) baseDamage *= 0.8;
-        else if (ammoType == WeaponItems.AMMO_RUBBER.get()) baseDamage *= 0.3;
+        // Gummimunition: die Daempfung (x0,3) und die Effekte setzt das Geschoss (WeaponBulletEntity) - hier nicht doppelt
         for (Attachment a : attachments) baseDamage *= a.getDamageMultiplier();
 
         Attachment firstAttachment = attachments.isEmpty() ? null : attachments.get(0);
-        WeaponBulletEntity bullet = new WeaponBulletEntity(level, player, baseDamage, ammoType, firstAttachment, getConfigRange());
         double accuracy = getCurrentAccuracy(gunStack, level);
         double spread;
         if (getFireMode(gunStack) == 0) {
@@ -301,25 +332,81 @@ public abstract class GunItem extends Item {
         }
 
         Vec3 lookVec = player.getLookAngle();
-        bullet.shoot(
-                lookVec.x + (level.random.nextDouble() - 0.5) * spread,
-                lookVec.y + (level.random.nextDouble() - 0.5) * spread,
-                lookVec.z + (level.random.nextDouble() - 0.5) * spread,
-                3.0F, 0F
-        );
-
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, gunStack) > 0) {
-            bullet.setSecondsOnFire(100);
+        boolean burning = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FLAMING_ARROWS, gunStack) > 0;
+        for (int i = 0; i < pelletsPerShot(); i++) {
+            WeaponBulletEntity bullet = new WeaponBulletEntity(level, player, baseDamage, ammoType, firstAttachment, getConfigRange());
+            bullet.shoot(
+                    lookVec.x + (level.random.nextDouble() - 0.5) * spread,
+                    lookVec.y + (level.random.nextDouble() - 0.5) * spread,
+                    lookVec.z + (level.random.nextDouble() - 0.5) * spread,
+                    3.0F, 0F
+            );
+            if (burning) {
+                bullet.setSecondsOnFire(100);
+            }
+            level.addFreshEntity(bullet);
         }
 
-        level.addFreshEntity(bullet);
+        boolean silenced = false;
+        for (Attachment a : attachments) {
+            if (a.getType() == Attachment.Type.SILENCER) silenced = true;
+        }
+        // Lautstaerke ueber 1 vergroessert die Hoerweite
+        WeaponSounds.play(level, player, silenced ? WeaponSounds.SHOT_SILENCED.get() : shotSound(),
+                SoundSource.PLAYERS, silenced ? 0.6F : 3.0F);
 
-        float volume = 1.0f;
-        for (Attachment a : attachments) volume *= a.getSoundMultiplier();
-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                WeaponSounds.GUN_SHOT.get(), SoundSource.PLAYERS, volume, 1.0F);
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            if (!silenced) muzzleFlash(serverLevel, player, lookVec);
+            de.rolandsw.schedulemc.npc.life.witness.PerceptionService.noise(serverLevel, player.position(),
+                silenced ? de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.SILENCED_SHOT
+                         : de.rolandsw.schedulemc.npc.life.witness.PerceptionRules.Noise.GUNSHOT, player);
+        }
+    }
 
-        // Muzzle flash particles disabled
+    /** Muendungsfeuer und etwas Pulverdampf vor der rechten Hand des Schuetzen. */
+    private void muzzleFlash(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity shooter,
+                             Vec3 aim) {
+        Vec3 right = aim.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1.0E-4 ? Vec3.ZERO : right.normalize();
+        Vec3 muzzle = shooter.getEyePosition()
+                .add(aim.scale(isTwoHanded() ? 1.45 : 1.0))
+                .add(right.scale(0.22))
+                .add(0, -0.2, 0);
+        level.sendParticles(de.rolandsw.schedulemc.weapon.particle.WeaponParticles.MUZZLE_FLASH.get(),
+                muzzle.x, muzzle.y, muzzle.z, 1, 0, 0, 0, 0);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                muzzle.x, muzzle.y, muzzle.z, 2, 0.02, 0.02, 0.02, 0.005);
+    }
+
+    /** Anzahl Projektile pro Schuss (Schrotflinte: 5). */
+    public int pelletsPerShot() {
+        return 1;
+    }
+
+    /**
+     * Schuss durch ein beliebiges Lebewesen (z. B. Polizei-NPC): gleiche Geschosse, Reichweite und Basisschaden
+     * wie bei Spielern, aber ohne Magazin und Aufsaetze.
+     *
+     * @param aim              Zielrichtung (normiert)
+     * @param damageMultiplier Faktor auf den Basisschaden der Waffe
+     * @param spread           Streuung je Achse (0 = perfekt)
+     */
+    public void shootAs(Level level, net.minecraft.world.entity.LivingEntity shooter, Vec3 aim, Item ammoType,
+                        float damageMultiplier, double spread) {
+        for (int i = 0; i < pelletsPerShot(); i++) {
+            WeaponBulletEntity bullet = new WeaponBulletEntity(level, shooter,
+                    properties.getBaseDamage() * damageMultiplier, ammoType, null, getConfigRange());
+            bullet.shoot(
+                    aim.x + (level.random.nextDouble() - 0.5) * spread,
+                    aim.y + (level.random.nextDouble() - 0.5) * spread,
+                    aim.z + (level.random.nextDouble() - 0.5) * spread,
+                    3.0F, 0F);
+            level.addFreshEntity(bullet);
+        }
+        WeaponSounds.play(level, shooter, shotSound(), SoundSource.HOSTILE, 3.0F);
+        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            muzzleFlash(serverLevel, shooter, aim);
+        }
     }
 
     public boolean canShoot(ItemStack stack, Player player) {
@@ -339,19 +426,17 @@ public abstract class GunItem extends Item {
     }
 
     public void reload(Player player, ItemStack gunStack) {
+        if (getCurrentAmmo(gunStack) >= properties.getMaxAmmo()) return;
         if (player.isCreative()) {
             setCurrentAmmo(gunStack, properties.getMaxAmmo());
-            setLoadedAmmoType(gunStack, WeaponItems.AMMO_STANDARD.get());
             return;
         }
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == properties.getAmmoType()) {
-                Item loadedAmmo = stack.getItem();
                 stack.shrink(1);
                 setCurrentAmmo(gunStack, properties.getMaxAmmo());
-                setLoadedAmmoType(gunStack, loadedAmmo);
-                player.playSound(WeaponSounds.RELOAD.get(), 1.0F, 1.0F);
+                WeaponSounds.play(player.level(), player, reloadSound(), SoundSource.PLAYERS, 1.0F);
                 return;
             }
         }
@@ -407,37 +492,26 @@ public abstract class GunItem extends Item {
         int ammo = getCurrentAmmo(stack);
         tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Ammo: §a%s/%s", ammo, properties.getMaxAmmo()));
         int mode = getFireMode(stack);
-        String modeStr = switch (mode) {
-            case 0 -> "Einzelfeuer";
-            case 1 -> "Burst";
-            case 2 -> "Vollauto";
-            default -> "";
-        };
-        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Mode: §e%s", modeStr));
+                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Mode: §e%s", de.rolandsw.schedulemc.util.Colored.of("§e", modeName(mode))));
         List<Attachment> atts = getAttachments(stack);
         if (!atts.isEmpty()) {
-            String names = atts.stream()
-                .map(a -> switch (a.getType()) {
-                    case SCOPE -> "Visier";
-                    case SILENCER -> "Silencer";
-                })
-                .collect(Collectors.joining(", "));
-            tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Attachments: §d%s", names));
+            Component names = joined(atts.stream().map(a -> attachmentName(a.getType())).collect(Collectors.toList()));
+            tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Attachments: §d%s", de.rolandsw.schedulemc.util.Colored.of("§d", names)));
         }
         if (stack.hasTag()) {
             int unlocked = getUnlockedModes(stack);
-            List<String> modeNames = new ArrayList<>();
-            if ((unlocked & 2) != 0) modeNames.add("Burst");
-            if ((unlocked & 4) != 0) modeNames.add("Vollauto");
+            List<Component> modeNames = new ArrayList<>();
+            if ((unlocked & 2) != 0) modeNames.add(modeName(1));
+            if ((unlocked & 4) != 0) modeNames.add(modeName(2));
             if (!modeNames.isEmpty()) {
-                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Unlocked modes: §e%s", String.join(", ", modeNames)));
+                tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Unlocked modes: §e%s", de.rolandsw.schedulemc.util.Colored.of("§e", joined(modeNames))));
             }
             if (stack.getTag().getBoolean(TAG_SINGLE_PRECISION)) {
                 tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Upgrade: §aPrecision improvement (+10%%)"));
             }
         }
         Item ammoType = getLoadedAmmoType(stack);
-        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Loaded ammo: §b%s", ammoType.getDescription().getString()));
+        tooltip.add(de.rolandsw.schedulemc.util.Tx.c("§7Loaded ammo: §b%s", de.rolandsw.schedulemc.util.Colored.of("§b", ammoType.getDescription())));
     }
 
     public GunProperties getProperties() { return properties; }

@@ -145,14 +145,6 @@ public class RiskPremium {
         }
     }
 
-    /**
-     * Setzt die Razzia-Daten zurück (z.B. bei Server-Neustart).
-     */
-    public static void resetRaidData() {
-        lastRaidTimestamp = 0;
-        recentRaidCount = 0;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // PRIVATE HELPERS
     // ═══════════════════════════════════════════════════════════
@@ -193,29 +185,4 @@ public class RiskPremium {
         return 1.0 + (raidImpact * recency);
     }
 
-    /**
-     * Gibt eine formatierte Beschreibung des Risiko-Aufschlags zurück.
-     *
-     * @param category    die Item-Kategorie
-     * @param wantedLevel aktuelles Wanted-Level
-     * @return Formatierter String für UI
-     */
-    public static String getFormattedRiskInfo(ItemCategory category, int wantedLevel) {
-        if (!category.isIllegal()) {
-            return "§aNo risk";
-        }
-
-        double multiplier = calculateRiskMultiplier(category, wantedLevel);
-        int percent = (int) ((multiplier - 1.0) * 100);
-
-        if (percent <= 10) {
-            return "§aLow risk §7(+" + percent + "%)";
-        } else if (percent <= 25) {
-            return "§eMedium risk §7(+" + percent + "%)";
-        } else if (percent <= 40) {
-            return "§6High risk §7(+" + percent + "%)";
-        } else {
-            return "§cVery high risk §7(+" + percent + "%)";
-        }
-    }
 }

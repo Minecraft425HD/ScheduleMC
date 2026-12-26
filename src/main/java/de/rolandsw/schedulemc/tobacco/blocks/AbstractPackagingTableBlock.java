@@ -128,6 +128,9 @@ public abstract class AbstractPackagingTableBlock extends Block implements Entit
 
             // Entferne alle 4 Blöcke
             removeAllParts(level, masterPos, facing, player);
+            if (!player.isCreative()) {
+                popResource(level, masterPos, new net.minecraft.world.item.ItemStack(this));
+            }
         }
 
         super.playerWillDestroy(level, pos, state, player);

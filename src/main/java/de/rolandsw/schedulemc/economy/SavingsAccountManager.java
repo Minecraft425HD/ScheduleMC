@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.economy;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
@@ -10,7 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,8 +69,9 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         }
 
         // Prüfe ob genug Geld auf Hauptkonto
-        if (!EconomyManager.withdraw(playerUUID, initialDeposit, TransactionType.SAVINGS_DEPOSIT,
-                "Savings account opened")) {
+        if (!EconomyManager.canCover(playerUUID, initialDeposit)
+                || !EconomyManager.withdraw(playerUUID, initialDeposit, TransactionType.SAVINGS_DEPOSIT,
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.savings_opened"))) {
             return false;
         }
 
@@ -108,8 +107,9 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         }
 
         // Ziehe von Hauptkonto ab
-        if (!EconomyManager.withdraw(playerUUID, amount, TransactionType.SAVINGS_DEPOSIT,
-                "Sparkonto-Einzahlung")) {
+        if (!EconomyManager.canCover(playerUUID, amount)
+                || !EconomyManager.withdraw(playerUUID, amount, TransactionType.SAVINGS_DEPOSIT,
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.savings_deposit"))) {
             return false;
         }
 
@@ -141,7 +141,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
         double penalty = 0;
         if (!account.isUnlocked(currentDay) && forced) {
-            penalty = amount * 0.10;
+            penalty = amount * ModConfigHandler.COMMON.SAVINGS_EARLY_WITHDRAWAL_PENALTY.get();
         }
 
         if (account.withdraw(amount, currentDay, forced)) {
@@ -149,7 +149,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
 
             // Zahle auf Hauptkonto ein
             EconomyManager.deposit(playerUUID, payout, TransactionType.SAVINGS_WITHDRAW,
-                "Sparkonto-Abhebung");
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.savings_withdrawal"));
 
             // Strafe an Staatskasse
             if (penalty > 0) {
@@ -173,50 +173,6 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
         }
 
         return false;
-    }
-
-    /**
-     * Schließt Sparkonto
-     */
-    public boolean closeSavingsAccount(UUID playerUUID, String accountId) {
-        SavingsAccount account = findAccount(playerUUID, accountId);
-        if (account == null) {
-            return false;
-        }
-
-        boolean isUnlocked = account.isUnlocked(currentDay);
-        double balanceBeforeClose = account.getBalance(); // capture before close() zeroes it
-        double payout = account.close(currentDay);
-        double penalty = isUnlocked ? 0 : balanceBeforeClose * 0.10;
-
-        // Zahle auf Hauptkonto
-        EconomyManager.deposit(playerUUID, payout, TransactionType.SAVINGS_WITHDRAW,
-            "Sparkonto geschlossen");
-
-        // Strafe an Staatskasse
-        if (penalty > 0) {
-            StateAccount.getInstance(server).deposit((int) Math.round(penalty), "Savings account closed (early)");
-        }
-
-        // Entferne Konto
-        List<SavingsAccount> playerAccounts = accounts.get(playerUUID);
-        if (playerAccounts != null) {
-            playerAccounts.remove(account);
-        }
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player != null) {
-            if (penalty > 0) {
-                player.sendSystemMessage(Component.translatable("manager.savings.close_success_early",
-                    de.rolandsw.schedulemc.util.MoneyText.of(payout, 2)));
-            } else {
-                player.sendSystemMessage(Component.translatable("manager.savings.close_success",
-                    de.rolandsw.schedulemc.util.MoneyText.of(payout, 2)));
-            }
-        }
-
-        save();
-        return true;
     }
 
     /**
@@ -397,7 +353,7 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
     @Override
     protected String getHealthDetails() {
         int totalAccounts = accounts.values().stream().mapToInt(List::size).sum();
-        return totalAccounts + " Sparkonten aktiv";
+        return totalAccounts + " savings accounts active";
     }
 
     @Override
@@ -406,14 +362,6 @@ public class SavingsAccountManager extends AbstractPersistenceManager<Map<UUID, 
     }
 
     // ========== Public API ==========
-
-    public static double getMaxSavingsPerPlayer() {
-        return ModConfigHandler.COMMON.SAVINGS_MAX_PER_PLAYER.get();
-    }
-
-    public static double getMinDeposit() {
-        return ModConfigHandler.COMMON.SAVINGS_MIN_DEPOSIT.get();
-    }
 
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */
     public static synchronized void resetInstance() {

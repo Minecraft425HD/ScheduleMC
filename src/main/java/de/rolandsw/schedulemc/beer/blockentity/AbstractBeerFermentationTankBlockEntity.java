@@ -56,7 +56,7 @@ public abstract class AbstractBeerFermentationTankBlockEntity extends AbstractIt
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -88,10 +88,11 @@ public abstract class AbstractBeerFermentationTankBlockEntity extends AbstractIt
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerBeer = itemHandler.getStackInSlot(0);
         ItemStack handlerYeast = itemHandler.getStackInSlot(1);
 
-        if (!handlerBeer.isEmpty() && unfermentedBeerStack.isEmpty()) {
+        if (!handlerBeer.isEmpty() && !ItemStack.isSameItemSameTags(unfermentedBeerStack, handlerBeer)) {
             unfermentedBeerStack = handlerBeer.copy();
 
             // Extract quality from NBT
@@ -112,19 +113,22 @@ public abstract class AbstractBeerFermentationTankBlockEntity extends AbstractIt
             unfermentedBeerStack = handlerBeer.copy();
         }
 
-        if (!handlerYeast.isEmpty() && yeastStack.isEmpty()) {
+        if (!handlerYeast.isEmpty() && !ItemStack.isSameItemSameTags(yeastStack, handlerYeast)) {
             yeastStack = handlerYeast.copy();
         } else if (handlerYeast.isEmpty()) {
             yeastStack = ItemStack.EMPTY;
         } else {
             yeastStack = handlerYeast.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, unfermentedBeerStack.copy());
-        itemHandler.setStackInSlot(1, yeastStack.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, unfermentedBeerStack.copy());
+            itemHandler.setStackInSlot(1, yeastStack.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getFermentationProgressValue() {
@@ -142,8 +146,12 @@ public abstract class AbstractBeerFermentationTankBlockEntity extends AbstractIt
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 

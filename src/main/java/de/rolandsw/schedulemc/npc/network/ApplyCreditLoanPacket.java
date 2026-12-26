@@ -35,6 +35,8 @@ public class ApplyCreditLoanPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            // nur am Schalter: das Menue muss offen und der NPC in Reichweite sein
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.CreditAdvisorMenu menu) || !menu.stillValid(player)) return;
             // Validiere Kredittyp
             CreditLoan.CreditLoanType[] types = CreditLoan.CreditLoanType.values();
             if (loanTypeOrdinal < 0 || loanTypeOrdinal >= types.length) {
@@ -86,9 +88,9 @@ public class ApplyCreditLoanPacket {
                 player.sendSystemMessage(Component.translatable("network.credit.loan_rejected_insufficient"));
                 player.sendSystemMessage(Component.translatable("network.credit.insufficient_credit_score"));
                 player.sendSystemMessage(Component.translatable("network.credit.required_rating")
-                    .append(Component.literal(loanType.getRequiredRating().getDisplayName())));
+                    .append(loanType.getRequiredRating().displayName()));
                 player.sendSystemMessage(Component.translatable("network.credit.current_rating")
-                    .append(Component.literal(currentRating.getDisplayName())));
+                    .append(currentRating.displayName()));
                 return;
             }
 
@@ -99,13 +101,13 @@ public class ApplyCreditLoanPacket {
                     // Erfolgs-Nachricht
                     player.sendSystemMessage(Component.literal("═══════════════════════════════")
                         .withStyle(ChatFormatting.GREEN));
-                    player.sendSystemMessage(Component.literal("🏦 ")
+                    player.sendSystemMessage(Component.literal("")
                         .withStyle(ChatFormatting.YELLOW)
                         .append(Component.translatable("message.bank.loan_approved")
                             .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
                     player.sendSystemMessage(Component.translatable("network.credit.type_label")
                         .withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(loanType.getDisplayName().getString())
+                        .append(loanType.getDisplayName().copy()
                             .withStyle(ChatFormatting.GOLD)));
                     player.sendSystemMessage(Component.translatable("gui.common.amount_label")
                         .withStyle(ChatFormatting.GRAY)

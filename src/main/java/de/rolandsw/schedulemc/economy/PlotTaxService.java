@@ -62,8 +62,9 @@ public class PlotTaxService {
 
         int vatPercent = (int) Math.round(vatRate * 100);
 
-        if (!EconomyManager.withdraw(buyerUUID, totalCost, TransactionType.PLOT_PURCHASE,
-                "Plot purchase incl. " + vatPercent + "% MwSt: " + plotName)) {
+        if (!EconomyManager.canCover(buyerUUID, totalCost)
+                || !EconomyManager.withdraw(buyerUUID, totalCost, TransactionType.PLOT_PURCHASE,
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.plot_purchase_vat", vatPercent, plotName))) {
             return new BuyerCostResult(false, vatAmount, totalCost);
         }
 
@@ -93,8 +94,8 @@ public class PlotTaxService {
         if (!isInSpeculationWindow(purchaseTime)) return 0.0;
 
         double specTax = salePrice * SPECULATION_RATE;
-        EconomyManager.withdraw(sellerUUID, specTax, TransactionType.TAX_SPECULATION,
-                "Spekulationssteuer (40%): " + plotName);
+        EconomyManager.charge(sellerUUID, specTax, TransactionType.TAX_SPECULATION,
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.speculation_tax", plotName));
         StateAccount.deposit((int) Math.round(specTax),
                 "Spekulationssteuer 40%: " + plotName);
 

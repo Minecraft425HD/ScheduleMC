@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -95,29 +94,21 @@ public class PlotUtilityManager {
         if (!dirty) return;
 
         try {
-            dataFile().getParentFile().mkdirs();
-
             JsonObject root = new JsonObject();
             JsonArray plotsArray = new JsonArray();
-
             for (PlotUtilityData data : plotData.values()) {
                 plotsArray.add(data.toJson());
             }
-
             root.add("plots", plotsArray);
 
-            // Atomic write: temp file + move
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(root, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
             dirty = false;
-            LOGGER.debug("Utility data saved: {} plots", plotData.size());
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(root).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Error saving utility data", e);
+                    });
         } catch (Exception e) {
+            dirty = true;
             LOGGER.error("Error saving utility data", e);
         }
     }
@@ -300,7 +291,17 @@ public class PlotUtilityManager {
      * Aktualisiert den Status aller Verbraucher in einem Plot
      */
     private static void updateConsumerStatus(ServerLevel level, PlotUtilityData data) {
-        for (BlockPos pos : data.getConsumerPositions()) {
+        for (BlockPos pos : new ArrayList<>(data.getConsumerPositions())) {
+            if (!level.isLoaded(pos)) continue; // keine Chunks nur fuer die Statistik laden
+
+            // durch Explosion, Befehl o.ae. verschwundene Verbraucher austragen
+            var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(level.getBlockState(pos).getBlock());
+            if (key == null || !key.toString().equals(data.getConsumerBlockId(pos))) {
+                data.removeConsumer(pos);
+                positionCache.remove(pos);
+                continue;
+            }
+
             BlockEntity be = level.getBlockEntity(pos);
             if (be instanceof IUtilityConsumer consumer) {
                 data.setActiveStatus(pos, consumer.isActivelyConsuming());
@@ -317,15 +318,6 @@ public class PlotUtilityManager {
      */
     public static Optional<PlotUtilityData> getPlotData(String plotId) {
         return Optional.ofNullable(plotData.get(plotId));
-    }
-
-    /**
-     * Holt Utility-Daten für einen Plot via Position
-     */
-    public static Optional<PlotUtilityData> getPlotDataAt(BlockPos pos) {
-        PlotRegion plot = PlotManager.getPlotAt(pos);
-        if (plot == null) return Optional.empty();
-        return getPlotData(plot.getPlotId());
     }
 
     /**
@@ -515,29 +507,6 @@ public class PlotUtilityManager {
     }
 
     /**
-     * Scannt mehrere Plots parallel
-     * OPTIMIERT: Batch-Verarbeitung für viele Plots
-     */
-    public static void scanPlotsForConsumers(ServerLevel level, Collection<PlotRegion> plots) {
-        if (plots.isEmpty()) return;
-
-        LOGGER.info("Starting batch scan for {} plots", plots.size());
-        long startTime = System.currentTimeMillis();
-
-        int totalFound = 0;
-        for (PlotRegion plot : plots) {
-            int before = plotData.getOrDefault(plot.getPlotId(), new PlotUtilityData(plot.getPlotId())).getConsumerCount();
-            scanPlotForConsumers(level, plot);
-            int after = plotData.getOrDefault(plot.getPlotId(), new PlotUtilityData(plot.getPlotId())).getConsumerCount();
-            totalFound += (after - before);
-        }
-
-        long duration = System.currentTimeMillis() - startTime;
-        LOGGER.info("Batch scan completed: {} consumers found in {} plots ({}ms)",
-            totalFound, plots.size(), duration);
-    }
-
-    /**
      * Formatiert Verbrauchswerte für Anzeige
      */
     public static String formatElectricity(double kWh) {
@@ -586,7 +555,7 @@ public class PlotUtilityManager {
             return 0.0;
         }
 
-        if (!EconomyManager.withdraw(ownerUUID, totalOutstanding, TransactionType.OTHER, "Utility bill payment")) {
+        if (!EconomyManager.withdraw(ownerUUID, totalOutstanding, TransactionType.OTHER, de.rolandsw.schedulemc.util.StoredText.of("transaction.utility_bill"))) {
             return 0.0;
         }
 
@@ -602,6 +571,26 @@ public class PlotUtilityManager {
         }
         dirty = true;
         return paid;
+    }
+
+    /**
+     * Besitzerwechsel: Der alte Besitzer zahlt offene Nebenkosten (soweit sein Konto reicht),
+     * der neue faengt bei null an.
+     */
+    public static void settleOnOwnerChange(String plotId, @javax.annotation.Nullable UUID oldOwner) {
+        PlotUtilityData data = plotData.get(plotId);
+        if (data == null) {
+            return;
+        }
+        if (oldOwner != null && data.getOutstandingBill() > 0.0) {
+            double payable = Math.min(data.getOutstandingBill(), Math.max(0.0, EconomyManager.getBalance(oldOwner)));
+            if (payable > 0.0 && EconomyManager.withdraw(oldOwner, payable, TransactionType.OTHER,
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.utility_owner_change", plotId))) {
+                transferUtilityPaymentToState(oldOwner, payable);
+            }
+        }
+        data.resetBilling();
+        dirty = true;
     }
 
     public static void setAutoPayForOwner(UUID ownerUUID, boolean enabled) {
@@ -657,7 +646,7 @@ public class PlotUtilityManager {
         if (data.isAutoPayEnabled() && data.getOutstandingBill() > 0.0) {
             double bill = data.getOutstandingBill();
             if (EconomyManager.withdraw(ownerUUID, bill, TransactionType.OTHER,
-                "Utility auto payment for plot " + plot.getPlotId())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.utility_auto", plot.getPlotId()))) {
                 transferUtilityPaymentToState(ownerUUID, bill);
                 data.payOutstandingBill(bill);
                 dirty = true;
@@ -671,6 +660,33 @@ public class PlotUtilityManager {
             return;
         }
         StateAccount.deposit(rounded, "Utility payment by " + ownerUUID);
+    }
+
+    /** Serializes the utility data of the given plots for the client sync. */
+    public static String toSnapshotJson(Collection<String> plotIds) {
+        com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+        for (String id : plotIds) {
+            PlotUtilityData data = plotData.get(id);
+            if (data != null) {
+                array.add(data.toJson());
+            }
+        }
+        return array.toString();
+    }
+
+    /**
+     * Client side (dedicated server): replaces the local utility data with the snapshot from the server.
+     * Never call this on a logical server - it would overwrite the real data.
+     */
+    public static void applyClientSnapshot(String json) {
+        com.google.gson.JsonArray array = com.google.gson.JsonParser.parseString(json).getAsJsonArray();
+        Map<String, PlotUtilityData> received = new java.util.HashMap<>();
+        for (com.google.gson.JsonElement element : array) {
+            PlotUtilityData data = PlotUtilityData.fromJson(element.getAsJsonObject());
+            received.put(data.getPlotId(), data);
+        }
+        plotData.clear();
+        plotData.putAll(received);
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

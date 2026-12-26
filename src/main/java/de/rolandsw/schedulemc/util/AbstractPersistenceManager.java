@@ -7,7 +7,6 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -37,6 +36,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
     private final java.util.function.Supplier<File> fileSupplier;
     private final Gson gson;
     private volatile boolean needsSave = false;
+    private volatile byte[] lastSavedDigest;
     private boolean isHealthy = true;
     private String lastError = null;
 
@@ -64,6 +64,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
     /** Resets save flags and health state (called when the world changes). */
     public void resetPersistenceState() {
         needsSave = false;
+        lastSavedDigest = null;
         isHealthy = true;
         lastError = null;
     }
@@ -84,6 +85,7 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
      * Lädt die Daten mit Backup-Wiederherstellung
      */
     public void load() {
+        DiskWriter.flush();
         if (!dataFile().exists()) {
             LOGGER.info("{}: no file found, starting with empty data", getComponentName());
             isHealthy = true;
@@ -167,31 +169,33 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
      */
     public void save() {
         try {
-            dataFile().getParentFile().mkdirs();
+            // Clear the flag BEFORE serializing: a change made while writing re-sets it and is saved next time
+            needsSave = false;
 
-            // Create backup before overwriting
-            if (dataFile().exists() && dataFile().length() > 0) {
-                BackupManager.createBackup(dataFile());
+            String json = gson.toJson(getCurrentData());
+            byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+
+            // Forced/periodic saves of unchanged data: no rewrite and no new backup
+            if (lastSavedDigest != null && java.util.Arrays.equals(lastSavedDigest, digest)
+                && (dataFile().exists() || DiskWriter.isPending(dataFile()))) {
+                isHealthy = true;
+                lastError = null;
+                return;
             }
 
-            // Temporary file for atomic writing
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
+            // Backup and atomic replace; during the game this happens in the background
+            DiskWriter.write(dataFile(), bytes, true, error -> {
+                lastSavedDigest = null;
+                isHealthy = false;
+                lastError = "Save failed: " + error.getMessage();
+                needsSave = true; // Keep dirty flag for retry
+            });
 
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                T data = getCurrentData();
-                gson.toJson(data, writer);
-                writer.flush();
-            }
-
-            // Atomic replace
-            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
-                StandardCopyOption.ATOMIC_MOVE);
-
-            needsSave = false;  // NOPMD
+            lastSavedDigest = digest;
             isHealthy = true;  // NOPMD
             lastError = null;  // NOPMD – success-state; only overwritten in catch-path, not in success-path
-            LOGGER.info("{}: data saved successfully", getComponentName());
+            LOGGER.debug("{}: data saved successfully", getComponentName());
 
         } catch (Exception e) {
             LOGGER.error("{}: CRITICAL: error while saving!", getComponentName(), e);
@@ -292,10 +296,6 @@ public abstract class AbstractPersistenceManager<T> implements IncrementalSaveMa
 
     protected File getDataFile() {
         return dataFile();
-    }
-
-    protected Gson getGson() {
-        return gson;
     }
 
     protected boolean needsSave() {

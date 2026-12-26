@@ -37,7 +37,7 @@ public class MediumConditioningTankMenu extends AbstractContainerMenu {
 
         // 3x3 grid for 9 slots
         int startX = 62;
-        int startY = 17;
+        int startY = 22;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
                 int index = row * 3 + col;

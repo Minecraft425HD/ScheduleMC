@@ -27,11 +27,6 @@ public class OmniHackItem extends HackingToolItem {
     }
 
     @Override
-    protected String getToolName() {
-        return "Omni-Hack";
-    }
-
-    @Override
     protected String getToolColor() {
         return "\u00A7b";
     }

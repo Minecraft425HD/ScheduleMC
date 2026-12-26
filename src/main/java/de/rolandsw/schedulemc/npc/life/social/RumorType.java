@@ -113,33 +113,10 @@ public enum RumorType {
     }
 
     /**
-     * Wie stark beeinflusst dieses Gerücht die Reputation?
-     * Positiv = gut, Negativ = schlecht
-     */
-    public int getReputationImpact() {
-        return reputationImpact;
-    }
-
-    /**
-     * Wie wahrscheinlich ist es, dass das Gerücht weiterverbreitet wird?
-     * 0.0 - 1.0
-     */
-    public float getSpreadChance() {
-        return spreadChance;
-    }
-
-    /**
      * Wie viele Tage hält das Gerücht an (Basiswert)?
      */
     public int getBaseDurationDays() {
         return baseDurationDays;
-    }
-
-    /**
-     * Ist dies ein kriminelles Gerücht?
-     */
-    public boolean isCrimeRelated() {
-        return reputationImpact < -25;
     }
 
     /**

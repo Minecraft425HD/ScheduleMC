@@ -81,11 +81,11 @@ public class QuestProgress {
         }
 
         // Prüfe Cooldown für wiederholbare Quests
-        if (questCooldowns.containsKey(quest.getId())) {
-            if (currentDay < questCooldowns.get(quest.getId())) {
+        if (questCooldowns.containsKey(cooldownKey(quest))) {
+            if (currentDay < questCooldowns.get(cooldownKey(quest))) {
                 return false;
             }
-            questCooldowns.remove(quest.getId());
+            questCooldowns.remove(cooldownKey(quest));
         }
 
         // Quest starten
@@ -130,18 +130,6 @@ public class QuestProgress {
     }
 
     /**
-     * Lässt eine Quest fehlschlagen
-     */
-    public void failQuest(String questId) {
-        Quest quest = activeQuests.remove(questId);
-        if (quest != null) {
-            quest.fail();
-            failedQuestIds.add(questId);
-            totalQuestsFailed++;
-        }
-    }
-
-    /**
      * Bricht eine Quest ab
      */
     public void abandonQuest(String questId) {
@@ -179,8 +167,13 @@ public class QuestProgress {
     /**
      * Setzt Cooldown für wiederholbare Quest
      */
-    public void setCooldown(String questId, long availableDay) {
-        questCooldowns.put(questId, availableDay);
+    /** Jede erzeugte Quest hat eine neue ID; die Wartezeit gilt je Auftraggeber und Auftrag. */
+    static String cooldownKey(Quest quest) {
+        return quest.getQuestGiverNPC() + ":" + quest.getTitle();
+    }
+
+    public void setCooldown(String key, long availableDay) {
+        questCooldowns.put(key, availableDay);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -245,22 +238,6 @@ public class QuestProgress {
         return activeQuests.get(questId);
     }
 
-    public boolean hasActiveQuest(String questId) {
-        return activeQuests.containsKey(questId);
-    }
-
-    public boolean hasCompletedQuest(String questId) {
-        return completedQuestIds.contains(questId);
-    }
-
-    public boolean hasFailedQuest(String questId) {
-        return failedQuestIds.contains(questId);
-    }
-
-    public int getActiveQuestCount() {
-        return activeQuests.size();
-    }
-
     public Set<String> getCompletedQuestIds() { return completedQuestIds; }
     public Map<String, Long> getQuestCooldowns() { return questCooldowns; }
     public int getTotalQuestsCompleted() { return totalQuestsCompleted; }
@@ -279,8 +256,8 @@ public class QuestProgress {
         if (prereq != null && !completedQuestIds.contains(prereq)) return false;
 
         // Cooldown
-        if (questCooldowns.containsKey(quest.getId())) {
-            if (currentDay < questCooldowns.get(quest.getId())) return false;
+        if (questCooldowns.containsKey(cooldownKey(quest))) {
+            if (currentDay < questCooldowns.get(cooldownKey(quest))) return false;
         }
 
         return true;

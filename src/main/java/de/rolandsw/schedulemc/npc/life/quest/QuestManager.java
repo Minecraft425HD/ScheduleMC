@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.quest;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.npc.data.NPCType;
@@ -13,17 +14,14 @@ import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import org.slf4j.Logger;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
+import de.rolandsw.schedulemc.util.NbtTypeAdapter;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -39,6 +37,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * - Quest-Belohnungen verteilen
  */
 public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestManagerData> {
+
+    /** QuestProgress holds ItemStack rewards, so it is stored through its NBT form */
+    static final Gson GSON = GsonHelper.get().newBuilder()
+        .registerTypeAdapter(QuestProgress.class, NbtTypeAdapter.of(QuestProgress::save, QuestProgress::load))
+        .create();
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -98,7 +101,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
     private QuestManager(MinecraftServer server) {
         super(
             de.rolandsw.schedulemc.util.WorldPaths.file("npc_life_quests.json"),
-            GsonHelper.get()
+            GSON
         );
         load();
         registerDefaultTemplates();  // NOPMD
@@ -260,7 +263,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                 net.minecraft.world.item.Item deliveryItem = getDeliveryItemForNPC(questGiver);
                 // Find a different nearby NPC as delivery target, fall back to questGiver
                 UUID deliveryTargetUUID = findNearbyDifferentNPC(questGiver, player);
-                String targetDesc = deliveryTargetUUID != null ? "the recipient" : "the delivery point";
+                String deliveryText = deliveryTargetUUID != null ? "Deliver the package to the recipient" : "Deliver the package to the delivery point";
                 quest.addObjective(QuestObjective.collectItems(
                     "collect_package",
                     deliveryItem,
@@ -272,7 +275,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     deliveryItem,
                     1,
                     deliveryTargetUUID != null ? deliveryTargetUUID : questGiver.getNpcData().getNpcUUID(),
-                    String.format("Deliver the package to %s", targetDesc)
+                    deliveryText
                 ));
             }
 
@@ -284,7 +287,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     "collect_materials",
                     collectionItem,
                     amount,
-                    String.format("Collect %d materials", amount)
+                    "Collect the materials"
                 ));
             }
 
@@ -292,7 +295,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                 // Eskorte: NPC zu einem Ort bringen
                 // Use NPC's home/work location if available, else use offset destination
                 BlockPos destination = questGiver.getNpcData().getLocationData().getHomeLocation();
-                if (destination == null || destination.equals(questGiver.blockPosition())) {
+                if (destination == null || destination.distSqr(questGiver.blockPosition()) < 30 * 30) {
                     destination = questGiver.blockPosition().offset(50, 0, 50);
                 }
                 quest.addObjective(QuestObjective.escortNPC(
@@ -311,7 +314,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     "eliminate_threats",
                     entityType,
                     kills,
-                    String.format("Eliminate %d threats", kills)
+                    "Eliminate the threats"
                 ));
             }
 
@@ -328,6 +331,11 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
                     questGiver.blockPosition().offset(20, 0, 20),
                     5,
                     "Examine the crime scene"
+                ));
+                quest.addObjective(QuestObjective.findInformation(
+                    "investigate_3",
+                    QuestEventHandler.INFO_RUMORS,
+                    "Ask around for rumors"
                 ));
             }
 
@@ -447,9 +455,30 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
 
         boolean result = progress.acceptQuest(quest, currentDay);
         if (result) {
+            grantStartItems(player, quest);
             markDirty();
         }
         return result;
+    }
+
+    /**
+     * Gibt beim Annehmen die Items aus, die der Spieler fuer die Quest erhaelt
+     * (z.B. das Paket einer Lieferquest). Das zugehoerige Sammelziel gilt damit als erfuellt.
+     */
+    private void grantStartItems(ServerPlayer player, Quest quest) {
+        if (quest.getType() != QuestType.DELIVERY) return;
+        for (QuestObjective obj : quest.getObjectives()) {
+            if (obj.getType() == QuestObjective.ObjectiveType.COLLECT_ITEMS
+                && "collect_package".equals(obj.getId()) && obj.getTargetItem() != null) {
+                net.minecraft.world.item.ItemStack stack =
+                    new net.minecraft.world.item.ItemStack(obj.getTargetItem(), obj.getRequiredProgress());
+                if (!player.getInventory().add(stack)) {
+                    player.drop(stack, false);
+                }
+                // getObjectives() liefert eine Kopie der Liste, die Objekte sind aber dieselben
+                obj.setProgress(obj.getRequiredProgress());
+            }
+        }
     }
 
     /**
@@ -464,6 +493,16 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         }
 
         // Quest abschließen
+        // Gesammelte Waren muessen noch da sein und werden abgegeben (sonst: fallen lassen und neu aufheben)
+        for (QuestObjective obj : quest.getObjectives()) {
+            if (QuestEventHandler.isCollectGoal(obj)
+                && QuestEventHandler.countItem(player, obj.getTargetItem()) < obj.getRequiredProgress()) {
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cYou need %s x %s in your inventory.",
+                    obj.getRequiredProgress(), obj.getTargetItem().getDescription()));
+                return false;
+            }
+        }
+
         if (!progress.completeQuest(questId)) {
             return false;
         }
@@ -471,6 +510,11 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         ServerLevel level = (ServerLevel) player.level();
 
         // Belohnung geben
+        for (QuestObjective obj : quest.getObjectives()) {
+            if (QuestEventHandler.isCollectGoal(obj)) {
+                QuestEventHandler.takeItem(player, obj.getTargetItem(), obj.getRequiredProgress());
+            }
+        }
         quest.getReward().grant(player, level);
 
         // NPC-Reaktion
@@ -497,7 +541,7 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
         // Bei wiederholbarer Quest: Cooldown setzen
         if (quest.isRepeatable()) {
             long currentDay = level.getDayTime() / 24000;
-            progress.setCooldown(questId, currentDay + NPCLifeConstants.Timing.QUEST_REPEAT_COOLDOWN_DAYS);
+            progress.setCooldown(QuestProgress.cooldownKey(quest), currentDay + NPCLifeConstants.Timing.QUEST_REPEAT_COOLDOWN_DAYS);
         }
 
         markDirty();
@@ -552,6 +596,32 @@ public class QuestManager extends AbstractPersistenceManager<QuestManager.QuestM
 
         npcQuestOffers.put(npcUUID, offers);
         markDirty();
+    }
+
+    /**
+     * Gibt es fuer diesen Spieler bei diesem NPC etwas anzunehmen? Leichte Pruefung ohne Seiteneffekte
+     * (erzeugt keine Quests): gecachte Angebote, keine aktive Quest dieses Gebers, Platz im Questlog, Ruf ausreichend.
+     */
+    public boolean hasAvailableOffer(CustomNPCEntity npc, ServerPlayer player) {
+        UUID giver = npc.getNpcData().getNpcUUID();
+        List<String> templateIds = npcQuestOffers.get(giver);
+        if (templateIds == null || templateIds.isEmpty()) return false;
+        QuestProgress progress = getProgress(player);
+        if (progress.getActiveQuests().size() >= QuestProgress.MAX_ACTIVE_QUESTS) return false;
+        for (Quest q : progress.getActiveQuests().values()) {
+            if (q.getQuestGiverNPC().equals(giver)) return false;
+        }
+        FactionManager factionManager = FactionManager.getInstance();
+        for (String id : templateIds) {
+            QuestTemplate template = questTemplates.get(id);
+            if (template == null) continue;
+            if (factionManager != null && template.getFaction() != null
+                    && factionManager.getReputation(player.getUUID(), template.getFaction()) < template.getMinFactionRep()) {
+                continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     /**

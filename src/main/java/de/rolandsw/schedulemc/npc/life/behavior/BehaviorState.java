@@ -125,29 +125,6 @@ public enum BehaviorState {
     }
 
     /**
-     * Prüft ob der NPC in diesem Zustand sprechen kann
-     */
-    public boolean canConverse() {
-        return !isEmergency && this != SLEEPING && this != TRADING;
-    }
-
-    /**
-     * Prüft ob der NPC in diesem Zustand seinem Zeitplan folgen kann
-     */
-    public boolean canFollowSchedule() {
-        return !isEmergency && this != CONVERSING && this != TRADING;
-    }
-
-    /**
-     * Gibt den Zustand mit höherer Priorität zurück
-     */
-    public static BehaviorState getHigherPriority(BehaviorState a, BehaviorState b) {
-        if (a.isEmergency && !b.isEmergency) return a;
-        if (b.isEmergency && !a.isEmergency) return b;
-        return a.ordinal() > b.ordinal() ? a : b;
-    }
-
-    /**
      * Gibt BehaviorState aus Ordinal zurück (mit Fallback)
      */
     public static BehaviorState fromOrdinal(int ordinal) {

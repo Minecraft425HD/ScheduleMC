@@ -1,4 +1,5 @@
 {
+  "render_type": "minecraft:cutout",
   "parent": "minecraft:block/cross",
   "textures": {
     "cross": "schedulemc:block/oriental_plant_stage4_top"

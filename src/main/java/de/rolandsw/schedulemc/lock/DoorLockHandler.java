@@ -130,6 +130,7 @@ public class DoorLockHandler {
         // ═══════════════════════════════════════════════════════════
         if (heldItem.getItem() instanceof DoorLockItem && lockData == null) {
             // Event durchlassen → DoorLockItem.useOn() platziert das Schloss
+            event.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.DENY); // sonst geht nur die Tuer auf
             return;
         }
 
@@ -145,14 +146,21 @@ public class DoorLockHandler {
         if (lockData == null) return; // Nicht gesperrt → normal weiter
 
         // Spezial-Items ueberspringen (haben bereits in useOn() reagiert)
-        if (heldItem.getItem() instanceof DoorLockItem) return;
-        if (heldItem.getItem() instanceof KeyItem) return;
-        if (heldItem.getItem() instanceof KeyRingItem) return;
-        if (heldItem.getItem() instanceof LockPickItem) return;
-        if (heldItem.getItem() instanceof HackingToolItem) return;
+        // Werkzeuge: die Tuer selbst darf nicht reagieren, sonst waere das Schloss wirkungslos
+        boolean blankKey = heldItem.getItem() instanceof KeyItem && KeyItem.isBlank(heldItem);
+        boolean tool = heldItem.getItem() instanceof DoorLockItem || heldItem.getItem() instanceof KeyItem
+            || heldItem.getItem() instanceof KeyRingItem || heldItem.getItem() instanceof LockPickItem
+            || heldItem.getItem() instanceof HackingToolItem;
+        if (tool && (blankKey || !lockData.isAuthorized(player.getUUID()))) {
+            event.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            return;
+        }
 
         // Besitzer darf immer oeffnen
-        if (lockData.isAuthorized(player.getUUID())) return;
+        if (lockData.isAuthorized(player.getUUID())) {
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
+            return;
+        }
 
         // Zahlenschloss: Code-Eingabe GUI oeffnen
         if (lockData.getType() == LockType.COMBINATION) {
@@ -206,7 +214,7 @@ public class DoorLockHandler {
             int tier = lockData.getType().getRequiredBlankTier();
             String keyTierKey = "lock.info.key_tier." + tier;
             player.sendSystemMessage(Component.translatable("lock.info.key_tier_label",
-                    Component.translatable(keyTierKey).getString()));
+                    Component.translatable(keyTierKey)));
         }
 
         // Zeige Code-Info (Besitzer/OPs sehen den Code, andere nur den Hinweis)

@@ -31,12 +31,18 @@ public final class WorldLifecycle {
         run("PlayerTracker", de.rolandsw.schedulemc.player.PlayerTracker::resetForNewWorld);
         run("PlayerSettingsManager", de.rolandsw.schedulemc.player.PlayerSettingsManager::resetForNewWorld);
         run("CrimeManager", de.rolandsw.schedulemc.npc.crime.CrimeManager::resetForNewWorld);
+        run("PriceManager", de.rolandsw.schedulemc.economy.PriceManager::resetForNewWorld);
         run("PlotUtilityManager", de.rolandsw.schedulemc.utility.PlotUtilityManager::resetForNewWorld);
         run("TerritoryTracker", de.rolandsw.schedulemc.territory.TerritoryTracker::resetForNewWorld);
         run("FuelBillManager", de.rolandsw.schedulemc.vehicle.fuel.FuelBillManager::resetForNewWorld);
         run("FuelStationRegistry", de.rolandsw.schedulemc.vehicle.fuel.FuelStationRegistry::resetForNewWorld);
         run("VehicleSpawnRegistry", de.rolandsw.schedulemc.vehicle.vehicle.VehicleSpawnRegistry::resetForNewWorld);
         run("TowingYardManager", de.rolandsw.schedulemc.towing.TowingYardManager::resetForNewWorld);
+        run("RedemptionQuestManager", de.rolandsw.schedulemc.npc.life.quest.RedemptionQuestManager::resetInstance);
+        run("AntiExploitManager", de.rolandsw.schedulemc.economy.AntiExploitManager::resetInstance);
+        run("MissionTrackingStore", de.rolandsw.schedulemc.mission.MissionTrackingStore::resetInstance);
+        run("NegotiatedDiscounts", de.rolandsw.schedulemc.npc.life.economy.NegotiatedDiscounts::resetForNewWorld);
+        run("WarehouseMarketBridge", de.rolandsw.schedulemc.economy.WarehouseMarketBridge::resetForNewWorld);
         run("MembershipManager", de.rolandsw.schedulemc.towing.MembershipManager::resetForNewWorld);
         run("DynamicMarketManager", de.rolandsw.schedulemc.market.DynamicMarketManager::resetForNewWorld);
 

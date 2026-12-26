@@ -1,8 +1,8 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import de.rolandsw.schedulemc.ScheduleMC;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
+import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.menu.StockMarketMenu;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import de.rolandsw.schedulemc.util.MoneyFormat;
@@ -13,10 +13,8 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -29,8 +27,12 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> {
 
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/gui/stock_market_gui.png");
+    /** Left column: the three stocks and the chart. */
+    private static final int LIST_X = 6;
+    private static final int LIST_W = 140;
+    private static final int PANEL_X = 156;
+    private static final int PANEL_W = 168;
+    private static final int TOP = NpcGui.HEADER_H + 7;
 
     // Selected stock for trading
     private StockTradePacket.StockType selectedStock = StockTradePacket.StockType.GOLD;
@@ -52,110 +54,66 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
     // Close button
     private Button closeButton;
 
-    // PERFORMANCE: Cache static translatable strings (eliminates ~13 Component allocations per frame)
-    private String cachedStockMarketStr;
-    private String cachedTradePanelStr;
-    private String cachedHigh24hStr;
-    private String cachedLow24hStr;
-    private String cachedTaxHintStr;
-    private String cachedPortfolioStr;
-    private String cachedBalanceLabelStr;
-    private String cachedHoldingsStr;
-    private String cachedTotalStr;
-    private String cachedTitleStr;
-
-    // PERFORMANCE: Cache dynamic strings - only recompute when values change
-    private int lastCachedQuantity = -1;
-    private String cachedQuantityStr = "";
-    private String lastCachedCostKey = "";
-    private String cachedCostStr = "";
-    private int lastCachedPlayerStock = -1;
-    private String cachedOwnStr = "";
-
     public StockMarketScreen(StockMarketMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 256;
-        this.imageHeight = 220;
+        this.imageWidth = 330;
+        this.imageHeight = 228;
     }
 
     @Override
     protected void init() {
         super.init();
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        int x = leftPos;
+        int y = topPos;
 
-        // === LEFT PANEL: Stock Selection (3 buttons) ===
-        goldSelectButton = addRenderableWidget(Button.builder(
-            Component.literal("▶ ").append(Component.translatable("gui.stock_market.stock_gold")),
-            btn -> selectStock(StockTradePacket.StockType.GOLD)
-        ).bounds(x + 7, y + 40, 120, 20).build());
+        goldSelectButton = addStockRow(StockTradePacket.StockType.GOLD, "gui.stock_market.stock_gold", 0);
+        diamondSelectButton = addStockRow(StockTradePacket.StockType.DIAMOND, "gui.stock_market.stock_diamond", 1);
+        emeraldSelectButton = addStockRow(StockTradePacket.StockType.EMERALD, "gui.stock_market.stock_emerald", 2);
 
-        diamondSelectButton = addRenderableWidget(Button.builder(
-            Component.literal("  ").append(Component.translatable("gui.stock_market.stock_diamond")),
-            btn -> selectStock(StockTradePacket.StockType.DIAMOND)
-        ).bounds(x + 7, y + 68, 120, 20).build());
+        quantitySlider = addRenderableWidget(new QuantitySlider(x + PANEL_X, y + TOP + 50, PANEL_W, 18));
 
-        emeraldSelectButton = addRenderableWidget(Button.builder(
-            Component.literal("  ").append(Component.translatable("gui.stock_market.stock_emerald")),
-            btn -> selectStock(StockTradePacket.StockType.EMERALD)
-        ).bounds(x + 7, y + 96, 120, 20).build());
+        int half = (PANEL_W - 4) / 2;
+        buyButton = addTradeButton("gui.common.buy", 0, 72, half, UiButton.Style.PRIMARY,
+            () -> executeTrade(StockTradePacket.TradeType.BUY));
+        sellButton = addTradeButton("gui.stock_market.sell", half + 4, 72, half, UiButton.Style.NORMAL,
+            () -> executeTrade(StockTradePacket.TradeType.SELL));
+        maxBuyButton = addTradeButton("gui.stock_market.max_buy", 0, 94, half, UiButton.Style.NORMAL,
+            () -> quantitySlider.setValue(Math.min(calculateMaxAffordable(), 64)));
+        sellAllButton = addTradeButton("gui.stock_market.sell_all", half + 4, 94, half, UiButton.Style.NORMAL,
+            this::executeSellAll);
 
-        // === RIGHT PANEL: Trade Controls ===
-
-        // Quantity Slider
-        quantitySlider = addRenderableWidget(new QuantitySlider(x + 135, y + 65, 115, 20));
-
-        // Buy Button
-        buyButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.common.buy"),
-            btn -> executeTrade(StockTradePacket.TradeType.BUY)
-        ).bounds(x + 135, y + 90, 56, 20).build());
-
-        // Sell Button
-        sellButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.stock_market.sell"),
-            btn -> executeTrade(StockTradePacket.TradeType.SELL)
-        ).bounds(x + 194, y + 90, 56, 20).build());
-
-        // Max Buy Button (calculates max affordable)
-        maxBuyButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.stock_market.max_buy"),
-            btn -> {
-                int max = calculateMaxAffordable();
-                quantitySlider.setValue(Math.min(max, 64));
-            }
-        ).bounds(x + 135, y + 113, 56, 18).build());
-
-        // Sell All Button
-        sellAllButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.stock_market.sell_all"),
-            btn -> executeSellAll()
-        ).bounds(x + 194, y + 113, 56, 18).build());
-
-        // Close Button
-        closeButton = addRenderableWidget(Button.builder(
-            Component.translatable("gui.common.close"),
-            btn -> this.onClose()
-        ).bounds(x + 78, y + 198, 100, 18).build());
+        closeButton = addRenderableWidget(new UiButton(x + imageWidth - 68, y + imageHeight - 22, 62, 18,
+            Component.translatable("gui.common.close"), btn -> onClose(), UiButton.Style.NORMAL));
 
         // Request stock market data from server
         NPCNetworkHandler.sendToServer(new RequestStockDataPacket());
 
-        // Initial stock selection
         selectStock(StockTradePacket.StockType.GOLD);
+    }
 
-        // PERFORMANCE: Cache static translatable strings once in init()
-        cachedStockMarketStr = Component.translatable("gui.stock_market.stock_market").getString();
-        cachedTradePanelStr = Component.translatable("gui.stock_market.trade_panel").getString();
-        cachedHigh24hStr = Component.translatable("gui.stock_market.high_24h").getString();
-        cachedLow24hStr = Component.translatable("gui.stock_market.low_24h").getString();
-        cachedTaxHintStr = Component.translatable("gui.stock_market.tax_hint").getString();
-        cachedPortfolioStr = Component.translatable("gui.stock_market.portfolio").getString();
-        cachedBalanceLabelStr = Component.translatable("gui.stock_market.balance_label").getString();
-        cachedHoldingsStr = Component.translatable("gui.stock_market.holdings").getString();
-        cachedTotalStr = Component.translatable("gui.stock_market.total").getString();
-        cachedTitleStr = Component.translatable("gui.stock_market.title").getString();
+    private Button addStockRow(StockTradePacket.StockType stock, String key, int index) {
+        return addRenderableWidget(new UiButton(leftPos + LIST_X, topPos + TOP + index * 28, LIST_W, 26,
+            Component.translatable(key), btn -> selectStock(stock), UiButton.Style.ROW));
+    }
+
+    private Button addTradeButton(String key, int dx, int dy, int width, UiButton.Style style, Runnable action) {
+        return addRenderableWidget(new UiButton(leftPos + PANEL_X + dx, topPos + TOP + dy, width, 18,
+            Component.translatable(key), btn -> action.run(), style));
+    }
+
+    /** Price and change of each stock on its row, the selected one is marked. */
+    private void updateStockRows() {
+        Button[] rows = {goldSelectButton, diamondSelectButton, emeraldSelectButton};
+        StockTradePacket.StockType[] stocks = {StockTradePacket.StockType.GOLD,
+            StockTradePacket.StockType.DIAMOND, StockTradePacket.StockType.EMERALD};
+        for (int i = 0; i < rows.length; i++) {
+            int trend = getTrend(stocks[i]);
+            String arrow = trend > 0 ? "\u2197" : (trend < 0 ? "\u2198" : "\u2192");
+            ((UiButton) rows[i]).row(Component.literal(MoneyFormat.formatNoDecimal(getCurrentPrice(stocks[i]))
+                    + "  " + arrow + " " + String.format("%+.1f%%", getChangePercent(stocks[i]))),
+                stocks[i] == selectedStock ? NpcGui.BLUE : NpcGui.LINE, "");
+        }
     }
 
     /**
@@ -163,20 +121,8 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
      */
     private void selectStock(StockTradePacket.StockType stock) {
         selectedStock = stock;
-
-        // Update button labels to show selection
-        goldSelectButton.setMessage(Component.literal(
-            stock == StockTradePacket.StockType.GOLD ? "▶ " : "  "
-        ).append(Component.translatable("gui.stock_market.stock_gold")));
-        diamondSelectButton.setMessage(Component.literal(
-            stock == StockTradePacket.StockType.DIAMOND ? "▶ " : "  "
-        ).append(Component.translatable("gui.stock_market.stock_diamond")));
-        emeraldSelectButton.setMessage(Component.literal(
-            stock == StockTradePacket.StockType.EMERALD ? "▶ " : "  "
-        ).append(Component.translatable("gui.stock_market.stock_emerald")));
-
-        // Reset slider
         quantitySlider.setValue(1);
+        updateStockRows();
     }
 
     /**
@@ -243,109 +189,66 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(g);
+        updateStockRows();
+        super.render(g, mouseX, mouseY, partialTick);
+        this.renderTooltip(g, mouseX, mouseY);
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        int x = leftPos;
+        int y = topPos;
 
-        // === LEFT PANEL: Stock Market Overview ===
-        guiGraphics.drawString(this.font, cachedStockMarketStr, x + 8, y + 22, 0x404040, false);
+        int color = switch (selectedStock) {
+            case GOLD -> 0xFFAA00;
+            case DIAMOND -> 0x55FFFF;
+            case EMERALD -> 0x55FF55;
+        };
+        List<Double> history = switch (selectedStock) {
+            case GOLD -> ClientBankDataCache.getGoldHistory();
+            case DIAMOND -> ClientBankDataCache.getDiamondHistory();
+            case EMERALD -> ClientBankDataCache.getEmeraldHistory();
+        };
+        g.fill(x + LIST_X, y + TOP + 86, x + LIST_X + LIST_W, y + TOP + 132, NpcGui.SURFACE);
+        renderMiniChart(g, x + LIST_X + 6, y + TOP + 92, LIST_W - 12, 34, history, color);
 
-        // Render each stock row
-        renderStockRow(guiGraphics, x + 7, y + 42, StockTradePacket.StockType.GOLD);
-        renderStockRow(guiGraphics, x + 7, y + 70, StockTradePacket.StockType.DIAMOND);
-        renderStockRow(guiGraphics, x + 7, y + 98, StockTradePacket.StockType.EMERALD);
-
-        // === MINI CHARTS (only render selected stock chart to avoid overlapping waste) ===
-        switch (selectedStock) {
-            case GOLD -> renderMiniChart(guiGraphics, x + 8, y + 125, 120, 30, ClientBankDataCache.getGoldHistory(), 0xFFAA00);
-            case DIAMOND -> renderMiniChart(guiGraphics, x + 8, y + 125, 120, 30, ClientBankDataCache.getDiamondHistory(), 0x55FFFF);
-            case EMERALD -> renderMiniChart(guiGraphics, x + 8, y + 125, 120, 30, ClientBankDataCache.getEmeraldHistory(), 0x55FF55);
-            default -> {}
-        }
-
-        // === RIGHT PANEL: Trade Info ===
-        guiGraphics.drawString(this.font, cachedTradePanelStr, x + 137, y + 22, 0x404040, false);
-
-        // Selected stock info
-        String stockName = selectedStock.getDisplayName();
-        double currentPrice = getCurrentPrice(selectedStock);
-        int playerStock = countItems(selectedStock);
-
-        guiGraphics.drawString(this.font, stockName, x + 137, y + 38, 0x404040, false);
-        guiGraphics.drawString(this.font, MoneyFormat.formatNoDecimal(currentPrice), x + 210, y + 38, 0xFFAA00, false);
-
-        // Statistics
-        double high = getHighPrice(selectedStock);
-        double low = getLowPrice(selectedStock);
-
-        guiGraphics.drawString(this.font, cachedHigh24hStr, x + 137, y + 50, 0x808080, false);
-        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(high), x + 210, y + 50, 0x00AA00, false);
-
-        guiGraphics.drawString(this.font, cachedLow24hStr, x + 137, y + 58, 0x808080, false);
-        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(low), x + 210, y + 58, 0xFF5555, false);
-
-        // Quantity & Cost - PERFORMANCE: only recompute strings when values change
+        double price = getCurrentPrice(selectedStock);
+        int owned = countItems(selectedStock);
         int quantity = quantitySlider.getQuantity();
-        double totalCost = currentPrice * quantity;
+        int px = x + PANEL_X;
 
-        if (quantity != lastCachedQuantity) {
-            lastCachedQuantity = quantity;
-            cachedQuantityStr = Component.translatable("gui.stock_market.quantity", quantity).getString();
-        }
-        String costKey = String.format("%.0f", totalCost);
-        if (!costKey.equals(lastCachedCostKey)) {
-            lastCachedCostKey = costKey;
-            cachedCostStr = Component.translatable("gui.stock_market.cost", costKey).getString();
-        }
-        if (playerStock != lastCachedPlayerStock) {
-            lastCachedPlayerStock = playerStock;
-            cachedOwnStr = Component.translatable("gui.stock_market.own", playerStock).getString();
-        }
+        g.drawString(font, selectedStock.getDisplayName(), px, y + TOP, NpcGui.TEXT, false);
+        drawRight(g, MoneyFormat.formatNoDecimal(price), px + PANEL_W, y + TOP, NpcGui.AMBER);
+        drawPair(g, "gui.stock_market.high_24h", MoneyFormat.formatNoDecimal(getHighPrice(selectedStock)),
+            px, y + TOP + 16, PANEL_W, NpcGui.GREEN);
+        drawPair(g, "gui.stock_market.low_24h", MoneyFormat.formatNoDecimal(getLowPrice(selectedStock)),
+            px, y + TOP + 28, PANEL_W, NpcGui.RED);
 
-        guiGraphics.drawString(this.font, cachedQuantityStr, x + 137, y + 135, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedCostStr, x + 137, y + 145, 0xFFAA00, false);
-        guiGraphics.drawString(this.font, cachedOwnStr, x + 137, y + 155, 0x606060, false);
-
-        // Steuer-Hinweis (falls Spieler Items besitzt)
-        if (playerStock > 0) {
-            guiGraphics.drawString(this.font, cachedTaxHintStr, x + 137, y + 164, 0xFFAA00, false);
+        g.drawString(font, Component.translatable("gui.stock_market.cost", String.format("%.0f", price * quantity)),
+            px, y + TOP + 118, NpcGui.TEXT, false);
+        drawRight(g, Component.translatable("gui.stock_market.own", owned).getString(), px + PANEL_W, y + TOP + 118,
+            NpcGui.MUTED);
+        if (owned > 0) {
+            g.drawString(font, NpcGui.fit(font, Component.translatable("gui.stock_market.tax_hint").getString(), PANEL_W),
+                px, y + TOP + 130, NpcGui.AMBER, false);
         }
 
-        // === BOTTOM PANEL: Portfolio ===
-        guiGraphics.drawString(this.font, cachedPortfolioStr, x + 8, y + 165, 0x404040, false);
-
-        double balance = ClientBankDataCache.getBalance();
-        double portfolioValue = calculatePortfolioValue();
-
-        guiGraphics.drawString(this.font, cachedBalanceLabelStr, x + 8, y + 177, 0x808080, false);
-        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.format(balance), x + 70, y + 177, 0x00AA00, false);
-
-        guiGraphics.drawString(this.font, cachedHoldingsStr, x + 8, y + 186, 0x808080, false);
-        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(portfolioValue), x + 70, y + 186, 0xFFAA00, false);
-
-        guiGraphics.drawString(this.font, cachedTotalStr, x + 135, y + 177, 0x808080, false);
-        guiGraphics.drawString(this.font, de.rolandsw.schedulemc.util.MoneyFormat.formatNoDecimal(balance + portfolioValue),
-            x + 185, y + 177, 0x55FFFF, false);
+        // Portfolio
+        g.fill(x, y + imageHeight - 46, x + imageWidth, y + imageHeight - 45, NpcGui.LINE);
+        double holdings = calculatePortfolioValue();
+        drawPair(g, "gui.stock_market.holdings", MoneyFormat.formatNoDecimal(holdings),
+            x + 8, y + imageHeight - 37, 230, NpcGui.AMBER);
+        drawPair(g, "gui.stock_market.total",
+            MoneyFormat.formatNoDecimal(ClientBankDataCache.getBalance() + holdings),
+            x + 8, y + imageHeight - 17, 230, NpcGui.BLUE);
     }
 
-    /**
-     * Renders a stock row with price and trend
-     */
-    private void renderStockRow(GuiGraphics _guiGraphics, int _x, int _y, StockTradePacket.StockType stock) {
-        double price = getCurrentPrice(stock);  // NOPMD
-        int trend = getTrend(stock);
-        double changePercent = getChangePercent(stock);  // NOPMD
+    private void drawPair(GuiGraphics g, String labelKey, String value, int x, int y, int width, int color) {
+        g.drawString(font, Component.translatable(labelKey), x, y, NpcGui.MUTED, false);
+        drawRight(g, value, x + width, y, color);
+    }
 
-        // Trend arrow and color
-        String trendArrow = trend > 0 ? "↗" : (trend < 0 ? "↘" : "→");  // NOPMD
-        int trendColor = trend > 0 ? 0x00AA00 : (trend < 0 ? 0xFF5555 : 0x808080);  // NOPMD
-
-        // Draw on button (offset slightly)
-        int yOffset = 5;  // NOPMD
+    private void drawRight(GuiGraphics g, String text, int right, int y, int color) {
+        g.drawString(font, text, right - font.width(text), y, color, false);
     }
 
     /**
@@ -381,7 +284,7 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
             int x2 = x + (int)((i + 1) * segmentWidth);
 
             // Draw line using fill (simple line drawing)
-            guiGraphics.fill(x1, y1, x2, y2, color | 0xFF000000);
+            guiGraphics.fill(x1, Math.min(y1, y2), x2, Math.max(y1, y2) + 1, color | 0xFF000000);
         }
     }
 
@@ -444,16 +347,20 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-        guiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        NpcGui.frame(g, leftPos, topPos, imageWidth, imageHeight);
+        CustomNPCEntity npc = menu.getNpc();
+        NpcGui.header(g, font, leftPos, topPos, imageWidth, npc,
+            Component.translatable("gui.npc.stock_market"),
+            Component.literal(npc != null ? npc.getNpcName() : ""));
+        NpcGui.headerRight(g, font, leftPos, topPos, imageWidth,
+            Component.translatable("screen.merchant_shop.account").getString(), NpcGui.MUTED,
+            MoneyFormat.format(ClientBankDataCache.getBalance()), NpcGui.GREEN);
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(this.font, cachedTitleStr, 8, 6, 0x404040, false);
+        // Everything is in the header
     }
 
     /**
@@ -476,6 +383,14 @@ public class StockMarketScreen extends AbstractContainerScreen<StockMarketMenu> 
         @Override
         protected void applyValue() {
             // Called when slider is moved
+        }
+
+        @Override
+        public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            g.fill(getX(), getY(), getX() + width, getY() + height, 0xFF101113);
+            int knob = getX() + (int) (value * (width - 6));
+            g.fill(knob, getY(), knob + 6, getY() + height, isHoveredOrFocused() ? NpcGui.BLUE : 0xFF555A64);
+            g.drawCenteredString(font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2, NpcGui.TEXT);
         }
 
         public int getQuantity() {

@@ -118,12 +118,7 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (level.isClientSide) return;
 
         // Alte Filler entfernen
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fp = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fp).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
 
         int y = controllerPos.getY();
@@ -191,12 +186,7 @@ public class ElevatorBlock extends BaseEntityBlock {
     }
 
     public static void removeAllFillers(Level level, BlockPos controllerPos, ElevatorBlockEntity be) {
-        for (int[] offset : be.getFillerOffsets()) {
-            BlockPos fp = controllerPos.offset(offset[0], offset[1], offset[2]);
-            if (level.getBlockState(fp).is(SecretDoors.DOOR_FILLER.get())) {
-                level.setBlockAndUpdate(fp, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-            }
-        }
+        DoorFillerBlock.clearFillers(level, controllerPos, be.getFillerOffsets());
         be.clearFillerOffsets();
     }
 
@@ -211,6 +201,11 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof ElevatorBlockEntity be)) return InteractionResult.PASS;
 
         ItemStack held = player.getItemInHand(hand);
+
+        if (held.getItem() instanceof BlockItem && !be.canUse(player)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
+            return InteractionResult.SUCCESS;
+        }
 
         // Shift+Rechtsklick mit Block → Tarnung entfernen (wie bei Türen)
         if (player.isShiftKeyDown() && held.getItem() instanceof BlockItem) {
@@ -229,6 +224,11 @@ public class ElevatorBlock extends BaseEntityBlock {
             }
 
             // Kein anderer im Linking-Modus → diesen Aufzug umschalten
+            if (!be.canUse(player)) {
+                player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
+                return InteractionResult.SUCCESS;
+            }
+
             boolean newMode = !be.isLinkingMode();
             be.setLinkingMode(newMode);
             if (newMode) {
@@ -243,7 +243,7 @@ public class ElevatorBlock extends BaseEntityBlock {
         if (!player.isShiftKeyDown() && held.getItem() instanceof BlockItem blockItem) {
             be.setCamoBlock(blockItem.getBlock());
             sendCamoUpdateToAll(level, pos, state, be);
-            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Elevator] Camouflage: §e%s", held.getHoverName().getString()));
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§a[Elevator] Camouflage: §e%s", held.getHoverName()));
             return InteractionResult.SUCCESS;
         }
 
@@ -347,6 +347,14 @@ public class ElevatorBlock extends BaseEntityBlock {
         int yDist = Math.abs(targetPos.getY() - sourcePos.getY());
         if (yDist > ElevatorBlockEntity.MAX_DISTANCE) {
             player.sendSystemMessage(Component.translatable("message.secret_door.elevator_too_far", ElevatorBlockEntity.MAX_DISTANCE, yDist));
+            sourceBE.setLinkingMode(false);
+            sourceBE.setChanged();
+            return InteractionResult.SUCCESS;
+        }
+
+        // Fremde Aufzuege nicht anbinden
+        if (level.getBlockEntity(targetPos) instanceof ElevatorBlockEntity other && !other.canUse(player)) {
+            player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c("§cNo permission!"));
             sourceBE.setLinkingMode(false);
             sourceBE.setChanged();
             return InteractionResult.SUCCESS;

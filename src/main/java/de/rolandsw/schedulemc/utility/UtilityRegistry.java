@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -65,13 +64,6 @@ public class UtilityRegistry {
      */
     public static boolean isConsumer(Block block) {
         return CONSUMPTION_MAP.containsKey(block);
-    }
-
-    /**
-     * Gibt alle registrierten Blöcke zurück
-     */
-    public static Map<Block, UtilityConsumptionData> getAllConsumers() {
-        return new HashMap<>(CONSUMPTION_MAP);
     }
 
     /**

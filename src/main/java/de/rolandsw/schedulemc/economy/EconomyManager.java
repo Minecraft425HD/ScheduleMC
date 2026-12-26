@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.util.GsonHelper;
-import de.rolandsw.schedulemc.util.BackupManager;
 import de.rolandsw.schedulemc.util.IncrementalSaveManager;
 import de.rolandsw.schedulemc.util.PersistenceHelper;
 import de.rolandsw.schedulemc.util.ModConstants;
@@ -256,6 +255,14 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     }
 
     /**
+     * Reicht das Guthaben (ohne Dispo)? Vor Zahlungen pruefen, die bei anderen Spielern
+     * oder auf Zinskonten landen.
+     */
+    public static boolean canCover(UUID uuid, double amount) {
+        return Double.isFinite(amount) && amount >= 0 && getBalance(uuid) >= amount;
+    }
+
+    /**
      * Zahlt Geld auf ein Konto ein
      */
     public static void deposit(UUID uuid, double amount) {
@@ -303,6 +310,19 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     }
 
     /**
+     * Charges the account even past the overdraft limit: interest, taxes and admin corrections are owed, not bought.
+     */
+    public static void charge(UUID uuid, double amount, TransactionType type, @Nullable String description) {
+        if (!Double.isFinite(amount) || amount < 0) {
+            LOGGER.warn("Attempt to charge invalid amount: {}", amount);
+            return;
+        }
+        double resultBalance = balances.merge(uuid, -amount, Double::sum);
+        markDirty();
+        logTransaction(uuid, type, uuid, null, -amount, description, resultBalance);
+    }
+
+    /**
      * Hebt Geld von einem Konto ab mit Transaktions-Logging
      * SICHERHEIT: Atomare Operation verhindert Race Conditions + Rate Limiting
      * @return true wenn erfolgreich, false wenn nicht genug Guthaben (oder Dispo-Limit erreicht)
@@ -323,9 +343,20 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
 
         // SICHERHEIT: Atomare read-modify-write Operation mit merge()
         // OPTIMIERT: Kein Array-Wrapper mehr für Lambda-Capture
-        // UNBEGRENZTES Dispo - Spieler kann immer ins Minus gehen
-        // OverdraftManager regelt Konsequenzen (Tag 7: Auto-Repay, Tag 28: Gefängnis)
-        double resultBalance = balances.merge(uuid, -amount, Double::sum);
+        // Dispo bis zum Limit; OverdraftManager regelt die Folgen (Tag 7: Auto-Repay, Tag 28: Gefängnis)
+        double limit = ModConfigHandler.COMMON.OVERDRAFT_LIMIT.get();
+        boolean[] refused = {false};
+        double resultBalance = balances.compute(uuid, (id, balance) -> {
+            double current = balance == null ? 0.0 : balance;
+            if (current - amount < -limit) {
+                refused[0] = true;
+                return current;
+            }
+            return current - amount;
+        });
+        if (refused[0]) {
+            return false;
+        }
 
         markDirty();
         LOGGER.debug("Withdrawal: {} € from {} ({}) - New balance: {}", amount, uuid, type, resultBalance);
@@ -383,6 +414,16 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
     /**
      * Loggt eine Transaktion in die History
      */
+    /** Spielername fuer den Buchungstext; ohne Server oder Eintrag die gekuerzte Kennung. */
+    private static String nameOf(UUID player) {
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server != null && server.getProfileCache() != null) {
+            var profile = server.getProfileCache().get(player);
+            if (profile.isPresent()) return profile.get().getName();
+        }
+        return player.toString().substring(0, 8);
+    }
+
     private static void logTransaction(UUID playerUUID, TransactionType type,
                                       @Nullable UUID from, @Nullable UUID to,
                                       double amount, @Nullable String description,
@@ -424,9 +465,9 @@ public class EconomyManager implements IncrementalSaveManager.ISaveable {
 
         // Transaction History für beide Seiten
         logTransaction(from, TransactionType.TRANSFER, from, to, -amount,
-            description != null ? "An " + to : null, fromBalance);
+            description != null ? de.rolandsw.schedulemc.util.StoredText.of("transaction.transfer_to", nameOf(to)) : null, fromBalance);
         logTransaction(to, TransactionType.TRANSFER, from, to, amount,
-            description != null ? "Von " + from : null, toBalance);
+            description != null ? de.rolandsw.schedulemc.util.StoredText.of("transaction.transfer_from", nameOf(from)) : null, toBalance);
 
         return true;
     }

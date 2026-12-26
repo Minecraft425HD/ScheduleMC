@@ -127,46 +127,21 @@ public class LargePackagingTableBlockEntity extends AbstractPackagingTableBlockE
      * Entpackt alle vollen Pakete zurück zu Drug-Items (kein Material-Rückgabe)
      */
     public void unpackAll() {
-        // Sammle alle verpackten Items und ihre Gewichte
-        java.util.List<ItemStack> packagesToUnpack = new java.util.ArrayList<>();
-
-        // Durchsuche alle Slots nach vollen Paketen
         for (int i = 1; i <= 10; i++) {
-            ItemStack stack = itemHandler.getStackInSlot(i);
-            if (stack.getItem() instanceof PackagedDrugItem) {
-                // Sammle das Paket zur Entpackung
-                packagesToUnpack.add(stack.copy());
-
-                // Entferne das volle Paket (kein Material zurück, da keins verbraucht wurde)
-                itemHandler.setStackInSlot(i, ItemStack.EMPTY);
+            ItemStack stack = itemHandler.getStackInSlot(i).copy();
+            if (!(stack.getItem() instanceof PackagedDrugItem)) {
+                continue;
+            }
+            int weight = PackagedDrugItem.getWeight(stack);
+            int unpacked = 0;
+            while (!stack.isEmpty() && tryUnpack(stack)) {
+                stack.shrink(1);
+                unpacked++;
+            }
+            if (unpacked > 0) {
+                itemHandler.setStackInSlot(i, stack);
             }
         }
-
-        // Rekonstruiere die ursprünglichen Items aus den Paketen
-        if (!packagesToUnpack.isEmpty()) {
-            ItemStack input = getInputStack();
-
-            for (ItemStack packagedItem : packagesToUnpack) {
-                int weight = PackagedDrugItem.getWeight(packagedItem);
-                ItemStack reconstructed = reconstructItemFromPackage(packagedItem, weight);
-
-                if (!reconstructed.isEmpty()) {
-                    // Füge zum Input-Slot hinzu oder erstelle neuen Stack
-                    if (input.isEmpty()) {
-                        input = reconstructed.copy();
-                    } else if (ItemStack.isSameItemSameTags(input, reconstructed)) {
-                        input.grow(reconstructed.getCount());
-                    } else {
-                        // Wenn Input nicht kompatibel ist, versuche Platz zu finden
-                        // Dies sollte nicht passieren, aber als Fallback
-                        input.grow(reconstructed.getCount());
-                    }
-                }
-            }
-
-            setInputStack(input);
-        }
-
         setChanged();
     }
 

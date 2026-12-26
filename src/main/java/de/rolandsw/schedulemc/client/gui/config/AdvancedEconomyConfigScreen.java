@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -37,6 +39,8 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
         // Create scrollable config list
         this.configList = new ConfigList(this.minecraft, this.width, this.height, 55, this.height - 55, 25);
+        this.configList.setRenderBackground(false);
+        this.configList.setRenderTopAndBottom(false);
         this.addWidget(this.configList);
 
         // === RENT SYSTEM ===
@@ -79,31 +83,31 @@ public class AdvancedEconomyConfigScreen extends Screen {
             new IntSlider(0, 0, 180, "Min Rating: %d",
                 ModConfigHandler.COMMON.MIN_RATING, 1, 5),
             new IntSlider(0, 0, 180, "Max Rating: %d",
-                ModConfigHandler.COMMON.MAX_RATING, 1, 10)
+                ModConfigHandler.COMMON.MAX_RATING, 1, 5)
         );
 
         // === BANK SYSTEM ===
         configList.addHeader(ConfigLabel.t("§2$ BANK SYSTEM"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Deposit Limit: %.0f€",
-                ModConfigHandler.COMMON.BANK_DEPOSIT_LIMIT, 1000, 10000000),
+                ModConfigHandler.COMMON.BANK_DEPOSIT_LIMIT, 100.0, 1000000.0),
             new DoubleSlider(0, 0, 180, "Transfer Limit: %.0f€",
-                ModConfigHandler.COMMON.BANK_TRANSFER_DAILY_LIMIT, 1000, 10000000)
+                ModConfigHandler.COMMON.BANK_TRANSFER_DAILY_LIMIT, 10.0, 100000.0)
         );
 
         // === STOCK MARKET ===
-        configList.addHeader(ConfigLabel.t("§6📈 STOCK MARKET"));
+        configList.addHeader(ConfigLabel.t("§6STOCK MARKET"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Gold Base: %.0f€",
-                ModConfigHandler.COMMON.STOCK_GOLD_BASE_PRICE, 1, 10000),
+                ModConfigHandler.COMMON.STOCK_GOLD_BASE_PRICE, 10.0, 10000.0),
             new DoubleSlider(0, 0, 180, "Diamond Base: %.0f€",
-                ModConfigHandler.COMMON.STOCK_DIAMOND_BASE_PRICE, 1, 10000)
+                ModConfigHandler.COMMON.STOCK_DIAMOND_BASE_PRICE, 10.0, 10000.0)
         );
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Emerald Base: %.0f€",
-                ModConfigHandler.COMMON.STOCK_EMERALD_BASE_PRICE, 1, 10000),
+                ModConfigHandler.COMMON.STOCK_EMERALD_BASE_PRICE, 10.0, 10000.0),
             new DoubleSlider(0, 0, 180, "Max Change: %.0f%%",
-                ModConfigHandler.COMMON.STOCK_MAX_PRICE_CHANGE_PERCENT, 0, 1.0, 100)
+                ModConfigHandler.COMMON.STOCK_MAX_PRICE_CHANGE_PERCENT, 0.01, 0.50, 100)
         );
 
         // === ECONOMY CYCLE ===
@@ -112,11 +116,11 @@ public class AdvancedEconomyConfigScreen extends Screen {
             new BoolButton(0, 0, 180, ConfigLabel.t("Cycle Enabled"),
                 ModConfigHandler.COMMON.ECONOMY_CYCLE_ENABLED),
             new IntSlider(0, 0, 180, "Min Duration: %d days",
-                ModConfigHandler.COMMON.ECONOMY_CYCLE_MIN_DURATION_DAYS, 1, 365)
+                ModConfigHandler.COMMON.ECONOMY_CYCLE_MIN_DURATION_DAYS, 1, 30)
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Max Duration: %d days",
-                ModConfigHandler.COMMON.ECONOMY_CYCLE_MAX_DURATION_DAYS, 1, 365),
+                ModConfigHandler.COMMON.ECONOMY_CYCLE_MAX_DURATION_DAYS, 2, 60),
             new DoubleSlider(0, 0, 180, "Event Chance: %.0f%%",
                 ModConfigHandler.COMMON.ECONOMY_CYCLE_EVENT_BASE_CHANCE, 0, 1.0, 100)
         );
@@ -127,38 +131,38 @@ public class AdvancedEconomyConfigScreen extends Screen {
             new BoolButton(0, 0, 180, ConfigLabel.t("Levels Enabled"),
                 ModConfigHandler.COMMON.LEVEL_SYSTEM_ENABLED),
             new IntSlider(0, 0, 180, "Max Level: %d",
-                ModConfigHandler.COMMON.LEVEL_MAX, 1, 100)
+                ModConfigHandler.COMMON.LEVEL_MAX, 10, 100)
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Base XP: %d",
-                ModConfigHandler.COMMON.LEVEL_BASE_XP, 100, 100000),
+                ModConfigHandler.COMMON.LEVEL_BASE_XP, 10, 10000),
             new DoubleSlider(0, 0, 180, "XP Exponent: %.2f",
                 ModConfigHandler.COMMON.LEVEL_XP_EXPONENT, 1.0, 3.0)
         );
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Illegal XP: %.1fx",
-                ModConfigHandler.COMMON.LEVEL_ILLEGAL_XP_MULTIPLIER, 0.1, 10.0),
+                ModConfigHandler.COMMON.LEVEL_ILLEGAL_XP_MULTIPLIER, 0.5, 5.0),
             new DoubleSlider(0, 0, 180, "Legal XP: %.1fx",
-                ModConfigHandler.COMMON.LEVEL_LEGAL_XP_MULTIPLIER, 0.1, 10.0)
+                ModConfigHandler.COMMON.LEVEL_LEGAL_XP_MULTIPLIER, 0.5, 5.0)
         );
 
         // === RISK PREMIUM ===
         configList.addHeader(ConfigLabel.t("§c⚠ RISK PREMIUM"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Cannabis: %.2f",
-                ModConfigHandler.COMMON.RISK_BASE_CANNABIS, 0, 10.0),
+                ModConfigHandler.COMMON.RISK_BASE_CANNABIS, 1.0, 3.0),
             new DoubleSlider(0, 0, 180, "Cocaine: %.2f",
-                ModConfigHandler.COMMON.RISK_BASE_COCAINE, 0, 10.0)
+                ModConfigHandler.COMMON.RISK_BASE_COCAINE, 1.0, 3.0)
         );
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Heroin: %.2f",
-                ModConfigHandler.COMMON.RISK_BASE_HEROIN, 0, 10.0),
+                ModConfigHandler.COMMON.RISK_BASE_HEROIN, 1.0, 3.0),
             new DoubleSlider(0, 0, 180, "Meth: %.2f",
-                ModConfigHandler.COMMON.RISK_BASE_METH, 0, 10.0)
+                ModConfigHandler.COMMON.RISK_BASE_METH, 1.0, 3.0)
         );
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Confiscation: %.2fx",
-                ModConfigHandler.COMMON.RISK_CONFISCATION_MULTIPLIER, 0, 10.0),
+                ModConfigHandler.COMMON.RISK_CONFISCATION_MULTIPLIER, 1.0, 3.0),
             null
         );
 
@@ -166,22 +170,21 @@ public class AdvancedEconomyConfigScreen extends Screen {
         configList.addHeader(ConfigLabel.t("§4⚔ ANTI-EXPLOIT"));
         configList.addRow(
             new DoubleSlider(0, 0, 180, "Daily Limit: %.0f€",
-                ModConfigHandler.COMMON.ANTI_EXPLOIT_DAILY_SELL_LIMIT, 1000, 10000000),
+                ModConfigHandler.COMMON.ANTI_EXPLOIT_DAILY_SELL_LIMIT, 0.0, 1000000.0),
             new IntSlider(0, 0, 180, "Sell Cooldown: %ds",
-                ModConfigHandler.COMMON.ANTI_EXPLOIT_MASS_SELL_COOLDOWN_SECONDS, 1, 600)
+                ModConfigHandler.COMMON.ANTI_EXPLOIT_MASS_SELL_COOLDOWN_SECONDS, 5, 300)
         );
         configList.addRow(
             new IntSlider(0, 0, 180, "Sell Threshold: %d",
-                ModConfigHandler.COMMON.ANTI_EXPLOIT_MASS_SELL_THRESHOLD, 1, 1000),
+                ModConfigHandler.COMMON.ANTI_EXPLOIT_MASS_SELL_THRESHOLD, 10, 1000),
             new DoubleSlider(0, 0, 180, "Sell Penalty: %.0f%%",
-                ModConfigHandler.COMMON.ANTI_EXPLOIT_MASS_SELL_PENALTY, 0, 1.0, 100)
+                ModConfigHandler.COMMON.ANTI_EXPLOIT_MASS_SELL_PENALTY, 0.1, 1.0, 100)
         );
 
         // Back Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     @Override
@@ -345,7 +348,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
     // === SLIDER & BUTTON CLASSES ===
 
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max, multiplier;
         private final String format;
@@ -382,7 +385,7 @@ public class AdvancedEconomyConfigScreen extends Screen {
         }
     }
 
-    private static class IntSlider extends AbstractSliderButton {
+    private static class IntSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.IntValue config;
         private final int min, max;
         private final String format;
@@ -400,25 +403,25 @@ public class AdvancedEconomyConfigScreen extends Screen {
 
         @Override
         protected void updateMessage() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             this.setMessage(Component.literal(ConfigLabel.render(format, val)));
         }
 
         @Override
         protected void applyValue() {
-            int val = min + (int)(value * (max - min));
+            int val = min + (int) Math.round(value * (max - min));
             ConfigIO.set(config, val);
             ConfigIO.flush();
         }
     }
 
-    private static class BoolButton extends Button {
+    private static class BoolButton extends UiButton {
         private final net.minecraftforge.common.ForgeConfigSpec.BooleanValue config;
         private final String label;
 
         public BoolButton(int x, int y, int w, String label,
                          net.minecraftforge.common.ForgeConfigSpec.BooleanValue config) {
-            super(x, y, w, 20, Component.empty(), btn -> {}, DEFAULT_NARRATION);
+            super(x, y, w, 20, Component.empty(), btn -> {}, UiButton.Style.NORMAL);
             this.config = config;
             this.label = label;
             updateMessage();

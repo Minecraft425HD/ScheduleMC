@@ -38,7 +38,7 @@ public abstract class AbstractAgingBarrelBlockEntity extends AbstractItemHandler
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
             @Override public int getSlotLimit(int slot) { return slot == 0 ? maxItems : 64; }
             @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) {
@@ -48,8 +48,9 @@ public abstract class AbstractAgingBarrelBlockEntity extends AbstractItemHandler
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && storedWine.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(storedWine, handlerInput)) {
             storedWine = handlerInput.copy();
             CompoundTag tag = handlerInput.getTag();
             if (tag != null) {
@@ -64,12 +65,14 @@ public abstract class AbstractAgingBarrelBlockEntity extends AbstractItemHandler
                     catch (IllegalArgumentException e) { quality = WineQuality.POOR; }
                 }
             }
-            agingTicks = 0;
+            agingTicks = tag != null ? tag.getInt("AgingTicks") : 0;
         } else if (handlerInput.isEmpty()) {
             storedWine = ItemStack.EMPTY;
             wineType = null;
             quality = null;
             agingTicks = 0;
+        } else {
+            storedWine = handlerInput.copy();
         }
     }
 
@@ -77,8 +80,12 @@ public abstract class AbstractAgingBarrelBlockEntity extends AbstractItemHandler
     public WineAgeLevel getCurrentAgeLevel() { return WineAgeLevel.determineAgeLevel(agingTicks); }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -90,6 +97,10 @@ public abstract class AbstractAgingBarrelBlockEntity extends AbstractItemHandler
             int prevTicks = agingTicks;
             agingTicks += (int) ticksPassed;
             if (agingTicks / 100 > prevTicks / 100) {
+                CompoundTag wineTag = storedWine.getOrCreateTag();
+                wineTag.putInt("AgingTicks", agingTicks);
+                wineTag.putString("AgeLevel", WineAgeLevel.determineAgeLevel(agingTicks).name());
+                writeHandler(() -> itemHandler.setStackInSlot(0, storedWine.copy()));
                 setChanged();
                 level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
             }

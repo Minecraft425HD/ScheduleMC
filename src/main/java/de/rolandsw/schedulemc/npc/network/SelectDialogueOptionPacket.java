@@ -59,7 +59,7 @@ public class SelectDialogueOptionPacket {
             MessageManager.sendMessage(
                 player.getUUID(), player.getName().getString(), true,
                 npc.getUUID(), npcName, false,
-                optionText
+                de.rolandsw.schedulemc.util.Tx.p(player.getUUID(), optionText)
             );
 
             // 2. Option im Dialog verarbeiten → NPC-Antwort-Node

@@ -21,25 +21,4 @@ public interface IUtilityConsumer {
      * @return true wenn aktiv (100% Verbrauch), false wenn idle (50% Verbrauch)
      */
     boolean isActivelyConsuming();
-
-    /**
-     * Optional: Überschreibt den Registry-Verbrauch mit einem custom Wert.
-     * Nützlich für Blöcke mit variablem Verbrauch (z.B. basierend auf Upgrade-Level).
-     *
-     * @return null um Registry-Werte zu verwenden, oder custom UtilityConsumptionData
-     */
-    default UtilityConsumptionData getCustomConsumption() {
-        return null;
-    }
-
-    /**
-     * Wird aufgerufen wenn der Verbrauch abgerechnet wird.
-     * Kann für Statistiken oder Events verwendet werden.
-     *
-     * @param electricity Abgerechneter Stromverbrauch in kWh
-     * @param water Abgerechneter Wasserverbrauch in Liter
-     */
-    default void onUtilityBilled(double electricity, double water) {
-        // Default: keine Aktion
-    }
 }

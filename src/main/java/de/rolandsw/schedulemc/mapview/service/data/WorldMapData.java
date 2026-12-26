@@ -20,15 +20,11 @@ import de.rolandsw.schedulemc.mapview.integration.minecraft.MinecraftAccessor;
 import de.rolandsw.schedulemc.mapview.util.ChunkCache;
 import de.rolandsw.schedulemc.mapview.util.MapViewHelper;
 import de.rolandsw.schedulemc.mapview.util.MutableBlockPos;
-import de.rolandsw.schedulemc.mapview.util.TextUtils;
 import de.rolandsw.schedulemc.util.ThreadPoolManager;
-import java.io.File;
 import java.util.concurrent.TimeUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -950,13 +946,6 @@ public class WorldMapData implements MapChangeListener {
 
     private boolean isChunkReady(ClientLevel _world, LevelChunk chunk) {
         return this.chunkCache.isChunkSurroundedByLoaded(chunk.getPos().x, chunk.getPos().z);
-    }
-
-    public boolean isRegionLoaded(int blockX, int blockZ) {
-        int x = (int) Math.floor(blockX / 256.0F);
-        int z = (int) Math.floor(blockZ / 256.0F);
-        RegionCache cachedRegion = this.cachedRegions.get(x + "," + z);
-        return cachedRegion != null && cachedRegion.isLoaded();
     }
 
     public boolean isGroundAt(int blockX, int blockZ) {

@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,29 +43,30 @@ public class ConfirmDialogScreen extends Screen {
         super.init();
 
         int dialogWidth = 260;
-        int dialogHeight = warningText != null ? 140 : 110;
+        var messageLines = this.font.split(Component.literal(message), dialogWidth - 20);
+        int dialogHeight = 50 + 12 * messageLines.size() + (warningText != null ? 40 : 10) + 20;
         int leftPos = (this.width - dialogWidth) / 2;
         int topPos = (this.height - dialogHeight) / 2;
 
         int buttonY = topPos + dialogHeight - 30;
 
         // Ja-Button (Rot für kritische Aktionen)
-        addRenderableWidget(Button.builder(Component.translatable("gui.confirm_dialog.yes"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 20, buttonY, 100, 20, Component.translatable("gui.confirm_dialog.yes"), button -> {
             onConfirm.run();
             if (minecraft != null) {
                 minecraft.setScreen(parent);
             }
-        }).bounds(leftPos + 20, buttonY, 100, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Nein-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.confirm_dialog.cancel"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 140, buttonY, 100, 20, Component.translatable("gui.confirm_dialog.cancel"), button -> {
             if (onCancel != null) {
                 onCancel.run();
             }
             if (minecraft != null) {
                 minecraft.setScreen(parent);
             }
-        }).bounds(leftPos + 140, buttonY, 100, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     @Override
@@ -71,22 +74,23 @@ public class ConfirmDialogScreen extends Screen {
         renderBackground(guiGraphics);
 
         int dialogWidth = 260;
-        int dialogHeight = warningText != null ? 140 : 110;
+        var messageLines = this.font.split(Component.literal(message), dialogWidth - 20);
+        int dialogHeight = 50 + 12 * messageLines.size() + (warningText != null ? 40 : 10) + 20;
         int leftPos = (this.width - dialogWidth) / 2;
         int topPos = (this.height - dialogHeight) / 2;
 
         // Dialog-Box
-        guiGraphics.fill(leftPos - 2, topPos - 2, leftPos + dialogWidth + 2, topPos + dialogHeight + 2, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + dialogHeight, 0xFF2A2A2A);
+        guiGraphics.fill(leftPos - 2, topPos - 2, leftPos + dialogWidth + 2, topPos + dialogHeight + 2, UiTheme.LINE);
+        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + dialogHeight, UiTheme.BG);
 
         // Titel (Rot für Warnung)
-        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + 25, 0xFF3A0000);
+        guiGraphics.fill(leftPos, topPos, leftPos + dialogWidth, topPos + 25, UiTheme.SURFACE);
         guiGraphics.drawCenteredString(this.font, "§c§l" + title, leftPos + dialogWidth / 2, topPos + 8, 0xFFFFFF);
 
         // Nachricht
         int y = topPos + 35;
-        for (String line : message.split("\n")) {
-            guiGraphics.drawCenteredString(this.font, "§f" + line, leftPos + dialogWidth / 2, y, 0xFFFFFF);
+        for (var line : messageLines) {
+            guiGraphics.drawCenteredString(this.font, line, leftPos + dialogWidth / 2, y, 0xFFFFFF);
             y += 12;
         }
 
@@ -94,7 +98,7 @@ public class ConfirmDialogScreen extends Screen {
         if (warningText != null) {
             y += 5;
             guiGraphics.fill(leftPos + 10, y, leftPos + dialogWidth - 10, y + 25, 0x44AA0000);
-            guiGraphics.drawCenteredString(this.font, "§c⚠ " + warningText, leftPos + dialogWidth / 2, y + 8, 0xFF5555);
+            guiGraphics.drawCenteredString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§c⚠ " + warningText, dialogWidth - 24), leftPos + dialogWidth / 2, y + 8, 0xFF5555);
         }
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);

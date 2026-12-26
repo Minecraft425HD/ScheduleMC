@@ -49,7 +49,7 @@ public class CheeseItems {
     // ═══════════════════════════════════════════════════════════
     public static final RegistryObject<Item> CHEESE_WHEEL = ITEMS.register(
         "cheese_wheel",
-        () -> new CheeseWheelItem(new Item.Properties().stacksTo(1))
+        () -> new CheeseWheelItem(new Item.Properties().stacksTo(16))
     );
 
     // ═══════════════════════════════════════════════════════════

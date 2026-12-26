@@ -50,7 +50,10 @@ public class UnlockableData {
     }
 
     public String getDescription() {
-        return description;
+        // Im Client uebersetzen: der Server kennt die Sprache des Spielers nicht
+        String key = "gui.app.level.unlock." + id.toLowerCase(java.util.Locale.ROOT) + ".desc";
+        String translated = net.minecraft.network.chat.Component.translatable(key).getString();
+        return translated.equals(key) ? description : translated;
     }
 
     public int getRequiredLevel() {
@@ -62,10 +65,6 @@ public class UnlockableData {
             return CATEGORIES[categoryOrdinal];
         }
         return CATEGORIES[0];
-    }
-
-    public int getCategoryOrdinal() {
-        return categoryOrdinal;
     }
 
     public boolean isUnlocked() {

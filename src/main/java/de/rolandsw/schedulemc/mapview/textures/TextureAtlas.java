@@ -4,14 +4,9 @@ import com.google.common.collect.Maps;
 import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.util.ImageHelper;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -116,50 +111,7 @@ public class TextureAtlas extends AbstractTexture {
         }
     }
 
-    public void stitchNew() {
-        for (Map.Entry<Object, Sprite> entry : this.mapRegisteredSprites.entrySet()) {
-            Sprite icon = entry.getValue();
-            if (icon.getTextureData() != null) {
-                this.stitcher.addSprite(icon);
-            }
-        }
-
-        int oldWidth = this.stitcher.getCurrentImageWidth();
-        int oldHeight = this.stitcher.getCurrentImageHeight();
-
-        this.stitcher.doStitchNew();
-
-        HashMap<Object, Sprite> tempMapRegisteredSprites = Maps.newHashMap(this.mapRegisteredSprites);
-        for (Sprite icon : this.stitcher.getStitchSlots()) {
-            Object iconName = icon.getIconName();
-            tempMapRegisteredSprites.remove(iconName);
-            this.mapUploadedSprites.put(iconName, icon);
-            this.mapRegisteredSprites.remove(iconName);
-
-        }
-
-        for (Sprite icon : tempMapRegisteredSprites.values()) {
-            if (icon.getTextureData() != null) {
-                icon.copyFrom(this.missingImage);
-                this.mapRegisteredSprites.remove(icon.getIconName());
-            }
-        }
-
-        this.missingImage.initSprite(this.getHeight(), this.getWidth(), 0, 0);
-        this.failedImage.initSprite(this.getHeight(), this.getWidth(), 0, 0);
-        if (MapViewConstants.DEBUG) {
-            if (oldWidth != this.stitcher.getCurrentImageWidth() || oldHeight != this.stitcher.getCurrentImageHeight()) {
-                saveDebugImage();
-            }
-        }
-    }
-
     public void saveDebugImage() {
-    }
-
-    public Sprite getIconAt(float x, float y) {
-        return this.mapUploadedSprites.entrySet().stream().map(stringSpriteEntry -> (Sprite) ((Map.Entry<?, ?>) stringSpriteEntry).getValue()).filter(icon -> x >= icon.originX && x < (icon.originX + icon.width) && y >= icon.originY && y < (icon.originY + icon.height)).findFirst()
-                .orElse(this.missingImage);
     }
 
     public Sprite getAtlasSprite(Object name) {
@@ -169,48 +121,6 @@ public class TextureAtlas extends AbstractTexture {
         }
 
         return icon;
-    }
-
-    public Sprite getAtlasSpriteIncludingYetToBeStitched(Object name) {
-        Sprite icon = this.mapUploadedSprites.get(name);
-        if (icon == null) {
-            icon = this.mapRegisteredSprites.get(name);
-        }
-
-        if (icon == null) {
-            icon = this.missingImage;
-        }
-
-        return icon;
-    }
-
-    public Sprite registerIconForResource(ResourceLocation resourceLocation) {
-        if (resourceLocation == null) {
-            throw new IllegalArgumentException("Location cannot be null!");
-        } else {
-            Sprite icon = this.mapRegisteredSprites.get(resourceLocation.toString());
-            if (icon == null) {
-                icon = Sprite.spriteFromIdentifier(resourceLocation, this);
-
-                try {
-                    var resourceOpt = Minecraft.getInstance().getResourceManager().getResource(resourceLocation);
-                    if (resourceOpt.isPresent()) {
-                        NativeImage image = NativeImage.read(resourceOpt.get().open());
-                        icon.setTextureData(image);
-                    } else {
-                        MapViewConstants.getLogger().warn("Texture resource not found: " + resourceLocation);
-                    }
-                } catch (RuntimeException var6) {
-                    MapViewConstants.getLogger().error("Unable to parse metadata from " + resourceLocation, var6);
-                } catch (IOException var7) {
-                    MapViewConstants.getLogger().error("Using missing texture, unable to load " + resourceLocation, var7);
-                }
-
-                this.mapRegisteredSprites.put(resourceLocation.toString(), icon);
-            }
-
-            return icon;
-        }
     }
 
     public Sprite registerIconForBufferedImage(Object name, BufferedImage bufferedImage) {
@@ -237,53 +147,12 @@ public class TextureAtlas extends AbstractTexture {
         }
     }
 
-    public Sprite registerEmptyIcon(Object name) {
-        Sprite icon = this.mapRegisteredSprites.get(name);
-        if (icon == null) {
-            icon = Sprite.spriteFromString(name, this);
-            this.mapRegisteredSprites.put(name, icon);
-        }
-        return icon;
-    }
-
-    public Sprite getMissingImage() {
-        return this.missingImage;
-    }
-
-    public Sprite getFailedImage() {
-        return this.failedImage;
-    }
-
-    public void registerFailedIcon(String name) {
-        this.mapUploadedSprites.put(name, this.failedImage);
-    }
-
-    public void registerMaskedIcon(Object name, Sprite originalIcon) {
-        Sprite existingIcon = this.mapUploadedSprites.get(name);
-        if (existingIcon == null) {
-            existingIcon = this.mapRegisteredSprites.get(name);
-        }
-
-        if (existingIcon == null) {
-            this.mapUploadedSprites.put(name, originalIcon);
-        }
-
-    }
-
     public int getWidth() {
         return this.stitcher.getCurrentWidth();
     }
 
     public int getHeight() {
         return this.stitcher.getCurrentHeight();
-    }
-
-    public int getImageWidth() {
-        return this.stitcher.getCurrentImageWidth();
-    }
-
-    public int getImageHeight() {
-        return this.stitcher.getCurrentImageHeight();
     }
 
     public ResourceLocation getIdentifier() {

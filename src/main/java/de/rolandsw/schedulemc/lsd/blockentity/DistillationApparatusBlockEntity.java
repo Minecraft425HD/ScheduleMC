@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.lsd.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.lsd.items.ErgotCultureItem;
 import de.rolandsw.schedulemc.lsd.items.LSDItems;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -19,7 +21,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Destillations-Apparat - Zweiter Schritt der LSD-Herstellung
  * Destilliert Ergot-Kultur zu reiner Lysergsäure
  */
-public class DistillationApparatusBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class DistillationApparatusBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int DISTILLATION_TIME = 800; // 40 Sekunden
     private static final int CAPACITY = 4;
@@ -42,6 +44,8 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
         if (!(stack.getItem() instanceof ErgotCultureItem)) return false;
         if (ergotCount >= CAPACITY) return false;
         if (outputCount > 0) return false;
+
+        distillationProgress = distillationProgress * ergotCount / (ergotCount + 1); // Nachlegen verlaengert anteilig
 
         ergotCount = Math.min(ergotCount + 1, CAPACITY);
         if (distillationProgress == 0) {
@@ -68,7 +72,10 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -149,5 +156,43 @@ public class DistillationApparatusBlockEntity extends BlockEntity implements IUt
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(LSDItems.ERGOT_CULTURE.get(), ergotCount));
+        contents.add(FedMachine.stack(LSDItems.LYSERGIC_ACID.get(), outputCount));
+        ergotCount = 0;
+        outputCount = 0;
+        distillationProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.culture", s -> s.getItem() instanceof de.rolandsw.schedulemc.lsd.items.ErgotCultureItem,
+                FedMachine.units(this::addErgotCulture),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.ERGOT_CULTURE.get(), ergotCount)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.LYSERGIC_ACID.get(), outputCount);
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress())};
     }
 }

@@ -60,7 +60,7 @@ Das Kaese-System bietet eine vollstaendige Produktionskette von der Milch bis zu
 | Zusatz | Lab (1 pro Charge) |
 | Verarbeitungszeit | 600 Ticks (30 Sekunden) |
 | Ausgabe | 4 Kaesereien pro Milcheimer |
-| Qualitaet | Wird bei Fertigstellung bestimmt |
+| Qualitaet | Wird bei Fertigstellung bestimmt; aus pasteurisierter Milch nie schlecht |
 
 ### 3. Pressen (Cheese Press)
 
@@ -112,10 +112,3 @@ Das Kaese-System bietet eine vollstaendige Produktionskette von der Milch bis zu
 | packaging_station | Verpackungsstation |
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

@@ -29,16 +29,6 @@ public class ChunkScanStrategyFactory {
     }
 
     /**
-     * Sets the default scanning strategy.
-     * Allows runtime strategy switching.
-     */
-    public static void setDefault(ChunkScanStrategy strategy) {
-        if (strategy != null) {
-            defaultStrategy = strategy;
-        }
-    }
-
-    /**
      * Creates a strategy instance by type.
      */
     public static ChunkScanStrategy create(StrategyType type) {

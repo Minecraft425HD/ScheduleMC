@@ -32,9 +32,6 @@ public class PlotSelectionTool extends Item {
         position1.put(uuid, pos);
     }
 
-    public static void setPosition2(UUID uuid, BlockPos pos) {
-        position2.put(uuid, pos);
-    }
    
     public PlotSelectionTool() {
         super(new Item.Properties()
@@ -63,7 +60,7 @@ public class PlotSelectionTool extends Item {
         player.displayClientMessage(Component.translatable(
             "message.plot.tool.pos2_set",
             pos.getX(), pos.getY(), pos.getZ()
-        ), true);
+        ), false);
        
         // Sound abspielen
         player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
@@ -102,15 +99,15 @@ public class PlotSelectionTool extends Item {
                 "message.plot.tool.selection_partial", pos1.toShortString()
             ), false);
         } else if (pos1 != null && pos2 != null) {
-            long volume = Math.abs((long)(pos2.getX() - pos1.getX() + 1) *
-                                  (pos2.getY() - pos1.getY() + 1) *
-                                  (pos2.getZ() - pos1.getZ() + 1));
+            long volume = (long) (Math.abs(pos2.getX() - pos1.getX()) + 1)
+                * (Math.abs(pos2.getY() - pos1.getY()) + 1)
+                * (Math.abs(pos2.getZ() - pos1.getZ()) + 1);
            
             player.displayClientMessage(Component.translatable(
                 "message.plot.tool.selection_complete",
                 pos1.toShortString(),
                 pos2.toShortString(),
-                Component.translatable("item.plot_selection_tool.size", String.format("%,d", volume)).getString()
+                Component.translatable("item.plot_selection_tool.size", String.format("%,d", volume))
             ), false);
         }
     }
@@ -129,12 +126,6 @@ public class PlotSelectionTool extends Item {
         return position2.get(playerUUID);
     }
    
-    /**
-     * Prüft ob Spieler eine vollständige Selection hat
-     */
-    public static boolean hasCompleteSelection(UUID playerUUID) {
-        return position1.containsKey(playerUUID) && position2.containsKey(playerUUID);
-    }
    
     /**
      * Löscht Selection eines Spielers

@@ -168,10 +168,3 @@ Das Schokoladen-System bietet die komplexeste legale Produktionskette mit ueber 
 | chocolate_storage_cabinet | Schokoladen-Lagerschrank |
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

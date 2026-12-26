@@ -50,13 +50,6 @@ public class ShopAccountManager {
     }
 
     /**
-     * Entfernt Shop-Konto
-     */
-    public static void removeAccount(String shopId) {
-        accounts.remove(shopId);
-    }
-
-    /**
      * Tickt alle Shop-Konten
      */
     public static void tickAll(Level level) {
@@ -80,18 +73,34 @@ public class ShopAccountManager {
     }
 
     /**
-     * Gibt Liste aller Shop-IDs zurück (Read-only View)
-     * Optimierung: Keine Kopie mehr, nutzt unmodifiable view
-     */
-    public static List<String> getAllShopIds() {
-        return Collections.unmodifiableList(new ArrayList<>(accounts.keySet()));
-    }
-
-    /**
      * Gibt Anzahl der Shops zurück
      */
     public static int getShopCount() {
         return accounts.size();
+    }
+
+    private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
+
+    private static java.io.File dataFile() {
+        return de.rolandsw.schedulemc.util.WorldPaths.file("schedulemc_shop_accounts.json");
+    }
+
+    @SubscribeEvent
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        java.lang.reflect.Type type = new com.google.gson.reflect.TypeToken<Map<String, ShopAccount>>() {}.getType();
+        var loaded = de.rolandsw.schedulemc.util.PersistenceHelper.<Map<String, ShopAccount>>load(dataFile(), GSON, type, "ShopAccounts");
+        if (loaded.hasData()) {
+            accounts.putAll(loaded.getData());
+        }
+    }
+
+    /** Sichert mit jedem Welt-Speichern (auch beim Beenden). */
+    @SubscribeEvent
+    public static void onWorldSave(net.minecraftforge.event.level.LevelEvent.Save event) {
+        if (event.getLevel() instanceof Level level && !level.isClientSide() && level.dimension() == Level.OVERWORLD
+                && !accounts.isEmpty()) {
+            de.rolandsw.schedulemc.util.PersistenceHelper.save(dataFile(), GSON, new java.util.HashMap<>(accounts), "ShopAccounts");
+        }
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

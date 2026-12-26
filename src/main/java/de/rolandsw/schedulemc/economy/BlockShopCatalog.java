@@ -8,9 +8,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -93,13 +90,6 @@ public class BlockShopCatalog {
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (key == null) return null;
         return catalog.get(key.toString());
-    }
-
-    /**
-     * Gibt alle Einträge (unveränderliche Kopie) zurück.
-     */
-    public List<BlockCatalogEntry> getAllEntries() {
-        return Collections.unmodifiableList(new ArrayList<>(catalog.values()));
     }
 
     // ── Record ────────────────────────────────────────────────────────────────

@@ -56,7 +56,7 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -88,10 +88,11 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerWort = itemHandler.getStackInSlot(0);
         ItemStack handlerHops = itemHandler.getStackInSlot(1);
 
-        if (!handlerWort.isEmpty() && wortStack.isEmpty()) {
+        if (!handlerWort.isEmpty() && !ItemStack.isSameItemSameTags(wortStack, handlerWort)) {
             wortStack = handlerWort.copy();
 
             // Extract quality from NBT
@@ -112,23 +113,22 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
             wortStack = handlerWort.copy();
         }
 
-        if (!handlerHops.isEmpty() && hopsStack.isEmpty()) {
+        if (!handlerHops.isEmpty() && !ItemStack.isSameItemSameTags(hopsStack, handlerHops)) {
             hopsStack = handlerHops.copy();
         } else if (handlerHops.isEmpty()) {
             hopsStack = ItemStack.EMPTY;
         } else {
             hopsStack = handlerHops.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, wortStack.copy());
-        itemHandler.setStackInSlot(1, hopsStack.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
-    }
-
-    public int getBrewingProgressValue() {
-        return brewingProgress;
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, wortStack.copy());
+            itemHandler.setStackInSlot(1, hopsStack.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getTotalBrewingTime() {
@@ -142,8 +142,12 @@ public abstract class AbstractBrewKettleBlockEntity extends AbstractItemHandlerB
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 

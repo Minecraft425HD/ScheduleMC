@@ -291,34 +291,6 @@ public class PlotCache {
     }
 
     /**
-     * Gibt maximale Cache-Größe zurück
-     */
-    public int getMaxSize() {
-        return maxSize;
-    }
-
-    /**
-     * Gibt Anzahl Cache-Hits zurück
-     */
-    public long getHits() {
-        return hits.get();
-    }
-
-    /**
-     * Gibt Anzahl Cache-Misses zurück
-     */
-    public long getMisses() {
-        return misses.get();
-    }
-
-    /**
-     * Gibt Anzahl Invalidierungen zurück
-     */
-    public long getInvalidations() {
-        return invalidations.get();
-    }
-
-    /**
      * Berechnet Hit-Rate in Prozent
      */
     public double getHitRate() {

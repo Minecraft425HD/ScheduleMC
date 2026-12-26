@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.vehicle.blocks;
 
-import de.maxhenkel.corelib.block.IItemBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -13,7 +12,7 @@ import net.minecraft.world.level.material.MapColor;
 
 import javax.annotation.Nullable;
 
-public abstract class BlockOrientableHorizontal extends BlockBase implements EntityBlock, IItemBlock {
+public abstract class BlockOrientableHorizontal extends BlockBase implements EntityBlock {
 
     public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
 
@@ -22,7 +21,7 @@ public abstract class BlockOrientableHorizontal extends BlockBase implements Ent
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
+    /** Das Item zum Block. */
     public Item toItem() {
         return new BlockItem(this, new Item.Properties());
     }

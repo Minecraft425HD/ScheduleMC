@@ -1,12 +1,9 @@
 package de.rolandsw.schedulemc.economy.items;
 
-import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.economy.WalletManager;
-import de.rolandsw.schedulemc.util.MoneyFormat;
 import de.rolandsw.schedulemc.economy.blocks.CashBlock;
 import de.rolandsw.schedulemc.economy.blocks.EconomyBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,7 +14,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import org.slf4j.Logger;
 
 import java.util.List;
 
@@ -29,7 +25,6 @@ import java.util.List;
  * - UUID-basiert (überlebt Tod!)
  */
 public class CashItem extends Item {
-    private static final Logger LOGGER = LogUtils.getLogger();
     
     private static final int PLACE_AMOUNT = 100; // 100€ pro Rechtsklick
     private static final double MAX_PER_BLOCK = 1000.0; // Max 1000€ pro Block
@@ -68,7 +63,7 @@ public class CashItem extends Item {
         // Prüfe ob genug Geld vorhanden
         if (currentValue < PLACE_AMOUNT) {
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.not_enough",
-                de.rolandsw.schedulemc.util.MoneyText.number(currentValue, 0)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(currentValue, 0)), false);
             return InteractionResult.FAIL;
         }
 
@@ -78,7 +73,7 @@ public class CashItem extends Item {
             double blockValue = CashBlock.getValue(level, clickedPos);
 
             if (blockValue >= MAX_PER_BLOCK) {
-                context.getPlayer().displayClientMessage(Component.translatable("message.cash.block_full"), true);
+                context.getPlayer().displayClientMessage(Component.translatable("message.cash.block_full"), false);
                 return InteractionResult.FAIL;
             }
 
@@ -88,7 +83,7 @@ public class CashItem extends Item {
 
             double newValue = CashBlock.getValue(level, clickedPos);
             context.getPlayer().displayClientMessage(Component.translatable("message.cash.added_to_block",
-                de.rolandsw.schedulemc.util.MoneyText.number(newValue, 0)), true);
+                de.rolandsw.schedulemc.util.MoneyText.number(newValue, 0)), false);
 
             level.playSound(null, clickedPos, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 1.0f, 1.2f);
             return InteractionResult.SUCCESS;
@@ -123,51 +118,6 @@ public class CashItem extends Item {
     @Override
     public boolean canAttackBlock(net.minecraft.world.level.block.state.BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
         return false; // Kann keine Blöcke abbauen
-    }
-    
-    /**
-     * Erstellt eine Geldbörse
-     * @deprecated Bargeld wird jetzt im WalletManager gespeichert (UUID-basiert), amount wird ignoriert
-     */
-    @Deprecated
-    public static ItemStack create(double amount) {
-        // Wert wird ignoriert, da er im WalletManager gespeichert wird
-        return new ItemStack(de.rolandsw.schedulemc.items.ModItems.CASH.get());
-    }
-    
-    /**
-     * @deprecated Bargeld wird jetzt im WalletManager gespeichert (UUID-basiert), nicht mehr im ItemStack NBT
-     */
-    @Deprecated
-    public static void setValue(ItemStack stack, double value) {
-        // No-op: Wert wird im WalletManager gespeichert
-    }
-
-    /**
-     * @deprecated Bargeld wird jetzt im WalletManager gespeichert (UUID-basiert), nicht mehr im ItemStack NBT
-     */
-    @Deprecated
-    public static double getValue(ItemStack stack) {
-        // Wert wird im WalletManager gespeichert, nicht im ItemStack
-        return 0.0;
-    }
-
-    /**
-     * @deprecated Bargeld wird jetzt im WalletManager gespeichert (UUID-basiert), nicht mehr im ItemStack NBT
-     */
-    @Deprecated
-    public static boolean addValue(ItemStack stack, double amount) {
-        // No-op: Wert wird im WalletManager gespeichert
-        return false;
-    }
-
-    /**
-     * @deprecated Bargeld wird jetzt im WalletManager gespeichert (UUID-basiert), nicht mehr im ItemStack NBT
-     */
-    @Deprecated
-    public static boolean removeValue(ItemStack stack, double amount) {
-        // No-op: Wert wird im WalletManager gespeichert
-        return false;
     }
     
     @Override

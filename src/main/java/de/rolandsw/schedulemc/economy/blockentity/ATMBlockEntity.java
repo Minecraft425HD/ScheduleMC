@@ -58,7 +58,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
 
         // Transaktion durchführen
         // 1. Ziehe Betrag + Gebühr vom Konto ab (totalCost)
-        if (EconomyManager.withdraw(player.getUUID(), totalCost, TransactionType.ATM_WITHDRAW, "ATM withdrawal incl. fee")) {
+        if (EconomyManager.withdraw(player.getUUID(), totalCost, TransactionType.ATM_WITHDRAW, de.rolandsw.schedulemc.util.StoredText.of("transaction.atm_withdrawal"))) {
             // 2. Gib nur den Betrag (ohne Gebühr) ins Wallet (WalletManager!)
             WalletManager.addMoney(player.getUUID(), amount);
 
@@ -112,7 +112,7 @@ public class ATMBlockEntity extends BlockEntity implements MenuProvider {
         }
 
         // 2. Zahle auf Konto ein (voller Betrag)
-        EconomyManager.deposit(player.getUUID(), amount, TransactionType.ATM_DEPOSIT, "ATM-Einzahlung");
+        EconomyManager.deposit(player.getUUID(), amount, TransactionType.ATM_DEPOSIT, de.rolandsw.schedulemc.util.StoredText.of("transaction.atm_deposit"));
 
         // 3. Ziehe Gebühr vom Konto ab (jetzt ist garantiert genug Geld da)
         if (level != null && !level.isClientSide()) {

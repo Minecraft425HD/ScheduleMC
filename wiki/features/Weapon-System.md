@@ -91,7 +91,7 @@ Up to **2 attachments** can be applied to any gun. Attachments are stored by typ
 | Attachment | Effect |
 |---|---|
 | Scope | Zooms FOV while holding Shift; narrows bullet spray cone |
-| Silencer | Suppresses the `weapon_gun_shot` sound (plays `weapon_click` instead) |
+| Silencer | Suppresses the shot sound (plays `weapon_shot_silenced` instead) |
 | Laser | Renders a visible laser beam from the gun barrel (client-side renderer) |
 
 Attachments are applied and removed by right-clicking the gun with the attachment item in hand.
@@ -144,11 +144,11 @@ All sounds are registered under the `schedulemc` namespace and declared in `asse
 
 | Sound Key | Trigger |
 |---|---|
-| `schedulemc:weapon_gun_shot` | Every shot (suppressed by Silencer) |
+| `schedulemc:weapon_shot_<pistol|revolver|mp5|ak47|shotgun|sniper>` | Every shot, one sound per gun |
+| `schedulemc:weapon_shot_silenced` | Shot with Silencer attached |
 | `schedulemc:weapon_empty_click` | Trigger pull with empty magazine |
-| `schedulemc:weapon_click` | Shot with Silencer attached |
-| `schedulemc:weapon_reload` | Successful reload |
-| `schedulemc:weapon_grenade_explode` | Frag grenade detonation |
+| `schedulemc:weapon_reload_<pistol|rifle|shotgun|revolver>` | Reload |
+| `schedulemc:weapon_grenade_<throw|frag|flash|smoke>` | Grenades |
 
 ---
 
@@ -208,10 +208,3 @@ All 28 weapon items appear in the **Weapons** creative tab (`schedulemc.weapon_t
 magazines → guns → melee weapons → grenades → attachments → upgrades → legacy ammo items.
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

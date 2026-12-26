@@ -55,14 +55,6 @@ public class PopupComponent {
 
     }
 
-    public int getClickedDirectX() {
-        return clickedDirectX;
-    }
-
-    public int getClickedDirectY() {
-        return clickedDirectY;
-    }
-
     public int getClickedWorldX() {
         return clickedWorldX;
     }

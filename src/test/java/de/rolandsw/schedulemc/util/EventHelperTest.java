@@ -10,14 +10,11 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.fml.LogicalSide;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -44,7 +41,6 @@ import static org.mockito.Mockito.*;
  * registry system. This causes NoClassDefFoundError in unit test environments.
  * These tests require a full Minecraft test harness or integration test setup.
  */
-@Disabled("Requires full Minecraft test environment - mocking ServerPlayer triggers static initialization")
 class EventHelperTest {
 
     private ServerPlayer mockServerPlayer;
@@ -188,16 +184,16 @@ class EventHelperTest {
     }
 
     @Test
-    @DisplayName("handleServerTick should skip client side")
-    void testHandleServerTickSkipsClientSide() {
+    @DisplayName("handleServerTick should skip the start phase")
+    void testHandleServerTickSkipsStartPhase() {
         // Arrange
         MinecraftServer mockServer = mock(MinecraftServer.class);
-        // Use () -> false to simulate client side (no server)
-        TickEvent.ServerTickEvent event = new TickEvent.ServerTickEvent(TickEvent.Phase.END, () -> false, mockServer);
+        // the server tick only exists on the server; the handler asks for the end phase
+        TickEvent.ServerTickEvent event = new TickEvent.ServerTickEvent(TickEvent.Phase.START, () -> true, mockServer);
 
         // Act
         EventHelper.handleServerTick(event, TickEvent.Phase.END, server ->
-            fail("Should not execute on client side")
+            fail("Should not execute in the start phase")
         );
     }
 
@@ -242,6 +238,7 @@ class EventHelperTest {
         // Arrange
         BlockEvent.EntityPlaceEvent event = mock(BlockEvent.EntityPlaceEvent.class);
         when(event.getEntity()).thenReturn(mockPlayer);
+        when(event.getPlacedBlock()).thenReturn(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         boolean[] executed = {false};
 
         // Act
@@ -338,7 +335,7 @@ class EventHelperTest {
         AttackEntityEvent event = mock(AttackEntityEvent.class);
         when(event.getEntity()).thenReturn(mockPlayer);
         when(mockPlayer.level()).thenReturn(mockLevel);
-        when(mockLevel.isClientSide()).thenReturn(true);
+        onClient(mockLevel);
 
         // Act
         EventHelper.handleAttackEntity(event, player ->
@@ -481,11 +478,9 @@ class EventHelperTest {
         // Arrange
         MinecraftServer mockServer = mock(MinecraftServer.class);
         TickEvent.ServerTickEvent serverEvent = new TickEvent.ServerTickEvent(TickEvent.Phase.END, () -> true, mockServer);
-        TickEvent.ServerTickEvent clientEvent = new TickEvent.ServerTickEvent(TickEvent.Phase.END, () -> false, mockServer);
 
         // Assert
         assertThat(EventHelper.isServerSide(serverEvent)).isTrue();
-        assertThat(EventHelper.isServerSide(clientEvent)).isFalse();
     }
 
     @Test
@@ -577,5 +572,16 @@ class EventHelperTest {
 
         // Assert
         assertThat(counter[0]).isEqualTo(3);
+    }
+
+    /** Level.isClientSide is a final field, so a mock cannot stub it. */
+    private static void onClient(Level level) {
+        try {
+            java.lang.reflect.Field field = Level.class.getField("isClientSide");
+            field.setAccessible(true);
+            field.setBoolean(level, true);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

@@ -139,7 +139,7 @@ public class NPCLocationTool extends Item {
                     .withStyle(ChatFormatting.GREEN)
                     .append(Component.literal(npc.getNpcName())
                         .withStyle(ChatFormatting.YELLOW))
-                    .append(Component.literal(" (" + npc.getNpcData().getNpcType().getDisplayName().getString() + ")")
+                    .append(Component.literal(" (").append(npc.getNpcData().getNpcType().getDisplayName()).append(")")
                         .withStyle(ChatFormatting.GRAY))
                     .append(Component.translatable("message.common.selected")
                         .withStyle(ChatFormatting.GREEN))
@@ -185,7 +185,7 @@ public class NPCLocationTool extends Item {
         player.sendSystemMessage(
             Component.translatable("message.common.type_label")
                 .withStyle(ChatFormatting.AQUA)
-                .append(Component.literal(npc.getNpcData().getNpcType().getDisplayName().getString())
+                .append(npc.getNpcData().getNpcType().getDisplayName().copy()
                     .withStyle(ChatFormatting.WHITE))
         );
 

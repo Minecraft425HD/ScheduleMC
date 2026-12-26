@@ -82,13 +82,6 @@ public enum EmotionState {
     }
 
     /**
-     * Index für Icon-Textur (in GUI)
-     */
-    public int getIconIndex() {
-        return iconIndex;
-    }
-
-    /**
      * Gibt formatierten Namen mit Farbe zurück
      */
     public String getFormattedName() {

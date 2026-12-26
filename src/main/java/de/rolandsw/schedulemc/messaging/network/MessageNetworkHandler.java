@@ -34,11 +34,25 @@ public class MessageNetworkHandler {
             .consumerMainThread(SendMessagePacket::handle)
             .add();
 
+        // Client -> Server: conversation read
+        INSTANCE.messageBuilder(MarkConversationReadPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
+            .decoder(MarkConversationReadPacket::decode)
+            .encoder(MarkConversationReadPacket::encode)
+            .consumerMainThread(MarkConversationReadPacket::handle)
+            .add();
+
         // Server -> Client: Receive message notification
         INSTANCE.messageBuilder(ReceiveMessagePacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
             .decoder(ReceiveMessagePacket::decode)
             .encoder(ReceiveMessagePacket::encode)
             .consumerMainThread(ReceiveMessagePacket::handle)
+            .add();
+
+        // Server -> Client: conversations and contacts for the phone apps
+        INSTANCE.messageBuilder(PhoneSyncPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
+            .decoder(PhoneSyncPacket::decode)
+            .encoder(PhoneSyncPacket::encode)
+            .consumerMainThread(PhoneSyncPacket::handle)
             .add();
     }
 

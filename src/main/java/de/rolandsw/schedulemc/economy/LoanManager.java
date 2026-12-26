@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.economy;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
@@ -9,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -76,7 +74,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
 
         // Zahle Kreditsumme aus
         EconomyManager.deposit(playerUUID, type.getAmount(), TransactionType.LOAN_DISBURSEMENT,
-            "Kredit: " + type.name());
+            de.rolandsw.schedulemc.util.StoredText.of("transaction.loan", type.name()));
 
         LOGGER.info("Loan granted: {} {} to {}", type.name(), type.getAmount(), playerUUID);
 
@@ -112,12 +110,15 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         for (Map.Entry<UUID, Loan> entry : activeLoans.entrySet()) {
             UUID playerUUID = entry.getKey();
             Loan loan = entry.getValue();
+            if (!loan.claimDay(currentDay)) {
+                continue; // heute schon gebucht (z. B. nach Neustart)
+            }
 
             double payment = Math.min(loan.getDailyPayment(), loan.getRemaining());
 
             // Versuche Abbuchung
             if (EconomyManager.withdraw(playerUUID, payment, TransactionType.LOAN_REPAYMENT,
-                    "Kredit-Rate: " + loan.getType().name())) {
+                    de.rolandsw.schedulemc.util.StoredText.of("transaction.loan_instalment", loan.getType().name()))) {
 
                 loan.payDailyInstallment();
 
@@ -144,8 +145,8 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         // Entferne abbezahlte Kredite
         toRemove.forEach(activeLoans::remove);
 
-        if (!toRemove.isEmpty()) {
-            save();
+        if (!activeLoans.isEmpty() || !toRemove.isEmpty()) {
+            save(); // auch Teilzahlungen sichern
         }
     }
 
@@ -161,7 +162,7 @@ public class LoanManager extends AbstractPersistenceManager<Map<UUID, Loan>> {
         double remaining = loan.getRemaining();
 
         if (EconomyManager.withdraw(playerUUID, remaining, TransactionType.LOAN_REPAYMENT,
-                "Kredit-Vollauszahlung: " + loan.getType().name())) {
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.loan_repaid", loan.getType().name()))) {
             loan.payOff();
             activeLoans.remove(playerUUID);
             de.rolandsw.schedulemc.achievement.AchievementTracker.trackLoanRepayment(playerUUID);

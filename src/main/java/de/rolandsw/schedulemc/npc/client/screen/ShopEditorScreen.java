@@ -1,8 +1,8 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import de.rolandsw.schedulemc.ScheduleMC;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.economy.BlockShopCatalog;
+import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.menu.ShopEditorMenu;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
 import de.rolandsw.schedulemc.npc.network.UpdateShopItemsPacket;
@@ -11,7 +11,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,9 +28,6 @@ import java.util.regex.Pattern;
 public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
     private static final Pattern DIGITS_ONLY = Pattern.compile("\\d*");
 
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/container/generic_54.png");
-
     private static class ItemRow {
         EditBox priceInput;
         Button unlimitedToggle;
@@ -43,23 +39,18 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
     private int scrollOffset = 0;
     private static final int VISIBLE_ROWS = 4; // Zeige 4 Zeilen gleichzeitig (keine Überlappung)
 
-    // PERFORMANCE: Cache static translatable strings
-    private String cachedColumnNumber;
-    private String cachedColumnItem;
-    private String cachedColumnPrice;
-    private String cachedColumnUnlimited;
-    private String cachedColumnStock;
-    private String cachedEmptySlot;
-    private String cachedHotbarLabel;
-    private String cachedHintLine1;
-    private String cachedHintLine2;
-    private String cachedTitle;
-    private String cachedShopItemsHeading;
+    private static final int TABLE_X = 88;
+    private static final int HEAD_Y = NpcGui.HEADER_H + 6;
+    private static final int ROWS_Y = HEAD_Y + 12;
+    private static final int ROW_H = 28;
+    private static final int PRICE_X = 196;
+    private static final int TOGGLE_X = 242;
+    private static final int STOCK_X = 266;
 
     public ShopEditorScreen(ShopEditorMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 320; // Breiter für alle Felder
-        this.imageHeight = 188; // Kompakte Höhe für 4 Item-Zeilen + Hotbar
+        this.imageWidth = 320;
+        this.imageHeight = 236;
         this.itemRows = new ArrayList<>();
         this.inventoryLabelY = 10000; // Verstecke Inventar-Label
     }
@@ -77,24 +68,9 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
         // Erstelle Eingabefelder (scrollbar für alle 16 Items)
         createInputFields();
 
-        // Speichern-Button (groß und deutlich)
-        saveButton = addRenderableWidget(Button.builder(
-            Component.translatable("screen.shop_editor.save_button"),
-            button -> saveShopItems()
-        ).bounds(x + 8, y + imageHeight - 26, 304, 20).build());
-
-        // PERFORMANCE: Cache translatable strings once in init()
-        cachedColumnNumber = Component.translatable("screen.shop_editor.column_number").getString();
-        cachedColumnItem = Component.translatable("screen.shop_editor.column_item").getString();
-        cachedColumnPrice = Component.translatable("screen.shop_editor.column_price").getString();
-        cachedColumnUnlimited = Component.translatable("screen.shop_editor.column_unlimited").getString();
-        cachedColumnStock = Component.translatable("screen.shop_editor.column_stock").getString();
-        cachedEmptySlot = Component.translatable("screen.shop_editor.empty_slot").getString();
-        cachedHotbarLabel = Component.translatable("screen.shop_editor.hotbar_label").getString();
-        cachedHintLine1 = Component.translatable("screen.shop_editor.hint_line1").getString();
-        cachedHintLine2 = Component.translatable("screen.shop_editor.hint_line2").getString();
-        cachedTitle = Component.translatable("screen.shop_editor.title").getString();
-        cachedShopItemsHeading = Component.translatable("screen.shop_editor.shop_items_heading").getString();
+        saveButton = addRenderableWidget(new UiButton(x + imageWidth - 98, y + 9, 90, 18,
+            Component.translatable("screen.shop_editor.save_button"), button -> saveShopItems(),
+            UiButton.Style.PRIMARY));
     }
 
     /**
@@ -117,11 +93,11 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
             int slotIndex = i + scrollOffset;
             ItemRow row = new ItemRow();
 
-            int rowY = y + 30 + i * 28; // 28 Pixel Abstand = kompakte Darstellung (nur 4 Zeilen sichtbar)
+            int rowY = y + ROWS_Y + i * ROW_H;
 
             // Preis-Eingabefeld
             row.priceInput = new EditBox(this.font,
-                x + 180, rowY, 40, 16,
+                x + PRICE_X, rowY, 40, 16,
                 Component.translatable("gui.common.price"));
             row.priceInput.setMaxLength(6);
 
@@ -146,10 +122,10 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
                 menu.setItemPrice(finalSlotIndex, price);
             });
 
-            // Unlimited-Toggle Button (zeigt ∞ oder ✓)
+            // Unlimited-Toggle Button (zeigt ∞ oder –)
             boolean initialUnlimited = menu.getItemUnlimited()[slotIndex];
-            row.unlimitedToggle = Button.builder(
-                Component.literal(initialUnlimited ? "∞" : "✓"),
+            row.unlimitedToggle = new UiButton(x + TOGGLE_X, rowY, 18, 16,
+                Component.literal(initialUnlimited ? "∞" : "–"),
                 button -> {
                     // Toggle unlimited status
                     boolean currentUnlimited = menu.getItemUnlimited()[finalSlotIndex];
@@ -157,7 +133,7 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
                     menu.setItemUnlimited(finalSlotIndex, newUnlimited);
 
                     // Update Button-Text
-                    button.setMessage(Component.literal(newUnlimited ? "∞" : "✓"));
+                    button.setMessage(Component.literal(newUnlimited ? "∞" : "–"));
 
                     // Aktiviere/Deaktiviere Stock-Feld basierend auf Unlimited
                     row.stockInput.setEditable(!newUnlimited);
@@ -166,12 +142,11 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
                     } else {
                         row.stockInput.setTextColor(0xE0E0E0); // Weiß wenn aktiv
                     }
-                }
-            ).bounds(x + 226, rowY, 16, 16).build();
+                }, UiButton.Style.NORMAL);
 
             // Stock-Eingabefeld
             row.stockInput = new EditBox(this.font,
-                x + 248, rowY, 40, 16,
+                x + STOCK_X, rowY, 40, 16,
                 Component.translatable("gui.warehouse.storage"));
             row.stockInput.setMaxLength(6);
             row.stockInput.setValue(String.valueOf(menu.getItemStock()[slotIndex]));
@@ -264,94 +239,70 @@ public class ShopEditorScreen extends AbstractContainerScreen<ShopEditorMenu> {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(g);
+        super.render(g, mouseX, mouseY, partialTick);
+        this.renderTooltip(g, mouseX, mouseY);
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        int x = leftPos;
+        int y = topPos;
+        drawColumn(g, "screen.shop_editor.column_number", x + TABLE_X + 4);
+        drawColumn(g, "screen.shop_editor.column_item", x + TABLE_X + 24);
+        drawColumn(g, "screen.shop_editor.column_price", x + PRICE_X);
+        drawColumn(g, "screen.shop_editor.column_unlimited", x + TOGGLE_X + 3);
+        drawColumn(g, "screen.shop_editor.column_stock", x + STOCK_X);
 
-        // Render Tabellen-Header
-        guiGraphics.drawString(this.font, cachedColumnNumber, x + 92, y + 18, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedColumnItem, x + 110, y + 18, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedColumnPrice, x + 180, y + 18, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedColumnUnlimited, x + 228, y + 18, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedColumnStock, x + 250, y + 18, 0x404040, false);
-
-        // Render Tabellen-Einträge
         for (int i = 0; i < Math.min(VISIBLE_ROWS, ShopEditorMenu.SHOP_SLOTS - scrollOffset); i++) {
             int slotIndex = i + scrollOffset;
             ItemStack item = menu.getShopContainer().getItem(slotIndex);
-
-            int rowY = y + 30 + i * 28; // 28 Pixel Abstand = kompakte Darstellung
-
-            // Slot-Nummer
-            guiGraphics.drawString(this.font, "#" + (slotIndex + 1), x + 92, rowY + 4, 0x888888, false);
-
-            // Item-Name (wenn vorhanden)
-            if (!item.isEmpty()) {
-                String itemName = item.getHoverName().getString();
-                if (itemName.length() > 11) {
-                    itemName = itemName.substring(0, 11) + "..";
-                }
-                guiGraphics.drawString(this.font, itemName, x + 110, rowY + 4, 0xFFFFFF, false);
-            } else {
-                guiGraphics.drawString(this.font, cachedEmptySlot, x + 110, rowY + 4, 0x666666, false);
-            }
+            int textY = y + ROWS_Y + i * ROW_H + 4;
+            g.drawString(font, "#" + (slotIndex + 1), x + TABLE_X + 4, textY, NpcGui.MUTED, false);
+            String name = item.isEmpty()
+                ? Component.translatable("screen.shop_editor.empty_slot").getString()
+                : item.getHoverName().getString();
+            g.drawString(font, NpcGui.fit(font, name, PRICE_X - TABLE_X - 28), x + TABLE_X + 24, textY,
+                item.isEmpty() ? NpcGui.DISABLED : NpcGui.TEXT, false);
         }
-
-        // Hotbar-Label
-        guiGraphics.drawString(this.font, cachedHotbarLabel, x + 92, y + 144, 0x404040, false);
-
-        // Hinweistext unten
-        guiGraphics.drawString(this.font, cachedHintLine1, x + 10, y + imageHeight - 38, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedHintLine2, x + 10, y + imageHeight - 28, 0x404040, false);
 
         int maxScroll = Math.max(0, ShopEditorMenu.SHOP_SLOTS - VISIBLE_ROWS);
         if (maxScroll > 0) {
-            int trackX = x + 306;
-            int trackY = y + 30;
-            int trackHeight = 112;
-            guiGraphics.fill(trackX, trackY, trackX + 4, trackY + trackHeight, 0x88222222);
-
+            int trackX = x + imageWidth - 9;
+            int trackY = y + ROWS_Y;
+            int trackHeight = VISIBLE_ROWS * ROW_H - 12;
+            g.fill(trackX, trackY, trackX + 3, trackY + trackHeight, NpcGui.SURFACE);
             int handleHeight = Math.max(18, trackHeight * VISIBLE_ROWS / ShopEditorMenu.SHOP_SLOTS);
-            int handleRange = trackHeight - handleHeight;
-            int handleY = trackY + (int) ((scrollOffset / (double) maxScroll) * handleRange);
-            guiGraphics.fill(trackX, handleY, trackX + 4, handleY + handleHeight, 0xAAFFFFFF);
+            int handleY = trackY + (int) ((scrollOffset / (double) maxScroll) * (trackHeight - handleHeight));
+            g.fill(trackX, handleY, trackX + 3, handleY + handleHeight, NpcGui.BLUE);
+        }
+    }
+
+    private void drawColumn(GuiGraphics g, String key, int x) {
+        g.drawString(font, Component.translatable(key), x, topPos + HEAD_Y, NpcGui.MUTED, false);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        NpcGui.frame(g, leftPos, topPos, imageWidth, imageHeight);
+        CustomNPCEntity npc = minecraft != null && minecraft.level != null
+            && minecraft.level.getEntity(menu.getEntityId()) instanceof CustomNPCEntity found ? found : null;
+        NpcGui.header(g, font, leftPos, topPos, imageWidth, npc,
+            Component.translatable("screen.shop_editor.title"),
+            Component.literal(menu.getCategory().getDisplayName()));
+        for (var slot : menu.slots) {
+            int sx = leftPos + slot.x - 1;
+            int sy = topPos + slot.y - 1;
+            g.fill(sx, sy, sx + 18, sy + 18, 0xFF555A64);
+            g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF101113);
         }
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-
-        // Haupthintergrund
-        guiGraphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFF8B8B8B);
-
-        // Item-Grid Hintergrund (4x4)
-        guiGraphics.fill(x + 6, y + 16, x + 80, y + 90, 0xFF373737);
-
-        // Tabelle Hintergrund (4 Zeilen mit 28px Abstand - kompakt)
-        guiGraphics.fill(x + 88, y + 14, x + 304, y + 142, 0xFF373737);
-
-        // Hotbar Hintergrund (9 Slots) - rechts neben Item-Grid
-        guiGraphics.fill(x + 88, y + 150, x + 250, y + 176, 0xFF373737);
-
-        // Rahmen
-        guiGraphics.renderOutline(x, y, imageWidth, imageHeight, 0xFF000000);
-    }
-
-    @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(this.font, cachedTitle, 8, 6, 0xFFD700, false);
-
-        String category = "§7" + menu.getCategory().getDisplayName();
-        guiGraphics.drawString(this.font, category, imageWidth - font.width(category) - 8, 6, 0xAAAAAA, false);
-
-        guiGraphics.drawString(this.font, cachedShopItemsHeading, 8, 94, 0xFFFFFF, false);
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawString(font, Component.translatable("screen.shop_editor.shop_items_heading"), 8, 118,
+            NpcGui.MUTED, false);
+        g.drawString(font, Component.translatable("screen.shop_editor.hotbar_label"), 8, 183, NpcGui.MUTED, false);
+        g.drawString(font, Component.translatable("screen.shop_editor.hint_line1"), 8, 205, NpcGui.DISABLED, false);
+        g.drawString(font, Component.translatable("screen.shop_editor.hint_line2"), 8, 216, NpcGui.DISABLED, false);
     }
 
     @Override

@@ -134,7 +134,13 @@ public class CoffeeItems {
         };
     }
 
-    /** Maps CoffeeType → correct green bean Item */
+    public static CoffeeType getTypeFromCherry(ItemStack stack) {
+        if (stack.is(ROBUSTA_CHERRY.get())) return CoffeeType.ROBUSTA;
+        if (stack.is(LIBERICA_CHERRY.get())) return CoffeeType.LIBERICA;
+        if (stack.is(EXCELSA_CHERRY.get())) return CoffeeType.EXCELSA;
+        return CoffeeType.ARABICA;
+    }
+
     public static Item getGreenBeanForType(CoffeeType type) {
         return switch (type) {
             case ROBUSTA -> GREEN_ROBUSTA_BEANS.get();
@@ -142,14 +148,6 @@ public class CoffeeItems {
             case EXCELSA -> GREEN_EXCELSA_BEANS.get();
             default -> GREEN_ARABICA_BEANS.get();
         };
-    }
-
-    /** Reads CoffeeType from a cherry ItemStack (based on which item it is) */
-    public static CoffeeType getTypeFromCherry(ItemStack stack) {
-        if (stack.is(ROBUSTA_CHERRY.get())) return CoffeeType.ROBUSTA;
-        if (stack.is(LIBERICA_CHERRY.get())) return CoffeeType.LIBERICA;
-        if (stack.is(EXCELSA_CHERRY.get())) return CoffeeType.EXCELSA;
-        return CoffeeType.ARABICA;
     }
 
     /** Reads CoffeeType from a green bean ItemStack (based on which item it is) */

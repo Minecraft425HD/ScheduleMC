@@ -16,9 +16,14 @@ public class GangMission {
     private final int moneyReward;
     private final long createdAt;
 
+    /** Szenario aus dem Missionseditor, sonst null. */
+    private String scenarioId;
+
     private volatile int currentProgress;
     private volatile boolean completed;
     private volatile boolean claimed;
+    /** Distinct values already counted (for "N different products" missions). */
+    private final java.util.Set<String> distinctValues = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public GangMission(String missionId, MissionTemplate template,
                        String description, int targetAmount,
@@ -68,6 +73,34 @@ public class GangMission {
             }
             return false;
         }
+    }
+
+    /**
+     * Counts a value only once per mission (e.g. a product type for "sell N different products").
+     * @return true wenn die Mission durch diesen Aufruf abgeschlossen wurde
+     */
+    public boolean addDistinct(String value) {
+        synchronized (this) {
+            if (completed || value == null || !distinctValues.add(value)) return false;
+            return addProgress(1);
+        }
+    }
+
+    public java.util.Set<String> getDistinctValues() { return distinctValues; }
+
+    public String getScenarioId() { return scenarioId; }
+
+    void setScenarioId(String scenarioId) { this.scenarioId = scenarioId; }
+
+    /** Zwischenstand eines Szenario-Auftrags; fertig wird er erst durch {@link #setProgress}. */
+    void setStepProgress(int steps) {
+        synchronized (this) {
+            if (!completed) currentProgress = Math.max(0, Math.min(steps, targetAmount - 1));
+        }
+    }
+
+    void restoreDistinctValues(java.util.Collection<String> values) {
+        if (values != null) distinctValues.addAll(values);
     }
 
     /**
@@ -121,7 +154,7 @@ public class GangMission {
         if (template != null && template.getDescriptionTemplate() != null) {
             return de.rolandsw.schedulemc.util.Tx.p(player, template.getDescriptionTemplate(), targetAmount);
         }
-        return description;
+        return de.rolandsw.schedulemc.util.Tx.p(player, description);
     }
     public int getTargetAmount() { return targetAmount; }
     public int getXpReward() { return xpReward; }

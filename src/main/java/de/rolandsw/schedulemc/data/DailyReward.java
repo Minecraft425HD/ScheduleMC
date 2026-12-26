@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.data;
 
-import java.util.UUID;
 
 /**
  * Speichert tägliche Belohnungs-Daten eines Spielers
@@ -23,16 +22,10 @@ public class DailyReward {
     
     // Getter
     public String getPlayerUUID() { return playerUUID; }
-    public long getLastClaimTime() { return lastClaimTime; }
     public int getCurrentStreak() { return currentStreak; }
     public int getLongestStreak() { return longestStreak; }
     public int getTotalClaims() { return totalClaims; }
     
-    // Setter
-    public void setLastClaimTime(long time) { this.lastClaimTime = time; }
-    public void setCurrentStreak(int streak) { this.currentStreak = streak; }
-    public void setLongestStreak(int streak) { this.longestStreak = streak; }
-    public void setTotalClaims(int claims) { this.totalClaims = claims; }
     
     /**
      * Prüft ob heute bereits geclaimt wurde

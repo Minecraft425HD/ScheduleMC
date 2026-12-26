@@ -1,7 +1,10 @@
 package de.rolandsw.schedulemc.meth.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.meth.MethQuality;
-import de.rolandsw.schedulemc.meth.items.MethItems;
 import de.rolandsw.schedulemc.meth.items.MethPasteItem;
 import de.rolandsw.schedulemc.meth.items.RawMethItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -11,7 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,14 +34,13 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * 120-150°C = gefährlich, niedrigere Qualität
  * > 150°C = EXPLOSION!
  */
-public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
 
     // Temperatur-Konstanten
     public static final int TEMP_MIN = 20;          // Raumtemperatur
-    public static final int TEMP_COLD_MAX = 79;     // Unter 80 = zu kalt
     public static final int TEMP_OPTIMAL_MIN = 80;  // Optimal Start
     public static final int TEMP_OPTIMAL_MAX = 120; // Optimal Ende
     public static final int TEMP_DANGER_MAX = 150;  // Über 150 = Explosion
@@ -130,13 +131,6 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
     }
 
     /**
-     * Prüft ob ein Spieler aktiv ist
-     */
-    public boolean hasActivePlayer() {
-        return activePlayer != null;
-    }
-
-    /**
      * Entfernt aktiven Spieler (wenn GUI geschlossen wird)
      */
     public void clearActivePlayer() {
@@ -146,7 +140,10 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -306,6 +303,18 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
     // GETTER für GUI
     // ═══════════════════════════════════════════════════════════
 
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        ItemStack stack = outputItem.isEmpty() ? inputItem : outputItem;
+        if (!stack.isEmpty()) contents.add(stack);
+        inputItem = ItemStack.EMPTY;
+        outputItem = ItemStack.EMPTY;
+        processProgress = 0;
+        setChanged();
+        return contents;
+    }
+
     public float getTemperature() {
         return currentTemperature;
     }
@@ -368,13 +377,13 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
      */
     public String getTemperatureZone() {
         if (currentTemperature < TEMP_OPTIMAL_MIN) {
-            return "§9ZU KALT";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("cold", "§9");
         } else if (currentTemperature <= TEMP_OPTIMAL_MAX) {
-            return "§aOPTIMAL";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("optimal", "§a");
         } else if (currentTemperature <= TEMP_DANGER_MAX) {
-            return "§c⚠ GEFAHR";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("danger", "§c⚠ ");
         } else {
-            return "§4§l☠ KRITISCH!";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("critical", "§4§l☠ ");
         }
     }
 
@@ -466,5 +475,51 @@ public class ReductionKettleBlockEntity extends BlockEntity implements IUtilityC
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.paste", s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.MethPasteItem,
+                FedMachine.units(this::addMethPaste),
+                () -> outputItem.isEmpty() ? inputItem.copy() : ItemStack.EMPTY));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return outputItem.copy();
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgressPercent()), getTemperatureInt(), hasInput() && !hasOutput() ? 1 : 0};
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        return List.of(FedMachine.progressLine(values), Component.translatable("gui.machine.temperature", values[1]));
+    }
+
+    @Override
+    public List<FedMachine.Action> actions(int[] values) {
+        return List.of(new FedMachine.Action(Component.translatable("gui.machine.action.heat"), values[2] == 1));
+    }
+
+    @Override
+    public void runAction(int id, ServerPlayer player) {
+        if (id != 0 || !hasInput() || hasOutput()) {
+            return;
+        }
+        setActivePlayer(player.getUUID());
+        net.minecraftforge.network.NetworkHooks.openScreen(player, new net.minecraft.world.SimpleMenuProvider(
+            (containerId, inventory, p) -> new de.rolandsw.schedulemc.meth.menu.ReductionKettleMenu(containerId, inventory, this),
+            Component.translatable("block.schedulemc.reduction_kettle")), worldPosition);
     }
 }

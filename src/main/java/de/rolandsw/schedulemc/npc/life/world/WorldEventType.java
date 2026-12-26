@@ -235,8 +235,6 @@ public enum WorldEventType {
     public String getDescription() { return description; }
     public EventCategory getCategory() { return category; }
     public MarketCondition getMarketEffect() { return marketEffect; }
-    public int getMinDuration() { return minDuration; }
-    public int getMaxDuration() { return maxDuration; }
     public float getProbability() { return probability; }
 
     /**

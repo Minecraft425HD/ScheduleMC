@@ -55,7 +55,7 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
 
     private void createItemHandler() {
         itemHandler = new ItemStackHandler(2) {
-            @Override protected void onContentsChanged(int slot) { setChanged(); if (slot == 0) syncInputFromHandler(); }
+            @Override protected void onContentsChanged(int slot) { setChanged(); syncInputFromHandler(); }
             @Override public int getSlotLimit(int slot) { return slot == 0 ? 32 : 64; }
             @Override public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 return slot == 0 && stack.getItem() instanceof CoffeeCherryItem;
@@ -69,11 +69,12 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
-            coffeeType = CoffeeType.ARABICA;
-            quality = CoffeeQuality.VERY_GOOD;
+            coffeeType = de.rolandsw.schedulemc.coffee.items.CoffeeItems.getTypeFromCherry(handlerInput);
+            quality = de.rolandsw.schedulemc.coffee.items.CoffeeCherryItem.getQuality(handlerInput);
             currentStage = ProcessingStage.IDLE;
             processingProgress = 0;
         } else if (handlerInput.isEmpty()) {
@@ -85,11 +86,14 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public float getProcessingPercentage() {
@@ -100,8 +104,12 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
     public ProcessingStage getCurrentStage() { return currentStage; }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
         boolean changed = false;
 
         long now = level.getDayTime();
@@ -127,7 +135,9 @@ public class WetProcessingStationBlockEntity extends AbstractItemHandlerBlockEnt
                         if (quality == null) quality = CoffeeQuality.VERY_GOOD;
                         CoffeeQuality finalQuality = quality.upgrade();  // NOPMD
                         int beanCount = inputStack.getCount() * 2;
-                        outputStack = new ItemStack(de.rolandsw.schedulemc.coffee.items.CoffeeItems.GREEN_ARABICA_BEANS.get(), beanCount);
+                        outputStack = de.rolandsw.schedulemc.coffee.items.GreenCoffeeBeanItem.withQuality(new ItemStack(
+                            de.rolandsw.schedulemc.coffee.items.CoffeeItems.getGreenBeanForType(
+                                de.rolandsw.schedulemc.coffee.items.CoffeeItems.getTypeFromCherry(inputStack)), beanCount), finalQuality);
                         inputStack = ItemStack.EMPTY;
                         currentStage = ProcessingStage.IDLE;
                         processingProgress = 0;

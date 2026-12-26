@@ -5,8 +5,6 @@ import com.mojang.brigadier.context.CommandContext;
 import de.rolandsw.schedulemc.util.BackupManager;
 import de.rolandsw.schedulemc.util.HealthCheckManager;
 import de.rolandsw.schedulemc.util.HealthCheckManager.ComponentHealth;
-import de.rolandsw.schedulemc.util.HealthCheckManager.SystemHealth;
-import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.region.PlotManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -186,7 +184,7 @@ public class HealthCommand {
 
         // Status
         context.getSource().sendSuccess(() ->
-            de.rolandsw.schedulemc.util.Tx.c("  §7Status: %s%s %s", statusColor, statusIcon, health.getStatus().getDisplayName()), false);
+            de.rolandsw.schedulemc.util.Tx.c("  §7Status: %s%s %s", statusColor, statusIcon, health.getStatus().displayName()), false);
 
         // Detail-Info
         context.getSource().sendSuccess(() ->

@@ -26,7 +26,18 @@ public enum GangReputation {
         this.starCount = starCount;
     }
 
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    /** Beim Empfaenger eines Pakets: aus dem uebertragenen Namen den Text in dessen Sprache machen. */
+    public static String displayOf(String name) {
+        for (GangReputation value : values()) {
+            if (value.name().equals(name)) return value.getDisplayName();
+        }
+        return name;
+    }
+
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
     public String getColorCode() { return colorCode; }
     public int getRequiredLevel() { return requiredLevel; }
     public int getStarCount() { return starCount; }
@@ -72,6 +83,6 @@ public enum GangReputation {
     }
 
     public String getFormattedName() {
-        return colorCode + displayName;
+        return colorCode + getDisplayName();
     }
 }

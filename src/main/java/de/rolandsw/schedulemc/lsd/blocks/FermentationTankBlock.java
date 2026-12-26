@@ -1,13 +1,12 @@
 package de.rolandsw.schedulemc.lsd.blocks;
 
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.lsd.blockentity.FermentationTankBlockEntity;
-import de.rolandsw.schedulemc.lsd.items.ErgotItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -46,46 +45,9 @@ public class FermentationTankBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof FermentationTankBlockEntity tank)) return InteractionResult.PASS;
-
-        ItemStack heldItem = player.getItemInHand(hand);
-
-        // Mutterkorn hinzufügen
-        if (heldItem.getItem() instanceof ErgotItem) {
-            if (tank.addErgot(heldItem)) {
-                if (!player.isCreative()) heldItem.shrink(1);
-                player.displayClientMessage(Component.translatable(
-                        "block.lsd.fermentation_input", tank.getErgotCount()
-                ), true);
-                player.playSound(net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW, 0.5f, 1.0f);
-                return InteractionResult.SUCCESS;
-            }
+        if (level.getBlockEntity(pos) instanceof FermentationTankBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            FeedMachineMenu.open(serverPlayer, machine);
         }
-
-        // Leere Hand
-        if (heldItem.isEmpty()) {
-            if (tank.hasOutput()) {
-                ItemStack output = tank.extractOutput();
-                if (!player.getInventory().add(output)) {
-                    player.drop(output, false);
-                }
-                player.displayClientMessage(Component.translatable(
-                        "block.lsd.fermentation_output", output.getCount()
-                ), true);
-                return InteractionResult.SUCCESS;
-            }
-
-            // Status
-            player.displayClientMessage(Component.translatable("block.lsd.fermentation_title")
-                    .append(Component.literal("\n"))
-                    .append(Component.translatable("block.lsd.fermentation_count", tank.getErgotCount()))
-                    .append(Component.literal("\n"))
-                    .append(tank.isActive() ? Component.translatable("block.lsd.fermentation_progress", (int)(tank.getProgress() * 100)) : tank.hasOutput() ? Component.translatable("block.lsd.fermentation_ready", tank.getOutputCount()) : Component.literal(""))
-            , true);
-            return InteractionResult.SUCCESS;
-        }
-
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 }

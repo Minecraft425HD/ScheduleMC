@@ -24,6 +24,7 @@ public class GsonHelper {
      * Shared Gson-Instanz mit Pretty Printing für lesbares JSON
      */
     private static final Gson GSON_PRETTY = new GsonBuilder()
+            .registerTypeAdapterFactory(new de.rolandsw.schedulemc.region.PlotAreaAdapterFactory())
             .setPrettyPrinting()
             .create();
 
@@ -31,6 +32,7 @@ public class GsonHelper {
      * Shared Gson-Instanz ohne Pretty Printing für kompaktes JSON
      */
     private static final Gson GSON_COMPACT = new GsonBuilder()
+            .registerTypeAdapterFactory(new de.rolandsw.schedulemc.region.PlotAreaAdapterFactory())
             .create();
 
     /**
@@ -62,28 +64,6 @@ public class GsonHelper {
      */
     public static Gson get() {
         return IS_PRODUCTION ? GSON_COMPACT : GSON_PRETTY;
-    }
-
-    /**
-     * Gibt explizit die Pretty-Print Gson-Instanz zurück
-     * (für Fälle wo Lesbarkeit wichtiger ist als Größe)
-     */
-    public static Gson getPretty() {
-        return GSON_PRETTY;
-    }
-
-    /**
-     * Gibt explizit die kompakte Gson-Instanz zurück
-     */
-    public static Gson getCompact() {
-        return GSON_COMPACT;
-    }
-
-    /**
-     * Gibt zurück ob wir in Produktion laufen
-     */
-    public static boolean isProduction() {
-        return IS_PRODUCTION;
     }
 
     // Prevent instantiation

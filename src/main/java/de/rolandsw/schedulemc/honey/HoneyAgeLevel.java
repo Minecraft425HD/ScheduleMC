@@ -26,9 +26,10 @@ public enum HoneyAgeLevel {
         this.colorCode = colorCode;
     }
 
-    public String getDisplayName() {
-        return colorCode + displayName;
-    }
+    public String getDisplayName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     public int getMinDays() {
         return minDays;
@@ -61,14 +62,6 @@ public enum HoneyAgeLevel {
         if (agingDays >= AGED.minDays) return AGED;
         if (agingDays >= MATURE.minDays) return MATURE;
         return FRESH;
-    }
-
-    /**
-     * Bestimmt Reifungsgrad basierend auf verstrichenen Ticks
-     */
-    public static HoneyAgeLevel determineAgeLevelFromTicks(int agingTicks) {
-        int days = agingTicks / 24000; // Convert ticks to days
-        return determineAgeLevel(days);
     }
 
     /**

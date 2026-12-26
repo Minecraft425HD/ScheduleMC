@@ -101,13 +101,17 @@ public class OpenScenarioEditorPacket {
     }
 
     public static void handle(OpenScenarioEditorPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> {
+        ctx.get().enqueueWork(() -> ClientOnly.open(msg));
+        ctx.get().setPacketHandled(true);
+    }
+
+    /** Eigene Klasse: ein dedizierter Server laedt sie nie und damit auch keine Fensterklassen. */
+    private static final class ClientOnly {
+        static void open(OpenScenarioEditorPacket msg) {
             List<MissionScenario> scenarios = ScenarioManager.listFromJson(msg.scenariosJson);
             net.minecraft.client.Minecraft.getInstance().setScreen(
-                    new ScenarioEditorScreen(scenarios, msg.npcNames, msg.plots, msg.locks)
-            );
-        });
-        ctx.get().setPacketHandled(true);
+                    new ScenarioEditorScreen(scenarios, msg.npcNames, msg.plots, msg.locks));
+        }
     }
 
     /**

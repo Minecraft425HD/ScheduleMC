@@ -42,10 +42,11 @@ public class DoorFillerBlockEntityRenderer implements BlockEntityRenderer<DoorFi
         Block defaultBlock;
         if (controllerBE instanceof SecretDoorBlockEntity doorBE) {
             camoBlock = doorBE.getCamoBlock();
-            defaultBlock = Blocks.STONE_BRICKS;
+            defaultBlock = SecretDoorBlockEntityRenderer.defaultLook(doorBE);
         } else if (controllerBE instanceof ElevatorBlockEntity elevatorBE) {
-            camoBlock = elevatorBE.getCamoBlock();
-            defaultBlock = Blocks.IRON_BLOCK;
+            ElevatorBlockEntityRenderer.render(elevatorBE.getCamoBlock(), elevatorBE.getBlockState(), poseStack,
+                    bufferSource, packedLight, packedOverlay);
+            return;
         } else {
             return;
         }

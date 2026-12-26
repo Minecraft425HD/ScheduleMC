@@ -1,6 +1,10 @@
 {
-    "parent": "item/handheld",
-    "textures": {
-        "layer0": "schedulemc:item/ak47"
-    }
+  "parent": "forge:item/default",
+  "loader": "forge:separate_transforms",
+  "base": {"parent": "schedulemc:item/ak47_held"},
+  "perspectives": {
+    "gui": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/ak47"}},
+    "ground": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/ak47"}},
+    "fixed": {"parent": "minecraft:item/generated", "textures": {"layer0": "schedulemc:item/ak47"}}
+  }
 }

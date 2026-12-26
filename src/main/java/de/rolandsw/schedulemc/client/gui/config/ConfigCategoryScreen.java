@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -33,6 +34,8 @@ public class ConfigCategoryScreen extends Screen {
 
         // Create scrollable category list (from y=55 to y=height-55)
         this.categoryList = new CategoryList(this.minecraft, this.width, this.height, 55, this.height - 55, 25);
+        this.categoryList.setRenderBackground(false);
+        this.categoryList.setRenderTopAndBottom(false);
         this.addWidget(this.categoryList);
 
         // Add all categories to the list
@@ -70,12 +73,9 @@ public class ConfigCategoryScreen extends Screen {
         );
 
         // Done Button (fixed at bottom)
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("Done")),
-            button -> this.minecraft.setScreen(parent)
-        )
-        .bounds(this.width / 2 - 100, this.height - 28, 200, 20)
-        .build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("Done")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     @Override
@@ -143,20 +143,18 @@ public class ConfigCategoryScreen extends Screen {
                                String rightLabel, ScreenSupplier rightScreen) {
                 // Left button
                 if (leftLabel != null && leftScreen != null) {
-                    this.leftButton = Button.builder(
-                        Component.literal(leftLabel),
-                        btn -> minecraft.setScreen(leftScreen.create())
-                    ).bounds(0, 0, 200, 20).build();
+                    this.leftButton = new UiButton(0, 0, 200, 20, 
+                        Component.literal(leftLabel), btn -> minecraft.setScreen(leftScreen.create())
+                    , UiButton.Style.NORMAL);
                 } else {
                     this.leftButton = null;
                 }
 
                 // Right button
                 if (rightLabel != null && rightScreen != null) {
-                    this.rightButton = Button.builder(
-                        Component.literal(rightLabel),
-                        btn -> minecraft.setScreen(rightScreen.create())
-                    ).bounds(0, 0, 200, 20).build();
+                    this.rightButton = new UiButton(0, 0, 200, 20, 
+                        Component.literal(rightLabel), btn -> minecraft.setScreen(rightScreen.create())
+                    , UiButton.Style.NORMAL);
                 } else {
                     this.rightButton = null;
                 }

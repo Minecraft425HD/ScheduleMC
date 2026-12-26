@@ -11,11 +11,11 @@ public enum PillDesign {
     TESLA("§c", "T"),
     SUPERMAN("§9", "S"),
     SKULL("§8", "☠"),
-    HERZ("§d", "♥"),
-    SCHMETTERLING("§e", "❀"),
+    HEART("§d", "♥"),
+    BUTTERFLY("§e", "❀"),
     STAR("§6", "★"),
     PEACE("§a", "☮"),
-    DIAMANT("§b", "◆");
+    DIAMOND("§b", "◆");
 
     private final String colorCode;
     private final String symbol;

@@ -1,5 +1,9 @@
 package de.rolandsw.schedulemc.mushroom.blockentity;
 
+import net.minecraft.world.item.ItemStack;
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
+import net.minecraft.network.chat.Component;
 import de.rolandsw.schedulemc.production.blockentity.PlantPotBlockEntity;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -17,7 +21,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
 /**
  * WaterTank-BlockEntity - gibt automatisch Wasser an benachbarte Töpfe
  */
-public class WaterTankBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class WaterTankBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine {
 
     private boolean lastActiveState = false;
     private static final int MAX_WATER = 10000; // 10 Eimer
@@ -139,5 +143,57 @@ public class WaterTankBlockEntity extends BlockEntity implements IUtilityConsume
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.water",
+                s -> s.is(net.minecraft.world.item.Items.WATER_BUCKET) || s.is(net.minecraft.world.item.Items.BUCKET),
+                this::useBucket, () -> ItemStack.EMPTY));
+    }
+
+    @Override
+    public boolean hasOutputSlot() {
+        return false;
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille((float) waterLevel / MAX_WATER), waterLevel};
+    }
+
+    /** A water bucket fills the tank, an empty bucket takes water out of it. */
+    private ItemStack useBucket(ItemStack carried, net.minecraft.world.entity.player.Player player, boolean onlyOne) {
+        boolean filling = carried.is(net.minecraft.world.item.Items.WATER_BUCKET);
+        if (filling ? waterLevel > MAX_WATER - 1000 : waterLevel < 1000) {
+            return carried;
+        }
+        if (filling) {
+            addWater(1000);
+        } else {
+            removeWater(1000);
+        }
+        if (player.isCreative()) {
+            return carried;
+        }
+        ItemStack result = new ItemStack(filling ? net.minecraft.world.item.Items.BUCKET
+            : net.minecraft.world.item.Items.WATER_BUCKET);
+        if (carried.getCount() == 1) {
+            return result;
+        }
+        carried.shrink(1);
+        if (!player.getInventory().add(result)) {
+            player.drop(result, false);
+        }
+        return carried;
+    }
+
+    @Override
+    public List<Component> lines(int[] values) {
+        return List.of(Component.translatable("gui.machine.water", values[1], MAX_WATER),
+            Component.translatable("gui.machine.water_hint"));
     }
 }

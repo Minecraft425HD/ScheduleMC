@@ -245,10 +245,19 @@ public class AchievementTracker {
         de.rolandsw.schedulemc.region.PlotRegion plot = de.rolandsw.schedulemc.region.PlotManager.getPlotAt(pos);
         if (plot == null || !plot.hasOwner()) return;
         UUID owner = plot.getOwnerUUIDAsUUID();
-        if (owner != null) trackProduction(owner, batches);
+        if (owner == null) return;
+        addProductionProgress(owner, batches);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.produced(owner, batches);
     }
 
-    public static void trackProduction(UUID playerUUID, int items) {
+    /** Plants harvested by a player (also feeds the gang missions HARVEST/PRODUCE/PRODUCE_QUALITY). */
+    public static void trackProduction(UUID playerUUID, int items, de.rolandsw.schedulemc.production.core.ProductionQuality quality) {
+        addProductionProgress(playerUUID, items);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.harvested(playerUUID, items,
+                quality == null ? 0 : quality.getLevel());
+    }
+
+    private static void addProductionProgress(UUID playerUUID, int items) {
         AchievementManager m = manager();
         if (m != null && items > 0) {
             m.addProgress(playerUUID, "FARMER", items);

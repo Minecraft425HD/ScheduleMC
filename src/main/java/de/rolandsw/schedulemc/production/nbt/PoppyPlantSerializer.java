@@ -54,7 +54,7 @@ public class PoppyPlantSerializer implements PlantSerializer {
                         plantTag.getString("Quality"), ex);
             }
             plant.setGrowthStage(plantTag.getInt("GrowthStage"));
-            // PoppyPlantData uses incrementTicks not setTicksGrown; skip ticksGrown restoration
+            plant.setTicksGrown(plantTag.getInt("TicksGrown"));
         }
     }
 

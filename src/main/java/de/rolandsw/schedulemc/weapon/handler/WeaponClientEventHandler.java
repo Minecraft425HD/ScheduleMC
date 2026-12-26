@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.weapon.handler;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import de.rolandsw.schedulemc.ScheduleMC;
 import de.rolandsw.schedulemc.weapon.attachment.Attachment;
 import de.rolandsw.schedulemc.weapon.gun.GunItem;
@@ -18,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,6 +28,7 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = ScheduleMC.MOD_ID, value = Dist.CLIENT)
 public class WeaponClientEventHandler {
     private static boolean isScopeZoomed = false;
+    private static int fovBeforeZoom = 70;
     private static boolean isMouseDown = false;
 
     private static long lastFireMs = 0L;
@@ -46,10 +46,8 @@ public class WeaponClientEventHandler {
     private static int selectedAmmoIndex = 0;
 
     private static final String[] AMMO_NAMES = {
-        "Standard-Munition",
-        "Panzerbrechende Munition",
-        "Leuchtspurmunition",
-        "Gummigeschosse"
+        "item.schedulemc.ammo_standard", "item.schedulemc.ammo_ap",
+        "item.schedulemc.ammo_tracer", "item.schedulemc.ammo_rubber"
     };
 
     private static boolean canSendToServer() {
@@ -65,7 +63,7 @@ public class WeaponClientEventHandler {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Post event) {
+    public static void onRenderGuiOverlay(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) return;
@@ -83,9 +81,9 @@ public class WeaponClientEventHandler {
 
             int mode = gun.getFireMode(mainHand);
             String modeText = switch (mode) {
-                case 0 -> "Single";
-                case 1 -> "Burst";
-                case 2 -> "Auto";
+                case 0 -> de.rolandsw.schedulemc.util.Tx.s("Single");
+                case 1 -> de.rolandsw.schedulemc.util.Tx.s("Burst");
+                case 2 -> de.rolandsw.schedulemc.util.Tx.s("Auto");
                 default -> "";
             };
             graphics.drawString(mc.font,de.rolandsw.schedulemc.util.Tx.s("Mode: %s", modeText), w - 110, h - 40, 0xFFFF55);
@@ -130,7 +128,7 @@ public class WeaponClientEventHandler {
 
             int textColor = selected ? 0xFFFFAA00 : 0xFFFFFFFF;
             String prefix = selected ? "> " : "  ";
-            graphics.drawString(mc.font, prefix + AMMO_NAMES[i], panelX + 4, entryY + 2, textColor);
+            graphics.drawString(mc.font, prefix + net.minecraft.client.resources.language.I18n.get(AMMO_NAMES[i]), panelX + 4, entryY + 2, textColor);
         }
     }
 
@@ -161,17 +159,18 @@ public class WeaponClientEventHandler {
             if (hasScope) {
                 if (mc.options.keyShift.isDown()) {
                     if (!isScopeZoomed) {
+                        fovBeforeZoom = mc.options.fov().get();
                         mc.options.fov().set(30);
                         isScopeZoomed = true;
                     }
                 } else {
                     if (isScopeZoomed) {
-                        mc.options.fov().set(70);
+                        mc.options.fov().set(fovBeforeZoom);
                         isScopeZoomed = false;
                     }
                 }
             } else if (isScopeZoomed) {
-                mc.options.fov().set(70);
+                mc.options.fov().set(fovBeforeZoom);
                 isScopeZoomed = false;
             }
 
@@ -206,7 +205,7 @@ public class WeaponClientEventHandler {
             }
         } else {
             if (isScopeZoomed) {
-                mc.options.fov().set(70);
+                mc.options.fov().set(fovBeforeZoom);
                 isScopeZoomed = false;
             }
             if (isMouseDown) {

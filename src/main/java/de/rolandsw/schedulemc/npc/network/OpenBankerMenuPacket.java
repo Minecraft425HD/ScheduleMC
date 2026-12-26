@@ -37,7 +37,9 @@ public class OpenBankerMenuPacket {
             Entity entity = player.level().getEntity(npcEntityId);
             if (entity instanceof CustomNPCEntity npc) {
                 // Prüfe ob es ein Bank-NPC mit Banker-Kategorie ist
-                if (npc.getNpcType() == NPCType.BANK && npc.getBankCategory() == BankCategory.BANKER) {
+                if (npc.getNpcType() == NPCType.BANKER
+                        || (npc.getNpcType() == NPCType.BANK && npc.getBankCategory() == BankCategory.BANKER)) {
+                    npc.holdFor(player, de.rolandsw.schedulemc.npc.life.behavior.BehaviorState.TRADING);
                     NetworkHooks.openScreen(player, new SimpleMenuProvider(
                         (id, playerInventory, p) -> new BankerMenu(id, playerInventory, npc),
                         Component.translatable("gui.npc.banker.title")

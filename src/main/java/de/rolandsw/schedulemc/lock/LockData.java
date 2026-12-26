@@ -74,7 +74,6 @@ public class LockData {
 
     public Set<UUID> getAuthorizedPlayers() { return Collections.unmodifiableSet(authorizedPlayers); }
     public void addAuthorized(UUID uuid) { authorizedPlayers.add(uuid); }
-    public void removeAuthorized(UUID uuid) { authorizedPlayers.remove(uuid); }
 
     /** Prueft ob ein Spieler autorisiert ist (Besitzer oder explizit berechtigt). */
     public boolean isAuthorized(UUID uuid) {

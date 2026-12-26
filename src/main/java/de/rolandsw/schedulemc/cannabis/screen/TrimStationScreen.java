@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.cannabis.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.cannabis.blockentity.TrimStationBlockEntity;
 import de.rolandsw.schedulemc.cannabis.items.DriedBudItem;
 import de.rolandsw.schedulemc.cannabis.menu.TrimStationMenu;
@@ -18,7 +20,7 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
 
     private static final int COLOR_PROGRESS = 0xFF44AA44;
     private static final int COLOR_HIGHLIGHT = 0xFF66CC66;
-    private static final int COLOR_SEP       = 0xFF3A5A3A;
+    private static final int COLOR_SEP       = UiTheme.LINE;
 
     // TrimStation: 1 input left, 2 outputs side-by-side right
     private static final int SLOT_IN_X   = 22;
@@ -33,11 +35,12 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
 
     private boolean mouseButtonHeld = false;
     private int     holdTick        = 0;
+    private boolean hoverButton = false;
 
     public TrimStationScreen(TrimStationMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth  = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 224;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -47,8 +50,8 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     private ItemStack getAvailableDriedBud() {
@@ -64,9 +67,9 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, 0xFF1A2B1A);
-        g.fill(x + 2, y + 2, x + 174, y + 164, 0xFF2B3B2B);
-        g.fill(x + 2, y + 2, x + 174, y + 18,  0xFF0E1A0E);
+        g.fill(x,     y,     x + 176, y + imageHeight, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, UiTheme.BG);
+        g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots: 1 input left, 2 output slots side-by-side right
         drawSlot(g, x + SLOT_IN_X,   y + SLOT_Y);
@@ -74,7 +77,7 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
         drawSlot(g, x + SLOT_TRIM_X, y + SLOT_Y);
 
         // Arrow / click progress area (between input right edge and bud slot left edge)
-        g.fill(x + 44, y + 26, x + 112, y + 52, 0xFF111A11);
+        g.fill(x + 44, y + 26, x + 112, y + 52, UiTheme.SLOT);
         int clicks   = menu.getClickCount();
         int filledPx = (int)(clicks / (float) TrimStationBlockEntity.CLICKS_NEEDED * 68);
         if (filledPx > 0) {
@@ -92,38 +95,31 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
         // Hotbar slots
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
     private void renderButton(GuiGraphics g, int x, int y, int mouseX, int mouseY, boolean enabled) {
         boolean hovered = mouseX >= x && mouseX < x + BUTTON_W && mouseY >= y && mouseY < y + BUTTON_H;
-        int color = enabled ? (hovered ? 0xFF55DD55 : 0xFF44AA44) : 0xFF2A3A2A;
         String text = Component.translatable("gui.trim_station.button_trim").getString();
 
-        g.fill(x + 2, y + 2, x + BUTTON_W + 2, y + BUTTON_H + 2, 0x66000000);
-        g.fill(x - 1, y - 1, x + BUTTON_W + 1, y + BUTTON_H + 1, 0xFF224422);
-        g.fill(x, y, x + BUTTON_W, y + BUTTON_H, color);
-        int tw = font.width(text);
-        g.drawString(font, text, x + BUTTON_W / 2 - tw / 2, y + 6, 0xFFFFFF, true);
+        UiButton.draw(g, x, y, BUTTON_W, BUTTON_H, text, hovered, enabled, true);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (mouseButtonHeld && hoverButton && !getAvailableDriedBud().isEmpty() && ++holdTick % 4 == 0) {
+            java.util.Objects.requireNonNull(this.minecraft).gameMode
+                    .handleInventoryButtonClick(this.menu.containerId, TrimStationMenu.BUTTON_TRIM);
+        }
     }
 
     @Override
     public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Auto-click when holding button
-        if (mouseButtonHeld && !getAvailableDriedBud().isEmpty()) {
-            int bx = leftPos + BUTTON_X;
-            int by = topPos  + BUTTON_Y;
-            if (mouseX >= bx && mouseX < bx + BUTTON_W && mouseY >= by && mouseY < by + BUTTON_H) {
-                holdTick++;
-                if (holdTick % 5 == 0) {
-                    java.util.Objects.requireNonNull(this.minecraft).gameMode
-                            .handleInventoryButtonClick(this.menu.containerId, TrimStationMenu.BUTTON_TRIM);
-                }
-            }
-        }
-
+        hoverButton = mouseX >= leftPos + BUTTON_X && mouseX < leftPos + BUTTON_X + BUTTON_W
+                && mouseY >= topPos + BUTTON_Y && mouseY < topPos + BUTTON_Y + BUTTON_H;
         renderBackground(g);
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
@@ -133,7 +129,7 @@ public class TrimStationScreen extends AbstractContainerScreen<TrimStationMenu> 
 
         // Title
         g.drawString(font, Component.translatable("gui.trim_station.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
         // Slot labels
         g.drawString(font, Component.translatable("gui.fermentation.input_label").getString(),

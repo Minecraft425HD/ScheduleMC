@@ -29,6 +29,15 @@ public interface ProductionType {
      */
     String getDisplayName();
 
+    /** Uebersetzbar; die Aufzaehlungen ueberschreiben das mit ihrem Uebersetzungsschluessel. */
+    default net.minecraft.network.chat.Component displayName() {
+        return net.minecraft.network.chat.Component.literal(getDisplayName());
+    }
+
+    default net.minecraft.network.chat.Component coloredName() {
+        return de.rolandsw.schedulemc.util.Colored.of(getColorCode(), displayName());
+    }
+
     /**
      * @return Farbcode für Minecraft-Formatierung (z.B. "§e", "§5")
      */

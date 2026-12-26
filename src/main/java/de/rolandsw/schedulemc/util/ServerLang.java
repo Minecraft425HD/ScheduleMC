@@ -61,6 +61,39 @@ public final class ServerLang {
         });
     }
 
+    /** Translates a language key (not an English template) into the given language; unknown keys stay as the key. */
+    public static String trKey(String code, String key, Object... args) {
+        String value = load(normalize(code)).getOrDefault(key, key);
+        if (args == null || args.length == 0) {
+            return value.replace("%%", "%");
+        }
+        try {
+            return String.format(Locale.ROOT, value, args);
+        } catch (RuntimeException e) {
+            return value;
+        }
+    }
+
+    /** Renders a (possibly nested) translatable component to plain text in the given language. */
+    public static String render(String code, Component component) {
+        StringBuilder sb = new StringBuilder();
+        var contents = component.getContents();
+        if (contents instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
+            Object[] args = t.getArgs();
+            Object[] plain = new Object[args.length];
+            for (int i = 0; i < args.length; i++) {
+                plain[i] = args[i] instanceof Component c ? render(code, c) : args[i];
+            }
+            sb.append(trKey(code, t.getKey(), plain));
+        } else if (contents instanceof net.minecraft.network.chat.contents.LiteralContents l) {
+            sb.append(l.text());
+        }
+        for (Component sibling : component.getSiblings()) {
+            sb.append(render(code, sibling));
+        }
+        return sb.toString();
+    }
+
     /** Translates {@code template} (English source text, optional {@code %s} placeholders) into the given language. */
     public static String tr(String code, String template, Object... args) {
         String value = load(normalize(code)).getOrDefault(Tx.key(template), template);

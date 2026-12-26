@@ -449,10 +449,3 @@ If a player leaves the server permanently, their locks remain active. To clean u
 3. **Permission issue** — The server process must have write access to the world folder `<world>/schedulemc/` where `schedulemc_locks.json` is stored.
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

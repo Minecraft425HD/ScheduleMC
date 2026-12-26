@@ -138,11 +138,6 @@ public class Quest {
         return this;
     }
 
-    public Quest setPrerequisite(String questId) {
-        this.prerequisiteQuestId = questId;
-        return this;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // QUEST LIFECYCLE
     // ═══════════════════════════════════════════════════════════
@@ -250,7 +245,6 @@ public class Quest {
     public List<QuestObjective> getObjectives() { return new ArrayList<>(objectives); }
     public QuestReward getReward() { return reward; }
     public QuestStatus getStatus() { return status; }
-    public int getTimeLimitDays() { return timeLimitDays; }
     public long getStartDay() { return startDay; }
     public int getDifficulty() { return difficulty; }
     public boolean isRepeatable() { return repeatable; }

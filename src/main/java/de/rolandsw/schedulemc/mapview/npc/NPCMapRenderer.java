@@ -34,6 +34,7 @@ public class NPCMapRenderer {
     // Marker-Größe
     private static final float MARKER_SIZE = 4.0f;
     private static final float MARKER_BORDER = 1.0f;
+    private static final float MINIMAP_MARKER_SCALE = 0.55f; // die Minimap ist nur 64 Pixel breit
 
     // Precomputed sin/cos table for circle rendering (avoids trig per frame per NPC)
     private static final int CIRCLE_SEGMENTS = 16;
@@ -98,23 +99,14 @@ public class NPCMapRenderer {
     }
 
     /**
-     * Rendert alle sichtbaren NPCs auf der Worldmap
-     *
-     * @param graphics GuiGraphics-Kontext
-     * @param centerX Kartenzentrum X
-     * @param centerZ Kartenzentrum Z
-     * @param screenWidth Bildschirmbreite
-     * @param screenHeight Bildschirmhöhe
-     * @param zoom Zoom-Faktor
-     * @param offsetX Karten-Offset X
-     * @param offsetY Karten-Offset Y
+     * NPC-Marker auf einer Vollbildkarte, deren Mitte den Block (mapCenterX, mapCenterZ) zeigt
+     * und auf der ein Block pixelsPerBlock GUI-Pixel breit ist.
      */
-    public void renderOnWorldmap(GuiGraphics graphics, int centerX, int centerZ,
-                                  int screenWidth, int screenHeight, float zoom,
-                                  int offsetX, int offsetY) {
-        // Größerer Suchradius für Worldmap
-        int searchRadius = (int)(Math.max(screenWidth, screenHeight) * zoom);
-        List<CustomNPCEntity> visibleNPCs = getVisibleNPCs(centerX, centerZ, searchRadius);
+    public void renderOnWorldmap(GuiGraphics graphics, double mapCenterX, double mapCenterZ,
+                                 int screenCenterX, int screenCenterY, float pixelsPerBlock,
+                                 int halfWidth, int halfHeight) {
+        int searchRadius = (int) (Math.max(halfWidth, halfHeight) / pixelsPerBlock) + 1;
+        List<CustomNPCEntity> visibleNPCs = getVisibleNPCs((int) mapCenterX, (int) mapCenterZ, searchRadius);
 
         if (visibleNPCs.isEmpty()) {
             return;
@@ -128,26 +120,19 @@ public class NPCMapRenderer {
         PoseStack poseStack = graphics.pose();
         poseStack.pushPose();
 
-        int mapSize = Math.min(screenWidth, screenHeight);  // NOPMD
-
         for (CustomNPCEntity npc : visibleNPCs) {
-            // Berechne Position auf Screen
-            float relX = (npc.getBlockX() - centerX) / zoom;
-            float relZ = (npc.getBlockZ() - centerZ) / zoom;
-
-            float screenX = screenWidth / 2.0f + relX + offsetX;
-            float screenY = screenHeight / 2.0f + relZ + offsetY;
-
-            // Prüfe ob auf Screen sichtbar
-            if (screenX >= 0 && screenX <= screenWidth && screenY >= 0 && screenY <= screenHeight) {
-                renderNPCMarkerAt(poseStack, npc, screenX, screenY);
+            float relX = (float) ((npc.getX() - mapCenterX) * pixelsPerBlock);
+            float relZ = (float) ((npc.getZ() - mapCenterZ) * pixelsPerBlock);
+            if (Math.abs(relX) <= halfWidth && Math.abs(relZ) <= halfHeight) {
+                renderNPCMarkerAt(poseStack, npc, screenCenterX + relX, screenCenterY + relZ, 1.0f);
             }
         }
 
         poseStack.popPose();
     }
 
-    /**
+    
+/**
      * Rendert einen einzelnen NPC-Marker
      */
     private void renderNPCMarker(PoseStack poseStack, CustomNPCEntity npc,
@@ -158,17 +143,17 @@ public class NPCMapRenderer {
 
         // Prüfe ob innerhalb der Karte
         float halfSize = mapSize / 2.0f;
-        if (Math.abs(relX) > halfSize || Math.abs(relZ) > halfSize) {
+        if (relX * relX + relZ * relZ > (halfSize - 2) * (halfSize - 2)) { // runde Minimap
             return;
         }
 
-        renderNPCMarkerAt(poseStack, npc, relX, relZ);
+        renderNPCMarkerAt(poseStack, npc, relX, relZ, MINIMAP_MARKER_SCALE);
     }
 
     /**
      * Rendert einen NPC-Marker an einer bestimmten Position
      */
-    private void renderNPCMarkerAt(PoseStack poseStack, CustomNPCEntity npc, float x, float y) {
+    private void renderNPCMarkerAt(PoseStack poseStack, CustomNPCEntity npc, float x, float y, float scale) {
         int color = getColorForNPC(npc);
 
         // Pulsierender Effekt
@@ -177,9 +162,11 @@ public class NPCMapRenderer {
 
         poseStack.pushPose();
         poseStack.translate(x, y, 0);
+        poseStack.scale(scale, scale, 1.0f);
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull(); // Kreise laufen im Uhrzeigersinn und wuerden sonst verworfen
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
         Matrix4f matrix = poseStack.last().pose();
@@ -193,6 +180,7 @@ public class NPCMapRenderer {
         // Highlight in der Mitte
         drawCircle(matrix, 0, 0, size * 0.4f, 0xFFFFFFFF, 0.5f);
 
+        RenderSystem.enableCull();
         RenderSystem.disableBlend();
 
         poseStack.popPose();
@@ -285,21 +273,21 @@ public class NPCMapRenderer {
      * Rendert NPC-Namen bei Hover (für Worldmap)
      */
     public void renderNPCTooltip(GuiGraphics graphics, int mouseX, int mouseY,
-                                  int centerX, int centerZ, float zoom,
-                                  int screenWidth, int screenHeight) {
+                                 double mapCenterX, double mapCenterZ,
+                                 int screenCenterX, int screenCenterY, float pixelsPerBlock) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
         }
 
-        // Berechne Weltposition unter Maus
-        float worldX = centerX + (mouseX - screenWidth / 2.0f) * zoom;
-        float worldZ = centerZ + (mouseY - screenHeight / 2.0f) * zoom;
+        // Block unter dem Mauszeiger
+        double worldX = mapCenterX + (mouseX - screenCenterX) / pixelsPerBlock;
+        double worldZ = mapCenterZ + (mouseY - screenCenterY) / pixelsPerBlock;
+        double reach = Math.max(1.0, 5.0 / pixelsPerBlock); // Markerradius in Bloecken
 
-        // Suche NPC in der Nähe
         AABB searchBox = new AABB(
-                worldX - 3, -64, worldZ - 3,
-                worldX + 3, 320, worldZ + 3
+                worldX - reach, -64, worldZ - reach,
+                worldX + reach, 320, worldZ + reach
         );
 
         Entity nullEntity = null;

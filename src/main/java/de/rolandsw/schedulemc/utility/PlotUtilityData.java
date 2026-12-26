@@ -312,14 +312,6 @@ public class PlotUtilityData {
         return unpaidDays;
     }
 
-    public double getOutstandingElectricityKwh() {
-        return outstandingElectricityKwh;
-    }
-
-    public double getOutstandingWaterLiters() {
-        return outstandingWaterLiters;
-    }
-
     public boolean isAutoPayEnabled() {
         return autoPayEnabled;
     }
@@ -330,6 +322,16 @@ public class PlotUtilityData {
 
     public boolean isUtilitiesEnabled() {
         return utilitiesEnabled;
+    }
+
+    /** Neuer Besitzer: offene Posten und Sperre entfallen. */
+    public void resetBilling() {
+        outstandingBill = 0.0;
+        outstandingElectricityKwh = 0.0;
+        outstandingWaterLiters = 0.0;
+        unpaidDays = 0;
+        autoPayEnabled = false;
+        utilitiesEnabled = true;
     }
 
     public void accrueDailyBill(double amount, double electricityKwh, double waterLiters, int days) {

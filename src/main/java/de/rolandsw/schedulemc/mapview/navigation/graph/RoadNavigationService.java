@@ -390,14 +390,6 @@ public class RoadNavigationService {
         return Collections.unmodifiableList(currentPath);
     }
 
-    public List<BlockPos> getSimplifiedPath() {
-        return Collections.unmodifiableList(simplifiedPath);
-    }
-
-    public int getCurrentPathIndex() {
-        return currentPathIndex;
-    }
-
     /**
      * Gibt den aktuellen Index auf dem vollen Pfad zurück (für Rendering)
      */

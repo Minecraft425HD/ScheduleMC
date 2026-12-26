@@ -156,6 +156,19 @@ public class PacketHandler {
         player.sendSystemMessage(Component.translatable("message.packet.error", message));
     }
 
+    public static void sendWarning(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.translatable("message.packet.warning", message));
+    }
+
+    /**
+     * Block-Entity fuer eine Position, die ein Client geschickt hat: nur aus geladenen Chunks. Sonst koennte
+     * ein Client den Server beliebige Gebiete erzeugen lassen.
+     */
+    public static net.minecraft.world.level.block.entity.BlockEntity loadedBlockEntity(
+            net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        return level.isLoaded(pos) ? level.getBlockEntity(pos) : null;
+    }
+
     /**
      * Sendet eine Info-Nachricht an den Player
      */

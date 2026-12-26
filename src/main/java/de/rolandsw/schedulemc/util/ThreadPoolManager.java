@@ -137,23 +137,6 @@ public class ThreadPoolManager {
     }
 
     /**
-     * Gibt Render Pool zurück - Für Rendering
-     *
-     * @return ExecutorService für Rendering
-     */
-    public static ExecutorService getRenderPool() {  // NOPMD
-        if (isPoolShutdown(RENDER_POOL)) {
-            synchronized (INIT_LOCK) {
-                if (isPoolShutdown(RENDER_POOL)) {
-                    LOGGER.debug("Initializing Render Pool...");
-                    RENDER_POOL = createNamedPool(2, "ScheduleMC-Render-%d", Thread.NORM_PRIORITY - 1);
-                }
-            }
-        }
-        return RENDER_POOL;
-    }
-
-    /**
      * Gibt Computation Pool zurück - Für CPU-intensive Tasks
      *
      * @return ExecutorService für Computation
@@ -218,46 +201,6 @@ public class ThreadPoolManager {
     // ═══════════════════════════════════════════════════════════
     // CONVENIENCE METHODS
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Führt IO-Task asynchron aus
-     *
-     * @param task Der auszuführende Task
-     * @return Future für Ergebnis
-     */
-    public static Future<?> submitIO(Runnable task) {
-        return getIOPool().submit(task);
-    }
-
-    /**
-     * Führt Render-Task asynchron aus
-     *
-     * @param task Der auszuführende Task
-     * @return Future für Ergebnis
-     */
-    public static Future<?> submitRender(Runnable task) {
-        return getRenderPool().submit(task);
-    }
-
-    /**
-     * Führt Computation-Task asynchron aus
-     *
-     * @param task Der auszuführende Task
-     * @return Future für Ergebnis
-     */
-    public static Future<?> submitComputation(Runnable task) {
-        return getComputationPool().submit(task);
-    }
-
-    /**
-     * Führt Async-Task aus
-     *
-     * @param task Der auszuführende Task
-     * @return Future für Ergebnis
-     */
-    public static Future<?> submitAsync(Runnable task) {
-        return getAsyncPool().submit(task);
-    }
 
     /**
      * Plant verzögerten Task

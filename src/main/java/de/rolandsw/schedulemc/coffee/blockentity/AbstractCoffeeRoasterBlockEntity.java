@@ -88,8 +88,9 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             coffeeType = CoffeeItems.getTypeFromGreenBean(inputStack);
             quality = GreenCoffeeBeanItem.getQuality(inputStack);
@@ -102,26 +103,26 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+        });
     }
 
     public void setRoastLevel(CoffeeRoastLevel level) {
         this.selectedRoastLevel = level;
         setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     public CoffeeRoastLevel getSelectedRoastLevel() {
         return selectedRoastLevel;
-    }
-
-    public float getRoastingPercentage() {
-        if (inputStack.isEmpty()) return 0;
-        int totalTime = getRoastingTimePerBean() * inputStack.getCount();
-        return (float) roastingProgress / totalTime;
     }
 
     public int getRoastingProgressValue() {
@@ -133,8 +134,12 @@ public abstract class AbstractCoffeeRoasterBlockEntity extends AbstractItemHandl
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 

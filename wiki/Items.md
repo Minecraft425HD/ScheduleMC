@@ -2,7 +2,7 @@
 
 **Total Registered Items:** 353 `ITEMS.register("id")` entries across 29 Java files
 
-In addition, block items registered through the `registerBlockWithItem(...)` helpers and the vehicle `ITEM_REGISTER` (19 items) exist; counting every distinct item ID (including block items) gives **422 item IDs**. The weapon items are listed only in the generated registry section at the end of this page (Weapon System: see [Weapon-System](features/Weapon-System.md)).
+In addition, block items registered through the `registerBlockWithItem(...)` helpers and the vehicle `ITEM_REGISTER` (16 items plus 17 vehicles) exist; counting every distinct item ID (including block items) gives **422 item IDs**. The weapon items are listed only in the generated registry section at the end of this page (Weapon System: see [Weapon-System](features/Weapon-System.md)).
 
 This page documents every item registered in the ScheduleMC mod, organized by module. Each item listing includes its registry name, a description of its purpose, and how players or admins can obtain it.
 
@@ -27,7 +27,7 @@ This page documents every item registered in the ScheduleMC mod, organized by mo
 - [Cheese Items](#cheese-items-7-in-cheeseitemsjava)
 - [Chocolate Items](#chocolate-items-35-in-chocolateitemsjava)
 - [Honey Items](#honey-items-22-in-honeyitemsjava)
-- [Vehicle Items](#vehicle-items-19-in-vehicleitemsmoditemsjava)
+- [Vehicle Items](#vehicle-items)
 
 ---
 
@@ -714,21 +714,13 @@ Beekeeping and honey production: raw materials, processing stages, by-products, 
 
 ---
 
-## Vehicle Items (19 in `vehicle/items/ModItems.java`)
+## Vehicle Items
 
-Vehicles are assembled from *parts*. Only tires exist as individual items; every other part (engine, chassis, fender, tank, module, license plate holder) is a **part ID in `PartRegistry`** and is represented in the inventory by the single non-creative item `internal_vehicle_part`. Parts are bought and installed through the Vehicle Workshop (`workshop` block).
+### Vehicles (17)
 
-### Complete Vehicles (5)
+`small_car`, `compact_car`, `station_wagon`, `convertible`, `sports_car`, `suv`, `off_road_car`, `offroader`, `delivery_van`, `large_pickup`, `small_pickup`, `police_car`, `ambulance`, `motorcycle`, `quad`, `motorboat`, `airplane`. A vehicle item is placed once; the placed vehicle cannot be picked up. See the [Vehicle System](features/Vehicle-System.md).
 
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Limousine | `limousine` | Pre-built vehicle with the Limousine chassis. | Creative tab / admin |
-| Van | `van` | Pre-built vehicle with the Van chassis. | Creative tab / admin |
-| Truck | `truck` | Pre-built vehicle with the Truck chassis. | Creative tab / admin |
-| SUV | `suv` | Pre-built vehicle with the Offroad chassis. | Creative tab / admin |
-| Sports Car | `sports_car` | Pre-built vehicle with the Luxus chassis. | Creative tab / admin |
-
-### Tires (7)
+### Tires (9)
 
 | Name | Registry ID | Description | How to Obtain |
 |------|-------------|-------------|---------------|
@@ -736,9 +728,11 @@ Vehicles are assembled from *parts*. Only tires exist as individual items; every
 | Sport Tire | `sport_tire` | Performance summer road tire. | Creative tab / Workshop |
 | Premium Tire | `premium_tire` | Premium summer road tire. | Creative tab / Workshop |
 | Winter Tire | `winter_tire` | Winter tire (see Tire Season System). | Creative tab / Workshop |
-| Offroad Tire | `offroad_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
-| Allterrain Tire | `allterrain_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
-| Heavy Duty Tire | `heavyduty_tire` | Large-wheel tire, all-season type. | Creative tab / Workshop |
+| Offroad Tire | `offroad_tire` | Off-road tire, all-season type. | Creative tab / Workshop |
+| Allterrain Tire | `allterrain_tire` | Off-road tire, all-season type. | Creative tab / Workshop |
+| Heavy Duty Tire | `heavyduty_tire` | Off-road tire, all-season type. | Creative tab / Workshop |
+| All-Season Tire | `allseason_tire` | All-season road tire. | Creative tab / Workshop |
+| Off-Road Winter Tire | `offroad_winter_tire` | Winter tire for off-road vehicles. | Creative tab / Workshop |
 
 ### Tools, Consumables & Blocks (8)
 
@@ -748,28 +742,11 @@ Vehicles are assembled from *parts*. Only tires exist as individual items; every
 | Maintenance Kit | `maintenance_kit` | Repair tool for damaged vehicles (`items.repair_kit.repair_amount`, default 5.0). | Creative tab / NPC trading |
 | Vehicle Key | `key` | Ignition key bound to a specific vehicle. | Created with the vehicle |
 | Starter Battery | `starter_battery` | Battery item for vehicles. | Creative tab / NPC trading |
-| Vehicle Spawn Tool | `spawn_tool` | Admin tool for spawning and configuring vehicles. | Creative tab (admin) |
+| Vehicle Spawn Tool | `spawn_tool` | Admin tool for dealer and towing yard parking spots. | Creative tab (admin) |
 | Wagon Jack | `wagon_jack` | Car jack tool. | Creative tab |
 | Fuel Station | `fuel_station` | Item form of the Fuel Station block (2 blocks tall). | Creative tab |
 | Vehicle Workshop | `workshop` | Item form of the Vehicle Workshop block. Detects a vehicle within ~1.5 blocks and opens the workshop GUI. | Creative tab |
 
-### Internal Part Item (1)
-
-| Name | Registry ID | Description | How to Obtain |
-|------|-------------|-------------|---------------|
-| Internal Vehicle Part | `internal_vehicle_part` | Generic carrier item for all non-tire vehicle parts. Not shown in the creative tab. | Workshop / vehicle removal |
-
-### Part IDs (`PartRegistry`, not standalone items)
-
-| Category | Part IDs |
-|----------|----------|
-| Engines (3) | `normal_motor`, `performance_motor`, `performance_2_motor` |
-| Chassis (5) | `limousine_chassis`, `van_chassis`, `truck_chassis`, `offroad_chassis`, `luxus_chassis` |
-| Fenders (3) | `fender_basic`, `fender_chrome`, `fender_sport` |
-| Fuel tanks (3) | `tank_15l`, `tank_30l`, `tank_50l` (legacy IDs; the real capacities are configurable: `vehicle.parts.small_tank/medium_tank/large_tank.max_fuel`, default 5.5 / 7.5 / 10 L) |
-| Modules (3) | `cargo_module`, `fluid_module`, `license_sign_mount` (license plate holder) |
-
-Engine, chassis and tank statistics are configurable - see [Configuration Guide](../docs/CONFIGURATION.md#63-engine-types-and-speeds).
 
 ---
 
@@ -794,7 +771,7 @@ Engine, chassis and tank statistics are configurable - see [Configuration Guide]
 | Cheese | 7 | Universal cheese wheel (variety in NBT), curd, whey, packaging |
 | Chocolate | 35 | Bean-to-bar, additives, molds, finished products |
 | Honey | 22 | Beekeeping, by-products, tools |
-| Vehicle | 19 | 5 vehicles, 7 tires, tools (parts are `PartRegistry` IDs) |
+| Vehicle | 35 | 17 vehicles, 9 tires, key, tools, maintenance and block items |
 | Weapons | 28 | Guns, magazines, ammo, melee, grenades, attachments, fire-mode upgrades |
 
 ### Fans (3 block items)
@@ -811,13 +788,6 @@ Engine, chassis and tank statistics are configurable - see [Configuration Guide]
 
 [Back to Wiki Home](Home.md) | [Blocks Reference](Blocks.md) | [Commands Reference](Commands.md)
 
----
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
 
 <!-- BEGIN SOURCE-ITEM-REGISTRY -->
 # Source item registry

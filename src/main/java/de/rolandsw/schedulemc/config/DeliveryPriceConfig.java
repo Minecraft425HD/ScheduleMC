@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.economy.EconomyController;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -77,15 +76,11 @@ public class DeliveryPriceConfig {
      * Nutze getDynamicPrice() für den UDPS-angepassten Preis.
      */
     public static int getBasePrice(Item item) {
-        return PRICES.getOrDefault(item, defaultPrice);
-    }
-
-    /**
-     * Gibt Lieferpreis für ein Item zurück.
-     * @deprecated Nutze {@link #getDynamicPrice(Item)} für UDPS-basierte Preise
-     */
-    @Deprecated
-    public static int getPrice(Item item) {
+        // Fahrzeuge kauft ein Händler zu 60 % seines Verkaufspreises ein, wie andere Waren
+        if (item instanceof de.rolandsw.schedulemc.vehicle.items.VehicleItem vehicle && vehicle.type.sale != null
+                && !PRICES.containsKey(item)) {
+            return vehicle.type.sale.price() * 6 / 10;
+        }
         return PRICES.getOrDefault(item, defaultPrice);
     }
 
@@ -129,10 +124,4 @@ public class DeliveryPriceConfig {
         PRICES.put(item, price);
     }
 
-    /**
-     * Gibt alle konfigurierten Basis-Preise zurück
-     */
-    public static Map<Item, Integer> getAllPrices() {
-        return new HashMap<>(PRICES);
-    }
 }

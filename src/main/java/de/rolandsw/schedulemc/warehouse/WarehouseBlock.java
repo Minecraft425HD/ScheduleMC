@@ -65,7 +65,9 @@ public class WarehouseBlock extends Block implements EntityBlock {
 
                 // Prüfe ob Warehouse in einem Plot liegt
                 PlotRegion plot = PlotManager.getPlotAt(pos);
-                if (plot != null && (plot.getType().isShop() || plot.getType().isTowingYard())) {
+                // Auch auf Grundstuecken, die einem Spieler gehoeren (Spielerladen)
+                if (plot != null && (plot.getType().isShop() || plot.getType().isTowingYard()
+                        || plot.getOwnerUUID() != null && !plot.getOwnerUUID().isEmpty())) {
                     // Setze Shop-ID automatisch auf Plot-ID (auch für Towing Yards)
                     warehouse.setShopId(plot.getPlotId());
 
@@ -105,8 +107,14 @@ public class WarehouseBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        // Nur Admins können Warehouse öffnen
+        // Besitzer verwalten ihren Laden, Admins das Lager (Admins mit eigenem Laden: schleichen)
         if (player instanceof ServerPlayer serverPlayer) {
+            if (level.getBlockEntity(pos) instanceof WarehouseBlockEntity shop
+                    && !(serverPlayer.isShiftKeyDown() && serverPlayer.hasPermissions(2))
+                    && de.rolandsw.schedulemc.delivery.PlayerShopManager.canManage(serverPlayer, shop)) {
+                de.rolandsw.schedulemc.delivery.PlayerShopManager.openScreen(serverPlayer, shop);
+                return InteractionResult.SUCCESS;
+            }
             if (!serverPlayer.hasPermissions(2)) {
                 player.displayClientMessage(
                     Component.translatable("message.warehouse.admin_only"),

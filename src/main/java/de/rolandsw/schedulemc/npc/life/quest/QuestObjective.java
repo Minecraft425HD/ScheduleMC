@@ -196,7 +196,9 @@ public class QuestObjective {
      * Prüft ob Items das Ziel erfüllen
      */
     public boolean checkItemProgress(ItemStack stack) {
-        if (type != ObjectiveType.COLLECT_ITEMS && type != ObjectiveType.DELIVER_TO_NPC) {
+        // Lieferziele werden NICHT durch Aufheben erfuellt, sondern erst bei der Uebergabe
+        // an den Ziel-NPC (QuestEventHandler.reportDelivery).
+        if (type != ObjectiveType.COLLECT_ITEMS) {
             return false;
         }
 
@@ -212,7 +214,8 @@ public class QuestObjective {
      * Prüft ob eine Position das Ziel erfüllt
      */
     public boolean checkLocationProgress(BlockPos pos) {
-        if (type != ObjectiveType.VISIT_LOCATION && type != ObjectiveType.ESCORT_NPC) {
+        // Eskorten zaehlen nur, wenn der NPC am Ziel ankommt (reportEscortArrival).
+        if (type != ObjectiveType.VISIT_LOCATION) {
             return false;
         }
 
@@ -230,7 +233,8 @@ public class QuestObjective {
      * Prüft NPC-Interaktion
      */
     public boolean checkNPCInteraction(UUID npcUUID) {
-        if (type != ObjectiveType.TALK_TO_NPC && type != ObjectiveType.NEGOTIATE_DEAL) {
+        // Verhandlungen zaehlen erst bei erfolgreichem Abschluss (reportSuccessfulNegotiation).
+        if (type != ObjectiveType.TALK_TO_NPC) {
             return false;
         }
 

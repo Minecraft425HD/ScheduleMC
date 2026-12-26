@@ -1,8 +1,6 @@
 package de.rolandsw.schedulemc.honey.blockentity;
 
 import de.rolandsw.schedulemc.honey.HoneyAgeLevel;
-import de.rolandsw.schedulemc.honey.HoneyQuality;
-import de.rolandsw.schedulemc.honey.HoneyType;
 import de.rolandsw.schedulemc.honey.items.HoneyItems;
 import de.rolandsw.schedulemc.production.blockentity.AbstractItemHandlerBlockEntity;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -26,7 +24,11 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Speed multipliers: 1.0x, 1.5x, 2.0x
  */
 public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandlerBlockEntity implements IUtilityConsumer {
+    /** Ein Reifetag im Keller; so dauert es wie bei Wein und Kaese Minuten statt Sekunden. */
+    private static final int TICKS_PER_AGING_DAY = 100;
     protected int[] agingTicks;
+    /** Wie bei Kaese und Wein zaehlt die Tageszeit: wer schlaeft, laesst auch den Honig reifen. */
+    private long lastGameTime = -1L;
 
     protected AbstractAgingChamberBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -43,6 +45,11 @@ public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandle
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
+                // Alter des eingelegten Honigs uebernehmen (frischer Honig hat keins)
+                if (agingTicks != null) {
+                    ItemStack stack = getStackInSlot(slot);
+                    agingTicks[slot] = stack.hasTag() ? stack.getTag().getInt("AgingTicks") : 0;
+                }
             }
 
             @Override
@@ -67,26 +74,34 @@ public abstract class AbstractAgingChamberBlockEntity extends AbstractItemHandle
 
     public HoneyAgeLevel getCurrentAgeLevel(int slot) {
         if (slot < 0 || slot >= agingTicks.length) {
-            return HoneyAgeLevel.determineAgeLevel(0);
+            return HoneyAgeLevel.FRESH;
         }
-        return HoneyAgeLevel.determineAgeLevel(agingTicks[slot]);
+        return HoneyAgeLevel.determineAgeLevel(agingTicks[slot] / TICKS_PER_AGING_DAY);
     }
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
+        long now = level.getDayTime();
+        long passed = (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime);
+        lastGameTime = now;
+        if (passed == 0) return;
 
         boolean changed = false;
 
         for (int i = 0; i < getCapacity(); i++) {
             ItemStack stack = itemHandler.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                agingTicks[i] += (int) de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition, Math.round(getSpeedMultiplier()));
+                int before = agingTicks[i];
+                agingTicks[i] += (int) de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition, Math.round(passed * getSpeedMultiplier()));
 
                 // Update NBT every 100 ticks
-                if (agingTicks[i] % 100 == 0) {
+                if (agingTicks[i] / 100 > before / 100) {
                     CompoundTag tag = stack.getOrCreateTag();
-                    HoneyAgeLevel ageLevel = HoneyAgeLevel.determineAgeLevel(agingTicks[i]);
+                    HoneyAgeLevel ageLevel = HoneyAgeLevel.determineAgeLevel(agingTicks[i] / TICKS_PER_AGING_DAY);
                     tag.putString("AgeLevel", ageLevel.name());
                     tag.putInt("AgingTicks", agingTicks[i]);
                     changed = true;

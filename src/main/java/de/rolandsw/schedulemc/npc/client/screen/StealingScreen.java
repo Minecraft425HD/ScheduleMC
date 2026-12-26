@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import de.rolandsw.schedulemc.ScheduleMC;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.menu.StealingMenu;
@@ -14,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,9 +27,6 @@ import org.lwjgl.glfw.GLFW;
  */
 @OnlyIn(Dist.CLIENT)
 public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
-
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/gui/stealing.png");
 
     // Auswahl-Modus
     private boolean choosingMode = true; // true = Auswahl, false = Minigame
@@ -58,47 +53,18 @@ public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
 
     public StealingScreen(StealingMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 150;
+        this.imageWidth = 220;
+        this.imageHeight = 158;
     }
 
     @Override
     protected void init() {
         super.init();
 
-        // Erstelle Auswahl-Buttons
-        int buttonWidth = 70;
-        int buttonHeight = 20;
-        int centerX = (width - imageWidth) / 2 + imageWidth / 2;
-        int topY = (height - imageHeight) / 2 + 40;
-
-        moneyButton = Button.builder(Component.translatable("screen.stealing.button_money"), button -> {
-            stealType = 0;
-            choosingMode = false;
-            startGame();
-            updateButtons();
-        }).bounds(centerX - buttonWidth - 5, topY, buttonWidth, buttonHeight).build();
-
-        itemsButton = Button.builder(Component.translatable("screen.stealing.button_items"), button -> {
-            stealType = 1;
-            choosingMode = false;
-            startGame();
-            updateButtons();
-        }).bounds(centerX + 5, topY, buttonWidth, buttonHeight).build();
-
-        keyButton = Button.builder(de.rolandsw.schedulemc.util.Tx.c("§6Key"), button -> {
-            stealType = 2;
-            choosingMode = false;
-            startGame();
-            updateButtons();
-        }).bounds(centerX - buttonWidth - 5, topY + buttonHeight + 4, buttonWidth, buttonHeight).build();
-
-        codeButton = Button.builder(de.rolandsw.schedulemc.util.Tx.c("§dCode"), button -> {
-            stealType = 3;
-            choosingMode = false;
-            startGame();
-            updateButtons();
-        }).bounds(centerX + 5, topY + buttonHeight + 4, buttonWidth, buttonHeight).build();
+        moneyButton = choice("screen.stealing.button_money", "screen.stealing.money_desc", NpcGui.AMBER, 0);
+        itemsButton = choice("screen.stealing.button_items", "screen.stealing.items_desc", NpcGui.BLUE, 1);
+        keyButton = choice("screen.stealing.button_key", "screen.stealing.key_desc", NpcGui.AMBER, 2);
+        codeButton = choice("screen.stealing.button_code", "screen.stealing.code_desc", NpcGui.RED, 3);
 
         addRenderableWidget(moneyButton);
         addRenderableWidget(itemsButton);
@@ -106,6 +72,16 @@ public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
         addRenderableWidget(codeButton);
 
         updateButtons();
+    }
+
+    private Button choice(String key, String descriptionKey, int accent, int type) {
+        return new UiButton(leftPos + 6, topPos + NpcGui.HEADER_H + 6 + type * 29, imageWidth - 12, 27,
+            Component.translatable(key), button -> {
+                stealType = type;
+                choosingMode = false;
+                startGame();
+                updateButtons();
+            }, UiButton.Style.ROW).row(Component.translatable(descriptionKey), accent, "");
     }
 
     /**
@@ -189,61 +165,51 @@ public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
+    private int barX() {
+        return leftPos + 10;
+    }
+
+    private int barWidth() {
+        return imageWidth - 20;
+    }
+
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        NpcGui.frame(g, leftPos, topPos, imageWidth, imageHeight);
+        CustomNPCEntity npc = menu.getNpc();
+        NpcGui.header(g, font, leftPos, topPos, imageWidth, npc,
+            Component.literal(npc != null ? npc.getNpcName() : ""),
+            Component.translatable("screen.stealing.header"));
 
-        // Hintergrund (fallback wenn Texture fehlt)
-        guiGraphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFF8B8B8B);
-
-        // Minigame Bar (nur wenn nicht in Auswahl-Modus)
         if (!choosingMode && gameActive) {
-            int barX = x + 18;
-            int barY = y + 60;
-            int barWidth = 140;
-            int barHeight = 20;
+            int barX = barX();
+            int barY = topPos + 100;
+            int barWidth = barWidth();
+            g.fill(barX, barY, barX + barWidth, barY + 16, 0xFF101113);
 
-            // Bar Hintergrund
-            guiGraphics.fill(barX, barY, barX + barWidth, barY + barHeight, 0xFF404040);
+            int targetStart = (int) (targetPosition * barWidth - (targetZoneSize * barWidth / 2));
+            int targetEnd = (int) (targetPosition * barWidth + (targetZoneSize * barWidth / 2));
+            g.fill(barX + targetStart, barY, barX + targetEnd, barY + 16, 0xFF2F7D4A);
 
-            // Target Zone (grün)
-            int targetStart = (int)(targetPosition * barWidth - (targetZoneSize * barWidth / 2));
-            int targetEnd = (int)(targetPosition * barWidth + (targetZoneSize * barWidth / 2));
-            guiGraphics.fill(barX + targetStart, barY, barX + targetEnd, barY + barHeight, 0xFF00FF00);
-
-            // Aktueller Indikator (rot)
-            int indicatorPos = (int)(currentPosition * barWidth);
-            guiGraphics.fill(barX + indicatorPos - 2, barY - 5, barX + indicatorPos + 2, barY + barHeight + 5, 0xFFFF0000);
+            int indicator = barX + (int) (currentPosition * barWidth);
+            g.fill(indicator - 1, barY - 4, indicator + 2, barY + 20, NpcGui.RED);
         }
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        CustomNPCEntity npc = menu.getNpc();
-        if (npc != null) {
-            String title = Component.translatable("screen.stealing.title_prefix").getString() + npc.getNpcName();
-            guiGraphics.drawString(this.font, title, 8, 6, 0x404040, false);
-        }
-
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         if (choosingMode) {
-            // Auswahl-Modus
-            guiGraphics.drawString(this.font, Component.translatable("screen.stealing.prompt").getString(), 8, 20, 0x404040, false);
-        } else {
-            // Minigame-Modus
-            String valueLabel = Component.translatable("screen.stealing.estimated_value").getString() + MoneyFormat.formatNoDecimal(inventoryValue);
-            guiGraphics.drawString(this.font, valueLabel, 8, 20, 0x404040, false);
-
-            String attemptsLabel = Component.translatable("screen.stealing.attempts").getString() + attempts + "/" + maxAttempts;
-            guiGraphics.drawString(this.font, attemptsLabel, 8, 32, 0x404040, false);
-
-            if (gameActive) {
-                guiGraphics.drawString(this.font, Component.translatable("screen.stealing.instruction").getString(), 8, 48, 0x404040, false);
-            } else {
-                guiGraphics.drawString(this.font, Component.translatable("screen.stealing.failed").getString(), 8, 48, 0x404040, false);
-            }
+            return;
         }
+        int y = NpcGui.HEADER_H + 10;
+        g.drawString(font, Component.translatable("screen.stealing.estimated_value"), 10, y, NpcGui.MUTED, false);
+        String value = MoneyFormat.formatNoDecimal(inventoryValue);
+        g.drawString(font, value, imageWidth - 10 - font.width(value), y, NpcGui.GREEN, false);
+        g.drawString(font, Component.translatable("screen.stealing.attempts"), 10, y + 14, NpcGui.MUTED, false);
+        String tries = attempts + "/" + maxAttempts;
+        g.drawString(font, tries, imageWidth - 10 - font.width(tries), y + 14, NpcGui.AMBER, false);
+        g.drawWordWrap(font, Component.translatable(gameActive ? "screen.stealing.instruction"
+            : "screen.stealing.failed"), 10, y + 32, imageWidth - 20, gameActive ? NpcGui.TEXT : NpcGui.RED);
     }
 
     @Override
@@ -331,7 +297,10 @@ public class StealingScreen extends AbstractContainerScreen<StealingMenu> {
                 // Schließe GUI nach 2 Sekunden
                 ThreadPoolManager.schedule(() -> {
                     if (minecraft != null) {
-                        minecraft.execute(this::onClose);
+                        // nur schliessen, wenn der Spieler inzwischen nichts anderes geoeffnet hat
+                        minecraft.execute(() -> {
+                            if (minecraft.screen == this) onClose();
+                        });
                     }
                 }, 2000L, TimeUnit.MILLISECONDS);
             } else {

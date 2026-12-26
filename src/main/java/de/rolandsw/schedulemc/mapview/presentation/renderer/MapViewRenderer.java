@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.mapview.presentation.renderer;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.mapview.MapViewConstants;
-import de.rolandsw.schedulemc.mapview.config.MapOption;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
 import de.rolandsw.schedulemc.mapview.navigation.graph.NavigationPathOverlay;
 import de.rolandsw.schedulemc.mapview.service.data.MapDataManager;
@@ -9,31 +9,24 @@ import de.rolandsw.schedulemc.mapview.service.render.ColorCalculationService;
 import de.rolandsw.schedulemc.mapview.core.model.AbstractMapData;
 import de.rolandsw.schedulemc.mapview.core.event.MapChangeListener;
 import de.rolandsw.schedulemc.mapview.integration.DebugRenderState;
-import de.rolandsw.schedulemc.mapview.presentation.screen.WorldMapScreen;
 import de.rolandsw.schedulemc.mapview.util.BiomeColors;
 import de.rolandsw.schedulemc.mapview.util.BlockDatabase;
 import de.rolandsw.schedulemc.mapview.service.render.ColorUtils;
 import de.rolandsw.schedulemc.mapview.service.render.strategy.ChunkScanStrategy;
 import de.rolandsw.schedulemc.mapview.service.render.strategy.ChunkScanStrategyFactory;
-import de.rolandsw.schedulemc.mapview.util.DimensionContainer;
 import de.rolandsw.schedulemc.mapview.util.DynamicMoveableTexture;
 import de.rolandsw.schedulemc.mapview.data.repository.MapDataRepository;
 import de.rolandsw.schedulemc.mapview.integration.minecraft.MinecraftAccessor;
-import de.rolandsw.schedulemc.mapview.util.LayoutVariables;
 import de.rolandsw.schedulemc.mapview.util.ChunkCache;
 import de.rolandsw.schedulemc.mapview.util.MapViewHelper;
 import de.rolandsw.schedulemc.mapview.util.MutableBlockPos;
 import de.rolandsw.schedulemc.mapview.data.cache.BlockPositionCache;
 import de.rolandsw.schedulemc.mapview.util.ScaledDynamicMutableTexture;
-import de.rolandsw.schedulemc.mapview.util.MapViewCachedOrthoProjectionMatrixBuffer;
-import de.rolandsw.schedulemc.mapview.util.MapViewGuiGraphics;
-import de.rolandsw.schedulemc.mapview.util.MapViewPipelines;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.math.Axis;
 import net.minecraft.client.KeyMapping;
@@ -41,9 +34,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.OutOfMemoryScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.renderer.GameRenderer;
@@ -65,7 +56,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -73,20 +63,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.OptionalInt;
-import java.util.TreeSet;
 import java.util.concurrent.Future;
 
 public class MapViewRenderer implements Runnable, MapChangeListener {
     private final Minecraft minecraft = Minecraft.getInstance();
     // private final float[] lastLightBrightnessTable = new float[16];
     private final ResourceLocation resourceArrow = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/images/mmarrow.png");
-    private final ResourceLocation resourceRoundMap = ResourceLocation.fromNamespaceAndPath("schedulemc", "mapview/images/roundmap.png");
     private ClientLevel world;
     private final MapViewConfiguration options;
     private final ColorCalculationService colorManager;
@@ -233,14 +218,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             } else {
                 MapViewConstants.getLogger().warn("Arrow texture not found: " + resourceArrow);
             }
-
-            var roundMapResourceOpt = Minecraft.getInstance().getResourceManager().getResource(resourceRoundMap);
-            if (roundMapResourceOpt.isPresent()) {
-                DynamicTexture roundMapTexture = new DynamicTexture(NativeImage.read(roundMapResourceOpt.get().open()));
-                minecraft.getTextureManager().register(resourceRoundMap, roundMapTexture);
-            } else {
-                MapViewConstants.getLogger().warn("Round map texture not found: " + resourceRoundMap);
-            }
         } catch (Exception exception) {
             MapViewConstants.getLogger().error("Failed getting map images " + exception.getLocalizedMessage(), exception);
         }
@@ -249,14 +226,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
     public void forceFullRender(boolean forceFullRender) {
         this.doFullRender = forceFullRender;
         MapViewConstants.getLightMapInstance().getSettingsAndLightingChangeNotifier().notifyOfChanges();
-    }
-
-    public float getPercentX() {
-        return this.percentX;
-    }
-
-    public float getPercentY() {
-        return this.percentY;
     }
 
     @Override
@@ -303,11 +272,6 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         this.mapData[this.zoom].blank();
         this.doFullRender = true;
         MapViewConstants.getLightMapInstance().getSettingsAndLightingChangeNotifier().notifyOfChanges();
-    }
-
-    public void newWorldName() {
-        // Waypoints removed - no subworld name display
-        this.error = "";
     }
 
     public void onTickInGame(GuiGraphics drawContext) {
@@ -420,7 +384,7 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         }
 
         if (!this.error.isEmpty() && this.ztimer == 0) {
-            this.ztimer = 500;
+            this.ztimer = 100;
         }
 
         if (this.ztimer > 0) {
@@ -543,17 +507,26 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             // Render NPCs auf Fullscreen-Karte
             this.overlayRenderer.renderNPCMarkers(drawContext, this.scWidth / 2, this.scHeight / 2,
-                    Math.min(this.scWidth, this.scHeight), (float) this.zoomScale, true,
+                    Math.min(this.scWidth, this.scHeight), (float) this.zoomScale, true, scaleProj,
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             this.drawArrow(drawContext, this.scWidth / 2, this.scHeight / 2, scaleProj);
         } else {
             this.renderMap(drawContext, mapX, mapY, scScale, scaleProj);
+            if (!this.error.isEmpty()) {
+                drawContext.pose().pushPose();
+                drawContext.pose().scale(scaleProj, scaleProj, 1.0f);
+                int hintY = this.options.mapCorner >= 2 ? mapY - 66 : mapY + 56;
+                int half = minecraft.font.width(this.error) / 2;
+                int hintX = Math.max(half + 2, Math.min(this.scWidth - half - 2, mapX));
+                drawContext.drawString(minecraft.font, this.error, hintX - half, hintY, 0xFFFFFFFF);
+                drawContext.pose().popPose();
+            }
             this.drawDirections(drawContext, mapX, mapY, scaleProj);
             // Render Navigation Overlay für Minimap (mit scaleProj Transformation)
             this.overlayRenderer.renderNavigationOverlay(drawContext, mapX, mapY, 64, (float) this.zoomScale, false, scaleProj,
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             // Render NPCs auf Minimap
-            this.overlayRenderer.renderNPCMarkers(drawContext, mapX, mapY, 64, (float) this.zoomScale, false,
+            this.overlayRenderer.renderNPCMarkers(drawContext, mapX, mapY, 64, (float) this.zoomScale, false, scaleProj,
                     this.direction, this.scWidth, this.scHeight, this.lastX, this.lastZ);
             this.drawArrow(drawContext, mapX, mapY, scaleProj);
         }
@@ -1624,8 +1597,37 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         }
     }
 
+    /** Flat ring in the colours of the mod windows. */
     private void drawMapFrame(GuiGraphics guiGraphics, int x, int y) {
-        guiGraphics.blit(resourceRoundMap, x - 32, y - 32, 0, 0, 64, 64, 64, 64);
+        this.fillRing(guiGraphics, x, y, 33.5F, 35.0F, 0x60000000);      // soft shadow
+        this.fillRing(guiGraphics, x, y, 30.5F, 33.5F, UiTheme.BG);
+        this.fillRing(guiGraphics, x, y, 30.5F, 31.2F, UiTheme.LINE);    // inner edge
+        this.fillRing(guiGraphics, x, y, 33.0F, 33.5F, 0xFF5A606B);      // outer edge
+    }
+
+    /** Ring between two radii (an inner radius of 0 gives a disc). */
+    private void fillRing(GuiGraphics guiGraphics, float x, float y, float inner, float outer, int argb) {
+        Matrix4f matrix = guiGraphics.pose().last().pose();
+        int a = argb >>> 24;
+        int r = argb >> 16 & 0xFF;
+        int g = argb >> 8 & 0xFF;
+        int b = argb & 0xFF;
+        RenderSystem.enableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
+        buffer.begin(Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        final int segments = 96;
+        for (int i = 0; i <= segments; i++) {
+            double angle = i * (Math.PI * 2.0 / segments);
+            float cos = (float) Math.cos(angle);
+            float sin = (float) Math.sin(angle);
+            buffer.vertex(matrix, x + cos * outer, y + sin * outer, 0.0F).color(r, g, b, a).endVertex();
+            buffer.vertex(matrix, x + cos * inner, y + sin * inner, 0.0F).color(r, g, b, a).endVertex();
+        }
+        Tesselator.getInstance().end();
+        RenderSystem.enableCull();
     }
 
     private void drawDirections(GuiGraphics drawContext, int x, int y, float scaleProj) {
@@ -1639,29 +1641,27 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
             rotate = -90.0F;
         }
 
-        float distance = 27.0F / scale; // inside the ring, away from the map edge
-
         poseStack.pushPose();
         poseStack.scale(scaleProj, scaleProj, 1.0f);
-        poseStack.scale(scale, scale, 1.0f);
+        this.drawCompassPoint(drawContext, x, y, rotate - 90.0F, "N", 0xFFE5635B, scale);
+        this.drawCompassPoint(drawContext, x, y, rotate, I18n.get("gui.map.compass_east"), UiTheme.TEXT, scale);
+        this.drawCompassPoint(drawContext, x, y, rotate + 90.0F, "S", UiTheme.TEXT, scale);
+        this.drawCompassPoint(drawContext, x, y, rotate + 180.0F, "W", UiTheme.TEXT, scale);
+        poseStack.popPose();
+    }
 
+    /** A direction letter in a small badge sitting on the ring. */
+    private void drawCompassPoint(GuiGraphics drawContext, int x, int y, float degrees, String letter, int color, float fontScale) {
+        float cx = x + (float) (32.0 * Math.sin(Math.toRadians(-degrees)));
+        float cy = y + (float) (32.0 * Math.cos(Math.toRadians(-degrees)));
+        this.fillRing(drawContext, cx, cy, 0.0F, 4.6F, 0xFF5A606B);
+        this.fillRing(drawContext, cx, cy, 0.0F, 4.0F, UiTheme.BG);
+        float textScale = fontScale * 1.3F;
+        PoseStack poseStack = drawContext.pose();
         poseStack.pushPose();
-        poseStack.translate((float) (distance * Math.sin(Math.toRadians(-(rotate - 90.0)))), (float) (distance * Math.cos(Math.toRadians(-(rotate - 90.0)))), 0.0f);
-        this.write(drawContext, "N", x / scale - 2.0F, y / scale - 4.0F, 0xFFFFFFFF);
-        poseStack.popPose();
-        poseStack.pushPose();
-        poseStack.translate((float) (distance * Math.sin(Math.toRadians(-rotate))), (float) (distance * Math.cos(Math.toRadians(-rotate))), 0.0f);
-        this.write(drawContext, "E", x / scale - 2.0F, y / scale - 4.0F, 0xFFFFFFFF);
-        poseStack.popPose();
-        poseStack.pushPose();
-        poseStack.translate((float) (distance * Math.sin(Math.toRadians(-(rotate + 90.0)))), (float) (distance * Math.cos(Math.toRadians(-(rotate + 90.0)))), 0.0f);
-        this.write(drawContext, "S", x / scale - 2.0F, y / scale - 4.0F, 0xFFFFFFFF);
-        poseStack.popPose();
-        poseStack.pushPose();
-        poseStack.translate((float) (distance * Math.sin(Math.toRadians(-(rotate + 180.0)))), (float) (distance * Math.cos(Math.toRadians(-(rotate + 180.0)))), 0.0f);
-        this.write(drawContext, "W", x / scale - 2.0F, y / scale - 4.0F, 0xFFFFFFFF);
-        poseStack.popPose();
-
+        poseStack.translate(cx, cy, 0.0F);
+        poseStack.scale(textScale, textScale, 1.0F);
+        drawContext.drawString(minecraft.font, letter, -(minecraft.font.width(letter) - 1) / 2, -3, color, false);
         poseStack.popPose();
     }
 
@@ -1677,11 +1677,4 @@ public class MapViewRenderer implements Runnable, MapChangeListener {
         drawContext.drawString(minecraft.font, text, (int) x, (int) y, color);
     }
 
-    public static double getMinTablistOffset() {
-        return minTablistOffset;
-    }
-
-    public static float getStatusIconOffset() {
-        return statusIconOffset;
-    }
 }

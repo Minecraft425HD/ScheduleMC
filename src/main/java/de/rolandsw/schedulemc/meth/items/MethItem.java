@@ -9,7 +9,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Fertiges Meth - Endprodukt aus Vakuum-Trockner
@@ -73,10 +72,10 @@ public class MethItem extends Item {
 
     private int getPurityPercent(MethQuality quality) {
         return switch (quality) {
-            case POOR -> 70 + ThreadLocalRandom.current().nextInt(10); // 70-79%
-            case GOOD -> 80 + ThreadLocalRandom.current().nextInt(10);      // 80-89%
-            case VERY_GOOD -> 90 + ThreadLocalRandom.current().nextInt(6);  // 90-95%
-            case LEGENDARY -> 96 + ThreadLocalRandom.current().nextInt(4); // 96-99%
+            case POOR -> 75;
+            case GOOD -> 85;
+            case VERY_GOOD -> 93;
+            case LEGENDARY -> 98;
         };
     }
 

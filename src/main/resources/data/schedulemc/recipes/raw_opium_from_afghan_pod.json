@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "raw_opium",
+  "ingredients": [
+    { "item": "schedulemc:afghan_poppy_pod" },
+    { "item": "schedulemc:scoring_knife" }
+  ],
+  "result": {
+    "item": "schedulemc:raw_opium",
+    "count": 1,
+    "nbt": "{PoppyType:\"AFGHAN\",Quality:\"POOR\"}"
+  }
+}

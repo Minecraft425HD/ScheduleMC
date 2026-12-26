@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -561,7 +560,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         if (playerAch.unlock(achievementId, reward)) {
             // Belohnung auszahlen
             EconomyManager.deposit(playerUUID, reward, TransactionType.OTHER,
-                "Achievement: " + achievement.getName());
+                de.rolandsw.schedulemc.util.StoredText.of("transaction.achievement", achievement.getName()));
 
             LOGGER.info("Player {} unlocked achievement: {}", playerUUID, achievementId);
             save();
@@ -593,23 +592,6 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
         return achievements.values().stream()
             .filter(a -> a.getCategory() == category)
             .toList();
-    }
-
-    /**
-     * Setzt alle Achievements eines Spielers zurück
-     */
-    public void resetPlayerAchievements(UUID playerUUID) {
-        playerData.remove(playerUUID);
-        markDirty();
-        save();
-        LOGGER.info("Reset achievements for player {}", playerUUID);
-    }
-
-    /**
-     * Gibt alle Spieler-Daten zurück (für Leaderboard)
-     */
-    public Map<UUID, PlayerAchievements> getAllPlayerData() {
-        return Collections.unmodifiableMap(playerData);
     }
 
     /**
@@ -701,7 +683,7 @@ public class AchievementManager extends AbstractPersistenceManager<Map<UUID, Pla
 
     @Override
     protected String getHealthDetails() {
-        return playerData.size() + " Spieler, " + achievements.size() + " Achievements";
+        return playerData.size() + " players, " + achievements.size() + " Achievements";
     }
 
     @Override

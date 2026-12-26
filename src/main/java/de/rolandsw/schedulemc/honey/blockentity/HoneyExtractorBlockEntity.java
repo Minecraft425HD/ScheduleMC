@@ -55,7 +55,7 @@ public class HoneyExtractorBlockEntity extends AbstractItemHandlerBlockEntity im
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0) syncInputFromHandler();
+                syncInputFromHandler();
             }
 
             @Override
@@ -78,8 +78,9 @@ public class HoneyExtractorBlockEntity extends AbstractItemHandlerBlockEntity im
     }
 
     private void syncInputFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerInput = itemHandler.getStackInSlot(0);
-        if (!handlerInput.isEmpty() && inputStack.isEmpty()) {
+        if (!handlerInput.isEmpty() && !ItemStack.isSameItemSameTags(inputStack, handlerInput)) {
             inputStack = handlerInput.copy();
             CompoundTag tag = handlerInput.getTag();
             if (tag != null) {
@@ -103,12 +104,16 @@ public class HoneyExtractorBlockEntity extends AbstractItemHandlerBlockEntity im
         } else {
             inputStack = handlerInput.copy();
         }
+        outputStack = itemHandler.getStackInSlot(1).copy();
+        byproductStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, inputStack.copy());
-        itemHandler.setStackInSlot(1, outputStack.copy());
-        itemHandler.setStackInSlot(2, byproductStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, inputStack.copy());
+            itemHandler.setStackInSlot(1, outputStack.copy());
+            itemHandler.setStackInSlot(2, byproductStack.copy());
+        });
     }
 
     public int getProcessingProgress() {
@@ -120,8 +125,12 @@ public class HoneyExtractorBlockEntity extends AbstractItemHandlerBlockEntity im
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 
@@ -131,7 +140,7 @@ public class HoneyExtractorBlockEntity extends AbstractItemHandlerBlockEntity im
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
-        if (!inputStack.isEmpty() && outputStack.isEmpty()) {
+        if (inputStack.getCount() >= 4 && outputStack.isEmpty()) {
             int prevProgress = processingProgress;
             processingProgress = Math.min(processingProgress + (int) ticksPassed, PROCESSING_TIME);
 
@@ -178,7 +187,7 @@ public class HoneyExtractorBlockEntity extends AbstractItemHandlerBlockEntity im
 
     @Override
     public boolean isActivelyConsuming() {
-        return !inputStack.isEmpty() && outputStack.isEmpty();
+        return inputStack.getCount() >= 4 && outputStack.isEmpty();
     }
 
     @Override

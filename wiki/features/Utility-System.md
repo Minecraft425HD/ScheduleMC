@@ -102,15 +102,6 @@ public interface IUtilityConsumer {
     boolean isActivelyConsuming();
 
     /**
-     * Optional: override the registry value with a custom per-instance value.
-     * Return null to use registry defaults.
-     * Useful for upgrade-level-based variable consumption.
-     */
-    default UtilityConsumptionData getCustomConsumption() {
-        return null;  // use UtilityRegistry defaults
-    }
-
-    /**
      * Called when the block's consumption is billed.
      * Useful for statistics or per-block events.
      */
@@ -147,7 +138,6 @@ public record UtilityConsumptionData(
 | `UtilityConsumptionData.of(elec, water, cat)` | Standard: idle = 50% of active |
 | `UtilityConsumptionData.constant(elec, water, cat)` | Idle = same as active (e.g., pots) |
 | `UtilityConsumptionData.electricityOnly(active, cat)` | Water = 0, idle = 50% |
-| `UtilityConsumptionData.waterOnly(active, cat)` | Electricity = 0, idle = 50% |
 
 ---
 
@@ -558,12 +548,6 @@ public class MyMachineBlockEntity extends BlockEntity implements IUtilityConsume
 
     // Optional: variable consumption based on upgrade level
     @Override
-    public UtilityConsumptionData getCustomConsumption() {
-        int upgradeLevel = getUpgradeLevel();
-        double baseElec = 50 + (upgradeLevel * 25);
-        return UtilityConsumptionData.electricityOnly(baseElec, UtilityCategory.MECHANICAL);
-    }
-
     // Optional: react to billing events
     @Override
     public void onUtilityBilled(double electricity, double water) {
@@ -611,7 +595,6 @@ if (plotData != null) {
 | Problem | Cause | Solution |
 |---------|-------|----------|
 | Block not tracked | Block not in UtilityRegistry | Call `UtilityRegistry.register()` in setup; use `/utility scan` to pick up existing blocks |
-| Wrong consumption values | Custom consumption not returning null when expected | Ensure `getCustomConsumption()` returns `null` when using defaults |
 | Data not persisting | PlotUtilityManager save not called | Ensure server shutdown hook calls `PlotUtilityManager.saveAll()` |
 | 7-day average is 0 | No full days have passed yet | Normal behavior for new installations; average uses current day as fallback |
 | Category not shown in breakdown | Category has 0 consumption | Only non-zero categories are displayed |
@@ -622,10 +605,3 @@ if (plotData != null) {
 *Part of the ScheduleMC v4.0.0-beta documentation.*
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

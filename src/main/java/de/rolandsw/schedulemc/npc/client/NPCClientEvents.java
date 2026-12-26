@@ -44,6 +44,8 @@ public class NPCClientEvents {
 
                 // Register Entity Renderer
                 EntityRenderers.register(NPCEntities.CUSTOM_NPC.get(), CustomNPCRenderer::new);
+                EntityRenderers.register(NPCEntities.POLICE_HELICOPTER.get(),
+                        de.rolandsw.schedulemc.npc.client.renderer.PoliceHelicopterRenderer::new);
             });
         }, "onClientSetup");
     }

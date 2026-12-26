@@ -62,17 +62,12 @@ public class CrimeRecord {
         this.servedTimestamp = 0;
     }
 
-    // Getters
-    public String getRecordId() { return recordId; }
     public UUID getPlayerUUID() { return playerUUID; }
     public CrimeType getType() { return type; }
     public long getTimestamp() { return timestamp; }
-    @Nullable public BlockPos getLocation() { return location; }
-    public int getWantedLevelAdded() { return wantedLevelAdded; }
-    public double getFineAmount() { return fineAmount; }
     public int getPrisonDays() { return prisonDays; }
+    public double getFineAmount() { return fineAmount; }
     public boolean isServed() { return served; }
-    public long getServedTimestamp() { return servedTimestamp; }
 
     /**
      * Markiert Strafe als abgesessen
@@ -90,18 +85,10 @@ public class CrimeRecord {
     }
 
     /**
-     * Gibt formatiertes Served-Datum zurück
-     */
-    public String getFormattedServedDate() {
-        if (!served) return "§cNot served";
-        return FORMATTER.format(Instant.ofEpochMilli(servedTimestamp));
-    }
-
-    /**
      * Gibt formatierte Location zurück
      */
     public String getFormattedLocation() {
-        if (location == null) return "§7Unbekannt";
+        if (location == null) return "§7Unknown";
         return String.format("§7(%d, %d, %d)", location.getX(), location.getY(), location.getZ());
     }
 

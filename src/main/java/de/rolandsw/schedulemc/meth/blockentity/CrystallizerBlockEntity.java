@@ -1,8 +1,9 @@
 package de.rolandsw.schedulemc.meth.blockentity;
 
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.meth.MethQuality;
 import de.rolandsw.schedulemc.meth.items.CrystalMethItem;
-import de.rolandsw.schedulemc.meth.items.MethItems;
 import de.rolandsw.schedulemc.meth.items.RawMethItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +23,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Wandelt Roh-Meth in Kristall-Meth (feucht) um
  * Passiver Prozess - keine aktive Interaktion nötig
  */
-public class CrystallizerBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class CrystallizerBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private boolean lastActiveState = false;
     private long lastGameTime = -1L;
@@ -74,37 +75,42 @@ public class CrystallizerBlockEntity extends BlockEntity implements IUtilityCons
     /**
      * Extrahiert alle fertigen Kristalle
      */
+    /** Entnimmt Ausgaben gleicher Qualitaet. */
     public ItemStack extractAllOutput() {
-        int totalCount = 0;
-        MethQuality bestQuality = MethQuality.POOR;
-
-        for (int i = 0; i < CAPACITY; i++) {
-            if (!outputs[i].isEmpty()) {
-                MethQuality quality = CrystalMethItem.getQuality(outputs[i]);
-                if (quality.getLevel() > bestQuality.getLevel()) {
-                    bestQuality = quality;
-                }
-                totalCount += outputs[i].getCount();
-
-                // Slots leeren
-                outputs[i] = ItemStack.EMPTY;
-                inputs[i] = ItemStack.EMPTY;
-                progress[i] = 0;
-                qualities[i] = MethQuality.POOR;
-            }
-        }
+        ItemStack result = FedMachine.group(outputs, i -> {
+            outputs[i] = ItemStack.EMPTY;
+            inputs[i] = ItemStack.EMPTY;
+            progress[i] = 0;
+            qualities[i] = MethQuality.POOR;
+        });
 
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
+        return result;
+    }
 
-        return totalCount > 0 ? CrystalMethItem.create(bestQuality, totalCount) : ItemStack.EMPTY;
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        for (int i = 0; i < CAPACITY; i++) {
+            ItemStack stack = outputs[i].isEmpty() ? inputs[i] : outputs[i];
+            if (!stack.isEmpty()) contents.add(stack);
+            inputs[i] = ItemStack.EMPTY;
+            outputs[i] = ItemStack.EMPTY;
+            progress[i] = 0;
+        }
+        setChanged();
+        return contents;
     }
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -273,5 +279,39 @@ public class CrystallizerBlockEntity extends BlockEntity implements IUtilityCons
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.raw_meth", s -> s.getItem() instanceof de.rolandsw.schedulemc.meth.items.RawMethItem,
+                FedMachine.units(this::addRawMeth),
+                () -> FedMachine.batches(pending())));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return FedMachine.group(outputs, i -> { });
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractAllOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getAverageProgress())};
+    }
+
+    /** Batches that are still being processed. */
+    private ItemStack[] pending() {
+        ItemStack[] open = new ItemStack[inputs.length];
+        for (int i = 0; i < inputs.length; i++) {
+            open[i] = outputs[i].isEmpty() ? inputs[i] : ItemStack.EMPTY;
+        }
+        return open;
     }
 }

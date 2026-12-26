@@ -122,20 +122,6 @@ public enum MarketCondition {
     }
 
     /**
-     * Ist dies ein günstiger Markt für Käufer?
-     */
-    public boolean isBuyerFavorable() {
-        return priceMultiplier < 1.0f;
-    }
-
-    /**
-     * Ist dies ein günstiger Markt für Verkäufer?
-     */
-    public boolean isSellerFavorable() {
-        return priceMultiplier > 1.0f;
-    }
-
-    /**
      * Ist dies ein kritischer Marktzustand?
      */
     public boolean isCritical() {

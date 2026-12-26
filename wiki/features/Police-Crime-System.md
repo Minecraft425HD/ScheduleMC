@@ -37,7 +37,7 @@ The Police & Crime System brings **GTA-style law enforcement** to ScheduleMC wit
 ### Key Features
 
 - **5-Star Wanted System** - Progressive law enforcement response
-- **Auto-Decay** - Wanted level decreases by 1 star per half Minecraft day (12 h)
+- **Auto-Decay** - Wanted level decreases by 2 stars with every new Minecraft day without a new crime
 - **Escape Mechanic** - Hide 15 s per wanted star (15-75 s), 40+ blocks from police
 - **26 Crime Types** - Each with its own wanted stars, bounty and fine
 - **Prison System** - Cells with security levels 1-5
@@ -100,12 +100,31 @@ Other sources (witnessed crimes, traffic violations, police warnings, raids) use
 
 There are four ways to reduce your wanted level:
 
-1. **Auto-Decay** - -1 star per 12 hours of game time (no action required)
-2. **Pay Bail** - `/bail` while imprisoned (available after 33% of the sentence); wanted level drops by 2 (min 0)
+1. **Auto-Decay** - -2 stars with every new game day without a new crime (no action required)
+2. **Pay Bail** - `/bail` while imprisoned (available after 33% of the sentence); all wanted stars are removed
 3. **Serve Time** - Complete the prison sentence, wanted level is cleared
 4. **Hide Successfully** - Escape mechanic removes all stars
+5. **Obey a Warning** (1-2 stars) - Stand still until the timer ends, pay the fine, all stars are removed
+
+### Prison and Release
+
+- Imprisonment ends the manhunt: officers ignore inmates, and the automatic bounty is gone.
+- Inmates who die wake up in their cell again. This is not an escape attempt.
+- Released players are placed outside the prison grounds (entering them is restricted).
+- An automatic bounty ends together with the wanted level; money that players put on a bounty stays.
 
 ---
+
+## Vehicle chases
+
+- Flee in a vehicle and officers take police cars and follow you along the roads (`vehicle_pursuit_enabled`, `vehicle_speed_multiplier`, `siren_enabled`).
+- From 2 stars, road blocks are built ahead of you, at most one per chunk (`roadblock_enabled`, `max_roadblocks`, `roadblock_duration_seconds`).
+- From 4 stars a police helicopter follows you; under open sky you cannot hide from it.
+- The police remember the plate and paint of your vehicle. With both unchanged they spot you from further away; with a new plate and new paint only up close.
+
+## Speed cameras
+
+The speed camera block can be placed at most once every two chunks. Passing it faster than `speed_limit_default` costs a fine; every tenth offence also means one minute in jail.
 
 ## Crime Levels
 
@@ -114,31 +133,27 @@ Crimes are defined in `CrimeType` (`npc/life/witness`). When a crime is witnesse
 | Crime | Wanted stars | Severity (1-10) | Base bounty | Fine | Prison days |
 |-------|--------------|-----------------|-------------|------|-------------|
 | `PETTY_THEFT` (Petty theft) | 1 | 2 | 50 | 500 | 1 |
-| `SHOPLIFTING` (Shoplifting) | 1 | 3 | 100 | 500 | 1 |
 | `BURGLARY` (Burglary) | 2 | 6 | 500 | 2,000 | 3 |
 | `ROBBERY` (Robbery) | 2 | 7 | 750 | 2,500 | 3 |
 | `THREAT` (Threat) | 1 | 3 | 100 | 300 | 1 |
 | `ASSAULT` (Assault) | 2 | 5 | 300 | 2,000 | 3 |
 | `AGGRAVATED_ASSAULT` (Aggravated assault) | 3 | 8 | 1,000 | 5,000 | 5 |
 | `ARMED_VIOLENCE` (Armed violence) | 4 | 9 | 2,000 | 20,000 | 10 |
-| `DRUG_USE` (Drug use) | 1 | 2 | 50 | 300 | 1 |
 | `DRUG_DEALING_SMALL` (Drug dealing (small)) | 2 | 4 | 200 | 3,000 | 4 |
 | `DRUG_DEALING_LARGE` (Drug dealing (large)) | 2 | 7 | 1,000 | 3,000 | 4 |
 | `VANDALISM` (Vandalism) | 1 | 2 | 75 | 400 | 1 |
 | `TRESPASSING` (Trespassing) | 1 | 3 | 100 | 300 | 1 |
 | `BRIBERY` (Bribery) | 1 | 4 | 250 | 1,000 | 2 |
-| `FRAUD` (Fraud) | 1 | 5 | 400 | 1,000 | 2 |
 | `EVADING_POLICE` (Evading police) | 1 | 4 | 200 | 500 | 1 |
 | `MURDER` (Murder) | 3 | 10 | 5,000 | 10,000 | 7 |
 | `GANG_VIOLENCE` (Gang violence) | 3 | 8 | 2,500 | 5,000 | 5 |
 | `ARSON` (Arson) | 3 | 8 | 3,000 | 7,000 | 6 |
-| `BLACK_MARKET` (Black market) | 1 | 4 | 500 | 1,000 | 2 |
 | `PRISON_ESCAPE` (Prison escape) | 4 | 9 | 5,000 | 20,000 | 10 |
-| `POLICE_ASSAULT` (Police assault) | 5 | 10 | 10,000 | 50,000 | 14 |
+| `POLICE_ASSAULT` (Police assault) | 4 | 10 | 10,000 | 50,000 | 14 |
 | `TERRORISM` (Terrorism) | 5 | 10 | 20,000 | 100,000 | 20 |
 | `TRAFFIC_VIOLATION` (Traffic violation) | 1 | 1 | 25 | 200 | 0 |
 | `RECKLESS_DRIVING` (Reckless driving) | 1 | 3 | 100 | 500 | 1 |
-| `HIT_AND_RUN` (Fahrerflucht) | 2 | 6 | 500 | 3,000 | 3 |
+| `HIT_AND_RUN` (Hit and run) | 2 | 6 | 500 | 3,000 | 3 |
 
 ---
 
@@ -146,15 +161,13 @@ Crimes are defined in `CrimeType` (`npc/life/witness`). When a crime is witnesse
 
 Wanted levels automatically decrease over time without any player action required.
 
-**Rate:** -1 star per half Minecraft day (decay = days passed x 2, `CrimeManager.decayWantedLevel`)
+**Rate:** -2 stars for every new Minecraft day (decay = days passed x 2, `CrimeManager.decayWantedLevel`)
 
 ```
-Start:   5 stars (Maximum)
-+12 h:   4 stars
-+24 h:   3 stars
-+36 h:   2 stars
-+48 h:   1 star
-+60 h:   0 stars (Clean)
+Day of the crime:  5 stars
+Next day:          3 stars
+Day after:         1 star
+Third day:         0 stars (Clean)
 ```
 
 The decay only applies when no new crimes are committed. Committing a new crime resets the decay timer and adds stars.
@@ -334,7 +347,7 @@ Debt prison (from the overdraft system) has no bail.
 1. Check if player is in prison and bail is available (33% of the sentence served)
 2. Deduct bail amount
 3. Release player
-4. Wanted level is reduced by 2 (minimum 0)
+4. All wanted stars are removed
 ```
 
 ### Insufficient Funds
@@ -353,7 +366,7 @@ When police scan an area/room and find illegal items or plants (`IllegalActivity
 
 1. The wanted level increases according to the scan result.
 2. A **fine** of `police.raid_account_percentage` of the bank balance (default **10%**, minimum `police.raid_min_fine` = **1,000**) is withdrawn from the account.
-3. If the balance cannot cover the fine, the whole balance is withdrawn and the jail time is doubled (flag `DoublePenalty`, applied by `PoliceAIHandler.arrestPlayer`).
+3. If the balance cannot cover the fine, the whole balance is withdrawn and the jail time is doubled (applied by `PoliceAIHandler`).
 4. The raid is reported to the economy's risk premium (`RiskPremium`), which makes illegal goods more expensive.
 
 On a normal arrest an additional fine of 500 per wanted star is taken from the wallet cash (see *Arrest Process*).
@@ -657,12 +670,3 @@ For related systems:
 **Last Updated:** 2026-09-24 | **ScheduleMC v4.0.0-beta**
 
 </div>
-
----
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

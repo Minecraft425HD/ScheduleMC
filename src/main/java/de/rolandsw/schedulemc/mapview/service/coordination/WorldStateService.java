@@ -29,13 +29,6 @@ public class WorldStateService {
     }
 
     /**
-     * Gets the current world instance.
-     */
-    public ClientLevel getCurrentWorld() {
-        return this.currentWorld;
-    }
-
-    /**
      * Gets the current world name for display and caching purposes.
      * Returns singleplayer world name or multiplayer server name.
      */

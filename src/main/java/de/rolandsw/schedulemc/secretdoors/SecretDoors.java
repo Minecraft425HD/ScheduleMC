@@ -43,6 +43,17 @@ public class SecretDoors {
     public static final RegistryObject<Block> SECRET_DOOR = BLOCKS.register("secret_door",
         () -> new SecretDoorBlock(doorProps()));
 
+    /** Garage door: a secret door with a roller shutter look, opened by hand, remote control or redstone. */
+    public static final RegistryObject<Block> GARAGE_DOOR = BLOCKS.register("garage_door",
+        () -> new SecretDoorBlock(doorProps()));
+
+    /** Only the look of a garage door, never placed. */
+    public static final RegistryObject<Block> GARAGE_PANEL = BLOCKS.register("garage_panel",
+        () -> new Block(doorProps()));
+
+    public static final RegistryObject<Item> GARAGE_DOOR_ITEM = ITEMS.register("garage_door",
+        () -> new BlockItem(GARAGE_DOOR.get(), new Item.Properties()));
+
     // ─────────────────────────────────────────────────────────────────
     // Bodenluke (vertikal – Boden/Decke)
     // ─────────────────────────────────────────────────────────────────
@@ -93,7 +104,7 @@ public class SecretDoors {
     public static final RegistryObject<BlockEntityType<SecretDoorBlockEntity>> SECRET_DOOR_BE =
         BLOCK_ENTITIES.register("secret_door_be", () -> BlockEntityType.Builder.of(
             SecretDoorBlockEntity::new,
-            SECRET_DOOR.get(), HATCH.get()
+            SECRET_DOOR.get(), HATCH.get(), GARAGE_DOOR.get()
         ).build(null));
 
     public static final RegistryObject<BlockEntityType<HiddenSwitchBlockEntity>> HIDDEN_SWITCH_BE =

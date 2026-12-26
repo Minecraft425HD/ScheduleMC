@@ -8,11 +8,11 @@ import java.util.Locale;
  * Kategorien für Achievements
  */
 public enum AchievementCategory {
-    ECONOMY("💰"),
-    CRIME("🚔"),
-    PRODUCTION("🌿"),
-    SOCIAL("👥"),
-    EXPLORATION("🗺️");
+    ECONOMY(""),
+    CRIME(""),
+    PRODUCTION(""),
+    SOCIAL(""),
+    EXPLORATION("");
 
     private final String emoji;
 

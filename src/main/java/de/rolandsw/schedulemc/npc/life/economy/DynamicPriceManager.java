@@ -3,16 +3,12 @@ package de.rolandsw.schedulemc.npc.life.economy;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
 import de.rolandsw.schedulemc.util.GsonHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 import de.rolandsw.schedulemc.market.SeasonalPriceModifier;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -220,41 +216,9 @@ public class DynamicPriceManager extends AbstractPersistenceManager<DynamicPrice
         return categoryConditions.getOrDefault(category, globalCondition);
     }
 
-    /**
-     * Setzt die Marktbedingung für eine Kategorie
-     */
-    public void setCategoryCondition(String category, MarketCondition condition) {
-        categoryConditions.put(category, condition);
-        markDirty();
-    }
-
-    /**
-     * Entfernt die Kategorie-spezifische Bedingung (fällt auf global zurück)
-     */
-    public void resetCategoryCondition(String category) {
-        categoryConditions.remove(category);
-        markDirty();
-    }
-
     // ═══════════════════════════════════════════════════════════
     // TEMPORARY MODIFIERS
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Fügt einen temporären Modifikator hinzu
-     */
-    public void addTemporaryModifier(String id, float modifier, int durationTicks, String reason) {
-        temporaryModifiers.put(id, new TemporaryModifier(modifier, durationTicks, reason));
-        markDirty();
-    }
-
-    /**
-     * Entfernt einen temporären Modifikator
-     */
-    public void removeTemporaryModifier(String id) {
-        temporaryModifiers.remove(id);
-        markDirty();
-    }
 
     /**
      * Berechnet den kombinierten temporären Modifikator
@@ -299,63 +263,9 @@ public class DynamicPriceManager extends AbstractPersistenceManager<DynamicPrice
         return Math.max(1, Math.round(basePrice * modifier));
     }
 
-    /**
-     * Berechnet den Preis mit NPC-Modifikatoren
-     */
-    public int calculatePriceWithNPC(int basePrice, String category, float npcModifier) {
-        int marketPrice = calculatePrice(basePrice, category);
-        return Math.max(1, Math.round(marketPrice * npcModifier));
-    }
-
     // ═══════════════════════════════════════════════════════════
     // EVENTS
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Wird bei einem Marktkrise-Event aufgerufen
-     */
-    public void triggerMarketCrisis(String category, int durationDays) {
-        if (category == null || category.isEmpty()) {
-            globalCondition = MarketCondition.CRISIS;
-        } else {
-            categoryConditions.put(category, MarketCondition.CRISIS);
-        }
-
-        addTemporaryModifier(
-            "crisis_" + (category != null ? category : "global"),
-            1.5f,
-            durationDays * 24000,
-            "Marktkrise"
-        );
-    }
-
-    /**
-     * Wird bei einem Überfluss-Event aufgerufen
-     */
-    public void triggerSurplus(String category, int durationDays) {
-        categoryConditions.put(category, MarketCondition.SURPLUS);
-
-        addTemporaryModifier(
-            "surplus_" + category,
-            0.6f,
-            durationDays * 24000,
-            "Goods surplus: " + category
-        );
-    }
-
-    /**
-     * Wird bei einer Knappheit aufgerufen
-     */
-    public void triggerShortage(String category, int durationDays) {
-        categoryConditions.put(category, MarketCondition.SHORTAGE);
-
-        addTemporaryModifier(
-            "shortage_" + category,
-            1.8f,
-            durationDays * 24000,
-            "Warenknappheit: " + category
-        );
-    }
 
     // ═══════════════════════════════════════════════════════════
     // HISTORY
@@ -600,40 +510,6 @@ public class DynamicPriceManager extends AbstractPersistenceManager<DynamicPrice
     public String toString() {
         return String.format("DynamicPriceManager{global=%s, categories=%d, tempMods=%d}",
             globalCondition.name(), categoryConditions.size(), temporaryModifiers.size());
-    }
-
-    public String getMarketReport() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("=== Marktbericht ===\n");
-        sb.append(String.format("Global market: %s (×%.2f)\n",
-            globalCondition.getDisplayName(), globalCondition.getPriceMultiplier()));
-
-        if (!categoryConditions.isEmpty()) {
-            sb.append("\nKategorien:\n");
-            for (Map.Entry<String, MarketCondition> entry : categoryConditions.entrySet()) {
-                sb.append(String.format("  %s: %s (×%.2f)\n",
-                    entry.getKey(), entry.getValue().getDisplayName(),
-                    entry.getValue().getPriceMultiplier()));
-            }
-        }
-
-        if (!temporaryModifiers.isEmpty()) {
-            sb.append("\nAktive Events:\n");
-            for (Map.Entry<String, TemporaryModifier> entry : temporaryModifiers.entrySet()) {
-                sb.append(String.format("  %s: ×%.2f (%s)\n",
-                    entry.getValue().reason, entry.getValue().modifier,
-                    formatTicksRemaining(entry.getValue().ticksRemaining)));
-            }
-        }
-
-        return sb.toString();
-    }
-
-    private String formatTicksRemaining(int ticks) {
-        int days = ticks / 24000;
-        if (days > 0) return days + " Tage";
-        int hours = ticks / 1000;
-        return hours + " Stunden";
     }
 
     /** Drops the singleton so that the next world starts with fresh state and its own data files. */

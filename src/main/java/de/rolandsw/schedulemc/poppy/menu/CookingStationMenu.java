@@ -113,11 +113,18 @@ public class CookingStationMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerHotbar(Inventory inv) {
-        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 142));
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, 142 + row * 18));
+            }
+        }
+        for (int i = 0; i < 9; i++) addSlot(new Slot(inv, i, 8 + i * 18, 200));
     }
 
     @Override
     public void clicked(int slotId, int button, ClickType type, Player player) {
+        // Anzeige-Slots: Zahlentaste wuerde sonst eine Kopie ins Inventar legen
+        if (type == ClickType.SWAP && slotId >= 0 && slotId < HOTBAR_START) return;
         if (blockEntity == null) return;
         if (type == ClickType.PICKUP) {
             ItemStack cursor = getCarried();
@@ -205,37 +212,43 @@ public class CookingStationMenu extends AbstractContainerMenu {
                 }
             }
             if (isFuel(stack)) {
-                int fuelValue = getFuelValue(stack) * stack.getCount();
-                blockEntity.addFuel(fuelValue);
-                if (!player.isCreative()) stack.shrink(stack.getCount());
+                int used = unitsThatFit(stack);
+                blockEntity.addFuel(getFuelValue(stack) * used);
+                if (!player.isCreative()) stack.shrink(used);
                 slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
                 return ItemStack.EMPTY;
             }
         } else if (index == SLOT_OUTPUT) {
             if (blockEntity.hasOutput()) {
                 boolean hasSpace = false;
-                for (int i = HOTBAR_START; i < HOTBAR_START + 9; i++) {
+                for (int i = HOTBAR_START; i < slots.size(); i++) {
                     if (!slots.get(i).hasItem()) { hasSpace = true; break; }
                 }
                 if (!hasSpace) return ItemStack.EMPTY;
                 ItemStack extracted = blockEntity.extractAllMorphine();
                 if (extracted.isEmpty()) return ItemStack.EMPTY;
-                moveItemStackTo(extracted, HOTBAR_START, HOTBAR_START + 9, false);
+                moveItemStackTo(extracted, HOTBAR_START, slots.size(), false);
                 return ItemStack.EMPTY;
             }
         }
         return ItemStack.EMPTY;
     }
 
+    private int unitsThatFit(ItemStack fuel) {
+        int space = blockEntity.getMaxFuel() - blockEntity.getFuelLevel();
+        int value = getFuelValue(fuel);
+        return Math.min(fuel.getCount(), (space + value - 1) / value);
+    }
+
     public static boolean isFuel(ItemStack s) {
         return s.is(Items.COAL) || s.is(Items.CHARCOAL) || s.is(Items.COAL_BLOCK)
-                || s.getItem().toString().contains("log") || s.getItem().toString().contains("planks");
+                || s.is(net.minecraft.tags.ItemTags.LOGS) || s.is(net.minecraft.tags.ItemTags.PLANKS);
     }
 
     public static int getFuelValue(ItemStack s) {
         if (s.is(Items.COAL_BLOCK)) return 400;
         if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) return 50;
-        if (s.getItem().toString().contains("log")) return 25;
+        if (s.is(net.minecraft.tags.ItemTags.LOGS)) return 25;
         return 12;
     }
 

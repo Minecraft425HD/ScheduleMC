@@ -37,7 +37,7 @@ public class PlotRenamePacket {
      */
     public static PlotRenamePacket decode(FriendlyByteBuf buffer) {
         String plotId = buffer.readUtf(256);
-        String newName = buffer.readUtf(32);
+        String newName = buffer.readUtf(256);
         return new PlotRenamePacket(plotId, newName);
     }
 
@@ -46,6 +46,7 @@ public class PlotRenamePacket {
      */
     public static void handle(PlotRenamePacket msg, Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            PlotSyncHandler.requestSync(player.getUUID());
             PlotRegion plot = PlotManager.getPlot(msg.plotId);
 
             if (plot == null) {
@@ -72,7 +73,7 @@ public class PlotRenamePacket {
 
             String oldName = plot.getPlotName();
             plot.setPlotName(msg.newName.trim());
-            PlotManager.savePlots();
+            PlotManager.markDirty(); // written with the periodic save
 
             player.sendSystemMessage(Component.translatable("message.plot.renamed")
                 .append(Component.literal(oldName).withStyle(ChatFormatting.GRAY))

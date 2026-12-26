@@ -66,7 +66,7 @@ public class PlayerGangInfo {
             tag = buf.readUtf(10);
             colorOrd = buf.readInt();
             gLevel = buf.readInt();
-            rank = buf.readUtf(32);
+            rank = de.rolandsw.schedulemc.gang.GangRank.displayOf(buf.readUtf(32));
             rankColor = buf.readUtf(8);
         }
         int pLevel = buf.readInt();
@@ -82,7 +82,6 @@ public class PlayerGangInfo {
     public String getRankName() { return rankName; }
     public String getRankColorCode() { return rankColorCode; }
     public int getPlayerLevel() { return playerLevel; }
-    public double getPlayerProgress() { return playerProgress; }
 
     public ChatFormatting getGangColor() {
         ChatFormatting[] values = ChatFormatting.values();

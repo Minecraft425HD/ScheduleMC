@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiSlider;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -38,62 +40,51 @@ public class WorkshopConfigScreen extends Screen {
             ModConfigHandler.COMMON.WORKSHOP_BASE_INSPECTION_FEE, 1, 1000));
 
         this.addRenderableWidget(new DoubleSlider(rightCol, y, w,
-            "Repair/%%: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_REPAIR_COST_PER_PERCENT, 1, 500));
+            "Repair/%%: §e%.2f€",
+            ModConfigHandler.COMMON.WORKSHOP_REPAIR_COST_PER_PERCENT, 0.1, 100.0));
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y + s, w,
-            "Battery/%%: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_BATTERY_COST_PER_PERCENT, 1, 500));
+            "Battery/%%: §e%.2f€",
+            ModConfigHandler.COMMON.WORKSHOP_BATTERY_COST_PER_PERCENT, 0.1, 50.0));
 
         this.addRenderableWidget(new DoubleSlider(rightCol, y + s, w,
             "Oil Change: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_OIL_CHANGE_COST, 1, 1000));
+            ModConfigHandler.COMMON.WORKSHOP_OIL_CHANGE_COST, 1.0, 500.0));
 
         // === MOTOR UPGRADES ===
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y + s * 2, w,
             "Motor Lvl2: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_MOTOR_UPGRADE_COST_LVL2, 100, 100000));
+            ModConfigHandler.COMMON.WORKSHOP_MOTOR_UPGRADE_COST_LVL2, 10.0, 10000.0));
 
         this.addRenderableWidget(new DoubleSlider(rightCol, y + s * 2, w,
             "Motor Lvl3: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_MOTOR_UPGRADE_COST_LVL3, 100, 100000));
+            ModConfigHandler.COMMON.WORKSHOP_MOTOR_UPGRADE_COST_LVL3, 10.0, 20000.0));
 
         // === TANK UPGRADES ===
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y + s * 3, w,
             "Tank Lvl2: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_TANK_UPGRADE_COST_LVL2, 100, 100000));
+            ModConfigHandler.COMMON.WORKSHOP_TANK_UPGRADE_COST_LVL2, 10.0, 5000.0));
 
         this.addRenderableWidget(new DoubleSlider(rightCol, y + s * 3, w,
             "Tank Lvl3: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_TANK_UPGRADE_COST_LVL3, 100, 100000));
+            ModConfigHandler.COMMON.WORKSHOP_TANK_UPGRADE_COST_LVL3, 10.0, 10000.0));
 
         // === OTHER UPGRADES ===
 
         this.addRenderableWidget(new DoubleSlider(leftCol, y + s * 4, w,
             "Tires: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_TIRE_UPGRADE_COST, 100, 50000));
+            ModConfigHandler.COMMON.WORKSHOP_TIRE_UPGRADE_COST, 10.0, 5000.0));
 
         this.addRenderableWidget(new DoubleSlider(rightCol, y + s * 4, w,
             "Paint: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_PAINT_CHANGE_COST, 100, 50000));
-
-        // === FENDER UPGRADES ===
-
-        this.addRenderableWidget(new DoubleSlider(leftCol, y + s * 5, w,
-            "Fender Lvl2: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_FENDER_UPGRADE_COST_LVL2, 100, 100000));
-
-        this.addRenderableWidget(new DoubleSlider(rightCol, y + s * 5, w,
-            "Fender Lvl3: §e%.0f€",
-            ModConfigHandler.COMMON.WORKSHOP_FENDER_UPGRADE_COST_LVL3, 100, 100000));
+            ModConfigHandler.COMMON.WORKSHOP_PAINT_CHANGE_COST, 10.0, 5000.0));
 
         // Back Button
-        this.addRenderableWidget(Button.builder(
-            Component.literal(ConfigLabel.t("« Back")),
-            button -> this.minecraft.setScreen(parent)
-        ).bounds(this.width / 2 - 100, this.height - 28, 200, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 100, this.height - 28, 200, 20, 
+            Component.literal(ConfigLabel.t("« Back")), button -> this.minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     @Override
@@ -114,7 +105,7 @@ public class WorkshopConfigScreen extends Screen {
 
     // === SLIDER CLASS ===
 
-    private static class DoubleSlider extends AbstractSliderButton {
+    private static class DoubleSlider extends UiSlider {
         private final net.minecraftforge.common.ForgeConfigSpec.DoubleValue config;
         private final double min, max;
         private final String format;

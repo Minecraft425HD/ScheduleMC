@@ -24,9 +24,10 @@ public enum BeerAgeLevel {
         this.maxDays = maxDays;
     }
 
-    public String getDisplayName() {
-        return colorCode + displayName;
-    }
+    public String getDisplayName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     public String getColorCode() {
         return colorCode;
@@ -53,10 +54,4 @@ public enum BeerAgeLevel {
         return YOUNG;
     }
 
-    /**
-     * Prüft ob das Bier innerhalb des Zeitraums dieser Reifestufe liegt
-     */
-    public boolean isInRange(int days) {
-        return days >= minDays && days <= maxDays;
-    }
 }

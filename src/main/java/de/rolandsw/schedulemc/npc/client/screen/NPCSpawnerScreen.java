@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.ScheduleMC;
 import de.rolandsw.schedulemc.npc.client.ClientNPCNameCache;
 import de.rolandsw.schedulemc.npc.data.NPCType;
@@ -17,7 +16,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -34,8 +32,12 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
 
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/gui/npc_spawner.png");
+    private static final int FIELD_X = 84;
+    private static final int FIELD_W = 170;
+    private static final int NAME_Y = NpcGui.HEADER_H + 6;
+    private static final int SKIN_Y = NAME_Y + 34;
+    private static final int TYPE_Y = SKIN_Y + 28;
+    private static final int CATEGORY_Y = TYPE_Y + 24;
 
     private EditBox npcNameInput;
     private List<String> availableSkins;
@@ -49,12 +51,6 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
     private int selectedNPCTypeIndex = 0;
     private Button prevNPCTypeButton;
     private Button nextNPCTypeButton;
-
-    // PERFORMANCE: Cache label strings
-    private String cachedLabelName;
-    private String cachedLabelSkin;
-    private String cachedLabelType;
-    private String cachedLabelCategory;
 
     // Verkäufer Kategorie Auswahl
     private int selectedMerchantCategoryIndex = 0;
@@ -73,8 +69,8 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
 
     public NPCSpawnerScreen(NPCSpawnerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 176;
-        this.imageHeight = 140; // Ohne Player-Inventar
+        this.imageWidth = 262;
+        this.imageHeight = 182;
         this.availableSkins = loadAvailableSkins();
     }
 
@@ -82,81 +78,56 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
     protected void init() {
         super.init();
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        int x = leftPos;
+        int y = topPos;
 
-        // NPC Name Input
-        npcNameInput = new EditBox(this.font, x + 38, y + 25, 100, 20, Component.translatable("gui.npc.name_label"));
+        npcNameInput = new EditBox(this.font, x + FIELD_X, y + NAME_Y, FIELD_W, 18,
+            Component.translatable("gui.npc.name_label"));
         npcNameInput.setMaxLength(32);
         npcNameInput.setValue("NPC");
         npcNameInput.setResponder(this::onNameChanged);
         addRenderableWidget(npcNameInput);
 
-        // Skin Selection Buttons
-        prevSkinButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
-            selectedSkinIndex = (selectedSkinIndex - 1 + availableSkins.size()) % Math.max(1, availableSkins.size());
-        }).bounds(x + 20, y + 50, 20, 20).build());
+        // Skin: reload button left of the selector, so it never covers the name
+        prevSkinButton = arrow(FIELD_X + 22, SKIN_Y, "<", () -> selectedSkinIndex =
+            (selectedSkinIndex - 1 + availableSkins.size()) % Math.max(1, availableSkins.size()));
+        nextSkinButton = arrow(FIELD_X + FIELD_W - 18, SKIN_Y, ">", () -> selectedSkinIndex =
+            (selectedSkinIndex + 1) % Math.max(1, availableSkins.size()));
+        refreshSkinsButton = arrow(FIELD_X, SKIN_Y, "\u27F3", this::refreshSkinList);
 
-        nextSkinButton = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
-            selectedSkinIndex = (selectedSkinIndex + 1) % Math.max(1, availableSkins.size());
-        }).bounds(x + 136, y + 50, 20, 20).build());
-
-        // Refresh Skins Button (Reload button to refresh the skin list)
-        refreshSkinsButton = addRenderableWidget(Button.builder(Component.literal("⟳"), button -> {
-            refreshSkinList();
-        }).bounds(x + 42, y + 50, 20, 20).build());
-
-        // NPC Typ Selection Buttons
-        prevNPCTypeButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
+        prevNPCTypeButton = arrow(FIELD_X, TYPE_Y, "<", () -> {
             selectedNPCTypeIndex = (selectedNPCTypeIndex - 1 + NPCType.values().length) % NPCType.values().length;
             updateCategoryVisibility();
-        }).bounds(x + 20, y + 80, 20, 20).build());
-
-        nextNPCTypeButton = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
+        });
+        nextNPCTypeButton = arrow(FIELD_X + FIELD_W - 18, TYPE_Y, ">", () -> {
             selectedNPCTypeIndex = (selectedNPCTypeIndex + 1) % NPCType.values().length;
             updateCategoryVisibility();
-        }).bounds(x + 136, y + 80, 20, 20).build());
+        });
 
-        // Verkäufer Kategorie Selection Buttons
-        prevMerchantCategoryButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
-            selectedMerchantCategoryIndex = (selectedMerchantCategoryIndex - 1 + MerchantCategory.values().length) % MerchantCategory.values().length;
-        }).bounds(x + 20, y + 110, 20, 20).build());
+        prevMerchantCategoryButton = arrow(FIELD_X, CATEGORY_Y, "<", () -> selectedMerchantCategoryIndex =
+            (selectedMerchantCategoryIndex - 1 + MerchantCategory.values().length) % MerchantCategory.values().length);
+        nextMerchantCategoryButton = arrow(FIELD_X + FIELD_W - 18, CATEGORY_Y, ">", () ->
+            selectedMerchantCategoryIndex = (selectedMerchantCategoryIndex + 1) % MerchantCategory.values().length);
+        prevBankCategoryButton = arrow(FIELD_X, CATEGORY_Y, "<", () -> selectedBankCategoryIndex =
+            (selectedBankCategoryIndex - 1 + BankCategory.values().length) % BankCategory.values().length);
+        nextBankCategoryButton = arrow(FIELD_X + FIELD_W - 18, CATEGORY_Y, ">", () ->
+            selectedBankCategoryIndex = (selectedBankCategoryIndex + 1) % BankCategory.values().length);
+        prevServiceCategoryButton = arrow(FIELD_X, CATEGORY_Y, "<", () -> selectedServiceCategoryIndex =
+            (selectedServiceCategoryIndex - 1 + ServiceCategory.values().length) % ServiceCategory.values().length);
+        nextServiceCategoryButton = arrow(FIELD_X + FIELD_W - 18, CATEGORY_Y, ">", () ->
+            selectedServiceCategoryIndex = (selectedServiceCategoryIndex + 1) % ServiceCategory.values().length);
 
-        nextMerchantCategoryButton = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
-            selectedMerchantCategoryIndex = (selectedMerchantCategoryIndex + 1) % MerchantCategory.values().length;
-        }).bounds(x + 136, y + 110, 20, 20).build());
+        spawnButton = addRenderableWidget(new UiButton(x + imageWidth - 120, y + imageHeight - 24, 114, 18,
+            Component.translatable("gui.npc.spawn_title"), button -> spawnNPC(), UiButton.Style.PRIMARY));
+        addRenderableWidget(new UiButton(x + imageWidth - 188, y + imageHeight - 24, 62, 18,
+            Component.translatable("gui.common.close"), button -> onClose(), UiButton.Style.NORMAL));
 
-        // Bank Kategorie Selection Buttons
-        prevBankCategoryButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
-            selectedBankCategoryIndex = (selectedBankCategoryIndex - 1 + BankCategory.values().length) % BankCategory.values().length;
-        }).bounds(x + 20, y + 110, 20, 20).build());
-
-        nextBankCategoryButton = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
-            selectedBankCategoryIndex = (selectedBankCategoryIndex + 1) % BankCategory.values().length;
-        }).bounds(x + 136, y + 110, 20, 20).build());
-
-        // Service Kategorie Selection Buttons
-        prevServiceCategoryButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
-            selectedServiceCategoryIndex = (selectedServiceCategoryIndex - 1 + ServiceCategory.values().length) % ServiceCategory.values().length;
-        }).bounds(x + 20, y + 110, 20, 20).build());
-
-        nextServiceCategoryButton = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
-            selectedServiceCategoryIndex = (selectedServiceCategoryIndex + 1) % ServiceCategory.values().length;
-        }).bounds(x + 136, y + 110, 20, 20).build());
-
-        // Spawn Button
-        spawnButton = addRenderableWidget(Button.builder(Component.translatable("gui.npc.spawn_title"), button -> {
-            spawnNPC();
-        }).bounds(x + 38, y + 140, 100, 20).build());
-
-        // Initial visibility update
         updateCategoryVisibility();
+    }
 
-        // PERFORMANCE: Cache label strings once in init()
-        cachedLabelName = Component.translatable("screen.npc_spawner.label_name").getString();
-        cachedLabelSkin = Component.translatable("screen.npc_spawner.label_skin").getString();
-        cachedLabelType = Component.translatable("screen.npc_spawner.label_type").getString();
-        cachedLabelCategory = Component.translatable("screen.npc_spawner.label_category").getString();
+    private Button arrow(int x, int y, String label, Runnable action) {
+        return addRenderableWidget(new UiButton(leftPos + x, topPos + y, 18, 18, Component.literal(label),
+            button -> action.run(), UiButton.Style.NORMAL));
     }
 
     /**
@@ -204,7 +175,7 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
     }
 
     /**
-     * Lädt alle verfügbaren Skins aus dem assets/schedulemc/skins/ Ordner
+     * Lädt alle verfügbaren Skins aus dem assets/schedulemc/textures/entity/npc/ Ordner
      * und fügt Standard-Minecraft-Skins hinzu
      */
     private List<String> loadAvailableSkins() {
@@ -217,15 +188,15 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
 
         try {
             // Lade Skins aus dem Ressourcen-Ordner
-            // In der Entwicklung: src/main/resources/assets/schedulemc/skins/
-            // Im Build: assets/schedulemc/skins/ im JAR
+            // In der Entwicklung: src/main/resources/assets/schedulemc/textures/entity/npc/
+            // Im Build: assets/schedulemc/textures/entity/npc/ im JAR
             var resourceManager = Minecraft.getInstance().getResourceManager();
             var namespace = ScheduleMC.MOD_ID;
 
-            ScheduleMC.LOGGER.info("Loading custom NPC skins from assets/{}/skins/", namespace);
+            ScheduleMC.LOGGER.info("Loading custom NPC skins from assets/{}/textures/entity/npc/", namespace);
 
             // Liste alle Ressourcen im skins Ordner auf
-            resourceManager.listResources("skins", location ->
+            resourceManager.listResources("textures/entity/npc", location ->
                 location.getNamespace().equals(namespace) && location.getPath().endsWith(".png")
             ).forEach((location, resource) -> {
                 try {
@@ -278,113 +249,76 @@ public class NPCSpawnerScreen extends AbstractContainerScreen<NPCSpawnerMenu> {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(g);
+        super.render(g, mouseX, mouseY, partialTick);
+        this.renderTooltip(g, mouseX, mouseY);
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-
-        // Zeige Warnung wenn Name bereits existiert
         String currentName = npcNameInput.getValue();
         if (ClientNPCNameCache.isNameTaken(currentName)) {
-            npcNameInput.setTextColor(0xFF5555); // Rot
-            // Zeige Fehlermeldung unter dem Name-Input
-            String errorMsg = Component.translatable("screen.npc_spawner.name_taken").getString();
-            int errorX = x + 38;
-            int errorY = y + 46;
-            guiGraphics.drawString(this.font, errorMsg, errorX, errorY, 0xFF5555, false);
+            npcNameInput.setTextColor(0xFF5555);
+            g.drawString(font, Component.translatable("screen.npc_spawner.name_taken"),
+                leftPos + FIELD_X, topPos + NAME_Y + 21, NpcGui.RED, false);
         } else {
-            npcNameInput.setTextColor(0xE0E0E0); // Normal (hell-grau)
+            npcNameInput.setTextColor(0xE0E0E0);
         }
 
-        // Zeige ausgewählten Skin-Namen mit Zähler
+        drawLabel(g, "screen.npc_spawner.label_name", NAME_Y);
+        drawLabel(g, "screen.npc_spawner.label_skin", SKIN_Y);
+        drawLabel(g, "screen.npc_spawner.label_type", TYPE_Y);
+
         if (!availableSkins.isEmpty()) {
-            String skinName = availableSkins.get(selectedSkinIndex);
-            // Zeige schöneren Namen für Standard-Skins
-            String displayName = skinName;  // NOPMD
-            if ("steve".equals(skinName)) {
-                displayName = "Steve (Standard)";
-            } else if ("alex".equals(skinName)) {
-                displayName = "Alex (Standard)";
-            } else if ("default.png".equals(skinName)) {
-                displayName = "Default";
-            } else {
-                // Entferne .png Endung für bessere Anzeige
-                displayName = skinName.replace(".png", "");
-            }
-
-            String skinCounter = "(" + (selectedSkinIndex + 1) + "/" + availableSkins.size() + ")";
-            int textX = x + (imageWidth - font.width(displayName)) / 2;
-            int textY = y + 55;
-            int counterX = x + (imageWidth - font.width(skinCounter)) / 2;
-            int counterY = y + 65;
-
-            guiGraphics.drawString(this.font, displayName, textX, textY, 0x404040, false);
-            guiGraphics.drawString(this.font, skinCounter, counterX, counterY, 0x808080, false);
+            String skin = availableSkins.get(selectedSkinIndex);
+            String shown = switch (skin) {
+                case "steve" -> "Steve";
+                case "alex" -> "Alex";
+                case "default.png" -> "Default";
+                default -> skin.replace(".png", "");
+            };
+            shown += " (" + (selectedSkinIndex + 1) + "/" + availableSkins.size() + ")";
+            drawValue(g, shown, FIELD_X + 40, FIELD_W - 58, SKIN_Y);
         }
 
-        // Zeige ausgewählten NPC Typ
-        NPCType currentType = NPCType.values()[selectedNPCTypeIndex];
-        String typeName = currentType.getDisplayName().getString();
-        int typeTextX = x + (imageWidth - font.width(typeName)) / 2;
-        int typeTextY = y + 85;
-        guiGraphics.drawString(this.font, typeName, typeTextX, typeTextY, 0x404040, false);
+        NPCType type = NPCType.values()[selectedNPCTypeIndex];
+        drawValue(g, type.getDisplayName().getString(), FIELD_X + 18, FIELD_W - 36, TYPE_Y);
 
-        // Zeige ausgewählte Verkäufer-Kategorie (nur wenn Verkäufer)
-        if (currentType == NPCType.MERCHANT) {
-            MerchantCategory currentCategory = MerchantCategory.values()[selectedMerchantCategoryIndex];
-            String categoryName = currentCategory.getDisplayName();
-            int categoryTextX = x + (imageWidth - font.width(categoryName)) / 2;
-            int categoryTextY = y + 115;
-            guiGraphics.drawString(this.font, categoryName, categoryTextX, categoryTextY, 0x404040, false);
+        String category = switch (type) {
+            case MERCHANT -> MerchantCategory.values()[selectedMerchantCategoryIndex].getDisplayName();
+            case BANK -> BankCategory.values()[selectedBankCategoryIndex].getDisplayName().getString();
+            case TOW_TRUCK_DRIVER -> ServiceCategory.values()[selectedServiceCategoryIndex].getDisplayName();
+            default -> null;
+        };
+        if (category != null) {
+            drawLabel(g, "screen.npc_spawner.label_category", CATEGORY_Y);
+            drawValue(g, category, FIELD_X + 18, FIELD_W - 36, CATEGORY_Y);
         }
+    }
 
-        // Zeige ausgewählte Bank-Kategorie (nur wenn Bank)
-        if (currentType == NPCType.BANK) {
-            BankCategory currentCategory = BankCategory.values()[selectedBankCategoryIndex];
-            String categoryName = currentCategory.getDisplayName().getString();
-            int categoryTextX = x + (imageWidth - font.width(categoryName)) / 2;
-            int categoryTextY = y + 115;
-            guiGraphics.drawString(this.font, categoryName, categoryTextX, categoryTextY, 0x404040, false);
-        }
+    private void drawLabel(GuiGraphics g, String key, int rowY) {
+        g.drawString(font, Component.translatable(key), leftPos + 8, topPos + rowY + 5, NpcGui.MUTED, false);
+    }
 
-        // Zeige ausgewählte Service-Kategorie (nur wenn Abschlepper)
-        if (currentType == NPCType.TOW_TRUCK_DRIVER) {
-            ServiceCategory currentCategory = ServiceCategory.values()[selectedServiceCategoryIndex];
-            String categoryName = currentCategory.getDisplayName();
-            int categoryTextX = x + (imageWidth - font.width(categoryName)) / 2;
-            int categoryTextY = y + 115;
-            guiGraphics.drawString(this.font, categoryName, categoryTextX, categoryTextY, 0x404040, false);
-        }
-    }    @Override
+    /** Value of a selector, centered between its arrows. */
+    private void drawValue(GuiGraphics g, String text, int x, int width, int rowY) {
+        String shown = NpcGui.fit(font, text, width - 4);
+        g.drawString(font, shown, leftPos + x + (width - font.width(shown)) / 2, topPos + rowY + 5,
+            NpcGui.TEXT, false);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         // Block E key (inventory key - 69) from closing the screen
         return keyCode == 69 || super.keyPressed(keyCode, scanCode, modifiers); // Block E key (GLFW_KEY_E)
     }
 
-
-
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-        guiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        NpcGui.frame(g, leftPos, topPos, imageWidth, imageHeight);
+        NpcGui.header(g, font, leftPos, topPos, imageWidth, null, title, Component.empty());
     }
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        guiGraphics.drawString(this.font, this.title, 8, 6, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedLabelName, 8, 18, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedLabelSkin, 8, 43, 0x404040, false);
-        guiGraphics.drawString(this.font, cachedLabelType, 8, 73, 0x404040, false);
-
-        // PERFORMANCE: Single check instead of 3 duplicate branches
-        NPCType currentType = NPCType.values()[selectedNPCTypeIndex];
-        if (currentType == NPCType.MERCHANT || currentType == NPCType.BANK || currentType == NPCType.TOW_TRUCK_DRIVER) {
-            guiGraphics.drawString(this.font, cachedLabelCategory, 8, 103, 0x404040, false);
-        }
+        // Everything is drawn in render()
     }
 }

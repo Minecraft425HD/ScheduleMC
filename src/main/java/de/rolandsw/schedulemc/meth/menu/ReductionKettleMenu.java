@@ -91,6 +91,14 @@ public class ReductionKettleMenu extends AbstractContainerMenu {
         this.data.set(DATA_IS_HEATING, heating ? 1 : 0);
     }
 
+    /** Knopf 1 = heizen, 0 = aus (wirkt auf dem Server). */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (blockEntity == null || blockEntity.isRemoved()) return false;
+        blockEntity.setHeating(id == 1);
+        return true;
+    }
+
     // ═══════════════════════════════════════════════════════════
     // GETTER für GUI
     // ═══════════════════════════════════════════════════════════
@@ -135,13 +143,13 @@ public class ReductionKettleMenu extends AbstractContainerMenu {
     public String getTemperatureZone() {
         int temp = getTemperature();
         if (temp < ReductionKettleBlockEntity.TEMP_OPTIMAL_MIN) {
-            return "§9ZU KALT";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("cold", "§9");
         } else if (temp <= ReductionKettleBlockEntity.TEMP_OPTIMAL_MAX) {
-            return "§aOPTIMAL";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("optimal", "§a");
         } else if (temp <= ReductionKettleBlockEntity.TEMP_DANGER_MAX) {
-            return "§c⚠ GEFAHR";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("danger", "§c⚠ ");
         } else {
-            return "§4§l☠ KRITISCH!";
+            return de.rolandsw.schedulemc.meth.MethQuality.zoneText("critical", "§4§l☠ ");
         }
     }
 

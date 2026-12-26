@@ -91,7 +91,7 @@ secretdoors/
 ### Secret Door (Pivot)
 
 **Registry ID:** `schedulemc:secret_door`
-**Item:** `schedulemc:secret_door_item`
+**Item:** `schedulemc:secret_door`
 **Type:** `DoorType.PIVOT`
 **Class:** `SecretDoorBlock extends AbstractSecretDoorBlock`
 
@@ -120,7 +120,7 @@ A wall-mounted secret door that **rotates/swings sideways** when opened (like a 
 ### Hatch (Floor/Ceiling)
 
 **Registry ID:** `schedulemc:hatch`
-**Item:** `schedulemc:hatch_item`
+**Item:** `schedulemc:hatch`
 **Type:** `DoorType.HATCH`
 **Class:** `HatchBlock extends AbstractSecretDoorBlock`
 
@@ -178,7 +178,7 @@ Appears visually identical to a full stone block. Functions as a secret toggle s
 ### Elevator
 
 **Registry ID:** `schedulemc:elevator`
-**Item:** `schedulemc:elevator_item`
+**Item:** `schedulemc:elevator`
 **Class:** `ElevatorBlock extends BaseEntityBlock`
 
 A redstone-controlled elevator that teleports all players standing on its platform to the next station above.
@@ -496,10 +496,3 @@ Output includes:
 *Part of the ScheduleMC v4.0.0-beta documentation.*
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

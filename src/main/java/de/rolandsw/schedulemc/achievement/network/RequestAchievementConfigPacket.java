@@ -29,7 +29,7 @@ public class RequestAchievementConfigPacket {
     /** True for operators (permission level 2) and the host of a single-player/LAN world. */
     public static boolean mayEdit(ServerPlayer player) {
         return player.hasPermissions(2)
-                || (player.getServer() != null && !player.getServer().isDedicatedServer()
+                || (player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile())
                     && player.getServer().isSingleplayerOwner(player.getGameProfile()));
     }
 

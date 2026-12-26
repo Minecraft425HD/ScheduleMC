@@ -103,10 +103,6 @@ public class TradingComponent implements NPCComponent {
         return personalPriceModifier;
     }
 
-    public void setTradeCooldown(int ticks) {
-        this.tradeCooldown = ticks;
-    }
-
     @Override
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();

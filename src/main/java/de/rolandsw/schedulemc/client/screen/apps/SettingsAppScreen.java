@@ -1,8 +1,10 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.screen.phone.PhoneScreen;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.client.screen.ConfirmDialogScreen;
 import de.rolandsw.schedulemc.client.screen.InputDialogScreen;
-import de.rolandsw.schedulemc.economy.EconomyManager;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.network.*;
@@ -38,22 +40,20 @@ import java.util.Set;
 public class SettingsAppScreen extends Screen {
 
     private final Screen parentScreen;
-    private static final int WIDTH = 200;
-    private static final int HEIGHT = 240;
-    private static final int BORDER_SIZE = 5;
+    private static final int WIDTH = 240;
+    private static final int HEIGHT = 232;
     private static final int MARGIN_TOP = 5;
-    private static final int MARGIN_BOTTOM = 60;
 
     // Tab-System
     private int currentTab = 0;
     private static final int TAB_HEIGHT = 22;
-    private static final int TAB_WIDTH = 58;
+    private static final int[] TAB_WIDTHS = {52, 90, 62};
 
     // Scrolling
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private static final int SCROLL_SPEED = 15;
-    private static final int CONTENT_HEIGHT = 160;
+    private static final int CONTENT_HEIGHT = HEIGHT - 84;
 
     private int leftPos;
     private int topPos;
@@ -202,9 +202,7 @@ public class SettingsAppScreen extends Screen {
         this.waterWarningThreshold = ClientPlayerSettings.waterThreshold;
 
         this.leftPos = (this.width - WIDTH) / 2;
-
-        // Positioniere oben mit Margin
-        this.topPos = MARGIN_TOP;
+        this.topPos = PhoneScreen.top(this.height);
 
         // Cache data
         refreshData();
@@ -270,22 +268,24 @@ public class SettingsAppScreen extends Screen {
         String[] tabKeys = {"gui.app.settings.tab.plot", "gui.app.settings.tab.notification", "gui.app.settings.tab.account"};
         for (int i = 0; i < tabKeys.length; i++) {
             final int tabIndex = i;
-            addRenderableWidget(Button.builder(
-                Component.translatable(tabKeys[i]),
+            int tabX = leftPos + 10;
+            for (int k = 0; k < i; k++) tabX += TAB_WIDTHS[k];
+            UiButton tab = addRenderableWidget(new UiButton(tabX, topPos + 28, TAB_WIDTHS[i] - 2, TAB_HEIGHT, Component.translatable(tabKeys[i]),
                 button -> {
                     currentTab = tabIndex;
+                    children().forEach(w -> { if (w instanceof UiButton b) b.setSelected(b == button); });
                     scrollOffset = 0;
                     refreshData();
-                }
-            ).bounds(leftPos + 10 + (i * TAB_WIDTH), topPos + 30, TAB_WIDTH - 2, TAB_HEIGHT).build());
+                }, UiButton.Style.TAB));
+            tab.setSelected(i == currentTab);
         }
 
         // Zurück-Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.back_arrows"), button -> {
+        addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18, Component.translatable("gui.common.back"), button -> {
             if (minecraft != null) {
                 minecraft.setScreen(parentScreen);
             }
-        }).bounds(leftPos + 10, topPos + HEIGHT - 30, 80, 20).build());
+        }, UiButton.Style.NORMAL));
     }
 
     /**
@@ -314,27 +314,13 @@ public class SettingsAppScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(guiGraphics);
 
-        // Smartphone-Hintergrund
-        guiGraphics.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFF2A2A2A);
-
-        // Header
-        guiGraphics.fill(leftPos, topPos, leftPos + WIDTH, topPos + 28, 0xFF1A1A1A);
-        guiGraphics.drawCenteredString(this.font, cachedTitle, leftPos + WIDTH / 2, topPos + 10, 0xFFFFFF);
-
-        // Tab-Hintergrund (aktiver Tab hervorheben)
-        for (int i = 0; i < 3; i++) {
-            int tabX = leftPos + 10 + (i * TAB_WIDTH);
-            int tabY = topPos + 30;
-            if (i == currentTab) {
-                guiGraphics.fill(tabX - 1, tabY - 1, tabX + TAB_WIDTH - 1, tabY + TAB_HEIGHT + 1, 0xFF4A90E2);
-            }
-        }
+        PhoneScreen.chrome(guiGraphics, this.font, leftPos, topPos, cachedTitle);
 
         // Content-Bereich
         int contentY = topPos + 55;
-        int contentEndY = topPos + HEIGHT - 40;
+        int contentEndY = topPos + HEIGHT - 29;
 
+        guiGraphics.enableScissor(leftPos, contentY, leftPos + WIDTH, contentEndY);
         // Clear clickable regions
         clickableRegions.clear();
 
@@ -346,6 +332,7 @@ public class SettingsAppScreen extends Screen {
             default -> {}
         }
 
+        guiGraphics.disableScissor();
         // Scroll-Indikator
         if (maxScroll > 0) {
             int scrollBarHeight = Math.max(20, CONTENT_HEIGHT * CONTENT_HEIGHT / (CONTENT_HEIGHT + maxScroll));
@@ -497,14 +484,14 @@ public class SettingsAppScreen extends Screen {
         Set<String> trustedPlayers = currentPlot.getTrustedPlayers();
         if (trustedPlayers.isEmpty()) {
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, cachedNoTrusted, leftPos + 15, y, 0x666666);
+                guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedNoTrusted, WIDTH - 30), leftPos + 15, y, 0x666666);
             }
             y += 12;
             contentHeight += 12;
         } else {
             for (String trusted : trustedPlayers) {
                 if (y >= startY - 30 && y < endY + 30) {
-                    guiGraphics.drawString(this.font, "§a● §f" + trusted, leftPos + 20, y, 0xFFFFFF);
+                    guiGraphics.drawString(this.font, "§a● §f" + currentPlot.getTrustedName(trusted), leftPos + 20, y, 0xFFFFFF);
 
                     // ✅ Remove button
                     int btnX = leftPos + WIDTH - 50;
@@ -526,7 +513,7 @@ public class SettingsAppScreen extends Screen {
                 minecraft.setScreen(new InputDialogScreen(this, Component.translatable("gui.app.settings.trust_player").getString(), Component.translatable("gui.app.settings.enter_username").getString(),
                     InputDialogScreen.InputType.TEXT, playerName -> {
                         PlotNetworkHandler.sendToServer(new PlotTrustPacket(plotId, playerName, PlotTrustPacket.TrustAction.ADD));
-                    }));
+                    }).limit(16));
             }));
         }
         y += 30;
@@ -548,7 +535,7 @@ public class SettingsAppScreen extends Screen {
         contentHeight += 15;
 
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedCurrent + currentPlot.getPlotName(), leftPos + 15, y, 0xFFFFFF);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedCurrent + currentPlot.getPlotName(), WIDTH - 30), leftPos + 15, y, 0xFFFFFF);
         }
         y += 12;
         contentHeight += 12;
@@ -560,7 +547,7 @@ public class SettingsAppScreen extends Screen {
                 minecraft.setScreen(new InputDialogScreen(this, Component.translatable("gui.app.settings.rename_plot").getString(), Component.translatable("gui.app.settings.enter_new_name").getString(),
                     InputDialogScreen.InputType.TEXT, newName -> {
                         PlotNetworkHandler.sendToServer(new PlotRenamePacket(plotId, newName));
-                    }));
+                    }).limit(32));
             }));
         }
         y += 25;
@@ -584,7 +571,7 @@ public class SettingsAppScreen extends Screen {
         String desc = currentPlot.getDescription();
         if (desc != null && !desc.isEmpty()) {
             if (y >= startY - 10 && y < endY) {
-                guiGraphics.drawString(this.font, "§7" + desc, leftPos + 15, y, 0xAAAAAA);
+                guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, "§7" + desc, WIDTH - 30), leftPos + 15, y, 0xAAAAAA);
             }
             y += 12;
             contentHeight += 12;
@@ -603,7 +590,7 @@ public class SettingsAppScreen extends Screen {
                 minecraft.setScreen(new InputDialogScreen(this, Component.translatable("gui.app.settings.description_label").getString(), Component.translatable("gui.app.settings.enter_description").getString(),
                     InputDialogScreen.InputType.TEXT, description -> {
                         PlotNetworkHandler.sendToServer(new PlotDescriptionPacket(plotId, description));
-                    }));
+                    }).limit(16));
             }));
         }
         y += 30;
@@ -626,8 +613,8 @@ public class SettingsAppScreen extends Screen {
 
         if (y >= startY - 10 && y < endY) {
             guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 30, 0x44330000);
-            guiGraphics.drawString(this.font, cachedWarningIrreversible, leftPos + 15, y + 5, 0x666666);
-            guiGraphics.drawString(this.font, cachedReturnedToServer, leftPos + 15, y + 15, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedWarningIrreversible, WIDTH - 30), leftPos + 15, y + 5, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedReturnedToServer, WIDTH - 30), leftPos + 15, y + 15, 0x666666);
         }
         y += 35;
         contentHeight += 35;
@@ -682,13 +669,13 @@ public class SettingsAppScreen extends Screen {
 
         // Info über Warnungen
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedWarningsInfo1, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedWarningsInfo1, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 11;
         contentHeight += 11;
 
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedWarningsInfo2, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedWarningsInfo2, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 18;
         contentHeight += 18;
@@ -768,13 +755,13 @@ public class SettingsAppScreen extends Screen {
 
         // Info-Text
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedThresholdInfo1, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedThresholdInfo1, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 11;
         contentHeight += 11;
 
         if (y >= startY - 10 && y < endY) {
-            guiGraphics.drawString(this.font, cachedThresholdInfo2, leftPos + 15, y, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedThresholdInfo2, WIDTH - 30), leftPos + 15, y, 0x666666);
         }
         y += 20;
         contentHeight += 20;
@@ -796,9 +783,9 @@ public class SettingsAppScreen extends Screen {
 
         if (y >= startY - 10 && y < endY) {
             guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 45, 0x44330000);
-            guiGraphics.drawString(this.font, cachedHeatInfo1, leftPos + 15, y + 5, 0x666666);
-            guiGraphics.drawString(this.font, cachedHeatInfo2, leftPos + 15, y + 15, 0x666666);
-            guiGraphics.drawString(this.font, cachedHeatThreshold, leftPos + 15, y + 30, 0xAA5555);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedHeatInfo1, WIDTH - 30), leftPos + 15, y + 5, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedHeatInfo2, WIDTH - 30), leftPos + 15, y + 15, 0x666666);
+            guiGraphics.drawString(this.font, de.rolandsw.schedulemc.client.gui.theme.UiTheme.fit(this.font, cachedHeatThreshold, WIDTH - 30), leftPos + 15, y + 30, 0xAA5555);
         }
         y += 50;  // NOPMD
         contentHeight += 50;
@@ -828,7 +815,7 @@ public class SettingsAppScreen extends Screen {
             // ✅ Lade echten Kontostand von EconomyManager
             double accountBalance = 0.0;
             if (minecraft.player != null) {
-                accountBalance = EconomyManager.getBalance(minecraft.player.getUUID());
+                accountBalance = de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID());
             }
 
             guiGraphics.fill(leftPos + 10, y, leftPos + WIDTH - 10, y + 50, 0x44228B22);
@@ -874,7 +861,8 @@ public class SettingsAppScreen extends Screen {
             }
         }
 
-        double dailyCost = (totalDailyElec * 0.35) + (totalDailyWater * 0.005);
+        double dailyCost = totalDailyElec * de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_ELECTRICITY_PRICE_PER_KWH.get()
+            + totalDailyWater * de.rolandsw.schedulemc.config.ModConfigHandler.COMMON.UTILITY_WATER_PRICE_PER_LITER.get();
         double weeklyCost = dailyCost * 7;
         double monthlyCost = dailyCost * 30;
 
@@ -898,10 +886,10 @@ public class SettingsAppScreen extends Screen {
             guiGraphics.drawString(this.font, cachedMonthlyCostStr, leftPos + 100, y + 31, 0xFFAA00);
 
             // Reichweite - lade echten Kontostand
-            double currentBalance = minecraft.player != null ? EconomyManager.getBalance(minecraft.player.getUUID()) : 0.0;
+            double currentBalance = minecraft.player != null ? de.rolandsw.schedulemc.economy.network.ClientBankDataCache.currentBalance(minecraft.player.getUUID()) : 0.0;
             int daysUntilEmpty = dailyCost > 0 ? (int) (currentBalance / dailyCost) : 999;
-            String reichweiteColor = daysUntilEmpty < 7 ? "§c" : (daysUntilEmpty < 30 ? "§e" : "§a");
-            guiGraphics.drawString(this.font, cachedRange + reichweiteColor + daysUntilEmpty + cachedDays, leftPos + 15, y + 44, 0x888888);
+            String rangeColor = daysUntilEmpty < 7 ? "§c" : (daysUntilEmpty < 30 ? "§e" : "§a");
+            guiGraphics.drawString(this.font, cachedRange + rangeColor + daysUntilEmpty + cachedDays, leftPos + 15, y + 44, 0x888888);
         }
         y += 60;
         contentHeight += 60;
@@ -978,7 +966,7 @@ public class SettingsAppScreen extends Screen {
         if (button == 0) { // Left click
             // Check sliders first
             for (SliderRegion slider : sliderRegions) {
-                if (slider.contains((int) mouseX, (int) mouseY)) {
+                if (mouseY >= topPos + 55 && mouseY < topPos + HEIGHT - 29 && slider.contains((int) mouseX, (int) mouseY)) {
                     double newValue = slider.getValue((int) mouseX);
                     slider.onValueChange.accept(newValue);
                     return true;
@@ -987,7 +975,7 @@ public class SettingsAppScreen extends Screen {
 
             // Then check regular clickable regions
             for (ClickableRegion region : clickableRegions) {
-                if (region.contains((int) mouseX, (int) mouseY)) {
+                if (mouseY >= topPos + 55 && mouseY < topPos + HEIGHT - 29 && region.contains((int) mouseX, (int) mouseY)) {
                     region.onClick.run();
                     return true;
                 }

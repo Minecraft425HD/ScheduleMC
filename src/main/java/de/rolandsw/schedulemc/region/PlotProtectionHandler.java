@@ -7,8 +7,6 @@ import org.slf4j.Logger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
@@ -166,24 +164,63 @@ public class PlotProtectionHandler {
                 return;
             }
 
+            // Grundstuecke mit Besitzer regelt BlockProtectionHandler (Gang-Lager, Missionen, Brandstiftung)
+            if (plot.hasOwner()) {
+                return;
+            }
+
             // Prüfe Rechte im Plot
             if (!plot.hasAccess(serverPlayer.getUUID(), pos)) {
-                // Nur bei bestimmten Blöcken blocken (Türen, Truhen, etc.)
-                String blockName = event.getLevel().getBlockState(pos).getBlock().getDescriptionId();
-
-                if (blockName.contains("door") ||
-                    blockName.contains("chest") ||
-                    blockName.contains("furnace") ||
-                    blockName.contains("button") ||
-                    blockName.contains("lever") ||
-                    blockName.contains("trapdoor") ||
-                    blockName.contains("fence_gate")) {
+                net.minecraft.world.level.block.state.BlockState state = event.getLevel().getBlockState(pos);
+                if (isRestricted(state) && !hasLock(event.getLevel(), pos, state)) {
 
                     event.setCanceled(true);
                     serverPlayer.sendSystemMessage(Component.translatable("message.plot.belongs_to_owner", plot.getOwnerName()));
                 }
             }
         });
+    }
+
+    /** Tueren, Truhen und Schalter auf noch nicht verkauften Grundstuecken. Geheimbloecke regeln sich selbst. */
+    private static boolean isRestricted(net.minecraft.world.level.block.state.BlockState state) {
+        if (state.getBlock() instanceof de.rolandsw.schedulemc.secretdoors.blocks.AbstractSecretDoorBlock
+                || state.getBlock() instanceof de.rolandsw.schedulemc.secretdoors.blocks.HiddenSwitchBlock) {
+            return false;
+        }
+        String name = state.getBlock().getDescriptionId();
+        return name.contains("door") || name.contains("chest") || name.contains("furnace") || name.contains("button")
+            || name.contains("lever") || name.contains("fence_gate");
+    }
+
+    public static boolean hasLock(net.minecraft.world.level.Level level, BlockPos pos,
+                                   net.minecraft.world.level.block.state.BlockState state) {
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) return false;
+        de.rolandsw.schedulemc.lock.LockManager locks = de.rolandsw.schedulemc.lock.LockManager.getInstance();
+        if (locks == null) return false;
+        BlockPos lower = state.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+            == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER ? pos.below() : pos;
+        return locks.getLock(level.dimension().location().toString(), lower.getX(), lower.getY(), lower.getZ()) != null;
+    }
+
+    /** Eimer: weder auf fremdem Grund schoepfen oder giessen, noch ausserhalb giessen. */
+    @SubscribeEvent
+    public static void onFillBucket(net.minecraftforge.event.entity.player.FillBucketEvent event) {
+        if (!ENABLE_WORLD_PROTECTION || !(event.getEntity() instanceof ServerPlayer player) || player.hasPermissions(2)
+                || !(event.getTarget() instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            return;
+        }
+        boolean scooping = event.getEmptyBucket().is(net.minecraft.world.item.Items.BUCKET);
+        for (BlockPos pos : new BlockPos[]{hit.getBlockPos(), hit.getBlockPos().relative(hit.getDirection())}) {
+            PlotRegion plot = PlotManager.getPlotAt(pos);
+            if (plot == null ? !scooping : !plot.hasAccess(player.getUUID(), pos)) {
+                event.setCanceled(true);
+                player.sendSystemMessage(plot == null
+                    ? Component.translatable("message.plot.cannot_build_buy_plot")
+                    : Component.translatable("message.plot.belongs_to_owner", String.valueOf(plot.getOwnerName())));
+                return;
+            }
+        }
     }
 
     /**
@@ -194,54 +231,9 @@ public class PlotProtectionHandler {
         EventHelper.handleEvent(() -> {
             if (!ENABLE_WORLD_PROTECTION) return;
 
-            BlockPos explosionPos = BlockPos.containing(event.getExplosion().getPosition());
-            PlotRegion plot = PlotManager.getPlotAt(explosionPos);
-
-            if (plot != null) {
-                // Explosion in Plot → Verhindere Block-Schaden
-                event.getAffectedBlocks().clear();
-
-                LOGGER.debug("[PLOT-PROTECTION] Explosion in Plot {} verhindert bei {}",
-                    plot.getPlotId(), explosionPos.toShortString());
-            }
+            // Weltschutz: Explosionen (auch Granaten) zerstoeren keine Bloecke
+            event.getAffectedBlocks().clear();
         }, "onExplosion");
     }
 
-    /**
-     * Hilfsmethode: Gibt Plot-Info für Spieler zurück
-     */
-    public static String getPlotInfo(BlockPos pos) {
-        PlotRegion plot = PlotManager.getPlotAt(pos);
-
-        if (plot == null) {
-            return Component.translatable("message.plot.info_no_plot").getString();
-        }
-
-        StringBuilder info = new StringBuilder();
-        String plotName = plot.getPlotName();
-        if (plotName == null || plotName.isEmpty()) {
-            plotName = Component.translatable("plot.unnamed").getString();
-        }
-        info.append("§e").append(plotName).append('\n');
-
-        String ownerName = plot.hasOwner() ? plot.getOwnerName() : Component.translatable("plot.no_owner").getString();
-        info.append(Component.translatable("message.plot.info_owner", ownerName).getString()).append('\n');
-
-        if (plot.isForSale()) {
-            info.append(Component.translatable("message.plot.info_for_sale", plot.getSalePrice()).getString()).append('\n');
-        }
-
-        if (plot.isForRent()) {
-            info.append(Component.translatable("message.plot.info_for_rent", plot.getRentPricePerDay()).getString()).append('\n');
-        }
-
-        if (plot.isRented()) {
-            info.append(Component.translatable("message.plot.info_rented_days", plot.getRentDaysLeft()).getString()).append('\n');
-        }
-
-        info.append(Component.translatable("message.plot.info_rating", plot.getRatingStars(), plot.getRatingCount()).getString()).append('\n');
-        info.append(Component.translatable("message.plot.info_size", plot.getVolume()).getString());
-
-        return info.toString();
-    }
 }

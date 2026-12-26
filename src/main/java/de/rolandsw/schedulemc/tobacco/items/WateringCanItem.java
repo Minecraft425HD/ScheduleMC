@@ -31,14 +31,6 @@ public class WateringCanItem extends Item {
         return stack;
     }
     
-    /**
-     * Erstellt leere Gießkanne
-     */
-    public static ItemStack createEmpty() {
-        ItemStack stack = new ItemStack(TobaccoItems.WATERING_CAN.get());
-        setWaterLevel(stack, 0);
-        return stack;
-    }
     
     /**
      * Setzt Wasserlevel

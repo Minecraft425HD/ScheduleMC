@@ -46,7 +46,7 @@ public class DeleteRecurringPaymentPacket {
                 // Erfolgs-Nachricht
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.YELLOW));
-                player.sendSystemMessage(Component.literal("🗑 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.RED)
                     .append(Component.translatable("message.bank.order_deleted")
                         .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)));
@@ -56,6 +56,7 @@ public class DeleteRecurringPaymentPacket {
                         .withStyle(ChatFormatting.DARK_GRAY)));
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.YELLOW));
+                de.rolandsw.schedulemc.economy.network.RequestBankDataPacket.sendBankDataToClient(player);
             } else {
                 // Fehler
                 player.sendSystemMessage(Component.translatable("message.bank.standing_order_not_found")

@@ -1,22 +1,11 @@
 package de.rolandsw.schedulemc.production.blockentity;
 
-import de.rolandsw.schedulemc.cannabis.CannabisQuality;
-import de.rolandsw.schedulemc.cannabis.CannabisStrain;
-import de.rolandsw.schedulemc.cannabis.blocks.CannabisPlantBlock;
-import de.rolandsw.schedulemc.coca.CocaType;
-import de.rolandsw.schedulemc.coca.blocks.CocaPlantBlock;
-import de.rolandsw.schedulemc.config.ModConfigHandler;
-import de.rolandsw.schedulemc.mushroom.MushroomType;
-import de.rolandsw.schedulemc.poppy.PoppyType;
-import de.rolandsw.schedulemc.poppy.blocks.PoppyPlantBlock;
 import de.rolandsw.schedulemc.production.core.PotType;
 import de.rolandsw.schedulemc.production.data.PlantPotData;
 import de.rolandsw.schedulemc.production.growth.PlantGrowthHandler;
 import de.rolandsw.schedulemc.production.growth.PlantGrowthHandlerFactory;
 import de.rolandsw.schedulemc.production.nbt.PlantSerializer;
 import de.rolandsw.schedulemc.production.nbt.PlantSerializerFactory;
-import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
-import de.rolandsw.schedulemc.tobacco.TobaccoType;
 import de.rolandsw.schedulemc.tobacco.blockentity.TobaccoBlockEntities;
 import de.rolandsw.schedulemc.tobacco.blocks.GrowLightSlabBlock;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -62,7 +51,10 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         tickCounter++;
 
@@ -81,7 +73,8 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
                     if (!handler.canGrow(level, worldPosition, potData)) {  // NOPMD
                         // Licht nicht ausreichend
                     } else {
-                        double lightSpeedMultiplier = getLightSpeedMultiplier();
+                        double lightSpeedMultiplier = potData.hasMushroomPlant()
+                        ? getMushroomSpeedMultiplier() : getLightSpeedMultiplier();
                         if (lightSpeedMultiplier <= 0) {
                             // Kein Licht (Nacht oder innen ohne Growlight): kein Wachstum
                         } else {
@@ -212,8 +205,17 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         }
 
         // Pflanzen-Daten laden (Strategy Pattern - eliminiert ~130 Zeilen Duplikation)
+        // Aussaat beim Laden darf nicht an verbrauchter Erde scheitern
+        double savedSoil = potData.getSoilLevelExact();
+        boolean savedHasSoil = potData.hasSoil();
+        potData.setSoilLevel(potData.getMaxSoil());
         for (PlantSerializer serializer : PlantSerializerFactory.getAllSerializers()) {
             serializer.loadPlant(potData, tag);
+        }
+
+        potData.setSoilLevel(savedHasSoil ? savedSoil : 0);
+        if (tag.contains("SoilLevelAtPlanting")) {
+            potData.setSoilLevelAtPlanting(tag.getDouble("SoilLevelAtPlanting"));
         }
 
         // Mist-Status laden (falls nicht durch Pilz gesetzt)
@@ -231,6 +233,29 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         }
     }
 
+
+    /** Pilze wachsen im Dunkeln; die Lichtgrenze prueft der MushroomGrowthHandler. */
+    private double getMushroomSpeedMultiplier() {
+        var lamp = matchingClimateLamp();
+        return 0.5 * (1.0 + (lamp == null ? 0.0 : lamp.getGrowthBonus()));
+    }
+
+    /** Beste Klimalampe neben dem Topf, deren Modus zur Pilzsorte passt, sonst null. */
+    public de.rolandsw.schedulemc.mushroom.blocks.ClimateLampTier matchingClimateLamp() {
+        if (level == null || !potData.hasMushroomPlant()) return null;
+        var needed = de.rolandsw.schedulemc.mushroom.blockentity.ClimateLampBlockEntity
+            .modeFor(potData.getMushroomPlant().getType());
+        de.rolandsw.schedulemc.mushroom.blocks.ClimateLampTier best = null;
+        for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (level.getBlockEntity(worldPosition.relative(direction))
+                    instanceof de.rolandsw.schedulemc.mushroom.blockentity.ClimateLampBlockEntity lamp
+                    && lamp.getCurrentMode() == needed
+                    && (best == null || lamp.getTier().ordinal() > best.ordinal())) {
+                best = lamp.getTier();
+            }
+        }
+        return best;
+    }
 
     /**
      * Berechnet Wachstumsgeschwindigkeits-Multiplikator basierend auf Licht
@@ -261,27 +286,6 @@ public class PlantPotBlockEntity extends BlockEntity implements IUtilityConsumer
         }
 
         // Innen ohne Grow Light: kein aktives Wachstum
-        return 0.0;
-    }
-
-    /**
-     * Holt Qualitätsbonus von Grow Light (nur Premium)
-     * Prüft 2-3 Blöcke über dem Topf (wo das Grow Light platziert werden kann)
-     */
-    public double getGrowLightQualityBonus() {
-        if (level == null) return 0.0;
-
-        // Prüfe 2-3 Blöcke über dem Topf
-        for (int yOffset = 2; yOffset <= 3; yOffset++) {
-            BlockPos growLightPos = worldPosition.above(yOffset);
-            BlockState checkState = level.getBlockState(growLightPos);
-            Block checkBlock = checkState.getBlock();
-
-            if (checkBlock instanceof GrowLightSlabBlock growLight) {
-                return growLight.getTier().getQualityBonus();
-            }
-        }
-
         return 0.0;
     }
 

@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.npc.crime.prison.client;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.npc.crime.prison.network.PayBailPacket;
 import de.rolandsw.schedulemc.npc.crime.prison.network.PrisonNetworkHandler;
 import de.rolandsw.schedulemc.util.MoneyFormat;
@@ -18,11 +20,11 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class PrisonScreen extends Screen {
 
     private static final int BACKGROUND_WIDTH = 300;
-    private static final int BACKGROUND_HEIGHT = 280;
+    private static final int BACKGROUND_HEIGHT = 236;
 
-    private static final int COLOR_BACKGROUND = 0xDD1a1a1a;
-    private static final int COLOR_HEADER = 0xFF8B0000;
-    private static final int COLOR_PROGRESS_BG = 0xFF333333;
+    private static final int COLOR_BACKGROUND = UiTheme.BG;
+    private static final int COLOR_HEADER = UiTheme.SURFACE;
+    private static final int COLOR_PROGRESS_BG = UiTheme.SLOT;
     private static final int COLOR_PROGRESS_FILL = 0xFF4CAF50;
     private static final int COLOR_TEXT = 0xFFFFFFFF;
     private static final int COLOR_TEXT_GRAY = 0xFFAAAAAA;
@@ -120,15 +122,14 @@ public class PrisonScreen extends Screen {
         this.leftPos = (this.width - BACKGROUND_WIDTH) / 2;
         this.topPos = (this.height - BACKGROUND_HEIGHT) / 2;
 
-        this.bailButton = addRenderableWidget(Button.builder(
-            Component.translatable("screen.prison.pay_bail_button"),
-            this::onBailButtonClick
-        ).bounds(
+        this.bailButton = addRenderableWidget(new UiButton(
             leftPos + 50,
-            topPos + BACKGROUND_HEIGHT - 80,
+            topPos + BACKGROUND_HEIGHT - 52,
             BACKGROUND_WIDTH - 100,
-            30
-        ).build());
+            20,
+            Component.translatable("screen.prison.pay_bail_button"),
+            this::onBailButtonClick,
+            UiButton.Style.PRIMARY));
 
         updateBailButton();
     }
@@ -160,9 +161,9 @@ public class PrisonScreen extends Screen {
     }
 
     private void renderCellInfo(GuiGraphics graphics) {
-        int y = topPos + 50;
+        int y = topPos + 40;
 
-        graphics.fill(leftPos + 20, y, leftPos + BACKGROUND_WIDTH - 20, y + 70, 0xFF2a2a2a);
+        graphics.fill(leftPos + 20, y, leftPos + BACKGROUND_WIDTH - 20, y + 70, UiTheme.SURFACE);
 
         String cellText = Component.translatable("screen.prison.cell", cellNumber).getString();
         int cellWidth = font.width(cellText);
@@ -192,9 +193,9 @@ public class PrisonScreen extends Screen {
     }
 
     private void renderBailSection(GuiGraphics graphics) {
-        int y = topPos + 130;
+        int y = topPos + 116;
 
-        graphics.fill(leftPos + 20, y, leftPos + BACKGROUND_WIDTH - 20, y + 1, 0xFF555555);
+        graphics.fill(leftPos + 20, y, leftPos + BACKGROUND_WIDTH - 20, y + 1, UiTheme.LINE);
 
         y += 10;
         graphics.drawString(font, Component.translatable("screen.prison.bail_header").getString(), leftPos + 25, y, COLOR_TEXT_GOLD, true);
@@ -211,7 +212,10 @@ public class PrisonScreen extends Screen {
         y += 14;
         long currentTick = getCurrentGameTime();
 
-        if (bailAvailable || currentTick >= bailAvailableAtTick) {
+        if (bailAmount <= 0) {
+            graphics.drawString(font, Component.translatable("screen.prison.status_no_bail").getString(),
+                leftPos + 25, y, COLOR_TEXT_GRAY, false);
+        } else if (bailAvailable || currentTick >= bailAvailableAtTick) {
             bailAvailable = true;
             graphics.drawString(font, Component.translatable("screen.prison.status_label").getString(), leftPos + 25, y, COLOR_TEXT_GRAY, false);
             graphics.drawString(font, Component.translatable("screen.prison.status_available").getString(), leftPos + 120, y, COLOR_TEXT_GREEN, false);
@@ -222,13 +226,13 @@ public class PrisonScreen extends Screen {
             int waitSec = waitSeconds % 60;
 
             graphics.drawString(font, Component.translatable("screen.prison.status_label").getString(), leftPos + 25, y, COLOR_TEXT_GRAY, false);
-            graphics.drawString(font, Component.translatable("screen.prison.status_wait", waitMin, waitSec).getString(),
+            graphics.drawString(font, Component.translatable("screen.prison.status_wait", waitMin, String.format("%02d", waitSec)).getString(),
                 leftPos + 120, y, COLOR_TEXT_GRAY, false);
         }
     }
 
     private void renderHintText(GuiGraphics graphics) {
-        int y = topPos + BACKGROUND_HEIGHT - 35;
+        int y = topPos + BACKGROUND_HEIGHT - 28;
 
         String hint1 = Component.translatable("screen.prison.hint_line1").getString();
         String hint2 = Component.translatable("screen.prison.hint_line2").getString();
@@ -257,6 +261,10 @@ public class PrisonScreen extends Screen {
 
     private void updateBailButton() {
         if (bailButton != null) {
+            if (bailAmount <= 0) { // Schuldhaft
+                bailButton.visible = false;
+                return;
+            }
             boolean canAfford = playerBalance >= bailAmount;
             bailButton.active = bailAvailable && canAfford;
 
@@ -281,16 +289,17 @@ public class PrisonScreen extends Screen {
         button.setMessage(Component.translatable("screen.prison.processing"));
     }
 
+    /** Live update of the bank balance (sent periodically by the server while jailed). */
+    public void updateBalance(double newBalance) {
+        this.playerBalance = newBalance;
+        updateBailButton();
+    }
+
     public void allowClose() {
         this.canClose = true;
         if (minecraft != null) {
             minecraft.setScreen(null);
         }
-    }
-
-    public void updateBalance(double newBalance) {
-        this.playerBalance = newBalance;
-        updateBailButton();
     }
 
     private long getCurrentGameTime() {

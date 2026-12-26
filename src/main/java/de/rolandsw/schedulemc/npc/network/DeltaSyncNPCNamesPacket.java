@@ -62,11 +62,4 @@ public class DeltaSyncNPCNamesPacket extends AbstractPacket {
         }
     }
 
-    public Operation getOperation() {
-        return operation;
-    }
-
-    public Set<String> getNames() {
-        return names;
-    }
 }

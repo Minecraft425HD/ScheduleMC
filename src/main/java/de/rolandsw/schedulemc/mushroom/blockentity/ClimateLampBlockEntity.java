@@ -29,7 +29,9 @@ public class ClimateLampBlockEntity extends BlockEntity implements IUtilityConsu
     }
 
     public ClimateLampBlockEntity(BlockPos pos, BlockState state) {
-        this(pos, state, ClimateLampTier.SMALL);
+        // nach dem Laden muss die Stufe aus dem Block kommen
+        this(pos, state, state.getBlock() instanceof de.rolandsw.schedulemc.mushroom.blocks.ClimateLampBlock lamp
+            ? lamp.getTier() : ClimateLampTier.SMALL);
     }
 
     public ClimateLampTier getTier() {
@@ -80,6 +82,15 @@ public class ClimateLampBlockEntity extends BlockEntity implements IUtilityConsu
     /**
      * Erkennt welcher Modus für benachbarte Pilze benötigt wird
      */
+    /** Temperatur, die eine Pilzsorte braucht. */
+    public static TemperatureMode modeFor(MushroomType type) {
+        return switch (type) {
+            case AZURESCENS -> TemperatureMode.COLD;
+            case MEXICANA -> TemperatureMode.WARM;
+            default -> TemperatureMode.OFF;
+        };
+    }
+
     private TemperatureMode detectNeededMode() {
         if (level == null) return TemperatureMode.OFF;
 
@@ -96,17 +107,7 @@ public class ClimateLampBlockEntity extends BlockEntity implements IUtilityConsu
                     var mushroom = potData.getMushroomPlant();
 
                     // Azurescens braucht Kälte
-                    if (mushroom.getType() == MushroomType.AZURESCENS) {
-                        return TemperatureMode.COLD;
-                    }
-
-                    // Mexicana braucht Wärme
-                    if (mushroom.getType() == MushroomType.MEXICANA) {
-                        return TemperatureMode.WARM;
-                    }
-
-                    // Cubensis ist neutral
-                    return TemperatureMode.OFF;
+                    return modeFor(mushroom.getType());
                 }
             }
         }

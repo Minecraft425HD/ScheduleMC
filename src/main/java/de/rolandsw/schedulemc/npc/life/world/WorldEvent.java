@@ -166,13 +166,18 @@ public class WorldEvent {
     // EFFECTS
     // ═══════════════════════════════════════════════════════════
 
+    /** Mitte des laufenden Tages: sonst haette ein eintaegiges Ereignis nie eine Wirkung. */
+    private float effectProgress(long currentDay) {
+        return (currentDay - startDay + 0.5f) / Math.max(1, durationDays);
+    }
+
     /**
      * Berechnet den aktuellen Preismodifikator
      */
     public float getCurrentPriceModifier(long currentDay) {
         if (!hasStarted(currentDay) || isExpired(currentDay)) return 1.0f;
 
-        float progress = getProgress(currentDay);
+        float progress = effectProgress(currentDay);
 
         // Intensität nimmt zu Beginn zu und gegen Ende ab
         float effectIntensity;
@@ -194,7 +199,7 @@ public class WorldEvent {
     public float getCurrentMoodEffect(long currentDay) {
         if (!hasStarted(currentDay) || isExpired(currentDay)) return 0;
 
-        float progress = getProgress(currentDay);
+        float progress = effectProgress(currentDay);
         float effectIntensity = progress < 0.2f ? progress / 0.2f :
                                (progress > 0.8f ? (1.0f - progress) / 0.2f : 1.0f);
 
@@ -219,14 +224,7 @@ public class WorldEvent {
     public long getStartDay() { return startDay; }
     public int getDurationDays() { return durationDays; }
 
-    @Nullable public BlockPos getEpicenter() { return epicenter; }
-    public void setEpicenter(BlockPos epicenter) { this.epicenter = epicenter; }
-
-    public int getRadius() { return radius; }
-    public void setRadius(int radius) { this.radius = radius; }
-
     public float getIntensity() { return intensity; }
-    public void setIntensity(float intensity) { this.intensity = Math.max(0, Math.min(1, intensity)); }
 
     public boolean isAnnounced() { return announced; }
     public void setAnnounced(boolean announced) { this.announced = announced; }

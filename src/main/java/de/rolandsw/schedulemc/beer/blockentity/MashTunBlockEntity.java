@@ -49,7 +49,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -77,10 +77,11 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerGrain = itemHandler.getStackInSlot(0);
         ItemStack handlerWater = itemHandler.getStackInSlot(1);
 
-        if (!handlerGrain.isEmpty() && maltedGrainStack.isEmpty()) {
+        if (!handlerGrain.isEmpty() && !ItemStack.isSameItemSameTags(maltedGrainStack, handlerGrain)) {
             maltedGrainStack = handlerGrain.copy();
 
             // Extract quality from NBT
@@ -101,19 +102,22 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
             maltedGrainStack = handlerGrain.copy();
         }
 
-        if (!handlerWater.isEmpty() && waterBucketStack.isEmpty()) {
+        if (!handlerWater.isEmpty() && !ItemStack.isSameItemSameTags(waterBucketStack, handlerWater)) {
             waterBucketStack = handlerWater.copy();
         } else if (handlerWater.isEmpty()) {
             waterBucketStack = ItemStack.EMPTY;
         } else {
             waterBucketStack = handlerWater.copy();
         }
+        outputStack = itemHandler.getStackInSlot(2).copy();
     }
 
     private void syncToHandler() {
-        itemHandler.setStackInSlot(0, maltedGrainStack.copy());
-        itemHandler.setStackInSlot(1, waterBucketStack.copy());
-        itemHandler.setStackInSlot(2, outputStack.copy());
+        writeHandler(() -> {
+            itemHandler.setStackInSlot(0, maltedGrainStack.copy());
+            itemHandler.setStackInSlot(1, waterBucketStack.copy());
+            itemHandler.setStackInSlot(2, outputStack.copy());
+        });
     }
 
     public int getMashingProgressValue() {
@@ -125,8 +129,12 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         boolean changed = false;
 
@@ -136,7 +144,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
         lastGameTime = now;
         if (ticksPassed == 0) return;
 
-        if (!maltedGrainStack.isEmpty() && !waterBucketStack.isEmpty() && outputStack.isEmpty()) {
+        if (!maltedGrainStack.isEmpty() && waterBucketStack.is(Items.WATER_BUCKET) && outputStack.isEmpty()) {
             int totalTime = getTotalMashingTime();
             int prevProgress = mashingProgress;
             mashingProgress = Math.min(mashingProgress + (int) ticksPassed, totalTime);
@@ -191,7 +199,7 @@ public class MashTunBlockEntity extends AbstractItemHandlerBlockEntity implement
 
     @Override
     public boolean isActivelyConsuming() {
-        return !maltedGrainStack.isEmpty() && !waterBucketStack.isEmpty() && outputStack.isEmpty();
+        return !maltedGrainStack.isEmpty() && waterBucketStack.is(Items.WATER_BUCKET) && outputStack.isEmpty();
     }
 
     @Override

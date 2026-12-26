@@ -82,10 +82,16 @@ public enum GangPerk {
         this.description = description;
     }
 
-    public String getDisplayName() { return displayName; }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
     public PerkBranch getBranch() { return branch; }
     public int getRequiredGangLevel() { return requiredGangLevel; }
-    public String getDescription() { return description; }
+    public String getDescription() { return de.rolandsw.schedulemc.util.Tx.s(description); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component description() { return de.rolandsw.schedulemc.util.Tx.c(description); }
 
     /**
      * Prueft ob dieser Perk mit dem gegebenen Gang-Level und Punktestand freigeschaltet werden kann.
@@ -113,8 +119,14 @@ public enum GangPerk {
             this.description = description;
         }
 
-        public String getDisplayName() { return displayName; }
+        public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
         public String getColorCode() { return colorCode; }
-        public String getDescription() { return description; }
+        public String getDescription() { return de.rolandsw.schedulemc.util.Tx.s(description); }
+
+        /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+        public net.minecraft.network.chat.Component description() { return de.rolandsw.schedulemc.util.Tx.c(description); }
     }
 }

@@ -378,10 +378,3 @@ The economic, crime and production perk bonuses are not yet implemented in game 
 3. **Re-sync** - After restoring, use `/map info` to verify data loaded correctly.
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

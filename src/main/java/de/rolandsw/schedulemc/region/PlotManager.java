@@ -151,6 +151,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         synchronized (PLOT_LOCK) {
             plots.put(plotId, plot);
             spatialIndex.addPlot(plot);
+            PlotRegion.touch();
 
             // Automatisch ShopAccount erstellen für Shop-Plots
             if (type.isShop()) {
@@ -213,19 +214,8 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             }
         }
 
-        // 3. Fallback: Wenn Spatial Index nichts findet, prüfe alle Plots
-        // Dies fängt Edge-Cases ab und wird nur selten ausgeführt
-        for (PlotRegion plot : plots.values()) {
-            if (plot.contains(pos)) {
-                LOGGER.warn("Spatial Index Miss - Plot {} not found in index at position {}",
-                           plot.getPlotId(), pos);
-                // Re-indexiere diesen Plot
-                spatialIndex.addPlot(plot);
-                // In Cache einfügen
-                plotCache.put(pos, plot);
-                return plot;
-            }
-        }
+        // Der Index wird bei jeder Aenderung der Plot-Liste mitgepflegt: was er nicht kennt, ist kein Plot.
+        // (Eine Suche ueber alle Plots waere hier der Normalfall fuer jede Strasse und Wiese.)
 
         return null;
     }
@@ -240,12 +230,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         return plots.get(plotId);
     }
     
-    /**
-     * Prüft ob ein Plot mit dieser ID existiert
-     */
-    public static boolean hasPlot(String plotId) {
-        return plots.containsKey(plotId);
-    }
     
     /**
      * Gibt alle Plots zurück
@@ -268,71 +252,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         return result;
     }
 
-    /**
-     * Gibt alle verfügbaren (kaufbaren) Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static List<PlotRegion> getAvailablePlots() {
-        List<PlotRegion> result = new ArrayList<>();
-        for (PlotRegion p : plots.values()) {
-            if (!p.hasOwner()) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Gibt alle zum Verkauf stehenden Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static List<PlotRegion> getPlotsForSale() {
-        List<PlotRegion> result = new ArrayList<>();
-        for (PlotRegion p : plots.values()) {
-            if (p.isForSale()) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Gibt alle zur Miete stehenden Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static List<PlotRegion> getPlotsForRent() {
-        List<PlotRegion> result = new ArrayList<>();
-        for (PlotRegion p : plots.values()) {
-            if (p.isForRent() && !p.isRented()) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Gibt Top X Plots nach Rating zurück
-     * OPTIMIERT: PriorityQueue für O(n log k) statt O(n log n) Full-Sort
-     */
-    public static List<PlotRegion> getTopRatedPlots(int limit) {
-        // Min-Heap: das schlechteste Element liegt oben, sodass wir es schnell ersetzen können
-        PriorityQueue<PlotRegion> topK = new PriorityQueue<>(limit + 1,
-            Comparator.comparingDouble(PlotRegion::getAverageRating));
-
-        for (PlotRegion p : plots.values()) {
-            if (p.getRatingCount() > 0) {
-                topK.offer(p);
-                if (topK.size() > limit) {
-                    topK.poll(); // Entferne schlechtestes
-                }
-            }
-        }
-
-        // Ergebnis in absteigender Reihenfolge
-        List<PlotRegion> result = new ArrayList<>(topK);
-        result.sort((p1, p2) -> Double.compare(p2.getAverageRating(), p1.getAverageRating()));
-        return result;
-    }
     
     // ═══════════════════════════════════════════════════════════
     // PLOT VERWALTUNG
@@ -353,6 +272,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
 
             plots.put(plot.getPlotId(), plot);
             spatialIndex.addPlot(plot);
+            PlotRegion.touch();
 
             // Invalidiere Cache-Einträge in der Plot-Region
             plotCache.invalidateRegion(plot.getMin(), plot.getMax());
@@ -370,6 +290,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
             PlotRegion removed = plots.remove(plotId);
             if (removed != null) {
                 spatialIndex.removePlot(plotId);
+                PlotRegion.touch();
 
                 // Invalidiere alle Cache-Einträge für diesen Plot
                 plotCache.invalidatePlot(plotId);
@@ -382,13 +303,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         }
     }
     
-    /**
-     * Entfernt einen Plot an einer Position
-     */
-    public static boolean removePlotAt(BlockPos pos) {
-        PlotRegion plot = getPlotAt(pos);
-        return plot != null && removePlot(plot.getPlotId());
-    }
     
     /**
      * Gibt die Anzahl aller Plots zurück
@@ -397,17 +311,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
         return plots.size();
     }
     
-    /**
-     * Gibt die Gesamtfläche aller Plots zurück
-     * OPTIMIERT: Loop statt Stream
-     */
-    public static long getTotalPlotVolume() {
-        long total = 0;
-        for (PlotRegion p : plots.values()) {
-            total += p.getVolume();
-        }
-        return total;
-    }
     
     /**
      * Markiert Daten als geändert
@@ -421,6 +324,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static void rebuildSpatialIndex() {
         spatialIndex.rebuild(plots.values());
+        PlotRegion.touch();
         LOGGER.info("Spatial index manually rebuilt");
     }
 
@@ -432,6 +336,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      * Lädt alle Plots aus der Datei mit Backup-Wiederherstellung
      */
     public static void loadPlots() {
+        de.rolandsw.schedulemc.util.DiskWriter.flush();
         if (!dataFile().exists()) {
             LOGGER.info("Plots file does not exist, creating new");
             dataFile().getParentFile().mkdirs();
@@ -507,6 +412,7 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
 
                 // Spatial Index neu aufbauen
                 spatialIndex.rebuild(plots.values());
+                PlotRegion.touch();
             }
         }
     }
@@ -545,30 +451,17 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static void savePlots() {
         try {
-            dataFile().getParentFile().mkdirs();
-
-            // Erstelle Backup vor dem Speichern (falls Datei existiert)
-            if (dataFile().exists() && dataFile().length() > 0) {
-                BackupManager.createBackup(dataFile());
-            }
-
-            // Temporäre Datei für atomares Schreiben
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(plots, writer);
-                writer.flush();
-            }
-
-            // Atomares Ersetzen
-            java.nio.file.Files.move(tempFile.toPath(), dataFile().toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-
+            // Serialisiert wird sofort, geschrieben (mit Backup, atomar) waehrend des Spiels im Hintergrund
+            byte[] json = GSON.toJson(plots).getBytes(StandardCharsets.UTF_8);
             dirty.set(false);
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(), json, true, error -> {
+                dirty.set(true);
+                isHealthy = false;
+                lastError = "Save failed: " + error.getMessage();
+            });
             isHealthy = true;
             lastError = null;
-            LOGGER.info("Plots saved: {} plots", plots.size());
+            LOGGER.debug("Plots saved: {} plots", plots.size());
 
         } catch (Exception e) {
             LOGGER.error("CRITICAL: Error saving plots", e);
@@ -699,6 +592,34 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
     // UTILITY
     // ═══════════════════════════════════════════════════════════
     
+    /** Serializes the given plots for the client sync (same format as the save file). */
+    public static String toSnapshotJson(java.util.Collection<PlotRegion> snapshot) {
+        // each plot keeps its text until it changes, so it is serialized once and not once per player
+        StringBuilder json = new StringBuilder("{");
+        for (PlotRegion plot : snapshot) {
+            if (json.length() > 1) json.append(',');
+            json.append(GSON.toJson(plot.getPlotId())).append(':').append(plot.syncJson(GSON));
+        }
+        return json.append('}').toString();
+    }
+
+    /**
+     * Client side (dedicated server): replaces the local plot data with the snapshot received from the server.
+     * Never call this on a logical server - it would overwrite the real data.
+     */
+    public static void applyClientSnapshot(String json) {
+        Type mapType = new TypeToken<Map<String, PlotRegion>>(){}.getType();
+        Map<String, PlotRegion> received = GSON.fromJson(json, mapType);
+        if (received == null) return;
+        synchronized (PLOT_LOCK) {
+            plots.clear();
+            plots.putAll(received);
+            spatialIndex.rebuild(plots.values());
+            PlotRegion.touch();
+            plotCache.clear();
+        }
+    }
+
     /**
      * Löscht alle Plots (für Tests/Reset)
      * THREAD-SAFETY: Synchronized um Atomizität zu gewährleisten
@@ -778,13 +699,6 @@ public class PlotManager implements IncrementalSaveManager.ISaveable {
      */
     public static PlotCache.CacheStatistics getCacheStatistics() {
         return plotCache.getStatistics();
-    }
-
-    /**
-     * Setzt Cache-Statistiken zurück
-     */
-    public static void resetCacheStatistics() {
-        plotCache.resetStatistics();
     }
 
     // ═══════════════════════════════════════════════════════════

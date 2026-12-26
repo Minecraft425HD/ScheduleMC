@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -24,11 +23,20 @@ public class ElevatorBlockEntityRenderer implements BlockEntityRenderer<Elevator
     @Override
     public void render(ElevatorBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        Block camoBlock = be.getCamoBlock();
-        BlockState renderState = (camoBlock != null ? camoBlock : Blocks.IRON_BLOCK).defaultBlockState();
+        render(be.getCamoBlock(), be.getBlockState(), poseStack, bufferSource, packedLight, packedOverlay);
+    }
 
-        Minecraft.getInstance().getBlockRenderer()
-            .renderSingleBlock(renderState, poseStack, bufferSource, packedLight, packedOverlay);
+    /** Tarnung zeichnen; ohne Tarnung das eigene Aufzug-Modell (der Block selbst zeichnet sich nicht). */
+    static void render(Block camoBlock, BlockState elevatorState, PoseStack poseStack, MultiBufferSource bufferSource,
+                       int packedLight, int packedOverlay) {
+        var blocks = Minecraft.getInstance().getBlockRenderer();
+        if (camoBlock != null) {
+            blocks.renderSingleBlock(camoBlock.defaultBlockState(), poseStack, bufferSource, packedLight, packedOverlay);
+            return;
+        }
+        blocks.getModelRenderer().renderModel(poseStack.last(), bufferSource.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet()),
+                elevatorState, blocks.getBlockModel(elevatorState), 1.0F, 1.0F, 1.0F, packedLight, packedOverlay,
+                net.minecraftforge.client.model.data.ModelData.EMPTY, null);
     }
 
     @Override

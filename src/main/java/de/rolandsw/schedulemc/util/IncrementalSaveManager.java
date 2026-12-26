@@ -83,6 +83,9 @@ public class IncrementalSaveManager {
     /**
      * Statistiken
      */
+    /** Interval of the unconditional full save. */
+    private static final long FORCE_SAVE_INTERVAL_MS = 5 * 60 * 1000L;
+    private volatile long lastForcedSaveMs = System.currentTimeMillis();
     private final AtomicLong totalSaves = new AtomicLong(0);
     private final AtomicLong incrementalSaves = new AtomicLong(0);
     private final AtomicLong fullSaves = new AtomicLong(0);
@@ -185,6 +188,17 @@ public class IncrementalSaveManager {
             return;
         }
 
+        // Safety net: even without a dirty flag every component is written out regularly, so a mutator
+        // that forgot markDirty() can never lose player data for longer than FORCE_SAVE_INTERVAL_MS.
+        long nowMs = System.currentTimeMillis();
+        if (nowMs - lastForcedSaveMs >= FORCE_SAVE_INTERVAL_MS) {
+            lastForcedSaveMs = nowMs;
+            for (ISaveable saveable : saveables) {
+                saveSingleComponent(saveable);
+            }
+            return;
+        }
+
         int saved = 0;
         for (ISaveable saveable : saveables) {
             if (saved >= batchSize) {
@@ -218,6 +232,7 @@ public class IncrementalSaveManager {
 
             long endTime = System.nanoTime();
             double durationMs = (endTime - startTime) / 1_000_000.0;
+            PerformanceMonitor.recordOperation("save." + saveable.getName(), endTime - startTime);
 
             totalSaves.incrementAndGet();
 
@@ -259,6 +274,7 @@ public class IncrementalSaveManager {
 
         long endTime = System.nanoTime();
         double durationMs = (endTime - startTime) / 1_000_000.0;
+        PerformanceMonitor.recordOperation("save_all", endTime - startTime);
 
         fullSaves.incrementAndGet();
 
@@ -270,7 +286,7 @@ public class IncrementalSaveManager {
      * Force Save (speichert ALLES, auch nicht-dirty)
      */
     public void forceSaveAll() {
-        LOGGER.warn("Performing FORCE save of ALL components (ignoring dirty flags)...");
+        LOGGER.info("Performing FORCE save of ALL components (ignoring dirty flags)...");
 
         long startTime = System.nanoTime();
 
@@ -283,7 +299,7 @@ public class IncrementalSaveManager {
 
         fullSaves.incrementAndGet();
 
-        LOGGER.warn("Force save completed: {} components in {}ms",
+        LOGGER.info("Force save completed: {} components in {}ms",
             saveables.size(), String.format("%.2f", durationMs));
     }
 
@@ -291,51 +307,9 @@ public class IncrementalSaveManager {
     // CONFIGURATION
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Setzt Save-Interval
-     *
-     * @param ticks Ticks zwischen Saves (20 = 1 Sekunde)
-     */
-    public void setSaveInterval(int ticks) {
-        this.saveIntervalTicks = Math.max(1, ticks);
-        LOGGER.info("Save interval set to {} ticks", ticks);
-
-        // Restart wenn läuft
-        if (running.get()) {
-            stop();
-            start();
-        }
-    }
-
-    /**
-     * Setzt Batch Size
-     *
-     * @param size Max Komponenten pro Tick
-     */
-    public void setBatchSize(int size) {
-        this.batchSize = Math.max(1, Math.min(20, size));
-        LOGGER.info("Batch size set to {}", this.batchSize);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // STATISTICS
     // ═══════════════════════════════════════════════════════════
-
-    public long getTotalSaves() {
-        return totalSaves.get();
-    }
-
-    public long getIncrementalSaves() {
-        return incrementalSaves.get();
-    }
-
-    public long getFullSaves() {
-        return fullSaves.get();
-    }
-
-    public int getCurrentlySaving() {
-        return currentlySaving.get();
-    }
 
     public int getRegisteredCount() {
         return saveables.size();
@@ -456,18 +430,5 @@ public class IncrementalSaveManager {
             // Fallback: Wenn Config nicht verfügbar, kein Debug
             return false;
         }
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // SHUTDOWN HOOK
-    // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Registriert Shutdown Hook für sauberes Beenden
-     * DEPRECATED: Use ScheduleMC.onServerStopping instead
-     */
-    @Deprecated
-    public void registerShutdownHook() {
-        LOGGER.warn("registerShutdownHook() is deprecated - shutdown is now handled by ScheduleMC.onServerStopping");
     }
 }

@@ -42,7 +42,7 @@ ScheduleMC uses the Forge configuration system managed by `ModConfigHandler`. Al
 
 ### Hot-Reload Support
 
-The configuration supports Forge's hot-reload mechanism. When TOML files are edited while the server is running, Forge detects the changes and triggers `ModConfigEvent.Reloading`. The `ServerConfig` class extends `ConfigBase` and overrides `onReload()` to re-parse dynamic lists such as fuel types and drivable blocks. Additionally, the `ConfigCache` utility (`de.rolandsw.schedulemc.util.ConfigCache`) maintains an in-memory cache of frequently accessed config values (police detection radius, arrest cooldown, warehouse delivery interval, start balance) and exposes an `invalidate()` method that is called on config reload to force a refresh.
+The configuration supports Forge's hot-reload mechanism. When TOML files are edited while the server is running, Forge detects the changes and triggers `ModConfigEvent.Reloading`. `ServerConfig` uses this event to re-parse dynamic lists such as fuel types and drivable blocks. Additionally, the `ConfigCache` utility (`de.rolandsw.schedulemc.util.ConfigCache`) maintains an in-memory cache of frequently accessed config values (police detection radius, arrest cooldown, warehouse delivery interval, start balance) and exposes an `invalidate()` method that is called on config reload to force a refresh.
 
 ### Architecture
 
@@ -372,17 +372,7 @@ Defined in `NPCType` (`de.rolandsw.schedulemc.npc.data.NPCType`):
 | `TOW_TRUCK_DRIVER` | Tow Truck Driver | Towing service NPC |
 | `DRUG_DEALER` | Drug Dealer | Underground dealer NPC |
 
-### 4.2 NPC Walkable Blocks
-
-Located under `[npc]`:
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `npc.walkable_blocks` | (see below) | Block types NPCs are allowed to walk on |
-
-Default walkable blocks include: `stone`, `grass_block`, `dirt`, `cobblestone`, all plank and stair variants, `gravel`, `sand`, `stone_bricks`, `bricks`.
-
-### 4.3 Schedule System
+### 4.2 Schedule System
 
 NPCs follow a daily schedule based on Minecraft tick time (0-24000 ticks per day). Schedules are configured per NPC entity via the NPC Spawner Tool.
 
@@ -438,13 +428,10 @@ All NPC behavioral constants are centralized in `NPCLifeConstants` (`de.rolandsw
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `NEEDS_UPDATE_INTERVAL` | 20 ticks (1s) | How often NPC needs are updated |
-| `BEHAVIOR_DECISION_INTERVAL` | 10 ticks (0.5s) | NPC behavior decision frequency |
+| `DECISION_INTERVAL` | 10 ticks (0.5s) | NPC behavior decision frequency |
 | `REPORT_CHECK_INTERVAL` | 200 ticks (10s) | Crime report check frequency |
 | `MARKET_UPDATE_INTERVAL` | 24000 ticks (1 day) | Market condition update frequency |
 | `INTERACTION_COOLDOWN` | 600 ticks (30s) | Player-NPC interaction cooldown |
-| `NPC_INTERACTION_COOLDOWN` | 60 ticks (3s) | NPC-NPC interaction cooldown |
-| `COMPANION_RESPAWN_COOLDOWN` | 6000 ticks (5 min) | Companion respawn delay |
 
 **Emotions:**
 
@@ -463,61 +450,19 @@ All NPC behavioral constants are centralized in `NPCLifeConstants` (`de.rolandsw
 |----------|-------|-------------|
 | `MAX_MEMORIES_PER_PLAYER` | 10 | Memory entries per player |
 | `MAX_DAILY_SUMMARIES` | 30 | Stored daily summaries |
-| `MAX_PLAYER_PROFILES` | 50 | Tracked player profiles |
 
 **Witness Detection:**
 
 | Constant | Value | Description |
 |----------|-------|-------------|
-| `DETECTION_RANGE` | 20.0 blocks | Crime witness detection range |
 | `MAX_REPORTS_PER_PLAYER` | 50 | Maximum stored reports per player |
-| `SEVERITY_FOR_WANTED_LIST` | 7 | Crime severity to be added to wanted list |
 
 ---
 
 ## 5. Production Configuration
 
-### 5.1 ProductionConfig (Builder Pattern)
-
-Each production type is defined via `ProductionConfig.Builder` (`de.rolandsw.schedulemc.production.config.ProductionConfig`). Fields:
-
-| Field | Default | Description |
-|-------|---------|-------------|
-| `id` | (required) | Unique identifier (e.g., `"tobacco_virginia"`) |
-| `displayName` | (required) | Display name |
-| `colorCode` | `"&f"` | Minecraft color code |
-| `basePrice` | `10.0` | Base price per unit |
-| `growthTicks` | `3600` | Ticks to grow from stage 0 to 7 (~3 minutes) |
-| `baseYield` | `3` | Base harvest yield |
-| `category` | `PLANT` | Category: PLANT, MUSHROOM, CHEMICAL, EXTRACT, PROCESSED |
-| `requiresLight` | `true` | Whether the crop needs light |
-| `minLightLevel` | `8` | Minimum light level for growth |
-| `requiresWater` | `false` | Whether the crop needs water |
-| `requiresTemperature` | `false` | Temperature sensitivity |
-
-**Production Categories:**
-
-| Category | Description | Color |
-|----------|-------------|-------|
-| `PLANT` | Tobacco, Cannabis, Coca, Poppy | Green |
-| `MUSHROOM` | Mushrooms (special growth) | Pink |
-| `CHEMICAL` | Meth, LSD, MDMA (synthesized) | Cyan |
-| `EXTRACT` | Cocaine, Heroin (extracted) | Yellow |
-| `PROCESSED` | Fermented, dried products | Gold |
-
-### 5.2 Processing Stages
-
-Each production type can define multiple processing stages via `ProcessingStageConfig`:
-
-| Field | Description |
-|-------|-------------|
-| `stageName` | Name of the processing stage |
-| `processingTime` | Duration in ticks |
-| `inputItem` | Input item ID |
-| `outputItem` | Output item ID |
-| `preservesQuality` | Whether quality carries over |
-| `requiredResource` | Optional resource (e.g., "diesel", "water") |
-| `resourceAmount` | Amount of resource needed per process |
+Production parameters are configured per product module (see the sections below and the `schedulemc-common.toml`
+options); there is no generic production config layer.
 
 ### 5.3 Tobacco System (TobaccoConfig)
 
@@ -603,7 +548,7 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
 | `machines.fuel_station.transfer_rate` | `5` | 1 - 32,767 | Fuel transfer rate (mB per tick) |
-| `machines.fuel_station.valid_fuels` | `["#vehicle:fuel_station"]` | -- | Valid fuel tag(s) |
+| `machines.fuel_station.valid_fuels` | `["#schedulemc:fuel_station"]` | -- | Valid fuel tag(s) |
 | `machines.fuel_station.morning_price_per_10mb` | `10` | 0 - MAX_INT | Price per 10 mB during morning (6:00-18:00) |
 | `machines.fuel_station.evening_price_per_10mb` | `5` | 0 - MAX_INT | Price per 10 mB during evening (18:00-6:00) |
 
@@ -621,26 +566,9 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 |-----|---------|-------|-------------|
 | `items.canister.max_fuel` | `1,000` | 1 - 10,000 | Maximum fuel in canister (mB) |
 
-### 6.3 Engine Types and Speeds
+### 6.3 Engines and Speeds
 
-**Motor Types:**
-
-| Property | Normal | Performance | Performance 2 |
-|----------|--------|-------------|---------------|
-| Fuel Efficiency | 0.50 | 0.25 | 0.15 |
-| Acceleration | 0.030 | 0.035 | 0.040 |
-| Max Speed | 0.55 | 0.65 | 0.75 |
-| Max Reverse Speed | 0.15 | 0.18 | 0.20 |
-
-**Chassis Types:**
-
-| Chassis | Fuel Efficiency | Acceleration | Max Speed | Inventory Slots |
-|---------|----------------|-------------|-----------|-----------------|
-| Limousine | 0.80 | 1.00 | 0.90 | 4 |
-| Van | 0.70 | 0.95 | 0.85 | 6 |
-| Luxus/Sport | 0.90 | 1.00 | 1.00 | 3 |
-| Offroad/SUV | 0.60 | 0.80 | 0.70 | 6 |
-| Truck | 0.60 | 0.80 | 0.765 | 0 (uses containers) |
+Each vehicle has three engine levels with fixed top speeds (see the [Vehicle System](../wiki/features/Vehicle-System.md)); fuel consumption per level is configured in 6.2.
 
 ### 6.4 Fuel Tank Capacities
 
@@ -664,20 +592,18 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `vehicle.collide_with_entities` | `true` | Vehicles collide with non-vehicle entities |
 | `vehicle.damage_entities` | `true` | Vehicles damage entities on collision |
 | `vehicle.horn_flee` | `true` | Animals flee from horn |
 | `vehicle.use_battery` | `true` | Starting requires battery |
 | `vehicle.offroad_speed_modifier` | `1.0` | Speed on non-road blocks |
 | `vehicle.onroad_speed_modifier` | `1.0` | Speed on road blocks |
 
-### 6.7 Container Configuration
+### 6.7 Vehicle Sales
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `vehicle.parts.item_container.slots` | `12` | Item Container inventory slots (truck-only) |
-| `vehicle.parts.fluid_container.capacity` | `100,000 mB` | Fluid Container capacity (truck-only) |
-| `vehicle.parts.container.reinstallation_cost` | `7,500.0` | Cost to reinstall a container (first install free) |
+| `sales.<vehicle id>.per_day` | 1 - 2 | Sales per dealer and model each Minecraft day |
+| `sales.<vehicle id>.per_week` | 1 - 6 | Sales per dealer and model in 7 days |
 
 ### 6.8 Vehicle Aging (Odometer)
 
@@ -687,7 +613,6 @@ Vehicle settings are split between `ServerConfig` (gameplay) and `ClientConfig` 
 | `vehicle.aging.odometer_tier_1` | `250,000` (250 km) | Distance to tier 1 |
 | `vehicle.aging.odometer_tier_2` | `500,000` (500 km) | Distance to tier 2 |
 | `vehicle.aging.odometer_tier_3` | `750,000` (750 km) | Distance to tier 3 |
-| `vehicle.aging.odometer_tier_4` | `1,000,000` (1000 km) | Distance to tier 4 |
 | `vehicle.aging.max_health_tier_0` | `1.0` (100%) | Max health at tier 0 |
 | `vehicle.aging.max_health_tier_1` | `0.75` (75%) | Max health at tier 1 |
 | `vehicle.aging.max_health_tier_2` | `0.5` (50%) | Max health at tier 2 |
@@ -741,8 +666,7 @@ Located under `[workshop]`:
 |---------|-------------|-------------|
 | Motor (Normal -> Performance -> Performance 2) | 500.0 | 1,000.0 |
 | Tank (5.5L -> 7.5L -> 10L) | 200.0 | 400.0 |
-| Fender (Basic -> Chrome -> Sport) | 250.0 | 500.0 |
-| Tires (per level) | 150.0 | -- |
+| Tires (per mount and per unpaid stage) | 150.0 | -- |
 | Paint change | 100.0 | -- |
 
 ### 6.13 Repair Kit
@@ -762,7 +686,6 @@ Defined in `CrimeManager` (`de.rolandsw.schedulemc.npc.crime.CrimeManager`):
 | Constant | Value | Description |
 |----------|-------|-------------|
 | `MAX_WANTED_LEVEL` | `5` | Maximum wanted stars |
-| `ESCAPE_SECONDS_PER_STAR` | `15` | Hiding time per wanted star (level 1: 15 s ... level 5: 75 s); `BASE_ESCAPE_DURATION` = 400 ticks (20 s) when level is 0 |
 | `ESCAPE_DISTANCE` | `40.0 blocks` | Minimum distance from police to count as hiding |
 
 **Wanted Level Tiers:**
@@ -790,8 +713,7 @@ Located under `[police]`:
 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
-| `police.search_duration_seconds` | `60` | 10 - 300 | How long police searches for escaped player |
-| `police.search_radius` | `50` | 10 - 100 | Search radius in blocks |
+| `police.search_radius` | `15` | 5 - 60 | Start radius of the search in blocks |
 | `police.search_target_update_seconds` | `10` | 5 - 60 | How often search target changes |
 | `police.backup_search_radius` | `50` | 20 - 100 | Backup police search radius |
 
@@ -806,7 +728,6 @@ Located under `[police]`:
 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
-| `police.raid_scan_radius` | `20` | 5 - 50 | Scan radius for illegal items on arrest |
 | `police.illegal_cash_threshold` | `10,000.0` | 1,000 - 100,000 | Cash threshold for illegal cash detection |
 | `police.raid_account_percentage` | `0.1` (10%) | 0.01 - 0.5 | Account balance percentage for fine |
 | `police.raid_min_fine` | `1,000.0` | 100 - 50,000 | Minimum raid fine |
@@ -815,7 +736,6 @@ Located under `[police]`:
 
 | Key | Default | Range | Description |
 |-----|---------|-------|-------------|
-| `police.room_scan_enabled` | `true` | -- | Enable intelligent room-based scanning |
 | `police.room_scan_max_size` | `500` | 50 - 2,000 | Maximum room size in blocks |
 | `police.room_scan_max_depth` | `50` | 10 - 100 | Maximum Y-axis depth for room search |
 | `police.room_scan_max_additional_rooms` | `3` | 0 - 10 | Additional rooms searched when contraband found |
@@ -907,14 +827,6 @@ The `DynamicPriceManager` (`de.rolandsw.schedulemc.npc.life.economy.DynamicPrice
 - Time-based fluctuations
 - Event-based price changes
 - Category-specific supply/demand modifiers
-
-**Price Modifiers** (from `NPCLifeConstants.Prices`):
-
-| Modifier | Value | Description |
-|----------|-------|-------------|
-| `CRISIS_MULTIPLIER` | 1.5x | Price multiplier during crisis events |
-| `SURPLUS_MULTIPLIER` | 0.6x | Price multiplier during surplus |
-| `SHORTAGE_MULTIPLIER` | 1.8x | Price multiplier during shortage |
 
 ### 9.4 Supply/Demand Decay
 
@@ -1231,10 +1143,3 @@ If the UDPS system is unavailable or encounters an error, the static base price 
 ```
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

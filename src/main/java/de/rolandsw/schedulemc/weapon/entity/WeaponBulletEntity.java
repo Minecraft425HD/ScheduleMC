@@ -63,9 +63,25 @@ public class WeaponBulletEntity extends AbstractArrow {
         this.entityData.define(RANGE, 100);
     }
 
+    /** Polizei-Geschosse treffen nur Spieler: Zivilisten und andere Beamte in der Schusslinie bleiben unverletzt. */
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        if (getOwner() instanceof de.rolandsw.schedulemc.npc.entity.CustomNPCEntity npc
+                && npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.POLICE
+                && !(entity instanceof net.minecraft.world.entity.player.Player)) {
+            return false;
+        }
+        return super.canHitEntity(entity);
+    }
+
     @Override
     protected void onHitEntity(EntityHitResult result) {
         Entity target = result.getEntity();
+        de.rolandsw.schedulemc.vehicle.entity.VehicleEntity vehicle = de.rolandsw.schedulemc.vehicle.entity.VehicleEntity.of(target);
+        if (vehicle != null && !this.level().isClientSide) {
+            // Kugeln beschädigen Fahrzeuge, nehmen sie aber nie auf
+            vehicle.hurt(vehicle.damageSources().arrow(this, this.getOwner() instanceof LivingEntity le ? le : null), this.entityData.get(DAMAGE));
+        }
         if (target instanceof LivingEntity living) {
             float damage = this.entityData.get(DAMAGE);
             String ammoTypeId = this.entityData.get(AMMO_TYPE);
@@ -83,11 +99,21 @@ public class WeaponBulletEntity extends AbstractArrow {
             }
 
             Entity owner = this.getOwner();
+            // Jede Kugel zaehlt: ohne das verschluckt die kurze Unverwundbarkeit nach einem Treffer weitere Schrotkugeln,
+            // Feuerstoesse und Dauerfeuer. Nur fuer Spielerschuesse - die Polizei ist auf das bisherige Verhalten abgestimmt.
+            if (owner instanceof net.minecraft.world.entity.player.Player) {
+                living.invulnerableTime = 0;
+            }
             living.hurt(living.damageSources().arrow(this, owner instanceof LivingEntity le ? le : null), damage);
 
             if (this.level() instanceof ServerLevel server) {
-                server.sendParticles(WeaponParticles.BLOOD.get(),
-                        living.getX(), living.getY() + 1, living.getZ(), 10, 0.2, 0.2, 0.2, 0);
+                // Gummigeschosse hinterlassen kein Blut
+                server.sendParticles(ammoType == WeaponItems.AMMO_RUBBER.get()
+                                ? net.minecraft.core.particles.ParticleTypes.CRIT : WeaponParticles.BLOOD.get(),
+                        this.getX(), this.getY(), this.getZ(), 10, 0.15, 0.15, 0.15, 0);
+                de.rolandsw.schedulemc.weapon.sound.WeaponSounds.play(server, living,
+                        de.rolandsw.schedulemc.weapon.sound.WeaponSounds.IMPACT_FLESH.get(),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0F);
             }
         }
         this.discard();
@@ -97,9 +123,16 @@ public class WeaponBulletEntity extends AbstractArrow {
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
         if (this.level() instanceof ServerLevel server) {
-            server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
-                    result.getLocation().x, result.getLocation().y, result.getLocation().z,
-                    10, 0.1, 0.1, 0.1, 0.1);
+            // Splitter des getroffenen Materials, ein paar Funken und eine Staubfahne
+            var hit = result.getLocation();
+            var state = server.getBlockState(result.getBlockPos());
+            server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
+                            net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                    hit.x, hit.y, hit.z, 8, 0.05, 0.05, 0.05, 0.05);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, hit.x, hit.y, hit.z,
+                    3, 0.05, 0.05, 0.05, 0.1);
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, hit.x, hit.y, hit.z,
+                    2, 0.02, 0.02, 0.02, 0.01);
         }
         this.discard();
     }
@@ -118,6 +151,16 @@ public class WeaponBulletEntity extends AbstractArrow {
         if (distSq > (double) (range * range)) {
             this.discard();
         }
+    }
+
+    /** Der Arrow-Standardton (Pfeil trifft) passt nicht zu Kugeln. */
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDefaultHitGroundSoundEvent() {
+        return de.rolandsw.schedulemc.weapon.sound.WeaponSounds.IMPACT_BLOCK.get();
+    }
+
+    public String getAmmoTypeId() {
+        return this.entityData.get(AMMO_TYPE);
     }
 
     @Override

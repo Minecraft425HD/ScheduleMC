@@ -25,9 +25,10 @@ public enum ChocolateAgeLevel {
         this.colorCode = colorCode;
     }
 
-    public String getDisplayName() {
-        return colorCode + displayName;
-    }
+    public String getDisplayName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     public int getMinDays() {
         return minDays;
@@ -59,13 +60,6 @@ public enum ChocolateAgeLevel {
      */
     public static int ticksToDays(long agingTicks) {
         return (int) (agingTicks / 24000); // 1 MC-Tag = 24000 Ticks
-    }
-
-    /**
-     * Konvertiert Tage zu Ticks
-     */
-    public static long daysToTicks(int days) {
-        return (long) days * 24000;
     }
 
     /**

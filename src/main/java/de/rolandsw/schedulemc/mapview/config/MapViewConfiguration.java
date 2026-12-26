@@ -22,7 +22,6 @@ import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 public class MapViewConfiguration implements SettingsManager {
     private File settingsFile;
@@ -51,7 +50,6 @@ public class MapViewConfiguration implements SettingsManager {
     public boolean showTerritories = false; // Territory Overlay on worldmap for normal players
 
     public static final boolean moveMapDownWhileStatusEffect = true;
-    public static final boolean moveScoreBoardDown = true;
     protected boolean realTimeTorches;
     public KeyMapping keyBindZoom;
     public KeyMapping keyBindFullscreen;
@@ -247,10 +245,6 @@ public class MapViewConfiguration implements SettingsManager {
         this.somethingChanged = true;
     }
 
-    public String getKeyBindingDescription(int keybindIndex) {
-        return "key.mapview.menu".equals(this.keyBindings[keybindIndex].getName()) ? I18n.get("key.mapview.menu") : I18n.get(this.keyBindings[keybindIndex].getName());
-    }
-
     public Component getKeybindDisplayString(int keybindIndex) {
         KeyMapping keyBinding = this.keyBindings[keybindIndex];
         return this.getKeybindDisplayString(keyBinding);
@@ -258,11 +252,6 @@ public class MapViewConfiguration implements SettingsManager {
 
     public Component getKeybindDisplayString(KeyMapping keyBinding) {
         return keyBinding.getTranslatedKeyMessage();
-    }
-
-    public void setKeyBinding(KeyMapping keyBinding, InputConstants.Key input) {
-        keyBinding.setKey(input);
-        this.saveAll();
     }
 
     public boolean isChanged() {

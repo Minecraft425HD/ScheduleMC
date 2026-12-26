@@ -4,7 +4,6 @@ import de.rolandsw.schedulemc.cheese.CheeseAgeLevel;
 import de.rolandsw.schedulemc.cheese.CheeseQuality;
 import de.rolandsw.schedulemc.cheese.CheeseType;
 import de.rolandsw.schedulemc.cheese.items.CheeseItems;
-import de.rolandsw.schedulemc.cheese.items.CheeseWheelItem;
 import de.rolandsw.schedulemc.cheese.menu.PackagingStationMenu;
 import de.rolandsw.schedulemc.production.blockentity.AbstractItemHandlerBlockEntity;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -55,7 +54,7 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -65,7 +64,8 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
 
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-                if (slot == 0) return stack.getItem() == CheeseItems.CHEESE_WHEEL.get();
+                if (slot == 0) return stack.getItem() == CheeseItems.CHEESE_WHEEL.get()
+                    && !(stack.hasTag() && stack.getTag().contains("Packaging"));
                 if (slot == 1) {
                     return stack.getItem() == CheeseItems.CHEESE_CLOTH.get()
                             || stack.getItem() == CheeseItems.WAX_COATING.get()
@@ -84,10 +84,11 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerWheel = itemHandler.getStackInSlot(0);
         ItemStack handlerPackaging = itemHandler.getStackInSlot(1);
 
-        if (!handlerWheel.isEmpty() && wheelInput.isEmpty()) {
+        if (!handlerWheel.isEmpty() && !ItemStack.isSameItemSameTags(wheelInput, handlerWheel)) {
             wheelInput = handlerWheel.copy();
             CompoundTag tag = handlerWheel.getTag();
             if (tag != null) {
@@ -115,13 +116,18 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
             ageLevel = null;
             wheelWeight = 0;
             packagingProgress = 0;
+        } else {
+            wheelInput = handlerWheel.copy();
         }
 
-        if (!handlerPackaging.isEmpty() && packagingInput.isEmpty()) {
+        if (!handlerPackaging.isEmpty() && !ItemStack.isSameItemSameTags(packagingInput, handlerPackaging)) {
             packagingInput = handlerPackaging.copy();
         } else if (handlerPackaging.isEmpty()) {
             packagingInput = ItemStack.EMPTY;
+        } else {
+            packagingInput = handlerPackaging.copy();
         }
+        output = itemHandler.getStackInSlot(2).copy();
     }
 
     public int getPackagingProgress() {
@@ -129,8 +135,12 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -148,22 +158,18 @@ public class PackagingStationBlockEntity extends AbstractItemHandlerBlockEntity 
                 // Output the packaged cheese wheel
                 output = wheelInput.copy();
                 output.setCount(1);
+                // Verpackung merken: verpackte Laibe koennen nicht noch einmal verpackt werden
+                output.getOrCreateTag().putString("Packaging",
+                    net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(packagingInput.getItem()).getPath());
                 itemHandler.setStackInSlot(2, output.copy());
 
                 wheelInput.shrink(1);
                 packagingInput.shrink(1);
 
-                if (wheelInput.isEmpty()) {
-                    itemHandler.setStackInSlot(0, ItemStack.EMPTY);
-                } else {
+                writeHandler(() -> {
                     itemHandler.setStackInSlot(0, wheelInput.copy());
-                }
-
-                if (packagingInput.isEmpty()) {
-                    itemHandler.setStackInSlot(1, ItemStack.EMPTY);
-                } else {
                     itemHandler.setStackInSlot(1, packagingInput.copy());
-                }
+                });
 
                 packagingProgress = 0;
                 setChanged();

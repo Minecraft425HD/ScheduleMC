@@ -57,6 +57,7 @@ public class TerritoryTracker {
             // die Benachrichtigung unterdrückt, was zu wiederholtem Triggern führt.
             if (currentTerritory != null) {
                 de.rolandsw.schedulemc.gang.GangEffects.onEnterTerritory(player, currentTerritory);
+                de.rolandsw.schedulemc.mission.MissionEventBridge.onDistrictEntered(player, currentTerritory.getName());
                 lastTerritory.put(player.getUUID(), currentTerritory);
             } else {
                 lastTerritory.remove(player.getUUID());
@@ -113,22 +114,22 @@ public class TerritoryTracker {
      * KEINE Farbanzeige mehr - nur der Name!
      */
     private static void showTerritoryChange(ServerPlayer player, @Nullable Territory _from, @Nullable Territory to) {
-        String title;
+        net.minecraft.network.chat.Component title;
         String subtitle = ""; // Kein Subtitle mehr
 
         if (to != null) {
             // Territory betreten
             if (to.getName() != null && !to.getName().isEmpty()) {
                 // Custom Name vorhanden -> zeige nur Namen
-                title = to.getName();
+                title = Component.literal(to.getName());
             } else {
                 // Kein Name -> zeige "Unbenanntes Gebiet"
-                title = "Unbenanntes Gebiet";
+                title = Component.translatable("territory.unnamed");
             }
 
         } else {
             // Territory verlassen (jetzt in freiem Gebiet)
-            title = "§7Freies Gebiet";
+            title = Component.translatable("territory.free").withStyle(net.minecraft.ChatFormatting.GRAY);
         }
 
         // Sende Title-Pakete
@@ -138,7 +139,7 @@ public class TerritoryTracker {
     /**
      * Sendet Title + Subtitle an Spieler
      */
-    private static void sendTitle(ServerPlayer player, String title, String subtitle,
+    private static void sendTitle(ServerPlayer player, net.minecraft.network.chat.Component title, String subtitle,
                                   int fadeInTicks, int stayTicks, int fadeOutTicks) {
         // Animation-Packet (Timings)
         player.connection.send(new ClientboundSetTitlesAnimationPacket(
@@ -147,7 +148,7 @@ public class TerritoryTracker {
 
         // Title-Packet
         player.connection.send(new ClientboundSetTitleTextPacket(
-            Component.literal(title)
+            title
         ));
 
         // Subtitle-Packet
@@ -164,14 +165,6 @@ public class TerritoryTracker {
     public static void cleanupPlayer(UUID playerUUID) {
         lastTerritory.remove(playerUUID);
         lastNotificationTime.remove(playerUUID);
-    }
-
-    /**
-     * Cleanup aller Spieler (Server Stop)
-     */
-    public static void cleanupAll() {
-        lastTerritory.clear();
-        lastNotificationTime.clear();
     }
 
     /** Clears all in-memory data so that the next world does not inherit data of the previous one. */

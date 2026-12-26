@@ -63,13 +63,6 @@ public class DrivingComponent implements NPCComponent {
         this.speed = 0;
     }
 
-    public void setDriveTarget(double x, double y, double z, double speed) {
-        this.targetX = x;
-        this.targetZ = z;
-        this.speed = speed;
-        this.hasTarget = true;
-    }
-
     // Getters
     public boolean isDriving() { return isDriving; }
     public float getVehicleYaw() { return vehicleYaw; }

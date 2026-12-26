@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.lsd.blockentity;
 
-import de.rolandsw.schedulemc.lsd.items.ErgotCultureItem;
+import de.rolandsw.schedulemc.production.machine.FedMachine;
+import java.util.List;
 import de.rolandsw.schedulemc.lsd.items.LSDItems;
 import de.rolandsw.schedulemc.lsd.items.ErgotItem;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -20,7 +21,7 @@ import de.rolandsw.schedulemc.utility.PlotUtilityManager;
  * Fermentations-Tank - Erster Schritt der LSD-Herstellung
  * Fermentiert Mutterkorn zu Ergot-Kultur
  */
-public class FermentationTankBlockEntity extends BlockEntity implements IUtilityConsumer {
+public class FermentationTankBlockEntity extends BlockEntity implements IUtilityConsumer, FedMachine, de.rolandsw.schedulemc.production.ContentHolder {
 
     private static final int FERMENTATION_TIME = 1200; // 60 Sekunden
     private static final int CAPACITY = 8;
@@ -43,6 +44,8 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
         if (!(stack.getItem() instanceof ErgotItem)) return false;
         if (ergotCount >= CAPACITY) return false;
         if (outputCount > 0) return false; // Erst Output entnehmen
+
+        fermentationProgress = fermentationProgress * ergotCount / (ergotCount + 1); // Nachlegen verlaengert anteilig
 
         ergotCount = Math.min(ergotCount + 1, CAPACITY);
         if (fermentationProgress == 0) {
@@ -69,7 +72,10 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
 
     public void tick() {
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -123,7 +129,7 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Mutterkorn", ergotCount);
+        tag.putInt("ErgotCount", ergotCount);
         tag.putInt("Progress", fermentationProgress);
         tag.putInt("Output", outputCount);
         tag.putBoolean("Active", isActive);
@@ -133,7 +139,7 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        ergotCount = tag.getInt("Mutterkorn");
+        ergotCount = tag.getInt("ErgotCount");
         fermentationProgress = tag.getInt("Progress");
         outputCount = tag.getInt("Output");
         isActive = tag.getBoolean("Active");
@@ -151,5 +157,43 @@ public class FermentationTankBlockEntity extends BlockEntity implements IUtility
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag);
         return tag;
+    }
+
+    // ── Bedienung ueber das Maschinenfenster ──
+
+    @Override
+    public java.util.List<ItemStack> drainContents() {
+        java.util.List<ItemStack> contents = new java.util.ArrayList<>();
+        contents.add(FedMachine.stack(LSDItems.ERGOT.get(), ergotCount));
+        contents.add(FedMachine.stack(LSDItems.ERGOT_CULTURE.get(), outputCount));
+        ergotCount = 0;
+        outputCount = 0;
+        fermentationProgress = 0;
+        contents.removeIf(ItemStack::isEmpty);
+        setChanged();
+        return contents;
+    }
+
+    @Override
+    public List<FedMachine.Input> inputs() {
+        return List.of(
+            new FedMachine.Input("gui.machine.slot.ergot", s -> s.getItem() instanceof de.rolandsw.schedulemc.lsd.items.ErgotItem,
+                FedMachine.units(this::addErgot),
+                () -> FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.ERGOT.get(), ergotCount)));
+    }
+
+    @Override
+    public ItemStack shownOutput() {
+        return FedMachine.stack(de.rolandsw.schedulemc.lsd.items.LSDItems.ERGOT_CULTURE.get(), outputCount);
+    }
+
+    @Override
+    public ItemStack takeOutput() {
+        return extractOutput();
+    }
+
+    @Override
+    public int[] values() {
+        return new int[]{FedMachine.permille(getProgress())};
     }
 }

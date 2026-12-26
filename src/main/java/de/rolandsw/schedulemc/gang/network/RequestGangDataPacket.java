@@ -70,7 +70,7 @@ public class RequestGangDataPacket {
 
                 memberInfos.add(new SyncGangDataPacket.GangMemberInfo(
                         memberUUID, name,
-                        memberData.getRank().getDisplayName(),
+                        memberData.getRank().name(),
                         memberData.getRank().getColorCode(),
                         memberData.getRank().getPriority(),
                         memberData.getContributedXP(),
@@ -89,7 +89,10 @@ public class RequestGangDataPacket {
             GangMissionManager mm = GangMissionManager.getInstance();
             if (mm != null) {
                 UUID gangId = gang.getGangId();
+                mm.refreshScenarioJobs(gang);
                 for (GangMission m : mm.getMissions(gangId)) {
+                    boolean running = m.getScenarioId() != null && de.rolandsw.schedulemc.mission.scenario.engine
+                            .ScenarioEngine.isGangJobRunning(gangId, m.getMissionId());
                     missionInfos.add(new SyncGangDataPacket.MissionInfo(
                             m.getMissionId(),
                             m.getType().ordinal(),
@@ -99,7 +102,9 @@ public class RequestGangDataPacket {
                             m.getXpReward(),
                             m.getMoneyReward(),
                             m.isCompleted(),
-                            m.isClaimable()
+                            m.isClaimable(),
+                            m.getScenarioId() != null && !m.isCompleted() && !running,
+                            running
                     ));
                 }
 

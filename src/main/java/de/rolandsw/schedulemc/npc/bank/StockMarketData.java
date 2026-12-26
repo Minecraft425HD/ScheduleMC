@@ -11,12 +11,10 @@ import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -276,14 +274,12 @@ public class StockMarketData {
             data.lastUpdateDay = currentDay;
 
             // Atomic write: temp file + move
-            File tempFile = new File(saveFile.getParent(), saveFile.getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(data, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), saveFile.toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             dirty = false;
+            de.rolandsw.schedulemc.util.DiskWriter.write(saveFile,
+                    GSON.toJson(data).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Failed to save stock market data", e);
+                    });
         } catch (Exception e) {
             LOGGER.error("Failed to save stock market data", e);
         }

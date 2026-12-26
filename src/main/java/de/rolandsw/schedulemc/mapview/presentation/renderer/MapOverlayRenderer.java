@@ -4,6 +4,7 @@ import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
 import de.rolandsw.schedulemc.mapview.navigation.graph.NavigationOverlay;
 import de.rolandsw.schedulemc.mapview.npc.NPCMapRenderer;
+import de.rolandsw.schedulemc.mapview.npc.SearchCircleRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
@@ -61,7 +62,7 @@ public class MapOverlayRenderer {
         if (fullscreen) {
             int screenCenterX = scWidth / 2;
             int screenCenterY = scHeight / 2;
-            overlay.renderFullscreenAccurate(graphics, lastX, lastZ, screenCenterX, screenCenterY, zoom);
+            overlay.renderFullscreenAccurate(graphics, lastX, lastZ, screenCenterX, screenCenterY, 1.0f);
         } else {
             int halfSize = mapSize / 2;
             int scissorX1 = (int) ((mapX - halfSize) * scaleProj);
@@ -70,8 +71,8 @@ public class MapOverlayRenderer {
             int scissorY2 = (int) ((mapY + halfSize) * scaleProj);
 
             graphics.enableScissor(scissorX1, scissorY1, scissorX2, scissorY2);
-            float scale = zoom;
-            overlay.renderMinimapAccurate(graphics, lastX, lastZ, mapX, mapY, mapSize, scale, rotation);
+            float scale = 1.0f / zoom; // Pixel je Block
+            overlay.renderMinimapAccurate(graphics, lastX, lastZ, mapX, mapY, mapSize, scale, rotation, this.options.mapCorner >= 2);
             graphics.disableScissor();
         }
 
@@ -81,6 +82,8 @@ public class MapOverlayRenderer {
     /**
      * Renders NPC markers on the map.
      *
+     * @param scaleProj scale of the map's own coordinate space (mapX/mapY/scWidth/scHeight are given in it,
+     *                  same as for the map texture and the navigation overlay)
      * @param direction current player yaw (degrees)
      * @param scWidth   scaled screen width
      * @param scHeight  scaled screen height
@@ -88,17 +91,23 @@ public class MapOverlayRenderer {
      * @param lastZ     last known player Z
      */
     public void renderNPCMarkers(GuiGraphics graphics, int mapX, int mapY,
-                                  int mapSize, float zoom, boolean fullscreen,
+                                  int mapSize, float zoom, boolean fullscreen, float scaleProj,
                                   float direction, int scWidth, int scHeight, int lastX, int lastZ) {
         float rotation = 0;
         if (this.options.rotates && !fullscreen) {
             rotation = direction;
         }
 
+        graphics.pose().pushPose();
+        graphics.pose().scale(scaleProj, scaleProj, 1.0f);
         if (fullscreen) {
-            npcMapRenderer.renderOnWorldmap(graphics, lastX, lastZ, scWidth, scHeight, zoom, 0, 0);
+            npcMapRenderer.renderOnWorldmap(graphics, lastX, lastZ, scWidth / 2, scHeight / 2, 1.0f, scWidth / 2, scHeight / 2);
+            // Suchkreis der Polizei: Kartenmitte = Spielerposition, 1/zoom Pixel pro Block
+            SearchCircleRenderer.renderOnWorldmap(graphics, scWidth / 2, scHeight / 2, lastX, lastZ, 1.0f);
         } else {
             npcMapRenderer.renderOnMinimap(graphics, lastX, lastZ, mapSize, zoom, mapX, mapY, rotation);
+            SearchCircleRenderer.renderOnMinimap(graphics, lastX, lastZ, mapSize, zoom, mapX, mapY, rotation);
         }
+        graphics.pose().popPose();
     }
 }

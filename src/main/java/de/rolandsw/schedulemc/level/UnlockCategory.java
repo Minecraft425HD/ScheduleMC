@@ -28,16 +28,26 @@ public enum UnlockCategory {
         this.descriptionKey = descriptionKey;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() {
+        return Component.translatable(displayNameKey);
+    }
+
     public String getDisplayName() {
-        return Component.translatable(displayNameKey).getString();
+        return displayName().getString();
     }
 
     public String getColorCode() {
         return colorCode;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component description() {
+        return Component.translatable(descriptionKey);
+    }
+
     public String getDescription() {
-        return Component.translatable(descriptionKey).getString();
+        return description().getString();
     }
 
     public String getFormattedName() {

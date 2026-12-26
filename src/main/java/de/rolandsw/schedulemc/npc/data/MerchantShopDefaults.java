@@ -1,11 +1,9 @@
 package de.rolandsw.schedulemc.npc.data;
 
-import de.rolandsw.schedulemc.economy.BlockShopCatalog;
-import de.rolandsw.schedulemc.vehicle.items.ModItems;
-import net.minecraft.resources.ResourceLocation;
+import de.rolandsw.schedulemc.vehicle.VehicleRegistry;
+import de.rolandsw.schedulemc.vehicle.VehicleType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * Definiert Standard-Shop-Items für jede Verkäufer-Kategorie und Service-Kategorie
@@ -32,13 +30,16 @@ public class MerchantShopDefaults {
                 setupGroceryShop(shop);
                 break;
             case STAFF_MANAGEMENT:
-                setupPersonalmanagementShop(shop);
+                setupStaffManagementShop(shop);
                 break;
             case ILLEGAL_DEALER:
                 setupIllegalDealerShop(shop);
                 break;
             case CAR_DEALER:
                 setupCarDealerShop(shop);
+                break;
+            case ANIMAL_DEALER:
+                setupAnimalDealerShop(shop);
                 break;
             default:
                 break;
@@ -55,14 +56,14 @@ public class MerchantShopDefaults {
             case TOWING_SERVICE:
                 setupTowingServiceShop(shop);
                 break;
-            case PANNENHILFE:
-                setupPannenhilfeShop(shop);
+            case ROADSIDE_ASSISTANCE:
+                setupRoadsideAssistanceShop(shop);
                 break;
             case TAXI:
                 setupTaxiShop(shop);
                 break;
-            case NOTDIENST:
-                setupNotdienstShop(shop);
+            case EMERGENCY_SERVICE:
+                setupEmergencyServiceShop(shop);
                 break;
             default:
                 break;
@@ -79,6 +80,11 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.GLOWSTONE, 8), 60, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.LADDER, 8), 25, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TORCH, 32), 20, false, 0));
+        // Fuer eigene Laeden und Lieferungen
+        shop.addEntry(new ShopEntry(new ItemStack(
+                de.rolandsw.schedulemc.warehouse.WarehouseBlocks.WAREHOUSE_ITEM.get()), 750, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(
+                de.rolandsw.schedulemc.items.ModItems.DELIVERY_SPOT_MARKER.get()), 50, false, 0));
     }
 
     private static void setupWeaponsDealerShop(ShopInventory shop) {
@@ -119,7 +125,7 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.COOKIE, 32), 25, false, 0));
     }
 
-    private static void setupPersonalmanagementShop(ShopInventory shop) {
+    private static void setupStaffManagementShop(ShopInventory shop) {
         // Werkzeuge & Arbeitsmaterialien - ALLE als Lager-Items (unlimited=false)
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_PICKAXE, 1), 120, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_SHOVEL, 1), 90, false, 0));
@@ -140,27 +146,35 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.ENDER_PEARL, 4), 300, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.BLAZE_ROD, 4), 250, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.GHAST_TEAR, 2), 350, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(Items.ENCHANTED_BOOK, 1), 600, false, 0));
+        shop.addEntry(new ShopEntry(net.minecraft.world.item.EnchantedBookItem.createForEnchantment(
+            new net.minecraft.world.item.enchantment.EnchantmentInstance(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, 3)), 600, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TNT, 8), 400, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.END_CRYSTAL, 1), 1000, false, 0));
-    }
-
-    public static void setupProductionShop(ShopInventory shop) {
-        for (BlockShopCatalog.BlockCatalogEntry entry : BlockShopCatalog.getInstance().getAllEntries()) {
-            var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(entry.blockId()));
-            if (item == null || item == Items.AIR) continue;
-            shop.addEntry(new ShopEntry(new ItemStack(item), (int) entry.price(), true, 0, entry.requiredLevel()));
-        }
+        // forged license plate: gets its number when mounted on a car
+        shop.addEntry(new ShopEntry(new ItemStack(de.rolandsw.schedulemc.vehicle.items.ModItems.LICENSE_PLATE.get()), 2500, true, 0));
     }
 
     private static void setupCarDealerShop(ShopInventory shop) {
-        // Fahrzeuge - ALLE als Lager-Items (unlimited=false)
-        // Diese werden NICHT ins Inventar gegeben, sondern direkt gespawnt
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_OAK.get(), 1), 5000, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_BIG_OAK.get(), 1), 7500, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_TRANSPORTER.get(), 1), 12000, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_SUV.get(), 1), 10000, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(ModItems.SPAWN_VEHICLE_WHITE_SPORT.get(), 1), 15000, false, 0));
+        // Landfahrzeuge als Lagerware (höchstens 20 je Modell); sie werden nicht ins Inventar gegeben, sondern
+        // auf einen Stellplatz gestellt. Boote und Flugzeuge bekommen eigene Händler.
+        for (VehicleType type : VehicleType.values()) {
+            if (type.sale == null || type.kind != VehicleType.Kind.LAND) continue;
+            shop.addEntry(new ShopEntry(new ItemStack(VehicleRegistry.item(type)), type.sale.price(), false,
+                    VehicleRegistry.MAX_STOCK, type.sale.requiredLevel()));
+        }
+    }
+
+    private static void setupAnimalDealerShop(ShopInventory shop) {
+        // Tiere - als Spawn-Ei, ausgesetzt wird es vom Kaeufer selbst
+        shop.addEntry(new ShopEntry(new ItemStack(Items.CHICKEN_SPAWN_EGG, 1), 150, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.RABBIT_SPAWN_EGG, 1), 150, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.PIG_SPAWN_EGG, 1), 250, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.SHEEP_SPAWN_EGG, 1), 300, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.CAT_SPAWN_EGG, 1), 350, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.COW_SPAWN_EGG, 1), 400, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.WOLF_SPAWN_EGG, 1), 500, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.DONKEY_SPAWN_EGG, 1), 900, false, 0));
+        shop.addEntry(new ShopEntry(new ItemStack(Items.HORSE_SPAWN_EGG, 1), 1500, false, 0));
     }
 
     // === SERVICE CATEGORY SHOPS ===
@@ -177,7 +191,7 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_SHOVEL, 1), 90, false, 0));
     }
 
-    private static void setupPannenhilfeShop(ShopInventory shop) {
+    private static void setupRoadsideAssistanceShop(ShopInventory shop) {
         // Pannenhilfe - Werkzeuge & Reparaturmaterial
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_PICKAXE, 1), 120, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.IRON_SHOVEL, 1), 90, false, 0));
@@ -200,12 +214,13 @@ public class MerchantShopDefaults {
         shop.addEntry(new ShopEntry(new ItemStack(Items.SADDLE, 1), 250, false, 0));
     }
 
-    private static void setupNotdienstShop(ShopInventory shop) {
+    private static void setupEmergencyServiceShop(ShopInventory shop) {
         // Notdienst - Medizin & Notfall-Items
         shop.addEntry(new ShopEntry(new ItemStack(Items.GOLDEN_APPLE, 1), 200, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.BREAD, 8), 30, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.COOKED_BEEF, 8), 60, false, 0));
-        shop.addEntry(new ShopEntry(new ItemStack(Items.POTION, 1), 150, false, 0));
+        shop.addEntry(new ShopEntry(net.minecraft.world.item.alchemy.PotionUtils.setPotion(
+            new ItemStack(Items.POTION), net.minecraft.world.item.alchemy.Potions.HEALING), 150, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.TORCH, 32), 20, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.COMPASS, 1), 100, false, 0));
         shop.addEntry(new ShopEntry(new ItemStack(Items.WATER_BUCKET, 1), 100, false, 0));

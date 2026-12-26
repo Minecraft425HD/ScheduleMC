@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.npc.life.economy;
 
+import de.rolandsw.schedulemc.npc.life.NPCLifeConstants;
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.life.core.EmotionState;
 import de.rolandsw.schedulemc.npc.life.core.MemoryType;
@@ -82,9 +83,6 @@ public class TradeEventHelper {
             Math.min(5, 1 + price / 500) // Wichtigkeit basierend auf Wert
         );
 
-        // 2. Profil aktualisieren
-        lifeData.getMemory().getPlayerProfile(playerUUID).recordTransaction(price);
-
         // 3. Fairness bewerten
         boolean wasFair = evaluateFairness(price, basePrice, playerIsBuying);
 
@@ -92,10 +90,10 @@ public class TradeEventHelper {
             // Unfaire Transaktion
             if (playerIsBuying && price < basePrice * 0.7f) {
                 // Spieler hat zu wenig bezahlt (durch Verhandlung?)
-                lifeData.getMemory().addPlayerTag(playerUUID, "Geizig");
+                lifeData.getMemory().addPlayerTag(playerUUID, "Stingy");
             } else if (!playerIsBuying && price > basePrice * 1.5f) {
                 // Spieler hat zu viel verlangt
-                lifeData.getMemory().addPlayerTag(playerUUID, "Habgierig");
+                lifeData.getMemory().addPlayerTag(playerUUID, "Greedy");
             }
         } else {
             // Faire Transaktion - positive Auswirkung
@@ -161,7 +159,7 @@ public class TradeEventHelper {
         // Erinnerung speichern
         lifeData.getMemory().addMemory(
             playerUUID,
-            MemoryType.TRANSACTION,
+            MemoryType.TRADED,
             "Illegaler Kauf: " + item.getHoverName().getString(),
             6 // Wichtig
         );
@@ -204,7 +202,7 @@ public class TradeEventHelper {
         // Positive Tags
         lifeData.getMemory().addPlayerTag(playerUUID, "Generous");
         if (estimatedValue >= 500) {
-            lifeData.getMemory().addPlayerTag(playerUUID, "Wohlwollend");
+            lifeData.getMemory().addPlayerTag(playerUUID, "Benevolent");
         }
 
         // Positive Emotion
@@ -245,7 +243,7 @@ public class TradeEventHelper {
         );
 
         // Negative Tags
-        lifeData.getMemory().addPlayerTag(playerUUID, "Dieb");
+        lifeData.getMemory().addPlayerTag(playerUUID, NPCLifeConstants.PlayerTags.THIEF);
         lifeData.getMemory().addPlayerTag(playerUUID, "Unreliable");
 
         // Negative Emotion
@@ -262,7 +260,7 @@ public class TradeEventHelper {
 
         // Behavior Engine warnen
         if (npc.getBehaviorEngine() != null) {
-            npc.getBehaviorEngine().onWitnessCrime(player, "ATTEMPTED_THEFT", 5);
+            npc.getBehaviorEngine().onWitnessCrime(player, "ATTEMPTED_THEFT", 5, false);
         }
     }
 
@@ -277,9 +275,7 @@ public class TradeEventHelper {
         String itemId = item.getItem().getDescriptionId().toLowerCase();
 
         return itemId.contains("drug") ||
-               itemId.contains("droge") ||
                itemId.contains("cocaine") ||
-               itemId.contains("kokain") ||
                itemId.contains("heroin") ||
                itemId.contains("weed") ||
                itemId.contains("cannabis") ||

@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.client.screen.apps;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.messaging.Conversation;
 import de.rolandsw.schedulemc.messaging.HeadRenderer;
 import de.rolandsw.schedulemc.messaging.Message;
@@ -26,14 +28,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * WhatsApp-style NPC/Player chat screen — Design C (Modernes Overlay).
  *
- * HEIGHT is fixed at 240px (safe for all GUI scales).  topPos is centred
+ * HEIGHT is fixed at 232px so the window fits the smallest scaled screen (240px).  topPos is centred
  * vertically so the panel never falls off-screen.
  *
  * NPC layout (Y relative to topPos):
  *   0 – 40  : green header  (← clickable for back)
  *  45 – 154 : scrollable message history (110px)
  * 155 – 156 : teal divider
- * 157 – 238 : dark overlay with ≤3 dialogue-option buttons
+ * 157 – 238 : dark overlay with ≤4 dialogue-option buttons (3 + "more" page button when there are more)
  *
  * Player layout:
  *   0 – 40  : green header
@@ -50,13 +52,13 @@ public class ChatScreen extends Screen {
     private final int npcEntityId;
 
     // ── Layout constants ─────────────────────────────────────
-    private static final int WIDTH                = 200;
-    private static final int HEIGHT               = 240;
+    private static final int WIDTH                = 220;
+    private static final int HEIGHT               = 232;
     private static final int HEADER_H             = 40;
     private static final int MESSAGES_TOP         = 45;   // = HEADER_H + 5
-    private static final int MESSAGES_H           = 110;  // NPC and player share same area
-    private static final int OVERLAY_START        = 155;  // = MESSAGES_TOP + MESSAGES_H
-    private static final int MAX_DIALOGUE_BUTTONS = 3;
+    private static final int MESSAGES_H           = 107;
+    private static final int OVERLAY_START        = 152;  // = MESSAGES_TOP + MESSAGES_H
+    private static final int MAX_DIALOGUE_BUTTONS = 4;
     private static final int BTN_HEIGHT           = 16;
     private static final int BTN_SPACING          = 19;   // BTN_HEIGHT + 3px gap
     /** Minimum gap (px) between consecutive message bubbles. */
@@ -80,6 +82,10 @@ public class ChatScreen extends Screen {
      * toggle) can restore button state without a server round-trip.
      */
     private List<DialogueStatePacket.OptionEntry> lastDialogueOptions = new ArrayList<>();
+    /** Current page when there are more options than buttons (3 options + "more" button per page). */
+    private int dialoguePage = 0;
+    /** True while the last button slot acts as the "more options" page switcher. */
+    private boolean dialoguePaged = false;
 
     // ── Per-frame caches ──────────────────────────────────────
     private String cachedOnlineStr;
@@ -129,12 +135,17 @@ public class ChatScreen extends Screen {
             int buttonBaseY = topPos + OVERLAY_START + 2;
             for (int i = 0; i < MAX_DIALOGUE_BUTTONS; i++) {
                 final int idx = i;
-                Button btn = Button.builder(Component.literal(""), b -> {
+                Button btn = new UiButton(leftPos + 8, buttonBaseY + idx * BTN_SPACING, WIDTH - 16, BTN_HEIGHT, Component.empty(), b -> {
+                    if (dialoguePaged && idx == MAX_DIALOGUE_BUTTONS - 1) {
+                        dialoguePage++;
+                        applyDialogueOptions(lastDialogueOptions);
+                        return;
+                    }
                     if (dialogueOptionIds[idx] != null && npcEntityId != -1) {
                         NPCNetworkHandler.sendToServer(new SelectDialogueOptionPacket(
                             npcEntityId, dialogueOptionIds[idx], dialogueOptionTexts[idx]));
                     }
-                }).bounds(leftPos + 5, buttonBaseY + idx * BTN_SPACING, WIDTH - 10, BTN_HEIGHT).build();
+                }, UiButton.Style.NORMAL);
                 btn.visible = false;
                 dialogueButtons.add(btn);
                 addRenderableWidget(btn);
@@ -148,23 +159,23 @@ public class ChatScreen extends Screen {
         } else {
             // ── Player chat: input row + back button ─────────────────────
             messageInput = new EditBox(this.font,
-                leftPos + 10, topPos + 162, 130, 20,
+                leftPos + 8, topPos + 180, 150, 20,
                 Component.translatable("gui.app.chat.message_hint"));
             messageInput.setMaxLength(100);
             addRenderableWidget(messageInput);
 
-            addRenderableWidget(Button.builder(
+            addRenderableWidget(new UiButton(leftPos + 162, topPos + 180, 50, 20,
                 Component.translatable("gui.app.chat.send"), b -> {
                     if (messageInput != null && !messageInput.getValue().isEmpty()) {
                         sendMessage(messageInput.getValue());
                         messageInput.setValue("");
                     }
-                }).bounds(leftPos + 145, topPos + 162, 45, 20).build());
+                }, UiButton.Style.PRIMARY));
 
-            addRenderableWidget(Button.builder(
-                Component.translatable("gui.achievement_app.back"), b -> {
+            addRenderableWidget(new UiButton(leftPos + 8, topPos + HEIGHT - 23, 70, 18,
+                Component.translatable("gui.common.back"), b -> {
                     if (minecraft != null) minecraft.setScreen(parentScreen);
-                }).bounds(leftPos + 10, topPos + 188, 80, 18).build());
+                }, UiButton.Style.NORMAL));
         }
     }
 
@@ -174,6 +185,7 @@ public class ChatScreen extends Screen {
 
     public void handleDialogueState(List<DialogueStatePacket.OptionEntry> options) {
         lastDialogueOptions = new ArrayList<>(options); // persist for resize
+        dialoguePage = 0;
         applyDialogueOptions(options);
     }
 
@@ -183,14 +195,24 @@ public class ChatScreen extends Screen {
             dialogueOptionIds[i]   = null;
             dialogueOptionTexts[i] = null;
         }
-        int count = Math.min(options.size(), MAX_DIALOGUE_BUTTONS);
+        dialoguePaged = options.size() > MAX_DIALOGUE_BUTTONS;
+        int perPage = dialoguePaged ? MAX_DIALOGUE_BUTTONS - 1 : MAX_DIALOGUE_BUTTONS;
+        int pages = Math.max(1, (options.size() + perPage - 1) / perPage);
+        if (dialoguePage >= pages) dialoguePage = 0;
+        int first = dialoguePage * perPage;
+        int count = Math.min(perPage, options.size() - first);
         for (int i = 0; i < count; i++) {
-            DialogueStatePacket.OptionEntry e = options.get(i);
+            DialogueStatePacket.OptionEntry e = options.get(first + i);
             dialogueOptionIds[i]   = e.id();
             dialogueOptionTexts[i] = e.text();
             Button btn = dialogueButtons.get(i);
-            btn.setMessage(Component.literal(truncate(e.text(), 26)));
+            btn.setMessage(Component.literal(e.text()));
             btn.visible = true;
+        }
+        if (dialoguePaged) {
+            Button more = dialogueButtons.get(MAX_DIALOGUE_BUTTONS - 1);
+            more.setMessage(Component.translatable("gui.app.chat.more_options", dialoguePage + 1, pages));
+            more.visible = true;
         }
     }
 
@@ -202,12 +224,9 @@ public class ChatScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
 
-        // Smartphone border
-        g.fill(leftPos - 5, topPos - 5, leftPos + WIDTH + 5, topPos + HEIGHT + 5, 0xFF1C1C1C);
-        // Chat wallpaper (cream)
-        g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEIGHT, 0xFFE7DDD3);
-        // WhatsApp green header
-        g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEADER_H, 0xFF075E54);
+        UiTheme.frame(g, leftPos, topPos, WIDTH, HEIGHT);
+        g.fill(leftPos, topPos, leftPos + WIDTH, topPos + HEADER_H, UiTheme.SURFACE);
+        g.fill(leftPos, topPos + HEADER_H, leftPos + WIDTH, topPos + HEADER_H + 1, UiTheme.LINE);
 
         // ← back arrow  (interactive — see mouseClicked)
         g.drawString(this.font, "←", leftPos + 8, topPos + 14, 0xFFFFFFFF, false);
@@ -221,21 +240,15 @@ public class ChatScreen extends Screen {
         g.drawString(this.font, conversation.getParticipantName(),
             headX + 36, topPos + 12, 0xFFFFFFFF, false);
         g.drawString(this.font, cachedOnlineStr,
-            headX + 36, topPos + 24, 0xFFCCCCCC, false);
+            headX + 36, topPos + 24, UiTheme.MUTED, false);
 
-        this.renderFrameTime = System.currentTimeMillis();
+        this.renderFrameTime = de.rolandsw.schedulemc.messaging.MessageManager.serverNow();
 
         // Messages
         renderMessages(g, topPos + MESSAGES_TOP, MESSAGES_H);
 
-        // NPC overlay
         if (!conversation.isPlayerParticipant()) {
-            // Teal divider
-            g.fill(leftPos, topPos + OVERLAY_START,
-                   leftPos + WIDTH, topPos + OVERLAY_START + 2, 0xFF128C7E);
-            // Dark semi-transparent panel
-            g.fill(leftPos, topPos + OVERLAY_START + 2,
-                   leftPos + WIDTH, topPos + HEIGHT, 0xCC1B4332);
+            g.fill(leftPos, topPos + OVERLAY_START, leftPos + WIDTH, topPos + OVERLAY_START + 1, UiTheme.LINE);
         }
 
         super.render(g, mouseX, mouseY, partialTick);
@@ -277,7 +290,7 @@ public class ChatScreen extends Screen {
     /** Height in pixels of the bubble for the given message text. */
     private int bubbleHeight(String content) {
         List<String> lines = wrappedTextCache.computeIfAbsent(
-            content, k -> wrapText(k, WIDTH - 70));
+            content, k -> wrapText(k, WIDTH - 70 - MSG_PADDING * 2));
         return lines.size() * 10 + MSG_PADDING * 2 + 6;
     }
 
@@ -291,7 +304,7 @@ public class ChatScreen extends Screen {
 
         String content = message.getContent();
         List<String> lines = wrappedTextCache.computeIfAbsent(
-            content, k -> wrapText(k, WIDTH - 70));
+            content, k -> wrapText(k, WIDTH - 70 - MSG_PADDING * 2));
 
         int maxLineW = 0;
         for (String l : lines) maxLineW = Math.max(maxLineW, this.font.width(l));
@@ -305,20 +318,20 @@ public class ChatScreen extends Screen {
 
         if (mine) {
             int msgX = leftPos + WIDTH - msgWidth - 8;
-            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, 0xFFDCF8C6);
+            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, 0xFF2F4A3A);
             for (int i = 0; i < lines.size(); i++)
                 g.drawString(this.font, lines.get(i),
-                    msgX + padding, y + padding + i * 10, 0xFF000000, false);
+                    msgX + padding, y + padding + i * 10, UiTheme.TEXT, false);
             g.drawString(this.font, timeStr,
-                msgX + msgWidth - timeW - padding, y + msgHeight - 10, 0xFF888888, false);
+                msgX + msgWidth - timeW - padding, y + msgHeight - 10, UiTheme.MUTED, false);
         } else {
             int msgX = leftPos + 8;
-            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, 0xFFFFFFFF);
+            drawRoundedBubble(g, msgX, y, msgWidth, msgHeight, UiTheme.SURFACE);
             for (int i = 0; i < lines.size(); i++)
                 g.drawString(this.font, lines.get(i),
-                    msgX + padding, y + padding + i * 10, 0xFF000000, false);
+                    msgX + padding, y + padding + i * 10, UiTheme.TEXT, false);
             g.drawString(this.font, timeStr,
-                msgX + msgWidth - timeW - padding, y + msgHeight - 10, 0xFF888888, false);
+                msgX + msgWidth - timeW - padding, y + msgHeight - 10, UiTheme.MUTED, false);
         }
     }
 
@@ -371,6 +384,21 @@ public class ChatScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        markRead();
+    }
+
+    /** The open chat counts as read; the server stores it so it survives restarts. */
+    private void markRead() {
+        if (conversation.getUnreadCount() > 0) {
+            conversation.markAsRead();
+            MessageNetworkHandler.sendToServer(
+                new de.rolandsw.schedulemc.messaging.network.MarkConversationReadPacket(conversation.getParticipantUUID()));
+        }
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
@@ -389,16 +417,13 @@ public class ChatScreen extends Screen {
         }
     }
 
-    private String truncate(String text, int maxLength) {
-        return text.length() > maxLength ? text.substring(0, maxLength - 3) + "..." : text;
-    }
-
     private String getMessageTime(long timestamp) {
         long diff    = renderFrameTime - timestamp;
         long seconds = diff / 1000;
         long minutes = seconds / 60;
         long hours   = minutes / 60;
-        if (hours > 0)   return String.format("%02d:%02d", hours % 24, minutes % 60);
+        if (hours >= 24) return (hours / 24) + "d";
+        if (hours > 0)   return hours + "h";
         if (minutes > 0) return minutes + "m";
         return cachedNowStr;
     }
@@ -418,6 +443,17 @@ public class ChatScreen extends Screen {
             }
         }
         if (cur.length() > 0) lines.add(cur.toString());
-        return lines.isEmpty() ? List.of(text) : lines;
+        // Ueberlange Woerter umbrechen, damit die Blase nicht aus dem Fenster ragt
+        List<String> fitted = new ArrayList<>();
+        for (String line : lines) {
+            while (this.font.width(line) > maxWidth) {
+                String head = this.font.plainSubstrByWidth(line, maxWidth);
+                if (head.isEmpty()) break;
+                fitted.add(head);
+                line = line.substring(head.length());
+            }
+            fitted.add(line);
+        }
+        return fitted.isEmpty() ? List.of(text) : fitted;
     }
 }

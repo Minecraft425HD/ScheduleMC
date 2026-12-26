@@ -75,6 +75,8 @@ public class NPCLifeSystemSavedData extends SavedData {
         tag.put("integration", integrationData);
 
         // Metadaten
+        tag.put("rumors", de.rolandsw.schedulemc.npc.life.social.RumorNetwork.getNetwork(level).save());
+
         tag.putLong("lastSaved", System.currentTimeMillis());
         tag.putInt("version", 1);
 
@@ -85,6 +87,9 @@ public class NPCLifeSystemSavedData extends SavedData {
      * Lädt Daten aus dem Tag
      */
     private void loadFromTag(CompoundTag tag) {
+        if (tag.contains("rumors")) {
+            de.rolandsw.schedulemc.npc.life.social.RumorNetwork.getNetwork(level).load(tag.getCompound("rumors"));
+        }
         if (!tag.contains("integration")) {
             return;
         }

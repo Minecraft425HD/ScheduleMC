@@ -1,17 +1,22 @@
 package de.rolandsw.schedulemc.npc.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import de.rolandsw.schedulemc.ScheduleMC;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
 import de.rolandsw.schedulemc.economy.RecurringPaymentInterval;
 import de.rolandsw.schedulemc.economy.Transaction;
 import de.rolandsw.schedulemc.economy.network.ClientBankDataCache;
 import de.rolandsw.schedulemc.economy.network.RequestBankDataPacket;
+import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import de.rolandsw.schedulemc.npc.menu.BankerMenu;
 import de.rolandsw.schedulemc.npc.network.BankDepositPacket;
 import de.rolandsw.schedulemc.npc.network.BankTransferPacket;
 import de.rolandsw.schedulemc.npc.network.BankWithdrawPacket;
 import de.rolandsw.schedulemc.npc.network.CreateRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.DeleteRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.PauseRecurringPaymentPacket;
+import de.rolandsw.schedulemc.npc.network.ResumeRecurringPaymentPacket;
+import de.rolandsw.schedulemc.util.Tx;
+import net.minecraft.client.gui.components.Tooltip;
 import de.rolandsw.schedulemc.npc.network.SavingsDepositPacket;
 import de.rolandsw.schedulemc.npc.network.SavingsWithdrawPacket;
 import de.rolandsw.schedulemc.npc.network.NPCNetworkHandler;
@@ -20,7 +25,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import de.rolandsw.schedulemc.util.MoneyFormat;
 import net.minecraftforge.api.distmarker.Dist;
@@ -42,27 +46,27 @@ import java.util.List;
 @OnlyIn(Dist.CLIENT)
 public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
 
-    private static final ResourceLocation TEXTURE =
-        ResourceLocation.fromNamespaceAndPath(ScheduleMC.MOD_ID, "textures/gui/npc_interaction.png");
+    /** The tabs take the left column, the content starts right of it. */
+    private static final int CONTENT_X = 96;
 
     private enum Tab {
-        UEBERSICHT,
+        OVERVIEW,
         CHECKING_ACCOUNT,
         SAVINGS_ACCOUNT,
         TRANSFER,
-        HISTORIE,
-        DAUERAUFTRAEGE
+        HISTORY,
+        RECURRING
     }
 
-    private Tab currentTab = Tab.UEBERSICHT;
+    private Tab currentTab = Tab.OVERVIEW;
 
     // Tab Buttons
-    private Button uebersichtTabButton;
+    private Button overviewTabButton;
     private Button checkingAccountTabButton;
     private Button savingsAccountTabButton;
     private Button transferTabButton;
-    private Button historieTabButton;
-    private Button dauerauftraegeTabButton;
+    private Button historyTabButton;
+    private Button recurringTabButton;
 
     // Girokonto Tab Components
     private Button giroDepositButton;
@@ -91,6 +95,12 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     private EditBox recurringAmountInput;
     private Button recurringIntervalButton;
     private Button recurringCreateButton;
+    // Per-row actions of the standing order list (the list shows at most MAX_ROWS orders here)
+    private static final int RECURRING_ROWS = 2;
+    private final Button[] rowToggleButtons = new Button[RECURRING_ROWS];
+    private final Button[] rowDeleteButtons = new Button[RECURRING_ROWS];
+    private final String[] rowPaymentIds = new String[RECURRING_ROWS];
+    private final boolean[] rowActive = new boolean[RECURRING_ROWS];
     private RecurringPaymentInterval selectedInterval = RecurringPaymentInterval.MONTHLY;
 
     // Close Button
@@ -134,56 +144,30 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     private String cachedCreditPayment;
     private String cachedIntervalDaily;
     private String cachedNoStandingOrders;
-    private String cachedBanker;
 
     public BankerScreen(BankerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = 280;
-        this.imageHeight = 230;
+        this.imageWidth = 370;
+        this.imageHeight = 234;
     }
 
     @Override
     protected void init() {
         super.init();
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        int x = leftPos + CONTENT_X;
+        int y = topPos;
 
         // Request bank data from server
         NPCNetworkHandler.sendToServer(new RequestBankDataPacket());
 
-        // Tab Buttons (6 Tabs)
-        int tabStartX = x + 5;
-        int currentX = tabStartX;
-
-        uebersichtTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_overview"), button -> {
-            switchTab(Tab.UEBERSICHT);
-        }).bounds(currentX, y + 20, 40, 18).build());
-        currentX += 41;
-
-        checkingAccountTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.checking"), button -> {
-            switchTab(Tab.CHECKING_ACCOUNT);
-        }).bounds(currentX, y + 20, 40, 18).build());
-        currentX += 41;
-
-        savingsAccountTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.savings"), button -> {
-            switchTab(Tab.SAVINGS_ACCOUNT);
-        }).bounds(currentX, y + 20, 40, 18).build());
-        currentX += 41;
-
-        transferTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_transfer"), button -> {
-            switchTab(Tab.TRANSFER);
-        }).bounds(currentX, y + 20, 50, 18).build());
-        currentX += 51;
-
-        historieTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.tab_history"), button -> {
-            switchTab(Tab.HISTORIE);
-        }).bounds(currentX, y + 20, 38, 18).build());
-        currentX += 39;
-
-        dauerauftraegeTabButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.standing_orders"), button -> {
-            switchTab(Tab.DAUERAUFTRAEGE);
-        }).bounds(currentX, y + 20, 62, 18).build());
+        // Tabs in the left column
+        overviewTabButton = addTab("gui.bank.tab_overview", Tab.OVERVIEW);
+        checkingAccountTabButton = addTab("gui.bank.checking", Tab.CHECKING_ACCOUNT);
+        savingsAccountTabButton = addTab("gui.bank.savings", Tab.SAVINGS_ACCOUNT);
+        transferTabButton = addTab("gui.bank.tab_transfer", Tab.TRANSFER);
+        historyTabButton = addTab("gui.bank.tab_history", Tab.HISTORY);
+        recurringTabButton = addTab("gui.bank.standing_orders", Tab.RECURRING);
 
         // Girokonto Tab Components
         giroDepositAmountInput = new EditBox(this.font, x + 15, y + 100, 90, 18, Component.translatable("gui.common.amount"));
@@ -191,18 +175,20 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         giroDepositAmountInput.setValue("1000");
         addRenderableWidget(giroDepositAmountInput);
 
-        giroDepositButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.deposit"), button -> {
+        giroDepositButton = addRenderableWidget(new UiButton(x + 110, y + 100, 95, 18, Component.translatable("gui.bank.deposit"),
+            button -> {
             handleGiroDeposit();
-        }).bounds(x + 110, y + 100, 95, 18).build());
+            }, UiButton.Style.PRIMARY));
 
         giroWithdrawAmountInput = new EditBox(this.font, x + 15, y + 140, 90, 18, Component.translatable("gui.common.amount"));
         giroWithdrawAmountInput.setMaxLength(10);
         giroWithdrawAmountInput.setValue("500");
         addRenderableWidget(giroWithdrawAmountInput);
 
-        giroWithdrawButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.withdraw"), button -> {
+        giroWithdrawButton = addRenderableWidget(new UiButton(x + 110, y + 140, 95, 18, Component.translatable("gui.bank.withdraw"),
+            button -> {
             handleGiroWithdraw();
-        }).bounds(x + 110, y + 140, 95, 18).build());
+            }, UiButton.Style.NORMAL));
 
         // Sparkonto Tab Components
         savingsDepositAmountInput = new EditBox(this.font, x + 15, y + 100, 90, 18, Component.translatable("gui.common.amount"));
@@ -210,23 +196,25 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         savingsDepositAmountInput.setValue("1000");
         addRenderableWidget(savingsDepositAmountInput);
 
-        savingsDepositButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.deposit"), button -> {
+        savingsDepositButton = addRenderableWidget(new UiButton(x + 110, y + 100, 95, 18, Component.translatable("gui.bank.deposit"),
+            button -> {
             handleSavingsDeposit();
-        }).bounds(x + 110, y + 100, 95, 18).build());
+            }, UiButton.Style.PRIMARY));
 
         savingsWithdrawAmountInput = new EditBox(this.font, x + 15, y + 140, 90, 18, Component.translatable("gui.common.amount"));
         savingsWithdrawAmountInput.setMaxLength(10);
         savingsWithdrawAmountInput.setValue("500");
         addRenderableWidget(savingsWithdrawAmountInput);
 
-        savingsWithdrawButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.withdraw"), button -> {
+        savingsWithdrawButton = addRenderableWidget(new UiButton(x + 110, y + 140, 95, 18, Component.translatable("gui.bank.withdraw"),
+            button -> {
             handleSavingsWithdraw();
-        }).bounds(x + 110, y + 140, 95, 18).build());
+            }, UiButton.Style.NORMAL));
 
-        savingsForceWithdrawCheckbox = addRenderableWidget(Button.builder(Component.literal("[ ]"), button -> {
+        savingsForceWithdrawCheckbox = addRenderableWidget(new UiButton(x + 210, y + 140, 20, 18, Component.literal("[ ]"), button -> {
             forceWithdrawEnabled = !forceWithdrawEnabled;
             button.setMessage(Component.literal(forceWithdrawEnabled ? "[✓]" : "[ ]"));
-        }).bounds(x + 210, y + 140, 20, 18).build());
+        }, UiButton.Style.NORMAL));
 
         // Überweisung Tab Components
         transferTargetInput = new EditBox(this.font, x + 15, y + 70, 190, 18, Component.translatable("gui.common.player_name"));
@@ -239,36 +227,56 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         transferAmountInput.setValue("100");
         addRenderableWidget(transferAmountInput);
 
-        transferButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.transfer_button"), button -> {
+        transferButton = addRenderableWidget(new UiButton(x + 15, y + 135, 190, 20, Component.translatable("gui.bank.transfer_button"),
+            button -> {
             handleTransfer();
-        }).bounds(x + 15, y + 135, 190, 20).build());
+            }, UiButton.Style.PRIMARY));
 
         // Daueraufträge Tab Components
-        recurringRecipientInput = new EditBox(this.font, x + 15, y + 85, 120, 18, Component.translatable("message.bank.recipient"));
+        recurringRecipientInput = new EditBox(this.font, x + 15, y + 84, 120, 15, Component.translatable("message.bank.recipient"));
         recurringRecipientInput.setMaxLength(16);
         recurringRecipientInput.setValue("");
         addRenderableWidget(recurringRecipientInput);
 
-        recurringAmountInput = new EditBox(this.font, x + 15, y + 115, 80, 18, Component.translatable("gui.common.amount"));
+        recurringAmountInput = new EditBox(this.font, x + 15, y + 116, 80, 15, Component.translatable("gui.common.amount"));
         recurringAmountInput.setMaxLength(10);
         recurringAmountInput.setValue("");
         addRenderableWidget(recurringAmountInput);
 
-        recurringIntervalButton = addRenderableWidget(Button.builder(
+        recurringIntervalButton = addRenderableWidget(new UiButton(x + 15, y + 145, 120, 18,
             Component.literal(selectedInterval.getDisplayName()), button -> {
                 selectedInterval = selectedInterval.next();
                 recurringIntervalButton.setMessage(Component.literal(selectedInterval.getDisplayName()));
-            }
-        ).bounds(x + 15, y + 145, 120, 18).build());
+            }, UiButton.Style.NORMAL));
 
-        recurringCreateButton = addRenderableWidget(Button.builder(Component.translatable("gui.bank.create"), button -> {
+        recurringCreateButton = addRenderableWidget(new UiButton(x + 145, y + 145, 120, 18, Component.translatable("gui.bank.create"),
+            button -> {
             handleRecurringCreate();
-        }).bounds(x + 145, y + 145, 120, 18).build());
+            }, UiButton.Style.PRIMARY));
 
-        // Close Button (rechts unten)
-        closeButton = addRenderableWidget(Button.builder(Component.translatable("gui.common.close"), button -> {
-            this.onClose();
-        }).bounds(x + 210, y + 205, 60, 20).build());
+        for (int i = 0; i < RECURRING_ROWS; i++) {
+            final int row = i;
+            rowToggleButtons[i] = addRenderableWidget(new UiButton(x + 238, y + 186, 14, 11, Component.literal("\u23F8"), button -> {
+                String id = rowPaymentIds[row];
+                if (id == null) return;
+                if (rowActive[row]) {
+                    NPCNetworkHandler.sendToServer(new PauseRecurringPaymentPacket(id));
+                } else {
+                    NPCNetworkHandler.sendToServer(new ResumeRecurringPaymentPacket(id));
+                }
+            }, UiButton.Style.NORMAL));
+            rowDeleteButtons[i] = addRenderableWidget(new UiButton(x + 254, y + 186, 14, 11, Component.literal("\u2716"), button -> {
+                String id = rowPaymentIds[row];
+                if (id != null) NPCNetworkHandler.sendToServer(new DeleteRecurringPaymentPacket(id));
+            }, UiButton.Style.NORMAL));
+            rowDeleteButtons[i].setTooltip(Tooltip.create(Tx.c("Delete standing order")));
+            rowToggleButtons[i].visible = false;
+            rowDeleteButtons[i].visible = false;
+        }
+
+        // Close below the tabs
+        closeButton = addRenderableWidget(new UiButton(leftPos + 4, topPos + 210, 86, 18,
+            Component.translatable("gui.common.close"), button -> onClose(), UiButton.Style.NORMAL));
 
         // PERFORMANCE: Cache static translatable strings
         cachedOverviewTitle = Component.translatable("gui.bank.overview_title").getString();
@@ -308,7 +316,6 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         cachedCreditPayment = Component.translatable("gui.bank.credit_payment").getString();
         cachedIntervalDaily = Component.translatable("gui.bank.interval_daily").getString();
         cachedNoStandingOrders = Component.translatable("gui.bank.no_standing_orders").getString();
-        cachedBanker = Component.translatable("gui.bank.banker").getString();
 
         // Initial tab
         updateComponentVisibility();
@@ -320,6 +327,11 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         // Data is automatically updated via ClientBankDataCache from server packets
     }
 
+    private Button addTab(String key, Tab tab) {
+        return addRenderableWidget(new UiButton(leftPos + 2, topPos + NpcGui.HEADER_H + 6 + tab.ordinal() * 20,
+            90, 18, Component.translatable(key), button -> switchTab(tab), UiButton.Style.TAB));
+    }
+
     private void switchTab(Tab tab) {
         this.currentTab = tab;
         this.transactionScrollOffset = 0;
@@ -327,11 +339,17 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     }
 
     private void updateComponentVisibility() {
+        Button[] tabs = {overviewTabButton, checkingAccountTabButton, savingsAccountTabButton,
+            transferTabButton, historyTabButton, recurringTabButton};
+        for (int i = 0; i < tabs.length; i++) {
+            ((UiButton) tabs[i]).setSelected(i == currentTab.ordinal());
+        }
+
         boolean isCheckingAccount = currentTab == Tab.CHECKING_ACCOUNT;
         boolean isSavingsAccount = currentTab == Tab.SAVINGS_ACCOUNT;
         boolean isTransfer = currentTab == Tab.TRANSFER;
-        boolean isHistorie = currentTab == Tab.HISTORIE;
-        boolean isDauerauftraege = currentTab == Tab.DAUERAUFTRAEGE;
+        boolean isHistory = currentTab == Tab.HISTORY;
+        boolean isRecurring = currentTab == Tab.RECURRING;
 
         giroDepositAmountInput.visible = isCheckingAccount;
         giroDepositButton.visible = isCheckingAccount;
@@ -348,10 +366,16 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         transferAmountInput.visible = isTransfer;
         transferButton.visible = isTransfer;
 
-        recurringRecipientInput.visible = isDauerauftraege;
-        recurringAmountInput.visible = isDauerauftraege;
-        recurringIntervalButton.visible = isDauerauftraege;
-        recurringCreateButton.visible = isDauerauftraege;
+        recurringRecipientInput.visible = isRecurring;
+        recurringAmountInput.visible = isRecurring;
+        recurringIntervalButton.visible = isRecurring;
+        recurringCreateButton.visible = isRecurring;
+        if (!isRecurring) {
+            for (int i = 0; i < RECURRING_ROWS; i++) {
+                if (rowToggleButtons[i] != null) rowToggleButtons[i].visible = false;
+                if (rowDeleteButtons[i] != null) rowDeleteButtons[i].visible = false;
+            }
+        }
     }
 
     private void handleGiroDeposit() {
@@ -427,16 +451,16 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
 
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
+        int x = leftPos + CONTENT_X;
+        int y = topPos;
 
         switch (currentTab) {
-            case UEBERSICHT -> renderUebersichtTab(guiGraphics, x, y);
+            case OVERVIEW -> renderOverviewTab(guiGraphics, x, y);
             case CHECKING_ACCOUNT -> renderCheckingAccountTab(guiGraphics, x, y);
             case SAVINGS_ACCOUNT -> renderSavingsAccountTab(guiGraphics, x, y);
             case TRANSFER -> renderTransferTab(guiGraphics, x, y);
-            case HISTORIE -> renderHistorieTab(guiGraphics, x, y);
-            case DAUERAUFTRAEGE -> renderDauerauftraegeTab(guiGraphics, x, y);
+            case HISTORY -> renderHistoryTab(guiGraphics, x, y);
+            case RECURRING -> renderRecurringTab(guiGraphics, x, y);
         }
     }
 
@@ -444,48 +468,48 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     // Tab Renderers - ALL use ClientBankDataCache instead of server managers
     // ═══════════════════════════════════════════════════════════════════════════
 
-    private void renderUebersichtTab(GuiGraphics g, int x, int y) {
-        g.drawString(font, cachedOverviewTitle, x + 55, y + 45, 0x404040, false);
+    private void renderOverviewTab(GuiGraphics g, int x, int y) {
+        g.drawString(font, cachedOverviewTitle, x + 55, y + 45, NpcGui.TEXT, false);
 
         double cash = ClientBankDataCache.getWalletBalance();
-        g.drawString(font, cachedCash, x + 30, y + 65, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(cash), x + 125, y + 65, 0xFFAA00, false);
+        g.drawString(font, cachedCash, x + 30, y + 65, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(cash), x + 125, y + 65, NpcGui.AMBER, false);
 
         double checkingAccount = ClientBankDataCache.getBalance();
-        g.drawString(font, cachedCheckingBalance, x + 30, y + 85, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(checkingAccount), x + 125, y + 85, 0x00AA00, false);
+        g.drawString(font, cachedCheckingBalance, x + 30, y + 85, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(checkingAccount), x + 125, y + 85, NpcGui.GREEN, false);
 
         double savingsAccount = ClientBankDataCache.getSavingsBalance();
-        g.drawString(font, cachedSavings, x + 30, y + 105, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(savingsAccount), x + 125, y + 105, 0x6666FF, false);
+        g.drawString(font, cachedSavings, x + 30, y + 105, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(savingsAccount), x + 125, y + 105, NpcGui.BLUE, false);
 
         g.fill(x + 20, y + 120, x + 200, y + 121, 0x44FFFFFF);
 
-        double gesamt = cash + checkingAccount + savingsAccount;
-        g.drawString(font, cachedTotal, x + 30, y + 130, 0x404040, false);
-        g.drawString(font, MoneyFormat.format(gesamt), x + 125, y + 130, 0xFFD700, false);
+        double total = cash + checkingAccount + savingsAccount;
+        g.drawString(font, cachedTotal, x + 30, y + 130, NpcGui.TEXT, false);
+        g.drawString(font, MoneyFormat.format(total), x + 125, y + 130, 0xFFD700, false);
 
         if (!ClientBankDataCache.hasData()) {
-            g.drawString(font, cachedLoading, x + 30, y + 150, 0x808080, false);
+            g.drawString(font, cachedLoading, x + 30, y + 150, NpcGui.MUTED, false);
         }
     }
 
     private void renderCheckingAccountTab(GuiGraphics g, int x, int y) {
-        g.drawString(font, cachedCheckingTitle, x + 75, y + 45, 0x404040, false);
+        g.drawString(font, cachedCheckingTitle, x + 75, y + 45, NpcGui.TEXT, false);
 
         double checkingAccount = ClientBankDataCache.getBalance();
-        g.drawString(font, cachedBalance, x + 20, y + 60, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(checkingAccount), x + 125, y + 60, 0x00AA00, false);
+        g.drawString(font, cachedBalance, x + 20, y + 60, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(checkingAccount), x + 125, y + 60, NpcGui.GREEN, false);
 
         double cash = ClientBankDataCache.getWalletBalance();
-        g.drawString(font, cachedCashBalance, x + 20, y + 72, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(cash), x + 125, y + 72, 0xFFAA00, false);
+        g.drawString(font, cachedCashBalance, x + 20, y + 72, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(cash), x + 125, y + 72, NpcGui.AMBER, false);
 
-        g.drawString(font, cachedDepositFromCash, x + 15, y + 85, 0x808080, false);
-        g.drawString(font, cachedWithdrawToCash, x + 15, y + 128, 0x808080, false);
+        g.drawString(font, cachedDepositFromCash, x + 15, y + 85, NpcGui.MUTED, false);
+        g.drawString(font, cachedWithdrawToCash, x + 15, y + 128, NpcGui.MUTED, false);
 
         double depositLimit = ModConfigHandler.COMMON.BANK_DEPOSIT_LIMIT.get();
-        g.drawString(font, cachedLimit + MoneyFormat.formatNoDecimal(depositLimit), x + 15, y + 170, 0x606060, false);
+        g.drawString(font, cachedLimit + MoneyFormat.formatNoDecimal(depositLimit), x + 15, y + 170, NpcGui.MUTED, false);
 
         // DISPO-ANZEIGE
         if (ClientBankDataCache.isOverdrawn()) {
@@ -496,17 +520,17 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
             double prisonMinutes = ClientBankDataCache.getPotentialPrisonMinutes();
 
             // Warnung: KONTO ÜBERZOGEN!
-            g.drawString(font, cachedOverdrawnWarning, x + 20, y + 185, 0xFF5555, false);
-            g.drawString(font, Component.translatable("gui.bank.debt_amount", de.rolandsw.schedulemc.util.MoneyText.number(overdraft, 2)).getString(), x + 20, y + 197, 0xFF5555, false);
+            g.drawString(font, cachedOverdrawnWarning, x + 20, y + 185, NpcGui.RED, false);
+            g.drawString(font, Component.translatable("gui.bank.debt_amount", de.rolandsw.schedulemc.util.MoneyText.number(overdraft, 2)).getString(), x + 20, y + 197, NpcGui.RED, false);
 
             // Phase-abhängige Anzeige
             if (daysPassed < 7) {
                 // Tag 1-6: Countdown zu Auto-Repay
-                g.drawString(font, Component.translatable("gui.bank.auto_repay_countdown", daysUntilAutoRepay).getString(), x + 20, y + 209, 0xFFAA00, false);
+                g.drawString(font, Component.translatable("gui.bank.auto_repay_countdown", daysUntilAutoRepay).getString(), x + 20, y + 209, NpcGui.AMBER, false);
             } else if (daysPassed >= 7 && daysUntilPrison > 0) {
                 // Tag 7-27: Countdown zu Gefängnis
                 g.drawString(font, Component.translatable("gui.bank.prison_countdown", daysUntilPrison).getString(), x + 20, y + 209, 0xFF0000, false);
-                g.drawString(font, Component.translatable("gui.bank.penalty_duration", de.rolandsw.schedulemc.util.MoneyText.number(prisonMinutes, 1)).getString(), x + 20, y + 221, 0xFF5555, false);
+                g.drawString(font, Component.translatable("gui.bank.penalty_duration", de.rolandsw.schedulemc.util.MoneyText.number(prisonMinutes, 1)).getString(), x + 20, y + 221, NpcGui.RED, false);
             } else if (daysUntilPrison == 0) {
                 // Tag 28+: KRITISCH!
                 g.drawString(font, cachedGoingToPrison, x + 20, y + 209, 0xAA0000, false);
@@ -515,49 +539,49 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
     }
 
     private void renderSavingsAccountTab(GuiGraphics g, int x, int y) {
-        g.drawString(font, cachedSavingsTitle, x + 75, y + 45, 0x404040, false);
+        g.drawString(font, cachedSavingsTitle, x + 75, y + 45, NpcGui.TEXT, false);
 
         double savingsAccount = ClientBankDataCache.getSavingsBalance();
-        g.drawString(font, cachedBalance, x + 20, y + 60, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(savingsAccount), x + 125, y + 60, 0x6666FF, false);
+        g.drawString(font, cachedBalance, x + 20, y + 60, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(savingsAccount), x + 125, y + 60, NpcGui.BLUE, false);
 
         double checkingAccount = ClientBankDataCache.getBalance();
-        g.drawString(font, cachedCheckingBalance, x + 20, y + 72, 0x808080, false);
-        g.drawString(font, MoneyFormat.format(checkingAccount), x + 125, y + 72, 0x00AA00, false);
+        g.drawString(font, cachedCheckingBalance, x + 20, y + 72, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(checkingAccount), x + 125, y + 72, NpcGui.GREEN, false);
 
-        g.drawString(font, cachedDepositFromChecking, x + 15, y + 85, 0x808080, false);
-        g.drawString(font, cachedWithdrawToChecking, x + 15, y + 128, 0x808080, false);
+        g.drawString(font, cachedDepositFromChecking, x + 15, y + 85, NpcGui.MUTED, false);
+        g.drawString(font, cachedWithdrawToChecking, x + 15, y + 128, NpcGui.MUTED, false);
 
         // Label für Checkbox
-        g.drawString(font, "10%", x + 235, y + 144, 0xFF5555, false);
+        g.drawString(font, "10%", x + 235, y + 144, NpcGui.RED, false);
 
-        g.drawString(font, cachedInterest, x + 15, y + 170, 0x606060, false);
-        g.drawString(font, cachedMinimum, x + 15, y + 182, 0x606060, false);
-        g.drawString(font, cachedLockPeriod, x + 15, y + 194, 0x606060, false);
+        g.drawString(font, cachedInterest, x + 15, y + 170, NpcGui.MUTED, false);
+        g.drawString(font, cachedMinimum, x + 15, y + 182, NpcGui.MUTED, false);
+        g.drawString(font, cachedLockPeriod, x + 15, y + 194, NpcGui.MUTED, false);
     }
 
     private void renderTransferTab(GuiGraphics g, int x, int y) {
-        g.drawString(font, cachedTransferTitle, x + 70, y + 45, 0x404040, false);
-        g.drawString(font, cachedRecipientName, x + 15, y + 58, 0x808080, false);
-        g.drawString(font, cachedAmountLabel, x + 15, y + 96, 0x808080, false);
+        g.drawString(font, cachedTransferTitle, x + 70, y + 45, NpcGui.TEXT, false);
+        g.drawString(font, cachedRecipientName, x + 15, y + 58, NpcGui.MUTED, false);
+        g.drawString(font, cachedAmountLabel, x + 15, y + 96, NpcGui.MUTED, false);
 
         double balance = ClientBankDataCache.getBalance();
-        g.drawString(font, cachedAvailableBalance, x + 15, y + 160, 0x606060, false);
+        g.drawString(font, cachedAvailableBalance, x + 15, y + 160, NpcGui.MUTED, false);
         g.drawString(font, MoneyFormat.format(balance), x + 140, y + 160, 0xFFD700, false);
 
         double remaining = ClientBankDataCache.getRemainingTransferLimit();
-        g.drawString(font, cachedDailyLimit, x + 15, y + 172, 0x606060, false);
-        g.drawString(font, MoneyFormat.format(remaining), x + 140, y + 172, remaining > 0 ? 0x00AA00 : 0xFF5555, false);
+        g.drawString(font, cachedDailyLimit, x + 15, y + 172, NpcGui.MUTED, false);
+        g.drawString(font, MoneyFormat.format(remaining), x + 140, y + 172, remaining > 0 ? NpcGui.GREEN : NpcGui.RED, false);
     }
 
-    private void renderHistorieTab(GuiGraphics g, int x, int y) {
-        g.drawString(font, cachedHistoryTitle, x + 65, y + 45, 0x404040, false);
+    private void renderHistoryTab(GuiGraphics g, int x, int y) {
+        g.drawString(font, cachedHistoryTitle, x + 65, y + 45, NpcGui.TEXT, false);
 
         List<Transaction> transactions = ClientBankDataCache.getTransactions();
 
         if (transactions.isEmpty()) {
             String msg = !ClientBankDataCache.hasData() ? cachedLoadingTransactions : cachedNoTransactions;
-            g.drawString(font, msg, x + 50, y + 80, 0x808080, false);
+            g.drawString(font, msg, x + 50, y + 80, NpcGui.MUTED, false);
             return;
         }
 
@@ -569,21 +593,22 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         for (int i = startIndex; i < endIndex; i++) {
             Transaction tx = transactions.get(i);
 
-            String typeStr = tx.getType().getDisplayName();
-            if (typeStr.length() > 12) typeStr = typeStr.substring(0, 11) + ".";
-            g.drawString(font, typeStr, x + 15, yOffset, 0x404040, false);
-
             String amountStr = (tx.getAmount() >= 0 ? "+" : "") + MoneyFormat.formatNoDecimal(tx.getAmount());
-            g.drawString(font, amountStr, x + 100, yOffset, tx.getAmount() >= 0 ? 0x00AA00 : 0xFF5555, false);
+            // Die Art bekommt allen Platz bis zum Betrag
+            g.drawString(font, NpcGui.fit(font, tx.getType().getDisplayName(), 186 - 15 - font.width(amountStr) - 4),
+                x + 15, yOffset, NpcGui.TEXT, false);
 
-            g.drawString(font, MoneyFormat.formatNoDecimal(tx.getBalanceAfter()), x + 155, yOffset, 0x808080, false);
+            g.drawString(font, amountStr, x + 186 - font.width(amountStr), yOffset, tx.getAmount() >= 0 ? NpcGui.GREEN : NpcGui.RED, false);
+
+            String balanceStr = MoneyFormat.formatNoDecimal(tx.getBalanceAfter());
+            g.drawString(font, balanceStr, x + 264 - font.width(balanceStr), yOffset, NpcGui.MUTED, false);
             yOffset += 12;
         }
 
         if (transactions.size() > maxDisplay) {
             // Zeige "Start-Ende von Gesamt" statt "Start/Gesamt"
             String displayText = String.format("%d-%d/%d", startIndex + 1, endIndex, transactions.size());
-            g.drawString(font, displayText, x + 155, y + 160, 0x808080, false);
+            g.drawString(font, displayText, x + 155, y + 160, NpcGui.MUTED, false);
 
             int maxScroll = Math.max(0, transactions.size() - maxDisplay);
             if (maxScroll > 0) {
@@ -600,25 +625,25 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         }
     }
 
-    private void renderDauerauftraegeTab(GuiGraphics g, int x, int y) {
-        g.drawString(font, cachedStandingOrdersTitle, x + 85, y + 45, 0x404040, false);
-        g.drawString(font, cachedNewStandingOrder, x + 15, y + 60, 0x606060, false);
-        g.drawString(font, cachedRecipient, x + 15, y + 73, 0x808080, false);
-        g.drawString(font, cachedAmountLabel, x + 15, y + 103, 0x808080, false);
-        g.drawString(font, cachedInterval, x + 15, y + 133, 0x808080, false);
+    private void renderRecurringTab(GuiGraphics g, int x, int y) {
+        g.drawString(font, cachedStandingOrdersTitle, x + 85, y + 45, NpcGui.TEXT, false);
+        g.drawString(font, cachedNewStandingOrder, x + 15, y + 60, NpcGui.MUTED, false);
+        g.drawString(font, cachedRecipient, x + 15, y + 73, NpcGui.MUTED, false);
+        g.drawString(font, cachedAmountLabel, x + 15, y + 104, NpcGui.MUTED, false);
+        g.drawString(font, cachedInterval, x + 15, y + 135, NpcGui.MUTED, false);
 
         List<ClientBankDataCache.RecurringPaymentData> payments = ClientBankDataCache.getRecurringPayments();
         int maxPerPlayer = ModConfigHandler.COMMON.RECURRING_MAX_PER_PLAYER.get();
 
         String limitStr = payments.size() + "/" + maxPerPlayer;
-        g.drawString(font, cachedLimit + limitStr, x + 200, y + 60, payments.size() >= maxPerPlayer ? 0xFF5555 : 0x00AA00, false);
+        g.drawString(font, cachedLimit + limitStr, x + 200, y + 60, payments.size() >= maxPerPlayer ? NpcGui.RED : NpcGui.GREEN, false);
 
         if (payments.size() >= maxPerPlayer) {
-            g.drawString(font, cachedMaxReached, x + 200, y + 73, 0xFF5555, false);
+            g.drawString(font, cachedMaxReached, x + 200, y + 73, NpcGui.RED, false);
         }
 
         g.fill(x + 15, y + 168, x + 265, y + 169, 0x44FFFFFF);
-        g.drawString(font, cachedActiveOrders, x + 15, y + 173, 0x606060, false);
+        g.drawString(font, cachedActiveOrders, x + 15, y + 173, NpcGui.MUTED, false);
 
         int yOffset = y + 186;
         ClientBankDataCache.CreditLoanData loan = ClientBankDataCache.getActiveLoan();
@@ -626,32 +651,53 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
         if (loan != null) {
             g.fill(x + 15, yOffset - 2, x + 260, yOffset + 10, 0x44004400);
             g.drawString(font, cachedCreditPayment, x + 18, yOffset, 0xFFD700, false);
-            g.drawString(font, "-" + MoneyFormat.formatNoDecimal(loan.dailyPayment), x + 90, yOffset, 0xFF5555, false);
+            g.drawString(font, "-" + MoneyFormat.formatNoDecimal(loan.dailyPayment), x + 90, yOffset, NpcGui.RED, false);
             g.drawString(font, cachedIntervalDaily, x + 145, yOffset, 0x00AAAA, false);
             g.drawString(font, "✓", x + 195, yOffset, 0x00FF00, false);
-            g.drawString(font, loan.loanType.length() > 3 ? loan.loanType.substring(0, 3) : loan.loanType, x + 210, yOffset, 0x808080, false);
+            g.drawString(font, loan.loanType.length() > 3 ? loan.loanType.substring(0, 3) : loan.loanType, x + 210, yOffset, NpcGui.MUTED, false);
             yOffset += 13;
         }
 
+        if (payments.isEmpty()) {
+            for (int i = 0; i < RECURRING_ROWS; i++) {
+                rowPaymentIds[i] = null;
+                rowToggleButtons[i].visible = false;
+                rowDeleteButtons[i].visible = false;
+            }
+        }
+
         if (payments.isEmpty() && loan == null) {
-            g.drawString(font, cachedNoStandingOrders, x + 65, yOffset, 0x808080, false);
+            g.drawString(font, cachedNoStandingOrders, x + 65, yOffset, NpcGui.MUTED, false);
         } else {
-            int maxDisplay = Math.min(loan != null ? 2 : 3, payments.size());
+            int maxDisplay = Math.min(loan != null ? 1 : RECURRING_ROWS, payments.size());
             for (int i = 0; i < maxDisplay; i++) {
                 ClientBankDataCache.RecurringPaymentData p = payments.get(i);
                 g.drawString(font, p.recipientName, x + 18, yOffset, 0xFFFFFF, false);
-                g.drawString(font, MoneyFormat.formatNoDecimal(p.amount), x + 90, yOffset, 0xFFAA00, false);
+                g.drawString(font, MoneyFormat.formatNoDecimal(p.amount), x + 90, yOffset, NpcGui.AMBER, false);
                 g.drawString(font, p.intervalDays + "d", x + 145, yOffset, 0x00AAAA, false);
-                g.drawString(font, p.isActive ? "✓" : "⏸", x + 195, yOffset, p.isActive ? 0x00FF00 : 0xFFAA00, false);
+                g.drawString(font, p.isActive ? "✓" : "⏸", x + 195, yOffset, p.isActive ? 0x00FF00 : NpcGui.AMBER, false);
                 String id = p.paymentId.length() > 4 ? p.paymentId.substring(0, 4) : p.paymentId;
-                g.drawString(font, "#" + id, x + 210, yOffset, 0x808080, false);
+                g.drawString(font, "#" + id, x + 210, yOffset, NpcGui.MUTED, false);
+                rowPaymentIds[i] = p.paymentId;
+                rowActive[i] = p.isActive;
+                rowToggleButtons[i].setY(yOffset - 1);
+                rowDeleteButtons[i].setY(yOffset - 1);
+                rowToggleButtons[i].setMessage(Component.literal(p.isActive ? "\u23F8" : "\u25B6"));
+                rowToggleButtons[i].setTooltip(Tooltip.create(p.isActive ? Tx.c("Pause standing order") : Tx.c("Resume standing order")));
+                rowToggleButtons[i].visible = true;
+                rowDeleteButtons[i].visible = true;
                 yOffset += 11;
+            }
+            for (int i = maxDisplay; i < RECURRING_ROWS; i++) {
+                rowPaymentIds[i] = null;
+                rowToggleButtons[i].visible = false;
+                rowDeleteButtons[i].visible = false;
             }
 
             int total = payments.size() + (loan != null ? 1 : 0);
             int displayed = maxDisplay + (loan != null ? 1 : 0);
             if (total > displayed) {
-                g.drawString(font, Component.translatable("gui.bank.more_items", (total - displayed)).getString(), x + 85, yOffset, 0x808080, false);
+                g.drawString(font, Component.translatable("gui.bank.more_items", (total - displayed)).getString(), x + 85, yOffset, NpcGui.MUTED, false);
             }
         }
     }
@@ -663,7 +709,7 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (currentTab == Tab.HISTORIE) {
+        if (currentTab == Tab.HISTORY) {
             List<Transaction> transactions = ClientBankDataCache.getTransactions();
             int maxDisplay = 8;
             int maxScroll = Math.max(0, transactions.size() - maxDisplay);
@@ -683,14 +729,22 @@ public class BankerScreen extends AbstractContainerScreen<BankerMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int x = (width - imageWidth) / 2;
-        int y = (height - imageHeight) / 2;
-        g.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+        NpcGui.frame(g, leftPos, topPos, imageWidth, imageHeight);
+        CustomNPCEntity npc = menu.getNpc();
+        NpcGui.header(g, font, leftPos, topPos, imageWidth, npc,
+            Component.translatable("gui.npc.banking"),
+            Component.literal(npc != null ? npc.getNpcName() : ""));
+        if (ClientBankDataCache.hasData()) {
+            NpcGui.headerRight(g, font, leftPos, topPos, imageWidth,
+                cachedCash, NpcGui.MUTED,
+                MoneyFormat.format(ClientBankDataCache.getWalletBalance()), NpcGui.AMBER);
+        }
+        g.fill(leftPos + CONTENT_X - 2, topPos + NpcGui.HEADER_H + 1, leftPos + CONTENT_X - 1,
+            topPos + imageHeight, NpcGui.LINE);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, cachedBanker, 8, 6, 0x404040, false);
+        // Everything is in the header
     }
 }

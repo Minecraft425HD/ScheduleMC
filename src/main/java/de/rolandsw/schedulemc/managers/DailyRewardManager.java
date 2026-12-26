@@ -131,7 +131,7 @@ public class DailyRewardManager {
 
         // Auf Konto einzahlen
         EconomyManager.deposit(playerUUID, amount, TransactionType.DAILY_REWARD,
-            Component.translatable("manager.daily_reward.transaction_description").getString());
+            de.rolandsw.schedulemc.util.StoredText.of("manager.daily_reward.transaction_description"));
 
         int streak = getStreak(playerUUID);
 
@@ -185,15 +185,6 @@ public class DailyRewardManager {
      */
     public static String getFormattedTimeUntilNext(UUID playerUUID) {
         return getReward(playerUUID).getFormattedTimeUntilNext();
-    }
-
-    /**
-     * Resettet Streak eines Spielers (Admin)
-     */
-    public static void resetStreak(UUID playerUUID) {
-        DailyReward reward = getReward(playerUUID);
-        reward.setCurrentStreak(0);
-        markDirty();
     }
 
     /**

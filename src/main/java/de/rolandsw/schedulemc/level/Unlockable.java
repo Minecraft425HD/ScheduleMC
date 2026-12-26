@@ -135,8 +135,13 @@ public enum Unlockable {
         return category;
     }
 
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component description() {
+        return Component.translatable(descriptionKey);
+    }
+
     public String getDescription() {
-        return Component.translatable(descriptionKey).getString();
+        return description().getString();
     }
 
     /**

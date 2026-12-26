@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.tobacco.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import de.rolandsw.schedulemc.tobacco.menu.SmallPackagingTableMenu;
 import de.rolandsw.schedulemc.tobacco.network.ModNetworking;
 import de.rolandsw.schedulemc.tobacco.network.SmallPackageRequestPacket;
@@ -17,7 +19,7 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
 
     public SmallPackagingTableScreen(SmallPackagingTableMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageHeight = 190;  // Erhöht für mehr Platz
+        this.imageHeight = 240;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -28,37 +30,25 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
         int buttonWidth = 50;
         int buttonHeight = 18;
         int centerX = this.leftPos + this.imageWidth / 2;
-        int buttonY = this.topPos + 145;  // Unter den Slots
+        int buttonY = this.topPos + 135;  // Unter den Slots
 
         // 3 Buttons: 1g, 5g, Unpack
         // 1g Button
         this.addRenderableWidget(
-            Button.builder(
-                Component.translatable("gui.packaging_table.weight_1g"),
-                btn -> onPackageButton(1)
-            )
-            .bounds(centerX - 80, buttonY, buttonWidth, buttonHeight)
-            .build()
+            new UiButton(centerX - 80, buttonY, buttonWidth, buttonHeight, 
+                Component.translatable("gui.packaging_table.weight_1g"), btn -> onPackageButton(1), UiButton.Style.NORMAL)
         );
 
         // 5g Button
         this.addRenderableWidget(
-            Button.builder(
-                Component.translatable("gui.packaging_table.weight_5g"),
-                btn -> onPackageButton(5)
-            )
-            .bounds(centerX - 25, buttonY, buttonWidth, buttonHeight)
-            .build()
+            new UiButton(centerX - 25, buttonY, buttonWidth, buttonHeight, 
+                Component.translatable("gui.packaging_table.weight_5g"), btn -> onPackageButton(5), UiButton.Style.NORMAL)
         );
 
         // Unpack Button
         this.addRenderableWidget(
-            Button.builder(
-                Component.translatable("gui.common.unpack"),
-                btn -> onPackageButton(-1)
-            )
-            .bounds(centerX + 30, buttonY, buttonWidth, buttonHeight)
-            .build()
+            new UiButton(centerX + 30, buttonY, buttonWidth, buttonHeight, 
+                Component.translatable("gui.common.unpack"), btn -> onPackageButton(-1), UiButton.Style.NORMAL)
         );
     }
 
@@ -78,13 +68,13 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
         int y = this.topPos;
 
         // Dunkler Hintergrund
-        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, 0xFF2B2B2B);
+        graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, UiTheme.LINE);
 
         // Hellerer innerer Bereich
-        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, 0xFF4C4C4C);
+        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + this.imageHeight - 2, UiTheme.BG);
 
         // Header-Bereich
-        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18, 0xFF1E1E1E);
+        graphics.fill(x + 2, y + 2, x + this.imageWidth - 2, y + 18, UiTheme.SURFACE);
 
         // Slot-Umrandungen zeichnen
         renderSlotBorders(graphics, x, y);
@@ -92,31 +82,30 @@ public class SmallPackagingTableScreen extends AbstractContainerScreen<SmallPack
 
     private void renderSlotBorders(GuiGraphics graphics, int x, int y) {
         // Input Slot
-        drawSlot(graphics, x + 80, y + 20);
 
         // Tüten-Slots (2x5 Grid links)
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
-                drawSlot(graphics, x + 8 + col * 18, y + 50 + row * 18);
+                drawSlot(graphics, x + 8 + col * 18, y + 40 + row * 18);
             }
         }
 
         // Gläser-Slots (2x5 Grid rechts)
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 2; col++) {
-                drawSlot(graphics, x + 134 + col * 18, y + 50 + row * 18);
+                drawSlot(graphics, x + 134 + col * 18, y + 40 + row * 18);
             }
         }
 
         // Player Hotbar (nur Schnellzugriffsleiste)
-        for (int i = 0; i < 9; i++) {
-            drawSlot(graphics, x + 8 + i * 18, y + 168);  // Weiter nach unten
+        for (var slot : menu.slots) {
+            drawSlot(graphics, x + slot.x, y + slot.y);
         }
     }
 
     private void drawSlot(GuiGraphics graphics, int x, int y) {
-        graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        graphics.fill(x, y, x + 16, y + 16, 0xFF373737);
+        graphics.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        graphics.fill(x, y, x + 16, y + 16, UiTheme.SLOT);
     }
 
     @Override

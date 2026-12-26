@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.vehicle.vehicle;
 
+import de.rolandsw.schedulemc.vehicle.VehicleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -32,7 +33,40 @@ public class VehicleOwnershipTracker extends SavedData {
     // Präfix (z.B. "MIN") -> (Spieler UUID -> Offset)
     private final Map<String, Map<UUID, Integer>> prefixOffsets = new ConcurrentHashMap<>();
 
+    // Laufende Nummern der Staatskennzeichen (Polizei "ST-P", Rettung "ST-R")
+    private int policePlates;
+    private int ambulancePlates;
+
     public VehicleOwnershipTracker() {
+    }
+
+    /** Das nächste Kennzeichen für ein Fahrzeug dieses Spielers, z. B. "MIN-001". */
+    public String nextPlate(Player player) {
+        String prefix = platePrefix(player.getName().getString());
+        return String.format("%s-%03d", prefix, registerVehiclePurchase(player, prefix));
+    }
+
+    /** Staatskennzeichen für Polizei- und Krankenwagen; hat nur 2 Buchstaben vor dem Strich und kollidiert so nie. */
+    public String nextStatePlate(VehicleType type) {
+        boolean police = type == VehicleType.POLICE_CAR;
+        int number = police ? ++policePlates : ++ambulancePlates;
+        setDirty();
+        return String.format("ST-%s %03d", police ? "P" : "R", number);
+    }
+
+    /** Die ersten 3 Buchstaben des Namens (Umlaute umgewandelt), notfalls mit X aufgefüllt. */
+    public static String platePrefix(String playerName) {
+        StringBuilder cleaned = new StringBuilder();
+        for (char c : playerName.toCharArray()) {
+            char upper = Character.toUpperCase(c);
+            if (upper == 'Ä') upper = 'A';
+            else if (upper == 'Ö') upper = 'O';
+            else if (upper == 'Ü') upper = 'U';
+            else if (upper == 'ß') upper = 'S';
+            if (upper >= 'A' && upper <= 'Z') cleaned.append(upper);
+        }
+        while (cleaned.length() < 3) cleaned.append('X');
+        return cleaned.substring(0, 3);
     }
 
     public VehicleOwnershipTracker(CompoundTag tag) {
@@ -109,13 +143,6 @@ public class VehicleOwnershipTracker extends SavedData {
     }
 
     /**
-     * Gibt die Anzahl der Fahrzeuge eines Spielers zurück
-     */
-    public int getVehicleCount(UUID playerUUID) {
-        return vehicleCounts.getOrDefault(playerUUID, 0);
-    }
-
-    /**
      * Lädt Daten aus NBT
      */
     private void load(CompoundTag tag) {
@@ -128,6 +155,9 @@ public class VehicleOwnershipTracker extends SavedData {
                 vehicleCounts.put(uuid, count);
             }
         }
+
+        policePlates = tag.getInt("PolicePlates");
+        ambulancePlates = tag.getInt("AmbulancePlates");
 
         // Lade Präfix-Offsets
         if (tag.contains("PrefixOffsets")) {
@@ -162,6 +192,8 @@ public class VehicleOwnershipTracker extends SavedData {
             counts.putInt(entry.getKey().toString(), entry.getValue());
         }
         tag.put("VehicleCounts", counts);
+        tag.putInt("PolicePlates", policePlates);
+        tag.putInt("AmbulancePlates", ambulancePlates);
 
         // Speichere Präfix-Offsets
         ListTag prefixList = new ListTag();

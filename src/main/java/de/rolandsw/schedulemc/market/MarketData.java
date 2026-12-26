@@ -89,6 +89,12 @@ public class MarketData {
     // SUPPLY & DEMAND UPDATES
     // ═══════════════════════════════════════════════════════════
 
+    /** Ein Spieler hat beim NPC gekauft: die Nachfrage steigt. */
+    public void onItemBought(int amount) {
+        demand += amount;
+        updatePrice();
+    }
+
     /**
      * Item wurde verkauft (erhöht Supply)
      */
@@ -96,15 +102,6 @@ public class MarketData {
         supply += amount;
         updatePrice();
         LOGGER.debug("Item {} sold: {} units, new supply: {}", getItemName(), amount, supply);
-    }
-
-    /**
-     * Item wurde gekauft (erhöht Demand)
-     */
-    public void onItemBought(int amount) {
-        demand += amount;
-        updatePrice();
-        LOGGER.debug("Item {} bought: {} units, new demand: {}", getItemName(), amount, demand);
     }
 
     /**
@@ -228,9 +225,6 @@ public class MarketData {
             return symbol;
         }
 
-        public String getFormatted() {
-            return colorCode + symbol + " " + displayName + "§r";
-        }
     }
 
     /**
@@ -268,10 +262,6 @@ public class MarketData {
 
     public int getDemand() {
         return demand;
-    }
-
-    public double getSupplyDemandRatio() {
-        return (double) demand / Math.max(1, supply);
     }
 
     public double getPriceMultiplier() {

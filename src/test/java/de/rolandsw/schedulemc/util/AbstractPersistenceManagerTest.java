@@ -170,8 +170,9 @@ class AbstractPersistenceManagerTest {
         manager.markDirty();
         manager.save();
 
-        // Zweiter Save erzeugt ein Backup der validen Datei
-        // (das erste save() hat noch keine Vorgängerdatei zu sichern)
+        // Zweiter Save mit geänderten Daten erzeugt ein Backup der validen Datei
+        // (unveränderte Daten werden bewusst weder neu geschrieben noch gesichert)
+        manager.data.put("other", "value2");
         manager.markDirty();
         manager.save();
 
@@ -253,20 +254,14 @@ class AbstractPersistenceManagerTest {
     @Test
     @DisplayName("Should report unhealthy status after save failure")
     void testUnhealthyStatusAfterSaveFailure() {
-        // Arrange - Make file read-only to cause save failure
-        // (wirkungslos als root, z.B. in Containern -> Test dann überspringen)
-        org.junit.jupiter.api.Assumptions.assumeFalse(
-            "root".equals(System.getProperty("user.name")),
-            "setWritable(false) has no effect when running as root");
-        testFile.getParentFile().setWritable(false);
+        // Arrange - a non-empty directory in place of the file makes the save fail on every OS
+        testFile.delete();
+        new File(testFile, "blocker").mkdirs();
         manager.data.put("key", "value");
         manager.markDirty();
 
         // Act
         manager.save();
-
-        // Cleanup
-        testFile.getParentFile().setWritable(true);
 
         // Assert
         assertThat(manager.isHealthy()).isFalse();
@@ -452,5 +447,21 @@ class AbstractPersistenceManagerTest {
             // Simulate failure by returning null
             throw new RuntimeException("Simulated save failure");
         }
+    }
+
+    @Test
+    @DisplayName("Unchanged data is saved without rewriting the file or creating another backup")
+    void testUnchangedSaveIsSkipped() {
+        manager.data.put("key", "value");
+        manager.markDirty();
+        manager.save();
+        long modified = testFile.lastModified();
+        File[] before = testFile.getParentFile().listFiles((dir, name) -> name.startsWith(testFile.getName() + ".backup_"));
+
+        manager.save();
+
+        File[] after = testFile.getParentFile().listFiles((dir, name) -> name.startsWith(testFile.getName() + ".backup_"));
+        assertThat(testFile.lastModified()).isEqualTo(modified);
+        assertThat(after == null ? 0 : after.length).isEqualTo(before == null ? 0 : before.length);
     }
 }

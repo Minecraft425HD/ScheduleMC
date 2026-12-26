@@ -11,6 +11,19 @@ public abstract class MeleeWeaponItem extends SwordItem {
         super(tier, attackDamage, attackSpeed, properties);
     }
 
+    /** Treffergeraeusch dieser Waffe. */
+    protected abstract net.minecraft.sounds.SoundEvent hitSound();
+
+    @Override
+    public boolean hurtEnemy(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.LivingEntity target,
+                             net.minecraft.world.entity.LivingEntity attacker) {
+        if (!attacker.level().isClientSide) {
+            de.rolandsw.schedulemc.weapon.sound.WeaponSounds.play(attacker.level(), target, hitSound(),
+                    net.minecraft.sounds.SoundSource.PLAYERS, 1.0F);
+        }
+        return super.hurtEnemy(stack, target, attacker);
+    }
+
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return enchantment == Enchantments.SHARPNESS ||

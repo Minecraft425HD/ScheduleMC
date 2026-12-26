@@ -2,7 +2,9 @@ package de.rolandsw.schedulemc.mission;
 
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,6 +31,7 @@ public class MissionEventBridge {
      */
     @SubscribeEvent
     public static void onEntityKill(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer victim) track(victim, "player_died", 1);
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
         track(player, "enemy_killed", 1);
     }
@@ -49,8 +52,61 @@ public class MissionEventBridge {
     @SubscribeEvent
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getTarget() instanceof CustomNPCEntity)) return;
+        if (!(event.getTarget() instanceof CustomNPCEntity npc)) return;
         track(player, "npc_talked", 1);
+        if (npc.getNpcType() == de.rolandsw.schedulemc.npc.data.NPCType.DRUG_DEALER) {
+            track(player, "npc_interaction_dealer", 1);
+        }
+    }
+
+    /** Spieler stellt etwas her (Werkbank/Ofen etc.) → item_crafted */
+    @SubscribeEvent
+    public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        int count = event.getCrafting().getCount();
+        if (count > 0) fireItemCrafted(player, count);
+    }
+
+    private static final java.util.Map<java.util.UUID, net.minecraft.world.phys.Vec3> LAST_VEHICLE_POS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Fahrer-Strecke aufsummieren → km_driven (pro vollem Kilometer). */
+    @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        if (!(event.player instanceof ServerPlayer player)) return;
+        net.minecraft.world.entity.Entity vehicle = player.getVehicle();
+        if (!(vehicle instanceof de.rolandsw.schedulemc.vehicle.entity.VehicleEntity v)
+                || !player.equals(v.getDriver())) {
+            LAST_VEHICLE_POS.remove(player.getUUID());
+            return;
+        }
+        net.minecraft.world.phys.Vec3 now = vehicle.position();
+        net.minecraft.world.phys.Vec3 last = LAST_VEHICLE_POS.put(player.getUUID(), now);
+        if (last == null) return;
+        double dx = now.x - last.x;
+        double dz = now.z - last.z;
+        double blocks = Math.sqrt(dx * dx + dz * dz);
+        // Teleports / Dimensionssprünge nicht als Fahrstrecke werten
+        if (blocks <= 0 || blocks > 20) return;
+        MissionTrackingStore store = MissionTrackingStore.getInstance();
+        fireKmDriven(player, store.addDrivenDistance(player.getUUID(), blocks / 1000.0));
+    }
+
+    /** Aufraeumen beim Logout. */
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        LAST_VEHICLE_POS.remove(event.getEntity().getUUID());
+    }
+
+    /**
+     * Spieler betritt einen (benannten) Stadtteil zum ersten Mal → district_visited.
+     * Wird vom TerritoryTracker aufgerufen.
+     */
+    public static void onDistrictEntered(ServerPlayer player, String districtName) {
+        if (MissionTrackingStore.getInstance().markDistrictVisited(player.getUUID(), districtName)) {
+            fireDistrictVisited(player);
+        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -77,6 +133,7 @@ public class MissionEventBridge {
     public static void fireMoneyEarned(ServerPlayer player, int amount) {
         if (amount <= 0) return;
         track(player, "money_earned", amount);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.earned(player.getUUID(), amount);
     }
 
     /** Spieler hat ein Item an einen NPC verkauft. */
@@ -87,6 +144,7 @@ public class MissionEventBridge {
     /** Spieler hat ein Paket geliefert. */
     public static void firePackageDelivered(ServerPlayer player) {
         track(player, "package_delivered", 1);
+        de.rolandsw.schedulemc.gang.mission.GangMissionHooks.delivered(player.getUUID(), 1);
     }
 
     /** Spieler hat eine Transaktion abgeschlossen (Bezahlung, Handel). */
@@ -115,6 +173,12 @@ public class MissionEventBridge {
         track(player, "km_driven", km);
     }
 
+    /** Beliebiger Tracking-Schluessel (z.B. aus Dialog-Aktionen). */
+    public static void fireCustom(ServerPlayer player, String trackingKey, int amount) {
+        if (trackingKey == null || trackingKey.isBlank() || amount <= 0) return;
+        track(player, trackingKey, amount);
+    }
+
     /** Allgemeiner Mission-Abschluss (bei claimMission). */
     public static void fireMissionCompleted(ServerPlayer player) {
         track(player, "mission_completed", 1);
@@ -129,5 +193,6 @@ public class MissionEventBridge {
         if (mgr != null) {
             mgr.trackProgress(player, key, amount);
         }
+        de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, key, amount, "");
     }
 }

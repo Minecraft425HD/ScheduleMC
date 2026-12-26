@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.region.PlotArea;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.region.network.PlotNetworkHandler;
@@ -13,7 +14,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -103,36 +103,32 @@ public class PlotInfoScreen extends Screen {
         int buttonY = topPos + backgroundHeight - 30;
 
         // Schließen Button
-        addRenderableWidget(Button.builder(Component.translatable("gui.common.close"), button -> {
+        addRenderableWidget(new UiButton(leftPos + backgroundWidth - 80, buttonY, 70, 20, Component.translatable("gui.common.close"), button -> {
             this.onClose();
-        }).bounds(leftPos + backgroundWidth - 80, buttonY, 70, 20).build());
+        }, UiButton.Style.NORMAL));
 
         // Kaufen Button (nur wenn zum Verkauf)
-        if (!plot.hasOwner() || plot.isForSale()) {
-            addRenderableWidget(Button.builder(
-                Component.translatable("gui.plotinfo.button.buy"),
-                button -> {
+        if ((!plot.hasOwner() && plot.isPurchasable()) || plot.isForSale()) {
+            addRenderableWidget(new UiButton(leftPos + 10, buttonY, 70, 20, 
+                Component.translatable("gui.plotinfo.button.buy"), button -> {
                     // Sende Purchase-Packet direkt
                     PlotNetworkHandler.sendToServer(
                         new PlotPurchasePacket(plot.getPlotId(), PlotPurchasePacket.PurchaseType.BUY)
                     );
                     this.onClose();
-                }
-            ).bounds(leftPos + 10, buttonY, 70, 20).build());
+                }, UiButton.Style.NORMAL));
         }
 
         // Mieten Button (nur wenn Plot zu vermieten)
         if (plot.isForRent() && !plot.isRented()) {
-            addRenderableWidget(Button.builder(
-                Component.translatable("gui.plotinfo.button.rent"),
-                button -> {
+            addRenderableWidget(new UiButton(leftPos + 90, buttonY, 70, 20, 
+                Component.translatable("gui.plotinfo.button.rent"), button -> {
                     // Sende Purchase-Packet mit RENT type
                     PlotNetworkHandler.sendToServer(
                         new PlotPurchasePacket(plot.getPlotId(), PlotPurchasePacket.PurchaseType.RENT)
                     );
                     this.onClose();
-                }
-            ).bounds(leftPos + 90, buttonY, 70, 20).build());
+                }, UiButton.Style.NORMAL));
         }
 
         // Apartment-Buttons - PERFORMANCE: Gecachte Liste nutzen
@@ -142,15 +138,13 @@ public class PlotInfoScreen extends Screen {
 
             for (PlotArea apt : cachedAvailableSubAreas) {
                 final String aptId = apt.getId();
-                addRenderableWidget(Button.builder(
-                    Component.translatable("gui.plotinfo.button.rent_apartment"),
-                    button -> {
+                addRenderableWidget(new UiButton(leftPos + backgroundWidth - 75, aptButtonY + (index * 25), 60, 18, 
+                    Component.translatable("gui.plotinfo.button.rent_apartment"), button -> {
                         this.onClose();
                         if (minecraft != null && minecraft.player != null) {
                             minecraft.player.connection.sendCommand("plot apartment rent " + aptId);
                         }
-                    }
-                ).bounds(leftPos + backgroundWidth - 75, aptButtonY + (index * 25), 60, 18).build());
+                    }, UiButton.Style.NORMAL));
 
                 index++;
             }
@@ -163,13 +157,13 @@ public class PlotInfoScreen extends Screen {
         renderBackground(guiGraphics);
 
         // Haupt-Hintergrund
-        guiGraphics.fill(leftPos, topPos, leftPos + backgroundWidth, topPos + backgroundHeight, 0xEE1A1A1A);
+        guiGraphics.fill(leftPos, topPos, leftPos + backgroundWidth, topPos + backgroundHeight, UiTheme.BG);
 
         // Rahmen
-        guiGraphics.fill(leftPos, topPos, leftPos + backgroundWidth, topPos + 2, 0xFF4A90E2); // Oben
-        guiGraphics.fill(leftPos, topPos + backgroundHeight - 2, leftPos + backgroundWidth, topPos + backgroundHeight, 0xFF4A90E2); // Unten
-        guiGraphics.fill(leftPos, topPos, leftPos + 2, topPos + backgroundHeight, 0xFF4A90E2); // Links
-        guiGraphics.fill(leftPos + backgroundWidth - 2, topPos, leftPos + backgroundWidth, topPos + backgroundHeight, 0xFF4A90E2); // Rechts
+        guiGraphics.fill(leftPos, topPos, leftPos + backgroundWidth, topPos + 2, UiTheme.LINE); // Oben
+        guiGraphics.fill(leftPos, topPos + backgroundHeight - 2, leftPos + backgroundWidth, topPos + backgroundHeight, UiTheme.LINE); // Unten
+        guiGraphics.fill(leftPos, topPos, leftPos + 2, topPos + backgroundHeight, UiTheme.LINE); // Links
+        guiGraphics.fill(leftPos + backgroundWidth - 2, topPos, leftPos + backgroundWidth, topPos + backgroundHeight, UiTheme.LINE); // Rechts
 
         int currentY = topPos + 15;
 
@@ -187,7 +181,7 @@ public class PlotInfoScreen extends Screen {
         }
 
         // Trennlinie
-        guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 1, 0x66FFFFFF);
+        guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 1, UiTheme.LINE);
         currentY += 8;
 
         // === BESITZER === PERFORMANCE: gecachter String
@@ -204,11 +198,11 @@ public class PlotInfoScreen extends Screen {
 
         // === RATING SECTION ===
         // Trennlinie
-        guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 1, 0x66FFFFFF);
+        guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 1, UiTheme.LINE);
         currentY += 8;
 
         // Rating Box
-        guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 55, 0x44FFD700);
+        guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 55, UiTheme.SURFACE);
 
         // Rating Titel - PERFORMANCE: gecachte Strings
         guiGraphics.drawString(this.font, cachedRatingTitle, leftPos + 15, currentY + 5, 0xFFD700);
@@ -263,7 +257,11 @@ public class PlotInfoScreen extends Screen {
         currentY += 60;
 
         // === VERKAUF/MIETE STATUS ===
-        if (!plot.hasOwner()) {
+        if (!plot.hasOwner() && !plot.isPurchasable()) {
+            guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44555555);
+            guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.not_purchasable").getString(), leftPos + 15, currentY + 13, 0xAAAAAA);
+            currentY += 40;
+        } else if (!plot.hasOwner()) {
             // Plot ohne Besitzer = zum Verkauf
             guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 35, 0x44228B22);
             guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.status.for_sale").getString(), leftPos + 15, currentY + 5, 0x00FF00);
@@ -297,7 +295,7 @@ public class PlotInfoScreen extends Screen {
         // === APARTMENTS === PERFORMANCE: Gecachte Werte nutzen statt wiederholter Aufrufe
         if (cachedSubAreaCount > 0) {
             // Trennlinie
-            guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 1, 0x66FFFFFF);
+            guiGraphics.fill(leftPos + 10, currentY, leftPos + backgroundWidth - 10, currentY + 1, UiTheme.LINE);
             currentY += 8;
 
             guiGraphics.drawString(this.font, Component.translatable("gui.plotinfo.apartments.title").getString(),

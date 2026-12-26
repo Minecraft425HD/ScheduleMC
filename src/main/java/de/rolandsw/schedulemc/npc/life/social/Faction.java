@@ -146,27 +146,6 @@ public enum Faction {
         return getBaseRelationWith(other) < -50;
     }
 
-    /**
-     * Prüft ob diese Fraktion freundlich zu einer anderen ist
-     */
-    public boolean isFriendlyTo(Faction other) {
-        return getBaseRelationWith(other) > 30;
-    }
-
-    /**
-     * Prüft ob diese Fraktion Verbrechen melden würde
-     */
-    public boolean wouldReportCrime() {
-        return isLawful;
-    }
-
-    /**
-     * Prüft ob diese Fraktion mit dem Untergrund handeln würde
-     */
-    public boolean wouldTradeWithUnderground() {
-        return this == UNDERWORLD || this == TRADERS;
-    }
-
     // ═══════════════════════════════════════════════════════════
     // UTILITY
     // ═══════════════════════════════════════════════════════════

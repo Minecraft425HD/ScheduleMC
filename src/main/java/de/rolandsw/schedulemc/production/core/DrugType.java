@@ -7,12 +7,14 @@ import java.util.Locale;
  * Wird für das universelle Packaging-System verwendet
  */
 public enum DrugType {
-    TOBACCO("Tabak", "§6"),
-    COCAINE("Kokain", "§f"),
+    TOBACCO("Tobacco", "§6"),
+    COCAINE("Cocaine", "§f"),
     HEROIN("Heroin", "§7"),
     METH("Meth", "§b"),
-    MUSHROOM("Pilze", "§d"),
-    CANNABIS("Cannabis", "§a");
+    MUSHROOM("Mushrooms", "§d"),
+    CANNABIS("Cannabis", "§a"),
+    LSD("LSD", "§5"),
+    MDMA("MDMA", "§9");
 
     private final String displayName;
     private final String colorCode;
@@ -22,17 +24,24 @@ public enum DrugType {
         this.colorCode = colorCode;
     }
 
-    public String getDisplayName() {
-        return displayName;
-    }
+    public String getDisplayName() { return de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component displayName() { return de.rolandsw.schedulemc.util.Tx.c(displayName); }
 
     public String getColorCode() {
         return colorCode;
     }
 
-    public String getColoredName() {
-        return colorCode + displayName;
+    /** English source text, for messages that each client translates itself. */
+    public String getRawName() {
+        return displayName;
     }
+
+    public String getColoredName() { return colorCode + de.rolandsw.schedulemc.util.Tx.s(displayName); }
+
+    /** Uebersetzbar: der Spieler sieht den Text in seiner Sprache. */
+    public net.minecraft.network.chat.Component coloredName() { return de.rolandsw.schedulemc.util.Colored.of(colorCode, de.rolandsw.schedulemc.util.Tx.c(displayName)); }
 
     /**
      * Parse DrugType from string (case-insensitive)

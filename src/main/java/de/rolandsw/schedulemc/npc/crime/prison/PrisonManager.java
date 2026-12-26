@@ -23,7 +23,6 @@ import java.io.*;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -48,6 +47,9 @@ public class PrisonManager {
     private final List<String> prisonPlotIds = new CopyOnWriteArrayList<>();
 
     private static final String SAVE_FILE_NAME = "prisoners.json";
+    /** NBT: Spielzeit der letzten Entlassung. */
+    public static final String RELEASED_AT = "PrisonReleasedAt";
+    public static final long LEAVE_GRACE_TICKS = 60 * 20L;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static class PrisonerData {
@@ -138,6 +140,11 @@ public class PrisonManager {
             loadPrisonPlots();
         }
         if (prisonPlotIds.isEmpty()) return null;
+        // Das erste Gefaengnis mit Zellen; ein zweites, leeres darf es nicht verdecken
+        for (String id : prisonPlotIds) {
+            PlotRegion plot = PlotManager.getPlot(id);
+            if (plot != null && plot.getSubAreas().stream().anyMatch(a -> a instanceof PrisonCell)) return plot;
+        }
         return PlotManager.getPlot(prisonPlotIds.get(0));
     }
 
@@ -157,6 +164,13 @@ public class PrisonManager {
 
         cells.sort(Comparator.comparingInt(PrisonCell::getCellNumber));
 
+        // Belegt ohne Haftakte (z.B. Absturz zwischen zwei Speicherungen): Zelle wieder freigeben
+        for (PrisonCell cell : cells) {
+            if (!cell.isFree() && (cell.getCurrentInmate() == null || !prisoners.containsKey(cell.getCurrentInmate()))) {
+                cell.releaseInmate();
+            }
+        }
+
         for (PrisonCell cell : cells) {
             if (cell.isFree()) {
                 return cell;
@@ -172,6 +186,12 @@ public class PrisonManager {
     }
 
     public boolean imprisonPlayer(ServerPlayer player, int wantedLevel) {
+        return imprisonPlayer(player, wantedLevel, wantedLevel * JAIL_SECONDS_PER_WANTED_LEVEL,
+            wantedLevel * BAIL_MULTIPLIER);
+    }
+
+    /** Inhaftiert mit berechneter Haftzeit und Kaution (aus den Taten, siehe PoliceBalance). */
+    public boolean imprisonPlayer(ServerPlayer player, int wantedLevel, int jailSeconds, double bail) {
         UUID playerId = player.getUUID();
 
         if (isPrisoner(playerId)) {
@@ -186,13 +206,11 @@ public class PrisonManager {
             return false;
         }
 
-        int jailSeconds = wantedLevel * JAIL_SECONDS_PER_WANTED_LEVEL;
         long jailTicks = jailSeconds * 20L;
         long currentTick = player.level().getGameTime();
         long releaseTime = currentTick + jailTicks;
         long bailAvailableAtTick = currentTick + (long)(jailTicks * BAIL_AVAILABLE_AFTER);
 
-        double bail = wantedLevel * BAIL_MULTIPLIER;
         double playerBalance = EconomyManager.getBalance(playerId);
 
         PrisonerData data = new PrisonerData();
@@ -211,11 +229,17 @@ public class PrisonManager {
         cell.assignInmate(playerId, releaseTime);
         prisoners.put(playerId, data);
 
+        // Mit der Haft ist die Fahndung erledigt: kein Beamter sucht oder verwarnt einen Haeftling
+        CrimeManager.clearWantedLevel(playerId);
+        endPursuit(playerId);
+
         BlockPos spawn = cell.getSpawnPosition();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 
         applyPrisonEffects(player, jailSeconds);
 
+        player.getPersistentData().remove("JailX"); // left over from the fallback jail
         player.getPersistentData().putBoolean("IsInPrison", true);
         player.getPersistentData().putLong("JailReleaseTime", releaseTime);
         player.getPersistentData().putInt("JailCellNumber", cell.getCellNumber());
@@ -285,12 +309,15 @@ public class PrisonManager {
 
         cell.assignInmate(playerId, releaseTime);
         instance.prisoners.put(playerId, data);
+        endPursuit(playerId);
 
         BlockPos spawn = cell.getSpawnPosition();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
 
         instance.applyPrisonEffects(player, jailSeconds);
 
+        player.getPersistentData().remove("JailX"); // left over from the fallback jail
         player.getPersistentData().putBoolean("IsInPrison", true);
         player.getPersistentData().putLong("JailReleaseTime", releaseTime);
         player.getPersistentData().putInt("JailCellNumber", cell.getCellNumber());
@@ -337,16 +364,16 @@ public class PrisonManager {
         long servedTicks = Math.min(data.totalSentenceTicks, Math.max(0L, (System.currentTimeMillis() - data.arrestTime) / 50L));
         de.rolandsw.schedulemc.achievement.AchievementTracker.trackPrisonTime(playerId, servedTicks / 24000.0D);
 
-        switch (reason) {
-            case TIME_SERVED, ADMIN_RELEASE -> CrimeManager.clearWantedLevel(playerId);
-            case BAIL_PAID -> CrimeManager.setWantedLevel(playerId,
-                Math.max(0, data.originalWantedLevel - 2));
-        }
+        // Wer entlassen wird (auch auf Kaution), ist nicht mehr gesucht
+        CrimeManager.clearWantedLevel(playerId);
 
+        // Vor das Gefaengnis setzen: auf dem Gelaende gilt Betreten verboten
         if (prison != null) {
-            BlockPos exit = prison.getSpawnPosition();
+            BlockPos exit = exitOf(player.serverLevel(), prison);
+            player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
             player.teleportTo(exit.getX() + 0.5, exit.getY(), exit.getZ() + 0.5);
         }
+        player.getPersistentData().putLong(RELEASED_AT, player.level().getGameTime());
 
         PrisonNetworkHandler.sendToPlayer(new ClosePrisonScreenPacket(reason.displayName), player);
 
@@ -373,6 +400,11 @@ public class PrisonManager {
 
         if (data == null) {
             player.sendSystemMessage(Component.translatable("message.prison.not_in_prison"));
+            return false;
+        }
+
+        if (data.bailAmount <= 0) { // Schuldhaft: keine Kaution moeglich
+            player.sendSystemMessage(Component.translatable("message.prison.bail_not_available"));
             return false;
         }
 
@@ -414,7 +446,15 @@ public class PrisonManager {
         UUID playerId = player.getUUID();
         PrisonerData data = prisoners.get(playerId);
 
-        if (data == null) return;
+        if (data == null) {
+            // Vermerk ohne Haftakte (z.B. Absturz zwischen zwei Speicherungen): sonst waere der Spieler nie wieder festnehmbar
+            if (player.getPersistentData().getBoolean("IsInPrison")) {
+                player.getPersistentData().remove("IsInPrison");
+                player.getPersistentData().remove("JailReleaseTime");
+                player.getPersistentData().remove("JailCellNumber");
+            }
+            return;
+        }
 
         Long remainingTicks = offlineRemainingTime.remove(playerId);
         if (remainingTicks == null) {
@@ -423,11 +463,14 @@ public class PrisonManager {
 
         long currentTick = player.level().getGameTime();
         data.releaseTime = currentTick + remainingTicks;
-        long bailAvailableAtTick = currentTick + (long)(remainingTicks * BAIL_AVAILABLE_AFTER);
+        // Dieselbe Rechnung wie isBailAvailable, sonst zeigt der Bildschirm eine falsche Wartezeit
+        long bailAvailableAtTick = bailTick(data);
 
         BlockPos cellSpawn = data.getCellSpawn();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
         player.teleportTo(cellSpawn.getX() + 0.5, cellSpawn.getY(), cellSpawn.getZ() + 0.5);
 
+        player.getPersistentData().remove("JailX"); // left over from the fallback jail
         player.getPersistentData().putBoolean("IsInPrison", true);
         player.getPersistentData().putLong("JailReleaseTime", data.releaseTime);
 
@@ -447,20 +490,113 @@ public class PrisonManager {
         LOGGER.info("Prisoner {} online. Remaining: {} seconds", data.playerName, remainingSeconds);
     }
 
+    /** onServerTick runs once per second; every 5th call jailed players receive their bank balance. */
+    private static final int BALANCE_SYNC_EVERY_N_CALLS = 5;
+    private int balanceSyncCounter = 0;
+
     public void onServerTick(long currentTick, net.minecraft.server.level.ServerLevel level) {
+        boolean syncBalance = ++balanceSyncCounter >= BALANCE_SYNC_EVERY_N_CALLS;
+        if (syncBalance) balanceSyncCounter = 0;
         for (var entry : new HashMap<>(prisoners).entrySet()) {
             UUID playerId = entry.getKey();
             PrisonerData data = entry.getValue();
 
             if (offlineRemainingTime.containsKey(playerId)) continue;
 
+            // Keep the bail display current (standing orders, transfers, interest).
+            // Debt prisoners have no bail, so there is nothing to update for them.
+            if (syncBalance && data.bailAmount > 0 && currentTick < data.releaseTime) {
+                ServerPlayer prisoner = level.getServer().getPlayerList().getPlayer(playerId);
+                if (prisoner != null) {
+                    PrisonNetworkHandler.sendToPlayer(
+                        new de.rolandsw.schedulemc.npc.crime.prison.network.UpdatePrisonBalancePacket(
+                            EconomyManager.getBalance(playerId)), prisoner);
+                }
+            }
+
+            ServerPlayer online = level.getServer().getPlayerList().getPlayer(playerId);
+            if (online != null && online.isAlive() && currentTick < data.releaseTime) {
+                checkEscape(online, data);
+                // Tod oder Milch heben die Haftwirkung nicht auf
+                if (!online.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || !online.hasEffect(MobEffects.DIG_SLOWDOWN)) {
+                    applyPrisonEffects(online, (int) ((data.releaseTime - currentTick) / 20));
+                }
+            }
+
             if (currentTick >= data.releaseTime) {
-                ServerPlayer player = level.getServer().getPlayerList().getPlayer(playerId);
+                ServerPlayer player = online;
                 if (player != null) {
                     releasePlayer(player, ReleaseReason.TIME_SERVED);
                 }
             }
         }
+    }
+
+    /** Wer sich zu weit von der Zelle entfernt, wird zurueckgebracht, gemeldet und sitzt laenger. */
+    private static void endPursuit(UUID playerId) {
+        de.rolandsw.schedulemc.npc.events.PoliceWarningSystem.clearWarning(playerId);
+        de.rolandsw.schedulemc.npc.events.PoliceSurrender.cancel(playerId);
+        de.rolandsw.schedulemc.npc.events.PoliceBackupSystem.cleanup(playerId);
+        de.rolandsw.schedulemc.npc.events.PoliceOrders.clearTarget(playerId);
+    }
+
+    /** Ein begehbarer Platz direkt vor dem Gefaengnisgrundstueck; ohne einen solchen der Plot-Spawn. */
+    private static BlockPos exitOf(net.minecraft.server.level.ServerLevel level, PlotRegion prison) {
+        BlockPos spawn = prison.getSpawnPosition();
+        BlockPos min = prison.getMin();
+        BlockPos max = prison.getMax();
+        for (int distance = 1; distance <= 4; distance++) {
+            BlockPos[] sides = {
+                new BlockPos(spawn.getX(), spawn.getY(), min.getZ() - distance),
+                new BlockPos(spawn.getX(), spawn.getY(), max.getZ() + distance),
+                new BlockPos(min.getX() - distance, spawn.getY(), spawn.getZ()),
+                new BlockPos(max.getX() + distance, spawn.getY(), spawn.getZ())
+            };
+            for (BlockPos side : sides) {
+                if (level.getBlockState(side.below()).isSolid() && level.getBlockState(side).getCollisionShape(level, side).isEmpty()
+                        && level.getBlockState(side.above()).getCollisionShape(level, side.above()).isEmpty()) {
+                    return side;
+                }
+            }
+        }
+        return spawn;
+    }
+
+    /** Ein gestorbener Haeftling wacht wieder in seiner Zelle auf (kein Fluchtversuch). */
+    public void returnToCell(ServerPlayer player) {
+        PrisonerData data = prisoners.get(player.getUUID());
+        if (data == null) return;
+        BlockPos cell = data.getCellSpawn();
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
+        player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
+        long remaining = Math.max(0, data.releaseTime - player.level().getGameTime());
+        applyPrisonEffects(player, (int) (remaining / 20));
+        PrisonNetworkHandler.sendToPlayer(new OpenPrisonScreenPacket(data.cellNumber, data.totalSentenceTicks,
+            data.releaseTime, data.bailAmount, EconomyManager.getBalance(player.getUUID()),
+            bailTick(data)), player);
+    }
+
+    private static long bailTick(PrisonerData data) {
+        return data.bailAmount <= 0 ? Long.MAX_VALUE
+            : data.releaseTime - data.totalSentenceTicks + (long) (data.totalSentenceTicks * BAIL_AVAILABLE_AFTER);
+    }
+
+    private void checkEscape(ServerPlayer player, PrisonerData data) {
+        BlockPos cell = data.getCellSpawn();
+        if (!de.rolandsw.schedulemc.npc.crime.PoliceBalance.isPrisonEscape(
+                player.distanceToSqr(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5))) {
+            return;
+        }
+        player.stopRiding(); // sonst bleibt er im Fahrzeug sitzen
+        player.teleportTo(cell.getX() + 0.5, cell.getY(), cell.getZ() + 0.5);
+        long extra = de.rolandsw.schedulemc.npc.crime.PoliceBalance.PRISON_ESCAPE_EXTRA_SECONDS * 20L;
+        data.releaseTime += extra;
+        data.totalSentenceTicks += extra;
+        player.getPersistentData().putLong("JailReleaseTime", data.releaseTime);
+        player.sendSystemMessage(de.rolandsw.schedulemc.util.Tx.c(
+            "§c✗ Escape attempt! You were brought back and your sentence was extended."));
+        de.rolandsw.schedulemc.npc.life.witness.CrimeReporter.commitKnown(player,
+            de.rolandsw.schedulemc.npc.life.witness.CrimeType.PRISON_ESCAPE, player.blockPosition(), null);
     }
 
     private void applyPrisonEffects(ServerPlayer player, int seconds) {
@@ -499,15 +635,6 @@ public class PrisonManager {
         return prisoners.size();
     }
 
-    public void addCellToPrison(String prisonPlotId, PrisonCell cell) {
-        PlotRegion prison = PlotManager.getPlot(prisonPlotId);
-        if (prison != null && prison.getType() == PlotType.PRISON) {
-            prison.addSubArea(cell);
-            PlotManager.savePlots();
-            LOGGER.info("Cell {} added to prison {}", cell.getCellNumber(), prisonPlotId);
-        }
-    }
-
     private void savePrisonerData() {
         try {
             File file = de.rolandsw.schedulemc.util.WorldPaths.file(SAVE_FILE_NAME);
@@ -519,13 +646,9 @@ public class PrisonManager {
             }
 
             // Atomic write: temp file + move
-            File tempFile = new File(file.getAbsolutePath() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(saveData, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), file.toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            de.rolandsw.schedulemc.util.DiskWriter.write(file,
+                    GSON.toJson(saveData).getBytes(StandardCharsets.UTF_8), false,
+                    e -> LOGGER.error("Error saving prisoner data", e));
         } catch (IOException e) {
             LOGGER.error("Error saving prisoner data", e);
         }

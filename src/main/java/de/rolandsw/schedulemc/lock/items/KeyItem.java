@@ -5,7 +5,6 @@ import de.rolandsw.schedulemc.lock.LockManager;
 import de.rolandsw.schedulemc.lock.LockType;
 import de.rolandsw.schedulemc.lock.network.LockNetworkHandler;
 import de.rolandsw.schedulemc.lock.network.OpenCodeEntryPacket;
-import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-import org.slf4j.Logger;
 
 import java.util.List;
 
@@ -41,18 +39,12 @@ import java.util.List;
  */
 public class KeyItem extends Item {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
-
     private final int blankTier;      // 0=Kupfer, 1=Eisen, 2=Netherite
-    private final String tierName;
 
-    public KeyItem(int blankTier, String tierName) {
+    public KeyItem(int blankTier) {
         super(new Properties().stacksTo(1));
         this.blankTier = blankTier;
-        this.tierName = tierName;
     }
-
-    public int getBlankTier() { return blankTier; }
 
     /** Prueft ob dieser Stack ein Rohling (ohne lock_id) ist. */
     public static boolean isBlank(ItemStack stack) {
@@ -76,6 +68,27 @@ public class KeyItem extends Item {
         return left <= 0;
     }
 
+    /** Verbraucht eine Nutzung eines passenden Schluessels (Hand oder Nebenhand, auch im Ring). */
+    public static boolean useHeldKey(net.minecraft.world.entity.player.Player player, String lockId) {
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof KeyRingItem) {
+                int index = KeyRingItem.findKeyForLock(stack, lockId);
+                if (index >= 0) {
+                    KeyRingItem.consumeKeyUse(stack, index);
+                    return true;
+                }
+            } else if (stack.getItem() instanceof KeyItem && !isExpired(stack)
+                    && stack.getTag() != null && lockId.equals(stack.getTag().getString("lock_id"))) {
+                if (consumeUse(stack)) {
+                    player.setItemInHand(hand, ItemStack.EMPTY);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Erstellt einen Schluessel-Stack aus einem Rohling fuer ein bestimmtes Schloss. */
     public static ItemStack createKey(ItemStack blankStack, LockData lockData, LockType.KeyOrigin origin) {
         ItemStack key = blankStack.copy();
@@ -95,31 +108,13 @@ public class KeyItem extends Item {
         return key;
     }
 
-    /** Erstellt eine Kopie eines vorhandenen Schluessels (neuer Rohling wird Key). */
-    public static ItemStack copyKey(ItemStack originalKey, ItemStack blankStack) {
-        CompoundTag origTag = originalKey.getTag();
-        if (origTag == null) return ItemStack.EMPTY;
-
-        ItemStack copy = blankStack.copy();
-        CompoundTag tag = copy.getOrCreateTag();
-        tag.putString("lock_id", origTag.getString("lock_id"));
-        tag.putString("lock_type", origTag.getString("lock_type"));
-        tag.putInt("door_x", origTag.getInt("door_x"));
-        tag.putInt("door_y", origTag.getInt("door_y"));
-        tag.putInt("door_z", origTag.getInt("door_z"));
-        tag.putString("origin", LockType.KeyOrigin.COPY.name());
-        tag.putLong("created", System.currentTimeMillis());
-
-        try {
-            LockType lt = LockType.valueOf(origTag.getString("lock_type"));
-            long duration = lt.getKeyDuration(LockType.KeyOrigin.COPY);
-            tag.putLong("expire_time", System.currentTimeMillis() + duration);
-            tag.putInt("uses_left", lt.getKeyUses(LockType.KeyOrigin.COPY));
-        } catch (Exception e) {
-            LOGGER.warn("Failed to copy key - invalid lock type '{}': {}", origTag.getString("lock_type"), e.getMessage(), e);
-            return ItemStack.EMPTY;
+    /** Ein geschnittener Schluessel heisst nicht mehr "Rohling". */
+    @Override
+    public Component getName(ItemStack stack) {
+        if (!isBlank(stack) && stack.getTag() != null) {
+            return Component.translatable("item.schedulemc.cut_key", stack.getTag().getString("lock_id"));
         }
-        return copy;
+        return super.getName(stack);
     }
 
     @Override
@@ -173,8 +168,8 @@ public class KeyItem extends Item {
             return InteractionResult.FAIL;
         }
         if (this.blankTier < requiredTier) {
-            String tierName = Component.translatable("lock.tier." +
-                    (requiredTier == 0 ? "copper" : requiredTier == 1 ? "iron" : "netherite")).getString();
+            Component tierName = Component.translatable("lock.tier." +
+                    (requiredTier == 0 ? "copper" : requiredTier == 1 ? "iron" : "netherite"));
             player.sendSystemMessage(Component.translatable("lock.key.wrong_tier", tierName));
             return InteractionResult.FAIL;
         }
@@ -186,11 +181,11 @@ public class KeyItem extends Item {
         player.sendSystemMessage(Component.translatable("lock.key.created", lockData.getLockId()));
 
         long dur = lockData.getType().getKeyDuration(LockType.KeyOrigin.ORIGINAL);
-        String durStr;
+        Component durStr;
         if (dur >= 86400000) {
-            durStr = Component.translatable("lock.time.days", (int)(dur / 86400000)).getString();
+            durStr = Component.translatable("lock.time.days", (int)(dur / 86400000));
         } else {
-            durStr = Component.translatable("lock.time.hours_short", (int)(dur / 3600000)).getString();
+            durStr = Component.translatable("lock.time.hours_short", (int)(dur / 3600000));
         }
         int uses = lockData.getType().getKeyUses(LockType.KeyOrigin.ORIGINAL);
         player.sendSystemMessage(Component.translatable("lock.key.durability_info", durStr, uses));
@@ -241,6 +236,7 @@ public class KeyItem extends Item {
             DoorBlock door = (DoorBlock) state.getBlock();
             door.setOpen(null, level, state, pos, true);
             player.sendSystemMessage(Component.translatable("lock.key.unlocked"));
+            de.rolandsw.schedulemc.mission.scenario.engine.ScenarioEngine.onEvent(player, "unlock", 1, lockData.getLockId());
 
             // Automatisch schliessen nach 3 Sekunden
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
@@ -276,11 +272,12 @@ public class KeyItem extends Item {
         CompoundTag tag = stack.getTag();
         if (tag == null || !tag.contains("lock_id")) {
             // Rohling
-            tips.add(Component.translatable("lock.key.blank.tooltip", tierName).withStyle(ChatFormatting.GOLD));
+            tips.add(Component.translatable("lock.key.blank.tooltip",
+                Component.translatable("lock.tier." + (blankTier == 0 ? "copper" : blankTier == 1 ? "iron" : "netherite"))).withStyle(ChatFormatting.GOLD));
             tips.add(Component.translatable("lock.key.blank.tooltip.rightclick"));
             String lockTierKey = "lock.lock_tier." + (blankTier == 0 ? "simple" : blankTier == 1 ? "security" : "high_security");
             tips.add(Component.translatable("lock.key.blank.tooltip.for",
-                    Component.translatable(lockTierKey).getString()));
+                    Component.translatable(lockTierKey)));
             return;
         }
 

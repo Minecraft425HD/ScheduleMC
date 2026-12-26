@@ -8,7 +8,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -46,9 +45,9 @@ public class NPCDailySalaryHandler {
             long currentDay = level.getDayTime() / 24000L;
 
             // Prüfe ob ein neuer Tag begonnen hat (synchronized gegen doppelte Gehaltszahlung)
-            if (currentDay > lastSalaryDay) {
+            if (currentDay != lastSalaryDay) {
                 synchronized (SALARY_LOCK) {
-                    if (currentDay > lastSalaryDay) {
+                    if (currentDay != lastSalaryDay) {
                         lastSalaryDay = currentDay;
                         payAllNPCSalaries(level, currentDay);
                     }
@@ -80,6 +79,13 @@ public class NPCDailySalaryHandler {
 
                     // Prüfen ob heute schon Gehalt ausgezahlt wurde
                     if (npc.getNpcData().getLastDailyIncome() < currentDay) {
+                        // Angestellte eines Spielerladens bezahlt der Besitzer
+                        if (npc.getNpcData().getCustomData().hasUUID(
+                                de.rolandsw.schedulemc.delivery.PlayerShopManager.EMPLOYER)) {
+                            de.rolandsw.schedulemc.delivery.PlayerShopManager.payWage(serverLevel, npc);
+                            npc.getNpcData().setLastDailyIncome(currentDay);
+                            continue;
+                        }
                         // Zufälliger Basis-Betrag zwischen 20 und 150
                         int baseIncome = 20 + npc.getRandom().nextInt(131); // 20 + [0-130] = 20-150
                         // UDPS: Gehalt über EconomyController harmonisieren

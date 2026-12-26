@@ -21,6 +21,15 @@ public class KeyBindings {
         CATEGORY
     );
 
+    // Keybinding "Haende hoch": sich der Polizei ergeben
+    public static final KeyMapping SURRENDER = new KeyMapping(
+        "key.schedulemc.surrender",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_H,
+        CATEGORY
+    );
+
     public static void register() {
         // Keybindings werden automatisch durch die Annotation registriert
         // Diese Methode dient als Referenzpunkt für spätere Erweiterungen

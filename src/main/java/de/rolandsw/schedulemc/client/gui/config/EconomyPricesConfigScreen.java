@@ -1,5 +1,6 @@
 package de.rolandsw.schedulemc.client.gui.config;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiButton;
 import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
@@ -66,19 +67,19 @@ public class EconomyPricesConfigScreen extends Screen {
         // METH
         {null, "§b", "gui.economy_prices.cat.meth"},
         {"METH_STANDARD",      "enum.meth_quality.standard"},
-        {"METH_GUT",           "enum.meth_quality.good"},
+        {"METH_GOOD",           "enum.meth_quality.good"},
         {"METH_BLUE_SKY",      "enum.meth_quality.blue_sky"},
         // MDMA
         {null, "§d", "gui.economy_prices.cat.mdma"},
-        {"MDMA_SCHLECHT",      "enum.mdma_quality.poor"},
+        {"MDMA_POOR",      "enum.mdma_quality.poor"},
         {"MDMA_STANDARD",      "enum.mdma_quality.standard"},
-        {"MDMA_GUT",           "enum.mdma_quality.good"},
+        {"MDMA_GOOD",           "enum.mdma_quality.good"},
         {"MDMA_PREMIUM",       "enum.mdma_quality.premium"},
         // LSD
         {null, "§e", "gui.economy_prices.cat.lsd"},
-        {"LSD_SCHWACH",        "lsd.quality.schwach"},
+        {"LSD_WEAK",        "lsd.quality.weak"},
         {"LSD_STANDARD",       "lsd.quality.standard"},
-        {"LSD_STARK",          "lsd.quality.stark"},
+        {"LSD_STRONG",          "lsd.quality.strong"},
         {"LSD_BICYCLE_DAY",    "lsd.quality.bicycle_day"},
         // PILZE
         {null, "§2", "gui.economy_prices.cat.mushroom"},
@@ -123,11 +124,21 @@ public class EconomyPricesConfigScreen extends Screen {
         {"HONEY_MANUKA",       "honey.type.manuka"},
         // FAHRZEUGE
         {null, "§7", "gui.economy_prices.cat.vehicles"},
-        {"VEHICLE_OAK",        "vehicle.type.oak"},
-        {"VEHICLE_BIG_OAK",    "vehicle.type.big_oak"},
-        {"VEHICLE_SUV",        "vehicle.type.suv"},
-        {"VEHICLE_TRANSPORTER","vehicle.type.transporter"},
-        {"VEHICLE_SPORT",      "vehicle.type.sport"},
+        {"VEHICLE_SMALL_CAR",     "entity.schedulemc.small_car"},
+        {"VEHICLE_COMPACT_CAR",   "entity.schedulemc.compact_car"},
+        {"VEHICLE_STATION_WAGON", "entity.schedulemc.station_wagon"},
+        {"VEHICLE_CONVERTIBLE",   "entity.schedulemc.convertible"},
+        {"VEHICLE_SPORTS_CAR",    "entity.schedulemc.sports_car"},
+        {"VEHICLE_SUV",           "entity.schedulemc.suv"},
+        {"VEHICLE_OFF_ROAD_CAR",  "entity.schedulemc.off_road_car"},
+        {"VEHICLE_OFFROADER",     "entity.schedulemc.offroader"},
+        {"VEHICLE_DELIVERY_VAN",  "entity.schedulemc.delivery_van"},
+        {"VEHICLE_LARGE_PICKUP",  "entity.schedulemc.large_pickup"},
+        {"VEHICLE_SMALL_PICKUP",  "entity.schedulemc.small_pickup"},
+        {"VEHICLE_MOTORCYCLE",    "entity.schedulemc.motorcycle"},
+        {"VEHICLE_QUAD",          "entity.schedulemc.quad"},
+        {"VEHICLE_MOTORBOAT",     "entity.schedulemc.motorboat"},
+        {"VEHICLE_AIRPLANE",      "entity.schedulemc.airplane"},
     };
 
     // ── State ─────────────────────────────────────────────────────────────────
@@ -182,20 +193,17 @@ public class EconomyPricesConfigScreen extends Screen {
         refreshLayout();
 
         int btnY = this.height - BOTTOM_RESERVE + 16;
-        this.addRenderableWidget(Button.builder(
-            Component.translatable("gui.economy_prices.btn_save"),
-            btn -> saveAll()
-        ).bounds(this.width / 2 - 152, btnY, 100, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 152, btnY, 100, 20, 
+            Component.translatable("gui.economy_prices.btn_save"), btn -> saveAll()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-            Component.translatable("gui.economy_prices.btn_reset"),
-            btn -> resetToDefaults()
-        ).bounds(this.width / 2 - 50, btnY, 100, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 - 50, btnY, 100, 20, 
+            Component.translatable("gui.economy_prices.btn_reset"), btn -> resetToDefaults()
+        , UiButton.Style.NORMAL));
 
-        this.addRenderableWidget(Button.builder(
-            Component.translatable("gui.economy_prices.btn_back"),
-            btn -> minecraft.setScreen(parent)
-        ).bounds(this.width / 2 + 52, btnY, 100, 20).build());
+        this.addRenderableWidget(new UiButton(this.width / 2 + 52, btnY, 100, 20, 
+            Component.translatable("gui.economy_prices.btn_back"), btn -> minecraft.setScreen(parent)
+        , UiButton.Style.NORMAL));
     }
 
     // ── Layout / Scroll ────────────────────────────────────────────────────────
@@ -209,7 +217,7 @@ public class EconomyPricesConfigScreen extends Screen {
             int rowH = row.isHeader ? HEADER_HEIGHT : ROW_HEIGHT;
             if (!row.isHeader && row.editBox != null) {
                 int boxY    = contentY + (rowH - 18) / 2;
-                boolean vis = boxY + 18 > START_Y && boxY < START_Y + listHeight;
+                boolean vis = boxY >= START_Y && boxY + 18 <= START_Y + listHeight;
                 row.editBox.setY(boxY);
                 row.editBox.setX(fieldX);
                 row.editBox.visible = vis;
@@ -320,7 +328,7 @@ public class EconomyPricesConfigScreen extends Screen {
     }
 
     private void resetToDefaults() {
-        Map<String, Double> defaults = loadConfigPrices();
+        Map<String, Double> defaults = parsePrices(ModConfigHandler.COMMON.PRODUCT_PRICES.getDefault());
         for (Map.Entry<String, EditBox> e : editBoxes.entrySet()) {
             double val = defaults.getOrDefault(e.getKey(), 0.0);
             e.getValue().setValue(val > 0 ? formatPrice(val) : "");
@@ -330,20 +338,25 @@ public class EconomyPricesConfigScreen extends Screen {
     // ── Hilfsmethoden ──────────────────────────────────────────────────────────
 
     private static Map<String, Double> loadConfigPrices() {
-        Map<String, Double> map = new HashMap<>();
         try {
-            for (String entry : ConfigIO.get(ModConfigHandler.COMMON.PRODUCT_PRICES)) {
-                String[] parts = entry.split("=", 2);
-                if (parts.length == 2) {
-                    try {
-                        map.put(parts[0].trim(), Double.parseDouble(parts[1].trim()));
-                    } catch (NumberFormatException ex) {
-                        LOGGER.warn("Invalid product price in config: '{}'", entry);
-                    }
-                }
-            }
+            return parsePrices(ConfigIO.get(ModConfigHandler.COMMON.PRODUCT_PRICES));
         } catch (Exception ex) {
             LOGGER.warn("Could not read product prices from config", ex);
+            return new HashMap<>();
+        }
+    }
+
+    private static Map<String, Double> parsePrices(List<? extends String> entries) {
+        Map<String, Double> map = new HashMap<>();
+        for (String entry : entries) {
+            String[] parts = entry.split("=", 2);
+            if (parts.length == 2) {
+                try {
+                    map.put(parts[0].trim(), Double.parseDouble(parts[1].trim()));
+                } catch (NumberFormatException ex) {
+                    LOGGER.warn("Invalid product price in config: '{}'", entry);
+                }
+            }
         }
         return map;
     }

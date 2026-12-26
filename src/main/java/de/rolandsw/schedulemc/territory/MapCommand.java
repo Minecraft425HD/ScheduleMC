@@ -69,7 +69,7 @@ public class MapCommand {
             Component.translatable("command.map.info_header"), false);
 
         context.getSource().sendSuccess(() ->
-            Component.literal(manager.getStatistics()), false);
+            manager.getStatistics(), false);
 
         context.getSource().sendSuccess(() ->
             Component.translatable("command.map.info_footer"), false);

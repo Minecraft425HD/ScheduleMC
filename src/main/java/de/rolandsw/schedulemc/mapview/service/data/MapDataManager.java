@@ -3,7 +3,6 @@ package de.rolandsw.schedulemc.mapview.service.data;
 import de.rolandsw.schedulemc.mapview.service.data.WorldMapData;
 import de.rolandsw.schedulemc.mapview.config.WorldMapConfiguration;
 import de.rolandsw.schedulemc.mapview.config.MapViewConfiguration;
-import de.rolandsw.schedulemc.mapview.data.persistence.AsyncPersistenceManager;
 import de.rolandsw.schedulemc.mapview.util.BiomeColors;
 import de.rolandsw.schedulemc.mapview.service.data.DimensionService;
 import de.rolandsw.schedulemc.mapview.service.coordination.RenderCoordinationService;
@@ -14,15 +13,12 @@ import de.rolandsw.schedulemc.mapview.presentation.renderer.MapViewRenderer;
 import de.rolandsw.schedulemc.mapview.MapViewConstants;
 import de.rolandsw.schedulemc.mapview.integration.minecraft.MinecraftAccessor;
 import de.rolandsw.schedulemc.mapview.util.MapViewHelper;
-import de.rolandsw.schedulemc.mapview.util.TextUtils;
 import de.rolandsw.schedulemc.mapview.util.WorldUpdateListener;
 import java.util.ArrayDeque;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -119,10 +115,6 @@ public class MapDataManager implements PreparableReloadListener {
         this.persistentMap.onTick();
     }
 
-    public static void checkPermissionMessages(Component message) {
-        // Cave mode removed - no permission messages to check
-    }
-
     public MapViewConfiguration getMapOptions() {
         return mapOptions;
     }
@@ -159,10 +151,6 @@ public class MapDataManager implements PreparableReloadListener {
     public void sendPlayerMessageOnMainThread(String s) {
         // Delegate to render service
         this.renderService.sendMessageOnMainThread(s);
-    }
-
-    public WorldUpdateListener getWorldUpdateListener() {
-        return this.worldUpdateListener;
     }
 
     public void clearServerSettings() {

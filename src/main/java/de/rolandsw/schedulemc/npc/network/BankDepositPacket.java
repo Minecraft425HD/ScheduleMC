@@ -33,8 +33,10 @@ public class BankDepositPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
+            // nur am Schalter: das Menue muss offen und der NPC in Reichweite sein
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.BankerMenu menu) || !menu.stillValid(player)) return;
             // Prüfe ob Betrag positiv
-            if (amount <= 0) {
+            if (!Double.isFinite(amount) || amount <= 0) {
                 player.sendSystemMessage(Component.translatable("message.bank.amount_must_positive")
                     .withStyle(ChatFormatting.RED));
                 return;
@@ -66,7 +68,7 @@ public class BankDepositPacket {
 
             // Transaktion durchführen: Wallet → Girokonto
             if (WalletManager.removeMoney(player.getUUID(), amount)) {
-                EconomyManager.deposit(player.getUUID(), amount, TransactionType.ATM_DEPOSIT, "Bank-Einzahlung");
+                EconomyManager.deposit(player.getUUID(), amount, TransactionType.ATM_DEPOSIT, de.rolandsw.schedulemc.util.StoredText.of("transaction.bank_deposit"));
                 de.rolandsw.schedulemc.mission.MissionEventBridge.fireBankDeposit(player);
 
                 // Aktualisiere Client-Daten
@@ -77,7 +79,7 @@ public class BankDepositPacket {
                 // Erfolgs-Nachricht
                 player.sendSystemMessage(Component.literal("═══════════════════════════════")
                     .withStyle(ChatFormatting.GREEN));
-                player.sendSystemMessage(Component.literal("🏦 ")
+                player.sendSystemMessage(Component.literal("")
                     .withStyle(ChatFormatting.YELLOW)
                     .append(Component.translatable("message.bank.deposit_successful")
                         .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));

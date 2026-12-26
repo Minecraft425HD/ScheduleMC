@@ -2,14 +2,12 @@ package de.rolandsw.schedulemc.economy;
 
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
-import de.rolandsw.schedulemc.util.ThreadPoolManager;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -93,24 +91,16 @@ public class StateAccount {
      * Speichert Staatskassen-Saldo (Async + Atomic Write)
      */
     public static void save() {
-        int currentBalance = balance.get();
-        ThreadPoolManager.getIOPool().submit(() -> {
-            try {
-                dataFile().getParentFile().mkdirs();
-                File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-                try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                    JsonObject json = new JsonObject();
-                    json.addProperty("balance", currentBalance);
-                    json.addProperty("lastUpdated", System.currentTimeMillis());
-                    GSON.toJson(json, writer);
-                    writer.flush();
-                }
-                Files.move(tempFile.toPath(), dataFile().toPath(),
-                    StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (IOException e) {
-                LOGGER.error("Error saving state treasury", e);
-            }
-        });
+        JsonObject json = new JsonObject();
+        json.addProperty("balance", balance.get());
+        json.addProperty("lastUpdated", System.currentTimeMillis());
+        try {
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(json).getBytes(StandardCharsets.UTF_8), false,
+                    e -> LOGGER.error("Error saving state treasury", e));
+        } catch (IOException e) {
+            LOGGER.error("Error saving state treasury", e);
+        }
     }
 
     /**

@@ -26,7 +26,7 @@ public class ReloadBlockCatalogPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         PacketHandler.handleServerPacket(ctx, player -> {
-            if (player.hasPermissions(2) || player.getServer() != null && !player.getServer().isDedicatedServer()) {
+            if (player.hasPermissions(2) || player.getServer() != null && player.getServer().isSingleplayerOwner(player.getGameProfile())) {
                 BlockShopCatalog.getInstance().applyConfig();
                 player.sendSystemMessage(
                     net.minecraft.network.chat.Component.translatable(

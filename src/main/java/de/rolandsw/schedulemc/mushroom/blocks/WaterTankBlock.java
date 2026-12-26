@@ -1,14 +1,12 @@
 package de.rolandsw.schedulemc.mushroom.blocks;
 
-import de.rolandsw.schedulemc.mushroom.blockentity.MushroomBlockEntities;
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.mushroom.blockentity.WaterTankBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -50,58 +48,9 @@ public class WaterTankBlock extends Block implements EntityBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        BlockEntity be = level.getBlockEntity(pos);
-        if (!(be instanceof WaterTankBlockEntity tank)) return InteractionResult.PASS;
-
-        ItemStack heldItem = player.getItemInHand(hand);
-
-        // Mit Wassereimer befüllen
-        if (heldItem.getItem() == Items.WATER_BUCKET) {
-            int added = tank.addWater(1000);
-            if (added > 0) {
-                // Eimer leeren
-                if (!player.isCreative()) {
-                    player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-                }
-                player.displayClientMessage(Component.translatable(
-                        "block.water_tank.water_filled", tank.getWaterLevel(), tank.getMaxWater()
-                ), true);
-                player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_EMPTY, 1.0f, 1.0f);
-                return InteractionResult.SUCCESS;
-            } else {
-                player.displayClientMessage(Component.translatable(
-                        "block.water_tank.tank_full"
-                ), true);
-                return InteractionResult.FAIL;
-            }
+        if (level.getBlockEntity(pos) instanceof WaterTankBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            FeedMachineMenu.open(serverPlayer, machine);
         }
-
-        // Mit leerem Eimer: Wasser entnehmen
-        if (heldItem.getItem() == Items.BUCKET) {
-            if (tank.getWaterLevel() >= 1000) {
-                tank.removeWater(1000);
-                if (!player.isCreative()) {
-                    heldItem.shrink(1);
-                    player.getInventory().add(new ItemStack(Items.WATER_BUCKET));
-                }
-                player.displayClientMessage(Component.translatable(
-                        "block.water_tank.water_removed", tank.getWaterLevel(), tank.getMaxWater()
-                ), true);
-                player.playSound(net.minecraft.sounds.SoundEvents.BUCKET_FILL, 1.0f, 1.0f);
-                return InteractionResult.SUCCESS;
-            } else {
-                player.displayClientMessage(Component.translatable(
-                        "block.water_tank.not_enough"
-                ), true);
-                return InteractionResult.FAIL;
-            }
-        }
-
-        // Info anzeigen
-        player.displayClientMessage(Component.translatable(
-                "block.water_tank.info", tank.getWaterLevel(), tank.getMaxWater()
-        ), true);
-
         return InteractionResult.SUCCESS;
     }
 }

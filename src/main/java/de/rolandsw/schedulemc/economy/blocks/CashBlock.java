@@ -108,9 +108,6 @@ public class CashBlock extends Block implements EntityBlock {
     // STATIC HELPER METHODS
     // ═══════════════════════════════════════════════════════════════
     
-    public static BlockState createBlock() {
-        return de.rolandsw.schedulemc.economy.blocks.EconomyBlocks.CASH_BLOCK.get().defaultBlockState();
-    }
     
     public static void setValue(Level level, BlockPos pos, double value) {
         BlockEntity be = level.getBlockEntity(pos);
@@ -136,13 +133,6 @@ public class CashBlock extends Block implements EntityBlock {
         return 0.0;
     }
     
-    public static BlockState getCashBlock(Level level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof CashBlock) {
-            return state;
-        }
-        return null;
-    }
     
     private static void updateBlockState(Level level, BlockPos pos, double value) {
         // Berechne money_level: 0-10 basierend auf Wert

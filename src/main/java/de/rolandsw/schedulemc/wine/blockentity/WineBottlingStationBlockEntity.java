@@ -49,7 +49,7 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
             @Override
             protected void onContentsChanged(int slot) {
                 setChanged();
-                if (slot == 0 || slot == 1) syncInputsFromHandler();
+                syncInputsFromHandler();
             }
 
             @Override
@@ -74,10 +74,11 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
     }
 
     private void syncInputsFromHandler() {
+        if (isWritingHandler()) return;
         ItemStack handlerWineInput = itemHandler.getStackInSlot(0);
         ItemStack handlerBottleInput = itemHandler.getStackInSlot(1);
 
-        if (!handlerWineInput.isEmpty() && wineInput.isEmpty()) {
+        if (!handlerWineInput.isEmpty() && !ItemStack.isSameItemSameTags(wineInput, handlerWineInput)) {
             wineInput = handlerWineInput.copy();
             CompoundTag tag = handlerWineInput.getTag();
             if (tag != null) {
@@ -103,9 +104,11 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
             quality = null;
             ageLevel = null;
             bottlingProgress = 0;
+        } else {
+            wineInput = handlerWineInput.copy();
         }
 
-        if (!handlerBottleInput.isEmpty() && bottleInput.isEmpty()) {
+        if (!handlerBottleInput.isEmpty() && !ItemStack.isSameItemSameTags(bottleInput, handlerBottleInput)) {
             bottleInput = handlerBottleInput.copy();
             if (bottleInput.getItem() == WineItems.EMPTY_WINE_BOTTLE.get()) {
                 bottleSize = 0.75;
@@ -113,7 +116,10 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
         } else if (handlerBottleInput.isEmpty()) {
             bottleInput = ItemStack.EMPTY;
             bottleSize = 0.75;
+        } else {
+            bottleInput = handlerBottleInput.copy();
         }
+        output = itemHandler.getStackInSlot(2).copy();
     }
 
     public int getBottlingProgress() {
@@ -133,8 +139,12 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
     }
 
     public void tick() {
+        if (level != null && !level.isClientSide) syncInputsFromHandler();
         if (level == null || level.isClientSide) return;
-        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) return;
+        if (!PlotUtilityManager.areUtilitiesEnabled(getBlockPos())) {
+            lastGameTime = -1L; // ohne Versorgung nichts nachholen
+            return;
+        }
 
         long now = level.getDayTime();
         long ticksPassed = de.rolandsw.schedulemc.gang.GangEffects.scaleTicks(worldPosition,
@@ -149,9 +159,10 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
 
             if (bottlingProgress >= bottlingTime) {
                 de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
+                // Wein ohne Daten (z.B. aus dem Kreativmenue) darf den Server nicht abstuerzen lassen
                 ItemStack filledBottle = WineBottleItem.create(
-                        wineType,
-                        quality,
+                        wineType != null ? wineType : WineType.RIESLING,
+                        quality != null ? quality : WineQuality.POOR,
                         ageLevel != null ? ageLevel : WineAgeLevel.YOUNG,
                         processingMethod,
                         bottleSize,
@@ -164,17 +175,10 @@ public class WineBottlingStationBlockEntity extends AbstractItemHandlerBlockEnti
                 wineInput.shrink(1);
                 bottleInput.shrink(1);
 
-                if (wineInput.isEmpty()) {
-                    itemHandler.setStackInSlot(0, ItemStack.EMPTY);
-                } else {
+                writeHandler(() -> {
                     itemHandler.setStackInSlot(0, wineInput.copy());
-                }
-
-                if (bottleInput.isEmpty()) {
-                    itemHandler.setStackInSlot(1, ItemStack.EMPTY);
-                } else {
                     itemHandler.setStackInSlot(1, bottleInput.copy());
-                }
+                });
 
                 bottlingProgress = 0;
                 setChanged();

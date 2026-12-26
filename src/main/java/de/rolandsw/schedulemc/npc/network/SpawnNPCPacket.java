@@ -72,6 +72,11 @@ public class SpawnNPCPacket {
         PacketHandler.handleServerPacket(ctx, player -> {
             ServerLevel level = player.serverLevel();
 
+            // nur aus dem Menue des NPC-Werkzeugs heraus
+            if (!(player.containerMenu instanceof de.rolandsw.schedulemc.npc.menu.NPCSpawnerMenu)) {
+                return;
+            }
+
             // RATE LIMITING: DoS Protection für NPC-Spawning
             if (!npcSpawnLimiter.allowOperation(player.getUUID())) {
                 player.sendSystemMessage(Component.translatable("error.rate_limit.npc_spawn")
@@ -125,7 +130,9 @@ public class SpawnNPCPacket {
                 npc.setPos(position.getX() + 0.5, position.getY() + 1.0, position.getZ() + 0.5);
 
                 // Konfiguriere NPC Data (mit validiertem Namen)
-                NPCData data = new NPCData(validatedName, skinFile, npcType, merchantCategory);
+                String effectiveSkin = npcType == NPCType.POLICE
+                    ? de.rolandsw.schedulemc.npc.events.PoliceSkins.forStationPolice(skinFile) : skinFile;
+                NPCData data = new NPCData(validatedName, effectiveSkin, npcType, merchantCategory);
                 data.setBankCategory(bankCategory);
                 data.setServiceCategory(serviceCategory);
 
@@ -134,7 +141,7 @@ public class SpawnNPCPacket {
 
                 npc.setNpcData(data);
                 npc.setNpcName(validatedName);
-                npc.setSkinFileName(skinFile);
+                npc.setSkinFileName(effectiveSkin);
 
                 // Füge Entity zur Welt hinzu
                 level.addFreshEntity(npc);
@@ -163,7 +170,7 @@ public class SpawnNPCPacket {
     /**
      * Richtet typ-spezifische Dialoge ein
      */
-    private static void setupDialogForType(NPCData data, String npcName, NPCType npcType, MerchantCategory merchantCategory, BankCategory bankCategory, ServiceCategory serviceCategory) {
+    public static void setupDialogForType(NPCData data, String npcName, NPCType npcType, MerchantCategory merchantCategory, BankCategory bankCategory, ServiceCategory serviceCategory) {
         switch (npcType) {
             case CITIZEN:
                 data.addDialogEntry(new NPCData.DialogEntry(Component.translatable("npc.dialog.resident.intro", npcName).getString(), ""));

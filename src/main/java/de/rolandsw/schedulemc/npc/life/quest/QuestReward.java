@@ -5,12 +5,10 @@ import de.rolandsw.schedulemc.npc.life.social.FactionManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -125,13 +123,19 @@ public class QuestReward {
      * Gewährt Geld an den Spieler
      */
     private void grantMoney(ServerPlayer player, int amount) {
-        // Hier Integration mit dem Währungssystem
-        // Für jetzt: Speichere in Player's persistent data
-        CompoundTag playerData = player.getPersistentData();
-        CompoundTag walletTag = playerData.getCompound("ScheduleMC");
-        long currentMoney = walletTag.getLong("wallet");
-        walletTag.putLong("wallet", currentMoney + amount);
-        playerData.put("ScheduleMC", walletTag);
+        payCash(player.getUUID(), amount);
+        // Update the client's wallet display right away
+        de.rolandsw.schedulemc.economy.network.EconomyNetworkHandler.INSTANCE.send(
+            net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> player),
+            new de.rolandsw.schedulemc.economy.network.SyncATMDataPacket(
+                de.rolandsw.schedulemc.economy.EconomyManager.getBalance(player.getUUID()),
+                de.rolandsw.schedulemc.economy.WalletManager.getBalance(player.getUUID()), true, ""));
+    }
+
+    /** Cash payout: quest rewards go to the wallet, not to the bank account. */
+    static void payCash(java.util.UUID playerId, int amount) {
+        de.rolandsw.schedulemc.economy.WalletManager.addMoney(playerId, amount);
+        de.rolandsw.schedulemc.economy.WalletManager.saveIfNeeded();
     }
 
     /**
@@ -176,8 +180,6 @@ public class QuestReward {
     // ═══════════════════════════════════════════════════════════
 
     public int getMoney() { return money; }
-    public List<ItemStack> getItems() { return new ArrayList<>(items); }
-    public List<FactionRepReward> getFactionRewards() { return new ArrayList<>(factionRewards); }
     public int getExperience() { return experience; }
     @Nullable public String getSpecialReward() { return specialReward; }
 
@@ -187,26 +189,6 @@ public class QuestReward {
     public boolean isEmpty() {
         return money <= 0 && items.isEmpty() && factionRewards.isEmpty() &&
                experience <= 0 && specialReward == null;
-    }
-
-    /**
-     * Berechnet den geschätzten Gesamtwert
-     */
-    public int getEstimatedValue() {
-        int value = money;
-        value += experience / 10;
-
-        // Item-Werte schätzen (vereinfacht)
-        for (ItemStack stack : items) {
-            value += switch (stack.getRarity()) {
-                case COMMON -> 10 * stack.getCount();
-                case UNCOMMON -> 50 * stack.getCount();
-                case RARE -> 200 * stack.getCount();
-                case EPIC -> 500 * stack.getCount();
-            };
-        }
-
-        return value;
     }
 
     /**

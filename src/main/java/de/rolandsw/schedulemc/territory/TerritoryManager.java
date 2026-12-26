@@ -1,6 +1,5 @@
 package de.rolandsw.schedulemc.territory;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import de.rolandsw.schedulemc.util.AbstractPersistenceManager;
@@ -8,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 
 import javax.annotation.Nullable;
-import java.io.File;
 import java.lang.reflect.Type;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -131,32 +129,6 @@ public class TerritoryManager extends AbstractPersistenceManager<Map<Long, Terri
     }
 
     /**
-     * Gibt alle Territorien zurück (read-only View ohne Kopie)
-     * OPTIMIERUNG: Collections.unmodifiableCollection statt ArrayList-Kopie
-     */
-    public Collection<Territory> getAllTerritories() {
-        return Collections.unmodifiableCollection(territories.values());
-    }
-
-    /**
-     * Gibt Territorien eines Typs zurück
-     */
-    public List<Territory> getTerritoriesByType(TerritoryType type) {
-        return territories.values().stream()
-            .filter(t -> t.getType() == type)
-            .toList();
-    }
-
-    /**
-     * Gibt Territorien eines Owners zurück
-     */
-    public List<Territory> getTerritoriesByOwner(UUID ownerUUID) {
-        return territories.values().stream()
-            .filter(t -> ownerUUID.equals(t.getOwnerUUID()))
-            .toList();
-    }
-
-    /**
      * Gibt Anzahl Territorien zurück
      */
     public int getTerritoryCount() {
@@ -164,49 +136,19 @@ public class TerritoryManager extends AbstractPersistenceManager<Map<Long, Terri
     }
 
     /**
-     * Löscht alle Territorien eines Typs
-     */
-    public int clearTerritoriesByType(TerritoryType type) {
-        int removed = 0;
-        Iterator<Map.Entry<Long, Territory>> it = territories.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<Long, Territory> entry = it.next();
-            if (entry.getValue().getType() == type) {
-                Territory t = entry.getValue();
-                it.remove();
-                removed++;
-                // Delta-Update an alle Clients senden
-                if (server != null) {
-                    de.rolandsw.schedulemc.territory.network.TerritoryNetworkHandler.broadcastDeltaUpdate(
-                        de.rolandsw.schedulemc.territory.network.SyncTerritoryDeltaPacket.remove(
-                            t.getChunkX(), t.getChunkZ()
-                        )
-                    );
-                }
-            }
-        }
-        if (removed > 0) {
-            markDirty();
-        }
-        return removed;
-    }
-
-    /**
      * Gibt Statistiken zurück
      */
-    public String getStatistics() {
+    public net.minecraft.network.chat.Component getStatistics() {
         Map<TerritoryType, Integer> counts = new HashMap<>();  // NOPMD
         for (Territory territory : territories.values()) {
             counts.merge(territory.getType(), 1, Integer::sum);
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Territories: ").append(territories.size()).append('\n');
+        var text = net.minecraft.network.chat.Component.translatable("territory.statistics", territories.size());
         for (Map.Entry<TerritoryType, Integer> entry : counts.entrySet()) {
-            sb.append("  ").append(entry.getKey().getDisplayName())
-              .append(": ").append(entry.getValue()).append('\n');
+            text.append("\n  ").append(entry.getKey().getDisplayName()).append(": " + entry.getValue());
         }
-        return sb.toString();
+        return text;
     }
 
     // ═══════════════════════════════════════════════════════════

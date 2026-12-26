@@ -50,6 +50,9 @@ public class TobaccoPlantSerializer implements PlantSerializer {
 
         TobaccoPlantData plant = potData.getPlant();
         if (plant != null) {
+            if (plantTag.getBoolean("HasFertilizer")) plant.applyFertilizer();
+            if (plantTag.getBoolean("HasGrowthBooster")) plant.applyGrowthBooster();
+            if (plantTag.getBoolean("HasQualityBooster")) plant.applyQualityBooster();
             try {
                 plant.setQuality(TobaccoQuality.valueOf(plantTag.getString("Quality")));
             } catch (IllegalArgumentException ex) {
@@ -59,9 +62,6 @@ public class TobaccoPlantSerializer implements PlantSerializer {
             plant.setGrowthStage(plantTag.getInt("GrowthStage"));
             plant.setTicksGrown(plantTag.getInt("TicksGrown"));
 
-            if (plantTag.getBoolean("HasFertilizer")) plant.applyFertilizer();
-            if (plantTag.getBoolean("HasGrowthBooster")) plant.applyGrowthBooster();
-            if (plantTag.getBoolean("HasQualityBooster")) plant.applyQualityBooster();
         }
     }
 

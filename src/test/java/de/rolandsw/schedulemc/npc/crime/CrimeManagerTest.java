@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.*;
  * Unit tests for CrimeManager
  *
  * Tests cover:
- * - Static helper: getEscapeDuration() — pure switch expression
+ * - Escape timer helpers (SearchModel tables)
  * - Wanted level operations: add (with clamping), get, set, clear, decay
  * - Escape timer: getEscapeTimeRemaining()
  *
@@ -36,49 +36,6 @@ class CrimeManagerTest {
         field.setAccessible(true);
         ((Map<?, ?>) field.get(null)).clear();
     }
-
-    // ==================== getEscapeDuration() ====================
-
-    @Test
-    @DisplayName("Level 1 escape duration should be 15 seconds per star (300 ticks)")
-    void testEscapeDuration_Level1() {
-        assertThat(CrimeManager.getEscapeDuration(1)).isEqualTo(15 * 20L);
-    }
-
-    @Test
-    @DisplayName("Level 2 escape duration should be 30 seconds (600 ticks)")
-    void testEscapeDuration_Level2() {
-        assertThat(CrimeManager.getEscapeDuration(2)).isEqualTo(2 * 15 * 20L);
-    }
-
-    @Test
-    @DisplayName("Level 3 escape duration should be 45 seconds (900 ticks)")
-    void testEscapeDuration_Level3() {
-        assertThat(CrimeManager.getEscapeDuration(3)).isEqualTo(3 * 15 * 20L);
-    }
-
-    @Test
-    @DisplayName("Level 4 escape duration should be 60 seconds (1200 ticks)")
-    void testEscapeDuration_Level4() {
-        assertThat(CrimeManager.getEscapeDuration(4)).isEqualTo(4 * 15 * 20L);
-    }
-
-    @Test
-    @DisplayName("Level 5 escape duration should be 75 seconds (1500 ticks)")
-    void testEscapeDuration_Level5() {
-        assertThat(CrimeManager.getEscapeDuration(5)).isEqualTo(5 * 15 * 20L);
-    }
-
-    @Test
-    @DisplayName("Levels above 0 scale with 15 seconds per star; level <= 0 falls back to BASE")
-    void testEscapeDuration_UnknownLevel_ReturnsBase() {
-        assertThat(CrimeManager.getEscapeDuration(0))
-            .isEqualTo(CrimeManager.BASE_ESCAPE_DURATION);
-        assertThat(CrimeManager.getEscapeDuration(99))
-            .isEqualTo(99 * 15 * 20L);
-    }
-
-    // ==================== getWantedLevel() ====================
 
     @Test
     @DisplayName("Player with no record should have wanted level 0")
@@ -220,7 +177,7 @@ class CrimeManagerTest {
         UUID player = UUID.randomUUID();
         CrimeManager.addWantedLevel(player, 1, 0L);      // level = 1
         CrimeManager.startEscapeTimer(player, 0L);        // started at tick 0
-        long duration = CrimeManager.getEscapeDuration(1); // 400 ticks
+        long duration = (long) (SearchModel.outOfSightSeconds(1, SearchModel.Tuning.DEFAULT) * 20L); // 400 ticks
         long elapsed = 100L;
         long remaining = CrimeManager.getEscapeTimeRemaining(player, elapsed);
         assertThat(remaining).isEqualTo(duration - elapsed);
@@ -232,8 +189,19 @@ class CrimeManagerTest {
         UUID player = UUID.randomUUID();
         CrimeManager.addWantedLevel(player, 1, 0L);
         CrimeManager.startEscapeTimer(player, 0L);
-        long duration = CrimeManager.getEscapeDuration(1);
+        long duration = (long) (SearchModel.outOfSightSeconds(1, SearchModel.Tuning.DEFAULT) * 20L);
         // Tick is past duration
         assertThat(CrimeManager.getEscapeTimeRemaining(player, duration + 1000L)).isEqualTo(0L);
+    }
+
+    @Test
+    @DisplayName("last known position is remembered and cleared with the wanted level")
+    void testLastKnownPosition_StoredAndCleared() {
+        UUID player = UUID.randomUUID();
+        assertThat(CrimeManager.getLastKnownPosition(player)).isNull();
+        CrimeManager.setLastKnownPosition(player, 10.5, -20.5);
+        assertThat(CrimeManager.getLastKnownPosition(player)).containsExactly(10.5, -20.5);
+        CrimeManager.clearWantedLevel(player);
+        assertThat(CrimeManager.getLastKnownPosition(player)).isNull();
     }
 }

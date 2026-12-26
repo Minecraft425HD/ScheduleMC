@@ -10,12 +10,10 @@ import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -89,26 +87,6 @@ public class NPCNameRegistry {
         }
     }
 
-    /**
-     * Entfernt einen NPC anhand seiner Entity-ID
-     *
-     * @param entityId Die Entity-ID
-     */
-    public static void unregisterByEntityId(int entityId) {
-        String nameToRemove = null;
-
-        for (Map.Entry<String, Integer> entry : nameToEntityId.entrySet()) {
-            if (entry.getValue() == entityId) {
-                nameToRemove = entry.getKey();
-                break;
-            }
-        }
-
-        if (nameToRemove != null) {
-            unregisterName(nameToRemove);
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // SUCHE & VALIDIERUNG
     // ═══════════════════════════════════════════════════════════
@@ -143,19 +121,31 @@ public class NPCNameRegistry {
      * @return Der gefundene CustomNPCEntity oder null
      */
     public static CustomNPCEntity findNPCByName(String name, ServerLevel level) {
-        Integer entityId = getEntityId(name);
-        if (entityId == null) return null;
-
-        Entity entity = level.getEntity(entityId);
-        if (entity instanceof CustomNPCEntity) {
-            return (CustomNPCEntity) entity;
+        if (name == null) return null;
+        String wanted = name.trim();
+        Integer entityId = getEntityId(wanted);
+        if (entityId != null && level.getEntity(entityId) instanceof CustomNPCEntity npc
+                && wanted.equals(npc.getNpcName())) {
+            return npc;
         }
 
-        // Entity existiert nicht mehr → Aufräumen
-        LOGGER.warn("NPC not found for registered name: {} (ID: {})", name, entityId);
-        unregisterName(name);
-
+        // Entity IDs are only valid until the world is reloaded: search by name and remember the new ID.
+        // Nothing is removed if there is no match, the NPC may simply be in an unloaded chunk.
+        for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof CustomNPCEntity npc && wanted.equals(npc.getNpcName())) {
+                nameToEntityId.put(wanted, npc.getId());
+                dirty = true;
+                return npc;
+            }
+        }
         return null;
+    }
+
+    /** Called when a registered NPC is loaded again and therefore has a new entity ID. */
+    public static void updateEntityId(String name, int entityId) {
+        if (name != null && nameToEntityId.replace(name.trim(), entityId) != null) {
+            dirty = true;
+        }
     }
 
     /**
@@ -220,21 +210,14 @@ public class NPCNameRegistry {
      */
     public static void saveRegistry() {
         try {
-            dataFile().getParentFile().mkdirs();
-
-            // Atomic write: temp file + move
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(nameToEntityId, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
             dirty = false;
-            LOGGER.info("NPC names saved: {} NPCs", nameToEntityId.size());
-
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(nameToEntityId).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Error saving NPC names", e);
+                    });
         } catch (Exception e) {
+            dirty = true;
             LOGGER.error("Error saving NPC names", e);
         }
     }

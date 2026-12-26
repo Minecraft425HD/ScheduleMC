@@ -1,5 +1,7 @@
 package de.rolandsw.schedulemc.mdma.screen;
 
+import java.util.Objects;
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.mdma.MDMAQuality;
 import de.rolandsw.schedulemc.mdma.menu.PillPressMenu;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,7 +32,7 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
 
     // Press Button
     private static final int BUTTON_X = 85;
-    private static final int BUTTON_Y = 120;
+    private static final int BUTTON_Y = 136;
     private static final int BUTTON_WIDTH = 80;
     private static final int BUTTON_HEIGHT = 30;
 
@@ -63,11 +65,11 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
         int y = this.topPos;
 
         // Haupthintergrund - Dunkles Magenta Theme
-        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, 0xFF1A0A1A);
-        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + GUI_HEIGHT - 3, 0xFF2D1D2D);
+        graphics.fill(x, y, x + GUI_WIDTH, y + GUI_HEIGHT, UiTheme.LINE);
+        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + GUI_HEIGHT - 3, UiTheme.BG);
 
         // Header
-        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + 25, 0xFF3D1D3D);
+        graphics.fill(x + 3, y + 3, x + GUI_WIDTH - 3, y + 25, UiTheme.SURFACE);
 
         // Design & Farbe Info
         renderPillInfo(graphics, x, y);
@@ -87,7 +89,7 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
     private void renderPillInfo(GuiGraphics graphics, int x, int y) {
         // Info-Box
         int infoY = y + 35;
-        graphics.fill(x + 20, infoY, x + GUI_WIDTH - 20, infoY + 28, 0xFF1A0A1A);
+        graphics.fill(x + 20, infoY, x + GUI_WIDTH - 20, infoY + 28, UiTheme.SLOT);
 
         // Design und Farbe
         String designText = Component.translatable("gui.pill_press.status_design", menu.getSelectedDesign().getColoredName(), menu.getSelectedDesign().getSymbol()).getString();
@@ -98,10 +100,10 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
 
         // Material-Anzeige rechts
         String crystalText = "§f" + menu.getCrystalCount() + "x §bKristalle";
-        String bindeText = "§f" + menu.getBindingAgentCount() + "x §aBinde";
+        String binderText = "§f" + menu.getBindingAgentCount() + "x §aBinde";
 
         graphics.drawString(this.font, crystalText, x + GUI_WIDTH - 90, infoY + 5, 0xFFFFFF, false);
-        graphics.drawString(this.font, bindeText, x + GUI_WIDTH - 90, infoY + 16, 0xFFFFFF, false);
+        graphics.drawString(this.font, binderText, x + GUI_WIDTH - 90, infoY + 16, 0xFFFFFF, false);
     }
 
     private void renderTimingBar(GuiGraphics graphics, int x, int y, float _partialTick) {
@@ -235,13 +237,13 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
         int y = this.topPos;
 
         // Titel
-        graphics.drawString(this.font, Component.translatable("gui.pill_press.title").getString(), x + 10, y + 8, 0xFFDD88FF, true);
+        graphics.drawString(this.font, Component.translatable("gui.pill_press.title").getString(), x + 10, y + 8, 0xFFFFFF, false);
 
         // Anleitung
         if (menu.isWaitingForPress() && !hasPressed) {
             String hint = Component.translatable("gui.pill_press.hint").getString();
             int hintWidth = this.font.width(hint);
-            graphics.drawString(this.font, hint, x + GUI_WIDTH / 2 - hintWidth / 2, y + 108, 0xFFFFFF, true);
+            graphics.drawString(this.font, hint, x + GUI_WIDTH / 2 - hintWidth / 2, y + 120, 0xFFFFFF, true);
         }
 
         // Ergebnis-Timer
@@ -272,6 +274,7 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
                 mouseY >= buttonY && mouseY < buttonY + BUTTON_HEIGHT) {
                 if (menu.isWaitingForPress() && !hasPressed) {
                     lastScore = menu.pressButton();
+                    Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
                     hasPressed = true;
                     resultShowTicks = 60; // 3 Sekunden Ergebnis anzeigen
                     return true;
@@ -286,6 +289,7 @@ public class PillPressScreen extends AbstractContainerScreen<PillPressMenu> {
         // Leertaste auch als Press
         if (keyCode == 32 && menu.isWaitingForPress() && !hasPressed) {
             lastScore = menu.pressButton();
+            Objects.requireNonNull(this.minecraft).gameMode.handleInventoryButtonClick(menu.containerId, 0);
             hasPressed = true;
             resultShowTicks = 60;
             return true;

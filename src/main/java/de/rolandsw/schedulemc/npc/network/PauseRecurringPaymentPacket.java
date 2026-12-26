@@ -52,6 +52,7 @@ public class PauseRecurringPaymentPacket {
                     .withStyle(ChatFormatting.GRAY)
                     .append(Component.literal(paymentId)
                         .withStyle(ChatFormatting.DARK_GRAY)));
+                de.rolandsw.schedulemc.economy.network.RequestBankDataPacket.sendBankDataToClient(player);
             } else {
                 // Fehler
                 player.sendSystemMessage(Component.translatable("message.bank.standing_order_not_found")

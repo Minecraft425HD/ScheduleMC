@@ -1,11 +1,11 @@
 package de.rolandsw.schedulemc.cannabis.screen;
 
+import de.rolandsw.schedulemc.client.gui.theme.UiTheme;
 import de.rolandsw.schedulemc.cannabis.menu.CuringJarMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 public class CuringJarScreen extends AbstractContainerScreen<CuringJarMenu> {
@@ -14,12 +14,12 @@ public class CuringJarScreen extends AbstractContainerScreen<CuringJarMenu> {
     private static final int COLOR_PROGRESS2 = 0xFF8B8B22;
     private static final int COLOR_PROGRESS3 = 0xFFAA7700;
     private static final int COLOR_HIGHLIGHT = 0xFF55AA55;
-    private static final int COLOR_SEP       = 0xFF3A5A3A;
+    private static final int COLOR_SEP       = UiTheme.LINE;
 
     public CuringJarScreen(CuringJarMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth  = 176;
-        this.imageHeight = 166;
+        this.imageHeight = 224;
         this.inventoryLabelY = this.imageHeight - 94;
     }
 
@@ -29,8 +29,8 @@ public class CuringJarScreen extends AbstractContainerScreen<CuringJarMenu> {
     }
 
     private void drawSlot(GuiGraphics g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF8B8B8B);
-        g.fill(x,     y,     x + 16, y + 16,  0xFF373737);
+        g.fill(x - 1, y - 1, x + 17, y + 17, UiTheme.SLOT_EDGE);
+        g.fill(x,     y,     x + 16, y + 16,  UiTheme.SLOT);
     }
 
     @Override
@@ -39,16 +39,16 @@ public class CuringJarScreen extends AbstractContainerScreen<CuringJarMenu> {
         int y = topPos;
 
         // Panel
-        g.fill(x,     y,     x + 176, y + 166, 0xFF1A2B1A);
-        g.fill(x + 2, y + 2, x + 174, y + 164, 0xFF2B3B2B);
-        g.fill(x + 2, y + 2, x + 174, y + 18,  0xFF0E1A0E);
+        g.fill(x,     y,     x + 176, y + imageHeight, UiTheme.LINE);
+        g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, UiTheme.BG);
+        g.fill(x + 2, y + 2, x + 174, y + 18,  UiTheme.SURFACE);
 
         // Machine slots
         drawSlot(g, x + 22,  y + 30);  // IN
         drawSlot(g, x + 134, y + 30);  // OUT
 
         // Arrow / curing progress area
-        g.fill(x + 54, y + 26, x + 122, y + 52, 0xFF111A11);
+        g.fill(x + 54, y + 26, x + 122, y + 52, UiTheme.SLOT);
         float progress = menu.getCuringProgress();
         if (menu.hasContent() && progress > 0) {
             int filled = (int)(progress * 68);
@@ -71,8 +71,8 @@ public class CuringJarScreen extends AbstractContainerScreen<CuringJarMenu> {
         g.fill(x + 8, y + 134, x + 168, y + 135, COLOR_SEP);
 
         // Hotbar slots
-        for (int i = 0; i < 9; i++) {
-            drawSlot(g, x + 8 + i * 18, y + 142);
+        for (var slot : menu.slots) {
+            drawSlot(g, x + slot.x, y + slot.y);
         }
     }
 
@@ -87,7 +87,7 @@ public class CuringJarScreen extends AbstractContainerScreen<CuringJarMenu> {
 
         // Title
         g.drawString(font, Component.translatable("gui.curing_jar.title").getString(),
-                x + 8, y + 6, 0xFF88FF88, true);
+                x + 8, y + 6, 0xFFFFFF, false);
 
         // Slot labels
         g.drawString(font, Component.translatable("gui.fermentation.input_label").getString(),

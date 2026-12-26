@@ -24,7 +24,7 @@ import java.util.UUID;
  * - PoliceAIHandler (4 Maps: playerCache, arrestTimers, lastSyncedWantedLevel, lastSyncedEscapeTime)
  * - PoliceSearchBehavior (5 Maps)
  * - PoliceBackupSystem (2 Maps)
- * - PoliceRoadblock (1 Map)
+ * - PoliceRoadblock (road blocks of the player)
  * - PlotSelectionTool (2 Maps)
  * - NPCLocationTool (1 Map)
  * - NPCLeisureTool (1 Map)
@@ -75,8 +75,7 @@ public class PlayerDisconnectHandler {
             // Cleanup Territory Tracker
             TerritoryTracker.cleanupPlayer(playerUUID);
 
-            // Cleanup Mission Scenario Executor + Proximity Checker
-            de.rolandsw.schedulemc.mission.scenario.PlayerMissionScenarioExecutor.clearPlayerState(playerUUID);
+            // Cleanup Proximity Checker
             de.rolandsw.schedulemc.mission.proximity.NPCProximityChecker.clearPlayerState(playerUUID);
             de.rolandsw.schedulemc.secretdoors.mission.SecretDoorMissionAccessManager.clearPlayerAccess(player);
 

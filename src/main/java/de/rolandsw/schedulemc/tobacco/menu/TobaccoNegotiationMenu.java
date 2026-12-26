@@ -1,7 +1,6 @@
 package de.rolandsw.schedulemc.tobacco.menu;
 
 import de.rolandsw.schedulemc.npc.entity.CustomNPCEntity;
-import de.rolandsw.schedulemc.production.core.DrugType;
 import de.rolandsw.schedulemc.production.items.PackagedDrugItem;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -28,12 +27,10 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     // ═══════════════════════════════════════════════════════════
 
     public static final int HOTBAR_SLOT_COUNT = 9;
-    public static final int HOTBAR_SLOT_START = 0;
-    public static final int HOTBAR_SLOT_END = HOTBAR_SLOT_START + HOTBAR_SLOT_COUNT;
 
     // Slot-Positionen im GUI (3x3 Grid)
-    public static final int SLOT_START_X = 8;
-    public static final int SLOT_START_Y = 32;
+    public static final int SLOT_START_X = 11;
+    public static final int SLOT_START_Y = 58;
     public static final int SLOT_SIZE = 18;
     public static final int SLOTS_PER_ROW = 3;
 
@@ -45,6 +42,7 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     private final Inventory playerInventory;
     private boolean hasCooldown;
     private int selectedSlot = -1;
+    private de.rolandsw.schedulemc.tobacco.business.NegotiationScoreCalculator score;
 
     // ═══════════════════════════════════════════════════════════
     // CONSTRUCTOR
@@ -65,6 +63,7 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     public TobaccoNegotiationMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
         this(containerId, playerInventory, extraData.readInt());
         this.hasCooldown = extraData.readBoolean();
+        this.score = de.rolandsw.schedulemc.tobacco.business.NegotiationScoreCalculator.decode(extraData);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -115,16 +114,6 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
                    stack.getItem() instanceof PackagedDrugItem;
         }
 
-        /**
-         * Prüft ob der Slot ein spezifisches Drogen-Item enthält
-         */
-        public boolean containsDrugType(DrugType type) {
-            ItemStack stack = getItem();
-            if (stack.isEmpty() || !(stack.getItem() instanceof PackagedDrugItem)) {
-                return false;
-            }
-            return PackagedDrugItem.getDrugType(stack) == type;
-        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -165,13 +154,6 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Holt den ausgewählten Slot-Index
-     */
-    public int getSelectedSlot() {
-        return selectedSlot;
-    }
-
-    /**
      * Holt das Item im ausgewählten Slot
      */
     public ItemStack getSelectedItem() {
@@ -192,26 +174,17 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
         return slot instanceof DrugOnlySlot drugSlot && drugSlot.containsDrug();
     }
 
-    /**
-     * Holt den DrugType des Items in einem Slot
-     */
-    public DrugType getDrugTypeInSlot(int slotIndex) {
-        if (slotIndex < 0 || slotIndex >= HOTBAR_SLOT_COUNT) {
-            return null;
-        }
-        ItemStack stack = this.slots.get(slotIndex).getItem();
-        if (stack.isEmpty() || !(stack.getItem() instanceof PackagedDrugItem)) {
-            return null;
-        }
-        return PackagedDrugItem.getDrugType(stack);
-    }
-
     // ═══════════════════════════════════════════════════════════
     // COOLDOWN
     // ═══════════════════════════════════════════════════════════
 
     public void setCooldown(boolean hasCooldown) {
         this.hasCooldown = hasCooldown;
+    }
+
+    /** Bewertung des NPCs, wie sie der Server beim Oeffnen berechnet hat. */
+    public de.rolandsw.schedulemc.tobacco.business.NegotiationScoreCalculator getScore() {
+        return score;
     }
 
     public boolean hasCooldown() {
@@ -233,7 +206,4 @@ public class TobaccoNegotiationMenu extends AbstractContainerMenu {
         return null;
     }
 
-    public Inventory getPlayerInventory() {
-        return playerInventory;
-    }
 }

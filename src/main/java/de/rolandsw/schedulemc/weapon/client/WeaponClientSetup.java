@@ -112,8 +112,8 @@ public class WeaponClientSetup {
      * den Rauch. 10 Granaten = 500 opake Partikel = kaum messbar teurer als 50.
      *
      * Eigenschaften:
-     *  - Kreisförmige Textur (grenade_smoke_puff.png) mit weichem Rand
-     *  - Dunkelgrau (rCol/gCol/bCol ≈ 0.12–0.22)
+     *  - Wolkige Textur (grenade_smoke_puff.png) mit ausgefranstem Rand
+     *  - Hellgrau (rCol/gCol/bCol ≈ 0,55–0,75)
      *  - 10–12 Sekunden Lebensdauer; ausblenden im letzten Viertel
      *  - Minimale Drift, kein Schwerkraft-Einfluss
      */
@@ -130,8 +130,8 @@ public class WeaponClientSetup {
             // Fill Rate ≈ 40 % weniger als bei quadSize 2.2–3.0.
             this.quadSize = 1.5f + random.nextFloat() * 0.5f;
 
-            // Dunkelgrau — von rCol/gCol/bCol multipliziert mit Textur-Helligkeit
-            float gray = 0.12f + random.nextFloat() * 0.10f;
+            // Hellgrau, mit der wolkigen Textur multipliziert
+            float gray = 0.55f + random.nextFloat() * 0.20f;
             this.rCol = gray;
             this.gCol = gray;
             this.bCol = gray;

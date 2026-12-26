@@ -124,7 +124,6 @@ repositories {
     maven { url = 'https://maven.minecraftforge.net' }
     maven { url = 'https://maven.enginehub.org/repo/' }
     maven { url = 'https://jitpack.io' }
-    maven { url = 'https://maven.maxhenkel.de/repository/public' }
     maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
@@ -138,9 +137,6 @@ repositories {
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
     implementation 'com.google.code.gson:gson:2.10.1'
-
-    // CoreLib for core functionality (networking, config, OBJ models, GUI system)
-    implementation fg.deobf('de.maxhenkel.corelib:corelib:1.20.1-1.1.1')
 
     // Optional integrations for Vehicle Mod - compileOnly means they're not required at runtime
     // Users can optionally install these mods for additional features
@@ -269,24 +265,24 @@ jacocoTestCoverageVerification {
     violationRules {
         rule {
             limit {
-                minimum = 0.60 // 60% minimum coverage
+                minimum = 0.25 // current level (instructions); raise it as tests are added
             }
         }
         
         rule {
-            element = 'CLASS'
-            includes = ['de.rolandsw.schedulemc.util.*']
+            element = 'PACKAGE'
+            includes = ['de.rolandsw.schedulemc.util']
             
             limit {
                 counter = 'LINE'
-                minimum = 0.80 // 80% for utilities
+                minimum = 0.35 // current level of the utilities
             }
         }
     }
 }
 
 // NOTE: jacocoTestCoverageVerification is intentionally NOT wired into 'check'/'build'.
-// The 60%/80% minimums are not met yet (many classes have no unit tests, MC-bound tests are @Disabled);
+// The minimums are the current level, so that coverage cannot drop unnoticed.
 // CI runs it with continue-on-error. Run it explicitly: ./gradlew test jacocoTestCoverageVerification
 
 

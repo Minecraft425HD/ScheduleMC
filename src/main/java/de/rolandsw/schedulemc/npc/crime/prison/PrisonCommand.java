@@ -194,9 +194,9 @@ public class PrisonCommand {
         int count = 0;
         for (var area : prison.getSubAreas()) {
             if (area instanceof PrisonCell cell) {
-                String status = cell.isOccupied() ?
-                    Component.translatable("command.prison.cell_occupied").getString() :
-                    Component.translatable("command.prison.cell_free").getString();
+                Component status = cell.isOccupied() ?
+                    Component.translatable("command.prison.cell_occupied") :
+                    Component.translatable("command.prison.cell_free");
                 source.sendSuccess(() -> Component.translatable("command.prison.cell_info",
                     cell.getCellNumber(), cell.getSecurityLevel(), status), false);
                 count++;
@@ -225,7 +225,9 @@ public class PrisonCommand {
             int remainingSeconds = Math.max(0, (int)(remainingTicks / 20));
 
             source.sendSuccess(() -> Component.translatable("command.prison.inmate_info",
-                data.playerName, data.cellNumber, remainingSeconds), false);
+                data.playerName, data.cellNumber,
+                String.format("%d:%02d", remainingSeconds / 60, remainingSeconds % 60),
+                de.rolandsw.schedulemc.util.MoneyText.number(data.bailAmount, 0)), false);
         }
 
         return prisoners.size();
@@ -263,7 +265,8 @@ public class PrisonCommand {
         source.sendSuccess(() -> Component.translatable("command.prison.status_header"), false);
         source.sendSuccess(() -> Component.translatable("message.prison.player_label", data.playerName), false);
         source.sendSuccess(() -> Component.translatable("command.prison.status_cell", data.cellNumber), false);
-        source.sendSuccess(() -> Component.translatable("command.prison.status_remaining", minutes), false);
+        source.sendSuccess(() -> Component.translatable("command.prison.status_remaining",
+            String.format("%d:%02d", minutes, seconds)), false);
         source.sendSuccess(() -> Component.translatable("command.prison.status_bail", de.rolandsw.schedulemc.util.MoneyText.number(data.bailAmount, 2)), false);
         source.sendSuccess(() -> Component.translatable("command.prison.status_wantedlevel", data.originalWantedLevel), false);
 

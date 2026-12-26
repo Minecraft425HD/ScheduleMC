@@ -48,7 +48,6 @@ public class Territory {
     public String getName() { return name; }
     @Nullable public UUID getOwnerUUID() { return ownerUUID; }
     public long getCreatedAt() { return createdAt; }
-    public long getLastModified() { return lastModified; }
 
     // Setters
     public void setType(TerritoryType type) {
@@ -88,11 +87,11 @@ public class Territory {
             "%s§f %s\n" +
             "§7Chunk: (%d, %d)\n" +
             "§7Owner: %s",
-            type.getDisplayName(),
+            type.getDisplayName().getString(),
             name,
             chunkX,
             chunkZ,
-            ownerUUID != null ? ownerUUID.toString().substring(0, 8) : "Kein"
+            ownerUUID != null ? ownerUUID.toString().substring(0, 8) : "-"
         );
     }
 

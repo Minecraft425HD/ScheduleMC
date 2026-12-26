@@ -18,7 +18,7 @@ public class PrisonCell extends PlotArea {
 
     public PrisonCell(String id, int cellNumber, String parentPlotId,
                       BlockPos minCorner, BlockPos maxCorner, int securityLevel) {
-        super(id, "Zelle " + cellNumber, parentPlotId, minCorner, maxCorner, 0);
+        super(id, "Cell " + cellNumber, parentPlotId, minCorner, maxCorner, 0);
 
         this.cellNumber = cellNumber;
         this.securityLevel = Math.min(5, Math.max(1, securityLevel));
@@ -57,19 +57,9 @@ public class PrisonCell extends PlotArea {
         );
     }
 
+    public UUID getCurrentInmate() { return currentInmate; }
     public int getCellNumber() { return cellNumber; }
     public int getSecurityLevel() { return securityLevel; }
-    public UUID getCurrentInmate() { return currentInmate; }
-    public long getInmateSince() { return inmateSince; }
-    public long getReleaseTime() { return releaseTime; }
-
-    public void setSecurityLevel(int level) {
-        this.securityLevel = Math.min(5, Math.max(1, level));
-    }
-
-    public void setCellNumber(int cellNumber) {
-        this.cellNumber = cellNumber;
-    }
 
     @Override
     public String toString() {

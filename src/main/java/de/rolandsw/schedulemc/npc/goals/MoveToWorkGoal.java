@@ -17,8 +17,6 @@ public class MoveToWorkGoal extends Goal {
     private final CustomNPCEntity npc;
     private BlockPos workPos;
     private static final double ARRIVAL_THRESHOLD = 2.0D;
-    private static final int RECALCULATE_INTERVAL = 100; // Alle 5 Sekunden neu berechnen
-    private int tickCounter = 0;
 
     public MoveToWorkGoal(CustomNPCEntity npc) {
         this.npc = npc;
@@ -27,10 +25,12 @@ public class MoveToWorkGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        // NUR für Verkäufer und Bank-NPCs (Bewohner arbeiten nicht, Polizei hat eigene Goals)
+        if (npc.isBusy()) return false;
+
+        // Alle NPCs mit Arbeitsplatz (Bewohner arbeiten nicht, Polizei hat eigene Goals)
         de.rolandsw.schedulemc.npc.data.NPCType type = npc.getNpcData().getNpcType();
-        if (type != de.rolandsw.schedulemc.npc.data.NPCType.MERCHANT &&
-            type != de.rolandsw.schedulemc.npc.data.NPCType.BANK) {
+        if (type == de.rolandsw.schedulemc.npc.data.NPCType.CITIZEN ||
+            type == de.rolandsw.schedulemc.npc.data.NPCType.POLICE) {
             return false;
         }
 
@@ -77,18 +77,7 @@ public class MoveToWorkGoal extends Goal {
             return;
         }
 
-        tickCounter++;
-
-        // Alle 5 Sekunden Pfad neu berechnen
-        if (tickCounter >= RECALCULATE_INTERVAL) {
-            tickCounter = 0;
-            npc.getNavigation().moveTo(
-                workPos.getX() + 0.5,
-                workPos.getY(),
-                workPos.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
-        }
+        npc.getWalker().walkTo(workPos, npc.getNpcData().getBehavior().getMovementSpeed());
     }
 
     @Override
@@ -99,17 +88,14 @@ public class MoveToWorkGoal extends Goal {
                 NPCDrivingScheduler.startDriving(npc, workPos);
                 return;
             }
-            npc.getNavigation().moveTo(
-                workPos.getX() + 0.5,
-                workPos.getY(),
-                workPos.getZ() + 0.5,
-                npc.getNpcData().getBehavior().getMovementSpeed()
-            );
+            npc.getWalker().walkTo(workPos, npc.getNpcData().getBehavior().getMovementSpeed());
         }
     }
 
     @Override
     public boolean canContinueToUse() {
+        if (npc.isBusy()) return false;
+
         // Wenn NPC fährt, Goal weiterlaufen lassen bis Fahrt beendet
         if (npc.isDriving()) {
             // Prüfe ob noch Arbeitszeit ist
@@ -152,8 +138,7 @@ public class MoveToWorkGoal extends Goal {
         if (npc.isDriving()) {
             NPCDrivingScheduler.stopDriving(npc);
         }
-        npc.getNavigation().stop();
-        tickCounter = 0;
+        npc.getWalker().stop();
     }
 
     /**

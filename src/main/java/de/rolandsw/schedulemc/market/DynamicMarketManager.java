@@ -11,12 +11,10 @@ import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -93,127 +91,9 @@ public class DynamicMarketManager {
     // REGISTRATION
     // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Registriert Item im dynamischen Markt
-     */
-    public void registerItem(Item item, double basePrice) {
-        if (!marketData.containsKey(item)) {
-            MarketData data = new MarketData(
-                item,
-                basePrice,
-                supplyDemandFactor,
-                minPriceMultiplier,
-                maxPriceMultiplier
-            );
-            marketData.put(item, data);
-            dirty = true;
-            LOGGER.info("Registered item in market: {} (base price: {}€)", item, basePrice);
-        }
-    }
-
-    /**
-     * Setzt den Basis-Preis eines Items (überschreibt den registrierten Wert).
-     * Erhält aktuellen Supply/Demand-Zustand.
-     */
-    public void setBasePrice(Item item, double newBasePrice) {
-        if (newBasePrice <= 0) throw new IllegalArgumentException("basePrice must be positive");
-        MarketData existing = marketData.get(item);
-        if (existing == null) {
-            registerItem(item, newBasePrice);
-            return;
-        }
-        MarketData updated = new MarketData(
-            item, newBasePrice,
-            supplyDemandFactor, minPriceMultiplier, maxPriceMultiplier,
-            existing.getSupply(), existing.getDemand(),
-            newBasePrice * existing.getPriceMultiplier(),
-            existing.getPreviousPrice(), existing.getPreviousSupply(), existing.getPreviousDemand()
-        );
-        marketData.put(item, updated);
-        dirty = true;
-        LOGGER.info("Base price updated for {}: {}€", item, newBasePrice);
-    }
-
-    /**
-     * Entfernt Item aus Markt
-     */
-    public void unregisterItem(Item item) {
-        if (marketData.remove(item) != null) {
-            dirty = true;
-            LOGGER.info("Unregistered item from market: {}", item);
-        }
-    }
-
     // ═══════════════════════════════════════════════════════════
     // MARKET ACTIONS
     // ═══════════════════════════════════════════════════════════
-
-    /**
-     * Item wurde an NPC verkauft (erhöht Supply)
-     * Benachrichtigt auch den EconomyController für UDPS-Integration.
-     */
-    public void onItemSoldToNPC(Item item, int amount) {
-        if (!enabled) return;
-
-        MarketData data = marketData.get(item);
-        if (data != null) {
-            data.onItemSold(amount);
-            dirty = true;
-        }
-
-        // UDPS Bridge: Auch EconomyController benachrichtigen
-        try {
-            de.rolandsw.schedulemc.economy.EconomyController ec =
-                    de.rolandsw.schedulemc.economy.EconomyController.getInstance();
-            if (ec != null) {
-                // productId aus Registry-Pfad ableiten (getPath() enthält bereits nur den Pfad ohne Namespace)
-                net.minecraft.resources.ResourceLocation itemId =
-                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
-                if (itemId != null) {
-                    String productId = itemId.getPath().toUpperCase();
-                    MarketData ecMarketData = ec.getMarketData(productId);
-                    if (ecMarketData != null) {
-                        ecMarketData.onItemSold(amount);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.debug("Could not bridge sale to EconomyController: {}", e.getMessage(), e);
-        }
-    }
-
-    /**
-     * Item wurde von NPC gekauft (erhöht Demand)
-     * Benachrichtigt auch den EconomyController für UDPS-Integration.
-     */
-    public void onItemBoughtFromNPC(Item item, int amount) {
-        if (!enabled) return;
-
-        MarketData data = marketData.get(item);
-        if (data != null) {
-            data.onItemBought(amount);
-            dirty = true;
-        }
-
-        // UDPS Bridge: Auch EconomyController benachrichtigen
-        try {
-            de.rolandsw.schedulemc.economy.EconomyController ec =
-                    de.rolandsw.schedulemc.economy.EconomyController.getInstance();
-            if (ec != null) {
-                net.minecraft.resources.ResourceLocation itemId =
-                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
-                if (itemId != null) {
-                    String productId = itemId.getPath().toUpperCase();
-                    MarketData ecMarketData = ec.getMarketData(productId);
-                    if (ecMarketData != null) {
-                        ecMarketData.onItemBought(amount);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            LOGGER.debug("Could not bridge purchase to EconomyController: {}", e.getMessage(), e);
-        }
-    }
 
     /**
      * Holt aktuellen Marktpreis
@@ -234,6 +114,19 @@ public class DynamicMarketManager {
     // ═══════════════════════════════════════════════════════════
     // UPDATE SYSTEM
     // ═══════════════════════════════════════════════════════════
+
+    /** Echter Handel mit einem NPC; legt den Artikel beim ersten Mal mit dem gezahlten Stueckpreis an. */
+    public void recordTrade(Item item, double unitPrice, int amount, boolean playerBought) {
+        if (!enabled || amount <= 0 || unitPrice <= 0 || item == net.minecraft.world.item.Items.AIR) return;
+        MarketData data = marketData.computeIfAbsent(item, k ->
+            new MarketData(k, unitPrice, supplyDemandFactor, minPriceMultiplier, maxPriceMultiplier));
+        if (playerBought) {
+            data.onItemBought(amount);
+        } else {
+            data.onItemSold(amount);
+        }
+        dirty = true;
+    }
 
     /**
      * Wird jeden Tick aufgerufen (vom Server)
@@ -372,24 +265,6 @@ public class DynamicMarketManager {
         );
     }
 
-    private String getItemDisplayName(Item item) {
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-        if (id != null) {
-            String path = id.getPath();
-            // Convert snake_case to readable: "diamond_sword" -> "Diamond Sword"
-            String[] parts = path.split("_");
-            StringBuilder name = new StringBuilder();
-            for (String part : parts) {
-                if (!part.isEmpty()) {
-                    if (name.length() > 0) name.append(' ');
-                    name.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-                }
-            }
-            return name.toString();
-        }
-        return item.toString();
-    }
-
     /**
      * Market Statistics Record
      */
@@ -423,27 +298,6 @@ public class DynamicMarketManager {
 
     public boolean isEnabled() {
         return enabled;
-    }
-
-    public void setSupplyDemandFactor(double factor) {
-        this.supplyDemandFactor = Math.max(0.0, Math.min(1.0, factor));
-        LOGGER.info("Supply/Demand factor set to {}", this.supplyDemandFactor);
-    }
-
-    public void setMinPriceMultiplier(double multiplier) {
-        this.minPriceMultiplier = Math.max(0.1, multiplier);
-        LOGGER.info("Min price multiplier set to {}", this.minPriceMultiplier);
-    }
-
-    public void setMaxPriceMultiplier(double multiplier) {
-        this.maxPriceMultiplier = Math.max(1.0, multiplier);
-        LOGGER.info("Max price multiplier set to {}", this.maxPriceMultiplier);
-    }
-
-    public void setDecayRates(double supplyRate, double demandRate) {
-        this.supplyDecayRate = Math.max(0.0, Math.min(1.0, supplyRate));
-        this.demandDecayRate = Math.max(0.0, Math.min(1.0, demandRate));
-        LOGGER.info("Decay rates set to: supply={}, demand={}", this.supplyDecayRate, this.demandDecayRate);
     }
 
     public void setUpdateInterval(int ticks) {
@@ -555,15 +409,12 @@ public class DynamicMarketManager {
             }
 
             // Atomic write: temp file + move
-            File tempFile = new File(dataFile().getParent(), dataFile().getName() + ".tmp");
-            try (BufferedWriter writer = Files.newBufferedWriter(tempFile.toPath(), StandardCharsets.UTF_8)) {
-                GSON.toJson(toSave, writer);
-                writer.flush();
-            }
-            Files.move(tempFile.toPath(), dataFile().toPath(),
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-
             dirty = false;
+            de.rolandsw.schedulemc.util.DiskWriter.write(dataFile(),
+                    GSON.toJson(toSave).getBytes(StandardCharsets.UTF_8), false, e -> {
+                        dirty = true;
+                        LOGGER.error("Error saving market data", e);
+                    });
             LOGGER.info("Market data saved: {} items", toSave.size());
 
         } catch (IOException e) {

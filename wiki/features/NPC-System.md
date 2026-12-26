@@ -533,6 +533,8 @@ The witness system connects directly to the Police & Crime System through the `P
 
 Players can recruit NPCs as **companions** who follow and assist them.
 
+Stand next to a citizen and use `/companion recruit <fighter|trader|scout|healer> [name]`. Recruiting needs a reputation with the citizens (20 to 40, earned through quests) and costs $300 to $600.
+
 ### Components
 
 | Class | Purpose |
@@ -914,10 +916,3 @@ For related systems:
 </div>
 
 ---
-
-## Dokumentationsstatus
-
-- Zuletzt gegen den aktuellen Repository-Stand abgeglichen am **2026-12-04**.
-- Diese Datei wurde im Rahmen der Vollständigkeits-Aktualisierung überarbeitet.
-- Referenz für Live-Metriken: `docs/REPO_METRICS.md` (neu generiert).
-

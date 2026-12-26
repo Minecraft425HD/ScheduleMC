@@ -75,7 +75,7 @@ public class CannabisOilItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.literal("§e🧪 ")
+        return Component.literal("§e")
             .append(Component.translatable("item.cannabis_oil.name"));
     }
 

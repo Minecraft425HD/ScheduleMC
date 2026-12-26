@@ -7,6 +7,9 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.logging.LogUtils;
 import de.rolandsw.schedulemc.warehouse.WarehouseBlockEntity;
 import de.rolandsw.schedulemc.config.ModConfigHandler;
+import de.rolandsw.schedulemc.economy.WarehouseMarketBridge;
+import de.rolandsw.schedulemc.economy.WarehouseStockLevel;
+import de.rolandsw.schedulemc.util.Tx;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -36,6 +39,7 @@ import org.slf4j.Logger;
 public class WarehouseCommand {
 
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int MARKET_LIST_LIMIT = 15;
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(
@@ -44,6 +48,10 @@ public class WarehouseCommand {
 
                 .then(Commands.literal("info")
                     .executes(WarehouseCommand::showInfo)
+                )
+
+                .then(Commands.literal("market")
+                    .executes(WarehouseCommand::showMarket)
                 )
 
                 .then(Commands.literal("add")
@@ -123,6 +131,41 @@ public class WarehouseCommand {
         return null;
     }
 
+    /**
+     * Shows how the warehouse stock levels currently influence shop prices (scarcest items first).
+     */
+    private static int showMarket(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        WarehouseMarketBridge bridge = WarehouseMarketBridge.getInstance();
+        bridge.setServer(source.getServer());
+        bridge.updateWarehouseData();
+
+        java.util.List<String> items = bridge.getTrackedItems().stream()
+            .sorted(java.util.Comparator.comparingDouble(bridge::getItemFillRate))
+            .limit(MARKET_LIST_LIMIT)
+            .toList();
+
+        source.sendSuccess(() -> Tx.c("§6§l=== Warehouse market ==="), false);
+        if (items.isEmpty()) {
+            source.sendSuccess(() -> Tx.c("§7No warehouse stock tracked."), false);
+            return 0;
+        }
+
+        for (String key : items) {
+            WarehouseStockLevel level = bridge.getItemStockLevel(key);
+            if (level == null) {
+                continue;
+            }
+            String fill = String.format(java.util.Locale.ROOT, "%.0f", bridge.getItemFillRate(key) * 100.0);
+            String mult = String.format(java.util.Locale.ROOT, "%.2f", level.getPriceMultiplier());
+            source.sendSuccess(() -> Tx.c("§e%s §7- %s §7(%s%%, x%s, stock %s/%s, supply %s, demand %s)",
+                Component.translatable(key), level.getFormattedName(), fill, mult,
+                bridge.getTotalStock(key), bridge.getTotalCapacity(key),
+                bridge.getSupplySignal(key), bridge.getDemandSignal(key)), false);
+        }
+        return items.size();
+    }
+
     private static int showInfo(CommandContext<CommandSourceStack> ctx) {
         try {
             ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -140,14 +183,14 @@ public class WarehouseCommand {
             long intervalDays = ModConfigHandler.COMMON.WAREHOUSE_DELIVERY_INTERVAL_DAYS.get();
             long daysUntilNext = (lastDeliveryDay + intervalDays) - currentDay;
 
-            String nextDeliveryStr;
+            Component nextDeliveryStr;
             if (daysUntilNext <= 0) {
-                nextDeliveryStr = Component.translatable("message.warehouse.command.info_overdue").getString();
+                nextDeliveryStr = Component.translatable("message.warehouse.command.info_overdue");
             } else {
-                nextDeliveryStr = Component.translatable("message.warehouse.command.info_days", daysUntilNext).getString();
+                nextDeliveryStr = Component.translatable("message.warehouse.command.info_days", daysUntilNext);
             }
 
-            String shopIdStr = warehouse.getShopId() != null ? warehouse.getShopId() : Component.translatable("message.warehouse.command.info_not_linked").getString();
+            Object shopIdStr = warehouse.getShopId() != null ? warehouse.getShopId() : Component.translatable("message.warehouse.command.info_not_linked");
 
             ctx.getSource().sendSuccess(() -> Component.translatable(
                 "message.warehouse.command.info",
@@ -185,8 +228,8 @@ public class WarehouseCommand {
             int added = warehouse.addItem(itemInput.getItem().asItem(), amount);
 
             if (added > 0) {
-                String itemName = itemInput.getItem().asItem().getDescription().getString();
-                String amountNote = added < amount ? Component.translatable("message.warehouse.command.add_overflow").getString() : "";
+                Component itemName = itemInput.getItem().asItem().getDescription();
+                Component amountNote = added < amount ? Component.translatable("message.warehouse.command.add_overflow") : Component.empty();
                 ctx.getSource().sendSuccess(() -> Component.translatable(
                     "message.warehouse.command.add_success",
                     itemName,
@@ -220,7 +263,7 @@ public class WarehouseCommand {
             int removed = warehouse.removeItem(itemInput.getItem().asItem(), amount);
 
             if (removed > 0) {
-                String itemName = itemInput.getItem().asItem().getDescription().getString();
+                Component itemName = itemInput.getItem().asItem().getDescription();
                 ctx.getSource().sendSuccess(() -> Component.translatable(
                     "message.warehouse.command.remove_success",
                     itemName,

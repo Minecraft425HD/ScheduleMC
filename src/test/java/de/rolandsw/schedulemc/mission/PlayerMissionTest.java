@@ -25,7 +25,7 @@ public class PlayerMissionTest {
             "test-mission",
             "Testmission",
             "Liefere 10 Produkte",
-            MissionCategory.HAUPT,
+            MissionCategory.MAIN,
             500,    // xpReward
             1000,   // moneyReward
             TARGET, // targetAmount
@@ -231,7 +231,7 @@ public class PlayerMissionTest {
     void testGetProgressPercent_ZeroTarget_ReturnsZero() {
         MissionDefinition zeroTargetDef = new MissionDefinition(
             "zero-target", "Zero", "Zero target mission",
-            MissionCategory.NEBEN, 0, 0, 0, "key"
+            MissionCategory.SIDE, 0, 0, 0, "key"
         );
         PlayerMission zeroMission = new PlayerMission("z-1", zeroTargetDef, playerUUID);
         assertThat(zeroMission.getProgressPercent()).isEqualTo(0.0);
