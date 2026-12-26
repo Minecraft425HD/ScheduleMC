@@ -5,7 +5,8 @@
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "schedulemc:opium_press" } ],
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:opium_press", "properties": { "part": "0" } }
       ]
     }
   ]

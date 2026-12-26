@@ -44,7 +44,7 @@ public class ScoringMachineMenu extends AbstractContainerMenu {
             @Override public int get(int index) {
                 return switch (index) {
                     case DATA_HAS_POWER      -> (blockEntity.getLevel() != null &&
-                                                  blockEntity.getLevel().hasNeighborSignal(blockEntity.getBlockPos())) ? 1 : 0;
+                                                  de.rolandsw.schedulemc.utility.PlotUtilityManager.areUtilitiesEnabled(blockEntity.getBlockPos())) ? 1 : 0;
                     case DATA_INPUT_COUNT     -> blockEntity.getInputCount();
                     case DATA_CAPACITY        -> blockEntity.getCapacity();
                     case DATA_OUTPUT_COUNT    -> blockEntity.getOutputCount();

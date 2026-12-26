@@ -22,12 +22,4 @@ public class MushroomBlockEntities {
                             MushroomBlocks.CLIMATE_LAMP_SMALL.get(),
                             MushroomBlocks.CLIMATE_LAMP_MEDIUM.get(),
                             MushroomBlocks.CLIMATE_LAMP_LARGE.get()
-                    ).build(null));
-
-    // WaterTank
-    public static final RegistryObject<BlockEntityType<WaterTankBlockEntity>> WATER_TANK =
-            BLOCK_ENTITIES.register("water_tank", () ->
-                    BlockEntityType.Builder.of(WaterTankBlockEntity::new,
-                            MushroomBlocks.WATER_TANK.get()
-                    ).build(null));
-}
+                    ).build(null));}

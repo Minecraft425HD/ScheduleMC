@@ -5,7 +5,8 @@
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "schedulemc:curdling_vat" } ],
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:curdling_vat", "properties": { "part": "0" } }
       ]
     }
   ]

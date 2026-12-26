@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -170,12 +171,17 @@ public abstract class MultiblockMachineBlock extends Block implements EntityBloc
         builder.add(FACING, PART, LIT);
     }
 
+    /** Richtung der Vorderseite beim Platzieren: normalerweise zum Spieler. */
+    protected Direction placementFacing(BlockPlaceContext context) {
+        return context.getHorizontalDirection().getOpposite();
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos master = context.getClickedPos();
-        BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        BlockState state = defaultBlockState().setValue(FACING, placementFacing(context));
         for (int part = 1; part < parts(); part++) {
             BlockPos pos = partPos(master, state.getValue(FACING), part);
             if (pos.getY() >= level.getMaxBuildHeight()
@@ -203,8 +209,13 @@ public abstract class MultiblockMachineBlock extends Block implements EntityBloc
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        placeParts(level, pos, state, Block.UPDATE_ALL);
+    }
+
+    /** Setzt alle Teile ausser dem Hauptteil; auch fuer Code, der die Maschine ohne Spieler aufstellt. */
+    public void placeParts(Level level, BlockPos master, BlockState state, int flags) {
         for (int part = 1; part < parts(); part++) {
-            level.setBlock(partPos(pos, state.getValue(FACING), part), state.setValue(PART, part), Block.UPDATE_ALL);
+            level.setBlock(partPos(master, state.getValue(FACING), part), state.setValue(PART, part), flags);
         }
     }
 
@@ -272,6 +283,21 @@ public abstract class MultiblockMachineBlock extends Block implements EntityBloc
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return state.getValue(PART) == 0 ? createMachine(pos, state) : null;
+    }
+
+    /** Uebertraegt eine Eigenschaft des Hauptteils auf alle anderen Teile. */
+    protected <T extends Comparable<T>> void copyToParts(Level level, BlockPos master, Property<T> property) {
+        BlockState main = level.getBlockState(master);
+        if (!main.is(this)) {
+            return;
+        }
+        for (int part = 1; part < parts(); part++) {
+            BlockPos pos = partPos(master, main.getValue(FACING), part);
+            BlockState state = level.getBlockState(pos);
+            if (state.is(this) && !state.getValue(property).equals(main.getValue(property))) {
+                level.setBlock(pos, state.setValue(property, main.getValue(property)), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     /** Bei geteilten Modellen muss jedes Teil den Ein-/Aus-Zustand tragen. */

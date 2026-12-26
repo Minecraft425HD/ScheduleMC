@@ -5,7 +5,8 @@
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "schedulemc:reduction_kettle" } ],
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:reduction_kettle", "properties": { "part": "0" } }
       ]
     }
   ]

@@ -5,7 +5,8 @@
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "schedulemc:medium_aging_chamber" } ],
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:medium_aging_chamber", "properties": { "part": "0" } }
       ]
     }
   ]

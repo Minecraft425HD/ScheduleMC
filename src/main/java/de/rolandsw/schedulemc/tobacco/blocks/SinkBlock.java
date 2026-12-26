@@ -1,8 +1,8 @@
 package de.rolandsw.schedulemc.tobacco.blocks;
 
 import de.rolandsw.schedulemc.tobacco.blockentity.SinkBlockEntity;
-import de.rolandsw.schedulemc.tobacco.blockentity.TobaccoBlockEntities;
 import de.rolandsw.schedulemc.tobacco.items.WateringCanItem;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -10,24 +10,26 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Waschbecken-Block
  * Füllt Gießkannen mit Wasser auf
  * Integriert mit Utility-System für Wasserverbrauch
  */
-public class SinkBlock extends Block implements EntityBlock {
+public class SinkBlock extends MultiblockMachineBlock {
     
+    private static final double[][] BOXES = {
+        // x0, y0, z0, x1, y1, z1 in Modellkoordinaten
+        {0.5, 0, 2, 15.5, 9, 15},             // Unterschrank
+        {0.25, 9, 1, 15.75, 11.3, 15.75},     // Platte mit Becken
+        {6.7, 11.3, 8.7, 9.3, 16, 15.2}       // Wasserhahn
+    };
+
     public SinkBlock(Properties properties) {
-        super(properties);
+        super(properties, 1, 1, 1, BOXES);
     }
     
     @Override
@@ -76,22 +78,23 @@ public class SinkBlock extends Block implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // EntityBlock Implementation
-    // ═══════════════════════════════════════════════════════════════════════════
-
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new SinkBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
-        return type == TobaccoBlockEntities.SINK.get()
-            ? (lvl, pos, st, be) -> ((SinkBlockEntity) be).tick()
-            : null;
+    protected boolean needsPower() {
+        return false;
+    }
+
+    /** "Ein" heisst hier: es laeuft gerade Wasser. */
+    @Override
+    protected boolean tickMachine(BlockEntity machine) {
+        if (machine instanceof SinkBlockEntity sink) {
+            sink.tick();
+            return sink.isFlowing();
+        }
+        return false;
     }
 }

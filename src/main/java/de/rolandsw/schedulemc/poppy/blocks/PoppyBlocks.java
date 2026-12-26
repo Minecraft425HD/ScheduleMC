@@ -36,17 +36,23 @@ public class PoppyBlocks {
     public static final RegistryObject<Block> SCORING_MACHINE = registerBlockWithItem("scoring_machine",
             () -> new ScoringMachineBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
                     .strength(3.5F, 6.0F)
-                    .requiresCorrectToolForDrops()));
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> OPIUM_PRESS = registerBlockWithItem("opium_press",
             () -> new OpiumPressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
                     .strength(4.0F, 6.0F)
-                    .requiresCorrectToolForDrops()));
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> COOKING_STATION = registerBlockWithItem("cooking_station",
             () -> new CookingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
                     .strength(3.0F, 6.0F)
-                    .requiresCorrectToolForDrops()));
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> HEROIN_REFINERY = registerBlockWithItem("heroin_refinery",
             () -> new HeroinRefineryBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)

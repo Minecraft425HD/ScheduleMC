@@ -1,0 +1,111 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "schedulemc:block/large_wine_press_on",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        13.68,
+        0,
+        9
+      ],
+      "to": [
+        16,
+        0.2,
+        11.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.413,
+            7.438,
+            9.75,
+            7.463
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            7.438,
+            7.087,
+            7.463
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.75,
+            7.438,
+            10.063,
+            7.463
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.063,
+            7.438,
+            10.4,
+            7.75
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        13.68,
+        0,
+        11.4
+      ],
+      "to": [
+        15.744,
+        0.2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.75,
+            7.438,
+            10.063,
+            7.463
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2.555,
+            11.188,
+            3.125,
+            11.213
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            11.188,
+            0.57,
+            11.213
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.125,
+            11.188,
+            3.438,
+            11.758
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

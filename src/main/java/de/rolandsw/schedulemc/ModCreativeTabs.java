@@ -292,6 +292,7 @@ public class ModCreativeTabs {
                 output.accept(PoppyItems.AFGHAN_SEEDS.get());
                 output.accept(PoppyItems.TURKISH_SEEDS.get());
                 output.accept(PoppyItems.INDIAN_SEEDS.get());
+                output.accept(de.rolandsw.schedulemc.poppy.items.PoppyChunkItem.create(PoppyType.TURKISH, de.rolandsw.schedulemc.tobacco.TobaccoQuality.GOOD, 1));
                 output.accept(PoppyPodItem.create(PoppyType.AFGHAN, de.rolandsw.schedulemc.tobacco.TobaccoQuality.GOOD, 1));
                 output.accept(PoppyPodItem.create(PoppyType.TURKISH, de.rolandsw.schedulemc.tobacco.TobaccoQuality.GOOD, 1));
                 output.accept(PoppyPodItem.create(PoppyType.INDIAN, de.rolandsw.schedulemc.tobacco.TobaccoQuality.GOOD, 1));
@@ -326,7 +327,6 @@ public class ModCreativeTabs {
                 output.accept(MushroomBlocks.CLIMATE_LAMP_SMALL_ITEM.get());
                 output.accept(MushroomBlocks.CLIMATE_LAMP_MEDIUM_ITEM.get());
                 output.accept(MushroomBlocks.CLIMATE_LAMP_LARGE_ITEM.get());
-                output.accept(MushroomBlocks.WATER_TANK_ITEM.get());
                 output.accept(de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.SMALL_SPRINKLER.get());
                 output.accept(de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.MEDIUM_SPRINKLER.get());
                 output.accept(de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.LARGE_SPRINKLER.get());

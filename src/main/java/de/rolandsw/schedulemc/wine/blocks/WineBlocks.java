@@ -25,23 +25,31 @@ public class WineBlocks {
 
     // Crushing Station
     public static final RegistryObject<Block> CRUSHING_STATION = BLOCKS.register("crushing_station",
-        () -> new CrushingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+        () -> new CrushingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Item> CRUSHING_STATION_ITEM = ITEMS.register("crushing_station",
         () -> new BlockItem(CRUSHING_STATION.get(), new Item.Properties()));
 
     // Pressing Stations (3 sizes)
     public static final RegistryObject<Block> SMALL_WINE_PRESS = BLOCKS.register("small_wine_press",
-        () -> new SmallWinePressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+        () -> new SmallWinePressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Item> SMALL_WINE_PRESS_ITEM = ITEMS.register("small_wine_press",
         () -> new BlockItem(SMALL_WINE_PRESS.get(), new Item.Properties()));
 
     public static final RegistryObject<Block> MEDIUM_WINE_PRESS = BLOCKS.register("medium_wine_press",
-        () -> new MediumWinePressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+        () -> new MediumWinePressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Item> MEDIUM_WINE_PRESS_ITEM = ITEMS.register("medium_wine_press",
         () -> new BlockItem(MEDIUM_WINE_PRESS.get(), new Item.Properties()));
 
     public static final RegistryObject<Block> LARGE_WINE_PRESS = BLOCKS.register("large_wine_press",
-        () -> new LargeWinePressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+        () -> new LargeWinePressBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Item> LARGE_WINE_PRESS_ITEM = ITEMS.register("large_wine_press",
         () -> new BlockItem(LARGE_WINE_PRESS.get(), new Item.Properties()));
 

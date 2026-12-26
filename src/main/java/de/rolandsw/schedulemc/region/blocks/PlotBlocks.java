@@ -31,6 +31,7 @@ public class PlotBlocks {
             .strength(1.0f)
             .sound(SoundType.WOOD)
             .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             .ignitedByLava()));
 
     public static final RegistryObject<Item> PLOT_INFO_BLOCK_ITEM = ITEMS.register("plot_info_block",

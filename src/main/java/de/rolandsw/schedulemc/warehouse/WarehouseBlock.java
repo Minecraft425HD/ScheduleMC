@@ -3,6 +3,7 @@ package de.rolandsw.schedulemc.warehouse;
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
 import de.rolandsw.schedulemc.warehouse.menu.WarehouseMenu;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
@@ -18,10 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
@@ -32,17 +30,27 @@ import org.jetbrains.annotations.Nullable;
  *
  * Nur Admins können interagieren
  */
-public class WarehouseBlock extends Block implements EntityBlock {
+public class WarehouseBlock extends MultiblockMachineBlock {
 
+    /** Regal: 3 Bloecke breit, 3 hoch, 2 tief. */
     public WarehouseBlock(Properties properties) {
-        super(properties);
+        super(properties, 3, 3, 2, new double[][]{{0, 0, 0.5, 48, 48, 31.5}});
+    }
+
+    @Override
+    protected boolean hasSplitModel() {
+        return true;
+    }
+
+    @Override
+    protected boolean needsPower() {
+        return false;
     }
 
     // === BLOCK ENTITY ===
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new WarehouseBlockEntity(pos, state);
     }
 
@@ -89,23 +97,24 @@ public class WarehouseBlock extends Block implements EntityBlock {
         }
     }
 
-    @Nullable
+    /** Liefert true, solange Ware im Lager liegt (dann sind die Kisten zu sehen). */
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : (level1, pos, state1, blockEntity) -> {
-            if (blockEntity instanceof WarehouseBlockEntity warehouse) {
-                WarehouseBlockEntity.tick(level1, pos, state1, warehouse);
-            }
-        };
+    protected boolean tickMachine(BlockEntity machine) {
+        if (machine instanceof WarehouseBlockEntity warehouse && warehouse.getLevel() != null) {
+            WarehouseBlockEntity.tick(warehouse.getLevel(), warehouse.getBlockPos(), warehouse.getBlockState(), warehouse);
+            return warehouse.getTotalItems() > 0;
+        }
+        return false;
     }
 
     // === INTERACTION ===
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult use(BlockState state, Level level, BlockPos clicked, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
+        BlockPos pos = masterPos(clicked, state);
 
         // Besitzer verwalten ihren Laden, Admins das Lager (Admins mit eigenem Laden: schleichen)
         if (player instanceof ServerPlayer serverPlayer) {

@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.multiblock;
 
 import de.rolandsw.schedulemc.utility.PlotUtilityManager;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -59,7 +60,7 @@ public final class MultiblockHelper {
                 BlockPos checkPos = masterPos.relative(dir, dist);
 
                 // Bereits gezählten Booster überspringen
-                if (counted.contains(checkPos)) break;
+                if (counted.contains(MultiblockMachineBlock.controllerPos(level, checkPos))) break;
 
                 BlockState checkState = level.getBlockState(checkPos);
 
@@ -75,7 +76,7 @@ public final class MultiblockHelper {
                             // Ventilator nur zählen wenn Utilities für seine Plot-Position aktiv
                             if (PlotUtilityManager.areUtilitiesEnabled(checkPos)) {
                                 totalBonus += (booster.getBoostMultiplier() - 1.0f);
-                                counted.add(checkPos);
+                                counted.add(MultiblockMachineBlock.controllerPos(level, checkPos));
                             }
                         }
                     }
@@ -123,7 +124,7 @@ public final class MultiblockHelper {
 
                 for (int dist = 1; dist <= range; dist++) {
                     BlockPos checkPos = origin.relative(dir, dist);
-                    if (counted.contains(checkPos)) break;
+                    if (counted.contains(MultiblockMachineBlock.controllerPos(level, checkPos))) break;
 
                     BlockState checkState = level.getBlockState(checkPos);
 
@@ -135,7 +136,7 @@ public final class MultiblockHelper {
                                 // Ventilator nur zählen wenn Utilities für seine Plot-Position aktiv
                                 if (PlotUtilityManager.areUtilitiesEnabled(checkPos)) {
                                     totalBonus += (booster.getBoostMultiplier() - 1.0f);
-                                    counted.add(checkPos);
+                                    counted.add(MultiblockMachineBlock.controllerPos(level, checkPos));
                                 }
                             }
                         }

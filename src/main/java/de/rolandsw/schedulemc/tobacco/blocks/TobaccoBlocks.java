@@ -86,6 +86,7 @@ public class TobaccoBlocks {
                 .strength(2.0f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -96,6 +97,7 @@ public class TobaccoBlocks {
                 .strength(2.0f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -106,6 +108,7 @@ public class TobaccoBlocks {
                 .strength(2.0f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -150,6 +153,7 @@ public class TobaccoBlocks {
                 .strength(3.0f)
                 .sound(SoundType.STONE)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -161,6 +165,7 @@ public class TobaccoBlocks {
                 .strength(2.5f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -171,6 +176,7 @@ public class TobaccoBlocks {
                 .strength(2.5f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -181,6 +187,7 @@ public class TobaccoBlocks {
                 .strength(2.5f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 

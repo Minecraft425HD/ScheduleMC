@@ -1,0 +1,10 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "schedulemc:block/large_wine_press",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": []
+}

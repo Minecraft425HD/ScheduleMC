@@ -895,8 +895,8 @@ tier of any standard-quality production.
 - **Strains:** 3 (Cubensis, Azurescens, Mexicana)
 - **Quality:** Standard 4-tier
 - **Items:** 5 classes
-- **Blocks:** 3 classes (Klimalampe, Wassertank, MushroomBlocks registry)
-- **Block Entities:** 3 (KlimalampeBlockEntity, WassertankBlockEntity)
+- **Blocks:** 2 classes (Klimalampe, MushroomBlocks registry)
+- **Block Entities:** 1 (KlimalampeBlockEntity)
 - **Special:** Flush system (multiple harvests), light level requirements for incubation vs fruiting
 
 #### Strain Properties
@@ -935,7 +935,7 @@ Key differences:
 | strain spores     |
 +--------+----------+
          |
-         v  Place near Klimalampe + Wassertank for growing
+         v  Place near a Klimalampe and water the pots
 +-----------------------------------------------------+
 | Growing Environment                                 |
 |                                                     |
@@ -943,7 +943,7 @@ Key differences:
 |   - Controls light level for incubation/fruiting    |
 |   - Growth and quality bonuses at higher tiers      |
 |                                                     |
-| WassertankBlock (water supply)                       |
+| Watering can or sprinkler (water supply)             |
 |   - Required for humidity                           |
 |                                                     |
 | INCUBATION: Requires DARKNESS (light < maxLight)     |

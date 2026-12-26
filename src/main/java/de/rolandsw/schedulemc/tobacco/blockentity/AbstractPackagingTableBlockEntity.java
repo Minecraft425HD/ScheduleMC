@@ -432,4 +432,14 @@ public abstract class AbstractPackagingTableBlockEntity extends AbstractItemHand
     // UTILITY CONSUMER INTERFACE
     // ═══════════════════════════════════════════════════════════
 
+
+    /** Liegt etwas auf dem Tisch? Steuert das eingeschaltete Modell. */
+    public boolean isInUse() {
+        for (int i = 0; i < itemHandler.getSlots(); i++) {
+            if (!itemHandler.getStackInSlot(i).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

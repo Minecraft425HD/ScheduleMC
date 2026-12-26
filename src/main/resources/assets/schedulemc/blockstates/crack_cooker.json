@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "schedulemc:block/crack_cooker"
-    }
+    "facing=north,lit=false": { "model": "schedulemc:block/crack_cooker" },
+    "facing=north,lit=true": { "model": "schedulemc:block/crack_cooker_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/crack_cooker", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/crack_cooker_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/crack_cooker", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/crack_cooker_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/crack_cooker", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/crack_cooker_on", "y": 270 }
   }
 }

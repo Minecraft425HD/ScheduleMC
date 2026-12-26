@@ -123,7 +123,7 @@ No water is needed during incubation. Build in a dark, enclosed room.
 
 ### Phase B: Fruiting (Stages 4-7)
 
-Mushrooms form and grow. Requires low-to-moderate light and **water** (from Wassertank or manual watering).
+Mushrooms form and grow. Requires low-to-moderate light and **water** (from a sprinkler or manual watering).
 
 | Strain | Max Light Level | Water Multiplier |
 |--------|----------------|-----------------|
@@ -148,16 +148,9 @@ Temperature modes:
 
 Tier 2 and Tier 3 lamps auto-detect the strain of adjacent mushroom pots and switch modes automatically.
 
-### Water Tank (Wassertank)
+### Watering
 
-| Property | Value |
-|----------|-------|
-| Capacity | 10,000 units (10 water buckets) |
-| Rate | 1 unit per 10 ticks to adjacent pots |
-| Range | Horizontally adjacent blocks only |
-| Refill | Right-click with water bucket (+1,000 units) |
-
-Place water tanks next to your pots for automated watering during the fruiting phase.
+Water the pots with a watering can or place a sprinkler to water them automatically.
 
 ---
 
@@ -261,7 +254,6 @@ Cap = 10g maximum per harvest
 | Dried Mexicana Mushrooms | Shelf-stable final product | Drying Rack |
 | Fertilizer | Increases yield (+67%) | Crafting / purchase |
 | Quality Booster | 15% quality upgrade per stage | Crafting / purchase |
-| Water Bucket | Fills Wassertank (+1,000 units) | Crafting / water source |
 
 ---
 
@@ -272,7 +264,7 @@ Cap = 10g maximum per harvest
 | Klimalampe Small | Manual climate lamp (Tier 1) | Manual toggle OFF/COLD/WARM; no growth bonus |
 | Auto-Klimalampe Medium | Automatic climate lamp (Tier 2) | Auto-detects strain; +10% growth speed |
 | Premium-Klimalampe Large | Premium climate lamp (Tier 3) | Auto-detects strain; +25% growth speed, +10% quality |
-| Wassertank (Water Tank) | Automated watering system | 10,000 unit capacity; waters adjacent pots automatically |
+| Sprinkler (small / medium / large) | Automated watering | Waters surrounding pots |
 
 ---
 
@@ -299,7 +291,7 @@ Use Quality Boosters on every culture. With a 15% chance per growth stage across
 2. **Build a dedicated dark room.** Fully enclosed, no windows, no torches inside. Verify light levels are below your strain's threshold before planting.
 3. **Set up separate climate zones.** If growing multiple strains, create separate rooms: Cold room for Azurescens, Warm room for Mexicana, Neutral room for Cubensis.
 4. **Invest in the Premium-Klimalampe early.** The +25% growth speed and +10% quality bonus pay for themselves quickly. It is the single best equipment investment.
-5. **Place Wassertanks adjacent to every pot.** One tank can water multiple adjacent pots. Fill before starting a batch and monitor levels.
+5. **Use sprinklers for watering.** One sprinkler serves several pots.
 6. **Harvest ALL flushes before replacing substrate.** Even the 5th flush at 40% yield is essentially free product from substrate you already paid for.
 7. **Azurescens is the end-game money maker.** At 200% potency, Legendary Azurescens mushrooms are worth 10x what Legendary Mexicana produce per gram.
 8. **Dry immediately after harvest.** Fresh mushrooms are perishable. A Big Drying Rack (9 slots) prevents spoilage in large operations.

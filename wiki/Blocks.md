@@ -479,15 +479,6 @@ Quick Navigation:
 **Required:** Utility System (power + water)
 **Effect:** Humidity + warmth control
 
-### Wassertank (Water Tank)
-- **ID:** `water_tank`
-- **Function:** Provide water/humidity
-- **Capacity:** 10,000 water units
-- **Coverage:** 5x5 area
-- **Refill:** Rain or manual
-- **BlockEntity:** WassertankBlockEntity
-- **Requirement:** For mushroom growth
-
 ---
 
 ## Coffee Blocks

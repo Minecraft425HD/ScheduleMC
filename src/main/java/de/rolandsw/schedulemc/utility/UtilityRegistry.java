@@ -122,11 +122,6 @@ public class UtilityRegistry {
                 UtilityConsumptionData.of(0, 80, UtilityCategory.IRRIGATION));
         registerById("schedulemc:large_sprinkler",
                 UtilityConsumptionData.of(0, 240, UtilityCategory.IRRIGATION));
-
-        // WaterTank (Pilze)
-        registerById("schedulemc:water_tank",
-                UtilityConsumptionData.constant(5, 50, UtilityCategory.IRRIGATION));
-
         // ─────────────────────────────────────────────────────────────
         // VENTILATOREN
         // Konstanter Stromverbrauch (kein BlockEntity → immer aktiv)
@@ -502,8 +497,6 @@ public class UtilityRegistry {
                 de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.MEDIUM_SPRINKLER);
         tryResolve("schedulemc:large_sprinkler",
                 de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.LARGE_SPRINKLER);
-        tryResolve("schedulemc:water_tank",
-                de.rolandsw.schedulemc.mushroom.blocks.MushroomBlocks.WATER_TANK);
 
         // Meth Blocks
         tryResolve("schedulemc:chemical_mixer",

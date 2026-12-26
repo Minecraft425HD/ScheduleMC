@@ -49,7 +49,7 @@ public class DistillationApparatusBlock extends MultiblockMachineBlock {
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
 
-        if (level.getBlockEntity(pos) instanceof DistillationApparatusBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+        if (level.getBlockEntity(masterPos(pos, state)) instanceof DistillationApparatusBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
             FeedMachineMenu.open(serverPlayer, machine);
         }
         return InteractionResult.SUCCESS;

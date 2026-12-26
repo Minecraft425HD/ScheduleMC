@@ -148,7 +148,6 @@ public class ProductionBlockCatalogScreen extends Screen {
         {"schedulemc:climate_lamp_small",         "block.schedulemc.climate_lamp_small"},
         {"schedulemc:climate_lamp_medium",        "block.schedulemc.climate_lamp_medium"},
         {"schedulemc:climate_lamp_large",         "block.schedulemc.climate_lamp_large"},
-        {"schedulemc:water_tank",               "block.schedulemc.water_tank"},
         {"schedulemc:small_sprinkler",          "block.schedulemc.small_sprinkler"},
         {"schedulemc:medium_sprinkler",          "block.schedulemc.medium_sprinkler"},
         {"schedulemc:large_sprinkler",          "block.schedulemc.large_sprinkler"},

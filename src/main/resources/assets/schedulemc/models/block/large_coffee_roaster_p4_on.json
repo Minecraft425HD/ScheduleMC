@@ -1,0 +1,11 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "schedulemc:block/large_coffee_roaster_on",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [],
+  "render_type": "minecraft:cutout"
+}

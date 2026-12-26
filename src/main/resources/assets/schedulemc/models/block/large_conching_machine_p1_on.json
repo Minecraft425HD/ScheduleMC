@@ -1,0 +1,84 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "schedulemc:block/large_conching_machine_on",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2.25,
+        3
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.532,
+            0,
+            12.031,
+            1.188
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.594,
+            0,
+            8.094,
+            1.219
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.594,
+            2.719,
+            8.094,
+            3.938
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        2.25
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.294,
+            1.257,
+            2.8,
+            1.344
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.607,
+            3.987,
+            12.112,
+            5.281
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

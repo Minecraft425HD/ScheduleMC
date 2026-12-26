@@ -15,6 +15,12 @@ import net.minecraft.world.phys.AABB;
 
 public class TileentitySpecialRendererFuelStation implements BlockEntityRenderer<TileEntityFuelStation> {
 
+    /** Masse des Anzeigefelds am Modell, in Bloecken. */
+    private static final float DISPLAY_WIDTH = 0.68F;
+    private static final float DISPLAY_CENTER = 25F / 16F;
+    private static final float MAX_TEXT_SCALE = 0.018F;
+    private static final int LINE_HEIGHT = 9;
+
     private final Minecraft minecraft;
     protected BlockEntityRendererProvider.Context renderer;
 
@@ -45,17 +51,22 @@ public class TileentitySpecialRendererFuelStation implements BlockEntityRenderer
 
         Font font = renderer.getFont();
 
-        int textWidth = font.width(name);
-        float textScale = 0.36F / textWidth;
-        textScale = Math.min(textScale, 0.01F);
+        // Woerter untereinander, so gross wie es das Anzeigefeld erlaubt
+        String[] lines = name.split(" ", 2);
+        int widest = 1;
+        for (String line : lines) {
+            widest = Math.max(widest, font.width(line));
+        }
+        float textScale = Math.min(DISPLAY_WIDTH / widest, MAX_TEXT_SCALE);
+        float height = (lines.length * LINE_HEIGHT - 1) * textScale;
 
-        float posX = -(textScale * textWidth) / 2F;
-
-        matrixStack.translate(posX, -0.815D, -0.188D);
-
+        matrixStack.translate(0D, -(DISPLAY_CENTER + height / 2F - 1F), -0.1885D);
         matrixStack.scale(textScale, textScale, textScale);
 
-        font.drawInBatch(name, 0F, 0F, 0x0, false, matrixStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, combinedLightIn);
+        for (int i = 0; i < lines.length; i++) {
+            font.drawInBatch(lines[i], -font.width(lines[i]) / 2F, i * LINE_HEIGHT, 0x0, false,
+                    matrixStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, combinedLightIn);
+        }
         matrixStack.popPose();
 
         if (minecraft.getEntityRenderDispatcher().shouldRenderHitBoxes() && !Minecraft.getInstance().showOnlyReducedInfo()) {

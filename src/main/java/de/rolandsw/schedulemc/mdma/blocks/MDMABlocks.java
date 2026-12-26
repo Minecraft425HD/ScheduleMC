@@ -34,7 +34,8 @@ public class MDMABlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 4)
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(ReactionKettleBlock.LIT) ? 4 : 0)
             )
     );
 
@@ -49,7 +50,8 @@ public class MDMABlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 8)
+                            .lightLevel(state -> state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 8 : 0)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -64,6 +66,7 @@ public class MDMABlocks {
                             .strength(4.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 

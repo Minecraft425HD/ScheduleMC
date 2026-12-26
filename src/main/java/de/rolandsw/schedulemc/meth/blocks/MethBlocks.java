@@ -34,6 +34,7 @@ public class MethBlocks {
                             .strength(3.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -48,7 +49,8 @@ public class MethBlocks {
                             .strength(4.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 4) // Leichtes Glühen
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(ReductionKettleBlock.LIT) ? 4 : 0) // Leichtes Glühen
             )
     );
 
@@ -78,6 +80,8 @@ public class MethBlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .lightLevel(state -> state.getValue(VacuumDryerBlock.LIT) ? 7 : 0)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 

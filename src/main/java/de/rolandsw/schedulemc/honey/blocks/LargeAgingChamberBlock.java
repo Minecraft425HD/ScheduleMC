@@ -4,16 +4,14 @@ import de.rolandsw.schedulemc.honey.blockentity.LargeAgingChamberBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
 public class LargeAgingChamberBlock extends AbstractAgingChamberBlock {
     public LargeAgingChamberBlock(Properties properties) {
-        super(properties);
+        super(properties, 3);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new LargeAgingChamberBlockEntity(pos, state);
     }
 }

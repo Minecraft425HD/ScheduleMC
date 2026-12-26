@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.poppy.menu;
 
 import de.rolandsw.schedulemc.poppy.blockentity.OpiumPressBlockEntity;
-import de.rolandsw.schedulemc.poppy.items.PoppyPodItem;
+import de.rolandsw.schedulemc.poppy.items.PoppyChunkItem;
 import de.rolandsw.schedulemc.vehicle.items.ItemDieselCanister;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -127,7 +127,7 @@ public class OpiumPressMenu extends AbstractContainerMenu {
                 return;
             }
             if (slotId == SLOT_INPUT) {
-                if (!cursor.isEmpty() && cursor.getItem() instanceof PoppyPodItem && !blockEntity.isFull()) {
+                if (!cursor.isEmpty() && cursor.getItem() instanceof PoppyChunkItem && !blockEntity.isFull()) {
                     while (!cursor.isEmpty() && !blockEntity.isFull()) {
                         if (blockEntity.addPod(cursor)) {
                             if (!player.isCreative()) cursor.shrink(1);
@@ -155,7 +155,7 @@ public class OpiumPressMenu extends AbstractContainerMenu {
 
         if (index >= HOTBAR_START) {
             ItemStack stack = slot.getItem();
-            if (stack.getItem() instanceof PoppyPodItem && !blockEntity.isFull()) {
+            if (stack.getItem() instanceof PoppyChunkItem && !blockEntity.isFull()) {
                 while (!stack.isEmpty() && !blockEntity.isFull()) {
                     if (blockEntity.addPod(stack)) {
                         if (!player.isCreative()) stack.shrink(1);

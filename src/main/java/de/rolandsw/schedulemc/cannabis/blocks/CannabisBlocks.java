@@ -47,7 +47,8 @@ public class CannabisBlocks {
             () -> new TrimStationBlock(BlockBehaviour.Properties.of()
                     .strength(2.0f)
                     .sound(SoundType.WOOD)
-                    .noOcclusion()));
+                    .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Item> TRIM_STATION_ITEM = ITEMS.register("cannabis_trim_station",
             () -> new BlockItem(TRIM_STATION.get(), new Item.Properties()));

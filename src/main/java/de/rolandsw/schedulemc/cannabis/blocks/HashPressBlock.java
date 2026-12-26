@@ -16,18 +16,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 
 /**
- * Hash-Presse - presst Trim zu Haschisch. Blockpresse, 1 Block breit, 2 hoch.
+ * Hash-Presse - presst Trim zu Haschisch. Hydraulikpresse, 1 Block breit, 2 hoch.
  */
 public class HashPressBlock extends MultiblockMachineBlock {
 
     private static final double[][] BOXES = {
         // x0, y0, z0, x1, y1, z1 in Modellkoordinaten
-        {0.25, 0, 1.25, 15.75, 2.75, 14.75},   // Sockel
-        {0.75, 2.5, 2.25, 15.25, 10.5, 13.5},  // Holzkasten
-        {3.5, 10.25, 2.75, 12.5, 16.5, 12},    // Pressgehaeuse
-        {3.5, 16.5, 4, 12.5, 25.75, 12},       // Pressplatte und Kopf
-        {13, 10.25, 6, 15.5, 21, 9.5},         // Rohr mit Ventil
-        {0.5, 10.25, 6, 4, 25, 10}             // Rohr zum Kopf
+        {1.75, 0, 2, 15.75, 4.25, 14},        // Fuesse und Grundplatten
+        {4.75, 4.25, 3.75, 12.75, 10, 12},    // Pressform
+        {12.2, 4.25, 6.6, 15, 26.5, 9.4},     // Saeulen
+        {2.5, 4.25, 6.6, 5.3, 26.5, 9.4},
+        {6, 9.5, 5.2, 11.6, 26.5, 10.8},      // Stempel und Zylinder
+        {2.25, 26.5, 4.75, 15.25, 32, 11.25}, // Querhaupt
+        {0, 6.75, 6.75, 4.75, 19.25, 9.25}    // Handhebel
     };
 
     public HashPressBlock(Properties properties) {

@@ -3,16 +3,10 @@
   "pools": [
     {
       "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "schedulemc:fan_tier1"
-        }
-      ],
+      "entries": [ { "type": "minecraft:item", "name": "schedulemc:fan_tier1" } ],
       "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
+        { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:fan_tier1", "properties": { "part": "0" } }
       ]
     }
   ]

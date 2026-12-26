@@ -29,32 +29,24 @@ public class MushroomBlocks {
                     BlockBehaviour.Properties.of()
                             .strength(2.0f)
                             .sound(SoundType.METAL)
-                            .noOcclusion()));
+                            .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> CLIMATE_LAMP_MEDIUM = BLOCKS.register("climate_lamp_medium",
             () -> new ClimateLampBlock(ClimateLampTier.MEDIUM,
                     BlockBehaviour.Properties.of()
                             .strength(2.5f)
                             .sound(SoundType.METAL)
-                            .noOcclusion()));
+                            .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> CLIMATE_LAMP_LARGE = BLOCKS.register("climate_lamp_large",
             () -> new ClimateLampBlock(ClimateLampTier.LARGE,
                     BlockBehaviour.Properties.of()
                             .strength(3.0f)
                             .sound(SoundType.METAL)
-                            .noOcclusion()));
-
-    // ═══════════════════════════════════════════════════════════
-    // WATER_TANK
-    // ═══════════════════════════════════════════════════════════
-    public static final RegistryObject<Block> WATER_TANK = BLOCKS.register("water_tank",
-            () -> new WaterTankBlock(
-                    BlockBehaviour.Properties.of()
-                            .strength(2.0f)
-                            .sound(SoundType.METAL)
-                            .noOcclusion()));
-
+                            .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     // ═══════════════════════════════════════════════════════════
     // BLOCK ITEMS
     // ═══════════════════════════════════════════════════════════
@@ -65,8 +57,4 @@ public class MushroomBlocks {
             () -> new BlockItem(CLIMATE_LAMP_MEDIUM.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> CLIMATE_LAMP_LARGE_ITEM = ITEMS.register("climate_lamp_large",
-            () -> new BlockItem(CLIMATE_LAMP_LARGE.get(), new Item.Properties()));
-
-    public static final RegistryObject<Item> WATER_TANK_ITEM = ITEMS.register("water_tank",
-            () -> new BlockItem(WATER_TANK.get(), new Item.Properties()));
-}
+            () -> new BlockItem(CLIMATE_LAMP_LARGE.get(), new Item.Properties()));}
