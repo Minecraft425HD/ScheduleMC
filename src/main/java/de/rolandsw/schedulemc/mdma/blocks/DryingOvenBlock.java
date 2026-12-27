@@ -1,41 +1,43 @@
 package de.rolandsw.schedulemc.mdma.blocks;
 
-import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
-import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.mdma.blockentity.DryingOvenBlockEntity;
+import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
 
-public class DryingOvenBlock extends Block implements EntityBlock {
+/** Trocknungsofen: die Heizstaebe gluehen, solange er trocknet. */
+public class DryingOvenBlock extends MultiblockMachineBlock {
+
+    private static final double[][] BOXES = {
+        // x0, y0, z0, x1, y1, z1 in Modellkoordinaten
+        {0.75, 0, 2, 15.25, 13, 15},         // Gehaeuse
+        {0.5, 13, 1.25, 15.5, 16, 15.25}     // Bedienleiste
+    };
 
     public DryingOvenBlock(Properties properties) {
-        super(properties);
+        super(properties, 1, 1, 1, BOXES);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new DryingOvenBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
-        return (lvl, pos, st, be) -> {
-            if (be instanceof DryingOvenBlockEntity oven) oven.tick();
-        };
+    protected boolean tickMachine(BlockEntity machine) {
+        if (machine instanceof DryingOvenBlockEntity oven) {
+            oven.tick();
+            return oven.isActivelyConsuming();
+        }
+        return false;
     }
 
     @Override

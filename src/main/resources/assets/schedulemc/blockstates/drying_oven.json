@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "schedulemc:block/drying_oven"
-    }
+    "facing=north,lit=false": { "model": "schedulemc:block/drying_oven" },
+    "facing=north,lit=true": { "model": "schedulemc:block/drying_oven_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/drying_oven", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/drying_oven_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/drying_oven", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/drying_oven_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/drying_oven", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/drying_oven_on", "y": 270 }
   }
 }

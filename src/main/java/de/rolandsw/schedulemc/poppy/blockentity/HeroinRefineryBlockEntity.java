@@ -267,10 +267,11 @@ public class HeroinRefineryBlockEntity extends BlockEntity implements IUtilityCo
 
     @Override
     public boolean isActivelyConsuming() {
-        if (fuelLevel < 800) return false;
+        // Eine begonnene Charge hat ihren Verbrauch schon bezahlt und laeuft weiter
+        boolean supplied = fuelLevel >= 800;
 
         for (int i = 0; i < CAPACITY; i++) {
-            if (!inputs[i].isEmpty() && outputs[i].isEmpty()) {
+            if (!inputs[i].isEmpty() && outputs[i].isEmpty() && (progress[i] > 0 || supplied)) {
                 return true;
             }
         }

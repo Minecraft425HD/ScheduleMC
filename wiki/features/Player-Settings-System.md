@@ -378,6 +378,6 @@ Future integration: Police officers may appear as `ServiceContact.ServiceType.EM
 
 ---
 
-*Part of the ScheduleMC v4.0.0-beta documentation.*
+*Part of the ScheduleMC v4.1.0-beta documentation.*
 
 ---

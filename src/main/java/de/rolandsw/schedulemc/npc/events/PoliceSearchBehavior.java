@@ -13,6 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -366,6 +367,34 @@ public class PoliceSearchBehavior {
         return lastKnownPositions.get(playerUUID);
     }
 
+    /** Hoehe, auf der nach einer Stelle zum Stehen gesucht wird. */
+    private static final int GROUND_SEARCH = 8;
+
+    /**
+     * Die Sichtung kann in der Luft liegen (Sprung, Sturz, Flug) oder ein Suchsektor in einem Huegel: das Ziel
+     * ist dann die naechste Stelle zum Stehen ueber oder unter der Sichtung, sonst die Oberflaeche.
+     */
+    private static BlockPos onGround(Level level, BlockPos target) {
+        if (!level.hasChunkAt(target)) {
+            return target;
+        }
+        for (int offset = 0; offset <= GROUND_SEARCH; offset++) {
+            if (canStand(level, target.below(offset))) {
+                return target.below(offset);
+            }
+            if (canStand(level, target.above(offset))) {
+                return target.above(offset);
+            }
+        }
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target);
+    }
+
+    private static boolean canStand(Level level, BlockPos pos) {
+        return !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()
+            && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+            && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+    }
+
     /**
      * Bewegt Polizei zur letzten bekannten Position des Spielers
      * Setzt nur alle 10 Sekunden ein neues Ziel, damit die Polizei aktiv patrouilliert
@@ -432,8 +461,8 @@ public class PoliceSearchBehavior {
             int slot = Math.max(0, searchers.indexOf(policeUUID));
             double[] off = SearchGrid.offset(slot, Math.max(1, searchers.size()), radius,
                     police.getRandom().nextDouble(), police.getRandom().nextDouble());
-            BlockPos searchTarget = new BlockPos(
-                    lastPos.getX() + (int) off[0], lastPos.getY(), lastPos.getZ() + (int) off[1]);
+            BlockPos searchTarget = onGround(police.level(), new BlockPos(
+                    lastPos.getX() + (int) off[0], lastPos.getY(), lastPos.getZ() + (int) off[1]));
 
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("[POLICE] {} searches sector {}/{} at {} (radius {})",
@@ -451,7 +480,8 @@ public class PoliceSearchBehavior {
                     LOGGER.debug("[POLICE] {} navigation started to {}", police.getNpcName(), searchTarget);
                 }
             } else {
-                LOGGER.error("[POLICE] ERROR: {} could not navigate to {}!", police.getNpcName(), searchTarget);
+                // kommt vor, etwa waehrend der Beamte faellt; das naechste Ziel folgt kurz darauf
+                LOGGER.debug("[POLICE] {} could not navigate to {}", police.getNpcName(), searchTarget);
             }
 
             // Speichere Update-Zeit

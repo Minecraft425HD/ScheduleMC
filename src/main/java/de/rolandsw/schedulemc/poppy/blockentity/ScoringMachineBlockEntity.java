@@ -2,7 +2,7 @@ package de.rolandsw.schedulemc.poppy.blockentity;
 
 import de.rolandsw.schedulemc.poppy.PoppyType;
 import de.rolandsw.schedulemc.poppy.items.PoppyPodItem;
-import de.rolandsw.schedulemc.poppy.items.RawOpiumItem;
+import de.rolandsw.schedulemc.poppy.items.PoppyChunkItem;
 import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
 import de.rolandsw.schedulemc.utility.UtilityEventHandler;
@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import de.rolandsw.schedulemc.utility.PlotUtilityManager;
 
 /**
- * ScoringMachine - ritzt Mohnkapseln automatisch zu Rohopium
- * Benötigt Redstone-Signal als Strom
+ * ScoringMachine - oeffnet Mohnkapseln automatisch zu Mohnbrocken
+ * Läuft mit dem Strom des Grundstücks
  */
 public class ScoringMachineBlockEntity extends BlockEntity implements IUtilityConsumer, de.rolandsw.schedulemc.production.ContentHolder {
 
@@ -204,7 +204,7 @@ public class ScoringMachineBlockEntity extends BlockEntity implements IUtilityCo
                 (lastGameTime < 0) ? 1L : Math.max(0L, now - lastGameTime));
         lastGameTime = now;
 
-        if (!level.hasNeighborSignal(worldPosition) || ticksPassed == 0) {
+        if (ticksPassed == 0) {
             boolean currentActive = isActivelyConsuming();
             if (currentActive != lastActiveState) {
                 lastActiveState = currentActive;
@@ -222,13 +222,7 @@ public class ScoringMachineBlockEntity extends BlockEntity implements IUtilityCo
                 if (progress[i] >= PROCESS_TIME) {
                     de.rolandsw.schedulemc.achievement.AchievementTracker.trackMachineOutput(level, worldPosition, 1);
                     TobaccoQuality quality = qualities[i] != null ? qualities[i] : TobaccoQuality.POOR;
-                    int yield = switch (quality) {
-                        case POOR -> 1;
-                        case GOOD -> 2;
-                        case VERY_GOOD -> 2;
-                        case LEGENDARY -> 3;
-                    };
-                    outputs[i] = RawOpiumItem.create(types[i], quality, yield);
+                    outputs[i] = PoppyChunkItem.create(types[i], quality, 1);
                     inputs[i] = ItemStack.EMPTY;
                     progress[i] = 0;
                     changed = true;
@@ -252,10 +246,7 @@ public class ScoringMachineBlockEntity extends BlockEntity implements IUtilityCo
     public boolean isActivelyConsuming() {
         if (level == null) return false;
 
-        // Aktiv wenn Redstone-Signal vorhanden und Inputs zu verarbeiten sind
-        boolean hasPower = level.hasNeighborSignal(worldPosition);
-        if (!hasPower) return false;
-
+        // Aktiv, solange Kapseln zu verarbeiten sind
         for (int i = 0; i < CAPACITY; i++) {
             if (!inputs[i].isEmpty() && outputs[i].isEmpty()) {
                 return true;

@@ -1,6 +1,7 @@
 package de.rolandsw.schedulemc.meth.blocks;
 
 import de.rolandsw.schedulemc.production.machine.FeedMachineMenu;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.server.level.ServerPlayer;
 import de.rolandsw.schedulemc.meth.blockentity.VacuumDryerBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -8,40 +9,37 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Vakuum-Trockner Block - Vierter und letzter Schritt der Meth-Herstellung
  * Trocknet Kristall-Meth (feucht) zu fertigem Meth
  */
-public class VacuumDryerBlock extends Block implements EntityBlock {
+public class VacuumDryerBlock extends MultiblockMachineBlock {
 
-    public VacuumDryerBlock(Properties properties) {
-        super(properties);
-    }
+private static final double[][] BOXES = {
+    // x0, y0, z0, x1, y1, z1 in Modellkoordinaten
+    {1.25, 0, 1.25, 14.75, 16, 15.25}
+};
 
-    @Nullable
+public VacuumDryerBlock(Properties properties) {
+    super(properties, 1, 1, 1, BOXES);
+}
+
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new VacuumDryerBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
-        return (lvl, pos, st, be) -> {
-            if (be instanceof VacuumDryerBlockEntity dryer) {
-                dryer.tick();
-            }
-        };
+    protected boolean tickMachine(BlockEntity machine) {
+        if (machine instanceof VacuumDryerBlockEntity dryer) {
+            dryer.tick();
+            return dryer.isActive();
+        }
+        return false;
     }
 
     @Override

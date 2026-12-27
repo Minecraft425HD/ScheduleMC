@@ -5,7 +5,8 @@
       "rolls": 1,
       "entries": [ { "type": "minecraft:item", "name": "schedulemc:crack_cooker" } ],
       "conditions": [
-        { "condition": "minecraft:survives_explosion" }
+        { "condition": "minecraft:survives_explosion" },
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:crack_cooker", "properties": { "part": "0" } }
       ]
     }
   ]

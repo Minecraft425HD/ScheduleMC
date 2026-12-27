@@ -2,23 +2,20 @@ package de.rolandsw.schedulemc.region.blocks;
 
 import de.rolandsw.schedulemc.region.PlotManager;
 import de.rolandsw.schedulemc.region.PlotRegion;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.fml.DistExecutor;
 
 /**
- * Plot-Info-Block
+ * Plot-Info-Block: Infoschild mit Dach, 1x2x1 Bloecke.
  *
  * Zeigt Plot-Informationen:
  * - HUD-Overlay beim Anschauen (PlotInfoHudOverlay)
@@ -30,25 +27,32 @@ import net.minecraftforge.fml.DistExecutor;
  * - Apartment-Liste mit Verfügbarkeit
  * - Interaktive Buttons (Kaufen, Mieten)
  */
-public class PlotInfoBlock extends Block {
+public class PlotInfoBlock extends MultiblockMachineBlock {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final double[][] BOXES = {
+        // x0, y0, z0, x1, y1, z1 in Modellkoordinaten
+        {0.5, 0, 6, 15.5, 25.25, 10},          // Pfosten und Tafel
+        {0, 25.25, 2.5, 16, 31.6, 13.5}        // Dach
+    };
 
     public PlotInfoBlock(Properties properties) {
-        super(properties);
-        this.registerDefaultState(this.stateDefinition.any()
-            .setValue(FACING, net.minecraft.core.Direction.NORTH));
+        super(properties, 1, 2, 1, BOXES);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+    protected boolean hasSplitModel() {
+        return true;
+    }
+
+    /** Ein Schild: kein Block-Entity und kein eingeschalteter Zustand. */
+    @Override
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
+        return null;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return this.defaultBlockState()
-            .setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+    protected boolean tickMachine(BlockEntity machine) {
+        return false;
     }
 
     @Override

@@ -125,6 +125,7 @@ public class QualityItemColors {
                 PoppyItems.AFGHAN_POPPY_POD.get(),
                 PoppyItems.INDIAN_POPPY_POD.get(),
                 PoppyItems.TURKISH_POPPY_POD.get(),
+                PoppyItems.POPPY_CHUNKS.get(),
                 PoppyItems.RAW_OPIUM.get(),
                 PoppyItems.MORPHINE.get(),
                 PoppyItems.HEROIN.get()
@@ -325,6 +326,9 @@ public class QualityItemColors {
         if (item instanceof RawOpiumItem) {
             return RawOpiumItem.getQuality(stack).ordinal();
         }
+        if (item instanceof de.rolandsw.schedulemc.poppy.items.PoppyChunkItem) {
+            return PoppyPodItem.getQuality(stack).ordinal();
+        }
         if (item instanceof PoppyPodItem) {
             return PoppyPodItem.getQuality(stack).ordinal();
         }
@@ -449,6 +453,7 @@ public class QualityItemColors {
                 PoppyItems.AFGHAN_POPPY_POD.get(),
                 PoppyItems.INDIAN_POPPY_POD.get(),
                 PoppyItems.TURKISH_POPPY_POD.get(),
+                PoppyItems.POPPY_CHUNKS.get(),
                 PoppyItems.RAW_OPIUM.get(),
                 PoppyItems.MORPHINE.get(),
                 PoppyItems.HEROIN.get(),

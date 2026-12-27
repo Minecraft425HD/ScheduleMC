@@ -33,7 +33,9 @@ public class WarehouseBlocks {
         () -> new WarehouseBlock(BlockBehaviour.Properties.of()
             .strength(5.0f)
             .sound(SoundType.METAL)
-            .requiresCorrectToolForDrops()));
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Item> WAREHOUSE_ITEM = ITEMS.register("warehouse",
         () -> new BlockItem(WAREHOUSE.get(), new Item.Properties()));

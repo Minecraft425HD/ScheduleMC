@@ -1,13 +1,16 @@
 {
   "variants": {
-    "mode=cold": {
-      "model": "schedulemc:block/climate_lamp_medium_cold"
-    },
-    "mode=off": {
-      "model": "schedulemc:block/climate_lamp_medium_off"
-    },
-    "mode=warm": {
-      "model": "schedulemc:block/climate_lamp_medium_warm"
-    }
+    "facing=north,mode=off": { "model": "schedulemc:block/climate_lamp_medium_off" },
+    "facing=north,mode=cold": { "model": "schedulemc:block/climate_lamp_medium_cold" },
+    "facing=north,mode=warm": { "model": "schedulemc:block/climate_lamp_medium_warm" },
+    "facing=east,mode=off": { "model": "schedulemc:block/climate_lamp_medium_off", "y": 90 },
+    "facing=east,mode=cold": { "model": "schedulemc:block/climate_lamp_medium_cold", "y": 90 },
+    "facing=east,mode=warm": { "model": "schedulemc:block/climate_lamp_medium_warm", "y": 90 },
+    "facing=south,mode=off": { "model": "schedulemc:block/climate_lamp_medium_off", "y": 180 },
+    "facing=south,mode=cold": { "model": "schedulemc:block/climate_lamp_medium_cold", "y": 180 },
+    "facing=south,mode=warm": { "model": "schedulemc:block/climate_lamp_medium_warm", "y": 180 },
+    "facing=west,mode=off": { "model": "schedulemc:block/climate_lamp_medium_off", "y": 270 },
+    "facing=west,mode=cold": { "model": "schedulemc:block/climate_lamp_medium_cold", "y": 270 },
+    "facing=west,mode=warm": { "model": "schedulemc:block/climate_lamp_medium_warm", "y": 270 }
   }
 }

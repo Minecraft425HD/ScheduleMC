@@ -32,6 +32,9 @@ public class PoppyItems {
             () -> new PoppyPodItem(PoppyType.INDIAN));
 
     // Rohopium (braun)
+    public static final RegistryObject<Item> POPPY_CHUNKS = ITEMS.register("poppy_chunks",
+            PoppyChunkItem::new);
+
     public static final RegistryObject<Item> RAW_OPIUM = ITEMS.register("raw_opium",
             RawOpiumItem::new);
 

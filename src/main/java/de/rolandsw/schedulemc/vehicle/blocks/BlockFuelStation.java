@@ -38,9 +38,9 @@ import javax.annotation.Nullable;
 
 public class BlockFuelStation extends BlockOrientableHorizontal {
 
-    public static VoxelShape SHAPE_NORTH_SOUTH = Block.box(2D, 0D, 5D, 14D, 31D, 11D);
-    public static VoxelShape SHAPE_EAST_WEST = Block.box(5D, 0D, 2D, 11D, 31D, 14D);
-    public static VoxelShape SHAPE_SLAB = Block.box(0D, 0D, 0D, 16D, 8.01D, 16D);
+    public static VoxelShape SHAPE_NORTH_SOUTH = Block.box(1D, 0D, 5D, 15D, 32D, 11D);
+    public static VoxelShape SHAPE_EAST_WEST = Block.box(5D, 0D, 1D, 11D, 32D, 15D);
+    public static VoxelShape SHAPE_SLAB = Block.box(0D, 0D, 0D, 16D, 3.01D, 16D);
 
     private static final VoxelShape NORTH_SOUTH = Shapes.or(SHAPE_NORTH_SOUTH, SHAPE_SLAB);
     private static final VoxelShape EAST_WEST = Shapes.or(SHAPE_EAST_WEST, SHAPE_SLAB);

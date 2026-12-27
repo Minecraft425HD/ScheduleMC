@@ -1081,7 +1081,6 @@ Generated from `ITEMS.register("id")` in source. **353 IDs**. Narrative tables a
 - `climate_lamp_small`
 - `climate_lamp_medium`
 - `climate_lamp_large`
-- `water_tank`
 
 ## `de/rolandsw/schedulemc/mushroom/items/MushroomItems.java` (12)
 

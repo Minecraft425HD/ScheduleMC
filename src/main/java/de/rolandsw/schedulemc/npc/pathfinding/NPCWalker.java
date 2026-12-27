@@ -54,6 +54,11 @@ public final class NPCWalker {
     }
 
     public void walkTo(BlockPos destination, double speed) {
+        // A knocked out NPC is held in place anyway: every search for it would be wasted
+        if (npc.getPersistentData().getBoolean("IsKnockedOut")) {
+            target = null;
+            return;
+        }
         long now = npc.level().getGameTime();
         if (!destination.equals(target)) {
             target = destination.immutable();

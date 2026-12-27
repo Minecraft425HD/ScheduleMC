@@ -331,7 +331,6 @@ The following blocks are registered by default in `UtilityRegistry.registerDefau
 | `ceramic_pot` | 0 | 15 L |
 | `iron_pot` | 0 | 20 L |
 | `golden_pot` | 0 | 25 L |
-| `water_tank` | 5 kWh | 50 L |
 
 ### Drying Equipment
 
@@ -602,6 +601,6 @@ if (plotData != null) {
 
 ---
 
-*Part of the ScheduleMC v4.0.0-beta documentation.*
+*Part of the ScheduleMC v4.1.0-beta documentation.*
 
 ---

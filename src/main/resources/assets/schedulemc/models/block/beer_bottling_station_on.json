@@ -1,0 +1,6 @@
+{
+  "parent": "schedulemc:block/beer_bottling_station",
+  "textures": {
+    "0": "schedulemc:block/beer_bottling_station_on"
+  }
+}

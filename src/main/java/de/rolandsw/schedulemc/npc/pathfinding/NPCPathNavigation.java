@@ -27,6 +27,13 @@ public class NPCPathNavigation extends GroundPathNavigation {
     private static final long TICK_BUDGET_NANOS = 6_000_000L;
     /** Node budget after that: a partial route that already leads the right way and is completed later. */
     private static final float RUSHED_NODE_BUDGET = 1.0F;
+    /**
+     * NPCs placed by hand keep the follow range of 32. That is too short for the detours they walk to stay off roads
+     * and foreign plots: the route was cut off and searched again and again. City NPCs have a wider range anyway.
+     */
+    private static final float MIN_SEARCH_RANGE = 64.0F;
+    /** Node budget for a goal the full search did not reach: a partial route is enough until the NPC is closer. */
+    private static final float RETRY_NODE_BUDGET = 2.0F;
 
     private static long budgetTick;
     private static long budgetSpent;
@@ -73,13 +80,16 @@ public class NPCPathNavigation extends GroundPathNavigation {
             return path;
         }
         float wanted = nodeBudget;
-        if (rushed) {
-            super.setMaxVisitedNodesMultiplier(Math.min(wanted, RUSHED_NODE_BUDGET));
+        // only while the NPC moves: one that stands still needs the full search to get free again
+        boolean retry = !lastReached && goal != null && goal.equals(lastGoal)
+            && !mob.blockPosition().closerThan(lastStart, MOVED);
+        if (rushed || retry) {
+            super.setMaxVisitedNodesMultiplier(Math.min(wanted, rushed ? RUSHED_NODE_BUDGET : RETRY_NODE_BUDGET));
         }
         long start = System.nanoTime();
-        Path found = super.createPath(targets, regionOffset, offsetUpward, reach, range);
+        Path found = super.createPath(targets, regionOffset, offsetUpward, reach, Math.max(range, MIN_SEARCH_RANGE));
         budgetSpent += System.nanoTime() - start;
-        if (rushed) {
+        if (rushed || retry) {
             super.setMaxVisitedNodesMultiplier(wanted);
         }
         lastSearch = now;

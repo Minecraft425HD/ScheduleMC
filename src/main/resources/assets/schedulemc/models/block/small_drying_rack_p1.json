@@ -1,0 +1,62 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "schedulemc:block/small_drying_rack",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        4
+      ],
+      "to": [
+        16,
+        3.75,
+        4.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.938,
+            0,
+            3.938,
+            0.094
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.938,
+            0,
+            3.938,
+            0.094
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.938,
+            0,
+            3.938,
+            0.094
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1.938,
+            0,
+            3.938,
+            0.094
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

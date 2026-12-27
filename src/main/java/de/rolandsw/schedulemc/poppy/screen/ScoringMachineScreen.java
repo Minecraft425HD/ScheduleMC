@@ -49,7 +49,7 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
         g.fill(x + 2, y + 2, x + 174, y + imageHeight - 2, COLOR_PANEL);
         g.fill(x + 2, y + 2, x + 174, y + 18,  COLOR_HEADER);
 
-        // Redstone power indicator bar
+        // Stromanzeige
         int barX = x + 8;
         int barY = y + 30;
         int barW = 10;
@@ -129,9 +129,8 @@ public class ScoringMachineScreen extends AbstractContainerScreen<ScoringMachine
         // Tooltip over power indicator
         if (mouseX >= x + 8 && mouseX < x + 28 && mouseY >= y + 30 && mouseY < y + 58) {
             List<FormattedCharSequence> tip = List.of(
-                de.rolandsw.schedulemc.util.Tx.c("§ePower source: Redstone signal").getVisualOrderText(),
-                de.rolandsw.schedulemc.util.Tx.c("§7Place a Redstone block next to it").getVisualOrderText(),
-                de.rolandsw.schedulemc.util.Tx.c("§7or use a lever / button.").getVisualOrderText()
+                Component.translatable("gui.scoring_machine.power_hint_source").getVisualOrderText(),
+                Component.translatable("gui.scoring_machine.power_hint_plot").getVisualOrderText()
             );
             g.renderTooltip(font, tip, mouseX, mouseY);
         }

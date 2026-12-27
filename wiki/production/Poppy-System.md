@@ -103,8 +103,8 @@ Score poppy pods to extract raw opium. Three methods are available:
 | Method | Equipment | Capacity | Time | Yield per Pod | Power |
 |--------|-----------|----------|------|--------------|-------|
 | **Manual** | Scoring Knife | 1 (manual) | Instant | 1-3 (quality-based) | None |
-| **Automated** | Scoring Machine | 8 pods | 5 sec/pod | 1-3 (quality-based) | Redstone |
-| **High-Yield** | Opium Press | 16 pods | 4 sec/pod | **2-5** (quality-based) | Diesel |
+| **Automated, step 1** | Scoring Machine | 8 pods | 5 sec/pod | 1 portion of Poppy Chunks per pod | Plot electricity |
+| **Automated, step 2** | Opium Press | 16 chunks | 4 min/portion | **2-5** raw opium (quality-based) | Diesel |
 
 ### Opium Press Yield (Best Method)
 
@@ -115,7 +115,7 @@ Score poppy pods to extract raw opium. Three methods are available:
 | Very Good | 4 |
 | Legendary | **5** |
 
-The Opium Press yields 67-100% more than manual scoring. Always use it for maximum output.
+The Opium Press yields more than manual scoring. It takes the Poppy Chunks the Scoring Machine produces, not whole pods.
 
 ---
 
@@ -166,7 +166,8 @@ Legendary morphine  -->  100% Legendary heroin (cannot upgrade further)
 | Turkish Poppy Seeds | Turkish strain seeds (balanced) | Purchase / loot |
 | Indian Poppy Seeds | Indian strain seeds (fastest) | Purchase / loot |
 | Poppy Pods | Harvested pods (strain + quality preserved) | Harvesting mature plant |
-| Raw Opium | Extracted opium resin | Scoring Knife / Scoring Machine / Opium Press |
+| Raw Opium | Extracted opium resin | Scoring Knife / Opium Press |
+| Poppy Chunks | Contents of opened capsules | Scoring Machine |
 | Morphine | Cooked opium product | Cooking Station (water + fuel) |
 | Heroin | Refined final product | Heroin Refinery (fuel) |
 | Scoring Knife | Manual extraction tool (128 uses) | Crafting |
@@ -178,8 +179,8 @@ Legendary morphine  -->  100% Legendary heroin (cannot upgrade further)
 | Block | Description | Function |
 |-------|-------------|----------|
 | Terracotta/Ceramic/Iron/Plastic Pot | Planting containers | Standard growth; Golden gives +1 quality |
-| Scoring Machine | Automated scoring machine | Extracts 1-3 opium per pod, requires redstone |
-| Opium Press | High-yield press | Extracts 2-5 opium per pod, requires diesel |
+| Scoring Machine | Automated capsule opener | 1 portion of Poppy Chunks per pod, runs on the plot's electricity |
+| Opium Press | High-yield press | Presses Poppy Chunks into 2-5 raw opium, requires diesel |
 | Cooking Station (Cooking Station) | Opium-to-morphine cooker | 8 parallel slots, requires water + fuel |
 | Heroin Refinery | Morphine-to-heroin refinery | 8 parallel slots, 20% quality upgrade chance |
 
@@ -194,7 +195,7 @@ Legendary morphine  -->  100% Legendary heroin (cannot upgrade further)
 | Fertilizer | Growing | +15% quality upgrade chance per stage |
 | Quality Booster | Growing | +20% quality upgrade chance per stage |
 | Quality-Based Yield | Harvesting | Legendary yields 1.6x base pods |
-| Opium Press | Extraction | 2-5 opium per pod (quality-dependent) |
+| Opium Press | Extraction | 2-5 opium per portion of chunks (quality-dependent) |
 | Heroin Refinery | Refining | 20% chance to upgrade quality +1 tier |
 
 With Afghan + Fertilizer + Quality Booster: 72.5% upgrade chance per growth stage. Three upgrade opportunities (stages 3, 5, 7) make Legendary achievable in most runs.

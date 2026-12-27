@@ -34,6 +34,7 @@ public class LSDBlocks {
                             .strength(3.0f)
                             .sound(SoundType.GLASS)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -48,6 +49,7 @@ public class LSDBlocks {
                             .strength(3.0f)
                             .sound(SoundType.GLASS)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                             .lightLevel(state -> 6)
             )
     );
@@ -63,6 +65,7 @@ public class LSDBlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -77,6 +80,7 @@ public class LSDBlocks {
                             .strength(4.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 

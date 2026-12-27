@@ -25,7 +25,18 @@ public class SinkBlockEntity extends BlockEntity implements IUtilityConsumer {
     /**
      * Wird aufgerufen wenn Wasser genutzt wird (Gießkanne gefüllt)
      */
+    /** So lange laeuft nach dem Fuellen sichtbar Wasser. */
+    private static final int FLOW_TICKS = 30;
+    private long flowUntil;
+
+    public boolean isFlowing() {
+        return level != null && level.getGameTime() < flowUntil;
+    }
+
     public void onWaterUsed() {
+        if (level != null) {
+            flowUntil = level.getGameTime() + FLOW_TICKS;
+        }
         waterUsageCooldown = 100; // 5 Sekunden "aktiv" nach Wassernutzung
         setChanged();
     }

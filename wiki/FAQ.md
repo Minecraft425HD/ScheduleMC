@@ -2,7 +2,7 @@
 
 Comprehensive answers to common questions about ScheduleMC, the all-in-one roleplay and economy mod for Minecraft Forge 1.20.1.
 
-**Version:** 4.0.0-beta | **Last Updated:** 2026-09-24
+**Version:** 4.1.0-beta | **Last Updated:** 2026-09-24
 
 ---
 
@@ -114,14 +114,14 @@ These mods are entirely optional. ScheduleMC functions fully without them. They 
    ```
    .minecraft/
    └── mods/
-       └── ScheduleMC-4.0.0-beta.jar
+       └── ScheduleMC-4.1.0-beta.jar
    ```
 
    **For servers:**
    ```
    minecraft_server/
    └── mods/
-       └── ScheduleMC-4.0.0-beta.jar
+       └── ScheduleMC-4.1.0-beta.jar
    ```
 
 3. Launch Minecraft with the Forge profile (client) or start the server. ScheduleMC should appear in the mod list.
@@ -156,7 +156,7 @@ cd ScheduleMC
 ./gradlew build
 
 # 3. The built .jar is located at:
-#    build/libs/schedulemc-4.0.0-beta.jar
+#    build/libs/schedulemc-4.1.0-beta.jar
 ```
 
 **Additional development commands:**
@@ -759,7 +759,7 @@ The protection tracks which players have the smartphone open using a thread-safe
 **Please include the following information in your bug report:**
 - Minecraft version (should be 1.20.1)
 - Forge version (e.g., 47.4.0)
-- ScheduleMC version (e.g., 4.0.0-beta)
+- ScheduleMC version (e.g., 4.1.0-beta)
 - Steps to reproduce the issue
 - Expected behavior vs. actual behavior
 - Log files from `.minecraft/logs/latest.log`

@@ -49,6 +49,7 @@ public class CocaBlocks {
                             .strength(3.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -59,6 +60,7 @@ public class CocaBlocks {
                             .strength(3.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -69,6 +71,7 @@ public class CocaBlocks {
                             .strength(3.0f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 
@@ -83,7 +86,8 @@ public class CocaBlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 8) // Glüht leicht
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(SmallRefineryBlock.LIT) ? 8 : 0) // Glüht leicht
             )
     );
 
@@ -94,7 +98,8 @@ public class CocaBlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 10)
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(MediumRefineryBlock.LIT) ? 10 : 0)
             )
     );
 
@@ -105,7 +110,8 @@ public class CocaBlocks {
                             .strength(3.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 12)
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                            .lightLevel(state -> state.getValue(BigRefineryBlock.LIT) ? 12 : 0)
             )
     );
 
@@ -120,7 +126,8 @@ public class CocaBlocks {
                             .strength(2.5f)
                             .sound(SoundType.METAL)
                             .noOcclusion()
-                            .lightLevel(state -> 6)
+                            .lightLevel(state -> state.getValue(CrackCookerBlock.LIT) ? 6 : 0)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
             )
     );
 

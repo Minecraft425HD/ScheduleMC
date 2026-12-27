@@ -1,7 +1,7 @@
 package de.rolandsw.schedulemc.poppy.blockentity;
 
 import de.rolandsw.schedulemc.poppy.PoppyType;
-import de.rolandsw.schedulemc.poppy.items.PoppyPodItem;
+import de.rolandsw.schedulemc.poppy.items.PoppyChunkItem;
 import de.rolandsw.schedulemc.poppy.items.RawOpiumItem;
 import de.rolandsw.schedulemc.tobacco.TobaccoQuality;
 import de.rolandsw.schedulemc.utility.IUtilityConsumer;
@@ -18,8 +18,8 @@ import org.jetbrains.annotations.Nullable;
 import de.rolandsw.schedulemc.utility.PlotUtilityManager;
 
 /**
- * Opium-Presse - presst Mohnkapseln automatisch zu Rohopium
- * Benötigt Diesel als Brennstoff, höherer Ertrag als ScoringMachine
+ * Opium-Presse - presst Mohnbrocken aus der Ritzmaschine zu Rohopium
+ * Benötigt Diesel als Brennstoff
  */
 public class OpiumPressBlockEntity extends BlockEntity implements IUtilityConsumer, de.rolandsw.schedulemc.production.ContentHolder {
 
@@ -70,7 +70,7 @@ public class OpiumPressBlockEntity extends BlockEntity implements IUtilityConsum
     }
 
     public boolean addPod(ItemStack stack) {
-        if (!(stack.getItem() instanceof PoppyPodItem)) {
+        if (!(stack.getItem() instanceof PoppyChunkItem)) {
             return false;
         }
 
@@ -78,8 +78,8 @@ public class OpiumPressBlockEntity extends BlockEntity implements IUtilityConsum
             if (inputs[i].isEmpty() && outputs[i].isEmpty()) {
                 inputs[i] = stack.copy();
                 inputs[i].setCount(1);
-                types[i] = PoppyPodItem.getType(stack);
-                qualities[i] = PoppyPodItem.getQuality(stack);
+                types[i] = PoppyChunkItem.getType(stack);
+                qualities[i] = PoppyChunkItem.getQuality(stack);
                 progress[i] = 0;
                 setChanged();
                 return true;
@@ -266,10 +266,11 @@ public class OpiumPressBlockEntity extends BlockEntity implements IUtilityConsum
 
     @Override
     public boolean isActivelyConsuming() {
-        if (dieselLevel < 1000) return false;
+        // Eine begonnene Charge hat ihren Verbrauch schon bezahlt und laeuft weiter
+        boolean supplied = dieselLevel >= 1000;
 
         for (int i = 0; i < CAPACITY; i++) {
-            if (!inputs[i].isEmpty() && outputs[i].isEmpty()) {
+            if (!inputs[i].isEmpty() && outputs[i].isEmpty() && (progress[i] > 0 || supplied)) {
                 return true;
             }
         }

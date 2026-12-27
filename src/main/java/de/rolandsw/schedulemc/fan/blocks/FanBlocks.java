@@ -36,23 +36,33 @@ public class FanBlocks {
                     BlockBehaviour.Properties.of()
                             .strength(2.0f)
                             .sound(SoundType.METAL)
-                            .noOcclusion()));
+                            .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     // ─── Tier-2: Großer Ventilator (2 Blöcke hoch, +150 % Geschwindigkeit) ────
     public static final RegistryObject<Block> FAN_TIER_2 = register("fan_tier2",
-            () -> new TallFanBlock(FanTier.TIER_2,
+            () -> new FanBlock(FanTier.TIER_2,
                     BlockBehaviour.Properties.of()
                             .strength(2.5f)
                             .sound(SoundType.METAL)
-                            .noOcclusion()));
+                            .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     // ─── Tier-3: Industrieventilator (2 Blöcke hoch, +300 % Geschwindigkeit) ─
     public static final RegistryObject<Block> FAN_TIER_3 = register("fan_tier3",
-            () -> new TallFanBlock(FanTier.TIER_3,
+            () -> new FanBlock(FanTier.TIER_3,
                     BlockBehaviour.Properties.of()
                             .strength(3.5f)
                             .sound(SoundType.METAL)
-                            .noOcclusion()));
+                            .noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+    public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ScheduleMC.MOD_ID);
+
+    public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<FanBlockEntity>> FAN_BLOCK_ENTITY =
+            BLOCK_ENTITIES.register("fan", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(FanBlockEntity::new, FAN_TIER_1.get(), FAN_TIER_2.get(), FAN_TIER_3.get()).build(null));
 
     // ─── Hilfsmethode: Block + BlockItem gleichzeitig registrieren ────────────
     private static RegistryObject<Block> register(String name, Supplier<FanBlock> factory) {

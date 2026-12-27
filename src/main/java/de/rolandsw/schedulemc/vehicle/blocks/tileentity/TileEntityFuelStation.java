@@ -666,13 +666,9 @@ public class TileEntityFuelStation extends TileEntityBase implements IFluidHandl
     }
 
     public String getRenderText() {
-        if (fluidHandlerInFront == null) {
-            return Component.translatable("fuel_station.no_vehicle").getString();
-        } else if (fuelCounter <= 0) {
-            return Component.translatable("fuel_station.ready").getString();
-        } else {
-            return Component.translatable("fuel_station.fuel_amount", fuelCounter).getString();
-        }
+        return Component.translatable(fluidHandlerInFront == null
+                ? "fuel_station.no_vehicle"
+                : "fuel_station.ready").getString();
     }
 
     @Nullable

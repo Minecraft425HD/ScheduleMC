@@ -26,9 +26,9 @@ import javax.annotation.Nullable;
 
 public class BlockFuelStationTop extends BlockBase {
 
-    public static VoxelShape SHAPE_NORTH_SOUTH = Block.box(2D, -16D, 5D, 14D, 15D, 11D);
-    public static VoxelShape SHAPE_NEAST_WEST = Block.box(5D, -16D, 2D, 11D, 15D, 14D);
-    public static VoxelShape SHAPE_SLAB = Block.box(0D, -16D, 0D, 16D, -8D, 16D);
+    public static VoxelShape SHAPE_NORTH_SOUTH = Block.box(1D, -16D, 5D, 15D, 16D, 11D);
+    public static VoxelShape SHAPE_NEAST_WEST = Block.box(5D, -16D, 1D, 11D, 16D, 15D);
+    public static VoxelShape SHAPE_SLAB = Block.box(0D, -16D, 0D, 16D, -13D, 16D);
 
     private static final VoxelShape NORTH_SOUTH = Shapes.or(SHAPE_NORTH_SOUTH, SHAPE_SLAB);
     private static final VoxelShape EAST_WEST = Shapes.or(SHAPE_NEAST_WEST, SHAPE_SLAB);

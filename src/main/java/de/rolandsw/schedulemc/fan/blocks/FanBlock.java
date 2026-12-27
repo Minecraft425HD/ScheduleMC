@@ -2,103 +2,80 @@ package de.rolandsw.schedulemc.fan.blocks;
 
 import de.rolandsw.schedulemc.fan.FanTier;
 import de.rolandsw.schedulemc.multiblock.IMultiblockBooster;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
- * Ventilator-Block in drei Leistungsstufen.
+ * Standventilator in drei Leistungsstufen (1x1x1, 1x2x1 und 2x2x1 Bloecke).
  *
- * Wenn der Ventilator mit seiner FACING-Seite in Richtung eines Trocknungsgestells
- * (oder eines anderen {@code MultiblockHelper}-kompatiblen Blocks) zeigt, beschleunigt
- * er dessen Verarbeitungszeit proportional zum Tier-Multiplikator.
- *
- * Platzierung: Der Ventilator zeigt automatisch zum Spieler hin (Vorderseite = FACING).
- * Tipp: Stelle den Ventilator so auf, dass die Lüftungsöffnung auf das Trocknungsgestell zeigt.
- *
- * Multiblock-Regeln:
- *  - Ventilator muss innerhalb von 4 Blöcken des Gestell-Masterblocks sein
- *  - FACING des Ventilators muss auf den Masterblock zeigen
- *  - Zwischen Ventilator und Gestell darf nur Luft sein (keine Wände)
- *  - Mehrere Ventilatoren stapeln sich (additive Multiplikatoren)
+ * Zeigt die Vorderseite auf ein Trocknungsgestell (hoechstens 4 Bloecke, nur Luft dazwischen),
+ * beschleunigt er dessen Verarbeitung. Mehrere Ventilatoren addieren sich. Die Fluegel drehen
+ * sich, solange das Grundstueck Strom hat.
  */
-public class FanBlock extends HorizontalDirectionalBlock implements IMultiblockBooster {
-
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-
-    // Kompakter Körper: 2 Blöcke Tiefe (Voxel 1-16, Y 0-16, Z 1-8 = Ventilatorgehäuse)
-    private static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 4, 16, 16, 16);
-    private static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, 12);
-    private static final VoxelShape SHAPE_WEST  = Block.box(4, 0, 0, 16, 16, 16);
-    private static final VoxelShape SHAPE_EAST  = Block.box(0, 0, 0, 12, 16, 16);
+public class FanBlock extends MultiblockMachineBlock implements IMultiblockBooster {
 
     private final FanTier tier;
 
-    public FanBlock(FanTier tier, BlockBehaviour.Properties props) {
-        super(props);
+    public FanBlock(FanTier tier, Properties properties) {
+        super(properties, width(tier), tier == FanTier.TIER_1 ? 1 : 2, 1, boxes(tier));
         this.tier = tier;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+    private static int width(FanTier tier) {
+        return tier == FanTier.TIER_3 ? 2 : 1;
     }
 
-    /**
-     * Beim Platzieren zeigt die Vorderseite des Ventilators (FACING) zum Spieler hin,
-     * d.h. der Luftstrom geht weg vom Spieler in die entgegengesetzte Richtung.
-     * Stell den Ventilator hinter das Trocknungsgestell, damit er hineinbläst.
-     */
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        // FACING = Richtung zur Vorderseite (Luftausstritt)
-        // Spieler schaut in eine Richtung → Ventilator zeigt in dieselbe Richtung
-        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
-    }
-
-    @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return switch (state.getValue(FACING)) {
-            case SOUTH -> SHAPE_SOUTH;
-            case WEST  -> SHAPE_WEST;
-            case EAST  -> SHAPE_EAST;
-            default    -> SHAPE_NORTH;  // NORTH
+    /** Hitbox passend zum Modell (Modellkoordinaten, 16 je Block). */
+    private static double[][] boxes(FanTier tier) {
+        return switch (tier) {
+            case TIER_1 -> new double[][]{{3.5, 0, 4, 12.5, 2.25, 12}, {6.9, 2.25, 6.9, 9.1, 4.25, 9.1}, {2, 4.25, 5.3, 14, 15.75, 10.7}};
+            case TIER_2 -> new double[][]{{2, 0, 3, 14, 3, 13}, {6.5, 3, 6.5, 9.5, 6, 9.5}, {1.75, 6, 5.3, 14.25, 31.5, 10.7}};
+            default -> new double[][]{{3, 0, 1.5, 29, 2.25, 14.5}, {4.4, 2.25, 6.4, 27.6, 5.5, 9.6}, {2.75, 5.5, 4.3, 29.25, 31.5, 11.7}};
         };
     }
 
+    /** Der Luftstrom geht in Blickrichtung des Spielers: Geraet aufstellen und dabei auf das Gestell schauen. */
     @Override
-    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return getShape(state, level, pos, ctx);
+    protected Direction placementFacing(BlockPlaceContext context) {
+        return context.getHorizontalDirection();
     }
 
-    // ─────────────────────────────────────────────────────────────────
-    // IMultiblockBooster
-    // ─────────────────────────────────────────────────────────────────
+    @Override
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
+        return new FanBlockEntity(pos, state);
+    }
+
+    @Override
+    protected boolean tickMachine(BlockEntity machine) {
+        return true; // laeuft, solange das Grundstueck Strom hat
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        return InteractionResult.PASS;
+    }
 
     @Override
     public float getBoostMultiplier() {
         return tier.getMultiplier();
     }
-
-    // ─────────────────────────────────────────────────────────────────
-    // Tooltip
-    // ─────────────────────────────────────────────────────────────────
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level,
@@ -108,10 +85,6 @@ public class FanBlock extends HorizontalDirectionalBlock implements IMultiblockB
         tooltip.add(Component.translatable("block.schedulemc.fan.tooltip.range"));
         tooltip.add(Component.translatable("block.schedulemc.fan.tooltip.hint"));
     }
-
-    // ─────────────────────────────────────────────────────────────────
-    // Getter
-    // ─────────────────────────────────────────────────────────────────
 
     public FanTier getTier() {
         return tier;

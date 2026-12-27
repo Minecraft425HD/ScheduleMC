@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-4.0.0--beta-blue?style=for-the-badge" />
+  <img alt="Version" src="https://img.shields.io/badge/version-4.1.0--beta-blue?style=for-the-badge" />
   <img alt="Minecraft" src="https://img.shields.io/badge/Minecraft-1.20.1-green?style=for-the-badge&logo=mojangstudios" />
   <img alt="Forge" src="https://img.shields.io/badge/Forge-47.4.0-orange?style=for-the-badge" />
   <img alt="Java" src="https://img.shields.io/badge/Java-17-red?style=for-the-badge&logo=openjdk" />
@@ -99,8 +99,8 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and needs no other mod.
 ### Server Installation
 
 1. Download and install [Minecraft Forge 47.4.0](https://files.minecraftforge.net/) for Minecraft 1.20.1.
-2. Download the latest `schedulemc-4.0.0-beta.jar` release from [GitHub Releases](https://github.com/Minecraft425HD/ScheduleMC/releases).
-3. Place `schedulemc-4.0.0-beta.jar` into the server's `mods/` folder.
+2. Download the latest `schedulemc-4.1.0-beta.jar` release from [GitHub Releases](https://github.com/Minecraft425HD/ScheduleMC/releases).
+3. Place `schedulemc-4.1.0-beta.jar` into the server's `mods/` folder.
 4. Start the server once to generate default configuration files.
 5. Gameplay settings are **per world** (`<world>/serverconfig/schedulemc-server.toml`, `schedulemc-weapons.toml`). Put your standard values into `defaultconfigs/` of the server directory; Forge copies them into every new world. Client settings stay in `config/schedulemc-client.toml`.
 6. Restart the server.
@@ -110,13 +110,13 @@ The mod is built for Minecraft 1.20.1 with Forge 47.4.0 and needs no other mod.
 ### Client Installation
 
 1. Install Minecraft Forge 47.4.0 for your Minecraft 1.20.1 client.
-2. Place `schedulemc-4.0.0-beta.jar` into your `.minecraft/mods/` folder.
+2. Place `schedulemc-4.1.0-beta.jar` into your `.minecraft/mods/` folder.
 3. Launch Minecraft with the Forge profile.
 
 ```
 .minecraft/
   mods/
-    schedulemc-4.0.0-beta.jar
+    schedulemc-4.1.0-beta.jar
 ```
 
 ## Quick Start
@@ -1128,7 +1128,7 @@ cd ScheduleMC
 ./gradlew build
 
 # The compiled JAR will be located at:
-# build/libs/schedulemc-4.0.0-beta.jar
+# build/libs/schedulemc-4.1.0-beta.jar
 ```
 
 ### Running in Development
@@ -1395,7 +1395,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 <p align="center">
   Built for the Minecraft roleplay community.
   <br />
-  <strong>ScheduleMC 4.0.0-beta</strong> -- Minecraft 1.20.1 -- Forge 47.4.0
+  <strong>ScheduleMC 4.1.0-beta</strong> -- Minecraft 1.20.1 -- Forge 47.4.0
   <br />
   <br />
   <a href="https://github.com/Minecraft425HD/ScheduleMC">GitHub</a>

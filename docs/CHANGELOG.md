@@ -6,9 +6,11 @@ Format: `[version] - date — Summary of changes`
 
 ---
 
-## [Unreleased] - 2026-12-26
+## [4.1.0-beta] - 2026-12-27
 
 ### Added
+- **Machine models:** real 3D models with an off and an on state for every machine block, replacing the placeholders. Large machines take several blocks, face the player and open and break from every part.
+- Three sprinklers that water 4, 8 or 24 pots.
 - **Police cars:** officers chase players who flee in a vehicle along the roads, with siren and blue light. Road blocks appear ahead of them (at most one per chunk) and from 4 stars a helicopter (placeholder model) keeps them in sight.
 - **Speed cameras:** placeable block, at most one every two chunks. Fine per offence, every tenth offence one minute of jail.
 - **Disguise:** the police remember plate and paint of the vehicle they saw. Loose license plates can be swapped; forged ones are sold by the black market dealer and are contraband.
@@ -17,24 +19,29 @@ Format: `[version] - date — Summary of changes`
 - Police and SWAT skins, NPC config rows for the texts above the heads.
 
 ### Changed
+- Version bumped from 4.0.0-beta to 4.1.0-beta.
+- The scoring machine yields poppy chunks, which the opium press takes.
+- Fuel pump: flat island and larger display text.
 - A witness who calls the police takes cover. NPCs stay put while you talk or trade with them, sleep at home at night and only investigate when something happens.
 - Emojis removed from the texts (the game font cannot show them).
 - The route search for driving NPCs now runs on the server, so it also works on dedicated servers.
 - Menus, screens and blocks of the size variants (cheese, chocolate, honey, coffee, tobacco, coca) share base classes.
-
-### Fixed
-- Overdraft interest set a negative account to zero.
-- A running witness call started over after a restart.
-
-## [Unreleased] - 2026-12-25
-
-### Changed
 - **Vehicles replaced:** the five modular vehicles are gone; 17 new vehicles for land, water and air (own models, physics and hitboxes) with the previous features (fuel, battery, oil, damage, aging, keys, license plates, trunk, workshop, fuel station, towing, dealer). See the Vehicle System wiki page.
 - **CoreLib is no longer required.**
 - **Tires:** new all-season and off-road winter tire; every tire looks different on the vehicle; stages improve braking and steering; off road, tires decide the top speed; the workshop has a tire tab that mounts any fitting tire.
 - Vehicle dealers sell only a few of each model per day and week (`sales.<id>.*`). Placed vehicles cannot be picked up.
 - NPCs walk around parked vehicles. Vehicles cannot be placed on another player's plot.
 - Existing worlds: the old vehicles and their items disappear; `/city build` creates new dealer spots.
+
+### Removed
+- The water tank block.
+
+### Fixed
+- **NPCs no longer get stuck:** routes go around machines and other blocks without a full shape, knocked out NPCs stop searching for paths, and NPCs no longer step back and forth on the edge of their leisure area. Police search targets are on the ground.
+- Textures no longer flicker: overlapping faces in block, item and vehicle models and in the NPC's legs are separated.
+- Opium press, heroin refinery and cooking station stay lit while they work.
+- Overdraft interest set a negative account to zero.
+- A running witness call started over after a restart.
 
 ## [Previous] - 2026-12-05
 

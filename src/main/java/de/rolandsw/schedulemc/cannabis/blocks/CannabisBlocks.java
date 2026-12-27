@@ -47,7 +47,8 @@ public class CannabisBlocks {
             () -> new TrimStationBlock(BlockBehaviour.Properties.of()
                     .strength(2.0f)
                     .sound(SoundType.WOOD)
-                    .noOcclusion()));
+                    .noOcclusion()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Item> TRIM_STATION_ITEM = ITEMS.register("cannabis_trim_station",
             () -> new BlockItem(TRIM_STATION.get(), new Item.Properties()));
@@ -57,7 +58,8 @@ public class CannabisBlocks {
             () -> new CuringJarBlock(BlockBehaviour.Properties.of()
                     .strength(0.5f)
                     .sound(SoundType.GLASS)
-                    .noOcclusion()));
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Item> CURING_JAR_ITEM = ITEMS.register("cannabis_curing_jar",
             () -> new BlockItem(CURING_JAR.get(), new Item.Properties()));
@@ -67,7 +69,9 @@ public class CannabisBlocks {
             () -> new HashPressBlock(BlockBehaviour.Properties.of()
                     .strength(3.0f)
                     .sound(SoundType.ANVIL)
-                    .requiresCorrectToolForDrops()));
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Item> HASH_PRESS_ITEM = ITEMS.register("cannabis_hash_press",
             () -> new BlockItem(HASH_PRESS.get(), new Item.Properties()));
@@ -77,7 +81,9 @@ public class CannabisBlocks {
             () -> new OilExtractorBlock(BlockBehaviour.Properties.of()
                     .strength(3.0f)
                     .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()));
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
     public static final RegistryObject<Item> OIL_EXTRACTOR_ITEM = ITEMS.register("cannabis_oil_extractor",
             () -> new BlockItem(OIL_EXTRACTOR.get(), new Item.Properties()));

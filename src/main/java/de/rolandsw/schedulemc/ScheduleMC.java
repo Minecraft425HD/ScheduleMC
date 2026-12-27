@@ -315,7 +315,7 @@ public class ScheduleMC {
 
         // Ventilator-System registrieren (Multiblock-Booster für Trocknungsgestelle)
         de.rolandsw.schedulemc.fan.blocks.FanBlocks.BLOCKS.register(modEventBus);
-        de.rolandsw.schedulemc.fan.blocks.FanBlocks.ITEMS.register(modEventBus);
+        de.rolandsw.schedulemc.fan.blocks.FanBlocks.ITEMS.register(modEventBus); de.rolandsw.schedulemc.fan.blocks.FanBlocks.BLOCK_ENTITIES.register(modEventBus);
 
         // Waffen-System registrieren
         WeaponItems.ITEMS.register(modEventBus);

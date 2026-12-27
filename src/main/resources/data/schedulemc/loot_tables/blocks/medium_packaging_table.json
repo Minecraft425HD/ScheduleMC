@@ -6,7 +6,7 @@
       "entries": [ { "type": "minecraft:item", "name": "schedulemc:medium_packaging_table" } ],
       "conditions": [
         { "condition": "minecraft:survives_explosion" },
-        { "condition": "minecraft:block_state_property", "block": "schedulemc:medium_packaging_table", "properties": { "part": "lower_left" } }
+        { "condition": "minecraft:block_state_property", "block": "schedulemc:medium_packaging_table", "properties": { "part": "0" } }
       ]
     }
   ]

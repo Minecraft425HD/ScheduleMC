@@ -16,6 +16,13 @@ public class TobaccoBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = 
         DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, ScheduleMC.MOD_ID);
     
+    public static final net.minecraftforge.registries.RegistryObject<BlockEntityType<SprinklerBlockEntity>> SPRINKLER =
+        BLOCK_ENTITIES.register("sprinkler", () -> BlockEntityType.Builder.of(SprinklerBlockEntity::new,
+            de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.SMALL_SPRINKLER.get(),
+            de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.MEDIUM_SPRINKLER.get(),
+            de.rolandsw.schedulemc.tobacco.blocks.TobaccoBlocks.LARGE_SPRINKLER.get()
+        ).build(null));
+
     // Topf BlockEntity (jetzt universell für alle Pflanzen)
     public static final RegistryObject<BlockEntityType<PlantPotBlockEntity>> TOBACCO_POT =
         BLOCK_ENTITIES.register("tobacco_pot", () ->

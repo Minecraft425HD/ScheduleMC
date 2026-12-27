@@ -41,6 +41,7 @@ public class CoffeeBlocks {
                 .strength(3.0f)
                 .sound(SoundType.METAL)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -55,6 +56,7 @@ public class CoffeeBlocks {
                 .strength(3.0f)
                 .sound(SoundType.METAL)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -65,6 +67,7 @@ public class CoffeeBlocks {
                 .strength(3.0f)
                 .sound(SoundType.METAL)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -75,6 +78,7 @@ public class CoffeeBlocks {
                 .strength(3.0f)
                 .sound(SoundType.METAL)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -86,6 +90,7 @@ public class CoffeeBlocks {
                 .strength(3.0f)
                 .sound(SoundType.STONE)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -97,6 +102,7 @@ public class CoffeeBlocks {
                 .strength(2.5f)
                 .sound(SoundType.WOOD)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 

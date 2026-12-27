@@ -263,9 +263,15 @@ final class CityPopulator {
         }
         CityPlan.Workplace work = resident.workplace();
         PlotRegion plot = workPlots.get(work);
-        BlockPos warehousePos = origin.offset(work.x - 3, 0, work.front() + 5 * work.depth);
+        // Das Regal (3x3x2) steht an der Rueckwand, die Front zur Tuer
+        net.minecraft.core.Direction outward = work.depth > 0 ? net.minecraft.core.Direction.NORTH : net.minecraft.core.Direction.SOUTH;
+        int x = work.x + (outward == net.minecraft.core.Direction.NORTH ? -3 : -1);
+        BlockPos warehousePos = origin.offset(x, 0, work.front() + 4 * work.depth);
 
-        level.setBlock(warehousePos, WarehouseBlocks.WAREHOUSE.get().defaultBlockState(), FLAGS);
+        var rack = (de.rolandsw.schedulemc.warehouse.WarehouseBlock) WarehouseBlocks.WAREHOUSE.get();
+        var rackState = rack.defaultBlockState().setValue(de.rolandsw.schedulemc.warehouse.WarehouseBlock.FACING, outward);
+        level.setBlock(warehousePos, rackState, FLAGS);
+        rack.placeParts(level, warehousePos, rackState, FLAGS);
         if (level.getBlockEntity(warehousePos) instanceof WarehouseBlockEntity warehouse) {
             warehouse.initializeOnPlace(level);
             WarehouseManager.registerWarehouse(level, warehousePos);

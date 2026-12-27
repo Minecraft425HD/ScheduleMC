@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "schedulemc:block/perforation_press"
-    }
+    "facing=north,lit=false": { "model": "schedulemc:block/perforation_press" },
+    "facing=north,lit=true": { "model": "schedulemc:block/perforation_press_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/perforation_press", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/perforation_press_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/perforation_press", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/perforation_press_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/perforation_press", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/perforation_press_on", "y": 270 }
   }
 }

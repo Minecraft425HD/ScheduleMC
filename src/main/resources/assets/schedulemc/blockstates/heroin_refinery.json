@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "schedulemc:block/heroin_refinery"
-    }
+    "facing=north,lit=false": { "model": "schedulemc:block/heroin_refinery" },
+    "facing=north,lit=true": { "model": "schedulemc:block/heroin_refinery_on" },
+    "facing=east,lit=false": { "model": "schedulemc:block/heroin_refinery", "y": 90 },
+    "facing=east,lit=true": { "model": "schedulemc:block/heroin_refinery_on", "y": 90 },
+    "facing=south,lit=false": { "model": "schedulemc:block/heroin_refinery", "y": 180 },
+    "facing=south,lit=true": { "model": "schedulemc:block/heroin_refinery_on", "y": 180 },
+    "facing=west,lit=false": { "model": "schedulemc:block/heroin_refinery", "y": 270 },
+    "facing=west,lit=true": { "model": "schedulemc:block/heroin_refinery_on", "y": 270 }
   }
 }

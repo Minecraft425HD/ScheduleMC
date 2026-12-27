@@ -7,44 +7,50 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import de.rolandsw.schedulemc.beer.blockentity.MaltingStationBlockEntity;
+import de.rolandsw.schedulemc.production.multiblock.MultiblockMachineBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
 
-public class MaltingStationBlock extends Block implements EntityBlock {
+public class MaltingStationBlock extends MultiblockMachineBlock {
+    private static final double[][] BOXES = {
+        // x0, y0, z0, x1, y1, z1 in Modellkoordinaten
+        {0.5, 0, 0.75, 31.5, 12, 15.25},
+        {0.75, 12, 2, 31.25, 32, 15.5}
+    };
+
     public MaltingStationBlock(Properties properties) {
-        super(properties);
+        super(properties, 2, 2, 1, BOXES);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    protected boolean hasSplitModel() {
+        return true;
+    }
+
+    @Override
+    protected BlockEntity createMachine(BlockPos pos, BlockState state) {
         return new MaltingStationBlockEntity(pos, state);
     }
 
-    @Nullable
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : (lvl, pos, st, be) -> {
-            if (be instanceof MaltingStationBlockEntity maltingStation) {
-                maltingStation.tick();
-            }
-        };
+        @Override
+    protected boolean tickMachine(BlockEntity machine) {
+        if (machine instanceof MaltingStationBlockEntity station) {
+            station.tick();
+            return station.isActivelyConsuming();
+        }
+        return false;
     }
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
+        BlockPos master = masterPos(pos, state);
 
-        if (level.getBlockEntity(pos) instanceof MaltingStationBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
-            NetworkHooks.openScreen(serverPlayer, machine, pos);
+        if (level.getBlockEntity(master) instanceof MaltingStationBlockEntity machine && player instanceof ServerPlayer serverPlayer) {
+            NetworkHooks.openScreen(serverPlayer, machine, master);
         }
 
         return InteractionResult.SUCCESS;
