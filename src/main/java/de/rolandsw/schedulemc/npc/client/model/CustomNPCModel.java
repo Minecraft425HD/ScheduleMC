@@ -85,7 +85,8 @@ public class CustomNPCModel extends HierarchicalModel<CustomNPCEntity> {
             CubeListBuilder.create()
                 .texOffs(0, 16)
                 .mirror()
-                .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                // minimal kleiner, damit die Beine in der Mitte nicht flimmern
+                .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(-0.01F)),
             PartPose.offset(1.9F, 12.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
