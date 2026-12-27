@@ -1,7 +1,7 @@
 # ScheduleMC Architecture Documentation
 
 > Minecraft 1.20.1 Forge mod implementing a complete roleplay/economy server ecosystem.
-> **Version 4.0.0-beta** | **~254k LOC** across **1,552 main Java files (+40 test files)** organized into **46 top-level packages**.
+> **Version 4.1.0-beta** | **~254k LOC** across **1,552 main Java files (+40 test files)** organized into **46 top-level packages**.
 
 ---
 

@@ -601,6 +601,6 @@ if (plotData != null) {
 
 ---
 
-*Part of the ScheduleMC v4.0.0-beta documentation.*
+*Part of the ScheduleMC v4.1.0-beta documentation.*
 
 ---
