@@ -6,6 +6,7 @@ import de.rolandsw.schedulemc.npc.pathfinding.NPCTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
@@ -26,11 +27,14 @@ public class MoveToLeisureGoal extends Goal {
 
     private static final double ARRIVAL_THRESHOLD = 2.0D;
     private static final int LEISURE_RADIUS = 15; // Umkreis von 15 Blöcken
+    /** Erst wer weiter weg ist als das, gilt nicht mehr als am Freizeitort. */
+    private static final int LEAVE_RADIUS = LEISURE_RADIUS * 2;
     private static final int WANDER_INTERVAL = 200; // Alle 10 Sekunden neuen Wander-Punkt wählen
     private static final int LOCATION_CHANGE_INTERVAL = 6000; // Alle 5 Minuten (6000 Ticks) Freizeitort wechseln
 
     private int wanderCounter = 0;
     private int locationChangeCounter = 0;
+    private boolean atSpot;
 
     public MoveToLeisureGoal(CustomNPCEntity npc) {
         this.npc = npc;
@@ -113,6 +117,7 @@ public class MoveToLeisureGoal extends Goal {
             } while (newTarget.equals(targetLeisurePos) && leisureLocations.size() > 1);
 
             targetLeisurePos = newTarget;
+            atSpot = false;
             currentWanderTarget = null; // Reset Wander-Ziel
         }
 
@@ -121,9 +126,17 @@ public class MoveToLeisureGoal extends Goal {
             new Vec3(targetLeisurePos.getX() + 0.5, targetLeisurePos.getY(), targetLeisurePos.getZ() + 0.5)
         );
 
-        // Wenn NPC noch nicht am Freizeitort ist, gehe dorthin
+        // Wenn NPC noch nicht am Freizeitort ist, gehe dorthin. Ankommen und Verlassen haben verschiedene Grenzen:
+        // an ein und derselben trat ein NPC auf der Stelle, sobald ihn der Weg zum Wander-Punkt über den Rand führte
         double speed = npc.getNpcData().getBehavior().getMovementSpeed();
-        if (distanceToLeisure > LEISURE_RADIUS) {
+        if (atSpot && distanceToLeisure > LEAVE_RADIUS) {
+            atSpot = false;
+            currentWanderTarget = null;
+        } else if (!atSpot && distanceToLeisure <= LEISURE_RADIUS) {
+            atSpot = true;
+            wanderCounter = WANDER_INTERVAL; // gleich weiter zu einem Punkt, statt am Rand stehen zu bleiben
+        }
+        if (!atSpot) {
             npc.getWalker().walkTo(targetLeisurePos, speed);
         } else {
             // NPC ist am Freizeitort - wandere im Umkreis
@@ -131,9 +144,8 @@ public class MoveToLeisureGoal extends Goal {
                 wanderCounter = 0;
                 selectNewWanderTarget();
             }
-            if (currentWanderTarget != null) {
-                npc.getWalker().walkTo(currentWanderTarget, speed);
-            }
+            // ohne Wander-Punkt weiter bis zur Mitte, statt dort stehen zu bleiben, wo der Umkreis beginnt
+            npc.getWalker().walkTo(currentWanderTarget != null ? currentWanderTarget : targetLeisurePos, speed);
         }
     }
 
@@ -160,6 +172,7 @@ public class MoveToLeisureGoal extends Goal {
         locationChangeCounter = 0;
         targetLeisurePos = null;
         currentWanderTarget = null;
+        atSpot = false;
     }
 
     /**
@@ -174,13 +187,26 @@ public class MoveToLeisureGoal extends Goal {
         for (int attempt = 0; attempt < 10; attempt++) {
             int offsetX = ThreadLocalRandom.current().nextInt(LEISURE_RADIUS * 2 + 1) - LEISURE_RADIUS;
             int offsetZ = ThreadLocalRandom.current().nextInt(LEISURE_RADIUS * 2 + 1) - LEISURE_RADIUS;
+            if (offsetX * offsetX + offsetZ * offsetZ > LEISURE_RADIUS * LEISURE_RADIUS) {
+                continue;
+            }
             currentWanderTarget = targetLeisurePos.offset(offsetX, 0, offsetZ);
             if (npc.level().isEmptyBlock(currentWanderTarget)
-                && NPCTerrain.isPreferred(npc.level(), currentWanderTarget)) {
+                && npc.level().isEmptyBlock(currentWanderTarget.above())
+                && NPCTerrain.isPreferred(npc.level(), currentWanderTarget)
+                && (isOutdoors(currentWanderTarget) || !isOutdoors(targetLeisurePos))) {
                 return;
             }
         }
         currentWanderTarget = null;
+    }
+
+    /**
+     * Ein Ort im Freien soll nicht in Gebäude führen: hinter Wänden und Gittern liegt oft ein Punkt, den der
+     * NPC nicht erreicht und gegen den er dann läuft.
+     */
+    private boolean isOutdoors(BlockPos pos) {
+        return npc.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) <= pos.getY();
     }
 
     /**
